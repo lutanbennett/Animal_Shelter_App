@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readIngredientMap, matchIngredient, readDeliveryLine, planDeliveries, deliverySql, mergeConfirmedAliases } from "./lib/bills-deliveries.mjs";
+import { readIngredientMap, matchIngredient, readDeliveryLine, planDeliveries, deliverySql, mergeConfirmedAliases, purchaseSizeConversions, readSheetDelivery } from "./lib/bills-deliveries.mjs";
 
 // Every name and figure here is invented.
 const map = readIngredientMap("alias,ingredient\nbrand a,Kibble\nkibble,Kibble\nchicken,Chicken\nbrand a chicken,Chicken\nrice,Rice\n");
@@ -107,4 +107,20 @@ test("lots whose sums do not match stay ambiguous", () => {
 
 test("deliverySql writes entered", () => {
   assert.match(deliverySql([{ deliveries: [{}] }]), /quantity, entered, delivery_id[\s\S]*r -> 'entered'/);
+});
+
+test("purchase sizes turn a weight into an ingredient counted in cups (made-up figures)", () => {
+  const conv = purchaseSizeConversions([{ unit: "20KG", base_units_per: "200" }, { unit: "10KG", base_units_per: "100" }, { unit: "Each", base_units_per: "1" }]);
+  assert.deepEqual(conv.weight, ["weight", 100]); // 20 x 1000 g / 200 cups
+  const cups = new Map([["kibble", { id: "i-kibble", unit: "cup", conv }], ["rice", { id: "i-rice", unit: "cup" }]]);
+  assert.equal(readSheetDelivery({ product: "kibble", qty: "7", weight: "20", unit: "kg" }, [], cups).quantity, 1400); // 7 bags of 20 kg
+  assert.equal(readSheetDelivery({ product: "rice", qty: "1", weight: "20", unit: "kg" }, [], cups).reason, "unitMismatch"); // no sizes: still refused
+  const m = readIngredientMap("alias,ingredient\nkibble,Kibble\n");
+  assert.equal(readDeliveryLine("kibble 20 kg 2 @450 = 900", 900, m, cups).quantity, 400);
+});
+
+test("purchase sizes that disagree, or name no weight, give no conversion", () => {
+  assert.deepEqual(purchaseSizeConversions([{ unit: "20KG", base_units_per: "200" }, { unit: "10KG", base_units_per: "50" }]), {});
+  assert.deepEqual(purchaseSizeConversions([{ unit: "Dozen", base_units_per: "12" }]), {});
+  assert.deepEqual(purchaseSizeConversions([{ unit: "Kg", base_units_per: "1000" }]).weight, ["weight", 1]);
 });

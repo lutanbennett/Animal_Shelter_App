@@ -21,6 +21,36 @@ const NUM = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?`;
 const toNumber = (s) => Number(String(s).replace(/,/g, ""));
 const UNIT = { g: ["weight", 1], kg: ["weight", 1000], ml: ["volume", 1], l: ["volume", 1000] };
 
+/**
+ * What an ingredient's PURCHASE SIZES say about weight or volume, for an ingredient counted in something else (dry kibble in cups, bought as
+ * "20KG = 200 cups"). rows: [{ unit, base_units_per }] from item_unit_conversions. A size whose label is a weight or volume ("20KG", "10 kg", "Kg")
+ * gives grams (or ml) per counting unit: 20 x 1000 / 200 = 100 g per cup. Sizes that disagree by more than 1% give nothing for that family
+ * (a conversion the shelter has not made consistent is not one we may guess from). Returns { weight?, volume? }, each [family, grams or ml per counting unit].
+ */
+export function purchaseSizeConversions(rows) {
+  const found = { weight: [], volume: [] };
+  for (const r of rows ?? []) {
+    const m = /^\s*(\d+(?:\.\d+)?)?\s*(kg|g|ml|l|litre|liter)\s*$/i.exec(String(r.unit ?? ""));
+    const per = Number(r.base_units_per);
+    if (!m || !(per > 0)) continue;
+    const word = m[2].toLowerCase();
+    const [family, factor] = UNIT[word === "litre" || word === "liter" ? "l" : word];
+    found[family].push(((m[1] ? Number(m[1]) : 1) * factor) / per);
+  }
+  const out = {};
+  for (const family of ["weight", "volume"]) {
+    const v = found[family];
+    if (v.length && v.every((x) => Math.abs(x - v[0]) / v[0] <= 0.01)) out[family] = [family, v[0]];
+  }
+  return out;
+}
+
+/** The [family, grams-or-ml per counting unit] an ingredient is read in for a sheet unit of that family: its own unit, else its purchase sizes. */
+function targetFor(held, family, own) {
+  if (own && own[0] === family) return own;
+  return held?.conv?.[family] ?? null;
+}
+
 /** "<map>.csv": alias, ingredient (header row required). Returns [{ alias, ingredient }], aliases lower-cased and trimmed. */
 export function readIngredientMap(text) {
   const [head, ...rows] = parseCsv(text);
@@ -87,7 +117,7 @@ function readLots(text, amount, map, ingredients) {
   const held = ingredients.get(found.ingredient.toLowerCase()) ?? { id: null, unit: null, missing: true };
   const size = Number(h[2]);
   const [family, factor] = UNIT[h[3].toLowerCase()];
-  const target = held.missing ? [family, factor] : UNIT[String(held.unit ?? "").trim().toLowerCase()];
+  const target = held.missing ? [family, factor] : targetFor(held, family, UNIT[String(held.unit ?? "").trim().toLowerCase()]);
   if (!target || target[0] !== family) return { status: "ambiguous", reason: "unitMismatch" };
   if (!(size > 0)) return { status: "ambiguous", reason: "nothingReceived" };
   let packs = 0; let sum = 0;
@@ -133,7 +163,7 @@ export function readDeliveryLine(description, amount, map, ingredients) {
   const size = Number(m[2]);
   const [family, factor] = UNIT[m[3].toLowerCase()];
   // An ingredient the shelter does not hold yet is judged on the rest first, so the counts say what holding it would buy.
-  const target = held.missing ? [family, factor] : UNIT[String(held.unit ?? "").trim().toLowerCase()];
+  const target = held.missing ? [family, factor] : targetFor(held, family, UNIT[String(held.unit ?? "").trim().toLowerCase()]);
   if (!target || target[0] !== family) return { status: "ambiguous", reason: "unitMismatch" };
   const tail = m[4].replace(/x/gi, " ").trim();
   let count = 1;
@@ -186,8 +216,8 @@ export function readSheetDelivery(line, map, ingredients) {
   let amount;
   if (u in FAMILY) {
     amount = qty != null && weight != null ? qty * weight : weight ?? qty;
-    const t = FAMILY[target];
-    if (!t || t[0] !== FAMILY[u][0]) return { status: "ambiguous", reason: "unitMismatch" };
+    const t = targetFor(held, FAMILY[u][0], FAMILY[target]);
+    if (!t) return { status: "ambiguous", reason: "unitMismatch" };
     if (!(amount > 0)) return { status: "ambiguous", reason: "nothingReceived" };
     return { status: "delivered", ingredient, ingredientId: held.id, quantity: Math.round(((amount * FAMILY[u][1]) / t[1]) * 1000) / 1000 };
   }
