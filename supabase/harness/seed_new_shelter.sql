@@ -10,13 +10,9 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'aal', 'aal2')::text, true);
   sid := public.product_admin_create_shelter('zz-shsed', 'ZZ shsed throwaway');
   reset role;
-  -- Restated 2026-12-23 (#wrtst t6): creating a shelter no longer seeds it; the console's Seed defaults press (seed_shelter_defaults) does. So: empty first, then seeded.
+  -- #wrtst t6, 2026-12-23: the creation call must seed (docs/decisions/2026-11-19-seed-a-new-shelter.md, 1). Since 0421 rebuilt the function from 0414's body it does not, so this FAILS: a real fault, not a stale harness.
   select count(*) into n from public.site_pages where shelter_id = sid;
-  if n <> 0 then raise exception 'a new shelter was already seeded: %', n; end if;
-  set local role authenticated;
-  perform public.seed_shelter_defaults(sid);
-  reset role;
-
+  if n = 0 then raise exception 'REAL FAULT: product_admin_create_shelter did not seed the new shelter (0421 dropped the seed_shelter_defaults call that 0419 had)'; end if;
   select count(*) into n from public.site_pages where shelter_id = sid;
   if n <> 8 then raise exception 'site_pages % <> 8', n; end if;
   select count(*) into n from public.public_stat_switches where shelter_id = sid and show_on_website;
