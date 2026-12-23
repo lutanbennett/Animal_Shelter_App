@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import { databaseFailure, runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { hasAdminRole } from "@/lib/auth/require-admin";
 import { hasTwoStep } from "@/lib/auth/two-step";
@@ -178,7 +179,7 @@ async function currentGroups(supabase: Supabase, roleId: string): Promise<GroupR
   return error ? null : (data ?? []);
 }
 
-export async function addGroup(roleKey: string, name: string, nameTh: string, icon: string, requestId: string): Promise<ActionResult> {
+export async function addGroup(roleKey: string, name: string, nameLabels: LabelValues, icon: string, requestId: string): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("whoDoesWhat.addGroup", write(t), { id: requestId, action: "whoDoesWhat.addGroup", db: supabase }, async () => {
@@ -186,13 +187,12 @@ export async function addGroup(roleKey: string, name: string, nameTh: string, ic
     const g = await guard(t, roleKey);
     if (!g.ok) return g;
     const en = name.trim();
-    const th = nameTh.trim();
     if (!en) return { ok: false, error: c.namesNeeded };
     if (!isGroupIconKey(icon)) return { ok: false, error: t.common.somethingWentWrong("icon") };
     const groups = await currentGroups(g.supabase, g.roleId);
     if (!groups) return { ok: false, error: t.common.somethingWentWrong("groups") };
     const position = groups.reduce((m, x) => Math.max(m, x.position + 1), 0);
-    const { error } = await g.supabase.from("role_groups").insert({ role_id: g.roleId, name: en, labels: th ? { name: { th } } : {}, icon, position });
+    const { error } = await g.supabase.from("role_groups").insert({ role_id: g.roleId, name: en, labels: withLabelValues(null, "name", nameLabels), icon, position });
     if (error?.code === "23505") return { ok: false, error: c.nameTaken };
     if (error) return databaseFailure("whoDoesWhat.addGroup", error, t.common);
     return done();
@@ -346,7 +346,7 @@ function featureKey(name: string, taken: Set<string>): string {
   return key;
 }
 
-export async function addFeature(name: string, nameTh: string, requestId: string): Promise<ActionResult> {
+export async function addFeature(name: string, nameLabels: LabelValues, requestId: string): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("whoDoesWhat.addFeature", write(t), { id: requestId, action: "whoDoesWhat.addFeature", db: supabase }, async () => {
@@ -354,20 +354,19 @@ export async function addFeature(name: string, nameTh: string, requestId: string
     const g = await featureGuard(t);
     if (!g.ok) return g;
     const en = name.trim();
-    const th = nameTh.trim();
     if (!en) return { ok: false, error: c.namesNeeded };
-    if (en.length > 80 || th.length > 80) return { ok: false, error: c.tooLong };
+    if (en.length > 80 || Object.values(nameLabels).some((v) => v.trim().length > 80)) return { ok: false, error: c.tooLong };
     const { data, error: readError } = await g.supabase.from("features").select("key, position").returns<{ key: string; position: number }[]>();
     if (readError) return databaseFailure("whoDoesWhat.addFeature", readError, t.common);
     const position = (data ?? []).reduce((m, x) => Math.max(m, x.position + 1), 1);
     const key = featureKey(en, new Set((data ?? []).map((x) => x.key)));
-    const { error } = await g.supabase.from("features").insert({ key, name: en, labels: th ? { name: { th } } : {}, position });
+    const { error } = await g.supabase.from("features").insert({ key, name: en, labels: withLabelValues(null, "name", nameLabels), position });
     if (error) return databaseFailure("whoDoesWhat.addFeature", error, t.common);
     return done();
   });
 }
 
-export async function renameFeature(id: string, name: string, nameTh: string, requestId: string): Promise<ActionResult> {
+export async function renameFeature(id: string, name: string, nameLabels: LabelValues, requestId: string): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("whoDoesWhat.renameFeature", write(t), { id: requestId, action: "whoDoesWhat.renameFeature", db: supabase }, async () => {
@@ -375,13 +374,11 @@ export async function renameFeature(id: string, name: string, nameTh: string, re
     const g = await featureGuard(t);
     if (!g.ok) return g;
     const en = name.trim();
-    const th = nameTh.trim();
     if (!en) return { ok: false, error: c.namesNeeded };
-    if (en.length > 80 || th.length > 80) return { ok: false, error: c.tooLong };
-    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    if (en.length > 80 || Object.values(nameLabels).some((v) => v.trim().length > 80)) return { ok: false, error: c.tooLong };
+    // Merge the listed languages into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await g.supabase.from("features").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
-    const { data, error } = await g.supabase.from("features").update({ name: en, labels: { ...cur?.labels, name: { ...nameRest, ...(th ? { th } : {}) } } }).eq("id", id).select("id");
+    const { data, error } = await g.supabase.from("features").update({ name: en, labels: withLabelValues(cur?.labels, "name", nameLabels) }).eq("id", id).select("id");
     if (error) return databaseFailure("whoDoesWhat.renameFeature", error, t.common);
     if (!data?.length) return { ok: false, error: c.notFound };
     return done();
@@ -444,7 +441,7 @@ export async function setCardFeature(card: string, featureId: string | null, req
  * none of the retired scope columns, which keep their defaults. opens_app keeps its default of true; the home explains an
  * empty role. Returns the key so the page can open the new role.
  */
-export async function createRole(name: string, nameTh: string, requestId: string): Promise<ActionResult<{ key: string }>> {
+export async function createRole(name: string, nameLabels: LabelValues, requestId: string): Promise<ActionResult<{ key: string }>> {
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction("whoDoesWhat.createRole", write(t), { id: requestId, action: "whoDoesWhat.createRole", db: supabase }, async () => {
@@ -453,13 +450,12 @@ export async function createRole(name: string, nameTh: string, requestId: string
     if (!(await hasAdminRole())) return { ok: false, error: w.adminOnly };
     if (!(await hasTwoStep())) return { ok: false, error: w.twoStepRequired };
     const en = name.trim();
-    const th = nameTh.trim();
     if (!en) return { ok: false, error: c.nameNeeded };
-    if (en.length > 80 || th.length > 80) return { ok: false, error: c.tooLong };
+    if (en.length > 80 || Object.values(nameLabels).some((v) => v.trim().length > 80)) return { ok: false, error: c.tooLong };
     const key = roleKeyFromName(en);
     if (!key) return { ok: false, error: c.needLatin };
     if (RESERVED_ROLE_KEYS.includes(key)) return { ok: false, error: c.reserved(key) };
-    const { error } = await supabase.from("roles").insert({ key, name: en, labels: th ? { name: { th } } : {}, kind: "custom" });
+    const { error } = await supabase.from("roles").insert({ key, name: en, labels: withLabelValues(null, "name", nameLabels), kind: "custom" });
     if (error?.code === "23505") return { ok: false, error: c.keyTaken(key) };
     if (error) return databaseFailure("whoDoesWhat.createRole", error, t.common);
     revalidatePath("/", "layout");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { labelValuesOf, type Labels } from "@/lib/i18n/labels";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -71,7 +72,7 @@ export default async function WhoDoesWhatPage(props: { searchParams: Promise<{ r
   const loadError = cardsError ?? groupsError ?? featuresError ?? cardFeaturesError;
   if (loadError) throw new Error(`Who does what: ${loadError.message}`);
   // Features (0255): sections of the Available column. A card with no row, a null feature, or a feature that is gone is Not yet sorted.
-  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameTh: (x.labels as Record<string, Record<string, string>> | null)?.name?.th ?? "", label: (locale === "th" && (x.labels as Record<string, Record<string, string>> | null)?.name?.th) || (x.name as string) }));
+  const features = (featureRows ?? []).map((x) => ({ id: x.id as string, name: x.name as string, nameLabels: labelValuesOf(x.labels as Labels, "name"), label: (locale === "th" && (x.labels as Record<string, Record<string, string>> | null)?.name?.th) || (x.name as string) }));
   const featureIds = new Set(features.map((x) => x.id));
   const featureOf = new Map((cardFeatureRows ?? []).map((r) => [r.card as string, r.feature_id && featureIds.has(r.feature_id as string) ? (r.feature_id as string) : null]));
   // Groups on the role's home (0241): where a card shows, never what it gives.
@@ -283,7 +284,7 @@ export default async function WhoDoesWhatPage(props: { searchParams: Promise<{ r
 
       {canEdit && (
         <section aria-label={w.createRole.open} className="flex flex-col gap-2">
-          <CreateRoleForm labels={{ open: w.createRole.open, heading: w.createRole.heading, name: w.createRole.name, nameTh: w.createRole.nameTh, keyIs: w.createRole.keyIs, keyNeedsLatin: w.createRole.keyNeedsLatin, noCards: w.createRole.noCards, submit: w.createRole.submit, cancel: w.createRole.cancel }} />
+          <CreateRoleForm labels={{ open: w.createRole.open, heading: w.createRole.heading, name: w.createRole.name, keyIs: w.createRole.keyIs, keyNeedsLatin: w.createRole.keyNeedsLatin, noCards: w.createRole.noCards, submit: w.createRole.submit, cancel: w.createRole.cancel }} />
         </section>
       )}
 

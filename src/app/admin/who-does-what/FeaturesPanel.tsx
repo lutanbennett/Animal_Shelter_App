@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { LabelInputs } from "@/components/LabelInputs";
+import type { LabelValues } from "@/lib/i18n/labels";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -15,7 +17,7 @@ import { addFeature, moveFeature, removeFeature, renameFeature, setCardFeature }
  * a feature leaves its cards under Not yet sorted. None of it changes what any role can do.
  * docs/decisions/2026-10-24-who-does-what-features-app.md
  */
-export type PanelFeature = { id: string; name: string; nameTh: string };
+export type PanelFeature = { id: string; name: string; nameLabels: LabelValues };
 export type PanelCard = { key: string; label: string; feature: string | null };
 
 const field = "min-h-11 w-full rounded-md border border-border bg-background px-2 py-2 text-sm text-foreground";
@@ -108,12 +110,12 @@ function FeatureRow({
   const { t } = useI18n();
   const fc = t.admin.whoDoesWhat.features;
   const [name, setName] = useState(feature.name);
-  const [nameTh, setNameTh] = useState(feature.nameTh);
+  const [nameLabels, setNameLabels] = useState<LabelValues>(feature.nameLabels);
   // ONE useWriteCall PER ACTION, never shared (0292 refuses one id against two actions).
   const writeRename = useWriteCall();
   const writeMove = useWriteCall();
   const writeRemove = useWriteCall();
-  const dirty = name !== feature.name || nameTh !== feature.nameTh;
+  const dirty = name !== feature.name || JSON.stringify(nameLabels) !== JSON.stringify(feature.nameLabels);
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -121,10 +123,14 @@ function FeatureRow({
           {fc.name}
           <input value={name} onChange={(e) => setName(e.target.value)} disabled={!canEdit} className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-sm text-foreground">
-          {fc.nameTh}
-          <input value={nameTh} onChange={(e) => setNameTh(e.target.value)} disabled={!canEdit} lang="th" className={field} />
-        </label>
+        <LabelInputs
+          column="name"
+          label={fc.name}
+          idPrefix={`feature-${feature.id}`}
+          className={field}
+          values={nameLabels}
+          onChange={(l, text) => canEdit && setNameLabels((prev) => ({ ...prev, [l]: text }))}
+        />
       </div>
       {canEdit && (
         <div className="flex flex-wrap items-center gap-1">
@@ -132,7 +138,7 @@ function FeatureRow({
             type="button"
             aria-label={fc.saveFor(feature.name)}
             disabled={pending || !dirty || !name.trim()}
-            onClick={() => run(() => writeRename((requestId) => renameFeature(feature.id, name, nameTh, requestId)))}
+            onClick={() => run(() => writeRename((requestId) => renameFeature(feature.id, name, nameLabels, requestId)))}
             className="min-h-11 rounded-md border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
           >
             {fc.save}
@@ -150,7 +156,7 @@ function AddFeatureForm({ pending, onAdded }: { pending: boolean; onAdded: () =>
   const { t } = useI18n();
   const fc = t.admin.whoDoesWhat.features;
   const [name, setName] = useState("");
-  const [nameTh, setNameTh] = useState("");
+  const [nameLabels, setNameLabels] = useState<LabelValues>({});
   const [busy, startAdd] = useTransition();
   const writeAddFeature = useWriteCall();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -165,10 +171,10 @@ function AddFeatureForm({ pending, onAdded }: { pending: boolean; onAdded: () =>
           const added = name.trim();
           setResult(null);
           startAdd(async () => {
-            const r = await writeAddFeature((requestId) => addFeature(name, nameTh, requestId));
+            const r = await writeAddFeature((requestId) => addFeature(name, nameLabels, requestId));
             if (r.ok) {
               setName("");
-              setNameTh("");
+              setNameLabels({});
               setResult({ ok: true, text: fc.added(added) });
               onAdded();
             } else setResult({ ok: false, text: r.error });
@@ -179,11 +185,14 @@ function AddFeatureForm({ pending, onAdded }: { pending: boolean; onAdded: () =>
           {fc.name}
           <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-foreground">
-          {fc.nameTh}
-          <input value={nameTh} onChange={(e) => setNameTh(e.target.value)} lang="th" className={field} />
-          <span className="text-xs text-muted">{fc.nameThOptional}</span>
-        </label>
+        <LabelInputs
+          column="name"
+          label={fc.name}
+          idPrefix="add-feature"
+          className={field}
+          values={nameLabels}
+          onChange={(l, text) => setNameLabels((prev) => ({ ...prev, [l]: text }))}
+        />
         <button type="submit" disabled={pending || busy || !name.trim()} className="min-h-11 self-start rounded-md border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">
           {fc.add}
         </button>

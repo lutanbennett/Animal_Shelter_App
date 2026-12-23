@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { LabelInputs } from "@/components/LabelInputs";
+import type { LabelValues } from "@/lib/i18n/labels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
@@ -347,7 +349,7 @@ function AddGroupForm({ roleKey, pending, onAdded }: { roleKey: string; pending:
   const { t } = useI18n();
   const gc = t.admin.whoDoesWhat.groups;
   const [name, setName] = useState("");
-  const [nameTh, setNameTh] = useState("");
+  const [nameLabels, setNameLabels] = useState<LabelValues>({});
   const [busy, startAdd] = useTransition();
   const writeAddGroup = useWriteCall();
   // The result is drawn under the button that caused it: the board-wide error sits above the cards, out of sight from here.
@@ -365,10 +367,10 @@ function AddGroupForm({ roleKey, pending, onAdded }: { roleKey: string; pending:
           const added = name.trim();
           setResult(null);
           startAdd(async () => {
-            const r = await writeAddGroup((requestId) => addGroup(roleKey, name, nameTh, icon, requestId));
+            const r = await writeAddGroup((requestId) => addGroup(roleKey, name, nameLabels, icon, requestId));
             if (r.ok) {
               setName("");
-              setNameTh("");
+              setNameLabels({});
               setResult({ ok: true, text: gc.added(added) });
               onAdded();
             } else setResult({ ok: false, text: r.error });
@@ -379,11 +381,14 @@ function AddGroupForm({ roleKey, pending, onAdded }: { roleKey: string; pending:
           {gc.name}
           <input value={name} onChange={(e) => setName(e.target.value)} className={field} />
         </label>
-        <label className="flex flex-col gap-1 text-foreground">
-          {gc.nameTh}
-          <input value={nameTh} onChange={(e) => setNameTh(e.target.value)} lang="th" className={field} />
-          <span className="text-xs text-muted">{gc.nameThOptional}</span>
-        </label>
+        <LabelInputs
+          column="name"
+          label={gc.name}
+          idPrefix="add-group"
+          className={field}
+          values={nameLabels}
+          onChange={(l, text) => setNameLabels((prev) => ({ ...prev, [l]: text }))}
+        />
         <label className="flex flex-col gap-1 text-foreground">
           {gc.icon}
           <select value={icon} onChange={(e) => setIcon(e.target.value)} className={field}>
