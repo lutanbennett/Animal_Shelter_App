@@ -25,6 +25,8 @@ create table if not exists public.login_pay_settings (
 );
 comment on table public.login_pay_settings is 'Per sign-in, per shelter: listed as someone who can have paid for a bill (0613). Chooses who is listed; grants nothing.';
 
+grant select, insert, update, delete on public.login_pay_settings to authenticated;
+grant all on public.login_pay_settings to service_role;
 alter table public.login_pay_settings enable row level security;
 do $$
 declare t text := 'login_pay_settings'; cmd text;
@@ -51,7 +53,7 @@ select s.shelter_id, s.user_id,
           from public.user_roles u group by u.shelter_id, u.user_id) s
 on conflict (shelter_id, user_id) do nothing;
 
--- Contacts: only ever turns ON, so a re-run leaves anything a person switched off after the first run off only if it no longer matches.
+-- Contacts: only turns ON (carers and anyone named on a bill); a re-run can switch such a contact back on if a person had switched it off.
 update public.contacts c set can_pay_for_things = true
  where not c.can_pay_for_things
    and (exists (select 1 from public.placement_history ph where ph.carer_id = c.id and ph.placement_type = 'Foster' and ph.end_date is null)
