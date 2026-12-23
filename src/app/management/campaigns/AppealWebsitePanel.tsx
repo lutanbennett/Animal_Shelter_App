@@ -6,7 +6,6 @@ import { Check, Circle } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { TextApprovalButtons } from "@/components/TextApprovalButtons";
-import { approvePhotos } from "@/app/photos/approve/actions";
 import { moveAppeal } from "./actions";
 
 type Props = {
@@ -16,14 +15,9 @@ type Props = {
   published: boolean;
   /** The appeal has words to show (publishBlocker is null). */
   hasStory: boolean;
-  /** Photos chosen for the appeal. */
-  chosenCount: number;
-  /** Attachment ids of chosen photos not yet approved. */
-  waitingPhotoIds: string[];
   /** appeals.text_approval. */
   textState: string | null;
   /** Each control is drawn only when its own action's activity allows it (appeal.run is the page's own gate). */
-  canApprovePhotos: boolean; // photos.approve, asked by approvePhotos
   canApproveText: boolean; // text.approve, asked by setTextApproval
 };
 
@@ -32,15 +26,14 @@ export function AppealWebsitePanel(p: Props) {
   const { t } = useI18n();
   const w = t.appealsAdmin.website;
   const router = useRouter();
+  /** Photos are not a row: the database refuses to put a photo that is waiting for approval on an appeal (appeal_photos guard), so a chosen photo is always approved. */
   const [pending, startTransition] = useTransition();
-  const photosCall = useWriteCall();
   const moveCall = useWriteCall();
   const [error, setError] = useState<string | null>(null);
 
-  const photosDone = p.waitingPhotoIds.length === 0;
   const wordsDone = p.textState === "public_ok";
   const closed = p.status === "closed";
-  const outstanding = [!p.hasStory, !photosDone, !wordsDone, !p.published].filter(Boolean).length;
+  const outstanding = [!p.hasStory, !wordsDone, !p.published].filter(Boolean).length;
 
   function run(fn: () => Promise<{ ok: true } | { ok: false; error: string }>) {
     setError(null);
@@ -68,15 +61,6 @@ export function AppealWebsitePanel(p: Props) {
       <p data-testid="website-readiness" className="text-sm text-foreground">{p.published ? w.live : outstanding === 0 ? w.ready : w.left(outstanding)}</p>
       <ul className="divide-y divide-border">
         {row(p.hasStory, p.hasStory ? w.storyDone : w.storyMissing)}
-        {row(
-          photosDone,
-          p.chosenCount === 0 ? w.noPhotos : photosDone ? w.photosDone : w.photosWaiting(p.waitingPhotoIds.length),
-          !photosDone ? (
-            p.canApprovePhotos ? (
-              <button type="button" disabled={pending} className={btn} onClick={() => run(() => photosCall((id) => approvePhotos(p.waitingPhotoIds, id)))}>{w.approvePhotos}</button>
-            ) : <span className="text-sm text-muted">{w.needsApprover}</span>
-          ) : undefined,
-        )}
         {row(
           wordsDone,
           wordsDone ? w.wordsDone : p.textState === "private_only" ? w.wordsPrivate : w.wordsWaiting,

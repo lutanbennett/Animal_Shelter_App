@@ -45,7 +45,7 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
     canSeeGifts ? loadRaised(supabase, [appeal.id]) : Promise.resolve(null),
     supabase
       .from("attachments")
-      .select("id, drive_file_id, file_name, sub_folder, approved_at")
+      .select("id, drive_file_id, file_name, sub_folder")
       .eq("owner_type", "resident")
       .eq("owner_id", appeal.resident_id)
       .order("uploaded_at", { ascending: true })
@@ -94,8 +94,6 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
     .filter((c) => candidates.some((x) => x.attachmentId === c.attachment_id))
     .map((c) => ({ attachmentId: c.attachment_id, isCover: c.is_cover, isGraphic: c.is_graphic, medicalOk: c.medical_ok }));
 
-  const chosenIds = new Set(chosen.map((c) => c.attachmentId));
-  const waitingPhotoIds = (attachments.data ?? []).filter((x) => chosenIds.has(x.id) && !x.approved_at).map((x) => x.id);
   const { data: textRow } = await supabase.from("appeals").select("text_approval").eq("id", appeal.id).maybeSingle<{ text_approval: string | null }>();
 
   const raised = raisedMap?.get(appeal.id);
@@ -171,10 +169,7 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
         status={appeal.status}
         published={appeal.published}
         hasStory={!publishBlocker(appeal)}
-        chosenCount={chosen.length}
-        waitingPhotoIds={waitingPhotoIds}
         textState={textRow?.text_approval ?? null}
-        canApprovePhotos={can(perms, "photos.approve")}
         canApproveText={can(perms, "text.approve")}
       />
       <AppealForm mode="edit" appealId={appeal.id} initial={initial} raised={raised?.raised ?? 0} />
