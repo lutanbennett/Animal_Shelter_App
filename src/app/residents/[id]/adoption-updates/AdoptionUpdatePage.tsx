@@ -61,6 +61,25 @@ export async function AdoptionUpdatePage({
   const update = updateResult?.data?.[0] ?? null;
   if (updateId && !update) notFound();
 
+  let waitingPhotoIds: string[] = [];
+  let textState: string | null = null;
+  if (update) {
+    const [{ data: textRow }, { data: waiting }] = await Promise.all([
+      supabase.from("adoption_updates").select("text_approval").eq("id", update.id).maybeSingle<{ text_approval: string | null }>(),
+      supabase
+        .from("attachments")
+        .select("id")
+        .eq("owner_type", "resident")
+        .eq("owner_id", residentId)
+        .eq("adoption_update_id", update.id)
+        .is("approved_at", null)
+        .is("private_only_at", null)
+        .returns<{ id: string }[]>(),
+    ]);
+    textState = textRow?.text_approval ?? null;
+    waitingPhotoIds = (waiting ?? []).map((r) => r.id);
+  }
+
   const displayName = resident.thai_name
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
@@ -88,7 +107,16 @@ export async function AdoptionUpdatePage({
         <p className="text-sm text-muted">{a.formSubtitle}</p>
       </div>
 
-      {!blocked && updateId && <TextApprovalBar kind="adoption_update" id={updateId} />}
+      {!blocked && update && (
+        <AdoptionUpdateWebsitePanel
+          updateId={update.id}
+          shared={update.share_publicly}
+          waitingPhotoIds={waitingPhotoIds}
+          textState={textState}
+          canApprovePhotos={can(perms, "photos.approve")}
+          canApproveText={can(perms, "text.approve")}
+        />
+      )}
       {blocked ? (
         <p className="rounded-lg border border-border bg-surface p-4 text-sm text-muted">
           {blocked}
