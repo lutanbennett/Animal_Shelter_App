@@ -11,7 +11,7 @@
 | PR | pending: number known once opened |
 | Tested by / date | Claude / 2026-12-23 |
 | Carries a migration? | yes — `0611_origin_archive.sql` |
-| Tested at SHA | SHA_PLACEHOLDER |
+| Tested at SHA | 646329b4e |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` closing lines:
 
 ```
-GATES_PLACEHOLDER
+=== gates: typecheck exited 0 after 21s
+=== gates: lint exited 0 after 180s
+=== gates: test exited 0 after 161s
+=== gates: build exited 0 after 115s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -126,6 +130,7 @@ GATES_PLACEHOLDER
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
 | 1 | low | Archive button had no icon, crashed the origin page render | fixed before the PR |
+| 2 | low | UAT refresh plan had no rule for group_origins.archived_by (a test failed) | fixed in worker/uat-refresh-plan.mjs |
 
 ## Left for manual verification
 
