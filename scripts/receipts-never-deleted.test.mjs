@@ -31,7 +31,7 @@ test("attachment deletes never touch a bill or visit receipt", () => {
   // A delete on attachments must name what it removes: a non-receipt owner, or a visit's report purpose. One that names
   // a receipt owner, or names nothing, fails. (A receipt owner: bill, bill_inbox, stock_receipt, stock_delivery, or a visit's bill purpose.)
   const receiptOwner = /owner_type["'`]?,?\s*["'`](bill|bill_inbox|stock_receipt|stock_delivery)["'`]/;
-  const named = /owner_type["'`]?,?\s*["'`](maintenance|project|event|blood_test|procedure|resident)["'`]|purpose["'`]?,?\s*["'`]report["'`]|owner_type\s*:\s*["'`](maintenance|project|event|blood_test|procedure|resident)/;
+  const named = /owner_type["'`]?,?\s*["'`](maintenance|project|event|blood_test|procedure|resident|group_origin)["'`]|purpose["'`]?,?\s*["'`]report["'`]|owner_type\s*:\s*["'`](maintenance|project|event|blood_test|procedure|resident|group_origin)/;
   // Reviewed exceptions, each with its reason. A new one needs a reason and a person's say-so.
   const known = {
     "src/app/api/events/[id]/photos/route.ts": "rolls back the upload it just made for a fundraising event photo; not a receipt",

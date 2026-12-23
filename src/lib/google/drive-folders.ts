@@ -31,6 +31,8 @@ export const BILLS_PATH = [FINANCES_FOLDER, "Bills"] as const;
 export const FOUNDATION_PAPERS_PATH = [FINANCES_FOLDER, "Foundation papers"] as const;
 /** Projects/Events/<year>/<date title>: an event is a project (it has a start and a finish). */
 export const EVENTS_PATH = [PROJECTS_FOLDER, "Events"] as const;
+/** Projects/Origins/<origin name>: the photos and videos of where a group of animals came from (0609, #ostry). */
+export const ORIGINS_PATH = [PROJECTS_FOLDER, "Origins"] as const;
 /** Projects/Community Outreach/<yyyy-mm>. "Community Outreach" is a seeded project category (0034) and keeps its name. */
 export const OUTREACH_PATH = [PROJECTS_FOLDER, "Community Outreach"] as const;
 export const WEBSITE_UPDATES_PATH = [WEBSITE_FOLDER, "Updates"] as const;

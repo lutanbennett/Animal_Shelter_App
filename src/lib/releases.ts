@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "There is now an Origins page in Settings: list the places groups of animals came from, fix a misspelt name, set the date, write the story, and add the rescue photos and videos. They show on that page only, never on an animal's own gallery, and nothing there is public.", cards: ["edit_origins"] },
   { text: "An enclosure's description (for example Hallway Small Dogs Only) now shows after its name on the Enclosures list, and can be edited in Settings. The tag still carries the short name only. The tag page also has a zone filter, so one download is one zone.", cards: ["enclosures"] },
   { text: "An animal\u2019s page and its Edit page open again, instead of showing \"This page couldn\u2019t load\".", cards: ["view_residents", "residents"] },
   { text: "Making a bill from a payment slip now remembers the name printed on the slip for the supplier you chose, so the next slip with that name is matched to it. If the same name is later chosen for two suppliers, it asks you instead of picking one.", cards: ["suppliers"] },

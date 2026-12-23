@@ -312,6 +312,16 @@
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."
     },
     {
+      "id": "src/app/api/origins/[id]/videos/finish/route.ts#handlePost",
+      "classification": "filtered",
+      "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and the video_uploads insert stamps shelter_id explicitly; with no acting shelter the call refuses or returns nothing. The caller is also checked for reference.origins before any read."
+    },
+    {
+      "id": "src/app/api/origins/[id]/videos/start/route.ts#handlePost",
+      "classification": "filtered",
+      "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and the video_uploads insert stamps shelter_id explicitly; with no acting shelter the call refuses or returns nothing. The caller is also checked for reference.origins before any read."
+    },
+    {
       "id": "src/app/api/reels/start/route.ts#handlePost",
       "classification": "filtered",
       "reason": "Reads and writes carry .eq(\"shelter_id\", acting shelter) and inserts stamp shelter_id explicitly (a service-role write is not stamped by the database); with no acting shelter the call refuses or returns nothing. The adopter scope (adopter_may_submit placement) is unchanged: this only adds the shelter fence."

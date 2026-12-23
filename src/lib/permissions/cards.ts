@@ -72,6 +72,7 @@ export type NewCardKey =
   | "correct_bills"
   | "close_deposits"
   | "drive_links"
+  | "edit_origins"
   | "tax_pack"
   | "record_bill"
   | "review_hub"
@@ -556,6 +557,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   view_expenses: { includes: [], bundle: [{ activity: "reports.expenses", level: "read" }], opens: "/management/expenses" },
   // 0557 (#00e3u, Lutan 2026-12-17): the accountant's tax pack. Read only. reports.expenses is what the expense functions and the
   // bill photos ask; reports.finance opens the pack and the issued donation receipts. Given to no role.
+  // 0609 (#ostry): the origins screen. Edit changes name, date, story and the origin's photos and videos; Read lists them. Given to no role.
+  edit_origins: { includes: [], bundle: [{ activity: "reference.origins", level: "edit" }], opens: "/admin/origins" },
   tax_pack: {
     includes: [],
     bundle: [{ activity: "reports.finance", level: "read" }, { activity: "reports.expenses", level: "read" }],
@@ -646,6 +649,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   correct_bills: (t) => t.appHome.cards.correctBills,
   close_deposits: (t) => t.appHome.cards.closeDeposits,
   drive_links: (t) => t.appHome.cards.driveLinks,
+  edit_origins: (t) => t.appHome.cards.editOrigins,
   tax_pack: (t) => t.appHome.cards.taxPack,
   record_bill: (t) => t.appHome.cards.recordBill,
   review_hub: (t) => t.appHome.cards.reviewHub,

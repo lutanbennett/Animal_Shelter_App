@@ -376,6 +376,8 @@ const PINNED = {
   "/admin/who-does-what/simulate": { guards: ["if (!perms?.isAdmin) refuseFor(perms)"], decides: [] },
   // Settings → Diets, the recipe book (diets-recipe-book): the one guard /admin/diets asks, diets.settings since 0340 (#d3cw7).
   "/admin/diets/[id]": { guards: ['requirePermission("diets.settings")'], decides: [] },
+  // Settings → Origins (0609, #ostry): the list and one origin open at read; Add, Remove and Save are drawn and accepted only at edit.
+  "/admin/origins/[id]": { guards: ['requirePermission("reference.origins", "read")'], decides: ["reference.origins"] },
   "/admin/diets/ingredients": { guards: ['requirePermission("diets.settings")'], decides: [] },
   "/admin/diets/ingredients/[id]": { guards: ['requirePermission("diets.settings")'], decides: ["stock.diets:read"] },
   // Settings → Website → Pages → Edit: one public page's wording and the photo beside its heading,

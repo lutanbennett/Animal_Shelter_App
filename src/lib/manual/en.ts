@@ -2907,6 +2907,16 @@ const manual: Manual = {
           },
         },
         {
+          id: "origins",
+          title: "Origins",
+          activity: "reference.origins",
+          path: "Settings → Origins",
+          steps: [
+            "The places groups of animals came from. An origin is made when an animal is registered, so a misspelt one is fixed here: open it, change the Name, Date or Story and press Save.",
+            "Add a photo or Add a video to keep the rescue footage with the origin. It shows on this page only, never on an animal's own gallery, and nothing here is public. Remove takes one out.",
+          ],
+        },
+        {
           id: "blood-test-types",
           title: "Blood test types",
           activity: "reference.types",
