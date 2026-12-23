@@ -51,5 +51,7 @@ begin
     end if;
   end loop;
   raise notice 'shelter-less rows: % visible', (select count(*) from _lt l where l.table_name = 'features');
-end $$;
+  -- Restated #hrsix: every assertion above raises on failure, but the file used to end quietly, which the runner (it passes only on HARNESS OK) reads as a failure.
+  raise exception 'HARNESS OK translation counts: page and What is waiting agree before and after approving, no other shelter visible';
+end $;
 rollback;

@@ -1,0 +1,18 @@
+# 2026-12-23 — The six unlisted failing harnesses told apart, and `canDoJob(/admin)` asked of cards (`#hrsix`, `#rjadm`)
+
+Five stale and restated, one real fault. Nothing was loosened: each restated harness proves what it was written for, against today's schema. Run against the test database, each in its own begin/rollback.
+
+| Harness | Verdict | Error before | Evidence |
+|---|---|---|---|
+| 0512_views_expose_labels | stale, restated | `zones.name_th` does not exist | 0600 dropped every `_th` column. It now writes `labels` and checks each view's entry against the source row's. `picker_zones` is gated by `has_permission()` since 0600, which a claim-less harness fails, so it is only checked to still answer; its `zone_name` twin is proved through `public_enclosures`. `site_content.id` is not unique across shelters, so rows are matched on the three entries, not on id |
+| organisation_clinic_switch | stale, restated | `suppliers.is_clinic` does not exist | 0601 (one vet flag) replaced it with `is_vet`; same behaviour proved, same asserts |
+| mulng_t8_languages | stale (never asserted), restated | ended by raising `HARNESS RESULT` whatever happened | the report was right (French and Thai drafts land, English refused, discarding French leaves the Thai draft). It now asserts those lines and ends `HARNESS OK` |
+| translation_counts | stale (never ended on OK), restated | returned `[]` | every assertion already raised on failure and held; it just ended quietly, which the runner reads as failure. It now ends `HARNESS OK` |
+| rvhub_waiting_counts | stale (report only), restated | ended on a report table | the report had no `DIFFERENT` row; the two `-` rows were `bills.review+slips` on the screen against `bills.review` and `bills.slips` kept apart by the hub function (52 = 48 + 4). It now asserts screen equals What is waiting (with that sum), hub-card-only login equals the internal answer, other shelter / no role / queue-card-only get no rows, no direct queue read, anon refused, a queue card changes no number |
+| **0586_held_bill_photos** | **REAL FAULT** | `a bill with a held photo is still awaiting its document` | `records_awaiting_document` lost its `and not record_file_is_held('bill', b.id, null)` line: 0586 added it, 0593 kept it, **0605 (`save_bill_shelter_tax_rate`) rebuilt the view from an older body and dropped it** (0605's view has the line for visit and maintenance holds only). A held bill photo therefore still shows its bill as awaiting its document. Left on `STALE.json` with the fault named. Fixing it is a migration, which this batch does not carry: for the planner to file |
+
+## `#rjadm`: `canDoJob(/admin)`
+
+Which pages: the `/admin` landing opens for whoever holds the card of any page under it (`eligibility.ts` RULES). On the migration-built cells the check reads, staff and volunteer reach it through the import pages: `resident.register` (`/admin/setup/import/residents`), `contacts.add` (`/admin/setup/import/contacts`) and `placement.move` (`/admin/setup/import/placements`), all at Edit. That is intended: those pages are card-governed and the landing is defined as open to the union. PR #2704 made `/admin/setup` Admin-only and did not change the answer (the check still failed before this change).
+
+So the case is no longer held to a role snapshot (it is excluded from the legacy-table loop, with the reason beside it). It is asked of cards instead: for every need `needsForLinks(["/admin"])` returns, a login holding exactly that card can do an `/admin` job (M2); a card no `/admin` page asks (`stock.count`) opens nothing (M3); no card and no role open nothing (M4, M5); and `/admin/zones` is decided by its own card, not the landing's (M6).

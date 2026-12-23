@@ -30,7 +30,7 @@ register(
         return next(spec, ctx);
       }`),
 );
-const { canDoJob, rolesForJob, jobIsRestricted, JOB_NEEDS, needKey } = await import(
+const { canDoJob, rolesForJob, jobIsRestricted, JOB_NEEDS, needKey, needsForLinks } = await import(
   pathToFileURL(join(process.cwd(), "src/lib/recurring-jobs/eligibility.ts")).href
 );
 
@@ -146,11 +146,27 @@ eq("F3 asked only about volunteer: only volunteer", rolesForJob("/stocktake", { 
 // The 2026-10-25 removal of the by-name refusal: /residents asks for no cell, so a doctor and a public viewer pass it.
 const MOVED_BY_CELLS = { "canDoJob(/admin)": { management: true }, "canDoJob(/residents)": { doctor: true, public_viewer: true } };
 const fixture = JSON.parse(readFileSync(join(process.cwd(), "scripts/fixtures/legacy-predicates.json"), "utf8"));
-for (const [id, table] of Object.entries(fixture).filter(([id]) => id.startsWith("canDoJob("))) {
+// canDoJob(/admin) is NOT held to the role snapshot any more (#rjadm): the /admin landing opens for whoever holds the card
+// of ANY page under it (eligibility.ts RULES), and the import pages under /admin/setup/import are card-governed
+// (resident.register, contacts.add, placement.move), so which roles pass depends on which cards they hold, not on a role.
+// It is asked of cards below instead.
+for (const [id, table] of Object.entries(fixture).filter(([id]) => id.startsWith("canDoJob(") && id !== "canDoJob(/admin)")) {
   const link = id.slice("canDoJob(".length, -1);
   const got = Object.fromEntries(Object.keys(table).map((r) => [r, canDoJob(r === "null" ? null : r, link, eligibility)]));
   eq(`L ${id} equals the table written before the conversion`, got, { ...table, ...MOVED_BY_CELLS[id] });
 }
+
+// #rjadm: the /admin landing, asked of CARDS. A login holding exactly one card is a role key that appears under only that need.
+const adminNeeds = needsForLinks(["/admin"]);
+eq("M1 /admin: some card under it is asked about", adminNeeds.length > 0, true);
+for (const need of adminNeeds) {
+  const k = needKey(need);
+  eq(`M2 /admin opens for a login holding only ${k}`, canDoJob("x", "/admin", { [k]: ["x"] }), true);
+}
+eq("M3 /admin: a card no /admin page asks (stock.count) opens nothing", canDoJob("x", "/admin", { "stock.count:edit": ["x"] }), false);
+eq("M4 /admin: no card at all", canDoJob("x", "/admin", {}), false);
+eq("M5 /admin: nobody", canDoJob(null, "/admin", { "resident.register:edit": ["x"] }), false);
+eq("M6 /admin/zones is decided by its own card, not the landing's", canDoJob("x", "/admin/zones", { "resident.register:edit": ["x"] }), false);
 
 if (fails) {
   console.error(`\n${fails} case(s) failed.`);

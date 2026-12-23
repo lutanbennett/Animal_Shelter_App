@@ -174,8 +174,27 @@ begin
   insert into _rep select 'T7 owner / security definer / grantees', pg_get_userbyid(proowner) || ' / ' || prosecdef || ' / ' || coalesce(proacl::text, 'null') from pg_proc where oid = 'public.waiting_counts()'::regprocedure;
   insert into _rep select 'T7 internal fn grantees', coalesce(proacl::text, 'null') from pg_proc where oid = 'private.waiting_counts_for(uuid)'::regprocedure;
 end $t$;
-select 'A '||coalesce(s.k,f.queue) k, s.screen::text, f.waiting::text, case when s.screen is not null and f.waiting is not null and s.screen = f.waiting then 'same' when s.screen is null or f.waiting is null then '-' else 'DIFFERENT' end verdict
-  from _scr s full join (select * from _exp) f on f.queue = s.k
-union all select 'B '||k, v, null, null from _rep
-order by 1;
+-- Restated #hrsix: this used to END with a report table and assert nothing, so the runner (it passes only on HARNESS OK) always failed it.
+-- Now it asserts. The screen counts bills.review and bills.slips as one queue ('bills.review+slips'); the hub function keeps them apart.
+do $z$
+declare bad text; scr int; wt int; rv text;
+begin
+  select string_agg(s.k || ': screen ' || s.screen || ' <> waiting ' || f.waiting, '; ') into bad
+    from _scr s join _exp f on f.queue = s.k where s.screen is distinct from f.waiting;
+  if bad is not null then raise exception 'HARNESS FAIL screen and What is waiting disagree: %', bad; end if;
+  select screen::int into scr from _scr where k = 'bills.review+slips';
+  select coalesce(sum(waiting),0)::int into wt from _exp where queue in ('bills.review', 'bills.slips');
+  if scr is distinct from wt then raise exception 'HARNESS FAIL bills.review+slips screen % <> review + slips waiting %', scr, wt; end if;
+  select r.v into rv from _rep r where k like 'T1 hub-card-only login: rows%';
+  if rv is null or rv not like '% / true' then raise exception 'HARNESS FAIL hub-card login differs from the internal answer: %', rv; end if;
+  select string_agg(r.k || '=' || r.v, '; ') into bad from _rep r
+   where (r.k like 'T2 %' or r.k like 'T3 login%' or r.k like 'T3b %') and r.v <> '0';
+  if bad is not null then raise exception 'HARNESS FAIL rows where none are allowed: %', bad; end if;
+  select string_agg(r.k || '=' || r.v, '; ') into bad from _rep r where r.k like 'T1 same login reads%' and r.v <> '0 / 0 / 0';
+  if bad is not null then raise exception 'HARNESS FAIL hub card alone read a queue directly: %', bad; end if;
+  if not exists (select 1 from _rep where k = 'T4 anon call' and v like 'refused%') then raise exception 'HARNESS FAIL anon was not refused'; end if;
+  select r.v into rv from _rep r where k like 'T5 %';
+  if rv is null or rv not like '% / true' then raise exception 'HARNESS FAIL a queue card changed the numbers: %', rv; end if;
+  raise exception 'HARNESS OK rvhub waiting counts: screen = What is waiting, locks hold';
+end $z$;
 rollback;

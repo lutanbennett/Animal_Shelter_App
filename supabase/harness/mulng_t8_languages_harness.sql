@@ -1,4 +1,4 @@
--- #mulng t8 harness (0608): draft and read a label in a second language code. Everything rolls back; the result is raised as an error.
+-- #mulng t8 harness (0608), restated #hrsix: draft and read a label in a second language code. Everything rolls back; the result is raised as an error.
 -- Run: node scripts/run-harness.mjs supabase/harness/mulng_t8_languages_harness.sql
 begin;
 do $$
@@ -32,6 +32,11 @@ begin
   rep := rep || 'after discarding fr, th draft still=' || coalesce(thdt,'NULL') || E'\n';
   if dt is distinct from 'harness-fr' or thdt is distinct from 'harness-th' then rep := rep || E'MISMATCH\n'; end if;
   reset role;
-  raise exception E'HARNESS RESULT\n%', rep;
+  -- Restated #hrsix: this used to END by raising its report whatever happened, so the runner (which passes only on HARNESS OK) always failed it.
+  -- It now asserts each line it reported: both drafts landed, English is refused, discarding French leaves the Thai draft alone.
+  if tbl is null or rid is null then raise exception E'no label row to draft on\n%', rep; end if;
+  if rep like '%MISMATCH%' or rep like '%en: NOT refused%' or rep not like '%en refused: label.bad_language%' then
+    raise exception E'HARNESS FAIL\n%', rep; end if;
+  raise exception E'HARNESS OK\n%', rep;
 end $$;
 rollback;
