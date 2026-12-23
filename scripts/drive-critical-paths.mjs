@@ -68,16 +68,19 @@ try {
     await page.locator('input[name="bill-invoice-number"]').fill(invoice);
     await page.locator('select[name="line-type"]').first().selectOption({ label: "Other" }); // a utility type would demand a property
     await page.getByRole("button", { name: /save the bill/i }).click();
-    await page.waitForTimeout(8000);
-    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/after-save.png", fullPage: true });
-    // a server action takes seconds
-    await page.goto(base + "/bills/list");
-    await page.waitForLoadState("networkidle");
-    await page.getByPlaceholder(/INV-0042/).fill(invoice);
-    await page.getByRole("button", { name: /^find$/i }).click();
-    await page.waitForTimeout(6000);
-    const text = await page.locator("body").innerText();
-    need(text.includes(invoice), "bill not found by its invoice number after reload");
+    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/after-save.png", fullPage: true }).catch(() => {});
+    // The save is a server action and takes seconds on a loaded machine: reload and look again, up to 5 times, rather than guess one wait.
+    let found = false;
+    for (let attempt = 0; attempt < 5 && !found; attempt++) {
+      await page.waitForTimeout(6000);
+      await page.goto(base + "/bills/list");
+      await page.waitForLoadState("networkidle");
+      await page.getByPlaceholder(/INV-0042/).fill(invoice);
+      await page.getByRole("button", { name: /^find$/i }).click();
+      await page.waitForTimeout(4000);
+      found = (await page.locator("body").innerText()).includes(invoice);
+    }
+    need(found, "bill not found by its invoice number after reload");
   });
 } finally {
   await browser.close();

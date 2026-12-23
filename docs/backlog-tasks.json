@@ -2992,9 +2992,8 @@
   {
    "id": "t4",
    "text": "Drive three or four critical paths in a real browser on every build - sign in, save a resident, save a bill",
-   "state": "buildable",
-   "since": "2026-12-16",
-   "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading."
+   "detail": "THE TOOLING IS ALREADY IN THE REPO AND NEEDS NO INSTALL: playwright-core is in node_modules and scripts/lib/driven-session.mjs loads a signed-in session into headless Chrome (docs/decisions/2026-11-21-driving-a-browser-proof.md). A handful of driven paths catch the class of fault no unit test sees - the button that is drawn but whose action is refused, the form that saves nothing, the page that renders empty because the shelter header was not sent. KEEP IT TO THREE OR FOUR: a browser suite that grows becomes the slowest and flakiest thing in the build and then gets switched off, which is worse than never having had it. Prove each by saving, reloading and reading the value back, not by the page loading.",
+   "done": "2026-12-23"
   },
   {
    "id": "t5",
