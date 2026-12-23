@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { can, entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { ROUTES, canOpen, offersSection, opensAnyIn, routeFor } from "@/lib/permissions/routes";
+import { ROUTES, canOpen, opensAnyIn, routeFor } from "@/lib/permissions/routes";
 import { todayIso } from "@/lib/format";
 import { countMyUrgentAccessRequests } from "@/lib/my-tasks/access-requests";
 import { countMyUrgentMaintenance } from "@/lib/my-tasks/maintenance";
@@ -45,11 +45,8 @@ export async function NavPane() {
     <NavLinks
       // A landing opens for whoever may open one page in its section: the question its guard asks.
       canSettings={opensAnyIn(perms, "settings")}
-      canManagement={opensAnyIn(perms, "management")}
       // The activities the page itself asks (photos.approve opens it; website.approve is its page-changes tab). Admin passes both with no card.
       canApprove={can(perms, "photos.approve") || can(perms, "website.approve")}
-      // Two or more pages, or one with no home tile of its own; a single page with a tile would only repeat it.
-      canOperations={offersSection(perms, "operations")}
       // The list is the whole record: a login with no read of it would open an empty list (requireFullResident asks the same).
       hasTasks={can(perms, "recurring.do_own")}
       canAppointments={opens("/appointments")}

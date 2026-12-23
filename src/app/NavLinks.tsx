@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { NAV_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { ROUTES, routeFor, sectionOf, type Section } from "@/lib/permissions/routes";
+import { ROUTES, routeFor, type HubKey } from "@/lib/permissions/routes";
 import { subjectMenuFor } from "@/lib/menu/subject-menu";
 import { useMobileNav } from "./MobileNavContext";
 
@@ -21,8 +21,15 @@ type NavItem = {
   also?: string[];
 };
 
-/** The registered pages a section's landing lists, so its entry lights up on any of them. */
-const sectionPaths = (section: Section) => ROUTES.filter((r) => sectionOf(r) === section).map((r) => r.path);
+/** One icon per subject heading (layout only). */
+const SUBJECT_ICON: Record<HubKey, keyof typeof NAV_ICONS> = {
+  residents: "residents",
+  money: "management",
+  place: "enclosures",
+  people: "contacts",
+  publicFace: "projects",
+  shelter: "settings",
+};
 
 /**
  * The link the current page belongs to: the longest href that is the path
@@ -40,9 +47,7 @@ function activeHref(pathname: string, items: NavItem[]): string | undefined {
 
 export function NavLinks({
   canSettings,
-  canManagement,
   canApprove,
-  canOperations,
   hasTasks,
   canAppointments,
   urgentCount,
@@ -50,12 +55,8 @@ export function NavLinks({
 }: {
   /** Opens any page in the Settings section: the Settings link. */
   canSettings: boolean;
-  /** Opens any page in the Management section: the Management link. */
-  canManagement: boolean;
   /** May approve what waits on /photos/approve (photos.approve or website.approve): the approval queue's link. */
   canApprove: boolean;
-  /** Opens any page in the Operations section: its link (opensAnyIn, the landing's own guard). */
-  canOperations: boolean;
   /**
    * Has recurring jobs of their own (recurring.do_own): My tasks leads the menu.
    * Without it the menu leads with Appointments, as a doctor's does.
@@ -114,33 +115,11 @@ export function NavLinks({
           : []),
       // The fixed links the registry marks `sidebar: "lead"` (Residents), drawn for whoever opens them.
       ...fixedLinks("lead"),
-      // The daily work (Lutan, 2026-10-08). Staff and volunteers have this
-      // section and no other: it opens for anyone who can open one tile.
-      ...(canOperations
-        ? [
-            {
-              href: "/operations",
-              label: t.nav.shelterOperations,
-              icon: NAV_ICONS.shelterOperations,
-              also: sectionPaths("operations"),
-            },
-          ]
-        : []),
     ],
     // No Assistant entry: the header button opens it on every screen, and
     // its slide-over links through to the full /assistant page
     // (docs/decisions.md, 2026-09-25).
     [
-      ...(canManagement
-        ? [
-            {
-              href: "/management",
-              label: t.nav.management,
-              icon: NAV_ICONS.management,
-              also: sectionPaths("management"),
-            },
-          ]
-        : []),
       // The approval queue. Its only other way in is a card's Home tile, which Admin (holding no cards) never gets.
       ...(canApprove ? [{ href: "/photos/approve", label: t.photoApproval.title, icon: NAV_ICONS.approve }] : []),
       // "Settings" is the menu's name for the /admin pages; the URL and the
@@ -171,20 +150,18 @@ export function NavLinks({
     ...fixedLinks("footer"),
   ];
 
-  // Every page this login may open, grouped by subject (#mgnav). Layout only: the cards decided openPaths.
-  const subjects = subjectMenuFor(
+  // One link per subject heading, to its hub page (#nvsix t3). The hub carries a sentence per page, so browsing lives there.
+  // A heading is drawn only if this login opens something under it (subjectMenuFor drops empty ones). Residents is the lead
+  // link to /residents, whose page draws that hub's tiles (#nvsix t6), so it is not drawn twice; a login that cannot open
+  // the list but opens a tile under Residents gets the heading, linked to the hub page.
+  const subjects: NavItem[] = subjectMenuFor(
     (p) => openSet.has(p),
     (p) => routeFor(p)?.label(t) ?? p,
-  ).map((g) => ({
-    key: g.key,
-    heading: t.nav.subjects[g.key],
-    items: g.paths.flatMap((p) => {
-      const route = routeFor(p);
-      return route ? [{ href: p, label: route.label(t), icon: route.icon }] : [];
-    }) as NavItem[],
-  }));
+  )
+    .filter((g) => !(g.key === "residents" && openSet.has("/residents")))
+    .map((g) => ({ href: `/hub/${g.key}`, label: t.nav.subjects[g.key], icon: NAV_ICONS[SUBJECT_ICON[g.key]], also: [] }));
 
-  const current = activeHref(pathname, [...groups.flat(), ...subjects.flatMap((g) => g.items), ...footerItems]);
+  const current = activeHref(pathname, [...groups.flat(), ...subjects, ...footerItems]);
 
   const renderLinks = (list: NavItem[]) =>
     list.map((item) => {
@@ -231,24 +208,7 @@ export function NavLinks({
       </div>
     ));
 
-  const renderSubjects = () =>
-    subjects.map((g) => (
-      <details
-        key={g.key}
-        open={g.items.some((i) => i.href === current) || undefined}
-        className="mt-1 border-t border-border pt-2"
-      >
-        <summary className="cursor-pointer rounded px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted hover:text-foreground">
-          {g.heading}
-        </summary>
-        <div className="mt-1 flex flex-col gap-1">
-          <Link href={`/hub/${g.key}`} className="rounded px-3 py-1 text-xs font-medium text-primary hover:underline">
-            {t.hubs.openHub}
-          </Link>
-          {renderLinks(g.items)}
-        </div>
-      </details>
-    ));
+  const renderSubjects = () => (subjects.length > 0 ? <div className="mt-1 flex flex-col gap-1 border-t border-border pt-2">{renderLinks(subjects)}</div> : null);
 
   return (
     <>
