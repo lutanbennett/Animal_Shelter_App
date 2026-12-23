@@ -1,55 +1,71 @@
-# Planner handover — edition `806`, 2026-12-23
+# Planner handover — edition `807`, 2026-12-23
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `805`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `804` back to `792` for them (`git show <commit>:docs/planner-handover.md`).
+**A delta against `806`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged; read `804` back to `792` for them (`git show <commit>:docs/planner-handover.md`). Everything in `806` stands unless this edition says otherwise.
 
-**Written late, on Lutan's request:** 18 planned streams merged since `805`, against the nine that trigger an edition. The planner let the count run past nine across two plans without offering it at nine. Next time, offer at nine.
+**Written on time this round:** the tenth plan's nine streams are the nine that trigger it. Lutan chose to plan the eleventh in the same chat first ("Plan here now"), then asked for this edition with batch 1 running.
 
 ---
 
 ## Where things stand
 
-- **The ninth plan (2026-12-23) is FINISHED.** All three batches merged; no plan is in flight. The next `/plan-day` plans from scratch.
-- **Mode both days: he starts each batch.** In practice he says "start the streams" and the planner starts them with the dials set; every start this edition was accepted.
-- **Batch 1A, the Fable code review of all of `src/`, is CLOSED (2026-12-23, report 36). Do not plan it again.** It ran in `C:\Development\Animal_Shelter_code-review` on `claude/code-review` and changed no code. **55 findings: Must 3, Should 19, Could 30, Won't 3.** The final report and to-do file are `code-review-report-hour36.pdf` and `code-review-backlog-hour36.md` in `C:\Users\Leidos\OneDrive\Desktop\code-review\`, with its own handover beside them; copies of the findings are in the main checkout's `.local/code-review/`. **The findings are in the backlog as four stories, one per priority (`#crmst`, `#crshd`, `#crcld`, `#crwnt`), each finding a task behind a first task that is Lutan's review of the list**: pick nothing from them until he has done that review. Seven security findings carry a vaguer title there because the repo is public. One Must (animal pages failing to load) was fixed by PR #2674; it still needs a release and a look at the live site. **Not reviewed: the database's own access rules in `supabase/migrations/`**, which the review named as the likeliest place for what is left; that would be a new piece of work and needs his yes.
+- **The tenth plan (2026-12-23) is FINISHED.** All nine merged (#2680-#2688).
+- **The eleventh plan (2026-12-23) is IN FLIGHT: eight streams, not nine.** Batch 2 has two because the other candidates edit the same navigation files. `.plan-day.md` holds it. Mode both plans: **he starts each batch**; he says "start the streams" and the planner starts them with the dials set. Every start today was accepted.
+  - **Batch 1, started:** icnsr-icon-search (#icnsr t1, port 3001), mulng-forms-rest (#mulng t11, 3002, "may need a migration"), nvsix-hub-contents (#nvsix t4+t5, 3003).
+  - **Batch 2, pending:** nvsix-sidebar-hubs (#nvsix t3+t6), wrtst-stale-harnesses (#wrtst t6).
+  - **Batch 3, pending:** nvsix-personal-layout (#nvsix t7, **its migration**), nvsix-manual-pages (#nvsix t9), fmspl-list-splits (#fmspl t5).
+- **The Fable code review is closed** (corrected into `806` by #2679): its 55 findings are the four stories `#crmst` `#crshd` `#crcld` `#crwnt`, each first task `decision` by Lutan. Not stream work until he picks.
+- **Both Bills epics remain blocked** on his bills review (#blimp t26), the Director session (#bbase t36), the photographs (#blimp t18), and, confirmed again by the rehearsal below, the ingredient map (#blimp t52) and the properties (#blimp t46).
 
-## Streams covered (merged, planned, since `805`): eighteen
+## Streams covered (merged, planned, since `806`): nine
 
-- **Seventh plan, batch 3:** deceased-visit-lock (#2655, `0603`), learned-names-animals (#2656), nav-registry (#2657).
-- **Eighth plan:** blimp-uat-accounts (#2660), waiting-trend (#2661, `0604`), residents-speed (#2662); logo-proxy (#2663), pi-swap (#2664), money-format (#2665, `0605`); enclosure-description-schema (#2666, `0606`), wpubl-presses (#2667), more-languages (#2668).
-- **Ninth plan:** assistant-card-refusal (#2669), country-settings (#2670, `0607`); label-drafting-languages (#2671, `0608`), home-waiting-counts (#2672), supplier-name-learning (#2673); enclosure-description-show (#2675), website-panel-more (#2676), origins-screen (#2677, `0609`).
-- **Not counted:** project-dates (ninth plan) stopped at step zero with nothing to build, so it opened no PR: the backfill script and its decision file were already on main (`a6cf387c6`). Also not counted: the ai-home worktree, set up then removed before any session ran (#ainav t4 says ask him first; he swapped in wpubl-presses).
-- **No usage figures in this edition.** All eighteen are read from their `stream-usage:` comments at the next morning's measurement. residents-speed (#2662) posted `tokens=unmeasured` (it did not call the usage tool).
+- **Tenth plan, batch 1:** ostry-resident-story (#2680), lrnnm-alias-tables (#2681), mulng-editor-panels (#2682).
+- **Batch 2:** evart-event-time (#2683, `0610`), wpubl-projects-residents (#2684), wrtst-driven-paths (#2685).
+- **Batch 3:** wpubl-adoption-updates (#2686), nvsix-six-hubs (#2687), ostry-archive-origin (#2688, `0611`).
+- **Not counted:** #2689 (the second UAT bills rehearsal write-up), an unplanned session's PR.
+
+## Usage, read 2026-12-23 from each PR's `stream-usage:` comment (all Sonnet 5.5, low: dials match every band)
+
+| stream | tokens | band | reading |
+|---|---|---|---|
+| ostry-resident-story | 174k | 155-200k | inside |
+| lrnnm-alias-tables | 200k | 170-290k | inside |
+| mulng-editor-panels | 223k | 340-460k | **not a reading: `finished=blocked`** (did 18 of 34 forms; stopped by its own judgement, well inside the band) |
+| evart-event-time | 207k | 190-265k | inside |
+| wpubl-projects-residents | 211k | 220-290k | under |
+| wrtst-driven-paths | 210k | 250-320k | under |
+| wpubl-adoption-updates | 187k | 180-230k | inside |
+| nvsix-six-hubs | 228k | 340-460k | **far under** |
+| ostry-archive-origin | 197k | 190-265k | inside |
+
+- **Floor (`tokens − messages`): 110.7-112.0k** across the nine, against 110.0-111.4k on 2026-12-19. Three readings of exactly 110.7k (evart, nvsix, ostry-archive). Recorded, no cause offered.
+- **Three unders, and a pattern worth one sentence:** all three were priced on rows that assume discovery (replicated surface, instrument, Large), but each had a merged pattern or a design file handed over in the brief. nvsix-six-hubs at 228k against "Large" is the clearest: t1's registry made it routing, not a rebuild. **Do not lower the rows on three readings;** band a stream with a merged twin one row cheaper and see whether it holds.
+- **No stream was interrupted;** the one nudge was #2687 going CONFLICTING after its siblings merged (it synced and merged on the planner's message).
 
 ## Due at the next release
 
-- **Migrations `0599` to `0609` to production and UAT** (`0599`-`0602` were already owed in `805`). `0600`'s column-versus-`labels` count on production still comes first. `0604`, `0607`, `0608` and `0609` each change a function or policy that code merged after it calls, so each must be applied **before** the Worker deploy.
-- **The new card `edit_origins` (#2677) is held by no role.** Settings → Origins is reachable only by Admin until he gives the card to someone.
+- **Migrations `0599` to `0611` to production and UAT.** `806`'s order stands (`0600`'s count first; `0604`, `0607`, `0608`, `0609` before the Worker deploy). **Add `0610` and `0611`, both before the deploy:** the event form reads `start_time`/`end_time`/`map_url`, and the intake page now selects `group_origins.archived_at`.
+- **UAT is behind `main` on migrations:** the rehearsal measured `0604`-`0610` missing, and `0611` has merged since.
+- `806`'s note on `edit_origins` (held by no role) stands; #2688's Archive/Restore also asks it.
 
 ## Asked or offered, and not answered
 
-- Everything listed under `805` still stands.
-- **#blimp t44 was ANSWERED, and the answer is not yet on the backlog:** "At its location" (2026-12-22, in the plan question). Record it on the task in his words.
-- **#regst t10** stays open on his questions: donation, shop and receipt screens still print baht (`price_thb`; receipts were decided Thai), recorded in `docs/decisions/2026-12-22-currency-outside-bills.md`; and the Australia browser pass was not run.
+- Everything under `805` and `806` still stands, including **#blimp t44's answer ("At its location") still not written onto the task.**
+- **#ostry t3's open question, raised by #2680:** should the PUBLIC adoption page carry the same origin-story link the resident page now has (the item recommends yes)? Not yet put to him.
+- **#wrtst t4, raised by #2685:** the driven-path runner (`scripts/drive-critical-paths.mjs`) is local only. Running it in CI needs a CI-only database with its own secret and a PR job that serves the app. Options not yet put to him.
 
 ## Found, worth knowing (not filed: offer each to him first, as `CLAUDE.md` 2026-12-21 requires)
 
-- **Translations page cannot see an enclosure's Thai description** (#2675): registering `description` needs a small migration; read how `label_translations()` reads a `labels` key first.
-- **`load-visit-docs lookup` fails on dev:** `relation "clinics" does not exist` (#2656; also #2648's section D).
-- **The Animal names tab opens only on `suppliers.directory`** (#2656), so a login holding only `resident.record` cannot reach it, though its Forget buttons ask `resident.record`.
-- **`/admin/setup` is not in the nav registry** (#2657): its guard names no activity.
-- **`check-recurring-job-eligibility` case `L canDoJob(/admin)` fails on dev** before and after #2657.
-- **Approving a Thai label draft clears the whole draft row** (#2671), so another language's waiting draft is lost and redrafted.
-- **Campaigns keep their old Publish button beside the new panel** (#2676).
-- **Re-time Residents against `next start` on a quiet PC** (#2662's suggestion); the production reading is below.
-- **Gmail's logo-proxy question is not settled** (#2663): only a real mail and the origin's log would settle it.
-- **A planner fault, twice in one plan:** project-dates and the first draft of ai-home were picked without reading the task's state and history. Step zero caught the first. **Read `git log --grep <id>` and every task's `detail` before naming a stream.**
+- **The second UAT bills rehearsal (#2689, decision file holds counts only):** 1,009 bills loaded; UAT holds six ingredients only (Kibble/Eggs/Dog food misses, cups versus kilos, medicines in the food rows) = #blimp t52; 145 utility rows with no premises = #blimp t46; 158 lines kinded Electricity/Water/Gas or Vet appointment on bills of another kind (blanked in a private copy: needs a sheet or converter fix); bill 710's discount is +30, should be −30; 44 vet bills got no visit (22 no resident, 13 unmatched pet name). **The line-kind refusals and bill 710 may already be tasks on #blimp; check before offering.**
+- **From #2681 (lrnnm):** retire the stock alias file once the table holds its rows; add a medication option to the stock form; lab-mark aliases (CBC, PCR) have no table (a migration, if wanted). #lrnnm itself is ticked closed.
+- **From #2682 (mulng):** table column headings still read "Name (Thai)" from the dictionary; belongs with t10. #mulng t10 (the third language) **stays unbuilt by his standing rule: no Vietnamese yet.**
+- **From #2684 (wpubl):** `setProjectFolderPublic` had no permission check of its own and now asks `projects.publish`; worth asking whether other `set…Public` actions have the same gap. **Campaigns still show their old Publish button beside the panel** (from `806`, still true).
+- **From #2687 (nvsix):** `/admin/setup` not in the registry, `/admin/security` on no hub, label-only tiles needing sentences: **all three folded into the nvsix-hub-contents brief**, so offer them only if that stream does not close them.
+- **From #2688 (ostry):** no dev origin has residents, so "an archived origin still shows on its residents" is proved by reading the code only; listed as manual in its test plan.
 
 ## Owed by the planner
 
-- **Run `scripts/backfill-project-dates.mjs` on production** (dry run first; it refuses if production's folder ids differ from UAT's), then tick #pjdat t5. #pjdat t4 is his decision.
-- **The production Residents reading:** `node scripts/measure-residents-list.mjs --env production --queries-only --rounds 5`, on a quiet PC; then decide #rsslo t1.
-- **Measure all eighteen streams**, then `/clean-streams`: every finished worktree of the seventh, eighth and ninth plans. **Leave `visit-docs-loader` and `uat-bills-rehearsal` (held). `code-review` is finished (closed 2026-12-23) and can go once its sessions are closed.**
-- **After the next UAT rehearsal opportunity:** the dry run `805` asked for after t62 (#2655) has merged.
-- Everything else under `805`'s "Owed by the planner" stands unchanged.
+- **Everything under `806`'s "Owed by the planner" stands:** the project-dates backfill on production, the production Residents reading (#rsslo t1), measuring `806`'s eighteen streams (this edition read only the tenth plan's nine), and `/clean-streams`.
+- **`/clean-streams` now covers the tenth plan's nine worktrees too.** Leave `uat-bills-rehearsal` (held) and `visit-docs-loader`. **Clear nothing of the eleventh plan's in-flight batch.**
+- **Batches 2 and 3 of the eleventh plan**, set up as each prior batch merges; the counter for the next edition starts at 0 with them.

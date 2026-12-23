@@ -34,7 +34,7 @@ accumulated over two days).
 ```
 git -C C:/Development/Animal_Shelter_App worktree list
 git -C C:/Development/Animal_Shelter_App fetch -q origin --prune
-git -C C:/Development/Animal_Shelter_App branch -a --list 'claude/*' 'remotes/origin/claude/*'
+git -C C:/Development/Animal_Shelter_App branch -a --list 'claude/*' 'origin/claude/*'
 ```
 
 **(a) App-cut worktrees, in EITHER OF TWO PLACES.** The desktop app cuts its own worktree for a
@@ -64,6 +64,12 @@ is no longer where you will spot one.** The `git worktree list` sweep below is.
 **(b) `claude/*` branches with no worktree at all**, usually named `<slug>-<hash>`. An app-cut
 worktree's branch outlives the folder, so these pile up with nothing pointing at them. `done` never
 sees them because there is no folder to look up.
+
+**The pattern is `origin/claude/*`, never `remotes/origin/claude/*`.** `git branch --list` matches the
+short name, so the second form matches nothing and prints no error, even though the output shows
+`remotes/origin/…`. Until 2026-12-23 this skill used it, so no sweep ever saw a branch that was left
+only on `origin` (measured that day: 0 listed, 5 there). For a branch that exists only on `origin`,
+write `origin/claude/<branch>` in the two sorting commands below, and only the push-delete applies.
 
 **(c) Folders in either of those two places that git no longer knows.** An app-cut worktree whose
 registration was pruned leaves its folder (often with `node_modules`/`.next`) behind, and it appears in

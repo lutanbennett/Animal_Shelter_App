@@ -54,7 +54,7 @@ function tileOf(route: RouteEntry, t: Dictionary): SectionTile | null {
   return {
     href: route.path,
     label: (spec?.label ?? route.label)(t),
-    description: spec ? spec.description(t) : "",
+    description: spec ? spec.description(t) : (t.hubs.notes[route.path] ?? ""),
     icon: spec?.icon ?? route.icon,
     ...(spec?.phoneNote ? { phoneNote: t.largerScreen.tileLabel } : {}),
   };
