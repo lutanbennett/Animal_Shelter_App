@@ -1,6 +1,5 @@
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
-import { TextApprovalBar } from "@/components/TextApprovalBar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +13,7 @@ import { estimatedAgeNow } from "@/lib/format";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
 import type { PhotoRow } from "@/components/PhotoGallery";
 import { RESIDENT_PHOTO_SELECT } from "@/lib/adoption-updates/options";
+import { ResidentWebsitePanel } from "./ResidentWebsitePanel";
 import {
   EditResidentForm,
   type EditableResident,
@@ -85,6 +85,17 @@ export default async function EditResidentPage(
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
   const canEdit = can(perms, "resident.record");
+  const [{ data: textRow }, { data: waiting }] = await Promise.all([
+    supabase.from("residents").select("text_approval").eq("id", id).maybeSingle<{ text_approval: string | null }>(),
+    supabase
+      .from("attachments")
+      .select("id")
+      .eq("owner_type", "resident")
+      .eq("owner_id", id)
+      .is("approved_at", null)
+      .is("private_only_at", null)
+      .returns<{ id: string }[]>(),
+  ]);
   const noteTagMap = canEdit ? await loadNoteTags(supabase, resident.id) : new Map();
   const status = statusResult.data?.[0];
   const currentStatus = stateResult.data?.[0]?.current_status ?? null;
@@ -129,7 +140,14 @@ export default async function EditResidentPage(
         </p>
       )}
 
-      <TextApprovalBar kind="resident" id={resident.id} />
+      <ResidentWebsitePanel
+        residentId={resident.id}
+        listed={resident.is_public_visible}
+        waitingPhotoIds={(waiting ?? []).map((r) => r.id)}
+        textState={textRow?.text_approval ?? null}
+        canApprovePhotos={can(perms, "photos.approve")}
+        canApproveText={can(perms, "text.approve")}
+      />
       {/* A deceased resident's record is closed except for the bio and
           photos (migrations 0026, 0052); the form renders only those
           sections, and the action writes only those columns. */}
