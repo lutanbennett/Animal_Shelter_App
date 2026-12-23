@@ -3840,5 +3840,13 @@
    "state": "buildable",
    "since": "2026-12-23"
   }
+ ],
+ "rmtab": [
+  {
+   "id": "t1",
+   "text": "Let the route admit any of the three tabs' cards, each tab still showing only to its own card; prove it with one dev-signin --cards login per tab, each holding only that tab's card.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
  ]
 }
