@@ -7,7 +7,7 @@
 
 import type { SectionTile } from "@/components/SectionTiles";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import { canOpen, HUBS, ROUTES, SUB_HUBS, type HubKey, type RouteEntry, type SubHubKey } from "@/lib/permissions/routes";
+import { canOpen, HUBS, ROUTES, SUB_HUBS, type HubKey, type HubPlacement, type RouteEntry, type SubHubKey } from "@/lib/permissions/routes";
 import type { Permissions } from "@/lib/permissions/can";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 import { SECTION_ICONS } from "@/components/hub-icons";
@@ -46,9 +46,9 @@ function placements(layout: NavLayout = EMPTY_LAYOUT): Placed[] {
   return ROUTES.flatMap((route) => {
     const own = [...(route.hub ? [route.hub] : []), ...(route.alsoHubs ?? [])];
     const moved = layout.moved[route.path];
-    const list = own.map((p, i) => (i === 0 && moved ? { hub: moved, at: LATE } : p));
-    const replicas = (layout.replicas[route.path] ?? []).map((hub, i) => ({ hub, at: LATE + 1 + i }));
-    return [...list, ...replicas].map((p) => ({ route, at: p.at, sub: "sub" in p ? p.sub : undefined, hub: p.hub }));
+    const list: HubPlacement[] = own.map((p, i) => (i === 0 && moved ? { hub: moved, at: LATE } : p));
+    const replicas: HubPlacement[] = (layout.replicas[route.path] ?? []).map((hub, i) => ({ hub, at: LATE + 1 + i }));
+    return [...list, ...replicas].map((p) => ({ route, at: p.at, sub: p.sub, hub: p.hub }));
   });
 }
 
