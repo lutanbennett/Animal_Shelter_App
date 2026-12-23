@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import {
   runWriteAction,
   type ActionRefusal,
@@ -60,8 +61,8 @@ export async function createBloodTestType(
     const name = (formData.get("name") as string | null)?.trim();
     if (!name) return refuse(t.admin.bloodTestTypes.errors.nameRequired);
     // Optional: an empty Thai name means Thai readers see the English (0166).
-    const nameTh = (formData.get("nameTh") as string | null)?.trim() || null;
-    const { error } = await supabase.from("blood_test_types").insert({ name, labels: nameTh ? { name: { th: nameTh } } : {} });
+    const nameLabels = labelValuesFromForm(formData, "name");
+    const { error } = await supabase.from("blood_test_types").insert({ name, labels: withLabelValues({}, "name", nameLabels) });
 
     if (error) return refuse(error.message);
 
@@ -73,7 +74,7 @@ export async function createBloodTestType(
 export async function updateBloodTestType(
   id: string,
   requestId: string,
-  fields: { name: string; nameTh: string },
+  fields: { name: string; nameLabels: LabelValues },
 ): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
@@ -84,10 +85,9 @@ export async function updateBloodTestType(
     if (!name) return refuse(t.admin.bloodTestTypes.errors.nameRequired);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("blood_test_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("blood_test_types")
-      .update({ name, labels: { ...cur?.labels, name: { ...nameRest, ...((fields.nameTh.trim()) ? { th: fields.nameTh.trim() } : {}) } } })
+      .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels) })
       .eq("id", id);
 
     if (error) return refuse(error.message);

@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ActionButton";
+import { labelValuesOf, labelDisplay, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -16,7 +18,7 @@ import {
 export type BloodTestTypeRow = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  labels: Labels;
   /** Every blood test logged with it — any at all blocks delete. */
   blood_test_count: number;
 };
@@ -35,7 +37,7 @@ function BloodTestTypeRowItem({
   const confirm = useConfirm();
   const p = t.admin.bloodTestTypes;
   const [name, setName] = useState(bloodTestType.name);
-  const [nameTh, setNameTh] = useState(bloodTestType.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(bloodTestType.labels, "name"));
   const [mode, setMode] = useState<"view" | "edit" | "merge">("view");
   const [mergeInto, setMergeInto] = useState("");
   const [message, setMessage] = useState<
@@ -51,7 +53,7 @@ function BloodTestTypeRowItem({
 
   function reset() {
     setName(bloodTestType.name);
-    setNameTh(bloodTestType.labels?.name?.th ?? "");
+    setNameLabels(labelValuesOf(bloodTestType.labels, "name"));
     setMergeInto("");
     setMode("view");
   }
@@ -59,7 +61,7 @@ function BloodTestTypeRowItem({
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
-      const result = await writeSave((requestId) => updateBloodTestType(bloodTestType.id, requestId, { name, nameTh }));
+      const result = await writeSave((requestId) => updateBloodTestType(bloodTestType.id, requestId, { name, nameLabels }));
       if (!result.ok) {
         setMessage({ type: "error", text: result.error });
         return;
@@ -114,23 +116,16 @@ function BloodTestTypeRowItem({
                 onChange={(e) => setName(e.target.value)}
                 className={`${inputClass} min-w-48`}
               />
-              <input
-                value={nameTh}
-                onChange={(e) => setNameTh(e.target.value)}
-                placeholder={t.translations.thaiName}
-                aria-label={t.translations.thaiName}
-                lang="th"
-                className={`${inputClass} min-w-48`}
-              />
+              <div className="flex flex-col gap-1"><LabelInputs bare column="name" label="Name" idPrefix="row" values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" /></div>
             </div>
           ) : (
             <div className="flex flex-col">
               <span className="font-medium text-foreground">
                 {bloodTestType.name}
               </span>
-              {bloodTestType.labels?.name?.th && (
+              {labelDisplay(bloodTestType.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
-                  {bloodTestType.labels?.name?.th}
+                  {labelDisplay(bloodTestType.labels, "name")}
                 </span>
               )}
             </div>

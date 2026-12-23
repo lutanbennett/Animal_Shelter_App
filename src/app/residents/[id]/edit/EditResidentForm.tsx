@@ -1,6 +1,8 @@
 "use client";
 
-import { labelIn } from "@/lib/i18n/labels";
+
+import { LabelInputs } from "@/components/LabelInputs";
+import { labelValuesOf } from "@/lib/i18n/labels";
 import { type Labels } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
@@ -293,22 +295,7 @@ export function EditResidentForm({
                 className={inputClass}
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="breedTh" className="text-sm font-medium text-muted">
-                {f.breedTh}
-              </label>
-              <input
-                id="breedTh"
-                name="breedTh"
-                lang="th"
-                defaultValue={labelIn(resident.labels, "breed", "th") ?? ""}
-                aria-describedby="breedThHint"
-                className={inputClass}
-              />
-              <p id="breedThHint" className="text-xs text-muted">
-                {f.thaiOptionalHint}
-              </p>
-            </div>
+            <LabelInputs column="breed" label={f.breed} idPrefix="edit" defaultValues={labelValuesOf(resident.labels, "breed")} className={inputClass} />
             <div className="flex flex-col gap-1">
               <label htmlFor="sex" className="text-sm font-medium text-muted">
                 {f.sex}

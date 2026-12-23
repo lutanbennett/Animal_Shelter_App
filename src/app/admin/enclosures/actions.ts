@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import {
   runWriteAction,
   type ActionRefusal,
@@ -37,7 +38,7 @@ export async function createEnclosure(
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
 
     const name = (formData.get("name") as string | null)?.trim();
-    const nameTh = (formData.get("nameTh") as string | null)?.trim() || null;
+    const nameLabels = labelValuesFromForm(formData, "name");
     const zoneId = formData.get("zoneId") as string | null;
     const capacityRaw = formData.get("capacity") as string | null;
     const notes = (formData.get("notes") as string | null)?.trim() || null;
@@ -54,7 +55,7 @@ export async function createEnclosure(
     }
     const { error } = await supabase
       .from("enclosures")
-      .insert({ name, labels: nameTh ? { name: { th: nameTh } } : {}, zone_id: zoneId, capacity, notes });
+      .insert({ name, labels: withLabelValues({}, "name", nameLabels), zone_id: zoneId, capacity, notes });
 
     if (error) return refuse(error.message);
 
@@ -68,12 +69,12 @@ export async function updateEnclosure(
   requestId: string,
   fields: {
     name: string;
-    nameTh: string | null;
+    nameLabels: LabelValues;
     zoneId: string;
     capacity: number | null;
     notes: string | null;
     description?: string | null;
-    descriptionTh?: string | null;
+    descriptionLabels?: LabelValues;
   },
 ): Promise<ActionResult> {
   const { t } = await getT();
@@ -84,17 +85,13 @@ export async function updateEnclosure(
     if (!fields.zoneId) return refuse(t.admin.enclosures.errors.selectZone);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
-    const { th: _oldDescTh, ...descRest } = cur?.labels?.description ?? {};
-    const descTh = fields.descriptionTh?.trim();
     const { error } = await supabase
       .from("enclosures")
       .update({
         name: fields.name.trim(),
         labels: {
           ...cur?.labels,
-          name: { ...nameRest, ...((fields.nameTh?.trim()) ? { th: fields.nameTh?.trim() } : {}) },
-          description: { ...descRest, ...(descTh ? { th: descTh } : {}) },
+          ...withLabelValues(withLabelValues(cur?.labels, "name", fields.nameLabels), "description", fields.descriptionLabels),
         },
         description: fields.description?.trim() || null,
         zone_id: fields.zoneId,

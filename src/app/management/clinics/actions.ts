@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { withLabel, type Labels } from "@/lib/i18n/labels";
+import { type Labels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { contactAddressFields } from "@/lib/contacts/contacts";
@@ -27,7 +28,7 @@ export type ClinicFormState = ActionResult<{ success: string }> | undefined;
 export type ClinicFields = {
   name: string;
   /** Optional (0166): most clinic names are proper names and read the same in Thai. */
-  nameTh: string | null;
+  nameLabels: LabelValues;
   phone: string | null;
   address: string | null;
   mapUrl: string | null;
@@ -48,13 +49,13 @@ function revalidateClinicPages(id?: string) {
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** A clinic is a supplier row with is_vet ticked (0564); the Thai name and notes are on its details row. */
-async function writeDetails(supabase: Supabase, id: string, nameTh: string | null, notes: string | null) {
+async function writeDetails(supabase: Supabase, id: string, nameLabels: LabelValues, notes: string | null) {
   // Merge the Thai into the row's own labels so any other language already there survives.
   const current = await supabase.from("supplier_clinic_details").select("labels").eq("supplier_id", id).maybeSingle<{ labels: Labels }>();
   if (current.error) return current.error.message;
   const { error } = await supabase
     .from("supplier_clinic_details")
-    .upsert({ supplier_id: id, labels: withLabel(current.data?.labels, "name", "th", nameTh), notes }, { onConflict: "supplier_id" });
+    .upsert({ supplier_id: id, labels: withLabelValues(current.data?.labels, "name", nameLabels), notes }, { onConflict: "supplier_id" });
   return error?.message ?? null;
 }
 
@@ -112,7 +113,7 @@ export async function createClinic(
     }
     if (!id) return refuse(t.management.vets.errors.notFound);
 
-    const failed = await writeDetails(supabase, id, optional(formData.get("nameTh")), optional(formData.get("notes")));
+    const failed = await writeDetails(supabase, id, labelValuesFromForm(formData, "name"), optional(formData.get("notes")));
     if (failed) return refuse(failed);
 
     revalidateClinicPages();
@@ -139,7 +140,7 @@ export async function updateClinic(id: string, fields: ClinicFields, requestId: 
       .select("id");
     if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? error.message);
     if (!data?.length) return refuse(t.management.vets.errors.notFound);
-    const failed = await writeDetails(supabase, id, optional(fields.nameTh), optional(fields.notes));
+    const failed = await writeDetails(supabase, id, fields.nameLabels, optional(fields.notes));
     if (failed) return refuse(failed);
     revalidateClinicPages(id);
     revalidatePath("/management/suppliers");

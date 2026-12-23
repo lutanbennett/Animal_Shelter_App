@@ -1,7 +1,9 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
+import { labelValuesOf } from "@/lib/i18n/labels";
+import { type Labels } from "@/lib/i18n/labels";
 import {
   COMPATIBILITY_VALUES,
   ENERGY_LEVELS,
@@ -74,24 +76,7 @@ export function AdoptionProfileFields({
           className={inputClass}
         />
       </div>
-      {withThai && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={id("colourTh")} className="text-sm font-medium text-muted">
-            {f.colourTh}
-          </label>
-          <input
-            id={id("colourTh")}
-            name="colourTh"
-            lang="th"
-            defaultValue={labelIn(value?.labels, "colour", "th") ?? ""}
-            aria-describedby={id("colourThHint")}
-            className={inputClass}
-          />
-          <p id={id("colourThHint")} className="text-xs text-muted">
-            {f.thaiOptionalHint}
-          </p>
-        </div>
-      )}
+      {withThai && <LabelInputs column="colour" label={f.colour} idPrefix={id("lbl")} defaultValues={labelValuesOf(value?.labels, "colour")} className={inputClass} />}
       <div className="flex flex-col gap-1">
         <label htmlFor={id("isDesexed")} className="text-sm font-medium text-muted">
           {f.desexed}

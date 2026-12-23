@@ -1,6 +1,7 @@
 "use client";
 
-import { labelIn } from "@/lib/i18n/labels";
+import { labelValuesOf, labelDisplay, type LabelValues } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -21,7 +22,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
   const s = t.admin.units;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(unit.name);
-  const [nameTh, setNameTh] = useState(labelIn(unit.labels, "name", "th") ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(unit.labels, "name"));
   const [forIngredients, setForIngredients] = useState(unit.forIngredients);
   const [forMedicines, setForMedicines] = useState(unit.forMedicines);
   const [message, setMessage] = useState<string | null>(null);
@@ -36,7 +37,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
 
   function reset() {
     setName(unit.name);
-    setNameTh(labelIn(unit.labels, "name", "th") ?? "");
+    setNameLabels(labelValuesOf(unit.labels, "name"));
     setForIngredients(unit.forIngredients);
     setForMedicines(unit.forMedicines);
     setMessage(null);
@@ -46,7 +47,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
   function save() {
     setMessage(null);
     startTransition(async () => {
-      const result = await writeSave((requestId) => updateUnit(unit.id, requestId, { name, nameTh, forIngredients, forMedicines }));
+      const result = await writeSave((requestId) => updateUnit(unit.id, requestId, { name, nameLabels, forIngredients, forMedicines }));
       if (!result.ok) {
         setMessage(result.error);
         return;
@@ -72,15 +73,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
         {editing ? (
           <div className="flex flex-col gap-1">
             <input value={name} onChange={(e) => setName(e.target.value)} aria-label={s.table.name} className={`${inputClass} min-w-40`} />
-            <input
-              value={nameTh}
-              onChange={(e) => setNameTh(e.target.value)}
-              placeholder={t.translations.thaiName}
-              aria-label={t.translations.thaiName}
-              title={t.translations.thaiNameOptionalHint}
-              lang="th"
-              className={`${inputClass} min-w-40`}
-            />
+            <div className="flex flex-col gap-1"><LabelInputs bare column="name" label="Name" idPrefix="row" values={nameLabels} onChange={(l, v) => setNameLabels((p) => ({ ...p, [l]: v }))} className="w-48 rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary" /></div>
           </div>
         ) : (
           <div className="flex flex-col">
@@ -88,9 +81,9 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
               {unit.name}
               {unit.archived && <span className="ml-2 rounded bg-surface-hover px-1.5 py-0.5 text-xs font-normal text-muted">{s.table.archivedBadge}</span>}
             </span>
-            {labelIn(unit.labels, "name", "th") && (
+            {labelDisplay(unit.labels, "name") && (
               <span lang="th" className="text-sm text-foreground">
-                {labelIn(unit.labels, "name", "th")}
+                {labelDisplay(unit.labels, "name")}
               </span>
             )}
           </div>

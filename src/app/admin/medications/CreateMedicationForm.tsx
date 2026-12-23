@@ -1,6 +1,7 @@
 "use client";
 
 import { useWriteForm } from "@/lib/use-write-form";
+import { LabelInputs } from "@/components/LabelInputs";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { UnitSelect } from "@/components/UnitSelect";
@@ -31,15 +32,7 @@ export function CreateMedicationForm() {
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="medication-name-th" className="text-sm font-medium text-muted">
-          {t.translations.thaiName}
-        </label>
-        <input
-          id="medication-name-th"
-          name="nameTh"
-          lang="th"
-          className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-        />
+        <LabelInputs column="name" label={t.common.name} idPrefix="medication" className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
         <span className="max-w-64 text-xs text-muted">{t.translations.thaiNameOptionalHint}</span>
       </div>
       <div className="flex flex-col gap-1">

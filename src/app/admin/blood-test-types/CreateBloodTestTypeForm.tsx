@@ -1,6 +1,7 @@
 "use client";
 
 import { useWriteForm } from "@/lib/use-write-form";
+import { LabelInputs } from "@/components/LabelInputs";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -30,17 +31,7 @@ export function CreateBloodTestTypeForm() {
           className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="nameTh" className="text-sm font-medium text-muted">
-          {t.translations.thaiName}
-        </label>
-        <input
-          id="nameTh"
-          name="nameTh"
-          lang="th"
-          className="w-64 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-        />
-      </div>
+      <LabelInputs column="name" label={t.common.name} idPrefix="new" />
       <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.add} disabled={pending}>
         {pending
           ? t.common.creating

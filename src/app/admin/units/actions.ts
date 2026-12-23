@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
+import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export type UnitFormState = ActionResult<{ success: string }> | undefined;
 
 export type UnitFields = {
   name: string;
-  nameTh: string;
+  nameLabels: LabelValues;
   forIngredients: boolean;
   forMedicines: boolean;
 };
@@ -123,7 +124,7 @@ export async function createUnit(_state: UnitFormState, formData: FormData): Pro
         .maybeSingle<{ sort_order: number }>();
       const { error } = await supabase.from("units").insert({
         name,
-        labels: optional(formData.get("nameTh")) ? { name: { th: optional(formData.get("nameTh")) } } : {},
+        labels: withLabelValues({}, "name", labelValuesFromForm(formData, "name")),
         for_ingredients: forIngredients,
         for_medicines: forMedicines,
         sort_order: (last?.sort_order ?? 0) + 10,
@@ -166,12 +167,11 @@ export async function updateUnit(id: string, requestId: string, fields: UnitFiel
 
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("units").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
     const { error } = await supabase
       .from("units")
       .update({
         name,
-        labels: { ...cur?.labels, name: { ...nameRest, ...((optional(fields.nameTh)) ? { th: optional(fields.nameTh) } : {}) } },
+        labels: withLabelValues(cur?.labels, "name", fields.nameLabels),
         for_ingredients: fields.forIngredients,
         for_medicines: fields.forMedicines,
       })
