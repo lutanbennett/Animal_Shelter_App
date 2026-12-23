@@ -556,8 +556,7 @@
   {
    "id": "t8",
    "text": "Label drafting for a language other than Thai: the RPCs are Thai-named (propose_label_th; label_translations reads labels->th), so runLabelDrafts in worker/translations.mjs stays Thai until a migration makes them take a language (needs the schema slot). The engine side (prompts, script check) is already language-driven (t7a, 2026-12-22)",
-   "state": "buildable",
-   "since": "2026-12-22"
+   "done": "2026-12-23"
   },
   {
    "id": "t9",
@@ -3376,8 +3375,8 @@
   {
    "id": "t3",
    "text": "Remember a supplier name automatically whenever a person makes a bill's supplier correction (source learned, insert only), and use it on the next one",
-   "state": "buildable",
    "since": "2026-12-20",
+   "done": "2026-12-23",
    "detail": " LUTAN 2026-12-21: \"no remember this button, it should just automatically save into the translation table\". SUPERSEDES the design file's \"one extra tick\": a person's correction IS the confirmation, so it is saved every time with no tick. What still holds from the design: it learns only from a PERSON's correction, never from the machine's own guess; it never picks between two; it never overwrites a typed row; per shelter."
   },
   {

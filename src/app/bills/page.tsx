@@ -166,7 +166,8 @@ export default async function BillsPage() {
       note: c.note ?? "",
       // Read-only text of the email, drawn only for the card the other actions on this card ask (bills.all).
       emailBody: reviews ? c.email_body ?? "" : "",
-      supplierId: c.supplier_id ?? "",
+      // A slip whose printed name was learned for exactly one supplier opens with that supplier chosen; two suppliers is left for a person (#lrnnm t3).
+      supplierId: c.supplier_id ?? (c.is_slip ? [...payeeSuppliers(c.slip_payee ?? "", payeeRows.map((p) => ({ name: p.name, supplierId: p.supplier_id, isProcessor: p.is_processor }))).suppliers].filter((_, __, all) => all.length === 1)[0] : undefined) ?? "",
       sender: c.email_sender_check,
       rejectReason: c.reject_reason ?? "",
       fromDelivery: c.delivery_id != null,

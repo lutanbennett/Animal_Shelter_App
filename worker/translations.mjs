@@ -29,6 +29,7 @@
 // already use) against SUPABASE_URL (a plain var). That key bypasses RLS, so
 // this file touches only `translations` and `translatable_fields`.
 
+import { locales } from "../src/lib/i18n/locales.ts";
 import { OutputRejected, pickEngine, translate } from "./translate-engines.mjs";
 
 export const DEFAULT_BATCH = 2; // rows per run: 2 × 96 runs = 192 a day at most
@@ -265,6 +266,9 @@ export async function runTranslations(env, { fetchImpl = fetch, now = Date.now()
 
 export const DEFAULT_LABEL_BATCH = 2;
 
+// Every listed language but the English the labels are written in (0608: the RPCs take a language).
+export const LABEL_LANGUAGES = locales.filter((l) => l !== "en");
+
 /** Which of the three settings are absent. Empty means a login is configured. */
 export function missingLabelLogin(env) {
   return ["LABEL_DRAFT_EMAIL", "LABEL_DRAFT_PASSWORD", "SUPABASE_ANON_KEY"].filter((k) => !env[k]);
@@ -342,14 +346,16 @@ export async function runLabelDrafts(env, { fetchImpl = fetch, log = console.log
     for (const shelter of shelters) {
       if (budget <= 0) break;
       // 'missing' is a label with no live Thai and no proposal waiting; anything else is left alone.
-      const rows = await call(shelter, "label_translations", {});
+      for (const lang of LABEL_LANGUAGES) {
+      if (budget <= 0) break;
+      const rows = await call(shelter, "label_translations_for", { p_lang: lang });
       const todo = rows.filter((r) => r.status === "missing" && r.source_text?.trim()).slice(0, budget);
       budget -= todo.length;
 
       for (const row of todo) {
         let text;
         try {
-          text = await translate(env, picked, { text: row.source_text, from: "en", to: "th", tier: "machine" }, fetchImpl);
+          text = await translate(env, picked, { text: row.source_text, from: "en", to: lang, tier: "machine" }, fetchImpl);
         } catch (err) {
           summary.failed += 1;
           log(`labels: ${row.table_name}.${row.column_name} ${row.row_id}: ${err?.message ?? err}`);
@@ -361,13 +367,15 @@ export async function runLabelDrafts(env, { fetchImpl = fetch, log = console.log
           }
           continue;
         }
-        const landed = await call(shelter, "propose_label_th", {
+        const landed = await call(shelter, "propose_label", {
+          p_lang: lang,
           p_table: row.table_name,
           p_row_id: row.row_id,
           p_column: row.column_name,
           p_text: text,
         });
         if (landed === true) summary.proposed += 1;
+      }
       }
     }
   } catch (err) {
