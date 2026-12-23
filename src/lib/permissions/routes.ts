@@ -176,6 +176,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.deliveriesNew,
     device: "any",
     menu: false,
+    hub: { hub: "place", at: 4.5 },
   },
   {
     path: "/deliveries",
@@ -426,6 +427,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.clinicsNew,
     device: "any",
     menu: false,
+    hub: { hub: "residents", at: 2.5, sub: "medical" },
   },
   {
     path: "/management/clinics",
@@ -826,6 +828,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.immunizationTypesNew,
     device: "any",
     menu: false,
+    hub: { hub: "residents", at: 2.5, sub: "medical" },
   },
   {
     path: "/admin/immunization-types",
@@ -845,6 +848,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.procedureTypesNew,
     device: "any",
     menu: false,
+    hub: { hub: "residents", at: 3.5, sub: "medical" },
   },
   {
     path: "/admin/procedure-types",
@@ -864,6 +868,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.bloodTestTypesNew,
     device: "any",
     menu: false,
+    hub: { hub: "residents", at: 4.5, sub: "medical" },
   },
   {
     path: "/admin/blood-test-types",
@@ -883,6 +888,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medicationsNew,
     device: "any",
     menu: false,
+    hub: { hub: "residents", at: 5.5, sub: "medical" },
   },
   {
     // Settings → Medications, the option-list half of the split of 2026-10-08. Admin only:
@@ -1113,6 +1119,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.unitsNew,
     device: "any",
     menu: false,
+    hub: { hub: "place", at: 9.5 },
   },
   {
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
