@@ -31,8 +31,6 @@
   "meter_readings.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
   "month_only_payment_slip.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
   "new_shelter_rows.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
-  "platform_content.sql": "UNDIAGNOSED failure, may be stale or a real fault: a seeded row has no Thai CONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE \"}",
-  "platform_content_translations.sql": "UNDIAGNOSED failure, may be stale or a real fault: public view lacks the approved text: 0 CONTEXT:  PL/pgSQL function inline_code_block line 63 at RAISE \"}",
   "product_admin_setup_state.sql": "UNDIAGNOSED failure, may be stale or a real fault: new shelter shows a later step done: (c1f65d3f-4ec1-4bb3-aa23-502ff3ea4a94,zz-padui,\\\"ZZ padui throwaway\\\",\\\"2",
   "receipt_follows_bill.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
   "seed_new_shelter.sql": "UNDIAGNOSED failure, may be stale or a real fault: site_pages 0 <> 8 CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE \"}",
