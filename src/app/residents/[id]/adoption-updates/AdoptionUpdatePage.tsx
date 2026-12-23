@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TextApprovalBar } from "@/components/TextApprovalBar";
+import { AdoptionUpdateWebsitePanel } from "./AdoptionUpdateWebsitePanel";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { notFound } from "next/navigation";
