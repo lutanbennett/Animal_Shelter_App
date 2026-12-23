@@ -354,7 +354,6 @@
   "rsslo": "Residents page is slow",
   "hldrs": "Uploads still greyed when disconnected",
   "invfu": "Invoice number loose ends",
-  "fmspl": "Split create forms from lists",
   "slgap": "Vet every unmatched payment slip",
   "invex": "Invoice number in expense files",
   "chkst": "Three check scripts failing on main",
@@ -376,5 +375,6 @@
   "stadm": "Shelter setup page Admin only",
   "rjadm": "Recurring job admin case fails",
   "cpdup": "Campaigns have two Publish buttons",
-  "bagcs": "Ask what dog food costs"
+  "bagcs": "Ask what dog food costs",
+  "whopd": "Who paid list and I paid"
 }

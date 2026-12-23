@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { CreateBloodTestTypeForm } from "./CreateBloodTestTypeForm";
 import {
   BloodTestTypesTable,
   type BloodTestTypeRow,
@@ -54,7 +54,7 @@ export default async function BloodTestTypesPage() {
         </p>
       )}
 
-      <CreateBloodTestTypeForm />
+      <Link href="/admin/blood-test-types/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.bloodTestTypesNew}</Link>
       <BloodTestTypesTable bloodTestTypes={bloodTestTypes} />
     </main>
   );

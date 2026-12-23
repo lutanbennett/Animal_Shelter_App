@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { CreateProcedureTypeForm } from "./CreateProcedureTypeForm";
 import {
   ProcedureTypesTable,
   type ProcedureTypeRow,
@@ -54,7 +54,7 @@ export default async function ProcedureTypesPage() {
         </p>
       )}
 
-      <CreateProcedureTypeForm />
+      <Link href="/admin/procedure-types/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.procedureTypesNew}</Link>
       <ProcedureTypesTable procedureTypes={procedureTypes} />
     </main>
   );

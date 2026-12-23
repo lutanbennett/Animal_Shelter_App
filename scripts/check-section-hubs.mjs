@@ -21,6 +21,12 @@ const ACCEPTED = {
   "/admin/setup/import/placements": "the placements step of Set up your shelter links here; not a Settings tile (#bulku)",
   "/uploads/waiting": "reached from What is waiting (its Uploaded documents not yet filed line), which is its way in; no menu entry (#rvhub t5)",
   "/management/suppliers/remembered-names": "reached from the Remembered names button on Suppliers; no hub tile (#lrnnm t5)",
+  "/management/clinics/new": "reached from the Add button on its list (/management/clinics); no hub tile (#fmspl t5)",
+  "/admin/immunization-types/new": "reached from the Add button on its list (/admin/immunization-types); no hub tile (#fmspl t5)",
+  "/admin/procedure-types/new": "reached from the Add button on its list (/admin/procedure-types); no hub tile (#fmspl t5)",
+  "/admin/blood-test-types/new": "reached from the Add button on its list (/admin/blood-test-types); no hub tile (#fmspl t5)",
+  "/admin/medications/new": "reached from the Add button on its list (/admin/medications); no hub tile (#fmspl t5)",
+  "/admin/units/new": "reached from the Add button on its list (/admin/units); no hub tile (#fmspl t5)",
 };
 const read = (f) => readFileSync(f, "utf8").split("\r\n").join("\n");
 const text = read("src/lib/permissions/routes.ts");
