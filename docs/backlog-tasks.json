@@ -3285,11 +3285,15 @@
   },
   {
    "id": "t4",
-   "state": "decision",
    "by": "lutan",
-   "since": "2026-12-19",
-   "text": "Once he has seen the bills split, which of the other pages with the same shape follow?",
-   "detail": "**Not a blocker and not a wait:** t1 to t3 are buildable today, and this is only asked after he has a real page in front of him, because the shape is easier to judge than to describe. The candidates measured 2026-12-19, to be put to him as a list with a recommendation rather than one at a time: `/deliveries`, `/management/clinics`, `/management/clinics/[id]/doctors`, `/admin/medications`, `/admin/units`, and `/management/recurring-jobs` once somebody has opened it. The `/admin` type-list pages (medications, units, blood-test types, immunization types, procedure types) are a set and probably answer together. **Whoever raises this re-reads the pages first** - this list is a pointer to check, not a claim about what they look like on the day."
+   "text": "ANSWERED BY LUTAN 2026-12-23, having seen the shipped bills page: 'the bills split is the right shape, apply this shape to the other candidates'. Nothing left to decide; the work is t5.",
+   "done": "2026-12-23"
+  },
+  {
+   "id": "t5",
+   "text": "Apply the bills split shape to the other list pages - ANSWERED BY LUTAN 2026-12-23 having seen the shipped bills page. The candidates measured 2026-12-19: /deliveries, /management/clinics, /management/clinics/[id]/doctors, and the /admin type lists (medications, units, blood-test types, immunization types, procedure types), which are a set and move together; /management/recurring-jobs once somebody has opened it. The shape is t1 to t3 repeated per page: the create form on its own page, the list staying where it is, its own routes.ts entry and a card that opens it, and every link that reached the form checked by pressing it. RE-READ EACH PAGE FIRST - that candidate list is a pointer to check, not a claim about what those pages look like today.",
+   "state": "buildable",
+   "since": "2026-12-23"
   }
  ],
  "slgap": [
