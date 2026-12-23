@@ -89,7 +89,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "note",
-              text: "If sign-in says your account doesn't have access, an admin needs to give you a role under Settings → Security first. With Google, a new account saying so is then listed under Access requests; with an email and password it isn't, because admins create those logins. No mail is sent either way. An archived account is turned away the same way, with a password or with Google.",
+              text: "If sign-in says your account doesn't have access, an admin needs to give you a role on the Security page first. With Google, a new account saying so is then listed under Access requests; with an email and password it isn't, because admins create those logins. No mail is sent either way. An archived account is turned away the same way, with a password or with Google.",
             },
             {
               kind: "note",
@@ -112,7 +112,7 @@ const manual: Manual = {
           title: "Switching language",
           steps: [
             "Use the EN / ไทย switch in the header (or on the sign-in page).",
-            "The choice is remembered on that device. Free-text notes stay in whatever language they were typed in; the ones the public reads (a resident's bio, a project's story) get a translation written by a manager — see Management → Translating.",
+            "The choice is remembered on that device. Free-text notes stay in whatever language they were typed in; the ones the public reads (a resident's bio, a project's story) get a translation written by a manager — see the Translations page.",
           ],
         },
         {
@@ -255,8 +255,8 @@ const manual: Manual = {
           intro:
             "One place for the jobs that keep the shelter running day to day. You only see the tiles for the pages your role can open, and if your role opens none of them the section is not in your menu.",
           steps: [
-            "Open Operations from the menu. Its tiles are Enclosures (who is where), Medication list (today's round), Maintenance, Stocktake, Deliveries, Projects, Clinics and Contacts.",
-            "Clinics and Contacts here are the lookups: find a clinic or a person and call or message them. Changing their records — adding a contact, archiving one, a clinic's doctors — is under Management → Contacts and Management → Clinics.",
+            "Open the Operations page. Its tiles are Enclosures (who is where), Medication list (today's round), Maintenance, Stocktake, Deliveries, Projects, Clinics and Contacts.",
+            "Clinics and Contacts here are the lookups: find a clinic or a person and call or message them. Changing their records — adding a contact, archiving one, a clinic's doctors — is on the Contacts page and the Clinics page.",
             "Every page kept its web address, so links in notifications, emails and your bookmarks still open it. Only the medication list has a new address, and its old one still takes you there.",
           ],
           callouts: [
@@ -306,7 +306,7 @@ const manual: Manual = {
             "Medicines: \"put Panda on AMC 500 twice a day\" starts a course. Only a medicine already on the list can be named; to use a new one, add it on the resident's prescriptions page first. \"Twice a day\" ticks that many rounds on the card, in the order the prescription form shows them, and which days the dose falls on is picked on the card — that is not something a sentence says reliably, so it is never guessed. This is the one request that needs \"Prescriptions: what should be given\" as well as permission to record through the assistant, so it is offered only where both are held.",
             "Booking a clinic visit: if you name the doctor (\"with Dr Somchai\", \"หมอสมชาย\") the card keeps the name in an optional Doctor field you can change or clear; it never asks for one. A name the clinic's doctor list doesn't have yet is added when you confirm, and the card says so first.",
             "Recording a death or a foster / adoption takes the resident off the list of animals the shelter is looking after, so those two cards are stricter. The card shows the resident's photo, code and where they are now, so you can check it against the animal in front of you; the date is never filled in for you unless you typed one (\"last night\" is left blank, because it could be either day); and a death asks you once more, in the same words as the resident's own Record death page, before anything is written. A foster or adoption can only name a carer who is already on the list; to use someone new, add them on the resident's foster / adopt page first. \"Came back from foster\" (or \"back from Khun Noi\") brings a fostered or adopted resident back into the shelter, the same as the resident's Return to shelter page. The card asks which enclosure they come back to, unless your sentence named one (\"… back from foster to B1\"), and Confirm stays greyed out until you pick it. If you name the carer, the card shows them; a name that is not on the carer list is shown as not found, and nobody is added. The return ends whoever is caring for the resident now either way.",
-            "Vaccines: name the vaccine as it is written under Settings → Immunization types (\"Panda had rabies today\", \"vaccinate Panda for rabies\"). Every vaccine you name is recorded; if you only say \"vaccinated\", none is, and you get the card to tick them yourself. The date is today unless you typed another. One resident at a time: for a litter or a whole enclosure, use the Log immunizations form. Batch numbers and dates in words (\"the 3rd\") are not understood yet.",
+            "Vaccines: name the vaccine as it is written on the Immunization types page (\"Panda had rabies today\", \"vaccinate Panda for rabies\"). Every vaccine you name is recorded; if you only say \"vaccinated\", none is, and you get the card to tick them yourself. The date is today unless you typed another. One resident at a time: for a litter or a whole enclosure, use the Log immunizations form. Batch numbers and dates in words (\"the 3rd\") are not understood yet.",
             "Names: use the name as it is written on the resident's record, or their code (R-0042). If more than one resident has that name, the assistant shows you their photos, codes and enclosures and asks which one you meant — it never picks one for you.",
             "Dates: today, tomorrow, yesterday, a weekday name (Friday means the next Friday), or a full date such as 2026-09-30. Times: 10am, 2.30pm, 14:30. Leave the date out of a weight or a vaccination and today is used; the reply says which day it wrote, so you can still check it.",
             "Thai works the same way: ส่ง … ไปโรงพยาบาล · … กลับจากโรงพยาบาล · … น้ำหนัก 12.4 กก. · ฉีดวัคซีน … ให้ … · ย้าย … ไป … · นัดหมอให้ … · … ตาย / … เสียชีวิต · … ฝากเลี้ยงกับ … · … รับเลี้ยงโดย … · … กลับจากฝากเลี้ยง · … อยู่ไหน · ใครอยู่ใน … · สัปดาห์นี้มีอะไรครบกำหนด · คอกไหนว่าง · สรุป … / … เป็นอย่างไร. Starting a medicine has no Thai sentence yet — type that one in English, or use the resident's prescriptions page.",
@@ -318,7 +318,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "Every sentence above is understood by the assistant's own word-matching, which needs nothing switched on — except starting a medicine, which is read only when a model has been set up for the shelter, and until then says it didn't understand. Settings → Assistant log shows which of the two read each sentence.",
+              text: "Every sentence above is understood by the assistant's own word-matching, which needs nothing switched on — except starting a medicine, which is read only when a model has been set up for the shelter, and until then says it didn't understand. The Assistant log page shows which of the two read each sentence.",
             },
             {
               kind: "tip",
@@ -394,9 +394,9 @@ const manual: Manual = {
           adminOnly: true,
           path: "My tasks → Access requests",
           intro:
-            "While anyone who has signed in is waiting for a role, every admin has one Review access requests task at the top of My tasks. It says how many are waiting, is dated the day the oldest one arrived, and counts towards the number beside My tasks in the menu. It names nobody: who is asking is shown only on Settings → Security, after your authenticator app.",
+            "While anyone who has signed in is waiting for a role, every admin has one Review access requests task at the top of My tasks. It says how many are waiting, is dated the day the oldest one arrived, and counts towards the number beside My tasks in the menu. It names nobody: who is asking is shown only on the Security page, after your authenticator app.",
           steps: [
-            "Tap the title to go to Settings → Security. Sign in with your authenticator app when asked, then give each person a role or leave them waiting.",
+            "Tap the title to go to the Security page. Sign in with your authenticator app when asked, then give each person a role or leave them waiting.",
             "The task has no Done button. It goes from every admin's list on its own once nobody is waiting, whichever admin dealt with them.",
           ],
         },
@@ -409,7 +409,7 @@ const manual: Manual = {
           steps: [
             "Open the sign-in page of the shelter you want to join and sign in.",
             "When it says you do not have access yet, press Ask to join this shelter. The page then says your request is waiting.",
-            "An admin at that shelter sees it on Settings → System status and as the Review access requests task on My tasks, counted with anyone else waiting. The count says how many and since when, never who. Who is asking (name, email and how they sign in) is shown only on Settings → Security, after the admin’s authenticator app.",
+            "An admin at that shelter sees it on the System status page and as the Review access requests task on My tasks, counted with anyone else waiting. The count says how many and since when, never who. Who is asking (name, email and how they sign in) is shown only on the Security page, after the admin’s authenticator app.",
             "On Security the admin presses Approve and picks a role for that shelter only, or Deny. Denying a request to join never touches your login or your other shelter.",
           ],
         },
@@ -466,7 +466,7 @@ const manual: Manual = {
             "Adopted, fostered and hospitalised residents are not in a zone or enclosure, so any zone chip (Off-site too) leaves them out. If your search matches any of them that a filter is hiding, the line under the heading says so (\"2 fostered residents match — show\"), with a link that shows them.",
             "Tap a resident's name to open their hub.",
             "Tap No microchip to list only residents with no chip number recorded; tap it again to show everyone. It works alongside the search and the other filters. To find one animal by their chip, see Scanning a microchip.",
-            "Tap a heading (ID, Resident, Enclosure, Zone, Status or the On-site / Off-site column) to sort the list by it; tap the same heading again to reverse it. A small arrow shows which column the list is in and which way. Zone and Enclosure follow the shelter's own order from Settings → Zones and Enclosures, not the alphabet, and residents with the same value stay in name order. On a phone, use Sort by above the list, and Reverse beside it. The order is kept in the address, so it survives a refresh and a shared link, and Download spreadsheet saves the list in the order you see.",
+            "Tap a heading (ID, Resident, Enclosure, Zone, Status or the On-site / Off-site column) to sort the list by it; tap the same heading again to reverse it. A small arrow shows which column the list is in and which way. Zone and Enclosure follow the shelter's own order from the Zones page and Enclosures, not the alphabet, and residents with the same value stay in name order. On a phone, use Sort by above the list, and Reverse beside it. The order is kept in the address, so it survives a refresh and a shared link, and Download spreadsheet saves the list in the order you see.",
             "Tap Download spreadsheet (the arrow beside the buttons above the list) to save the residents you are looking at as a spreadsheet: the same zone, Off-site, Unallocated, enclosure, search, Show all, Adopted, Fostered or Hospitalised choices as the list on screen, nothing more and nothing less. On a computer, tick some residents first and the button becomes Download spreadsheet (3) and saves only those. It is a CSV file, one row per resident, that opens in Excel or Google Sheets and sorts and filters there. It goes to your Downloads folder (on an iPhone, the Files app, under Downloads), and the page says the file name when it starts.",
             "The spreadsheet has more than the list shows: R-code, name, Thai name, other names, species, breed, sex, age (worded as on the resident's hub) and the estimated birth year so it sorts, size, colour, microchipped (Yes or No, never the number), zone, enclosure, status, place (On-site or Off-site), intake date, ready for adoption, and, if your role can read them, the prescriptions running today, the next clinic visit and its clinic, the current diet, and the latest weight with its date. Headings are in English for everyone. A column your role cannot read is left out of the file rather than left blank.",
           ],
@@ -533,7 +533,7 @@ const manual: Manual = {
           id: "correct-intake-date",
           title: "Correcting a resident's intake date",
           activity: "resident.correct_intake_date",
-          path: "Settings → Correct an intake date",
+          path: "Correct an intake date",
           intro:
             "If an intake date was typed wrongly, this page fixes it everywhere at once. The date moves on the resident, on the first place they lived, on the starting diet, on the intake weight and on the date the age was estimated, in one go, so the record never shows a resident living somewhere or eating something before they arrived.",
           steps: [
@@ -597,7 +597,7 @@ const manual: Manual = {
             "On the Residents list tap New resident (intake).",
             "Step 1, Who: name (required), Thai name, other names, species, breed, sex and size (required — small, medium or large, which sets their default meal size). Tap Next.",
             "Step 2, Arrival: the intake date (required), where they came from (pick an existing origin or add a new one), the zone and enclosure they're going into, intake notes, and the Ready for adoption tick. Each enclosure in the list shows how many residents it holds against its capacity, and the one you pick shows it again underneath — green for space, orange for nearly full or full, red for over. Leave the enclosure blank and they're recorded as Unassigned until you move them; tick Ready for adoption only if they should appear on the public adoption page straight away.",
-            "Step 3, Health: an estimated age in years, a weight at intake (it becomes their first weight reading) and how often they need routine blood work, all optional; and a starting diet, which is required. The diet list is the one kept under Settings → Diets by whoever holds the Set up diets card, and it starts on the shelter's standard diet — change it only if the resident needs something else. The diet is recorded from the intake date and can be adjusted on the hub's Diet page.",
+            "Step 3, Health: an estimated age in years, a weight at intake (it becomes their first weight reading) and how often they need routine blood work, all optional; and a starting diet, which is required. The diet list is the one kept on the Diets page by whoever holds the Set up diets card, and it starts on the shelter's standard diet — change it only if the resident needs something else. The diet is recorded from the intake date and can be adjusted on the hub's Diet page.",
             "Step 4, For adopters — all optional: colour, sterilised, good with dogs / cats / children, and energy level. These fill the quick facts and \"Gets along with\" on the public profile.",
             "Step 5, Story — all optional: bio, temperament, past story and behaviour notes. These are the ones most often written later, from Edit resident.",
             "Step 6, Review: every answer on one page, with an Edit link beside each group to go back and change something. Tap Register resident and you're taken to their new hub. If the enclosure you chose is nearly full or full, you're shown its current and new occupancy first and asked to confirm — Register anyway still takes them in, because the animal at the gate has to go somewhere; Cancel lets you pick another.",
@@ -694,7 +694,7 @@ const manual: Manual = {
           id: "website-updates",
           title: "Updates sent through your website",
           activity: "resident.adoption_news",
-          path: "Operations → Updates from the website",
+          path: "Updates from the website",
           intro:
             "Anyone who adopted or fosters one of your animals can send you news from your own website, with photos, and without an account — the form sits on the Adopt page and on each animal's own page. What they send does not go anywhere near the animal's record, or your website, until somebody here reads it. This screen is where it waits.",
           steps: [
@@ -891,7 +891,7 @@ const manual: Manual = {
             "One form records any number of vaccines for any number of residents — a litter's first shots, or a whole enclosure's rabies boosters.",
           steps: [
             "Choose the residents: pick them individually, or use Add all in zone / Add all in enclosure.",
-            "Tick the immunization types given. Mandatory ones are marked; each type's repeat interval is set under Settings → Immunization Types. The list shows names only — what a vaccine costs is kept on that Settings page and is not shown on this form, even to people who can log immunizations.",
+            "Tick the immunization types given. Mandatory ones are marked; each type's repeat interval is set on the Immunization Types page. The list shows names only — what a vaccine costs is kept on that page and is not shown on this form, even to people who can log immunizations.",
             "Enter the date administered, who gave it, and any notes. The notes apply to every record in the batch.",
             "The button tells you how many records will be created. Tap it, and a table shows each resident, vaccine, and its next-due date.",
           ],
@@ -953,7 +953,7 @@ const manual: Manual = {
           path: "Resident hub → Clinic Visits → Book clinic visit, or the Book a vet appointment button on Upcoming visits, Appointments and a clinic's page",
           steps: [
             "You can start a booking from the resident, or without one: the Book a vet appointment button at the top of Upcoming visits, Appointments and each clinic's page opens the same form with no resident chosen (from a clinic's page, with that clinic already chosen). The button shows only if you are allowed to book visits.",
-            "Choose one or more residents and the clinic (clinics are set up under Management → Clinics). If you know which doctor will see them, type their name in Doctor — it is optional. The doctors on that clinic's list are offered as you type, so pick one rather than spelling it a new way. A name that isn't offered is added to the clinic's list when you book.",
+            "Choose one or more residents and the clinic (clinics are set up on the Clinics page). If you know which doctor will see them, type their name in Doctor — it is optional. The doctors on that clinic's list are offered as you type, so pick one rather than spelling it a new way. A name that isn't offered is added to the clinic's list when you book.",
             "Enter the date and time. Use a past date to record a visit that already happened, including emergencies.",
             "Give the reason, set the status and add notes. The status follows the date you enter — a past date sets Completed, a future one Scheduled — but it is yours to change: choose Scheduled for a past visit you can't yet confirm took place.",
             "Tap Book clinic visit. With one resident you go straight to their Clinic Visits page, where the new visit is listed; with several, back to the Residents list.",
@@ -967,7 +967,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "tip",
-              text: "To see every coming visit at every clinic in one place, open Shelter Operations → Vet visits. It is a list by day (Today, Tomorrow, then each date) with the resident's photo, the clinic, the doctor and the time; on a computer you can switch to a week or month calendar. Visits that are past but still Scheduled sit in an Overdue group at the top. Tap Hide overdue to put that group away — the page says how many are hidden, and your choice is remembered on that device only. Use the clinic list to look at one clinic, and the Show completed and Show cancelled buttons to include those. There is no Add to Google Calendar button any more: every booked visit goes into the shelter calendar by itself, so a button only made a second, unconnected copy. The shelter calendar is one the app makes itself in your shelter's Google account when an admin connects Calendar in Settings; it is listed on the left of Google Calendar under My calendars, and visits do not go on the account's main calendar, so look there if they seem to be missing. To see visits in your own calendar, ask an admin to share the shelter calendar with you. On the resident's Clinic visits list (where booking takes you) each Scheduled visit says where it stands: In the shelter calendar, Not in the shelter calendar yet (it is sent again within 15 minutes; Retry tries now), or that the calendar is not switched on in this app, in which case tell an admin. Once the shelter calendar is connected, every booked visit goes into it by itself, titled with the clinic and the resident (for example Novel - Blackie), starting at the visit time and lasting an hour; moving or cancelling the visit changes or removes that entry within seconds, and nobody has to press anything. The entry holds the resident's name, the clinic, the reason for the visit (a Reason line, only when one was written; the visit's notes are never sent) and two links: one to the visit and one to the resident's record, which opens only for someone signed in who may see it. Anyone who can open the shelter calendar can read the reason, on their phone too, so write it for them. A new booking or an edit usually shows in the calendar within a minute, and at the latest within 15 minutes; changing only the reason in the app updates the entry the same way. A reason typed into Google Calendar is not copied back into the app, and the app puts the entry back as it was. If the calendar cannot be reached, the visit is still saved; it shows Not in the shelter calendar yet with a Retry, and the app tries again by itself every 15 minutes. It works the other way too: drag one of these entries to another time in Google Calendar and the visit moves to that time within about 15 minutes; delete one and the visit is cancelled (it is kept, with the note Cancelled from Google Calendar, so it can be set back to Scheduled) and every admin is emailed so a slip is noticed. Changing an entry's length, title or description does nothing and is put back. You can also book a visit from Google Calendar: add an entry to the shelter calendar titled with the clinic, a dash and the resident, for example Novel - Blackie (the clinic can be one word of its name; a resident can be named by name, Thai name or R-code). Several residents at one time go after the dash, separated by commas: Novel - Blackie, Mom makes two visits. Give the entry a start time; the visit appears in the app within about 15 minutes, noted Created from Google Calendar, and the entry is renamed to the usual form and from then on moves and cancels with the visit. The app never guesses: if the clinic or a resident is not found, a name fits two residents, a resident has passed away or been adopted, the entry is all-day, or the title has no dash, nothing is booked. The entry waits under Calendar entries to confirm at the top of Vet visits (for whoever books visits): pick the clinic and the resident from the choices and press Create visit, or press Dismiss to leave the entry alone and hide it. Entries already in the calendar before this was switched on, and any other entry that is not a visit (a staff meeting, say), also show there until dismissed; they are never booked on their own. If a visit was changed in the app and in the calendar at once, the app's version wins.",
+              text: "To see every coming visit at every clinic in one place, open the Vet visits page. It is a list by day (Today, Tomorrow, then each date) with the resident's photo, the clinic, the doctor and the time; on a computer you can switch to a week or month calendar. Visits that are past but still Scheduled sit in an Overdue group at the top. Tap Hide overdue to put that group away — the page says how many are hidden, and your choice is remembered on that device only. Use the clinic list to look at one clinic, and the Show completed and Show cancelled buttons to include those. There is no Add to Google Calendar button any more: every booked visit goes into the shelter calendar by itself, so a button only made a second, unconnected copy. The shelter calendar is one the app makes itself in your shelter's Google account when an admin connects Calendar in Settings; it is listed on the left of Google Calendar under My calendars, and visits do not go on the account's main calendar, so look there if they seem to be missing. To see visits in your own calendar, ask an admin to share the shelter calendar with you. On the resident's Clinic visits list (where booking takes you) each Scheduled visit says where it stands: In the shelter calendar, Not in the shelter calendar yet (it is sent again within 15 minutes; Retry tries now), or that the calendar is not switched on in this app, in which case tell an admin. Once the shelter calendar is connected, every booked visit goes into it by itself, titled with the clinic and the resident (for example Novel - Blackie), starting at the visit time and lasting an hour; moving or cancelling the visit changes or removes that entry within seconds, and nobody has to press anything. The entry holds the resident's name, the clinic, the reason for the visit (a Reason line, only when one was written; the visit's notes are never sent) and two links: one to the visit and one to the resident's record, which opens only for someone signed in who may see it. Anyone who can open the shelter calendar can read the reason, on their phone too, so write it for them. A new booking or an edit usually shows in the calendar within a minute, and at the latest within 15 minutes; changing only the reason in the app updates the entry the same way. A reason typed into Google Calendar is not copied back into the app, and the app puts the entry back as it was. If the calendar cannot be reached, the visit is still saved; it shows Not in the shelter calendar yet with a Retry, and the app tries again by itself every 15 minutes. It works the other way too: drag one of these entries to another time in Google Calendar and the visit moves to that time within about 15 minutes; delete one and the visit is cancelled (it is kept, with the note Cancelled from Google Calendar, so it can be set back to Scheduled) and every admin is emailed so a slip is noticed. Changing an entry's length, title or description does nothing and is put back. You can also book a visit from Google Calendar: add an entry to the shelter calendar titled with the clinic, a dash and the resident, for example Novel - Blackie (the clinic can be one word of its name; a resident can be named by name, Thai name or R-code). Several residents at one time go after the dash, separated by commas: Novel - Blackie, Mom makes two visits. Give the entry a start time; the visit appears in the app within about 15 minutes, noted Created from Google Calendar, and the entry is renamed to the usual form and from then on moves and cancels with the visit. The app never guesses: if the clinic or a resident is not found, a name fits two residents, a resident has passed away or been adopted, the entry is all-day, or the title has no dash, nothing is booked. The entry waits under Calendar entries to confirm at the top of Vet visits (for whoever books visits): pick the clinic and the resident from the choices and press Create visit, or press Dismiss to leave the entry alone and hide it. Entries already in the calendar before this was switched on, and any other entry that is not a visit (a staff meeting, say), also show there until dismissed; they are never booked on their own. If a visit was changed in the app and in the calendar at once, the app's version wins.",
             },
             {
               kind: "note",
@@ -985,7 +985,7 @@ const manual: Manual = {
           activity: "medical.prescriptions",
           path: "Resident hub → Prescriptions → Add prescription",
           steps: [
-            "Pick the medication from the list (adding a new one here, with what one unit is — tablet, ml, drop… — needs the card for the medication list). The list is kept tidy under Settings → Medications, by a login whose cards include the setup lists.",
+            "Pick the medication from the list (adding a new one here, with what one unit is — tablet, ml, drop… — needs the card for the medication list). The list is kept tidy on the Medications page, by a login whose cards include the setup lists.",
             "Enter the dose per administration and choose which days it is given: every day or every few days, on chosen days of the week (for example Monday and Thursday), on chosen days of the month (for example the 1st and the 15th; a month without that day uses its last day), or as needed. For every few days, weeks or months, type how many in the Every box: 2 weeks on Monday is every other Monday.",
             "Under it, tick the times of day the dose is given: Morning, Lunch, Evening and Night (about 10 pm). Each ticked time is one dose on every day you chose, so four times a day is the most. Each ticked time gets its own amount box, so two in the morning and one in the evening is fine; leave a box blank to use the Dose above. If a dose is needed more often than four times a day, write it in the notes: staff give it, but the medicine forecast does not count it. An as-needed prescription shows no times and is not counted in the forecast.",
             "If the doctor wrote a dose per kilogram, type it under Dose by body weight: the app works out the dose from the latest weight on file (shown with its date) and the medicine's strength, and puts it in the Dose box for you to check. Without a weight or a strength it says which is missing, and you type the dose.",
@@ -1007,7 +1007,7 @@ const manual: Manual = {
           activity: "medical.diet",
           path: "Resident hub → Diet → Add diet",
           steps: [
-            "Pick the diet from the list (Standard, Diabetic, a prescription diet…). A diet is a recipe of ingredients, and once you pick one the hint under Portion lists what goes in the bowl for this resident's size. The diets and their amounts are kept under Settings → Diets, by whoever holds the Set up diets card; Management sets the costs under Management → Diet stock.",
+            "Pick the diet from the list (Standard, Diabetic, a prescription diet…). A diet is a recipe of ingredients, and once you pick one the hint under Portion lists what goes in the bowl for this resident's size. The diets and their amounts are kept on the Diets page, by whoever holds the Set up diets card; Management sets the costs on the Diet stock page.",
             "Enter the meals a day. Leave Portion blank to feed the full recipe, or enter a multiplier for this resident — 0.75 for three-quarters, 1.25 for a quarter more. It applies to every ingredient in the diet. Meals a day only says how the day's amount is split at the bowl; it does not change the total.",
             "Set the start date, and an end date if it's for a fixed period; leave the end blank if ongoing. Add notes such as allergies or \"soak before serving\". A resident can have several diets running at once.",
             "Tap Save diet. The resident's Diet page separates Current from Past, and the hub's Diet card shows what they're on now.",
@@ -1094,7 +1094,7 @@ const manual: Manual = {
           activity: "medical.blood_tests",
           path: "Resident hub → Blood Tests → Log blood test",
           steps: [
-            "Pick the test type — CBC is preselected as the routine panel; the list (chemistry, thyroid, heartworm, tick-borne, cortisol, urinalysis) is kept under Settings → Blood Test Types.",
+            "Pick the test type — CBC is preselected as the routine panel; the list (chemistry, thyroid, heartworm, tick-borne, cortisol, urinalysis) is kept on the Blood Test Types page.",
             "Enter the date of the test and, if it was done at a clinic visit, link the visit.",
             "Type the results or the doctor's summary in the notes (optional — you can just attach the scan).",
             "Drop in the lab scan or PDF (several files can go on one test), then tap Save blood test — the files upload as part of the save. A report that arrives later goes in from the row's Attach files link on the Blood Tests page.",
@@ -1268,7 +1268,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "A photo not assigned to an animal within 30 days appears on Settings → System status under Photos with no resident.",
+              text: "A photo not assigned to an animal within 30 days appears on the System status page under Photos with no resident.",
             },
           ],
         },
@@ -1277,7 +1277,7 @@ const manual: Manual = {
           title: "Memes: adding one and recording where it went",
           activity: "social.library",
           activityLevel: "read",
-          path: "Home → Meme library (or Management → Memes)",
+          path: "Home → Meme library (or the Memes page)",
           intro:
             "The meme library keeps the memes the shelter makes elsewhere (a phone app, Canva) and a record of where each one has been posted, so nobody posts the same joke twice and the next post is easy to pick. Memes are never shown on the website: they can be made from medical or sad photos, and a joke needs its context.",
           steps: [
@@ -1364,10 +1364,10 @@ const manual: Manual = {
           title: "Browsing by zone and enclosure",
           activity: "facility.enclosures",
           activityLevel: "read",
-          path: "Operations → Enclosures",
+          path: "Enclosures",
           steps: [
-            "Open Operations from the menu and tap Enclosures. Tap a zone chip to show only that zone, search by enclosure name, or sort by zone, name or Fullest first. Zone shows the zones and their enclosures in the shelter's own order, set under Settings → Zones and Settings → Enclosures; Name is A-Z with numbers in order (2 before 10).",
-            "The zone chips are one row: a chip for each zone at the shelter, in the shelter's order, then one Off-site chip for every zone away from it. You can pick more than one — tap a chip to add it and tap it again to take it off; All zones clears them and shows everything. Off-site takes in every zone not ticked Internal under Settings → Zones, so a new off-site zone is under it as soon as it is added. Hospital, Unassigned and Fostered are statuses rather than places, so they are not shown here; find those residents with the chips on the Residents list.",
+            "Open the Enclosures page. Tap a zone chip to show only that zone, search by enclosure name, or sort by zone, name or Fullest first. Zone shows the zones and their enclosures in the shelter's own order, set on the Zones page and the Enclosures page; Name is A-Z with numbers in order (2 before 10).",
+            "The zone chips are one row: a chip for each zone at the shelter, in the shelter's order, then one Off-site chip for every zone away from it. You can pick more than one — tap a chip to add it and tap it again to take it off; All zones clears them and shows everything. Off-site takes in every zone not ticked Internal on the Zones page, so a new off-site zone is under it as soon as it is added. Hospital, Unassigned and Fostered are statuses rather than places, so they are not shown here; find those residents with the chips on the Residents list.",
             "Under each zone's name is a line of figures: On-site or Off-site, how many enclosures, how many residents, and how many spaces are free. \"All zones\" above the list gives the same totals. Spaces free adds up capacity minus residents for each enclosure that has a capacity; a full or over-capacity enclosure counts as none, and enclosures with no capacity set are left out and mentioned. Hospital, Unassigned and Fostered are not counted. When a search, zone chip or the open-maintenance tick narrows the list, the figures cover only what is shown and the line says \"showing 4 of 12 enclosures\".",
             "Each card shows how many residents are in the enclosure against its capacity — green for space available, orange for nearly full or full, red for over capacity.",
             "Tick Has open maintenance to show only enclosures with a job that isn't Completed; it works alongside the zone chips, search and sort, and the address keeps it, so a filtered view can be bookmarked or shared. It counts jobs logged on the enclosure itself — a zone-wide job doesn't put every enclosure in that zone on the list; it stays as the zone-wide count beside the zone's name. Hospital, Unassigned and Fostered are hidden while it's ticked.",
@@ -1385,7 +1385,7 @@ const manual: Manual = {
           title: "Printing enclosure QR tags",
           activity: "facility.enclosures",
           activityLevel: "read",
-          path: "Operations → Enclosures → Enclosure tags",
+          path: "Enclosures → Enclosure tags",
           steps: [
             "Open Enclosures and tap Enclosure tags at the top. It makes a square tag for every enclosure, with its name above a QR code that opens that enclosure.",
             "Download sheet saves one picture file (SVG) with every tag laid out four across, for printing. Download everything saves a zip with that sheet, one file per tag, a spreadsheet (tags.csv) and a numbered list of the links (typing-list.txt) for whoever makes the plates.",
@@ -1398,7 +1398,7 @@ const manual: Manual = {
           title: "Printing the residents' playing cards",
           activity: "facility.signage_print",
           activityLevel: "read",
-          path: "Operations → Enclosures → Playing cards",
+          path: "Enclosures → Playing cards",
           steps: [
             "Open Enclosures and tap Playing cards at the top. Tick the animals you want. The search box finds them by name or code.",
             "Only animals with a photo approved for the website are listed, because a card needs one. A line under the list says how many are not shown. If you search for one of them, the page tells you it has no photo.",
@@ -1413,9 +1413,9 @@ const manual: Manual = {
           title: "Finding your way round on the map",
           activity: "facility.enclosures",
           activityLevel: "read",
-          path: "Operations → Enclosures → Map",
+          path: "Enclosures → Map",
           steps: [
-            "Open Enclosures and tap Map, next to List at the top. The Map button only appears once the shelter's hand-drawn plan has been loaded for at least one zone. Plans are added and replaced under Settings → Facility map, and a new or replaced plan shows here the next time you open the map.",
+            "Open Enclosures and tap Map, next to List at the top. The Map button only appears once the shelter's hand-drawn plan has been loaded for at least one zone. Plans are added and replaced on the Facility map page, and a new or replaced plan shows here the next time you open the map.",
             "The first plan is the whole shelter, with each zone outlined. Tap a zone to open that zone's own plan straight away; each zone shows how many residents it has. On a zone's plan, tap ← Shelter overview above it to go back, or use the buttons to go across to another zone. A zone with no plan yet opens its list of enclosures instead.",
             "On a zone's plan, each enclosure is a coloured shape, with nothing written over it so the numbers on the drawing stay readable. The colour is how full it is — green for space available, orange for nearly full or full, red for over capacity. Small icons inside the shape show what needs attention: the pill a resident on medication (staff and managers only), the bowl-and-cutlery icon a resident on a special diet, and a spanner an open maintenance job. An enclosure with none of these has no icons.",
             "Tap an enclosure to see its details under the plan straight away: how full it is, the residents in it with their photos (tap one to open them), who is on a special diet or medication, its notes and its open maintenance jobs. On a phone the page scrolls down to them. Tap another enclosure to switch, or ✕ to close. Tapping never takes you away from the plan; to move a resident, log maintenance or copy the tag link, tap Open full page.",
@@ -1430,13 +1430,13 @@ const manual: Manual = {
           title: "The enclosure page",
           activity: "facility.enclosures",
           activityLevel: "read",
-          path: "Operations → Enclosures → (an enclosure)",
+          path: "Enclosures → (an enclosure)",
           steps: [
             "The occupancy bar and notes are at the top; tap a resident to jump to their hub. Under each resident's name are their special diets, if any, and On medication with the pill if they are on a prescription today (staff and managers only).",
             "Link for this enclosure's QR code: the address to program into the QR code on the enclosure. Tap Copy link, or select the address by hand. The enclosure browser has the same copy icon on every card, for doing a batch.",
             "Someone who scans the QR code while signed in lands on this page. A visitor sees a public page instead: the enclosure's name and Thai name, its zone, and a card for each resident living there — tap one for that resident's public card, the same page their RFID card opens. Nothing else is shown: no capacity, notes or maintenance. An empty enclosure says nobody is living there at the moment. Hospital, Fostered and the other Lifecycle statuses have no public page.",
             "The Maintenance card shows open jobs on this enclosure, with Log maintenance to add one already pointed at this enclosure.",
-            "With \"Enclosures, zones and the facility map\" at Edit you can change the name, Thai name, capacity and notes under Settings → Enclosures.",
+            "With \"Enclosures, zones and the facility map\" at Edit you can change the name, Thai name, capacity and notes on the Enclosures page.",
           ],
           screenshot: {
             src: "/manual/enclosure-hub.png",
@@ -1458,7 +1458,7 @@ const manual: Manual = {
           id: "log-maintenance",
           title: "Logging a job",
           activity: "maintenance.jobs",
-          path: "Operations → Maintenance → Log maintenance (or from an enclosure page)",
+          path: "Maintenance → Log maintenance (or from an enclosure page)",
           steps: [
             "Step 1, What is wrong: give the job a title, e.g. \"Gate latch broken\", describe what needs doing, and add photos of the problem as it is now. They upload when you save.",
             "Step 2, Where: pick the zone and enclosure, or tick Zone-wide for something like a fence line or drainage.",
@@ -1475,7 +1475,7 @@ const manual: Manual = {
           title: "Tracking jobs on the board",
           activity: "maintenance.jobs",
           activityLevel: "read",
-          path: "Operations → Maintenance",
+          path: "Maintenance",
           steps: [
             "The board opens on the jobs assigned to you, unless your cards include \"Mark anyone's recurring job done or skipped\", which starts it on Everyone. Switch Assigned to between Me and Everyone at any time. Filter by zone or enclosure. Completed jobs from the last 30 days are shown; tick Show all completed jobs for older ones.",
             "Use the status chips at the top to look at one status, such as Completed. Cards are coloured when a job is overdue, due soon, or blocked.",
@@ -1496,7 +1496,7 @@ const manual: Manual = {
           id: "maintenance-board-edit",
           title: "Changing jobs on the board",
           activity: "maintenance.jobs",
-          path: "Operations → Maintenance",
+          path: "Maintenance",
           steps: [
             "On a computer, drag a job card to another column to change its status. On a phone, tap Move job on under the job, choose where it goes (Move to In progress, Blocked, Completed or Not started), and confirm — the question says in words what will happen. Use the status chips at the top to look at one status, such as Completed, and move a job back from there.",
             "Tap a card to open the job: edit its details, record the actual cost, and add Before and After photos.",
@@ -1525,9 +1525,9 @@ const manual: Manual = {
           title: "Browsing and adding photos",
           activity: "projects.folders",
           activityLevel: "read",
-          path: "Operations → Projects",
+          path: "Projects",
           steps: [
-            "Open Operations from the menu, tap Projects, then a category, then a folder. Search folders by name from any level, and sort by name, newest or project date.",
+            "Open the Projects page, then a category, then a folder. Search folders by name from any level, and sort by name, newest or project date.",
             "Inside a folder, tap Add photos and drop in photos or PDFs. They go straight into that folder in Drive.",
             "Tap a photo to give it a caption (English and Thai), make it the folder's cover, or remove it.",
           ],
@@ -1540,13 +1540,13 @@ const manual: Manual = {
           id: "manage-projects",
           title: "Creating folders and writing the story",
           activity: "projects.folders",
-          path: "Operations → Projects → (a category or folder)",
+          path: "Projects → (a category or folder)",
           steps: [
             "Tap New folder, give it a name, a date and, optionally, a Thai name. The Drive folder is named from the two, for example 2026-12-17 Temple sterilisation; changing the date later renames it.",
             "Use Rename, Move or Delete on a folder's page. Only an empty folder can be deleted; the twelve categories can't be changed.",
             "Under About this project tap Edit details to write the story, set the date and location, and type the Thai title. The Thai title is also under Rename and in the New folder form.",
-            "Turn on Show on website to publish the folder's title, story and photos on the public Our work page. Turn it off — or use Management → Website — to take it down.",
-            "A published folder with no Thai title is still shown; visitors reading Thai simply see the English title. The folder says so under About this project, Management → Website lists it with an Add Thai title link, and Management → Translations lists the published projects still missing one at the top.",
+            "Turn on Show on website to publish the folder's title, story and photos on the public Our work page. Turn it off — or use the Website page — to take it down.",
+            "A published folder with no Thai title is still shown; visitors reading Thai simply see the English title. The folder says so under About this project, the Website page lists it with an Add Thai title link, and the Translations page lists the published projects still missing one at the top.",
           ],
           screenshot: {
             src: "/manual/projects.png",
@@ -1557,11 +1557,11 @@ const manual: Manual = {
           id: "outreach-visits",
           title: "Recording an outreach visit",
           activity: "community.outings",
-          path: "Operations → Outreach visits",
+          path: "Outreach visits",
           intro:
             "Dogs the shelter helps without taking in — fed, treated, sterilised or vaccinated at a temple or in a village, or rehomed from a temple — are recorded as one short note after each visit. The notes add up to \"Dogs helped at our outreach visits\" on the home page.",
           steps: [
-            "Open Operations from the menu, tap Outreach visits, then Record a visit.",
+            "Open the Outreach visits page, then Record a visit.",
             "Check the date, then pick the place. A temple or village not in the list yet: pick + A new place, type its name and say whether it is a temple or a village. Next.",
             "Tick everything you did. Next.",
             "Type how many dogs you helped. If you ticked Sterilised, also type how many of them were sterilised. Add a note or photos if you like, then Save visit.",
@@ -1582,7 +1582,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "Who may record visits is set by Admin on Settings → Who does what, in the row Outreach notes. Today it is Management. The home page shows the figure only once Admin has entered its starting number and date on Settings → Website.",
+              text: "Who may record visits is set by Admin on the Who does what page, in the row Outreach notes. Today it is Management. The home page shows the figure only once Admin has entered its starting number and date on the Website page.",
             },
           ],
         },
@@ -1602,11 +1602,11 @@ const manual: Manual = {
           title: "Clinics",
           activity: "clinics.list",
           activityLevel: "read",
-          path: "Operations → Clinics",
+          path: "Clinics",
           intro:
             "A clinic is the place a resident is taken to, and the place a visit is booked with. A doctor is a person who works at one or more clinics, and a doctor may have their own login to the app. A doctor who comes to the shelter instead (a mobile doctor) is entered as a clinic with no address: only the name is needed, and nothing is shown for the details left out.",
           steps: [
-            "Open Operations from the menu and tap Clinics to see every clinic with its visit count, residents seen, last visit and what's upcoming or overdue.",
+            "Open the Clinics to see every clinic with its visit count page, residents seen, last visit and what's upcoming or overdue.",
             "Tap a clinic for its hub: contact details and notes, visits per month, the clinic's doctors with how many visits each saw, the residents seen there, spend on visits with a recorded cost, and the procedures, blood tests and prescriptions logged against its visits. Change the period (3, 6, 12 months or all time) at the top.",
             "Tap any card to see what it counts. Scheduled opens the Scheduled list: overdue visits first, in red and oldest first, then upcoming ones, soonest first, whatever period is chosen. Each row shows the resident, the date, the reason and the doctor; tap Edit to mark an overdue visit Completed or Cancelled. Visits and Residents seen open their lists for the period. Spend, Procedures, Blood tests and Prescriptions open the Visits list showing only the visits with a cost or with those records — tap a visit to go to that tab of the resident's record, or tap Visits above the list to see them all again. A card with nothing to show cannot be tapped.",
           ],
@@ -1619,11 +1619,11 @@ const manual: Manual = {
           id: "contacts",
           title: "Contacts",
           activity: "contacts.browse",
-          path: "Operations → Contacts",
+          path: "Contacts",
           steps: [
-            "Open Operations from the menu and tap Contacts to find carers, volunteers and partners. Search by name, phone, email or chat ID, and filter by type. The page needs \"Browse the contacts book\". On that card alone you see each person's name and phone number and nothing else — no address, email or notes; the full record, and adding or archiving a contact, come with \"Contacts\" under Management. Without either card the page is not opened: ask someone who holds one for a carer's number. (Choosing a carer on intake or rehoming does not need it.)",
+            "Open the Contacts to find carers page, volunteers and partners. Search by name, phone, email or chat ID, and filter by type. The page needs \"Browse the contacts book\". On that card alone you see each person's name and phone number and nothing else — no address, email or notes; the full record, and adding or archiving a contact, come with \"Contacts\" under Management. Without either card the page is not opened: ask someone who holds one for a carer's number. (Choosing a carer on intake or rehoming does not need it.)",
             "Each contact has one-tap buttons: Call, LINE, Messenger, WhatsApp, Email and Map — handy on a phone.",
-            "A contact's page shows their written address with a small map under it. The map comes from their Map link; tap it to open the place in Google Maps — the Maps app on a phone. If the Map link no longer leads anywhere, there is no map and no Map button, and the page says so: paste a fresh link into Map link under Management → Contacts.",
+            "A contact's page shows their written address with a small map under it. The map comes from their Map link; tap it to open the place in Google Maps — the Maps app on a phone. If the Map link no longer leads anywhere, there is no map and no Map button, and the page says so: paste a fresh link into Map link on the Contacts page.",
             "Tap a contact for their page, including the residents currently fostered or adopted with them and past placements.",
             "Contacts the shelter no longer works with are archived rather than deleted. They're hidden from the list; tap Show archived under the search box to see them, greyed out with an Archived badge and the reason. A search always finds them, so you can still look up an old number.",
           ],
@@ -1687,7 +1687,7 @@ const manual: Manual = {
             "Every kind of bill is entered and listed on one page. A bill has a supplier, a date and a total, and one or more lines that say what it was for.",
           steps: [
             "Open All bills from the Bills page. Choose the supplier, type the total as printed (VAT included) and, if the receipt shows one, the VAT figure.",
-            "Choose what the bill is for. A supplier with types ticked under Management, Suppliers offers only those types. For an ordinary bill that is all: tap Save the bill, and the one line takes the whole total.",
+            "Choose what the bill is for. A supplier with types ticked on the Suppliers page offers only those types. For an ordinary bill that is all: tap Save the bill, and the one line takes the whole total.",
             "For a bill that covers several things, tap Add a line and give each its price. A vet treatment line (Vet appointment) names the animal, and may name the visit it was for, which then shows that cost. A utility line names the property, and may carry the account, the month it covers and the meter reading. A maintenance line may name the job.",
             "A line left with no price is not priced; 0 means free. If the lines add up to less than the bill, the rest is saved as an Unallocated line. Lines adding up to more than the bill cannot be saved.",
             "Has VAT is ticked for you from the type and can be changed on any line. If the lines' VAT does not match the receipt's, check them one by one. If the prices were typed without VAT, the page offers to add it.",
@@ -1706,11 +1706,11 @@ const manual: Manual = {
           id: "review-hub",
           title: "What is waiting",
           opensRoute: "/review",
-          path: "Operations → What is waiting",
+          path: "What is waiting",
           intro:
             "One page that counts everything in the shelter that is waiting for a person: photos to approve, website changes, public text, medical emails, bills, bills with no supplier, files held for Drive, uploads not yet filed, receipts not on Drive, news from the website, records awaiting a document and translations. It shows how many are waiting, never what is in them.",
           steps: [
-            "Open Operations from the menu and tap What is waiting. You see it when your role holds the What is waiting card.",
+            "Open the What is waiting page. You see it when your role holds the What is waiting card.",
             "Each tile lists its queues with a number. A queue with nothing in it says Nothing waiting; it is never hidden.",
             "A queue with no padlock is a link: tap it to open that queue, and the number there is the same one. A padlock means your cards do not open that list. You still see the number, so you can tell the person who can clear it when a queue is growing.",
             "If a number cannot be counted the line shows a dash and says it could not count. That is never a zero: tap Try again.",
@@ -1721,11 +1721,11 @@ const manual: Manual = {
           id: "waiting-graph",
           title: "Waiting over time",
           adminOnly: true,
-          path: "Settings → System status → Waiting over time",
+          path: "System status → Waiting over time",
           intro:
             "A small graph of how much has been waiting in the shelter over the last month, with an arrow and a percentage. It is for Admin, and it adds up the same lists that What is waiting shows.",
           steps: [
-            "Open Settings, then System status. The graph is under Waiting over time, with a link to What is waiting.",
+            "Open the System status page. The graph is under Waiting over time, with a link to What is waiting.",
             "The line goes up when more is waiting and down when less is. The arrow and the words say the same thing, and the percentage compares the first and last day shown. A rise is not a fault: it shows where help may be needed.",
             "The graph fills in one day at a time. Until there are two days it says there are not enough days yet and shows no arrow. A day with no number is a gap in the line; it is never read as nothing waiting.",
             "If the numbers cannot be read the page says so; that is not the same as nothing waiting. Tap Try again by reloading the page.",
@@ -1749,11 +1749,11 @@ const manual: Manual = {
           id: "bills-awaiting",
           title: "Records waiting for their document",
           opensRoute: "/awaiting-documents",
-          path: "Operations → Awaiting a document",
+          path: "Awaiting a document",
           intro:
             "A bill, a blood test, a clinic visit that has passed, or a resident with no profile photo can be saved before its file exists. This page lists all of them in one place, oldest first, so you can chase the missing files.",
           steps: [
-            "Open Operations from the menu and tap Awaiting a document. It is there for anyone whose access reads bills, blood tests, clinic visits or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button beside the All bills filters opens the same list.",
+            "Open the Awaiting a document page. It is there for anyone whose access reads bills, blood tests, clinic visits or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button beside the All bills filters opens the same list.",
             "Choose a type, a date range, or type a supplier, an animal's name or an amount in Search, then tap Filter. The address keeps your filter, so you can share the link.",
             "Tap Add the file on a row to open that record. The button only appears where you may add the file.",
             "Once the file is added the record leaves the list by itself. A file held while Google Drive is disconnected is not counted as missing.",
@@ -1835,7 +1835,7 @@ const manual: Manual = {
           id: "dashboard",
           title: "The dashboard",
           activity: "reports.dashboard",
-          path: "Management → Dashboard",
+          path: "Dashboard",
           steps: [
             "Right now: residents in care (in the shelter, in hospital, fostered), ready for adoption, clinic visits in the next 7 days, and open maintenance jobs.",
             "The month at a glance: intakes, adoptions, fosters, deaths, hospital stays, returns, blood work, initial and follow-up clinic visits, procedures and vaccinations given — with the residents' names under each. Use Previous month / Next month to move around. Months run on Thai time, so something recorded just after midnight on the 1st counts in the new month.",
@@ -1853,9 +1853,9 @@ const manual: Manual = {
           id: "manage-contacts",
           title: "Managing contacts",
           activity: "contacts.directory",
-          path: "Management → Contacts",
+          path: "Contacts",
           steps: [
-            "The page opens on the list of contacts. To add one, tap New contact: the form opens on its own page, with their type (Carer, Volunteer or Partner), phone, email, LINE ID, Messenger, WhatsApp, address and notes — when a volunteer is free, a carer's home set-up. Suppliers are not here: they have their own page, Management → Suppliers. Save returns you to the list with Added: and their name; Cancel (or your phone's back button) returns without adding. Notes show on the contact's page and are searched from the contact list.",
+            "The page opens on the list of contacts. To add one, tap New contact: the form opens on its own page, with their type (Carer, Volunteer or Partner), phone, email, LINE ID, Messenger, WhatsApp, address and notes — when a volunteer is free, a carer's home set-up. Suppliers are not here: they have their own page, the Suppliers page. Save returns you to the list with Added: and their name; Cancel (or your phone's back button) returns without adding. Notes show on the contact's page and are searched from the contact list.",
             "In the list, each contact's phone, LINE, Messenger, WhatsApp and email show as small round buttons — only the ones that contact has. Tap one to call, chat or email; press and hold (or hover) to read the number or ID. The details are written out in full on the contact's page, and in the boxes when you tap Edit.",
             "Edit details in the table. A contact who has fostered or adopted must stay a Carer.",
             "Address and Map link are two boxes. Address is the written address, as you would put it on an envelope — words only. Map link is for the map: in Google Maps, find the place, tap Share, copy the link and paste it there. Google often puts a typed Thai address in the wrong spot, or on another business; a shared link is the exact place. If a link is pasted into Address by mistake, saving moves it to Map link and keeps any words after it as the address. Contacts from before the two boxes, with the link at the start of the address, open already split when you tap Edit — Save once and they are stored the new way.",
@@ -1872,7 +1872,7 @@ const manual: Manual = {
           id: "manage-suppliers",
           title: "Managing suppliers",
           activity: "suppliers.directory",
-          path: "Management → Suppliers",
+          path: "Suppliers",
           steps: [
             "Suppliers are the businesses the shelter buys from. They are kept apart from Contacts, which holds only people. Deliveries, bills and the shopping list name them.",
             "The page opens on the list of suppliers. Tap New supplier to add one: name, phone, email, LINE ID, Messenger, WhatsApp, address, Map link and notes (what they sell, opening hours). Save returns you to the list with Added: and the name.",
@@ -1889,7 +1889,7 @@ const manual: Manual = {
           id: "merch-shop",
           title: "Running the merchandise shop",
           activity: "merch.manage",
-          path: "Management → Merchandise shop",
+          path: "Merchandise shop",
           intro:
             "The shelter's own goods (T-shirts and the like) sold from the website. There is no card payment: a buyer pays by PromptPay (Thailand) or Wise (overseas) and you match the money, then press Mark paid. Only paid orders ever go to a supplier.",
           steps: [
@@ -1899,7 +1899,7 @@ const manual: Manual = {
             "Orders tab: every order, newest first. Search by order number or buyer name, or pick a state. Open an order to see who it is for, what was ordered and how it is split: one part per supplier and one for the shelter's own shelf.",
             "When the money arrives (your bank statement for PromptPay, Wise for overseas), open the order, type the reference and press Mark paid. An order that has not been paid can be cancelled; what it took from the shelf goes back.",
             "On each part, type the carrier and tracking number and set it to Shipped, then Delivered. Sent to supplier is set only by the daily email, never by hand.",
-            "Supplier email tab: shows the paid parts still waiting to go, and every email sent. Each supplier gets one email a day listing only paid, not-yet-sent parts, with the buyer's delivery name and address and no prices. A supplier with no email address is flagged here: add one on Management → Suppliers. The delivery method is set on the same screen. A lost email is handled by reading the log; there is no re-send.",
+            "Supplier email tab: shows the paid parts still waiting to go, and every email sent. Each supplier gets one email a day listing only paid, not-yet-sent parts, with the buyer's delivery name and address and no prices. A supplier with no email address is flagged here: add one on the Suppliers page. The delivery method is set on the same screen. A lost email is handled by reading the log; there is no re-send.",
             "Prices for overseas buyers use an exchange rate that is, for now, set by a developer and always shown to the buyer with its date.",
           ],
         },
@@ -1907,7 +1907,7 @@ const manual: Manual = {
           id: "animal-reports",
           title: "Handling animal reports from the public",
           activity: "animal_report.manage",
-          path: "Management → Animal reports",
+          path: "Animal reports",
           intro:
             "Anyone can use the website's Report an animal page to tell the shelter about a stray, an injured animal, a welfare concern or a lost pet. Each report lands here for you to read and deal with. The page has no photo upload yet.",
           steps: [
@@ -1921,24 +1921,24 @@ const manual: Manual = {
           id: "shelter-friends",
           title: "Shelter Friends — thanking the businesses that help",
           activity: "friends.manage",
-          path: "Management → Shelter Friends → Add a Shelter Friend",
+          path: "Shelter Friends → Add a Shelter Friend",
           intro:
             "Local businesses and groups that donate goods or give a discount to the shelter's supporters can be thanked on the public website's Shelter Friends page — a card each, with what they do for the shelter and how to find them. Add one with the Add a Shelter Friend wizard: it takes a business from nothing to a published card in five short steps. Everyone who signs in sees the Shelter Friend badge on a contact; only admin and management can add or change a profile.",
           steps: [
-            "Tap Add a Shelter Friend, at the top of Management → Shelter Friends (or of Management → Contacts or Suppliers, where it starts by showing partners or suppliers; tap the lit button to show both). The wizard has five steps, shown along the top, and nothing is saved until the last one. The step number is in the page address and what you have typed is kept in this browser tab, so a refresh — or a phone locking itself — brings you back to the same step with your answers still there. The one thing a refresh cannot keep is a logo you had chosen; the wizard tells you to choose it again.",
+            "Tap Add a Shelter Friend, at the top of the Shelter Friends page (or of the Contacts page or Suppliers, where it starts by showing partners or suppliers; tap the lit button to show both). The wizard has five steps, shown along the top, and nothing is saved until the last one. The step number is in the page address and what you have typed is kept in this browser tab, so a refresh — or a phone locking itself — brings you back to the same step with your answers still there. The one thing a refresh cannot keep is a logo you had chosen; the wizard tells you to choose it again.",
             "Who: search for a supplier or partner you already have, by name or phone, and pick them — or choose Add a new business and enter its name and, if you have them, its phone, LINE, email, written address and Map link (the Google Maps Share link — see Managing contacts). A new business is added for you when you save: to Suppliers if you choose Supplier, or to Contacts if you choose Partner. Supplier is offered only if you also hold the Suppliers card, because adding a supplier is that card's job. Only suppliers and partners can be Shelter Friends; a business or group that helps the shelter without selling it anything is a partner. A supplier or partner that is already a Friend is not offered.",
             "How they help: Kind of help (a short line such as \"Donates cat litter every month\"), What they do for the shelter (a sentence or two) and an Offer for supporters if they give one (\"10% off for adopters — show your adoption card\"). All optional. You do not need to write a Thai version: it goes to the translation queue by itself when you save.",
             "Logo and links: a logo picture, their website and their Facebook page, all optional. Links must be secure (start with https://), and the Facebook page must be a facebook.com or fb.com link — the wizard says so if one isn't. The logo is uploaded when you save.",
             "What the public may see: phone, email, LINE, the address as text, and a map. Every box starts off, and the wizard ticks nothing for you. Ask the business first and tick only what they said yes to; each ticked box shows exactly that one detail on their card — the map can be shown without printing the address, or the other way round. Details the contact doesn't have are marked \"not recorded\". If you go back and pick a different business, the boxes are cleared again, because the earlier yes was not theirs.",
             "The map comes from the contact's Map link (a Google Maps Share link — see Managing contacts); a business with no Map link yet gets a map searched from its written address. Ticking Address shows only the words, never the map link; ticking Map shows the map without printing the address. Tapping the map on their card opens the place in Google Maps.",
-            "Review: every answer, grouped by step, with an Edit link on each to jump back — then their card exactly as visitors will see it, drawn from your answers. Choose Publish now to put the card on the website straight away, or Save as a draft to keep it private. A draft is marked Draft on the card and in Management → Shelter Friends, and you can publish it later from either place. If you are signed in and look at the Shelter Friends page while a draft is waiting, a note at the top says so.",
+            "Review: every answer, grouped by step, with an Edit link on each to jump back — then their card exactly as visitors will see it, drawn from your answers. Choose Publish now to put the card on the website straight away, or Save as a draft to keep it private. A draft is marked Draft on the card and on the Shelter Friends page, and you can publish it later from either place. If you are signed in and look at the Shelter Friends page while a draft is waiting, a note at the top says so.",
             "If the logo can't be uploaded — most often because photo storage isn't connected — the Friend is still saved, and the last screen says it was saved without a logo. Open their card from that screen (or from the contact) and add the logo there. If the profile itself can't be saved, nothing is left behind: a business you were adding in step 1 is not kept in Contacts either, and you can fix what the message says and save again.",
             "Once a Friend is published the card goes on the Shelter Friends page, which from then on is linked from the website's menu and footer, gets a thank-you band on the home page (the first five in your order, then a Your business here? tile) and a mention on the Donate page. View on the website opens their card.",
-            "To change a profile later, go to Management → Shelter Friends and tap the name: that page is where you edit it, preview it, add Friend since, replace the logo, Publish or Unpublish, and remove it. A contact's or supplier's own page only shows a Shelter Friend tag, which opens the profile if you hold the Publish Shelter Friends card.",
-            "Management → Shelter Friends lists every profile in the order the website shows them: use the arrows to move one up or down, and Publish / Unpublish from the list. Tap a name to edit that profile.",
+            "To change a profile later, go to the Shelter Friends page and tap the name: that page is where you edit it, preview it, add Friend since, replace the logo, Publish or Unpublish, and remove it. A contact's or supplier's own page only shows a Shelter Friend tag, which opens the profile if you hold the Publish Shelter Friends card.",
+            "the Shelter Friends page lists every profile in the order the website shows them: use the arrows to move one up or down, and Publish / Unpublish from the list. Tap a name to edit that profile.",
             "Archiving the contact takes their card off the website straight away and keeps the profile; restoring the contact brings the card back.",
             "Unpublish and Remove Shelter Friend status sit side by side on the card and do different things. Unpublish hides the card for now and keeps everything, ready to publish again. Remove Shelter Friend status is for a business that is no longer a Friend: the profile, its logo and its translations are deleted, and the contact itself stays exactly as it was — it can be made a Shelter Friend again later, starting from an empty profile.",
-            "What they do, Kind of help and the Offer are translated like other public text: they appear under Management → Translations, and the translation box sits under each one on the contact's page.",
+            "What they do, Kind of help and the Offer are translated like other public text: they appear on the Translations page, and the translation box sits under each one on the contact's page.",
           ],
           callouts: [
             {
@@ -1947,7 +1947,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "The Shelter Friends link, the home-page strip and the Donate mention only appear once at least one friend is published, so the website looks exactly as before until then. The Become a Shelter Friend page is always in the menu — it is how a business finds out about joining — and its wording is under Management → Website.",
+              text: "The Shelter Friends link, the home-page strip and the Donate mention only appear once at least one friend is published, so the website looks exactly as before until then. The Become a Shelter Friend page is always in the menu — it is how a business finds out about joining — and its wording is on the Website page.",
             },
           ],
         },
@@ -1955,7 +1955,7 @@ const manual: Manual = {
           id: "donation-receipts",
           title: "Recording a donation and sending its receipt",
           activity: "donation.receipt",
-          path: "Management → Donations → Record a donation",
+          path: "Donations → Record a donation",
           intro:
             "When a gift arrives, record it here and the app issues the receipt: numbered LCA0009000, LCA0009001 and so on, never repeated or skipped, in the same layout as the receipts the Director made by hand, saved on Google Drive and ready for you to send. Admin and Management can do it, on a phone as well as a PC.",
           steps: [
@@ -1968,8 +1968,8 @@ const manual: Manual = {
             "When you have sent it, tap I've sent it. The list then shows it as Sent.",
             "If Google Drive is down, the receipt is still issued and you can still view, download and send it. The donation's page says Not yet saved to Drive with a Save to Drive now button; tap it later.",
             "To correct a mistake (wrong name, wrong amount), open the donation and tap Void this receipt, say why, and confirm. A void receipt is never deleted: it keeps its number, stays on the list marked Void, and its copy on Drive is stamped VOID. Then tap Issue a new receipt; it takes the next number. To change the donor's name or the lines first, record the gift again and leave the voided one as it is.",
-            "Donors: Management → Donations → Donors is the list of people who give. Add a donor there, or tap Add a new donor on the donation form for a first-time giver: they are saved and chosen at once. Picking a donor on the form fills in their details and puts the gift in their history, so a repeat donor's page shows every gift and the total. Choose a contact or a donor, not both. The receipt prints the name written on the form, so check it before you save. Archive a donor you no longer need: they leave the list and the form, but their gifts and receipts stay, and Show archived donors brings them back. Donors are separate from Contacts and from Shelter Friends.",
-            "Management → Donations lists the gifts received between two dates, newest first, with each one's receipt number, whether it is on Drive and whether it has been sent, and the total in baht. Void receipts are listed but not counted. Open any gift to view, re-download or re-send its receipt.",
+            "Donors: the Donations page, Donors is the list of people who give. Add a donor there, or tap Add a new donor on the donation form for a first-time giver: they are saved and chosen at once. Picking a donor on the form fills in their details and puts the gift in their history, so a repeat donor's page shows every gift and the total. Choose a contact or a donor, not both. The receipt prints the name written on the form, so check it before you save. Archive a donor you no longer need: they leave the list and the form, but their gifts and receipts stay, and Show archived donors brings them back. Donors are separate from Contacts and from Shelter Friends.",
+            "the Donations page lists the gifts received between two dates, newest first, with each one's receipt number, whether it is on Drive and whether it has been sent, and the total in baht. Void receipts are listed but not counted. Open any gift to view, re-download or re-send its receipt.",
           ],
           callouts: [
             {
@@ -1982,7 +1982,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "If a donor wants a tax deduction, tick Donor wants a tax deduction on the Record a donation form, say whether the number is a person's ID card or a company's tax number, and type the 13 digits. Then open Management → Donations → Gifts to record in e-Donation: it lists each gift with the full ID so it can be entered in the Revenue Department's e-Donation system. Press Recorded in e-Donation when it is done and the gift leaves the list. The ID is kept for 7 years and then deleted, shows only as the last four digits on the gift's own page, and is never printed on the receipt.",
+              text: "If a donor wants a tax deduction, tick Donor wants a tax deduction on the Record a donation form, say whether the number is a person's ID card or a company's tax number, and type the 13 digits. Then open the Donations page → Gifts to record in e-Donation: it lists each gift with the full ID so it can be entered in the Revenue Department's e-Donation system. Press Recorded in e-Donation when it is done and the gift leaves the list. The ID is kept for 7 years and then deleted, shows only as the last four digits on the gift's own page, and is never printed on the receipt.",
             },
             {
               kind: "note",
@@ -1994,11 +1994,11 @@ const manual: Manual = {
           id: "running-a-fundraising-event",
           title: "Putting a fundraising event on the website",
           activity: "events.run",
-          path: "Management → Fundraising events",
+          path: "Fundraising events",
           intro:
             "A fundraising event is a public page on the website with its date, place, a few words and photos of the day. Plan it, choosing its cover picture as you add it if you have one, publish it when it is ready, and add more photos afterwards. Photos reach the website only after someone approves them.",
           steps: [
-            "Open Management → Fundraising events and tap New event. Give it a title, a date (and an end date if it runs more than a day) and, if you like, a place and a short summary.",
+            "Open the Fundraising events page and tap New event. Give it a title, a date (and an end date if it runs more than a day) and, if you like, a place and a short summary.",
             "To tie it to a campaign or a project folder, choose one in the pickers. The website links to it only when that campaign or project is itself public.",
             "Tick Published when it is ready. The event then appears on the website under Get involved → Events, at /events.",
             "Add photos on the event's page. Each one waits on the Photos to approve page; the website shows it only once someone has approved it. Choose one approved photo as the cover.",
@@ -2015,12 +2015,12 @@ const manual: Manual = {
           id: "running-an-appeal",
           title: "Running a campaign",
           activity: "appeal.run",
-          path: "Campaigns in the menu, Residents → the resident → Fundraising campaign, or Management → Campaigns",
+          path: "Campaigns in the menu, Residents → the resident → Fundraising campaign, or the Campaigns page",
           intro:
-            "A campaign is a public page asking for help paying for one sick resident's treatment: what is wrong, what the vet will do, what it costs and how much has been given. You write it, preview it exactly as visitors will see it, publish it, record the gifts as they arrive, and close it with how it went. Admin can do this; Management gets it when an Admin ticks the Run fundraising campaigns card for them in Settings → Who does what; they then see Campaigns in the menu and a tile on their home screen.",
+            "A campaign is a public page asking for help paying for one sick resident's treatment: what is wrong, what the vet will do, what it costs and how much has been given. You write it, preview it exactly as visitors will see it, publish it, record the gifts as they arrive, and close it with how it went. Admin can do this; Management gets it when an Admin ticks the Run fundraising campaigns card for them on the Who does what page; they then see Campaigns in the menu and a tile on their home screen.",
           steps: [
             "Finding the public page: the footer of every public page, and the Get involved menu, always link to Campaigns. While a campaign is live the header shows it as well, and the home page shows it on a strip. With nothing live, the page says so, lists the most recent finished campaigns and points to Donate.",
-            "Open the resident and tap Start a campaign (or Management → Campaigns → Start a campaign and choose them). Give it a title such as “Panda needs hip surgery”, say what is wrong and what treatment is needed, and enter the target in baht. A deadline is optional. Add the links to our Facebook, Instagram or LINE posts, one https:// link per line. Tap Create the draft.",
+            "Open the resident and tap Start a campaign (or the Campaigns page, Start a campaign and choose them). Give it a title such as “Panda needs hip surgery”, say what is wrong and what treatment is needed, and enter the target in baht. A deadline is optional. Add the links to our Facebook, Instagram or LINE posts, one https:// link per line. Tap Create the draft.",
             "Pick how progress is shown: a bar, a thermometer or a gauge. Each is drawn live with the campaign's real figure, so you can see which you prefer. The list of campaigns always uses the bar.",
             "Photos: tick the resident's photos you want on the campaign and choose one as the cover. Photos filed under Medical are offered in a separate group beneath the others, and only where your cards include \"Show a medical photo on a fundraising campaign (public on that campaign)\". Tick Show this medical photo on the campaign for each one you want; you are asked to confirm, because a medical photo ticked here is public on this campaign's page, and wherever the campaign is shared, for as long as the campaign is published. It is not shown on the resident's public profile, on Adopt, in the gallery or anywhere else, and it disappears the moment you untick it or unpublish the campaign. Each starts covered: visitors see Medical photo, tap to view, and choose to look. A shared link never uses a medical photo as its picture. If a photo is distressing, tick Distressing: visitors then see a warning and tap to look, and a shared link never uses it as its picture.",
             "Tap Preview as visitors will see it. It is the real public page with today's figure. While the campaign is a draft nobody else can see it, and its public address shows a not-found page.",
@@ -2048,7 +2048,7 @@ const manual: Manual = {
           id: "desexing-drives",
           title: "Sterilisation drives",
           activity: "website.content",
-          path: "Management → Sterilisation drives",
+          path: "Sterilisation drives",
           intro:
             "A sterilisation drive is a day when members of the public bring their own dog or cat to be sterilised. You add the drive with its date, place, cost and who can come; the public signs up on the website; you see the list here. Nothing is written for you: the dates, prices and rules are whatever the shelter has decided.",
           steps: [
@@ -2073,7 +2073,7 @@ const manual: Manual = {
           id: "manage-vets",
           title: "Managing clinics",
           activity: "clinics.list",
-          path: "Management → Clinics",
+          path: "Clinics",
           steps: [
             "Add a clinic with the name staff will pick when booking, and if you like a phone number, address, map link and notes — specialities, opening hours, an emergency line — which show on its hub. A clinic is also a supplier: it appears once in Suppliers, with the same name and contact details, and a supplier who manages Suppliers can add an existing one as a clinic by entering its name here. Only the name is needed: a mobile doctor is added as a clinic with no address.",
             "Remove clinic takes it off the clinics list and keeps it in Suppliers. A clinic with logged visits or listed doctors can't be removed — the visits are part of the residents' medical records.",
@@ -2087,11 +2087,11 @@ const manual: Manual = {
           id: "vet-doctors",
           title: "A clinic's doctors",
           activity: "clinics.doctors",
-          path: "Management → Clinics → Doctors",
+          path: "Clinics → Doctors",
           intro:
             "Each clinic has a list of its doctors, which the visit forms suggest from. Nobody has to type the list in: every doctor's name typed on a visit is added to that clinic's list, and \"dr ploy\" or \"Dr  Ploy\" find the \"Dr Ploy\" already there. What it can't tell is that \"Somchai\" and \"Dr Somchai\" are the same person — that is what this page is for.",
           steps: [
-            "In Management → Clinics, the Doctors column shows how many doctors each clinic has; tap it to open the clinic's list. From a clinic's hub, Manage the doctor list goes to the same page.",
+            "In the Clinics page, the Doctors column shows how many doctors each clinic has; tap it to open the clinic's list. From a clinic's hub, Manage the doctor list goes to the same page.",
             "Each doctor shows how many visits they are on and the date of the latest. Names that look like one person written two ways — the same name with and without \"Dr\", \"หมอ\", \"น.สพ.\" or \"สพ.ญ.\", or different punctuation — are marked \"Possibly the same person as …\". That is only a hint; you decide.",
             "Merge… folds one spelling into another: choose the name to keep, and every visit recorded with the other one now shows the kept name, past visits included. The other spelling leaves the list. Use it on the spelling you want to drop. It can't be undone.",
             "Rename fixes a doctor's spelling. The new name is written onto every visit linked to that doctor, past ones included, so the page says how many visits will change and asks before saving. If the new name is already on the list, it is refused: that is a merge, not a rename.",
@@ -2112,19 +2112,19 @@ const manual: Manual = {
           title: "Managing medications",
           activity: "stock.medications",
           activityLevel: "read",
-          path: "Management → Medication stock; the list itself is Settings → Medications",
+          path: "Medication stock; the list itself is the Medications page",
           intro:
             "With the Medicine forecast card you can read the Medication stock page and its forecast, and change nothing. The steps below are for a login that can change it.",
           steps: [
-            "Medications live on two pages. Settings → Medications is the list itself, changed by a login whose cards include the setup lists: names, units, merging duplicates, and the units each one is bought and counted in. Management → Medication stock is what changes day to day: how much is in the cupboard, the price, when to reorder, the label photo and the forecast. Each page has a link to the other at the top, shown when your cards open both.",
-            "On Settings → Medications, the table is the product list the prescription form offers. Add one with its name and unit (tablet vs suspension are two medications), and its strength if you know it (400 mg in one tablet); rename or fix a unit with Edit. That unit is the medication's base unit: doses, prescriptions and the forecast stay in it. A new medication is not priced: set its price on Medication stock.",
+            "Medications live on two pages. the Medications page is the list itself, changed by a login whose cards include the setup lists: names, units, merging duplicates, and the units each one is bought and counted in. the Medication stock page is what changes day to day: how much is in the cupboard, the price, when to reorder, the label photo and the forecast. Each page has a link to the other at the top, shown when your cards open both.",
+            "On the Medications page, the table is the product list the prescription form offers. Add one with its name and unit (tablet vs suspension are two medications), and its strength if you know it (400 mg in one tablet); rename or fix a unit with Edit. That unit is the medication's base unit: doses, prescriptions and the forecast stay in it. A new medication is not priced: set its price on Medication stock.",
             "Under that table, Units of measure lists each medication with its base unit — tablet, ml…. Open one and tap Add a unit to say how it is bought or counted: a name (bag (20 kg)), how many of the base unit one holds, and whether you buy it in this size and whether it is the unit it is counted in. An item can be bought in several sizes — 20, 14 and 10 kg bags, say: tick We buy it in this size on each one, and This is the size we usually buy on just one. Record a delivery and Purchasing open on the usual size, and every size can still be chosen. To change the usual size, tick it on another size. A factor can be approximate — a cup of kibble varies with the brand and the scoop — so use your usual measure. A unit can't be named like the base unit. Correcting a factor later is safe: deliveries and counts already saved keep the amount they were saved with.",
-            "The unit a medication is given in (tablet, ml, drop…) comes from Settings → Units, where the setup-lists card adds, renames and archives the units and chooses which are offered for medicines. A unit a medication is already measured in can't be renamed or archived until those medications move to another unit.",
-            "Merge… on Settings → Medications folds a duplicate into the one to keep — its prescriptions move across. Only medications with the same unit can be merged.",
-            "Management → Medication stock shows one card per medication, in cupboard order (below). When an item has a unit it is bought in, its cost per unit shows the pack price beside it — ฿0.035 per ml (฿35 per bottle) — so a small figure reads against what you actually pay. Tap Price and reorder to set the cost per unit (up to 4 decimal places), the reorder lead time and the safety stock. Where a delivery with a cost has been recorded, the cost per unit is worked out from what was actually paid on the latest one (it says so on the card, and a donated delivery with no cost is ignored); the typed price is used for a medication with no priced delivery. Under the cards, Price per pack lists each medication that has a unit it is bought in: enter the price per bag, box or bottle and the cost per base unit is worked out and saved from it. In stock also shows the amount in the purchase unit (≈ 2.4 bags).",
+            "The unit a medication is given in (tablet, ml, drop…) comes from the Units page, where the setup-lists card adds, renames and archives the units and chooses which are offered for medicines. A unit a medication is already measured in can't be renamed or archived until those medications move to another unit.",
+            "Merge… on the Medications page folds a duplicate into the one to keep — its prescriptions move across. Only medications with the same unit can be merged.",
+            "the Medication stock page shows one card per medication, in cupboard order (below). When an item has a unit it is bought in, its cost per unit shows the pack price beside it — ฿0.035 per ml (฿35 per bottle) — so a small figure reads against what you actually pay. Tap Price and reorder to set the cost per unit (up to 4 decimal places), the reorder lead time and the safety stock. Where a delivery with a cost has been recorded, the cost per unit is worked out from what was actually paid on the latest one (it says so on the card, and a donated delivery with no cost is ignored); the typed price is used for a medication with no priced delivery. Under the cards, Price per pack lists each medication that has a unit it is bought in: enter the price per bag, box or bottle and the cost per base unit is worked out and saved from it. In stock also shows the amount in the purchase unit (≈ 2.4 bags).",
             "Next N days shows how much of each medication current prescriptions will need. For any other period — next month's order, say — enter From and To dates above the table and tap Show window; a column for that period is added beside the fixed ones.",
-            "Under the medication cards, Vaccines shows how many doses of each repeating vaccine are due in the same windows, beside the doses you hold. Short by 3 means you will need three more than the shelf has. Overdue now counts doses that should already have been given; they are included in every window. A resident with no record of a vaccine is not counted, because nothing says they need it. Enter the doses on the shelf on Settings → Immunization types (Edit, then Doses in stock; admin only). The count is not reduced as vaccines are given, so recount after a delivery or a clinic day.",
-            "How often a prescription is given is set on the prescription itself; Settings → Frequencies only lists the schedules in use (see Frequencies).",
+            "Under the medication cards, Vaccines shows how many doses of each repeating vaccine are due in the same windows, beside the doses you hold. Short by 3 means you will need three more than the shelf has. Overdue now counts doses that should already have been given; they are included in every window. A resident with no record of a vaccine is not counted, because nothing says they need it. Enter the doses on the shelf on the Immunization types page (Edit, then Doses in stock; admin only). The count is not reduced as vaccines are given, so recount after a delivery or a clinic day.",
+            "How often a prescription is given is set on the prescription itself; the Frequencies page only lists the schedules in use (see Frequencies).",
             "Cupboard order, at the top of the page, puts the medications in the order they sit on the shelves. Each one has an up arrow and a down arrow: tap them to move it one place, top shelf first. Each tap is saved straight away. The Stocktake sheet and this page both follow that order, so whoever counts walks the cupboard once. A new medication goes to the end of the list. Back to stock returns to the cards.",
             "To count everything at once, use the Stocktake link at the top of the page (see Doing a stocktake). To correct one item, tap Count on its card and enter what is in the cupboard, in the medication's own unit (tablets, ml…). In stock shows that figure and how long ago it was counted; saving the same figure again records a fresh count. Leave it blank for an item nobody has counted — it reads Not counted, which is different from 0, Out of stock.",
             "Days of stock is worked out from the last count and the Next 30 days figure: what has probably been used since the count is taken off, and what is left is divided by the daily rate. An item with nothing due in the next 30 days doesn't run out. Probably used up since the count means the forecast has used the whole count — count it again.",
@@ -2142,16 +2142,16 @@ const manual: Manual = {
           title: "Managing diets and the food forecast",
           activity: "stock.diets",
           activityLevel: "read",
-          path: "Management → Diet stock; the list itself is Settings → Diets",
+          path: "Diet stock; the list itself is the Diets page",
           intro:
             "With the Food forecast card you can read the Diet stock page and its forecast, and change nothing. The steps below are for a login that can change it.",
           steps: [
-            "Diets live on two pages. Settings → Diets is where the Set up diets card keeps the diets (recipes) and the ingredients they are made of; Management → Diet stock is what changes day to day: how much of each ingredient is in the cupboard, the price, when to reorder and the food forecast. Each page has a link to the other at the top, shown when your cards open both.",
-            "Settings → Diets is a recipe book with two tabs: Diets (recipes) and Ingredients. Diets shows a card for each diet: its name, a Standard badge if it is the standard one, how many residents are on it and, in plain words, what a medium dog gets in a day (1 cup kibble · 1.5 cups chicken · 1.5 cups rice). Tap Add a diet, give it a name (Diabetic, say) and you land on that diet's own page. There, Add ingredient opens a small form: choose the ingredient, choose what it is measured in (its own unit, or a cup, a bag…) and enter how much goes in ONE serving. A diet is written as one serving (1 serving = 0.5 cup kibble, 1 egg, 0.5 cup rice, 50 g chicken), and a serving is one day's food. Under the list, Servings by size says how many servings a small, medium and large animal gets in a day (1, 1.5 and 2 to start with; change them for a diet that needs it, then tap Save servings). Each line also shows what that works out to per day for each size, and an animal's own portion setting is multiplied on top. Each line has Edit and Remove. Total daily serve adds the lines up for each size (Medium: 4 cups), so a recipe that does not add up is easy to see. On the feeding list each meal shows the day's amount divided by the meals a day, with the day's total beside it. Purchasing orders each ingredient in its own pack size, not the diet. Rename, Make Standard and Delete are on the diet's page too. A diet on any resident's record can't be deleted, and the last ingredient of a diet residents are on can't be removed — add its replacement first. Edit an amount and it flows straight through to the forecast.",
-            "What an ingredient is bought and counted in (g, ml, can, each…) comes from Settings → Units, the setup-lists card's list of the units of measure. To count something in a new unit — each, for eggs — open Settings → Units, type the unit, add a Thai name if you want one, choose Ingredients (or Medicines, or Both) and tap Add unit; the ingredient forms offer it straight away. A unit that an ingredient or medicine already uses can't be renamed (every amount saved against it would change meaning) or archived; the page says which ones use it, so add the new unit, move those over, then archive the old one. Where a recipe counts things with each, it reads as just the number: Egg 1.",
-            "The Ingredients tab lists the things you buy and count, each with what it is bought and counted in (g, ml, a can, a sachet…) and how many diets use it. Tap Add an ingredient for a small form: a name, an optional Thai name and its unit. A new ingredient starts at ฿0: set its price on Management → Diet stock (there is a link on the ingredient's page). Tap an ingredient to open its page: its details, the ways it is measured, and the diets that use it. Under Ways to measure it, tap Add a unit to add a cup, a scoop or a bag and say how much of the ingredient it holds — 1 cup weighs about 120 g — so a recipe can say 1.5 cups while stock is still counted in grams. Tick We buy it in this size on each pack size you buy (20, 14 and 10 kg bags, say), and This is the size we usually buy on just one; Purchasing and delivery open on the usual size. A measure is only ever approximate — a cup of kibble varies with the brand and the scoop — so use your usual measure. Correcting it later is safe: deliveries and counts already saved keep the amount they were saved with. An ingredient that is in a diet can't be deleted; take it out of the diet first.",
-            "One diet is the shelter's standard, marked Standard beside its name: what residents are fed unless someone says otherwise. A resident on anything else shows as a special diet on the enclosure cards. To change which diet is the standard, open that diet's page in Settings → Diets, tap Make Standard and confirm — the old one stops being the standard at the same moment. If no diet is marked, a note above the diets says so.",
-            "Management → Diet stock shows one card per ingredient, in cupboard order. When a diet has a unit it is bought in, its cost per unit shows the pack price beside it — ฿0.035 per g (฿35 per kg). Tap Price and reorder to set the cost per unit (up to 4 decimal places, so a sack priced per gram fits), the reorder lead time and the safety stock — a price rise flows straight through to the forecast and Cashflow. Where a delivery with a cost has been recorded, the cost per unit is worked out from what was actually paid on the latest one (it says so on the card, and a donated delivery with no cost is ignored); the typed price is used for a diet with no priced delivery. Under the cards, Price per pack lists each diet that has a unit it is bought in: enter the price per bag and the cost per base unit is worked out and saved from it. In stock also shows the amount in the purchase unit (≈ 2.4 bags).",
+            "Diets live on two pages. the Diets page is where the Set up diets card keeps the diets (recipes) and the ingredients they are made of; the Diet stock page is what changes day to day: how much of each ingredient is in the cupboard, the price, when to reorder and the food forecast. Each page has a link to the other at the top, shown when your cards open both.",
+            "the Diets page is a recipe book with two tabs: Diets (recipes) and Ingredients. Diets shows a card for each diet: its name, a Standard badge if it is the standard one, how many residents are on it and, in plain words, what a medium dog gets in a day (1 cup kibble · 1.5 cups chicken · 1.5 cups rice). Tap Add a diet, give it a name (Diabetic, say) and you land on that diet's own page. There, Add ingredient opens a small form: choose the ingredient, choose what it is measured in (its own unit, or a cup, a bag…) and enter how much goes in ONE serving. A diet is written as one serving (1 serving = 0.5 cup kibble, 1 egg, 0.5 cup rice, 50 g chicken), and a serving is one day's food. Under the list, Servings by size says how many servings a small, medium and large animal gets in a day (1, 1.5 and 2 to start with; change them for a diet that needs it, then tap Save servings). Each line also shows what that works out to per day for each size, and an animal's own portion setting is multiplied on top. Each line has Edit and Remove. Total daily serve adds the lines up for each size (Medium: 4 cups), so a recipe that does not add up is easy to see. On the feeding list each meal shows the day's amount divided by the meals a day, with the day's total beside it. Purchasing orders each ingredient in its own pack size, not the diet. Rename, Make Standard and Delete are on the diet's page too. A diet on any resident's record can't be deleted, and the last ingredient of a diet residents are on can't be removed — add its replacement first. Edit an amount and it flows straight through to the forecast.",
+            "What an ingredient is bought and counted in (g, ml, can, each…) comes from the Units page, the setup-lists card's list of the units of measure. To count something in a new unit — each, for eggs — open the Units page, type the unit, add a Thai name if you want one, choose Ingredients (or Medicines, or Both) and tap Add unit; the ingredient forms offer it straight away. A unit that an ingredient or medicine already uses can't be renamed (every amount saved against it would change meaning) or archived; the page says which ones use it, so add the new unit, move those over, then archive the old one. Where a recipe counts things with each, it reads as just the number: Egg 1.",
+            "The Ingredients tab lists the things you buy and count, each with what it is bought and counted in (g, ml, a can, a sachet…) and how many diets use it. Tap Add an ingredient for a small form: a name, an optional Thai name and its unit. A new ingredient starts at ฿0: set its price on the Diet stock page (there is a link on the ingredient's page). Tap an ingredient to open its page: its details, the ways it is measured, and the diets that use it. Under Ways to measure it, tap Add a unit to add a cup, a scoop or a bag and say how much of the ingredient it holds — 1 cup weighs about 120 g — so a recipe can say 1.5 cups while stock is still counted in grams. Tick We buy it in this size on each pack size you buy (20, 14 and 10 kg bags, say), and This is the size we usually buy on just one; Purchasing and delivery open on the usual size. A measure is only ever approximate — a cup of kibble varies with the brand and the scoop — so use your usual measure. Correcting it later is safe: deliveries and counts already saved keep the amount they were saved with. An ingredient that is in a diet can't be deleted; take it out of the diet first.",
+            "One diet is the shelter's standard, marked Standard beside its name: what residents are fed unless someone says otherwise. A resident on anything else shows as a special diet on the enclosure cards. To change which diet is the standard, open that diet's page on the Diets page, tap Make Standard and confirm — the old one stops being the standard at the same moment. If no diet is marked, a note above the diets says so.",
+            "the Diet stock page shows one card per ingredient, in cupboard order. When a diet has a unit it is bought in, its cost per unit shows the pack price beside it — ฿0.035 per g (฿35 per kg). Tap Price and reorder to set the cost per unit (up to 4 decimal places, so a sack priced per gram fits), the reorder lead time and the safety stock — a price rise flows straight through to the forecast and Cashflow. Where a delivery with a cost has been recorded, the cost per unit is worked out from what was actually paid on the latest one (it says so on the card, and a donated delivery with no cost is ignored); the typed price is used for a diet with no priced delivery. Under the cards, Price per pack lists each diet that has a unit it is bought in: enter the price per bag and the cost per base unit is worked out and saved from it. In stock also shows the amount in the purchase unit (≈ 2.4 bags).",
             "Next N days shows how much of each ingredient the residents living at the shelter will eat and what it costs, with a total across all ingredients. Each resident's diet is expanded into its ingredients: the amount for their size, times their portion. Fostered, adopted and deceased residents aren't counted; a resident with no size set counts as Medium. For any other period enter From and To dates above the table and tap Show window.",
             "Cupboard order, at the top of the page, puts the diets in the order they sit in the store, with an up and a down arrow on each, as on Medication stock. Each tap is saved straight away, and the Food tab of the Stocktake follows it. A new diet goes to the end of the list.",
             "To count everything at once, use the Stocktake link at the top of the page (see Doing a stocktake). To correct one item, tap Count on its card and enter what is in the cupboard, in the diet's own unit (g, cans…). In stock shows that figure and how long ago it was counted; saving the same figure again records a fresh count. Leave it blank for an item nobody has counted — it reads Not counted, which is different from 0, Out of stock.",
@@ -2168,23 +2168,23 @@ const manual: Manual = {
           id: "diet-settings",
           title: "Setting up diets",
           activity: "diets.settings",
-          path: "Settings → Diets",
+          path: "Diets",
           intro:
-            "Settings → Diets is the recipe book: the diets the shelter feeds and the ingredients they are made of. Changing a diet changes what every resident on it is fed, so it belongs to whoever holds the Set up diets card.",
+            "the Diets page is the recipe book: the diets the shelter feeds and the ingredients they are made of. Changing a diet changes what every resident on it is fed, so it belongs to whoever holds the Set up diets card.",
           steps: [
             "Open Settings and tap Diets. It has two tabs: Diets (recipes) and Ingredients.",
             "Tap Add a diet, give it a name (Diabetic, say) and you land on that diet's own page. There, Add ingredient to say what it is made of and how much a dog or cat gets in a day.",
-            "On the Ingredients tab, add or rename an ingredient. What it is bought and counted in comes from Settings → Units.",
-            "How much of each ingredient is in the cupboard, its price and when to reorder are not here: that is Management → Diet stock (see Managing diets and the food forecast).",
+            "On the Ingredients tab, add or rename an ingredient. What it is bought and counted in comes from the Units page.",
+            "How much of each ingredient is in the cupboard, its price and when to reorder are not here: that is the Diet stock page (see Managing diets and the food forecast).",
           ],
         },
         {
           id: "sign-in-buttons",
           title: "Choosing the sign-in buttons",
           activity: "shelter.sign_in_providers",
-          path: "Settings → Sign-in buttons",
+          path: "Sign-in buttons",
           intro:
-            "Settings → Sign-in buttons decides which buttons your shelter's login page shows: Continue with Google, Continue with Microsoft, or both. It belongs to whoever holds the Sign-in buttons card.",
+            "the Sign-in buttons page decides which buttons your shelter's login page shows: Continue with Google, Continue with Microsoft, or both. It belongs to whoever holds the Sign-in buttons card.",
           steps: [
             "Open Settings and tap Sign-in buttons.",
             "Tick the buttons your people use and tap Save. The login page and the How to get access page change straight away.",
@@ -2198,13 +2198,13 @@ const manual: Manual = {
           title: "The medication list",
           activity: "medical.prescriptions",
           activityLevel: "read",
-          path: "Home → Administer Medication, or Operations → Medication list",
+          path: "Home → Administer Medication, or the Medication list page",
           intro:
             "One list of who needs medicine today and how much, built for a phone while you walk round the enclosures. It is for reading: nothing on it is ticked off, and the app does not record that a dose was given.",
           steps: [
             "Where the Administer Medication card is held, Home has that tile: tap it. Otherwise open Operations from the menu and tap Medication list. The date at the top is today at the shelter.",
             "The list is grouped by zone, then by enclosure, in the order you would walk them, and each enclosure shows its animals. Each animal has a photo and name at the top, so you treat the right one.",
-            "Under the animal, each medicine shows a photo of its box or bottle label (added under Management → Medication stock), the amount to give, and how often. If a medicine has no label photo, only its name shows.",
+            "Under the animal, each medicine shows a photo of its box or bottle label (added on the Medication stock page), the amount to give, and how often. If a medicine has no label photo, only its name shows.",
             "A medicine given on chosen days (every other day, Monday and Thursday, the 1st and the 15th) shows only on the days it falls due, counted from the day the prescription started. A medicine marked as needed is always shown. Last day of the course appears on a medicine whose prescription ends today.",
             "An animal who is in hospital, fostered or out in the community is listed at the end under Not in an enclosure today, so no one thinks they were missed.",
             "Tap Morning, Lunch, Evening or Night to see that round: the page suggests one from the time of day (from about 10 pm it suggests Night) but you choose. A medicine shows in each round it is ticked for, with the amount for that round, and says which days it is given (for example Every week on Mon, Thu).",
@@ -2221,11 +2221,11 @@ const manual: Manual = {
           title: "The feeding list",
           activity: "medical.diet",
           activityLevel: "read",
-          path: "Operations → Feeding list",
+          path: "Feeding list",
           intro:
             "How much food to make for each zone for one meal, and what each dog is plated, built for a phone in the kitchen. It is for reading: nothing on it is ticked off, and the app does not record that a meal was fed.",
           steps: [
-            "Open Operations from the menu and tap Feeding list. Tap Morning or Evening for the meal you are making. The page suggests one from the time of day, but it never decides for you. There is no lunch, because food is only given morning and evening.",
+            "Open the Feeding list page. Tap Morning or Evening for the meal you are making. The page suggests one from the time of day, but it never decides for you. There is no lunch, because food is only given morning and evening.",
             "On Batch for each zone, every zone has one block per diet: the Standard diet first, then each special diet with its own block. Each block says how many dogs it is for and lists every ingredient with the total for this one meal, in the ingredient's own unit (for example 6 cups kibble, 9 eggs, 600 g chicken). Make that much for the zone.",
             "Tap By enclosure under a zone to see the same totals for each enclosure, if you plate one enclosure at a time.",
             "Plate by dog shows, enclosure by enclosure, each dog with its photo and exactly what it gets in this meal. A dog with a portion other than 1 shows it (for example Portion 0.75) and is already counted at that portion.",
@@ -2235,7 +2235,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "note",
-              text: "There is nothing to tap and nothing is saved. To change what a dog eats, edit its diet on the resident's page; to change a recipe, use Settings → Diets. If the kennels have no signal, open the list at the office first and carry it round.",
+              text: "There is nothing to tap and nothing is saved. To change what a dog eats, edit its diet on the resident's page; to change a recipe, use the Diets page. If the kennels have no signal, open the list at the office first and carry it round.",
             },
           ],
         },
@@ -2243,18 +2243,18 @@ const manual: Manual = {
           id: "stocktake",
           title: "Doing a stocktake",
           activity: "stock.count",
-          path: "Operations → Stocktake, or Home → Do Stocktaking",
+          path: "Stocktake, or Home → Do Stocktaking",
           intro:
             "One sheet for counting every medication and diet, built to be used on a phone while you walk the shelves. Nothing is saved until you tap Save at the end, and everything saved together gets the same time.",
           steps: [
-            "Open Operations from the menu and tap Stocktake — or tap Do Stocktaking on Home, where that card is held, or use the link at the top of Management → Medication stock or → Diet stock. Switch between Medications and Food with the tabs at the top; counts you have typed on one tab are kept while you look at the other.",
-            "Items come in the order they sit in the cupboard, so you can walk the shelves from one end to the other. Management sets that order under Cupboard order on Management → Medication stock and → Diet stock; two items with the same place are in name order.",
+            "Open the Stocktake page — or tap Do Stocktaking on Home, where that card is held, or use the link at the top of the Medication stock or Diet stock page. Switch between Medications and Food with the tabs at the top; counts you have typed on one tab are kept while you look at the other.",
+            "Items come in the order they sit in the cupboard, so you can walk the shelves from one end to the other. Management sets that order under Cupboard order on the Medication stock and Diet stock pages; two items with the same place are in name order.",
             "An item that comes in several sizes (kibble in 20, 14, 10 and 5 kg bags, say) is counted one size at a time: a row for each size with a big minus and plus button, and a last row for loose stock that is not in a bag or box. Tap plus once for every bag you can see; you never type a weight. Under the rows, Together adds it up in plain words (10 bags of 20 kg, 4 of 10 kg, 3 of 14 kg and 1 of 5 kg is 287 kg). A count of 0 is a real answer: tap plus and minus again to say there are none of that size, or leave it untouched to leave it alone. Clear this count empties the item's rows again.",
             "A bag or box that is already open is not a whole one, so do not count it in the rows. Under them, Is a bag or box already open? lets you pick its size and roughly how full it is: About full, About half, About a quarter or Nearly empty. That is an estimate and the screen says so (Together then reads about). Counting an open bag as a whole one is the mistake to avoid: the forecast would then say there is food for longer than there is. If two are open, tap Another one is open.",
             "Each row shows the item, its unit and the last count with how long ago it was taken. Type what is on the shelf now, in that unit — or, if the item has a count unit set up (bags, say), in that one: it is chosen for you, and the row shows what it comes to in the item's own unit. Pick another unit from the box beside the figure if you counted that way. One unit per row, so 3 bags and 4 kg is counted as 3.2 bags or as 64 kg. Press Enter (Next on a phone keyboard) to move to the next row. Use the search box to jump to an item.",
             "On a phone, the Medications tab is one card at a time: the box's label photo large at the top (the name instead, when there is no photo), then the name, the last count and when it was taken. Type what is on the shelf — the number keypad is already open — and tap Save to move to the next medicine. Same as last time confirms the old figure; Skip leaves the medicine for later. The top shows how far you are (23 of 100), Previous goes back one card, and See the whole list opens the full list instead.",
             "Your counts stay on the phone until you save them, so a closed tab, a locked screen or no signal in the kennels loses nothing: open Stocktake again and it picks up where you left off (counts older than two days are not kept). When the cards run out, anything you skipped is offered again — “5 skipped — count them now?” — and then Review and save sends everything at once, as on the computer.",
-            "A medication that has a label photo (added under Management → Medication stock) shows it beside its name on the list, so you can match the box in your hand.",
+            "A medication that has a label photo (added on the Medication stock page) shows it beside its name on the list, so you can match the box in your hand.",
             "Leave a row blank if you didn't count it. A blank row is left exactly as it was — it does not become Not counted. This is different from the Count cell on the Management tables, where clearing the figure means not counted.",
             "If the figure hasn't changed, tap Same as last time instead of retyping it. That records a fresh count of the same figure, and for an item counted in sizes it repeats the sizes too, not only the total. Typing a number turns the tick off, and tapping the tick clears what you typed, so a row is always one or the other.",
             "Tap Review and save. The summary lists every item you counted, old → new, with changes of half or more marked Big change and shown first — check those before saving. Tap Save to save the whole sheet in one go: either every count is saved or none is.",
@@ -2272,11 +2272,11 @@ const manual: Manual = {
           id: "stock-usage",
           title: "Stock between counts",
           activity: "stock.usage",
-          path: "Management → Stock between counts",
+          path: "Stock between counts",
           intro:
             "Shows what each medication and food was used between two stocktakes, beside what the prescriptions and diets planned for the same dates, so that big gaps stand out. Used is the earlier count, plus the deliveries recorded in between, minus the later count — so it is only as good as the delivery records (see the warning below).",
           steps: [
-            "Open it from the Management page, or from the link at the top of Management → Medication stock or → Diet stock. It needs an item to have been counted in stocktakes on two different days; until then the item isn't shown.",
+            "Open it from the Money page, or from the link at the top of the Medication stock or Diet stock page. It needs an item to have been counted in stocktakes on two different days; until then the item isn't shown.",
             "By default each item's latest count is compared with its last count on an earlier day. A recount on the same day replaces the earlier one rather than being compared with it. To compare two particular stocktakes instead, pick them under Earlier stocktake and Later stocktake and tap Compare; Back to last two counts returns to the default.",
             "Deliveries recorded is what was recorded under Deliveries between the two counts, and how many deliveries that was. A delivery on the day of a stocktake counts towards the stocktake it was on the shelf for — the delivery form asks which.",
             "Planned for these dates is what the prescriptions and diets in the app say would be used from the day of the earlier count up to the day before the later one — the same figures as the forecast columns, worked out for those past dates.",
@@ -2297,7 +2297,7 @@ const manual: Manual = {
           id: "health-schedule",
           title: "Health schedule: blood tests and vaccinations due",
           activity: "reports.health_schedule",
-          path: "Management → Health schedule",
+          path: "Health schedule",
           intro:
             "One page showing which animals are overdue, or coming up for, a blood test or a vaccination. It only shows; nothing on it changes anything.",
           steps: [
@@ -2313,7 +2313,7 @@ const manual: Manual = {
           title: "Files: browse the shelter's files",
           activity: "files.browse",
           activityLevel: "read",
-          path: "Management → Files, or Home → Browse files",
+          path: "Files, or Home → Browse files",
           intro:
             "One screen of the files held by the shelter, listed by the record each one belongs to. It only shows; nothing on it changes, moves or deletes a file.",
           steps: [
@@ -2328,8 +2328,8 @@ const manual: Manual = {
           title: "Drive links: files missing from Google Drive",
           activity: "files.dead_links",
           activityLevel: "read",
-          path: "Management → Drive links, or Home → Drive links",
-          intro: "Once a night the app asks Google Drive whether every file it points at is still there, and lists what it could not find. The same number and the date it was checked are on the Drive space tile on Settings → System status.",
+          path: "Drive links, or Home → Drive links",
+          intro: "Once a night the app asks Google Drive whether every file it points at is still there, and lists what it could not find. The same number and the date it was checked are on the Drive space tile on the System status page.",
           steps: [
             "Missing files the app opens are photos, bills and records whose file is gone. Look in the Drive bin and find out who removed the file. Restoring from the bin is done by hand in Google Drive, which keeps binned files for about 30 days.",
             "Repoint: if the right file exists, paste its Drive link. A file in the bin, or a Google Doc or Sheet, is refused. Remove the link: takes a photo or document off its record; what was there is kept. Both buttons show only if your card lets you edit Drive links.",
@@ -2342,19 +2342,19 @@ const manual: Manual = {
           id: "purchasing",
           title: "Purchasing: what to buy",
           activity: "stock.purchasing",
-          path: "Management → Purchasing, or Home → Do the Purchasing",
+          path: "Purchasing, or Home → Do the Purchasing",
           intro:
             "Works out how much of each medicine and food to buy for a week, two weeks or a month, so whoever orders does not do the arithmetic by hand. Every row shows its working, so nobody has to trust a bare number.",
           steps: [
             "On a phone it is one screen. At the top, pick how long the stock should last (1 week, 2 weeks or 1 month). Anything never counted is assumed to have none on the shelf, is shown in yellow, and a box above has a button to the stocktake. That box also names any never-counted item with nothing to buy, which is not on the list: its \"nothing to buy\" is a guess until it is counted. Below that are two folds, Medicines and Food, because they are bought at different shops: open one and it lists what to buy from each supplier, the amount (in whole bags or boxes where the item has them). Each item shows just its name and amount; tap it to open what is left against what is needed and The working, which shows how the amount was worked out. Print and Download CSV are at the bottom. Nothing is typed or saved, and the app does not place the order. The rest of this topic describes the table that a computer shows, which works the same way.",
-            "Open it from the Management page, or from the Purchasing link at the top of Management → Medication stock or → Diet stock; Home has a Do the Purchasing tile where that card is held. Pick the Period: 1 week, 2 weeks or 1 month, counted from today.",
+            "Open it from the Money page, or from the Purchasing link at the top of the Medication stock or Diet stock page; Home has a Do the Purchasing tile where that card is held. Pick the Period: 1 week, 2 weeks or 1 month, counted from today.",
             "Each row is one medicine or food. The working says what was counted and when, how much has probably been used since (the prescriptions' and diets' forecast, the same one Days of stock uses), how much has been received since (the deliveries recorded under Deliveries), and so how much should be on the shelf now. The second line says what the period needs: the forecast use over the period, plus the item's safety stock.",
-            "Buy is what is needed minus what should be on the shelf now, never below zero. If the item has a unit it is bought in (set under Units of measure on Settings → Medications or → Diets, e.g. a 20 kg bag), the amount is rounded up to whole packs, and the amount in the item's own unit is shown beside it.",
+            "Buy is what is needed minus what should be on the shelf now, never below zero. If the item has a unit it is bought in (set under Units of measure on the Medications or Diets page, e.g. a 20 kg bag), the amount is rounded up to whole packs, and the amount in the item's own unit is shown beside it.",
             "When an item is bought in more than one size, the usual size is the answer in the Buy column and underneath it Or about gives the same need in the other sizes (Or about 4 × bag (14 kg) (56 kg)). Every size is rounded up to whole bags, so it is never less than you need, and the amount in brackets says how much that really comes to. The sizes are listed cheapest first, working the cost out for the whole bags from the latest delivery that paid for that size; a size nobody has bought with a price yet comes after the priced ones, the closest fit first. It does not choose for you: it shows what each size would come to.",
-            "Include supplier lead time is on by default. Stock ordered today only arrives after the item's reorder lead time (set on Management → Medication stock or → Diet stock), and the period should be covered from the day it arrives, so those days of use are added. Turn it off to count the period from today.",
+            "Include supplier lead time is on by default. Stock ordered today only arrives after the item's reorder lead time (set on the Medication stock or Diet stock page), and the period should be covered from the day it arrives, so those days of use are added. Turn it off to count the period from today.",
             "Food is listed after medicines, with the special diets before the standard diet. Under each table, items to buy come first, then any never counted or counted long ago; the rest, which need nothing, are folded into one line (\"12 items need nothing for this period\") that you tap to open. It starts closed each time you visit the page.",
             "To buy lists only the items with something to buy, grouped by their usual supplier — the supplier named on the item's most recent delivery. Download CSV saves that list for a spreadsheet; Print prints just the list.",
-            "Set an item's safety stock with Price and reorder on Management → Medication stock or → Diet stock: the floor to keep on the shelf whatever is prescribed today, such as fluids or a common antibiotic. It can be typed in the unit the item is bought in (2 bags) and is saved in the item's own unit. Blank means no floor; 0 is allowed and adds nothing.",
+            "Set an item's safety stock with Price and reorder on the Medication stock or Diet stock page: the floor to keep on the shelf whatever is prescribed today, such as fluids or a common antibiotic. It can be typed in the unit the item is bought in (2 bags) and is saved in the item's own unit. Blank means no floor; 0 is allowed and adds nothing.",
           ],
           callouts: [
             {
@@ -2371,13 +2371,13 @@ const manual: Manual = {
           id: "stocktaking-switches",
           title: "Stock: what the Stocktaking switches do",
           adminOnly: true,
-          path: "Settings → Stocktaking",
+          path: "Stocktaking",
           intro:
             "Two switches, one for food and one for medicines and vaccines, that you turn on when the shelter is ready to count that area. Until then the stock figures are not trusted, so the app stops pretending to know them. Each is turned on or off on its own, so you can start with one without the other.",
           steps: [
             "Open Settings and tap Stocktaking. Sign in with your authenticator app when asked: only an Admin with 2-step verification can change these, and nobody else is shown the page. Under Food or Medicines and vaccines, tap Switch off or Switch on. The change is saved at once.",
             "While an area is off: every forecast for it assumes nothing is in stock, so Purchasing lists the full need for the period (an item with 50 counted still shows the whole period's use as its shortfall); no safety stock is added to any line, because adding it every period would buy the safety margin again and again and the cupboard would grow each cycle; and Not counted and Never counted appear nowhere for that area, since with counting off they would be true of everything. A line at the top of the page says which areas are off.",
-            "On Management → Medication stock and → Diet stock the In stock figure reads Stocktaking off, Days of stock shows a dash and the Count button is hidden. The vaccine table assumes no doses are held. The Stocktake page lists only the areas that are on, with a line saying the other is switched off. The Do Stocktaking tile stays on Home; if both areas are off, its page just says there is nothing to count.",
+            "On the Medication stock and Diet stock pages the In stock figure reads Stocktaking off, Days of stock shows a dash and the Count button is hidden. The vaccine table assumes no doses are held. The Stocktake page lists only the areas that are on, with a line saying the other is switched off. The Do Stocktaking tile stays on Home; if both areas are off, its page just says there is nothing to count.",
             "Record a delivery works exactly as before while an area is off, and the deliveries stay listed, so delivery history and prices keep building for the day counting starts.",
             "Switching an area back on brings its counts back as they were: nothing is deleted while it is off. Safety stock, days of stock and Not counted work as usual again.",
           ],
@@ -2386,19 +2386,19 @@ const manual: Manual = {
           id: "deliveries",
           title: "Recording a delivery",
           activity: "stock.delivery",
-          path: "Operations → Deliveries, or Home → Record a Delivery",
+          path: "Deliveries, or Home → Record a Delivery",
           intro:
             "Record each medication or food as it arrives, so Stock between counts can work out what was actually used. Recording a delivery doesn't change the stock count — the next stocktake does. The stock counts as soon as it is recorded; the invoice can be typed here or left out.",
           steps: [
             "If Google Drive is disconnected, the photo of the bill can still be added: the screen says the photo is kept and will be filed on this bill, or on the waiting invoice, once Google Drive is connected again. After you save it says the photo is kept, never that it was added. The bill or its waiting card shows how many photos are waiting.",
-            "Open Operations from the menu and tap Deliveries (it is next to Stocktake), or start from Home, which has a Record a Delivery tile where that card is held. The Stocktake page also has a Record a delivery button at the top.",
-            "On a phone it is one question at a time, with a Back button on every screen that keeps what you have typed: what arrived (Medicine or Food), which one (type part of the name; a medicine with a label photo shows it, to match the box in your hand), how much, when, then a few optional details, and last a sentence saying what will be recorded. Tap Record this delivery only when that sentence is right. When it is saved, Record another item starts the next one with the day and supplier already as they were. On a larger screen the same questions are one form: pick Medication or Food, then the item. Enter the quantity. If the item has other units set up under Settings → Medications or → Diets (bags, boxes), pick the unit the delivery came in — the one it is bought in is chosen for you — and the amount in the item's own unit is shown beside it and saved with it. With no other units, the quantity is in the item's own unit, as before. If it came in packs, fill in Came in packs? (2 × 50, say) and the quantity is worked out for you.",
+            "Open the Deliveries page (it is next to Stocktake), or start from Home, which has a Record a Delivery tile where that card is held. The Stocktake page also has a Record a delivery button at the top.",
+            "On a phone it is one question at a time, with a Back button on every screen that keeps what you have typed: what arrived (Medicine or Food), which one (type part of the name; a medicine with a label photo shows it, to match the box in your hand), how much, when, then a few optional details, and last a sentence saying what will be recorded. Tap Record this delivery only when that sentence is right. When it is saved, Record another item starts the next one with the day and supplier already as they were. On a larger screen the same questions are one form: pick Medication or Food, then the item. Enter the quantity. If the item has other units set up on the Medications or Diets page (bags, boxes), pick the unit the delivery came in — the one it is bought in is chosen for you — and the amount in the item's own unit is shown beside it and saved with it. With no other units, the quantity is in the item's own unit, as before. If it came in packs, fill in Came in packs? (2 × 50, say) and the quantity is worked out for you.",
             "Arrived on is today unless you change it; a delivery can't be dated in the future. If the item was counted in a stocktake that day, you are asked whether the delivery was already on the shelf when it was counted, so it is set against the right stocktake.",
             "A delivery can come in more than one size. After the first size, tap Add another size and fill in the next one: 2 bags of 20 kg, then 1 bag of 14 kg, then 3 bags of 5 kg. Each size has its own amount and, if you want it, its own cost; the screen adds them up for you (All sizes together: 69 kg) and you never work out kilos yourself. Price every size or none: a delivery with some sizes priced and others left empty is refused, because the empty ones would make the price per kilo look too low. Type 0 on a size that was donated. Remove this size takes one off again. On a phone, the cost of each size is asked on the details screen, one box per size.",
             "Several items on one invoice. Record the first item as above. The day, supplier and invoice total belong to the whole delivery, so after Save this item the item clears and you pick the next one (Medication, Food or Something else). On a phone, Record another item does the same. When you are done, tap Finish this bill. The line under the form says how many items there are, the total, what the priced items add up to, and whether the invoice is entered or waiting to be checked.",
             "The invoice is optional: its total, a photo, the price of each item, all or none. If you can enter bills (the Bills card) and type the total, it is saved as a bill at once, and later items of the same delivery join it. Otherwise it waits on the Bills page, with the items and your prices already filled in, until someone with the Bills card saves it or rejects it. A waiting invoice is in no expense figure, but the stock is already recorded. Money still left over after the priced items is shown on the bill as Unallocated. Prices that add up to more than the total do not go on the bill.",
             "Something else is for what is not on the Medications or Food list: dish soap, rice, a bucket. Type what it is, how many, what it is counted in (bottle, kg, bag) and, if you want, the cost. It is kept on the bill only: it does not change any stock count, reorder warning or shopping list. The second time the same words are typed, the Deliveries page offers to add them to Medications or Food (Typed more than once), where your cards allow it. You are asked once, and the lines that say the same are linked together. The old lines still count toward no stock; the new item starts counting from its next stocktake.",
-            "Supplier (from Management → Suppliers), the price in baht (0 for a donation; one per size) and a note are optional. Tap Record delivery. The day and supplier stay filled in, so the rest of the same delivery can be entered one item after another.",
+            "Supplier (from the Suppliers page), the price in baht (0 for a donation; one per size) and a note are optional. Tap Record delivery. The day and supplier stay filled in, so the rest of the same delivery can be entered one item after another.",
             "Recent deliveries lists the latest ones with who recorded them, and, for one entered in another unit, what was typed beside the amount it came to (2 bag (20 kg) (400 cup)). That amount is kept as it was saved even if the unit's factor is corrected later. A delivery on a day its item was counted is tagged Before or After that day's stocktake, since the time shown can be the same minute as the count. A delivery typed wrong is deleted and recorded again.",
           ],
           callouts: [
@@ -2412,7 +2412,7 @@ const manual: Manual = {
           id: "maintenance-bills",
           title: "Maintenance: adding a bill to a job",
           activity: "bills.all",
-          path: "Operations → Maintenance → open a job → Bills",
+          path: "Maintenance → open a job → Bills",
           intro:
             "A bill here is the receipt for paint, timber or a tradesman, kept against the job it was for. The job's actual cost is the total of its bills, so the cost builds itself as receipts come in. A Bills card holder adds a bill here and it is final at once. With the card for recording a receipt you can photograph one on the job instead, and it counts once a Bills card holder has checked it. Without either, the job reads as before, with no bills.",
           steps: [
@@ -2434,7 +2434,7 @@ const manual: Manual = {
           id: "recurring-jobs",
           title: "Setting up recurring jobs",
           activity: "recurring.manage",
-          path: "Management → Recurring jobs",
+          path: "Recurring jobs",
           intro:
             "A recurring job is a rule — “stocktake of on-hand medication, every Monday morning, Anna” — that puts the job on the assignee's My tasks on every date it falls on. Nothing is created ahead: each date is worked out from the rule, and only what happened (done or skipped, by whom, when, and any note) is kept.",
           steps: [
@@ -2465,7 +2465,7 @@ const manual: Manual = {
           title: "The cashflow forecast",
           activity: "reports.cashflow",
           activityLevel: "read",
-          path: "Management → Cashflow",
+          path: "Cashflow",
           intro:
             "Food, medication, vaccinations, clinic visits and maintenance are each forecast on their own page in their own unit. This is the one page where they add up, in baht — together with the shelter's fixed monthly costs (rent, electricity, salaries and the like). With the View cashflow card you can read the page and change nothing.",
           steps: [
@@ -2475,7 +2475,7 @@ const manual: Manual = {
             "A category with items but no prices reads “not priced yet” rather than ฿0, and the “Not priced yet” row links straight to the page where that price is entered. A figure with a small orange +3 beside it means three more items that month have no price, so the real cost is higher.",
             "The “Not priced yet” card is a shortcut to the same fix. If every missing price is in one category, it opens that category's page; if they are spread across several, it jumps down to the “Not priced yet” row so you can pick one.",
             "Download CSV saves the table as a spreadsheet for the monthly report — the same months and the same categories that are switched on. Amounts are plain numbers so the spreadsheet can add them up, and each category has a second column counting what is not priced yet, so a 0 there never hides a gap.",
-            "Fixed outgoings is the sixth category: the named monthly costs someone has listed. Tap Edit fixed outgoings under the table (or open Management → Cashflow → Fixed outgoings) to add a line — a name such as Rent, an amount in baht per month, and optionally the first and last month it applies. When an amount changes, end the old line and add a new one from the next month; the past months keep the old figure. Switch a line off to keep it on record without counting it. The list holds at most 24 lines, and the page tells you when it is full.",
+            "Fixed outgoings is the sixth category: the named monthly costs someone has listed. Tap Edit fixed outgoings under the table (or open the Cashflow page, Fixed outgoings) to add a line — a name such as Rent, an amount in baht per month, and optionally the first and last month it applies. When an amount changes, end the old line and add a new one from the next month; the past months keep the old figure. Switch a line off to keep it on record without counting it. The list holds at most 24 lines, and the page tells you when it is full.",
             "Fixed outgoings are counted by the day, the same way everything else on this page is: a window that covers only half of a month carries half of that month's amount, so a 30-day window carries about one month of rent rather than two. A window that covers a whole calendar month carries exactly one.",
             "The clinic visits line follows how often the shelter really goes. Each week it counts the larger of two things: the typical number of visits (completed visits in the last 90 days, averaged per week) and the visits actually booked that week. Booked visits are part of that count, not extra on top of it — two booked in a week where about 1.5 is typical is two visits, and one booked is one visit plus half a visit's typical cost. A booked visit with its real cost recorded uses that cost; the others cost the average of recorded visit costs, or the typical clinic visit figure from the website settings until at least three invoices are recorded. Weeks are Monday to Sunday and a week that spans a month end is split by day, so the columns still add up. The typical rate applies from today onward only. A note under the table gives the rate, how many visits it came from and the cost per visit used. If there is no completed visit in the last 90 days the note says so: only booked visits are counted, and an empty month means nothing is booked, not that no visits are expected.",
             "Under each category name is where its figure came from: priced (a price someone entered, times what the records imply), estimated (a stand-in — a maintenance job's estimated cost, or the typical clinic visit) or invoiced (every visit that month already has its real cost).",
@@ -2491,7 +2491,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "Clinic visits that are booked but not yet invoiced are costed at one flat “typical clinic visit” figure, set on Management → Website. A visit that already has its real cost recorded uses that instead. If the figure is blank, booked visits are not costed at all and the page says so.",
+              text: "Clinic visits that are booked but not yet invoiced are costed at one flat “typical clinic visit” figure, set on the Website page. A visit that already has its real cost recorded uses that instead. If the figure is blank, booked visits are not costed at all and the page says so.",
             },
           ],
           screenshot: {
@@ -2506,7 +2506,7 @@ const manual: Manual = {
           title: "The expense report",
           activity: "reports.expenses",
           activityLevel: "read",
-          path: "Management → Expenses",
+          path: "Expenses",
           intro:
             "What the shelter has spent, by type and by month, with a link to the receipt on every line. It is made for an outside accountant: a login holding only the View expenses card sees this page and nothing else, and it cannot change anything.",
           steps: [
@@ -2531,7 +2531,7 @@ const manual: Manual = {
           title: "The tax pack",
           activity: "reports.finance",
           activityLevel: "read",
-          path: "Management → Tax pack",
+          path: "Tax pack",
           intro:
             "For an outside accountant: the expenses of the months you choose, by type, with every receipt, beside the donation receipts issued in the same months. A login holding only the Tax pack card can read it, the Expense report and the receipts, and cannot change anything.",
           steps: [
@@ -2546,23 +2546,23 @@ const manual: Manual = {
           id: "translations",
           title: "Translating",
           activity: "translations.manage",
-          path: "Management → Translations",
+          path: "Translations",
           steps: [
             "The app's own buttons and headings are in both languages already. This page is for everything someone typed in one language that a reader of the other language also sees. It holds two kinds. Long text: a resident's hook line, bio, temperament, past story and ideal home, a project's story and photo captions, the website's pages, maintenance and recurring jobs. Short names: diets, medicines, vaccines, procedures, blood tests, how-often labels, stock units, clinics, zones and enclosures, project folders, fixed outgoings and the website's captions.",
             "The page is in sections, one per kind (Website, Residents, Projects, Diets, Medications, Setup lists, Places and so on). The box at the top says how many in each are missing, how many are out of date and how many are waiting; tap a section's name to jump to it. Show, above that box, has four choices: Missing is what nobody has translated yet, Waiting is a short name someone has proposed Thai for that nobody has approved, Out of date is what was translated before the English changed, and All shows everything, including what is done. Waiting lists short names only — long text is never proposed this way.",
             "For a short name, type the Thai in the box and then choose. Save puts it on screen straight away, everywhere a Thai reader sees that name. Propose leaves it here for someone to read and approve first: it is not written onto the name, so nobody sees it anywhere in the app or on the public website until it is approved, and the button then reads Proposed. Each card says where the name is used, with a link to its own list. You can translate a name here even when its list is not one you can open: translating a name never changes the list itself, only its Thai. To take a Thai name away, empty the box and press Save. When the English has changed, the card shows the English the Thai was written for; correct the Thai, or press Save as it is if it is still right.",
             "A name with a proposal waiting shows it in a box above the Thai field — the proposed Thai, and whether you or someone else proposed it, with the date — and two more buttons. Save & approve publishes exactly what is in that box: it takes nothing from the Thai field, so what goes live is the wording you have just read. Reject throws the proposal away and asks you to confirm first; either way the Thai that is live now is unchanged. If the English has moved on since the proposal was written, the box warns you and shows the English it was written for. A name that already has Thai can still carry a proposed change, and the live Thai stays until someone approves it.",
-            "A website page's text has the same style buttons as its English (Bold, Italic, Underline, a colour, a size) above its Thai box, here and on the page's own edit page under Settings → Website → Pages. The English and How the Thai will look are drawn as the public page shows them, so match the bold words and colours by eye; in the box the styles show as tags such as {b}…{/b}. Every other long text is plain and has no style buttons.",
+            "A website page's text has the same style buttons as its English (Bold, Italic, Underline, a colour, a size) above its Thai box, here and on the page's own edit page on the Website page, Pages tab. The English and How the Thai will look are drawn as the public page shows them, so match the bold words and colours by eye; in the box the styles show as tags such as {b}…{/b}. Every other long text is plain and has no style buttons.",
             "Medicine and clinic names are mostly drug, brand or proper names that read the same in Thai, so an empty one says Shown as typed rather than missing, and it is not counted. Give one Thai only if it should read differently, such as Subcutaneous Fluids.",
             "For long text, write the translation in the box and tap Save & approve. Only an approved translation is shown to readers of that language; until then they see the original. Remove translation takes one down. The same box appears under the text on the resident's page, on the project folder and on the maintenance job, so you can translate right after writing without coming here. Nobody has to translate internal notes (weights, clinic visits, prescriptions): those stay as typed.",
-            "Every list with a short name also has a Thai name box of its own: Settings → Diets, Medications, Frequencies and the immunization, procedure and blood test types; the units on a diet or medicine; Management → Clinics; and Cashflow → Fixed outgoings. So a new diet or vaccine can be given its Thai as it is added. Whichever box you use, it is the same Thai, and it shows straight away on every screen to anyone reading in Thai.",
+            "Every list with a short name also has a Thai name box of its own: the Diets page, Medications, Frequencies and the immunization, procedure and blood test types; the units on a diet or medicine; the Clinics page; and Cashflow → Fixed outgoings. So a new diet or vaccine can be given its Thai as it is added. Whichever box you use, it is the same Thai, and it shows straight away on every screen to anyone reading in Thai.",
           ],
         },
         {
           id: "translations-propose",
           title: "Translating: proposing Thai wording",
           activity: "translations.propose",
-          path: "Management → Translations",
+          path: "Translations",
           intro:
             "With the Propose translations card you can write the Thai for a short name and leave it for someone to read and approve. Nothing you propose is shown anywhere until it is approved.",
           steps: [
@@ -2575,7 +2575,7 @@ const manual: Manual = {
           id: "translations-product-site",
           title: "Translating: the product site's words",
           activity: "translations.product",
-          path: "Management → Translations",
+          path: "Translations",
           intro:
             "With the Approve product site translations card you can read, correct and approve the Thai for the product site's own pages, the CooperJaidee words every shelter's website shows. These words belong to no one shelter, so this card is separate from the one that approves a shelter's own translations.",
           steps: [
@@ -2588,7 +2588,7 @@ const manual: Manual = {
           id: "translations-view",
           title: "Translating: reading the translations",
           cards: ["view_translations"],
-          path: "Management → Translations",
+          path: "Translations",
           intro:
             "With the View translations card you can see what has been translated and what is missing, and change nothing.",
           steps: [
@@ -2600,13 +2600,13 @@ const manual: Manual = {
           id: "translations-interpreter-login",
           title: "Setting up a login for an interpreter",
           adminOnly: true,
-          path: "Settings → Who does what",
+          path: "Who does what",
           intro:
-            "An interpreter is not a special kind of account. It is a role that holds one translation card and nothing else, so it opens Management → Translations and has no way into the rest of the shelter's records.",
+            "An interpreter is not a special kind of account. It is a role that holds one translation card and nothing else, so it opens the Translations page and has no way into the rest of the shelter's records.",
           steps: [
-            "In Settings → Who does what, create a role and name it whatever you like, for example Interpreter. A new role holds no cards, so it can do nothing until you give it one.",
+            "In the Who does what page, create a role and name it whatever you like, for example Interpreter. A new role holds no cards, so it can do nothing until you give it one.",
             "Give it exactly one card, chosen by what the person may do. View translations: read the queue and the drafts, change nothing. Propose translations: also write wording and leave it for someone else to approve; they cannot approve their own. Translations: also approve, reject and save, so use it only for someone you trust to publish wording. A fourth card, Approve product site translations, covers the CooperJaidee site's own words and does not touch the shelter's own.",
-            "Then add the person under Settings → Accounts and roles and give them that role. They see Home and Management, and Management shows only Translations.",
+            "Then add the person on the Accounts and roles page and give them that role. They see Home and the Translations page, and nothing else.",
             "What they can read: the English text waiting to be translated, which is real prose about real animals and people. They cannot open a resident's or a contact's record, because that needs other cards. Decide whether an outside interpreter should see that text before you hire one.",
             "Today the Translations screen translates English into Thai only. A second target language needs development work first, so a second language's interpreter cannot yet be given their own queue.",
           ],
@@ -2632,7 +2632,7 @@ const manual: Manual = {
             "Every login can have a name. Type one in the Name box when you create the user, or change it later from the … menu on the person's row (Edit name); an empty name goes back to showing the email. The name is shown in the header beside the role (\"Lutan · Admin\"), and everywhere the person is picked or listed — maintenance assignees, recurring jobs, Recent changes. Give each test account its own name, such as \"Lutan (test doctor)\". A login that uses Google starts with its Google name, and signing in with Google again can put that name back.",
             "Someone signing in with Google for the first time is turned away with \"hasn't been given access yet\" and appears under Access requests at the top of the page. Choose a role and tap Approve, then ask them to try again — or Deny to remove the account. If their Google email matches a login you created, the two are linked automatically.",
             "Each person is one row: their name, email and last sign-in on the left, and every role they hold as a chip beside it, the main one marked \"main\". To change the main role, tap the main chip and choose another role. The … menu on the row holds the things you do now and then: Edit name, Link a doctor record, Issue temporary password, 2-step reset, Archive and Delete. Issue temporary password does what it says — their old password stops working and they choose a new one at their next sign-in. You can't change your own role, reset your own password here or delete yourself; change your own password from Change password (at the bottom of the menu, or the tile on your home screen if you have no menu).",
-            "A login that works by its own clinic gets its clinics from a doctor record. Open the … menu on their row and choose Link a doctor record: link the account to a doctor already on the lists, or choose Create a doctor from this login and tick the clinics they work at. The account's clinics are then that doctor's clinics — a doctor who works at two clinics sees and records for both, and for no others. To change where they work, edit the doctor on the clinic's Doctors page (Management → Clinics), not here. Such a login that is not linked to a doctor record sees no residents and can't record visits, so it's flagged. Unlink, or archiving the account, leaves the doctor and all their visits exactly as they were. Most doctors will never have a login at all; that is normal.",
+            "A login that works by its own clinic gets its clinics from a doctor record. Open the … menu on their row and choose Link a doctor record: link the account to a doctor already on the lists, or choose Create a doctor from this login and tick the clinics they work at. The account's clinics are then that doctor's clinics — a doctor who works at two clinics sees and records for both, and for no others. To change where they work, edit the doctor on the clinic's Doctors page (the Clinics page), not here. Such a login that is not linked to a doctor record sees no residents and can't record visits, so it's flagged. Unlink, or archiving the account, leaves the doctor and all their visits exactly as they were. Most doctors will never have a login at all; that is normal.",
             "The roles offered here are the shelter's own, named whatever the shelter calls them. Every one of them can be chosen — when you add a person, under Access requests, and from a person's main or Add a role pop-up — and each person's row shows their own roles under those names. What a role can do is the cards it holds on Who does what, not anything set on this page.",
             "One person can do two jobs for a while — the Head of Medical covering the Head of Maintenance, say — on the one login. On their row, tap + Add a role at the end of their chips, choose the second role in the pop-up and, if you know it, the last day, then Add. They then have both roles' access: both sets of tiles on their home, both menus, and the jobs of both on the rota and My tasks. Each added role is a chip showing \"until 30 Oct\" with a small ✕ beside it; the ✕ ends it at once. The last day still counts, and the role stops the day after, on its own. Covers ending within the week are listed above the list so nobody is caught out. Admin can't be added as a second role — give it as the main role — and archiving a person archives all their roles.",
             "Public viewer is for testing the website as a visitor while the testing sites are closed to the public: it signs in, sees every public page exactly as a stranger will once the site is open, and never sees the app — any app address sends it to the home page, and the public header offers only Sign out. Give it to testers, never to staff.",
@@ -2647,7 +2647,7 @@ const manual: Manual = {
           id: "recent-changes",
           title: "Who changed what (Recent changes)",
           adminOnly: true,
-          path: "Settings → Recent changes",
+          path: "Recent changes",
           steps: [
             "Every add, edit, archive and delete on residents, contacts, prescriptions, clinic visits, weights, files, vaccinations, blood tests and procedures — and on donations, bills and stock, appeals, fundraising events and photos, and the home page impact figures, facility plans, roles and permissions — is recorded automatically, with who did it and when. Recent changes lists them newest first, 50 at a time. Tap Older changes for the next page.",
             "Each line says when, who, what (Added, Edited, Archived, Restored or Deleted) and which record, with the resident's name where the record belongs to one. For an edit, Fields lists which fields changed, not what they were changed to — so the page is safe to have open where others can see it. A change shown as made by No login came from outside the app (a migration or the developer's console), not from a person.",
@@ -2655,7 +2655,7 @@ const manual: Manual = {
             "To answer \"something changed and I don't know who\", filter by Kind of record, by Changed by and by date (From and To, both inclusive), then tap Show. Under any line, All changes to this record shows the whole history of that one resident, contact or record, oldest at the bottom.",
             "To undo a mistake, tap Undo this change on its line, then Yes, undo it. An edit puts the fields it changed back to their Before values (open Show values first to see them); a deleted contact, prescription, clinic visit, weight or vaccination is put back as it was. The undo is itself recorded here as a new change, so the page shows the mistake and the correction.",
             "Undo is offered only on the newest change to a record. If it has been changed since, the line says so: undo the newer change first, or edit the record by hand. An undo can also be refused because something now holds its place, such as a new weight for the same day or a clinic visit that has since been deleted; the message says which.",
-            "Some things are not undone here. To reverse an archive, use Restore on the record itself. A deleted resident or file can't be put back from this page (a resident would return without its chip number and without what was deleted with it; a file's copy is in the Drive bin), and an added record is removed by archiving it. An impact figure edit can be undone here like any other edit. A facility plan change is undone with Undo the replace on Settings → Facility map, which puts the picture back too. Roles and permissions are not undone here at all: they change only with an update to the app, because putting one back by hand could let someone in or lock them out. A microchip number is never kept in this history.",
+            "Some things are not undone here. To reverse an archive, use Restore on the record itself. A deleted resident or file can't be put back from this page (a resident would return without its chip number and without what was deleted with it; a file's copy is in the Drive bin), and an added record is removed by archiving it. An impact figure edit can be undone here like any other edit. A facility plan change is undone with Undo the replace on the Facility map page, which puts the picture back too. Roles and permissions are not undone here at all: they change only with an update to the app, because putting one back by hand could let someone in or lock them out. A microchip number is never kept in this history.",
           ],
         },
         {
@@ -2663,7 +2663,7 @@ const manual: Manual = {
           title: "Who does what",
           activity: "roles.view",
           activityLevel: "read",
-          path: "Settings → Who does what (also on the Management page)",
+          path: "Who does what (also reached from the Shelter hub)",
           intro:
             "Where Admin shares the app out. You give each role cards. A card puts a tile on the person's home screen and gives them what they need to use it, so a tile can never open a page they cannot use. Admin can give and remove cards; Management can look but not change.",
           steps: [
@@ -2675,7 +2675,7 @@ const manual: Manual = {
             "The left-hand menu is a setting per role. Under the cards, The left-hand menu has two buttons: Show the menu (the default) and Tiles only. With Tiles only, that role's people see no menu down the side: they work from their home tiles, and a Home button sits at the top left of every page to get back. Admin always keeps the menu. It takes effect the next time the role opens a page, and Show the menu puts it back at any time, with no update to the app. A person holding two roles keeps the menu until both are set to Tiles only. Try it on one role first and ask them whether everything they need is on their home.",
             "The Add a card list is grouped by feature, so a long list is easy to look through. Each feature is a section with a count that you can open or close, in the order Admin sets, and a card that has no feature yet waits under Not yet sorted (so a brand-new card never goes missing). The Edit the features (Features) button at the top opens a page where Admin renames a feature (in English and Thai), moves it up or down, adds one, or deletes one; deleting a feature only moves its cards to Not yet sorted. To file a card under a different feature, use the list beside the card in Add a card, or the Which feature each card belongs to list on the Features page. A card has one feature, the same for every role, and none of this changes what any role can do.",
             "Some cards need another role's card first. Add Shelter Photos is one: the photos it files wait to be approved, so a role must be able to approve photos before anyone can be given it. Until then its Add button is greyed out and says \"Needs a role that can approve photos\". Give a role the Approve photos card (only that card approves; Residents does not) and the button comes back. The page names the roles that can approve photos now. Admin does not count, and neither does a role that has been retired. The other way round, taking Approve photos from the last role that can approve is refused while a role still has Add Shelter Photos, and the message names those roles.",
-            "Admin only, after verifying with your authenticator app: Create a role (below the cards) makes a new role. Type its name in English, and in Thai if you like; the page shows the short name it will be saved under, which cannot be changed later. The new role starts with no cards, so it can do nothing yet: its people see a home that says they have no jobs yet. Give it cards here, then give the role to people on Settings → Security. Deleting a role is the Delete this role button, which is refused while anyone still holds it.",
+            "Admin only, after verifying with your authenticator app: Create a role (below the cards) makes a new role. Type its name in English, and in Thai if you like; the page shows the short name it will be saved under, which cannot be changed later. The new role starts with no cards, so it can do nothing yet: its people see a home that says they have no jobs yet. Give it cards here, then give the role to people on the Security page. Deleting a role is the Delete this role button, which is refused while anyone still holds it.",
             "The new cards are a first set. Adding a card to the list is a small update to the app; which cards a role has is yours to change here.",
             "See every activity (Details) opens the full grid, with every activity down the side and every role across the top, read live. It is for checking exactly what a role can do, and for a printout. It is read-only: change a role by changing its cards. Boxes marked with a number in a circle are fixed for now, and the reason is under the grid. Download CSV saves the grid as a spreadsheet; Print prints it sideways.",
             "Admin is not a card or a column: Admin can do everything, always, and the line at the top says so. What nobody can change is listed at the bottom of the page.",
@@ -2706,20 +2706,20 @@ const manual: Manual = {
           id: "website",
           title: "The public website",
           activity: "website.content",
-          path: "Management → Website",
+          path: "Website",
           steps: [
             "The page has six tabs across the top: Home page (hero photo and Pet of the week), Contact & settings (labels, contact details, preferred way to contact us and the typical clinic visit figure), Pages (the wording of each information page), Donate (the ways to give), Gallery and Our work. The tab you are on is in the web address, so a reload, the Back button or a shared link comes back to the same place. Text you have typed in one tab is still there when you come back to it, but each section still has its own Save button.",
             "Hero photo (Home page tab): the big photo beside the heading at the top of the home page. With none set, the heading and its buttons take the full width.",
             "Page photos: a page's photo is chosen on that page's own edit page (Pages tab, then Edit), under Photo for this page. Donate, Foster, Volunteer and About take one; it appears beside the page's heading, above it on a phone. Under the photo, type a short description in English and Thai for visitors who cannot see it; left blank, screen readers skip the photo. A page with no photo shows its heading across the full width, and a page that takes no photo has no photo section at all.",
-            "Impact figures (Home page tab): the starting numbers behind the Animals rehomed and Sterilisations in local villages figures on the home page. The shelter did this work before the system existed, so enter your best estimate and the date it is true up to and including. The public figure is that number plus every adoption the system has recorded after the date (village sterilisations are not recorded anywhere yet, so that figure is your number alone). The home page shows the figure as a plain number, with no word or note saying part of it is an estimate, so enter a number you are happy to stand behind. Counting since (year) is optional and is yours to fill in: type the year the shelter began counting, and the home page reads, for example, \"Animals rehomed since 2019\". It is not the same as the date above, which is the day you entered the number. Leave it blank to show no year. Leave both boxes blank to keep a figure off the public site. Saving asks you to confirm, and the change is listed in Settings → Recent changes.",
+            "Impact figures (Home page tab): the starting numbers behind the Animals rehomed and Sterilisations in local villages figures on the home page. The shelter did this work before the system existed, so enter your best estimate and the date it is true up to and including. The public figure is that number plus every adoption the system has recorded after the date (village sterilisations are not recorded anywhere yet, so that figure is your number alone). The home page shows the figure as a plain number, with no word or note saying part of it is an estimate, so enter a number you are happy to stand behind. Counting since (year) is optional and is yours to fill in: type the year the shelter began counting, and the home page reads, for example, \"Animals rehomed since 2019\". It is not the same as the date above, which is the day you entered the number. Leave it blank to show no year. Leave both boxes blank to keep a figure off the public site. Saving asks you to confirm, and the change is listed on the Recent changes page.",
             "Labels and contact details: the tagline (the paragraph under the home page's heading; left empty, a standard line about the shelter shows instead), hero photo description and visiting hours in English and Thai side by side, plus the email, phone, LINE id, address and map link shown in the footer of every public page and on each resident's profile. On a phone, the LINE id and phone number are also the LINE and Call buttons under Talk to us at the foot of the website's menu; with neither set, that panel isn't shown.",
             "Facebook page, Instagram and X (Twitter): paste the shelter's links (they must start with https:// and be on facebook.com, instagram.com, or x.com / twitter.com — the form says so if not). Each shows under Follow us in the footer of every public page and as an icon in the phone menu. Leave a box empty and its link doesn't appear.",
             "Facebook Messenger and WhatsApp: ways for visitors to message the shelter. Messenger is a link, usually https://m.me/ followed by the Facebook page's username (it can differ from the page's name, so copy it from the page's Send message button). WhatsApp is the phone number with its country code — +66 81 234 5678 is fine, spaces and dashes included; a number starting with 0 is refused because WhatsApp can't open it. Both show under Contact us in the footer and as chat buttons beside LINE and Call in the phone menu. Leave a box empty and it doesn't appear.",
             "Preferred way to contact us: below the contact fields, the ways you have filled in (LINE, Messenger, WhatsApp, Instagram, phone, email) in the order the public site offers them. Use the arrows to reorder; the first is the main button — the bar along the bottom of an animal's page, the Get in touch card on the information pages, and the first entries in the footer and the phone menu. Only channels with a value are listed, and if the first is later cleared the site quietly uses the next, so a visitor never meets a dead button. Until you choose, LINE leads as it always has. WhatsApp and LINE (an official account) open with a short message already typed; Instagram opens the profile, because it has no ready-made message link. Save to apply.",
             "Pages tab: one card for every page on the public website, grouped under its menu section. Each card shows the page's name and address, whether it is shown or hidden, a Show or Hide button, and — for a page whose wording is written in the app — when it was last edited, a Thai missing tag if its Thai translation is still empty, and Edit. A page built from what you enter elsewhere (Campaigns, Shelter Friends, Shop for the shelter, Sterilisation drives, Our work) has no Edit button, because there is no wording to write. Home and Privacy are always on and have no switch; Home still has Edit, because Our story is a section of the home page, and so does Meet the animals, because How adoption works sits at the foot of it. (The About page starts with a draft that has [bracketed gaps] for the registration number, address, hours and team; replace each gap with the real words, and add a photo on the same edit page.)",
             "Press Edit on a card to open that page's own edit page, with a Back to Pages link at the top: its heading and text, the translation panel under each, the preview, and the photo for the pages that take one. Leaving with changes you have not saved asks first, whether you press Back, a link in the menu, or reload. A link ending in #foster (or any page's name) opens that page's edit page. Above the text box, select some words and press Bold, Italic, Underline, a colour (dark, orange or green, the site's own) or a size to style them; in the box the style appears as tags such as {b}…{/b}, and the Preview shows the real look. Styles apply to the page text and bullets only, not to headings. A tag that is mistyped or not closed simply shows as typed. Separate paragraphs with a blank line; start a line with ## for a sub-heading or - for a bullet. A web address (https://… or www.…) or an email address typed in the text becomes a link on its own. To put your own words on a link, write [words](https://…); [Email us](mailto:name@example.org) and [Call us](tel:+66812345678) work for email and phone, and [Adopt](/adopt) for a page on this site. Only those kinds are turned into links; anything else stays as typed. A link to another site opens in a new tab. The Preview under the box shows how it will look. In the Thai version, translate only the words and leave the address in the brackets exactly as it is; the translation panel will not accept a Thai version whose links differ. Project stories on Our work follow the same rule. The other language's version is written or approved in the translation panel under each field.",
-            "Donate tab — ways to give: the buttons and cards under the text on the public Donate page. Choose a kind, give it a name, and fill in what that kind needs. PayPal, DonorBox and Wise are buttons that open that company's own page in a new tab: paste the link, which must start with https:// and be on the company's own address (paypal.com or paypal.me, donorbox.org, wise.com) — a link on any other address is refused, so a typing slip or a look-alike copied from somewhere cannot send a donor elsewhere. Bank transfer and PromptPay are cards that show the details, with a Copy button beside the account number and the PromptPay ID; on a PromptPay card you can also upload the QR picture, which the page shows large. Other (a link) is a button to any https:// address. A short note (for example \"Best from the US\") shows under the button or card. Use the up and down arrows to set the order, Hide to take a way off the page without losing what you typed (a hidden way, including its bank details, is not on the public site at all), and Delete to remove it for good. The name and note are written in English; the Thai is written in Management → Translations, and until then Thai readers see the English. The page's own text, which the buttons sit under, is still edited on the Pages tab. Every change is listed in Settings → Recent changes. Donations are still recorded afterwards by staff under Management → Donations; the page does not know when a gift arrives.",
-            "Shop for the shelter is not on this page: it has its own page, Settings → Shop for the shelter, and its own card. See Shop for the shelter in this manual.",
+            "Donate tab — ways to give: the buttons and cards under the text on the public Donate page. Choose a kind, give it a name, and fill in what that kind needs. PayPal, DonorBox and Wise are buttons that open that company's own page in a new tab: paste the link, which must start with https:// and be on the company's own address (paypal.com or paypal.me, donorbox.org, wise.com) — a link on any other address is refused, so a typing slip or a look-alike copied from somewhere cannot send a donor elsewhere. Bank transfer and PromptPay are cards that show the details, with a Copy button beside the account number and the PromptPay ID; on a PromptPay card you can also upload the QR picture, which the page shows large. Other (a link) is a button to any https:// address. A short note (for example \"Best from the US\") shows under the button or card. Use the up and down arrows to set the order, Hide to take a way off the page without losing what you typed (a hidden way, including its bank details, is not on the public site at all), and Delete to remove it for good. The name and note are written in English; the Thai is written on the Translations page, and until then Thai readers see the English. The page's own text, which the buttons sit under, is still edited on the Pages tab. Every change is listed on the Recent changes page. Donations are still recorded afterwards by staff on the Donations page; the page does not know when a gift arrives.",
+            "Shop for the shelter is not on this page: it has its own page, the Shop for the shelter page, and its own card. See Shop for the shelter in this manual.",
             "International adoption starts with standard text — what adopting one of the animals from another country involves: getting to know the animal, the paperwork and health checks an overseas home usually needs, and a journey arranged with the adopter — which the public page shows, in English and Thai, until something is saved. The box is filled with it and a note says so: change it and save to make it the shelter's own. It deliberately says nothing about fees, timelines, which countries, partners or licences; add those yourself if you want them on the page.",
             "Become a Shelter Friend starts the same way, with standard text for a business thinking of helping: what a Shelter Friend is, the ways to help, what the business gets (a profile and logo on the Shelter Friends page and the home page), that each contact detail is shown only if they agree, and how to get in touch. It makes no promises about fees or terms; add those yourself if the shelter has any.",
             "Photo gallery: the photos under Our story on the home page, in order. The home page shows the first three.",
@@ -2736,11 +2736,11 @@ const manual: Manual = {
           id: "website-gallery",
           title: "The website photo gallery",
           activity: "website.gallery",
-          path: "Management → Website → Gallery",
+          path: "Website → Gallery",
           intro:
             "The Gallery tab holds the photos shown on the public site. Changing it changes the public site straight away.",
           steps: [
-            "Open Management → Website and tap the Gallery tab. The photos are shown in the order visitors see them.",
+            "Open the Website page and tap the Gallery tab. The photos are shown in the order visitors see them.",
             "To add one, choose a photo from your phone or computer and describe it in a few words in English (Thai is optional). The description is required, because the public page reads it aloud to visitors who cannot see the photo.",
             "Move earlier and Move later change the order. Remove takes a photo out of the gallery after asking first.",
           ],
@@ -2749,11 +2749,11 @@ const manual: Manual = {
           id: "website-propose",
           title: "Proposing a change to the website",
           activity: "website.propose",
-          path: "Management → Website",
+          path: "Website",
           intro:
             "With the Propose website changes card you can draft a change to the website's settings and leave it for someone to approve. The live site does not change until they do.",
           steps: [
-            "Open Management → Website. You get the settings form on its own.",
+            "Open the Website page. You get the settings form on its own.",
             "Make your change and save it. It is saved as a draft: it will appear on the website once someone approves it.",
           ],
         },
@@ -2806,7 +2806,7 @@ const manual: Manual = {
           id: "website-hide-pages",
           title: "Website: hiding a page",
           activity: "website.content",
-          path: "Settings → Website → Pages",
+          path: "Website → Pages",
           steps: [
             "The Pages tab lists every public page as a card, under its menu section (Adopt, Get involved, Services), then the pages that have no section (Our work, About), then the two that are always on. Each card and each section heading has a Hide or Show button, and a line saying what a visitor will see.",
             "Hide a page and it leaves the menu, the phone menu and the footer; the home page stops linking to it (a block that only leads to that page goes too); it leaves the sitemap that search engines read; and its address shows the ordinary Not found page to everyone who is not signed in as someone who can edit the website. Nothing is deleted: Show brings it back as it was.",
@@ -2830,15 +2830,15 @@ const manual: Manual = {
           id: "shop",
           title: "Shop for the shelter",
           activity: "shop.manage",
-          path: "Settings → Shop for the shelter",
+          path: "Shop for the shelter",
           steps: [
             "This page lists the shops and Shelter Friends on the public Shop for the shelter page, where the shelter earns a small commission when a supporter buys through their link. It has its own card, Manage the Shop for the shelter page, so someone who edits the website does not automatically control it.",
             "Add a shop or product with a name, a link, a short note and an optional price hint (for example \"from ฿250\"), and a photo once it is added. Links must start with https:// — an http:// link is refused.",
             "Add a Shelter Friend by choosing one from the list: its name and logo come from the Friend's own profile, so renaming the Friend renames it here, and only the link, note and price hint are kept on this page.",
             "A new entry starts Hidden; press Show when it is ready. Use the arrows to set the order, Hide to take an entry off the page without losing what you typed, and Delete to remove it for good.",
             "The public page appears in the website's Get involved menu, the footer, the list search engines read and under the ways to give on the Donate page only once at least one entry is shown.",
-            "To take the whole page off the website, whatever is on it, use Settings → Website → Pages and press Hide on the Shop for the shelter card (see Website: hiding a page). That switch belongs to whoever edits the website, not to this page's card.",
-            "The note, price hint and shop name are written in English; the Thai is written in Management → Translations.",
+            "To take the whole page off the website, whatever is on it, use the Website page, Pages tab and press Hide on the Shop for the shelter card (see Website: hiding a page). That switch belongs to whoever edits the website, not to this page's card.",
+            "The note, price hint and shop name are written in English; the Thai is written on the Translations page.",
           ],
           callouts: [
             {
@@ -2851,14 +2851,14 @@ const manual: Manual = {
           id: "zones-enclosures",
           title: "Zones and enclosures",
           activity: "facility.enclosures",
-          path: "Settings → Zones, Settings → Enclosures",
+          path: "Zones, the Enclosures page",
           steps: [
             "Zones are the physical areas of the shelter (marked Internal) plus off-site ones (External). Add a zone with a name and, optionally, a Thai name.",
             "Give a zone a colour to match what everyone calls it on site (the blue zone, the sand zone). Pick one of the twelve colours under Colour when adding the zone, or edit the zone and pick one; No colour takes it off. The colour shows as a dot beside the zone's name everywhere in the app: the residents list, a resident's page, the Enclosures page, the maintenance board, every zone picker, and the medical and diet lists. The zone filter chips on the Enclosures page and the residents list are filled with it: tinted, and solid with a tick when chosen. Once the dots are there, the colour no longer needs to be part of the zone's name, so a name like \"Main Zone - Blue\" can become \"Main Zone\". The colours are names a screen reader reads out (Blue, Sand, White) and are chosen to stay easy to tell apart on the app's dark screens. The Lifecycle zone takes no colour.",
             "Enclosures belong to a zone and have a capacity and notes. The capacity drives the occupancy colours and the nearly-full warning when moving a resident.",
-            "The order the zones are listed in on Settings → Zones is the order they appear everywhere in the app: the Enclosures page and its zone chips, every zone and enclosure picker (moving a resident, intake, back from hospital, maintenance), the residents list's filters, the facility map's lists, and the medical and special-diet lists grouped by place. Use the up and down arrows on a row to move a zone one place; they work with a finger on a phone, where dragging does not.",
-            "Settings → Enclosures lists the enclosures under their zone, in the zone's order. The arrows move an enclosure up or down within its own zone only; to put it in another zone, edit it and choose the zone, and it goes to the end of that zone's list.",
-            "Sort A-Z (numbers in order) puts a list in alphabetical order with numbers read as numbers, so Enclosure 2 comes before Enclosure 10. It is a starting point to move things from, and asks first because it replaces the order you have set. On Settings → Enclosures each zone has its own.",
+            "The order the zones are listed in on the Zones page is the order they appear everywhere in the app: the Enclosures page and its zone chips, every zone and enclosure picker (moving a resident, intake, back from hospital, maintenance), the residents list's filters, the facility map's lists, and the medical and special-diet lists grouped by place. Use the up and down arrows on a row to move a zone one place; they work with a finger on a phone, where dragging does not.",
+            "the Enclosures page lists the enclosures under their zone, in the zone's order. The arrows move an enclosure up or down within its own zone only; to put it in another zone, edit it and choose the zone, and it goes to the end of that zone's list.",
+            "Sort A-Z (numbers in order) puts a list in alphabetical order with numbers read as numbers, so Enclosure 2 comes before Enclosure 10. It is a starting point to move things from, and asks first because it replaces the order you have set. On the Enclosures page each zone has its own.",
             "A new zone goes to the end of the zones, and a new enclosure to the end of its zone, until you move it.",
             "The Thai name is what anyone reading the app in Thai sees everywhere a zone or enclosure is shown — the residents list, the hub, the enclosure browser, the maintenance board and every picker. Leave it blank and the English name is used. The English name stays the one Google Drive folders and the app's own logic go by, so renaming in Thai never moves anything.",
             "The Lifecycle zone and its pseudo-enclosures (Hospital, Fostered, Adopted, Deceased, Unassigned) are used by the app's status logic and can't be edited; their Thai names are built in. They take no place in the order either: they are always last on these pages and keep their fixed place as the status cards at the top of the Enclosures page.",
@@ -2872,7 +2872,7 @@ const manual: Manual = {
           id: "facility-map-editor",
           title: "Placing enclosures on the facility map",
           activity: "facility.enclosures",
-          path: "Settings → Facility map",
+          path: "Facility map",
           steps: [
             "This is the page that fills the Map on Enclosures. Drawing shapes is best on a computer — it wants a mouse and a big screen — so on a phone it shows the \"Best on a larger screen\" note first. Adding or replacing a plan's picture works fine on a phone: tap Show anyway.",
             "A plan is a picture of the shelter's drawing: a photo of it, or a picture file (WebP, PNG or JPEG, up to about 5 MB). To add one, open Add a plan, choose what it is for (the whole shelter, or one zone), tap Take a photo or choose a picture, check the picture that appears, then tap Add this plan. A big phone photo is made smaller before it is sent, so it does not matter how large the camera makes it. An SVG drawing has to be saved as a PNG first. The Map button on Enclosures shows up as soon as there is one plan.",
@@ -2894,7 +2894,7 @@ const manual: Manual = {
           id: "immunization-types",
           title: "Immunization types",
           activity: "reference.types",
-          path: "Settings → Immunization Types",
+          path: "Immunization Types",
           steps: [
             "Add each vaccine with how many months until it must be repeated (leave blank for a one-off) and whether it's mandatory.",
             "Mandatory types are what the resident hub checks when it says \"2 missing\"; the repeat interval sets the next-due date when a dose is logged.",
@@ -2908,7 +2908,7 @@ const manual: Manual = {
           id: "procedure-types",
           title: "Procedure types",
           activity: "reference.types",
-          path: "Settings → Procedure Types",
+          path: "Procedure Types",
           steps: [
             "The list the procedure form offers — X-ray, ultrasound, teeth cleaning, nail clipping. A type can be added inline when logging a procedure, so this is where duplicates and misspellings get tidied up.",
             "Rename a type in place, or Merge… a duplicate into the one to keep — its procedures move across. A type with logged procedures can't be deleted; merge it instead.",
@@ -2922,7 +2922,7 @@ const manual: Manual = {
           id: "origins",
           title: "Origins",
           activity: "reference.origins",
-          path: "Settings → Origins",
+          path: "Origins",
           steps: [
             "The places groups of animals came from. An origin is made when an animal is registered, so a misspelt one is fixed here: open it, change the Name, Date or Story and press Save.",
             "Add a photo or Add a video to keep the rescue footage with the origin. It shows on this page only, never on an animal's own gallery, and nothing here is public. Remove takes one out.",
@@ -2932,7 +2932,7 @@ const manual: Manual = {
           id: "blood-test-types",
           title: "Blood test types",
           activity: "reference.types",
-          path: "Settings → Blood Test Types",
+          path: "Blood Test Types",
           steps: [
             "The panels the blood test form offers — CBC, Blood Chemistry Panel, Thyroid Panel, Heartworm Test, Tick Borne Disease Panel, Cortisol Test, Urinary Analysis. Add one here when the clinic starts running a new panel; the form defaults to CBC.",
             "Rename a type in place, or Merge… a duplicate into the one to keep — its blood tests move across. A type with logged blood tests can't be deleted; merge it instead.",
@@ -2946,12 +2946,12 @@ const manual: Manual = {
           id: "system-status",
           title: "System status",
           adminOnly: true,
-          path: "Settings → System status",
+          path: "System status",
           intro:
             "One page that says whether everything behind the app is working, and how much it is being used — and the alert mail that tells admins when something breaks, so nobody has to keep looking. Apart from the two alert buttons, nothing on it changes anything.",
           steps: [
             "Health: a tile each for the database, photo storage (Google Drive), database migrations, the running release and when it was deployed, release mail, the daily backup and the Pi. Green is working, amber means look at it (slow, out of date, or out of step), red is broken, and grey is something deliberately not in use here — release mail on the test site, or the Pi before it is switched on. A red or amber tile shows the reason in small print underneath; it names settings but never shows a password or key.",
-            "Access requests: how many people have signed in and are waiting for a role, and how long the oldest has waited — amber while anyone waits, green when nobody does. It never says who: names and email addresses are only on Settings → Security, which the card links to and which asks for your authenticator app first. No mail is sent for a request; every admin gets a Review access requests task on My tasks instead.",
+            "Access requests: how many people have signed in and are waiting for a role, and how long the oldest has waited — amber while anyone waits, green when nobody does. It never says who: names and email addresses are only on the Security page, which the card links to and which asks for your authenticator app first. No mail is sent for a request; every admin gets a Review access requests task on My tasks instead.",
             "Each tile says when it was checked. Results are kept for a minute so the page stays quick; tap Check now to ask again straight away.",
             "Alerts: every 15 minutes the same health checks run on their own. When a tile is red on two checks in a row, every admin gets one email saying which and why; when it works again, one more saying so. Nothing in between, however long it lasts. Amber and grey tiles never send mail.",
             "The Status alert mail tile says when the checks last ran and who the last mail reached. It turns red if the checks have stopped running or the last mail reached nobody, and amber if some admins were skipped — the reason is shown beside each address. Run the alert check now does one round straight away; Send a test alert mails every admin a test, so you can see it arrive. When the tile is red because the last mail reached nobody, it says what to press: a later test mail that reaches an admin turns it green, and nothing else does (a check that merely ran, or no error, never clears it). On a page drawn by the Pi, Run the alert check now is off, and Send a test alert only asks: the tile says the test is waiting (up to 15 minutes) and the Worker sends it on its next run. A waiting request never turns the tile green; only the mail reaching an admin does. Pressing again while one is waiting does not queue a second.",
@@ -2961,7 +2961,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "tip",
-              text: "If photo storage is red, uploads are failing for everyone right now. An Admin connects it again under Settings, Google connection. The small print holds technical details for whoever looks after the system.",
+              text: "If photo storage is red, uploads are failing for everyone right now. An Admin connects it again on the System status page, Google connection. The small print holds technical details for whoever looks after the system.",
             },
             {
               kind: "note",
@@ -2987,12 +2987,12 @@ const manual: Manual = {
           title: "The public pages",
           steps: [
             "Home: the heading with Meet the animals and Give monthly (which opens the Donate page for now) beside the hero photo; four live counts (in care, adopted this year, in foster care, in treatment); the Shelter Friends band, once someone is published; four ways to help (Adopt, Sponsor a resident, Foster, Volunteer); and the Pet of the week beside Our story, its first three gallery photos and a link to Our work.",
-            "Adopt (the Meet our residents entry under Adopt in the menu): every resident with Ready for adoption ticked, except those adopted or deceased, with species / size / ready filters. Each profile shows their photos, their hook line under the name, quick facts (age, sex, breed, size, sterilised and vaccinated — vaccinated comes from the immunization history — and energy level), who they get along with, their story (past story, bio and temperament), their ideal home, how to meet them, a line asking those who can't adopt to give monthly (it opens the Donate page for now), and similar residents. A bar along the bottom of the screen has a button for the shelter's preferred contact channel (Ask on LINE unless Management → Website says otherwise) and Book a visit, which phones the shelter, or emails it if no phone number is set. Anything not filled in is left out rather than shown empty. Recent adoptions show as Happy endings, and How adoption works sits at the foot of the listing.",
+            "Adopt (the Meet our residents entry under Adopt in the menu): every resident with Ready for adoption ticked, except those adopted or deceased, with species / size / ready filters. Each profile shows their photos, their hook line under the name, quick facts (age, sex, breed, size, sterilised and vaccinated — vaccinated comes from the immunization history — and energy level), who they get along with, their story (past story, bio and temperament), their ideal home, how to meet them, a line asking those who can't adopt to give monthly (it opens the Donate page for now), and similar residents. A bar along the bottom of the screen has a button for the shelter's preferred contact channel (Ask on LINE unless the Website page says otherwise) and Book a visit, which phones the shelter, or emails it if no phone number is set. Anything not filled in is left out rather than shown empty. Recent adoptions show as Happy endings, and How adoption works sits at the foot of the listing.",
             "Our work: project folders marked Show on website, by category, with their story and photos.",
-            "Foster, Volunteer and Donate: the pages written under Management → Website, each with the shelter's email and LINE.",
-            "International adoption: what adopting one of the animals from abroad involves, under Adopt in the menu and the footer, with the puppy flying over the globe at the top and the shelter's email and LINE at the foot. The adoption listing ends with a line pointing adopters abroad to it. Written under Management → Website like the pages above. The old Pet relocation address (/relocation) now opens this page.",
-            "Shelter Friends: a card for each published friend of the shelter, with only the contact details they agreed to show (see Shelter Friends under Management). It is linked from the menu once there is at least one.",
-            "Become a Shelter Friend: what being a Friend means and how a business joins, under Get involved in the menu and the footer at all times. The home page's Become a Shelter Friend button and Your business here? tile open it, and so do lines on the Shelter Friends and Donate pages. Its contact card has Email, LINE and Call: the email arrives with a subject and a short form to fill in (business name, what they do, how they'd like to help), and LINE opens with the same message typed when the shelter's LINE id is an official account (starting with @). Written under Management → Website.",
+            "Foster, Volunteer and Donate: the pages written on the Website page, each with the shelter's email and LINE.",
+            "International adoption: what adopting one of the animals from abroad involves, under Adopt in the menu and the footer, with the puppy flying over the globe at the top and the shelter's email and LINE at the foot. The adoption listing ends with a line pointing adopters abroad to it. Written on the Website page like the pages above. The old Pet relocation address (/relocation) now opens this page.",
+            "Shelter Friends: a card for each published friend of the shelter, with only the contact details they agreed to show ((see Shelter Friends)). It is linked from the menu once there is at least one.",
+            "Become a Shelter Friend: what being a Friend means and how a business joins, under Get involved in the menu and the footer at all times. The home page's Become a Shelter Friend button and Your business here? tile open it, and so do lines on the Shelter Friends and Donate pages. Its contact card has Email, LINE and Call: the email arrives with a subject and a short form to fill in (business name, what they do, how they'd like to help), and LINE opens with the same message typed when the shelter's LINE id is an official account (starting with @). Written on the Website page.",
             "Tags on the kennels: scanning a resident's RFID card shows that resident's public card, and scanning an enclosure's QR code shows the enclosure and who lives there (see The enclosure page). Neither is linked from the menu — they are reached by scanning.",
           ],
           screenshot: {
