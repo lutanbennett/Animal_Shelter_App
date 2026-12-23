@@ -23,11 +23,15 @@ import type { ActivityKey, Level, LevelKey } from "./catalogue";
  * The sidebar's subject headings, in the order they are drawn (#mgnav, 2026-12-09). A hub is where a page lives in the menu;
  * LAYOUT ONLY, never a permission (docs/decisions/2026-12-22-navigation-two-surfaces.md).
  */
-export const HUBS = ["money", "animals", "place", "people", "publicFace", "running", "settings"] as const;
+export const HUBS = ["residents", "money", "place", "people", "publicFace", "shelter"] as const;
 export type HubKey = (typeof HUBS)[number];
 
 /** A page's place under one hub. `at` is its position there; the menu draws a hub's pages in that order. */
-export type HubPlacement = { hub: HubKey; at: number };
+/** The two sub-hubs: a tile on their parent hub that opens a page of its own tiles. Never a third level (#nvsix t2). */
+export const SUB_HUBS = { medical: "residents", setup: "shelter" } as const;
+export type SubHubKey = keyof typeof SUB_HUBS;
+
+export type HubPlacement = { hub: HubKey; at: number; sub?: SubHubKey };
 
 /** A page's tile on a landing page: its heading, one sentence, and anything about the tile that differs from the entry itself. */
 export type TileSpec = {
@@ -137,7 +141,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.appointments,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 0 },
+    hub: { hub: "residents", at: 0, sub: "medical" },
   },
   {
     // The shelter-wide view of every booked visit, for whoever books them (the Director). Who
@@ -150,7 +154,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "operations",
-    hub: { hub: "animals", at: 1 },
+    hub: { hub: "residents", at: 1, sub: "medical" },
     tiles: [{ section: "operations", at: 8, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.vetVisits }],
   },
   {
@@ -244,7 +248,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
-    hub: { hub: "animals", at: 3 },
+    hub: { hub: "residents", at: 3, sub: "medical" },
     tiles: [{ section: "operations", at: 9, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.vets }],
   },
   {
@@ -277,7 +281,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.dashboard,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 1 },
+    hub: { hub: "shelter", at: 1 },
     tiles: [{ section: "management", at: 0, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.dashboard }],
   },
   {
@@ -298,7 +302,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.suppliers,
     device: "any",
     menu: false,
-    hub: { hub: "people", at: 3 },
+    hub: { hub: "money", at: 3 },
     tiles: [{ section: "management", at: 2, group: (t) => t.management.landing.groups.people, description: (t) => t.management.landing.tiles.suppliers }],
   },
   {
@@ -310,7 +314,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.management.suppliers.remembered.title,
     device: "any",
     menu: false,
-    hub: { hub: "people", at: 4 },
+    hub: { hub: "money", at: 4 },
   },
   {
     // A supplier's own page (0338), the link the translation queue and the lists use. Read opens it.
@@ -321,7 +325,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.suppliers,
     device: "any",
     menu: false,
-    hub: { hub: "people", at: 2 },
+    hub: { hub: "money", at: 2 },
   },
   {
     path: "/management/shelter-friends",
@@ -353,7 +357,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.desexingDrives,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 10 },
+    hub: { hub: "residents", at: 10, sub: "medical" },
     tiles: [{ section: "management", at: 7, group: (t) => t.management.landing.groups.care, description: (t) => t.desexingAdmin.landingTile }],
   },
   {
@@ -375,7 +379,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.events,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 9 },
+    hub: { hub: "publicFace", at: 9 },
     tiles: [{ section: "management", at: 6, group: (t) => t.management.landing.groups.money, description: (t) => t.eventsAdmin.landingTile }],
   },
   {
@@ -412,7 +416,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.vets,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 2 },
+    hub: { hub: "residents", at: 2, sub: "medical" },
     tiles: [{ section: "management", at: 9, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.vets }],
   },
   {
@@ -423,7 +427,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medicationList,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 12 },
+    hub: { hub: "residents", at: 12, sub: "medical" },
     tiles: [{ section: "operations", at: 1, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.medicationList }],
   },
   {
@@ -434,7 +438,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.feedingList,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 13 },
+    hub: { hub: "residents", at: 13 },
     tiles: [{ section: "operations", at: 2, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.feedingList }],
   },
   {
@@ -445,7 +449,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.medicalTriage,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 14 },
+    hub: { hub: "residents", at: 14, sub: "medical" },
   },
   {
     // What people are owed for bills they paid (0553, #stexp). Card repay_people.
@@ -464,7 +468,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.jobs.recordWeight,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 15 },
+    hub: { hub: "residents", at: 15, sub: "medical" },
   },
   {
     path: "/medical/photos",
@@ -473,7 +477,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.jobs.addMedicalPhotos,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 16 },
+    hub: { hub: "residents", at: 16, sub: "medical" },
   },
   {
     // Photo first, then the resident (docs/decisions/2026-10-12-photo-first-tagging.md). Open to anyone
@@ -485,7 +489,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.addPhotos,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 18 },
+    hub: { hub: "residents", at: 18 },
   },
   {
     // News a visitor sent through the anonymous form on the public adoption pages (#adupd, 0482): read it, choose the
@@ -522,7 +526,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.foundationPapers.title,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 7 },
+    hub: { hub: "shelter", at: 7 },
     tiles: [{ section: "management", at: 26, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.foundationPapers }],
   },
   {
@@ -548,7 +552,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
-    hub: { hub: "animals", at: 11 },
+    hub: { hub: "residents", at: 11 },
     tiles: [{ section: "management", at: 20, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.animalReports }],
   },
   {
@@ -560,7 +564,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "management",
-    hub: { hub: "running", at: 8 },
+    hub: { hub: "shelter", at: 8 },
     tiles: [{ section: "management", at: 27, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.boardIds }],
   },
   {
@@ -583,7 +587,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.jobs.feedSpecialDiets,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 17 },
+    hub: { hub: "residents", at: 17, sub: "medical" },
   },
   {
     path: "/management/medications",
@@ -594,7 +598,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medicationStock,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 4 },
+    hub: { hub: "residents", at: 4, sub: "medical" },
     tiles: [{ section: "management", at: 10, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.medications }],
   },
   {
@@ -606,7 +610,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.dietStock,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 7 },
+    hub: { hub: "residents", at: 7 },
     tiles: [{ section: "management", at: 12, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.diets }],
   },
   {
@@ -616,7 +620,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.recurringJobs,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 2 },
+    hub: { hub: "shelter", at: 2 },
     tiles: [{ section: "management", at: 13, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.recurringJobs }],
   },
   {
@@ -626,7 +630,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.stockUsage,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 3 },
+    hub: { hub: "place", at: 3 },
     tiles: [{ section: "management", at: 14, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.stockUsage }],
   },
   {
@@ -638,7 +642,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.prescriptionExceptions,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 8 },
+    hub: { hub: "residents", at: 8, sub: "medical" },
     tiles: [{ section: "management", at: 11, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.prescriptionExceptions, icon: SECTION_ICONS.prescriptions }],
   },
   {
@@ -649,7 +653,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.healthSchedule,
     device: "any",
     menu: false,
-    hub: { hub: "animals", at: 9 },
+    hub: { hub: "residents", at: 9, sub: "medical" },
     tiles: [{ section: "management", at: 23, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.healthSchedule }],
   },
   {
@@ -660,7 +664,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.files,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 5 },
+    hub: { hub: "shelter", at: 5 },
     tiles: [{ section: "management", at: 24, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.files }],
   },
   {
@@ -672,7 +676,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.driveLinks,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 6 },
+    hub: { hub: "shelter", at: 6 },
     tiles: [{ section: "management", at: 25, group: (t) => t.management.landing.groups.running, description: (t) => t.driveLinks.intro }],
   },
   {
@@ -721,7 +725,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.translations,
     device: "any",
     menu: false,
-    hub: { hub: "running", at: 4 },
+    hub: { hub: "shelter", at: 4 },
     tiles: [{ section: "management", at: 17, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.translations }],
   },
   {
@@ -773,7 +777,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.enclosures,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 0 },
+    hub: { hub: "place", at: 0 },
     tiles: [{ section: "settings", at: 0, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.enclosures, phoneNote: true }],
   },
   {
@@ -783,7 +787,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.zones,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 1 },
+    hub: { hub: "place", at: 1 },
     tiles: [{ section: "settings", at: 1, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.zones, phoneNote: true }],
   },
   {
@@ -803,7 +807,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.immunizationTypes,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 2 },
+    hub: { hub: "residents", at: 2, sub: "medical" },
     tiles: [{ section: "settings", at: 3, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.immunizationTypes, phoneNote: true }],
   },
   {
@@ -813,7 +817,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.procedureTypes,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 3 },
+    hub: { hub: "residents", at: 3, sub: "medical" },
     tiles: [{ section: "settings", at: 4, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.procedureTypes }],
   },
   {
@@ -823,7 +827,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.bloodTestTypes,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 4 },
+    hub: { hub: "residents", at: 4, sub: "medical" },
     tiles: [{ section: "settings", at: 5, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.bloodTestTypes }],
   },
   {
@@ -836,7 +840,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.medications,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 5 },
+    hub: { hub: "residents", at: 5, sub: "medical" },
     tiles: [{ section: "settings", at: 6, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.medications, phoneNote: true }],
   },
   {
@@ -847,7 +851,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.diets,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 6 },
+    hub: { hub: "residents", at: 6 },
     tiles: [{ section: "settings", at: 7, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.diets, phoneNote: true }],
   },
   {
@@ -858,7 +862,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.signInButtons,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 7 },
+    hub: { hub: "shelter", at: 7 },
     tiles: [{ section: "settings", at: 17, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.signInButtons }],
   },
   {
@@ -869,7 +873,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.intakeDate,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 8 },
+    hub: { hub: "residents", at: 8 },
     tiles: [{ section: "settings", at: 10, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.intakeDate, phoneNote: true }],
   },
   {
@@ -901,7 +905,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
-    hub: { hub: "running", at: 0 },
+    hub: { hub: "shelter", at: 0 },
     tiles: [{ section: "operations", at: 10, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.review }],
   },
   {
@@ -923,7 +927,7 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     section: "operations",
     noHomeTile: true,
-    hub: { hub: "animals", at: 6 },
+    hub: { hub: "residents", at: 6 },
   },
   {
     // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
@@ -941,7 +945,7 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     section: "operations",
     noHomeTile: true,
-    hub: { hub: "animals", at: 5 },
+    hub: { hub: "residents", at: 5 },
     tiles: [{ section: "operations", at: 11, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.awaitingDocuments }],
   },
   {
@@ -992,7 +996,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.zones,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 10 },
+    hub: { hub: "shelter", at: 10, sub: "setup" },
   },
   {
     // #bulku: enclosures from a spreadsheet, the activity canImportSheet asks.
@@ -1002,7 +1006,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.enclosures,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 11 },
+    hub: { hub: "shelter", at: 11, sub: "setup" },
   },
   {
     // #bulku: residents from a spreadsheet, the activity canImportSheet asks.
@@ -1012,7 +1016,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.residents,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 12 },
+    hub: { hub: "shelter", at: 12, sub: "setup" },
   },
   {
     // #bulku: contacts from a spreadsheet, the activity canImportSheet asks.
@@ -1022,7 +1026,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.contacts,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 13 },
+    hub: { hub: "shelter", at: 13, sub: "setup" },
   },
   {
     // #bulku: placements from a spreadsheet, the activity canImportSheet asks.
@@ -1033,7 +1037,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.admin.setup.import.sheetTitle.placements,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 14 },
+    hub: { hub: "shelter", at: 14, sub: "setup" },
   },
   {
     // Settings → Origins (0609, #ostry): the list and each origin's own page below it. Card edit_origins.
@@ -1044,7 +1048,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.origins,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 19 },
+    hub: { hub: "residents", at: 19 },
     tiles: [{ section: "settings", at: 19, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.origins, phoneNote: true }],
   },
   {
@@ -1055,7 +1059,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.units,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 9 },
+    hub: { hub: "place", at: 9 },
     tiles: [{ section: "settings", at: 8, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.units, phoneNote: true }],
   },
   {
@@ -1065,7 +1069,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.systemStatus,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 15 },
+    hub: { hub: "shelter", at: 15 },
     tiles: [{ section: "settings", at: 11, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.systemStatus }],
   },
   {
@@ -1075,7 +1079,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.heldFiles,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 16 },
+    hub: { hub: "shelter", at: 16 },
     tiles: [{ section: "settings", at: 13, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.heldFiles }],
   },
   {
@@ -1085,7 +1089,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.googleConnection,
     device: "any",
     menu: false,
-    hub: { hub: "settings", at: 17 },
+    hub: { hub: "shelter", at: 17 },
     tiles: [{ section: "settings", at: 14, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.googleConnection }],
   },
   {
@@ -1095,6 +1099,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.stocktaking,
     device: "any",
     menu: false,
+    hub: { hub: "place", at: 29 },
     tiles: [{ section: "settings", at: 9, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.stocktaking}],
   },
   {
@@ -1104,6 +1109,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.recentChanges,
     device: "any",
     menu: false,
+    hub: { hub: "shelter", at: 32 },
     tiles: [{ section: "settings", at: 12, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.recentChanges}],
   },
   {
@@ -1123,6 +1129,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.assistantLog,
     device: "any",
     menu: false,
+    hub: { hub: "shelter", at: 38 },
     tiles: [{ section: "settings", at: 18, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.assistantLog}],
   },
 ];

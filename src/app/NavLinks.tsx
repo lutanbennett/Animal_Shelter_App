@@ -241,7 +241,12 @@ export function NavLinks({
         <summary className="cursor-pointer rounded px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted hover:text-foreground">
           {g.heading}
         </summary>
-        <div className="mt-1 flex flex-col gap-1">{renderLinks(g.items)}</div>
+        <div className="mt-1 flex flex-col gap-1">
+          <Link href={`/hub/${g.key}`} className="rounded px-3 py-1 text-xs font-medium text-primary hover:underline">
+            {t.hubs.openHub}
+          </Link>
+          {renderLinks(g.items)}
+        </div>
       </details>
     ));
 

@@ -5,6 +5,7 @@ import { refuseFor } from "@/lib/auth/require-role";
 import { can, type Permissions } from "./can";
 import { loadPermissions } from "./load";
 import type { Level, LevelKey, ReadOnlyKey, YesNoKey } from "./catalogue";
+import { opensAnyInHub, type HubPageKey } from "@/lib/menu/hub-pages";
 import { canOpen, opensAnyIn, routeFor, type Section } from "./routes";
 
 /**
@@ -100,3 +101,20 @@ type Guarded = {
   user: { id: string };
   perms: Permissions;
 };
+
+/**
+ * The guard for a subject hub page (/hub/<key>, #nvsix t2): it opens for anyone who opens at least one page under it, the
+ * same test the hub's tiles are drawn by, so a hub never opens onto an empty grid.
+ */
+export async function requireAnyPageInHub(key: HubPageKey): Promise<Guarded> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const perms = await loadPermissions();
+  if (!perms || !opensAnyInHub(perms, key)) refuseFor(perms);
+
+  return { supabase, user, perms };
+}

@@ -72,7 +72,7 @@ function TileGrid({ tiles }: { tiles: SectionTile[] }) {
               className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
             />
           </span>
-          <p className="text-xs text-muted">{description}</p>
+          {description && <p className="text-xs text-muted">{description}</p>}
         </Link>
       ))}
     </div>

@@ -371,7 +371,20 @@ const en = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     home: "Home",
-    subjects: { money: "Money", animals: "Animals", place: "Place and things", people: "People", publicFace: "Public face", running: "Running the shelter", settings: "Settings pages" },
+    subjects: { residents: "Residents", money: "Money", place: "Place and things", people: "People", publicFace: "Public face", shelter: "The shelter" },
+  },
+
+  /** The six subject hubs and their two sub-hubs (#nvsix t2): a page of tiles per subject. */
+  hubs: {
+    openHub: "Open the page for this subject",
+    residents: { title: "Residents", subtitle: "The animals in your care: their records, feeding and health." },
+    medical: { title: "Medical", subtitle: "Vet visits, medication, vaccines, procedures and blood tests." },
+    money: { title: "Money", subtitle: "Bills, donations, suppliers, purchasing and what the shelter spends and earns." },
+    place: { title: "Place and things", subtitle: "Enclosures, stock, deliveries and maintenance." },
+    people: { title: "People", subtitle: "Contacts, friends of the shelter and who may do what." },
+    publicFace: { title: "Public face", subtitle: "The website, social posts, photos and stories the public sees." },
+    shelter: { title: "The shelter", subtitle: "The shelter itself: reports, papers, jobs, files and connections." },
+    setup: { title: "Set up", subtitle: "Bring in your enclosures, residents, contacts and placements from a spreadsheet." },
   },
 
   /** The signed-in home screens (/home): tiles for a role, and Admin's switch between homes. */
