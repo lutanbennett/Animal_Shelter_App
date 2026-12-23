@@ -17,6 +17,9 @@ export type PublicEvent = {
   event_date: string;
   end_date: string | null;
   location: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  map_url: string | null;
   status: "planned" | "held";
   social_links: string[];
   appeal_id: string | null;
@@ -28,7 +31,7 @@ export type PublicEvent = {
 export type PublicEventPhoto = { id: string; event_id: string; drive_file_id: string; position: number; is_cover: boolean; is_meme: boolean };
 
 const COLUMNS =
-  "id, title, summary, description, event_date, end_date, location, status, social_links, appeal_id, project_folder_id, cover_drive_file_id, translations";
+  "id, title, summary, description, event_date, end_date, location, start_time, end_time, map_url, status, social_links, appeal_id, project_folder_id, cover_drive_file_id, translations";
 
 /** Every public event, newest first. A failed read throws rather than looking like "no events". */
 export async function loadPublicEvents(supabase: SupabaseClient): Promise<PublicEvent[]> {
@@ -58,6 +61,14 @@ export async function loadPublicEventPhotos(supabase: SupabaseClient, eventId: s
     .returns<PublicEventPhoto[]>();
   if (error) throw new Error(`Events: could not read the photos: ${error.message}`);
   return data ?? [];
+}
+
+/** "18:00" or "18:00–21:00", read off the venue wall-clock; empty when no time was set. */
+export function eventClock(e: Pick<PublicEvent, "start_time" | "end_time">): string {
+  const s = e.start_time?.slice(0, 5);
+  const f = e.end_time?.slice(0, 5);
+  if (s && f) return `${s}–${f}`;
+  return s ?? "";
 }
 
 export function eventText(locale: Locale, e: PublicEvent) {

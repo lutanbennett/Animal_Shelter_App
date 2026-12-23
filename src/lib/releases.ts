@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A fundraising event can now have a start and end time and a map link. The website shows the time beside the date, and a Get directions link on the event page.", cards: ["run_fundraising_events"] },
   { text: "Settings \u2192 Remembered names now has a Stock names tab, and an animal-name form on the Animal names tab: type a name a document uses and pick what it means, and the loaders read it before their old lists.", cards: ["suppliers", "residents"] },
   { text: "An animal that came from a group with a recorded story now shows a link on its page to read that story and see the rescue photos and videos.", cards: ["view_residents", "residents", "edit_origins"] },
   { text: "There is now an Origins page in Settings: list the places groups of animals came from, fix a misspelt name, set the date, write the story, and add the rescue photos and videos. They show on that page only, never on an animal's own gallery, and nothing there is public.", cards: ["edit_origins"] },

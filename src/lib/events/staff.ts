@@ -9,6 +9,9 @@ export type StaffEvent = {
   event_date: string;
   end_date: string | null;
   location: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  map_url: string | null;
   status: "planned" | "held" | "cancelled";
   appeal_id: string | null;
   project_folder_id: string | null;
@@ -27,7 +30,7 @@ export type StaffEventPhoto = {
   approved: boolean;
 };
 
-const EVENT_COLUMNS = "id, title, summary, description, event_date, end_date, location, status, appeal_id, project_folder_id, social_links, published";
+const EVENT_COLUMNS = "id, title, summary, description, event_date, end_date, location, start_time, end_time, map_url, status, appeal_id, project_folder_id, social_links, published";
 
 /** Newest event first. */
 export async function loadStaffEvents(supabase: SupabaseClient): Promise<StaffEvent[]> {
