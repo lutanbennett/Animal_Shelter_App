@@ -1890,7 +1890,8 @@
    "by": "lutan",
    "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
    "since": "2026-12-11",
-   "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here."
+   "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here.",
+   "blockedBy": "bwmrt.t1"
   }
  ],
  "lgcch": [
