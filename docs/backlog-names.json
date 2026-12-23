@@ -370,5 +370,6 @@
   "crmst": "Code review: Must fixes",
   "crshd": "Code review: Should fixes",
   "crcld": "Code review: Could fixes",
-  "crwnt": "Code review: Won't for now"
+  "crwnt": "Code review: Won't for now",
+  "icnsr": "Search the home screen icons"
 }

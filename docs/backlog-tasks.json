@@ -1064,11 +1064,9 @@
   },
   {
    "id": "t4",
-   "state": "decision",
    "by": "lutan",
-   "text": "Do NESTED project folders take a date of their own, or only the top one?",
-   "since": "2026-12-10",
-   "detail": "PARKED BY LUTAN, 2026-12-13, on his own reading of the design: 'I'll need to think about this as the design allows for multiple levels.' So this is NOT a question anyone should re-ask him - he has it and is thinking about it. The recommendation put to him was TOP ONLY, on the grounds that someone creating a sub-folder is asked a date question they may have no answer to. WHAT HE IS WEIGHING, in his own words: project_folders carries parent_folder_id and the design allows more than two levels, so 'the top one' is not as obvious as it sounds - a rescue inside a programme inside a category each have a different claim to a date. DO NOT OFFER TO MEASURE THE LIVE TREE - HE ANSWERED THAT ON 2026-12-13: 'At the moment the tree is flat but has the capability to go deep.' So a read would report 'flat' and settle nothing. THIS IS A QUESTION ABOUT THE CAPABILITY, NOT ABOUT TODAY'S DATA, which is exactly why it needs thinking about rather than measuring: the decision has to hold for a tree nobody has built yet, and the cost of getting it wrong is asking for a date in a place where nobody has one. An earlier version of this task suggested reading the nesting; that suggestion is withdrawn. The other half of this task - backfilling the three existing folders - was split out to t5 so it is not held up behind this."
+   "text": "ANSWERED BY LUTAN 2026-12-23: TOP ONLY. Nested project folders take NO date of their own - only the top-level project space is dated, and that date is blank but required (t3). This un-parks the question he was thinking about on 2026-12-13 ('I'll need to think about this as the design allows for multiple levels') and matches the recommendation put to him then. Nothing left to decide; the build follows t1 and t2.",
+   "done": "2026-12-23"
   }
  ],
  "bldat": [
@@ -1446,9 +1444,9 @@
   },
   {
    "id": "t52",
-   "text": "Build the real ingredient map and run the delivery reading against a shelter that holds those ingredients; report delivered / ambiguous / no-ingredient by category before any load (the t49 reader is built, dev held none of the ingredients, so the real count is unmeasured)",
-   "state": "lutan",
-   "since": "2026-12-15",
+   "text": "Create the ingredient list on UAT, build the private alias,ingredient map in .local/, and run the delivery reading against it: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. Report delivered / ambiguous / no-ingredient by category before any load. RETAGGED 2026-12-23 FROM lutan TO buildable, ON HIS OWN ANSWER: the ingredient list is needed on UAT as well as production, UAT being where the upload is tested, so this half needs nobody's hands - and he will USE THIS DRY RUN to decide what production needs (his words: 'I will use the next dry run in UAT to identify the required documents'), which makes the output the deliverable. The t49 reader is built; dev held none of the ingredients, so the real count is still unmeasured.",
+   "state": "buildable",
+   "since": "2026-12-23",
    "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
   },
   {
@@ -1502,6 +1500,13 @@
    "state": "buildable",
    "since": "2026-12-22",
    "blockedBy": "blimp.t19"
+  },
+  {
+   "id": "t65",
+   "text": "Create the ingredient list on PRODUCTION, before the real load of the 1,100 bills. Lutan, 2026-12-23: the list is needed on production as well as UAT, and he will use t52's UAT dry run to identify what is required - 'I will use the next dry run in UAT to identify the required documents'. SO THIS WAITS ON THAT OUTPUT, and HOW it is created is NOT YET DECIDED: a script the way the suppliers were loaded (load-suppliers.mjs --env production), or by hand in the app. Do not assume either; put it to him with the dry run's counts in front of him.",
+   "state": "lutan",
+   "since": "2026-12-23",
+   "blockedBy": "blimp.t52"
   }
  ],
  "mtred": [
@@ -1871,7 +1876,8 @@
    "by": "lutan",
    "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
    "since": "2026-12-11",
-   "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here."
+   "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here.",
+   "blockedBy": "bwmrt.t1"
   }
  ],
  "lgcch": [
@@ -3219,9 +3225,8 @@
   },
   {
    "id": "t3",
-   "state": "lutan",
-   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - the phone is the slowest device, so it is the honest final check",
-   "since": "2026-12-19"
+   "text": "CONFIRMED BY LUTAN ON HIS PHONE, 2026-12-23: 'the residents page is much better now on the phone'. What he judged is the PAGINATION, which is live - PR #2559 (2026-12-19) is in 0.59.3, the release production, test and UAT all run. PR #2662 (2026-12-22, overlapping the reads) was merged AFTER the cut and is NOT live anywhere, so it is further improvement still to come rather than part of what he saw. The question this task asked - does it now feel like the other nav entries - is answered yes.",
+   "done": "2026-12-23"
   },
   {
    "id": "t4",
@@ -3265,11 +3270,15 @@
   },
   {
    "id": "t4",
-   "state": "decision",
    "by": "lutan",
-   "since": "2026-12-19",
-   "text": "Once he has seen the bills split, which of the other pages with the same shape follow?",
-   "detail": "**Not a blocker and not a wait:** t1 to t3 are buildable today, and this is only asked after he has a real page in front of him, because the shape is easier to judge than to describe. The candidates measured 2026-12-19, to be put to him as a list with a recommendation rather than one at a time: `/deliveries`, `/management/clinics`, `/management/clinics/[id]/doctors`, `/admin/medications`, `/admin/units`, and `/management/recurring-jobs` once somebody has opened it. The `/admin` type-list pages (medications, units, blood-test types, immunization types, procedure types) are a set and probably answer together. **Whoever raises this re-reads the pages first** - this list is a pointer to check, not a claim about what they look like on the day."
+   "text": "ANSWERED BY LUTAN 2026-12-23, having seen the shipped bills page: 'the bills split is the right shape, apply this shape to the other candidates'. Nothing left to decide; the work is t5.",
+   "done": "2026-12-23"
+  },
+  {
+   "id": "t5",
+   "text": "Apply the bills split shape to the other list pages - ANSWERED BY LUTAN 2026-12-23 having seen the shipped bills page. The candidates measured 2026-12-19: /deliveries, /management/clinics, /management/clinics/[id]/doctors, and the /admin type lists (medications, units, blood-test types, immunization types, procedure types), which are a set and move together; /management/recurring-jobs once somebody has opened it. The shape is t1 to t3 repeated per page: the create form on its own page, the list staying where it is, its own routes.ts entry and a card that opens it, and every link that reached the form checked by pressing it. RE-READ EACH PAGE FIRST - that candidate list is a pointer to check, not a claim about what those pages look like today.",
+   "state": "buildable",
+   "since": "2026-12-23"
   }
  ],
  "slgap": [
@@ -3321,7 +3330,7 @@
   },
   {
    "id": "t8",
-   "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time",
+   "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time IN PROGRESS: Lutan reported on 2026-12-23 that he is working through the spreadsheet. Do not chase it.",
    "state": "lutan",
    "since": "2026-12-20",
    "detail": "THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine."
@@ -3851,6 +3860,14 @@
    "state": "parked",
    "since": "2026-12-23",
    "blockedBy": "crwnt.t1"
+  }
+ ],
+ "icnsr": [
+  {
+   "id": "t1",
+   "text": "Add a search box that narrows the icon grid by label, case-insensitive, with clearing it restoring every icon. Match the label in the language being shown - the page offers English and Thai. Check it at phone width, where the scroll problem is worst. IconLibrary.tsx has no filter today; the grid is one tile per iconCatalogue entry.",
+   "state": "buildable",
+   "since": "2026-12-23"
   }
  ]
 }
