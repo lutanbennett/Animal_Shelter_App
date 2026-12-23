@@ -12,7 +12,7 @@
 
 - **The ninth plan (2026-12-23) is FINISHED.** All three batches merged; no plan is in flight. The next `/plan-day` plans from scratch.
 - **Mode both days: he starts each batch.** In practice he says "start the streams" and the planner starts them with the dials set; every start this edition was accepted.
-- **Batch 1A, a Fable code review of all of `src/`, is SET UP AND WAITING FOR HIM TO OPEN.** Folder `C:\Development\Animal_Shelter_code-review`, port 3001, branch `claude/code-review`. **He opens that session himself with Fable selected** (the planner can only start its own model family or cheaper). Its spec, verbatim, is in that folder's `.brief.md` and in `.local/fable-review-spec.md`: hourly a to-do list and a plain-English PDF with MoSCoW, to `C:\Users\Leidos\OneDrive\Desktop\code-review\`; it stops every second hour with a usage summary and asks. It changes no code, and **its to-do list is a file, never `docs/backlog.md`.** History: he asked for it, paused it ("too early" after 0.59.3), then said to start it once the eighth plan's batch 3 merged.
+- **Batch 1A, the Fable code review of all of `src/`, is CLOSED (2026-12-23, report 36). Do not plan it again.** It ran in `C:\Development\Animal_Shelter_code-review` on `claude/code-review` and changed no code. **55 findings: Must 3, Should 19, Could 30, Won't 3.** The final report and to-do file are `code-review-report-hour36.pdf` and `code-review-backlog-hour36.md` in `C:\Users\Leidos\OneDrive\Desktop\code-review\`, with its own handover beside them; copies of the findings are in the main checkout's `.local/code-review/`. **The findings are in the backlog as four stories, one per priority (`#crmst`, `#crshd`, `#crcld`, `#crwnt`), each finding a task behind a first task that is Lutan's review of the list**: pick nothing from them until he has done that review. Seven security findings carry a vaguer title there because the repo is public. One Must (animal pages failing to load) was fixed by PR #2674; it still needs a release and a look at the live site. **Not reviewed: the database's own access rules in `supabase/migrations/`**, which the review named as the likeliest place for what is left; that would be a new piece of work and needs his yes.
 
 ## Streams covered (merged, planned, since `805`): eighteen
 
@@ -50,6 +50,6 @@
 
 - **Run `scripts/backfill-project-dates.mjs` on production** (dry run first; it refuses if production's folder ids differ from UAT's), then tick #pjdat t5. #pjdat t4 is his decision.
 - **The production Residents reading:** `node scripts/measure-residents-list.mjs --env production --queries-only --rounds 5`, on a quiet PC; then decide #rsslo t1.
-- **Measure all eighteen streams**, then `/clean-streams`: every finished worktree of the seventh, eighth and ninth plans. **Leave `code-review`, `visit-docs-loader` and `uat-bills-rehearsal` (held).**
+- **Measure all eighteen streams**, then `/clean-streams`: every finished worktree of the seventh, eighth and ninth plans. **Leave `visit-docs-loader` and `uat-bills-rehearsal` (held). `code-review` is finished (closed 2026-12-23) and can go once its sessions are closed.**
 - **After the next UAT rehearsal opportunity:** the dry run `805` asked for after t62 (#2655) has merged.
 - Everything else under `805`'s "Owed by the planner" stands unchanged.
