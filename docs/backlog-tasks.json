@@ -1465,9 +1465,9 @@
   },
   {
    "id": "t52",
-   "text": "Build the real ingredient map and run the delivery reading against a shelter that holds those ingredients; report delivered / ambiguous / no-ingredient by category before any load (the t49 reader is built, dev held none of the ingredients, so the real count is unmeasured)",
-   "state": "lutan",
-   "since": "2026-12-15",
+   "text": "Create the ingredient list on UAT, build the private alias,ingredient map in .local/, and run the delivery reading against it: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. Report delivered / ambiguous / no-ingredient by category before any load. RETAGGED 2026-12-23 FROM lutan TO buildable, ON HIS OWN ANSWER: the ingredient list is needed on UAT as well as production, UAT being where the upload is tested, so this half needs nobody's hands - and he will USE THIS DRY RUN to decide what production needs (his words: 'I will use the next dry run in UAT to identify the required documents'), which makes the output the deliverable. The t49 reader is built; dev held none of the ingredients, so the real count is still unmeasured.",
+   "state": "buildable",
+   "since": "2026-12-23",
    "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
   },
   {
@@ -1521,6 +1521,13 @@
    "state": "buildable",
    "since": "2026-12-22",
    "blockedBy": "blimp.t19"
+  },
+  {
+   "id": "t65",
+   "text": "Create the ingredient list on PRODUCTION, before the real load of the 1,100 bills. Lutan, 2026-12-23: the list is needed on production as well as UAT, and he will use t52's UAT dry run to identify what is required - 'I will use the next dry run in UAT to identify the required documents'. SO THIS WAITS ON THAT OUTPUT, and HOW it is created is NOT YET DECIDED: a script the way the suppliers were loaded (load-suppliers.mjs --env production), or by hand in the app. Do not assume either; put it to him with the dry run's counts in front of him.",
+   "state": "lutan",
+   "since": "2026-12-23",
+   "blockedBy": "blimp.t52"
   }
  ],
  "mtred": [
