@@ -11,14 +11,12 @@ import { closeAppeal, deleteDraftAppeal, moveAppeal, type AppealTransition } fro
 
 const buttonClass =
   "min-h-11 rounded border border-border px-4 text-sm font-medium text-foreground hover:bg-surface-hover disabled:opacity-60";
-const primaryClass =
-  "min-h-11 rounded bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60";
 const dangerClass =
   "min-h-11 rounded border border-danger/40 px-4 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-60";
 
 /**
- * Preview, publish, mark reached, take down, close with an outcome, delete a
- * draft. Which buttons show follows the status; the server action re-checks
+ * Preview, mark reached, reopen, close with an outcome, delete a
+ * draft. Publishing and taking down live in AppealWebsitePanel only. Which buttons show follows the status; the server action re-checks
  * the status itself, so a stale page cannot do the wrong thing.
  */
 export function AppealControls({
@@ -108,11 +106,6 @@ export function AppealControls({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {status === "draft" && (
-          <button type="button" disabled={pending} onClick={() => move("publish", p.published)} className={primaryClass}>
-            {pending ? p.working : p.publish}
-          </button>
-        )}
         {status === "live" && (
           <button type="button" disabled={pending} onClick={() => askThenMove("fund", p.fundConfirm, p.funded)} className={buttonClass}>
             {p.fund}
@@ -123,17 +116,11 @@ export function AppealControls({
             {p.reopen}
           </button>
         )}
-        {(status === "live" || status === "funded") && (
-          <button type="button" disabled={pending} onClick={() => askThenMove("unpublish", p.unpublishConfirm, p.unpublished)} className={buttonClass}>
-            {p.unpublish}
-          </button>
-        )}
         {status === "draft" && (
           <button type="button" disabled={pending} onClick={remove} className={dangerClass}>
             {t.appealsAdmin.danger.delete}
           </button>
         )}
-        {status === "draft" && <span className="self-center text-xs text-muted">{p.publishHint}</span>}
       </div>
 
       {(status === "live" || status === "funded" || status === "closed") && (
