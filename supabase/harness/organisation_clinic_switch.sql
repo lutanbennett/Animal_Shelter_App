@@ -1,3 +1,4 @@
+-- Restated #hrsix: 0601 (one vet flag) replaced suppliers.is_clinic with is_vet; the behaviour proved is unchanged.
 -- #orgcl switch (0564): a clinics-card login over the one organisation record. Rolls back.
 -- Run: node scripts/run-harness.mjs supabase/harness/organisation_clinic_switch.sql  (passes by raising 'HARNESS OK orgcl switch')
 -- It sets request.jwt.claims (role=authenticated) and an x-shelter-id header, so the per-shelter policies apply.
@@ -21,7 +22,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', u, 'aal', 'aal1')::text, true);
   perform set_config('request.headers', json_build_object('x-shelter-id', a)::text, true);
 
-  insert into public.suppliers (name, is_clinic, phone) values ('ZZ Clinic', true, '1') returning id into flagged;
+  insert into public.suppliers (name, is_vet, phone) values ('ZZ Clinic', true, '1') returning id into flagged;
   select count(*) into n from public.supplier_clinic_details where supplier_id = flagged and name = 'ZZ Clinic';
   if n <> 1 then raise exception 'details row did not follow the flag'; end if;
   select count(*) into n from public.suppliers where id = plain;
@@ -37,17 +38,17 @@ begin
   exception when insufficient_privilege then failed := true; end;
   if not failed then raise exception 'clinics card archived an organisation'; end if;
   failed := false;
-  begin update public.suppliers set is_clinic = false where id = flagged;
+  begin update public.suppliers set is_vet = false where id = flagged;
   exception when insufficient_privilege then failed := true; end;
   if not failed then raise exception 'clinics card un-flagged without remove_clinic'; end if;
 
   perform public.remove_clinic(flagged);
   reset role;
-  if (select is_clinic from public.suppliers where id = flagged) then raise exception 'remove_clinic did not un-flag'; end if;
+  if (select is_vet from public.suppliers where id = flagged) then raise exception 'remove_clinic did not un-flag'; end if;
 
   -- a doctor link holds the flag on (the claims are cleared, so this is the trusted caller again)
   perform set_config('request.jwt.claims', '', true);
-  update public.suppliers set is_clinic = true where id = flagged;
+  update public.suppliers set is_vet = true where id = flagged;
   insert into public.doctors (shelter_id, name) values (a, 'ZZ Doc');
   insert into public.doctor_clinics (clinic_id, doctor_id, shelter_id) select flagged, id, a from public.doctors where shelter_id = a;
   set local role authenticated;
