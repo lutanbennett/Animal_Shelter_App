@@ -11,7 +11,7 @@
 | PR | pending: opened at this commit |
 | Tested by / date | Claude, 2026-12-23 |
 | Carries a migration? | yes, 0608 |
-| Tested at SHA | SHA |
+| Tested at SHA | 741a0e0ac |
 
 ## 1. Scope and risk
 
@@ -40,10 +40,10 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0`
 
 ```
-=== gates: typecheck exited 0 after 18s
-=== gates: lint exited 0 after 144s
-=== gates: test exited 0 after 85s
-=== gates: build exited 0 after 70s
+=== gates: typecheck exited 0 after 102s
+=== gates: lint exited 0 after 138s
+=== gates: test exited 0 after 107s
+=== gates: build exited 0 after 318s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
