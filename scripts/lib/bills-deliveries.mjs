@@ -63,6 +63,55 @@ export function matchIngredient(name, map) {
 
 const SHAPE = new RegExp(String.raw`^(.*?)\s*(\d+(?:\.\d+)?)\s?(kg|ml|g|l)\b(.*?)@\s*(${NUM})\s*(?:=\s*(${NUM}))?\s*$`, "i");
 
+const GROSS_TAIL = new RegExp(String.raw`[;,]?\s*gross\s*(${NUM})(?:\s*less\s*(?:discounts?\s*)?(${NUM}))?\s*$`, "i");
+const HEAD = /^(.*?)\s*(\d+(?:\.\d+)?)\s?(kg|ml|g|l)\b\s*(.+)$/i;
+const LOT = new RegExp(String.raw`^x?\s*(\d+)\s*@\s*(${NUM})\s*(?:=\s*(${NUM}))?$`, "i");
+/** The label a pack is recorded under in stock_receipts.entered (the delivery screen uses the shelter's own unit name; a loader cannot know it). */
+const packUnit = (size, unit) => `pack (${size} ${unit.toLowerCase()})`;
+
+/**
+ * Several lots of one size on one line: "<name> 400 g 6 @35 = 210, 8 @35 = 280; gross 980 less discounts 315". Accepted only when the lots add up to
+ * the stated gross (or, with no gross stated, to the bill line amount) and gross less discounts is the amount paid. Null = not this shape.
+ */
+function readLots(text, amount, map, ingredients) {
+  if ((text.match(/@/g) ?? []).length < 2) return null;
+  let body = text; let gross = null; let discount = 0;
+  const g = GROSS_TAIL.exec(body);
+  if (g) { gross = toNumber(g[1]); discount = g[2] != null ? toNumber(g[2]) : 0; body = body.slice(0, g.index).trim(); }
+  const h = HEAD.exec(body);
+  if (!h) return null;
+  const lots = h[4].split(/,\s*(?=x?\s*\d+\s*@)/).map((q) => LOT.exec(q.trim()));
+  if (lots.length < 2 || lots.some((l) => !l)) return null;
+  const found = matchIngredient(h[1], map);
+  if (!found.ok) return found.reason === "noIngredient" ? { status: "noIngredient" } : { status: "ambiguous", reason: found.reason };
+  const held = ingredients.get(found.ingredient.toLowerCase()) ?? { id: null, unit: null, missing: true };
+  const size = Number(h[2]);
+  const [family, factor] = UNIT[h[3].toLowerCase()];
+  const target = held.missing ? [family, factor] : UNIT[String(held.unit ?? "").trim().toLowerCase()];
+  if (!target || target[0] !== family) return { status: "ambiguous", reason: "unitMismatch" };
+  if (!(size > 0)) return { status: "ambiguous", reason: "nothingReceived" };
+  let packs = 0; let sum = 0;
+  for (const l of lots) {
+    const n = Number(l[1]); const price = toNumber(l[2]);
+    if (!(n > 0)) return { status: "ambiguous", reason: "nothingReceived" };
+    if (l[3] != null && Math.abs(toNumber(l[3]) - n * price) > 1) return { status: "ambiguous", reason: "figuresDisagree" };
+    packs += n; sum += n * price;
+  }
+  const paid = amount ?? (gross != null ? gross - discount : null);
+  const against = gross ?? paid;
+  if (against == null) return { status: "ambiguous", reason: "noFigureToCheck" };
+  if (Math.abs(sum - against) > 1) return { status: "ambiguous", reason: "figuresDisagree" };
+  if (gross != null && amount != null && Math.abs(gross - discount - amount) > 1) return { status: "ambiguous", reason: "figuresDisagree" };
+  if (held.missing) return { status: "noIngredient", wouldDeliverIfHeld: true };
+  const each = (size * factor) / target[1];
+  return {
+    status: "delivered", ingredient: found.ingredient, ingredientId: held.id,
+    quantity: Math.round(packs * each * 1000) / 1000,
+    packs, gross: sum, paid: paid ?? sum,
+    entered: [{ quantity: packs, unit: packUnit(size, h[3]), factor: each }],
+  };
+}
+
 /**
  * Reads one bill line. ingredients: Map<lower-cased name, { id, unit }>. Returns
  *   { status: "delivered", ingredient, ingredientId, quantity }  quantity is in the ingredient's own unit
@@ -71,6 +120,8 @@ const SHAPE = new RegExp(String.raw`^(.*?)\s*(\d+(?:\.\d+)?)\s?(kg|ml|g|l)\b(.*?
  */
 export function readDeliveryLine(description, amount, map, ingredients) {
   const text = String(description ?? "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  const lots = readLots(text, amount, map, ingredients);
+  if (lots) return lots;
   const m = SHAPE.exec(text);
   if (!m) {
     // Nothing quantity-shaped to read: still say whether the name is a known ingredient, so the counts show what a better reading would buy.
@@ -104,6 +155,8 @@ export function readDeliveryLine(description, amount, map, ingredients) {
     ingredient: found.ingredient,
     ingredientId: held.id,
     quantity: Math.round(((count * size * factor) / target[1]) * 1000) / 1000,
+    // Packs of a stated size are kept as packs (the delivery screen's "entered"); loose weight has no pack to keep.
+    ...(tail === "" ? {} : { packs: count, entered: [{ quantity: count, unit: packUnit(size, m[3]), factor: (size * factor) / target[1] }] }),
   };
 }
 
@@ -174,7 +227,7 @@ export function planDeliveries(good, entries, lines, map, ingredients) {
         const row = lineRows[k];
         const usable = e.p_bill.supplier_id && e.p_bill.date_precision === "day" && e.p_bill.bill_date && row && !row.account_id;
         if (!usable) return bump(cat, "notRead");
-        delivered.push({ position: k + 1, diet_type_id: r.ingredientId, quantity: r.quantity, kind_id: row.kind_id });
+        delivered.push({ position: k + 1, diet_type_id: r.ingredientId, quantity: r.quantity, kind_id: row.kind_id, ...(r.entered ? { entered: r.entered } : {}) });
         bump(cat, "delivered");
       } else if (r.status === "ambiguous") {
         ambiguousReasons[r.reason] = (ambiguousReasons[r.reason] ?? 0) + 1;
@@ -205,8 +258,8 @@ export function deliverySql(entries, zone = "Asia/Bangkok") {
               (x -> 'p_bill' ->> 'bill_date')::date, ((t -> 0) ->> 'kind_id')::uuid)
       returning id into d;
       for r in select value from jsonb_array_elements(t) loop
-        insert into public.stock_receipts (item_kind, diet_type_id, quantity, delivery_id, supplier_id, note)
-        values ('diet_type', (r ->> 'diet_type_id')::uuid, (r ->> 'quantity')::numeric, d, (x -> 'p_bill' ->> 'supplier_id')::uuid, 'Loaded from the bills upload')
+        insert into public.stock_receipts (item_kind, diet_type_id, quantity, entered, delivery_id, supplier_id, note)
+        values ('diet_type', (r ->> 'diet_type_id')::uuid, (r ->> 'quantity')::numeric, r -> 'entered', d, (x -> 'p_bill' ->> 'supplier_id')::uuid, 'Loaded from the bills upload')
         returning id into rid;
         update public.bill_lines set stock_receipt_id = rid where bill_id = v and position = (r ->> 'position')::int and not is_unallocated;
       end loop;
