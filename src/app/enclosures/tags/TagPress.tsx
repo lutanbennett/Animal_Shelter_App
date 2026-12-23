@@ -28,11 +28,13 @@ function save(name: string, data: BlobPart, type: string) {
  * Draws the files in the browser: hundreds of outlined SVGs in one server request would not fit the Worker's CPU limit.
  * It is given only what the page already read under the reader's own cards.
  */
-export function TagPress({ enclosures, tagOrigin }: { enclosures: { name: string; short_code: string }[]; tagOrigin: string | null }) {
+export function TagPress({ enclosures, tagOrigin, zoneName }: { enclosures: { name: string; short_code: string }[]; tagOrigin: string | null; zoneName?: string | null }) {
   const { t, shelterNames } = useI18n();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [tooLong, setTooLong] = useState<string[]>([]);
+
+  const suffix = zoneName ? `-${zoneName.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")}` : "";
 
   async function press(what: "sheet" | "all") {
     setBusy(true);
@@ -45,7 +47,7 @@ export function TagPress({ enclosures, tagOrigin }: { enclosures: { name: string
       setTooLong(tags.filter((tag) => !outlineName(font, tag.name, { cx: 50, y: 18 }).fits).map((tag) => `${tag.code} ${tag.name}`));
       const sheet = sheetSvg(tags, { font });
       if (what === "sheet") {
-        save("enclosure-tags-sheet.svg", sheet, "image/svg+xml");
+        save(`enclosure-tags-sheet${suffix}.svg`, sheet, "image/svg+xml");
       } else {
         const files = [
           { name: "sheet.svg", text: sheet },
@@ -53,7 +55,7 @@ export function TagPress({ enclosures, tagOrigin }: { enclosures: { name: string
           { name: "typing-list.txt", text: typingList(tags, { origin, shelterName: shelterNames.displayName }) },
           ...tags.map((tag) => ({ name: `tags/${tagFileName(tag)}`, text: tagSvg(tag, undefined, font) })),
         ];
-        save("enclosure-tags.zip", zipStore(files), "application/zip");
+        save(`enclosure-tags${suffix}.zip`, zipStore(files), "application/zip");
       }
     } catch (error) {
       console.error(error);

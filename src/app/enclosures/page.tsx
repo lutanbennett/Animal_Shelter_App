@@ -27,6 +27,7 @@ import { type Labels } from "@/lib/i18n/labels";
 type EnclosureRow = {
   id: string;
   name: string;
+  description: string | null;
   labels: Labels;
   short_code: string;
   capacity: number | null;
@@ -89,7 +90,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
     supabase.from("zones").select("id, name, labels, internal, map_shape, sort_order, colour"),
     supabase
       .from("enclosures")
-      .select("id, name, labels, short_code, capacity, notes, zone_id, map_shape, sort_order, zones(name, labels, internal, colour)")
+      .select("id, name, description, labels, short_code, capacity, notes, zone_id, map_shape, sort_order, zones(name, labels, internal, colour)")
       .returns<EnclosureRow[]>(),
     loadOccupants(supabase),
     // Open maintenance per enclosure, and per zone for zone-wide jobs
@@ -156,6 +157,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
       id: row.id,
       name: row.name,
       labels: row.labels,
+      description: row.description,
       short_code: row.short_code,
       capacity: row.capacity,
       notes: row.notes,
