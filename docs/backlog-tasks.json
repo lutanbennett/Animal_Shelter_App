@@ -913,45 +913,6 @@
    "detail": "ANSWERED BY HIM 2026-12-11: 'They have not written their own page, it's at the default still.' So sitePageStarter() serves internationalStarter.body and THE AGREED MICROCHIP LINE IS ALREADY ON LANNA'S INTERNATIONAL ADOPTION PAGE, in English and Thai, with nothing to add by hand. That closes the one piece of #chpap that was genuinely system work. The limit still holds for any OTHER shelter: a shelter that writes its own version of that page stops seeing the starter text and would have to add the line itself."
   }
  ],
- "wpubl": [
-  {
-   "id": "t1",
-   "done": "2026-12-10",
-   "text": "Pick the shape - ANSWERED BY LUTAN 2026-12-10: option (a), ONE 'put this on the website' panel on the record's own page, listing all four states and offering whichever press is outstanding, photo approval included, inline. It must ask each control's own activity so a login is never offered a press the database would refuse. (c), the readiness line, is its first half so something useful lands early. Prove it on one record before generalising: six record types mount the same bar"
-  },
-  {
-   "id": "t2",
-   "text": "Then build it, and prove it on one record before generalising to the other five types - EVENTS DONE 2026-12-22 (EventWebsitePanel, proved driven on dev); t3-t7 are the other five types",
-   "done": "2026-12-23",
-   "detail": "Shipped in #2667; ticked by the projects/residents stream."
-  },
-  {
-   "id": "t3",
-   "done": "2026-12-23",
-   "text": "Same panel on campaigns: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events"
-  },
-  {
-   "id": "t4",
-   "done": "2026-12-23",
-   "text": "Same panel on sterilisation drives: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events"
-  },
-  {
-   "id": "t5",
-   "text": "Same panel on projects: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "done": "2026-12-23"
-  },
-  {
-   "id": "t6",
-   "text": "Same panel on resident edit: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "done": "2026-12-23"
-  },
-  {
-   "id": "t7",
-   "state": "buildable",
-   "text": "Same panel on adoption updates: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
-  }
- ],
  "kxksr": [
   {
    "id": "t1",
