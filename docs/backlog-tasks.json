@@ -3876,5 +3876,35 @@
    "state": "buildable",
    "since": "2026-12-23"
   }
+ ],
+ "bagcs": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "text": "The upload keeps the number of packs and the pack size on each delivery it makes, and reads several lots written in one line, accepting them only when the sums match",
+   "detail": "Do this before the 1,100 bills go into production, or the pack sizes have to be recovered afterwards. Fill stock_receipts.entered as the delivery screen does; the database checks it adds up to quantity. LUTAN'S EXAMPLE, 2026-12-23: 'Hi-Life cat/dog food 400 g 6 @35 = 210, 8 @35 = 280, 10 @35 = 350, 4 @35 = 140; gross 980 less discounts 315' is 28 cans, 980 gross, 665 paid. Run through readDeliveryLine() that day it came back ambiguous, noQuantity; 'Hi-Life cat/dog food 400 g x6 @35 = 210' read correctly."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "text": "The assistant answers the average cost per pack size or per kilo over a period: the app does the sum, after discounts, and says how many purchases it used",
+   "detail": "Show the before-discount price beside it: in the t1 example 35 a can before, 23.75 paid. A discount can also be its own bill line (0543), so decide how a whole-bill discount is shared across its lines. Leave out voided bills. Ask the same activity the cost figures already ask, read from the code, never a role. Where a line mixes products ('cat/dog food') answer for the mix and say so."
+  },
+  {
+   "id": "t3",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "text": "When a bill is typed by hand, offer the quantity read from the description as a one-tap suggestion that can be skipped",
+   "detail": "'20kg x 7' offers '7 bags of 20 kg, 140 kg?'. Skipping it still saves the bill. Taking it makes the delivery and links the line, so check first that the goods were not already received on the delivery screen, or stock is counted twice."
+  },
+  {
+   "id": "t4",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "text": "When a receipt is read from a scan, put product, quantity, pack size, unit and discount in their own boxes, and keep the original wording as the description",
+   "detail": "The upload sheet already has product, qty, weight and unit columns (blimp.t61). First establish what wrote the Hi-Life line as one sentence. Reading a scan inside the app waits on the model work in z04wr; filling the sheet's columns does not."
+  }
  ]
 }
