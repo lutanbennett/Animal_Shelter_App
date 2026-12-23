@@ -376,5 +376,8 @@
   "rjadm": "Recurring job admin case fails",
   "cpdup": "Campaigns have two Publish buttons",
   "bagcs": "Ask what dog food costs",
-  "whopd": "Who paid list and I paid"
+  "whopd": "Who paid list and I paid",
+  "shrgr": "New shelters arrive without defaults",
+  "hrsix": "Six failing SQL harnesses",
+  "rsphl": "Residents link for photos-only login"
 }
