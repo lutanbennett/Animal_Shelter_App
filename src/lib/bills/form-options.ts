@@ -5,7 +5,7 @@ import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { allRows } from "@/lib/bills/export";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
 import { formatDate } from "@/lib/format";
-import { toPayees } from "@/lib/bills/payer";
+import { loadPayees } from "@/lib/bills/pay-settings";
 import { visitDate } from "@/lib/clinics/linkable";
 import { localLabel } from "@/lib/translations/labels";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
@@ -40,7 +40,7 @@ async function loadOpenDeposits(supabase: SupabaseClient): Promise<{ id: string;
 
 /** Everything the bill form picks from. Only for a page that has asked bills.all, whose reads these are. */
 export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permissions | null, locale: Locale): Promise<{ options: FormOptions; error: string | null }> {
-  const [kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult, visitRows, payeesResult] = await Promise.all([
+  const [kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult, visitRows, payeesResult, me] = await Promise.all([
     supabase.from("bill_kinds").select("id, key, label, parent_id, behaviour, vat_rule, archived_at").order("sort").returns<{ id: string; key: string; label: string; parent_id: string | null; behaviour: KindRoute; vat_rule: string; archived_at: string | null }[]>(),
     allRows<{ id: string; name: string; is_vet: boolean }>((from, to) => supabase.from("suppliers").select("id, name, is_vet").order("name").order("id").range(from, to)),
     supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
@@ -71,9 +71,10 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
         label: [formatDate(v.appointment_date, locale), v.clinic_name && labelOr(v.clinic_labels, "name", locale, v.clinic_name)].filter(Boolean).join(" · "),
       })),
       deposits,
-      payees: toPayees(payeesResult.data),
+      payees: payeesResult.payees,
+      me: me.data.user?.id ?? "",
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),
     },
-    error: kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error?.message ?? jobsResult.error?.message ?? payeesResult.error?.message ?? null,
+    error: kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error?.message ?? jobsResult.error?.message ?? payeesResult.error ?? null,
   };
 }
