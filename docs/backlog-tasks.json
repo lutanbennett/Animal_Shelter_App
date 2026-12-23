@@ -2851,10 +2851,17 @@
    "done": "2026-12-16"
   },
   {
+   "id": "t3",
+   "text": "load-visit-docs.mjs lookup reads the clinics table, which 0564 dropped (clinics are now suppliers), so it fails with relation \"clinics\" does not exist. Point the clinic list at the suppliers table the way the app reads clinics now, and prove lookup works on dev. Must land before t2. Found by #2656 and #2648 section D; added with Lutan's yes 2026-12-23.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
    "id": "t2",
    "text": "Run the production load from the main checkout once Lutan has saved the Director's files where it reads them",
    "state": "buildable",
-   "since": "2026-12-16"
+   "since": "2026-12-16",
+   "blockedBy": "vdocl.t3"
   }
  ],
  "pistb": [
