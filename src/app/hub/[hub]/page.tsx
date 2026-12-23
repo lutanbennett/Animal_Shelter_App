@@ -12,7 +12,7 @@ import { SectionTiles } from "@/components/SectionTiles";
  * A sub-hub has no sub-hub of its own: there is no third level. The old Operations, Management and Settings landings still work
  * until #nvsix t3 retires them.
  */
-export default async function HubPage(props: { params: Promise<{ hub: string }> }) {
+export default async function HubPage(props: PageProps<"/hub/[hub]">) {
   const { hub } = await props.params;
   if (!isHubPageKey(hub)) notFound();
   const { perms } = await requireAnyPageInHub(hub);
