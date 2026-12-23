@@ -3804,34 +3804,6 @@
    "detail": "The upload sheet already has product, qty, weight and unit columns (blimp.t61). First establish what wrote the Hi-Life line as one sentence. Reading a scan inside the app waits on the model work in z04wr; filling the sheet's columns does not."
   }
  ],
- "whopd": [
-  {
-   "id": "t1",
-   "text": "Schema: a 'Can pay for things' setting on contacts and on sign-ins, and 'I paid' kept with a photographed receipt that is waiting to be finished",
-   "done": "2026-12-23"
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "text": "'Who paid' lists only people with the setting on; if two still share a name, show their emails; anyone already named on a bill still shows on that bill",
-   "detail": "The same list is on the bill form and on a maintenance job's bill form. bill_payees() also supplies names to the bills list and the Repay people page, so a person switched off must still come back as a name there, as people no longer current do today."
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "text": "The setting can be changed on the contact's page and on the sign-in's page",
-   "detail": "Draw each control only for a login whose cards allow the save behind it."
-  },
-  {
-   "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "text": "An 'I paid for this' tick on the bill form and on the receipt photo screen, remembering each person's last choice",
-   "detail": "On the photo screen it means the person who took the photo, not whoever finishes the bill later. Today someone who only photographs a receipt cannot say who paid (docs/decisions/2026-12-17-staff-paid-app.md). The remembered choice must be plain to see before saving, because it records a debt to that person."
-  }
- ],
  "shrgr": [
   {
    "id": "t1",
