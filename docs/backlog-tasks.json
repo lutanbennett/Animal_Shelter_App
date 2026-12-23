@@ -3856,5 +3856,13 @@
    "state": "buildable",
    "since": "2026-12-23"
   }
+ ],
+ "rjadm": [
+  {
+   "id": "t1",
+   "text": "Find which /admin/... page and card make staff and volunteer pass. If intended, rewrite the case card-shaped (a login holding exactly that card) instead of a role snapshot; if not, file what is wrong.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
  ]
 }
