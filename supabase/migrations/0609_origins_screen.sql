@@ -54,7 +54,7 @@ create policy group_origins_update_perm on public.group_origins for update to au
 drop policy if exists attachments_select_perm on public.attachments;
 create policy attachments_select_perm on public.attachments for select to authenticated
   using (
-    case owner_type
+    case owner_type::text
       when 'bill_inbox' then (select has_permission('bills.all') or has_permission('bills.record')) and public.may_see_bill_card(owner_id)
       when 'resident' then (select case when lower(btrim(coalesce(attachments.sub_folder, ''), E' \t\r\n\f\v')) = 'medical'
              then has_permission('photos.resident_medical', 'read') else has_permission('resident.record', 'read') end)
@@ -73,7 +73,7 @@ create policy attachments_select_perm on public.attachments for select to authen
 drop policy if exists attachments_update_perm on public.attachments;
 create policy attachments_update_perm on public.attachments for update to authenticated
   using (
-    case owner_type
+    case owner_type::text
       when 'bill_inbox' then (select has_permission('bills.all') or has_permission('bills.record')) and public.may_see_bill_card(owner_id) and public.bill_card_open(owner_id)
       when 'resident' then (select has_permission('photos.resident_manage'))
       when 'blood_test' then (select has_permission('medical.blood_tests'))
@@ -87,7 +87,7 @@ create policy attachments_update_perm on public.attachments for update to authen
     end
   )
   with check (
-    case owner_type
+    case owner_type::text
       when 'bill_inbox' then (select has_permission('bills.all') or has_permission('bills.record')) and public.may_see_bill_card(owner_id)
       when 'resident' then (select has_permission('photos.resident_manage'))
       when 'blood_test' then (select has_permission('medical.blood_tests'))
@@ -104,7 +104,7 @@ create policy attachments_update_perm on public.attachments for update to authen
 drop policy if exists attachments_delete_perm on public.attachments;
 create policy attachments_delete_perm on public.attachments for delete to authenticated
   using (
-    case owner_type
+    case owner_type::text
       when 'bill_inbox' then (select has_permission('bills.all') or has_permission('bills.record')) and public.may_see_bill_card(owner_id) and public.bill_card_open(owner_id)
       when 'resident' then (select has_permission('photos.resident_manage'))
       when 'blood_test' then (select has_permission('medical.blood_tests'))
