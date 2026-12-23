@@ -565,11 +565,17 @@
    "since": "2026-12-22"
   },
   {
+   "id": "t12",
+   "text": "Approving a Thai label draft deletes the whole label_drafts row (approve_label_th, 0509), so another language's waiting draft is lost and redrafted. Remove only the approved language (labels - 'th') and delete the row only when nothing is left, as 0608's clear path does. Needs a migration. Must land before t10. Found by #2671; added with Lutan's yes 2026-12-23.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
    "id": "t10",
    "text": "Last: add the third language itself and its dictionary (only after t8 and t9)",
    "state": "buildable",
    "since": "2026-12-22",
-   "blockedBy": "mulng.t9"
+   "blockedBy": "mulng.t12"
   },
   {
    "id": "t11",
@@ -1865,6 +1871,12 @@
    "state": "event",
    "since": "2026-12-13",
    "detail": "The Drive fetch on a miss is gone on the Pi for a public logo (2026-12-13). The Supabase round trips are not collapsed. Measure a miss on production after the release; act only if it is felt. MOVED BELOW t4 ON 2026-12-17: it begins 'if it is still slow on a miss', so it is conditional on a measurement that has not been taken - and t4 is that measurement. A conditional task sitting first made the item read `event` with nothing actually being waited for."
+  },
+  {
+   "id": "t5",
+   "text": "Settle t4 for real: at the next real mail carrying the logo, read the origin log for /api/shelter-logo and count the fetches against the number of recipients. Found by #2663, which could not settle it from the code; added with Lutan's yes 2026-12-23.",
+   "state": "event",
+   "since": "2026-12-23"
   }
  ],
  "uatrf": [
@@ -2851,10 +2863,17 @@
    "done": "2026-12-16"
   },
   {
+   "id": "t3",
+   "text": "load-visit-docs.mjs lookup reads the clinics table, which 0564 dropped (clinics are now suppliers), so it fails with relation \"clinics\" does not exist. Point the clinic list at the suppliers table the way the app reads clinics now, and prove lookup works on dev. Must land before t2. Found by #2656 and #2648 section D; added with Lutan's yes 2026-12-23.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
    "id": "t2",
    "text": "Run the production load from the main checkout once Lutan has saved the Director's files where it reads them",
    "state": "buildable",
-   "since": "2026-12-16"
+   "since": "2026-12-16",
+   "blockedBy": "vdocl.t3"
   }
  ],
  "pistb": [
@@ -3173,7 +3192,7 @@
   {
    "id": "t1",
    "state": "buildable",
-   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem [2026-12-19, dev: 21 residents, so the row count and timing say nothing about production; page now reads 50 rows plus one count. 2026-12-22, dev measurement: the first ~500 ms of the page was getT() and the layout awaiting four reads in a row; now parallel (docs/decisions/2026-12-22-residents-first-wait-parallel-reads.md). STILL OPEN: the production reading - planner to run the residents list query (resident_list_view, no filters, count exact) on production and time /residents server-side on a quiet machine]",
+   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem [2026-12-19, dev: 21 residents, so the row count and timing say nothing about production; page now reads 50 rows plus one count. 2026-12-22, dev measurement: the first ~500 ms of the page was getT() and the layout awaiting four reads in a row; now parallel (docs/decisions/2026-12-22-residents-first-wait-parallel-reads.md). STILL OPEN: the production reading - planner to run the residents list query (resident_list_view, no filters, count exact) on production and time /residents server-side on a quiet machine] Also re-time it locally against next start (not next dev) on a quiet PC, with the machine load recorded beside each figure, as #2662 suggested; the dev-server timing it took is not a reading (added with Lutan's yes 2026-12-23).",
    "since": "2026-12-19",
    "detail": "The machine-load rule applies (CLAUDE.md, 'Measuring the public site'): never take a timing while a stream is building, and record the load beside every figure. A timing without its machine load is not a reading."
   },
@@ -3816,6 +3835,46 @@
    "state": "parked",
    "since": "2026-12-23",
    "blockedBy": "crwnt.t1"
+  }
+ ],
+ "encdt": [
+  {
+   "id": "t1",
+   "text": "Write the migration registering enclosures.description in translatable_fields, and check the Translations page lists it.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
+ ],
+ "rmtab": [
+  {
+   "id": "t1",
+   "text": "Let the route admit any of the three tabs' cards, each tab still showing only to its own card; prove it with one dev-signin --cards login per tab, each holding only that tab's card.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
+ ],
+ "stadm": [
+  {
+   "id": "t1",
+   "text": "Add the adminOnly registry entry and the matching page guard; prove Admin opens it and a single-card Settings login is refused.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
+ ],
+ "rjadm": [
+  {
+   "id": "t1",
+   "text": "Find which /admin/... page and card make staff and volunteer pass. If intended, rewrite the case card-shaped (a login holding exactly that card) instead of a role snapshot; if not, file what is wrong.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
+ ],
+ "cpdup": [
+  {
+   "id": "t1",
+   "text": "Remove the duplicate Publish / Take down from AppealControls, check drives too, and prove publishing and taking down still work from the panel.",
+   "state": "buildable",
+   "since": "2026-12-23"
   }
  ]
 }
