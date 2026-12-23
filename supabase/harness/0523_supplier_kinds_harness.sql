@@ -16,9 +16,9 @@ begin
   insert into suppliers (name, shelter_id) values ('H523 Makro', s_a) returning id into sup_a;
   insert into suppliers (name, shelter_id) values ('H523 Makro', s_b) returning id into sup_b;
   -- A new shelter may already be seeded with kinds (0416), so these keys are the harness's own.
-  insert into bill_kinds (key, label, shelter_id) values ('h523_food', 'H food', s_a) returning id into k_a;
-  insert into bill_kinds (key, label, shelter_id) values ('h523_clean', 'H clean', s_a) returning id into k_a2;
-  insert into bill_kinds (key, label, shelter_id) values ('h523_food', 'H food', s_b) returning id into k_b;
+  insert into bill_kinds (key, label, vat_rule, shelter_id) values ('h523_food', 'H food', 'none', s_a) returning id into k_a;
+  insert into bill_kinds (key, label, vat_rule, shelter_id) values ('h523_clean', 'H clean', 'none', s_a) returning id into k_a2;
+  insert into bill_kinds (key, label, vat_rule, shelter_id) values ('h523_food', 'H food', 'none', s_b) returning id into k_b;
 
   -- 1. one supplier takes several kinds
   insert into supplier_kinds (shelter_id, supplier_id, kind_id) values (s_a, sup_a, k_a), (s_a, sup_a, k_a2), (s_b, sup_b, k_b);

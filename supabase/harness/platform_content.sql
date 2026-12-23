@@ -11,7 +11,8 @@ begin
   select id::text into sid from public.shelters order by created_at limit 1;
   select count(*) into shown from public.platform_content;
   if shown < 300 then raise exception 'seed missing: % rows', shown; end if;
-  if exists (select 1 from public.platform_content where th = '' and key not like '%.mock.%') then raise exception 'a seeded row has no Thai'; end if;
+  -- Restated 2026-12-23 (#wrtst t6): a photo slot (en is empty) has no text to translate, and the spending page is entered later in the console with [Placeholder] English and no Thai yet, so neither is a seeded row.
+  if exists (select 1 from public.platform_content where th = '' and en <> '' and page <> 'spending' and key not like '%.mock.%') then raise exception 'a seeded row has no Thai'; end if;
 
   -- anon: reads the platform content through the view, with a shelter header and without one, never the table itself
   set local role anon;
@@ -66,8 +67,9 @@ begin
   -- the new page is public at once, with no migration, and its photo counts as a public file
   set local role anon;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-  select th into seen from public.public_platform_content where page = 'cooper' and key = 'photo';
-  if seen is distinct from 'คูเปอร์ 2' then raise exception 'new page not readable by anon: %', seen; end if;
+  -- Restated 2026-12-23 (#wrtst t6): since 0477 the console save ignores th (Thai goes through the translation queue), so read en.
+  select en into seen from public.public_platform_content where page = 'cooper' and key = 'photo';
+  if seen is distinct from 'Cooper 2' then raise exception 'new page not readable by anon: %', seen; end if;
   if not public.is_public_drive_file('abc123') then raise exception 'product photo not a public file'; end if;
   reset role;
   raise exception 'HARNESS OK platform_content: % seeded rows, anon reads all via the view and none via the table, non-admin and aal1 refused, aal2 writes, new page needs no migration', shown;

@@ -33,7 +33,7 @@ begin
   if not failed then raise exception 'a kind was saved without a VAT setting'; end if;
 
   insert into suppliers (name, shelter_id) values ('ZZ one kind', a) returning id into sup1;
-  insert into suppliers (name, shelter_id) values ('ZZ vet', a) returning id into sup2;
+  insert into suppliers (name, shelter_id, is_vet) values ('ZZ vet', a, true) returning id into sup2; -- vet-ness is suppliers.is_vet since 0527+ (was: holds the vet_appointment kind)
   insert into supplier_kinds (supplier_id, kind_id, shelter_id) values (sup1, k_mat, a), (sup2, k_vet, a), (sup2, k_med, a);
   insert into residents (name, shelter_id) values ('ZZ resident', a) returning id into res;
   insert into premises (name, shelter_id) values ('ZZ property', a) returning id into prem;

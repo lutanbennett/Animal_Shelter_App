@@ -11,7 +11,7 @@ begin
   insert into shelter_hosts(host,shelter_id) values ('h433-a.example.test',sa),('h433-a2.example.test',sa),('h433-b.example.test',sb),('h433-c.example.test',sc);
   insert into auth.users(id,email,aud,role) values (u2,'h433-2@example.invalid','authenticated','authenticated'),(u1,'h433-1@example.invalid','authenticated','authenticated'),(u0,'h433-0@example.invalid','authenticated','authenticated');
   insert into roles(id,key,name,kind,shelter_id) values (ra,'h433a','H433 role A','custom',sa),(rb,'h433b','H433 role B','custom',sb);
-  insert into user_roles(user_id,role_id,shelter_id,is_main) values (u2,ra,sa,true),(u2,rb,sb,false),(u1,ra,sa,true);
+  insert into user_roles(user_id,role_id,shelter_id,is_main) values (u2,ra,sa,true),(u2,rb,sb,true),(u1,ra,sa,true);
 
   set local role authenticated;
   -- signed in on shelter A (request header), holding roles at A and B

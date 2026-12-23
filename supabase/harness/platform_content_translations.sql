@@ -63,7 +63,8 @@ begin
     select count(*) into n from public.translations where table_name='platform_content';
     if n <> 0 then raise exception 'anon read translations: %', n; end if;
   exception when insufficient_privilege then failed := true; end;
-  select count(*) into n from public.public_platform_content where page='zz-ptxlq' and key='new' and translations -> 'en' ->> 'text' = 'สวัสดี';
+  -- Restated 2026-12-23 (#wrtst t6): the view's translations are {column: {lang: text}} (private.approved_translations), not {column: {text: ...}}.
+  select count(*) into n from public.public_platform_content where page='zz-ptxlq' and key='new' and translations -> 'en' ->> 'th' = 'สวัสดี';
   if n <> 1 then raise exception 'public view lacks the approved text: %', n; end if;
   select count(*) into n from public.public_platform_content where page='zz-ptxlq' and key='hdr' and translations is not null;
   if n <> 0 then raise exception 'public view shows an unapproved translation'; end if;

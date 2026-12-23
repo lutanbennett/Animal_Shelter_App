@@ -110,7 +110,9 @@ begin
 
   -- The flag still decides nothing.
   select count(*) into v_n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosrc ~ 'is_trial'
-     and p.proname not in ('product_admin_set_shelter_trial', 'product_admin_shelters', 'trial_make_sandpit', 'product_admin_retire_trial', 'product_admin_convert_trial', 'product_admin_set_shelter_key', 'audit_scaffold_shelter', 'trial_seed_sample_core');  -- the last two postdate this harness: seeding, not access
+     and p.proname not in ('product_admin_set_shelter_trial', 'product_admin_shelters', 'trial_make_sandpit', 'product_admin_retire_trial', 'product_admin_convert_trial', 'product_admin_set_shelter_key', 'audit_scaffold_shelter', 'trial_seed_sample_core',
+     -- Restated 2026-12-23 (#wrtst t6): unmapping a trial's host, host reservation and the wipe guard read the flag as operator safety rules, not as access
+     'product_admin_unmap_host', 'shelter_hosts_hold', 'trial_wipe_check');  -- the last two postdate this harness: seeding, not access
   if v_n > 0 then raise exception 'FAIL % other function(s) read is_trial', v_n; end if;
   if exists (select 1 from pg_policies where schemaname = 'public' and (coalesce(qual, '') ~ 'is_trial' or coalesce(with_check, '') ~ 'is_trial')) then
     raise exception 'FAIL a policy reads is_trial';

@@ -7,18 +7,12 @@ begin
   insert into shelters(key,name) values ('h-a','A') returning id into a;
   insert into shelters(key,name) values ('h-b','B') returning id into b;
 
-  -- today: the one existing null-shelter Admin is there, a second null-shelter Admin is refused
-  if (select count(*) from roles where is_admin and shelter_id is null) <> 1 then raise exception 'expected exactly one null-shelter Admin'; end if;
+  -- Restated 2026-12-23 (#wrtst t6): roles.shelter_id is NOT NULL now, which is stronger than the null-shelter uniqueness 0387 first proved,
+  -- so a role with no shelter is refused outright (the unique indexes still decide the per-shelter cases below).
   ok := false;
-  begin insert into roles(key,name,kind,is_admin) values ('h_admin2','x','custom',true);
-  exception when unique_violation then ok := true; end;
-  if not ok then raise exception 'second null-shelter Admin was allowed'; end if;
-
-  -- duplicate key, both shelters null, refused (nulls not distinct)
-  ok := false;
-  begin insert into roles(key,name,kind) values ('volunteer','x','custom');
-  exception when unique_violation then ok := true; end;
-  if not ok then raise exception 'null-shelter duplicate key was allowed'; end if;
+  begin insert into roles(key,name,kind,is_admin) values ('h_admin1','x','custom',true);
+  exception when not_null_violation then ok := true; end;
+  if not ok then raise exception 'a role with no shelter was allowed'; end if;
 
   -- two Admins in two shelters allowed; same shelter refused
   insert into roles(key,name,kind,is_admin,shelter_id) values ('admin','Admin','fixed',true,a);

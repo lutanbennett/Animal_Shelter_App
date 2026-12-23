@@ -1,5 +1,5 @@
 -- Harness for 0328. Rolls back; success is the exception message it ends with.
--- Scoping: this harness sets no request.jwt.claims, so is_trusted_caller() is true and it proves nothing about shelter scoping as anon (CLAUDE.md, migrations).
+-- Scoping: restated 2026-12-23 (#wrtst t6). The public views read per-shelter tables as the view owner with RLS on, so they only answer for one shelter: the harness sets role=anon claims and one shelter header, as a visitor to that shelter's site does.
 begin;
 do $$
 declare
@@ -7,6 +7,10 @@ declare
   b1 integer; d1 date; y1 smallint;
   n integer; v integer; before_stats record; after_stats record; ok boolean;
 begin
+  -- Restated 2026-12-23 (#wrtst t6): impact_baselines is per-shelter and test holds no rows, so seed the row the update below acts on.
+  insert into impact_baselines (key, label, shelter_id) select 'animals_rehomed', 'Animals rehomed', (select id from shelters order by created_at limit 1) where not exists (select 1 from impact_baselines where key = 'animals_rehomed');
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('request.headers', json_build_object('x-shelter-id', (select id from shelters order by created_at limit 1))::text, true);
   -- Lifetime figure: seed a baseline, switch off, check it leaves the view and keeps its numbers.
   update impact_baselines set baseline_count = 412, baseline_date = date '2026-01-01', since_year = 2019, show_on_website = true
    where key = 'animals_rehomed';

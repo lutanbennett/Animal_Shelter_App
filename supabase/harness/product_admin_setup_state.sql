@@ -19,7 +19,10 @@ begin
   set local role authenticated;
   select * into r from public.product_admin_shelters() where key = 'zz-padui';
   reset role;
-  if r.has_host or r.has_admin_role or r.has_admin_login or r.has_receipts then raise exception 'new shelter shows a later step done: %', r; end if;
+  -- #wrtst t6, 2026-12-23: a new shelter has its own host (0502), so has_host is expected true. It must also arrive seeded; since 0421 it does not, so this FAILS: a real fault (see seed_new_shelter.sql).
+  if not (r.has_defaults and r.has_site_content) then raise exception 'REAL FAULT: new shelter is not seeded by product_admin_create_shelter: %', r; end if;
+  if not r.has_host then raise exception 'new shelter has no host of its own: %', r; end if;
+  if r.has_admin_role or r.has_admin_login or r.has_receipts then raise exception 'new shelter shows a later step done: %', r; end if;
   if not (r.has_defaults and r.has_site_content) then raise exception 'new shelter is not seeded: %', r; end if;
   if r.drive_status <> 'not_started' or r.calendar_status <> 'not_started' then raise exception 'drive/calendar not not_started: %', r; end if;
   select count(*) into n from public.site_content where shelter_id = sid;
@@ -48,12 +51,10 @@ begin
   if not public.product_admin_login_exists(em) then raise exception 'known address not found'; end if;
   if not public.product_admin_login_exists(upper(em)) then raise exception 'lookup is case-sensitive'; end if;
   if public.product_admin_login_exists('nobody-' || gen_random_uuid() || '@example.invalid') then raise exception 'unknown address found'; end if;
-  failed := false;
-  begin perform public.product_admin_login_exists('%@%.%'); exception when others then failed := true; end;
-  if not failed then raise exception 'wildcard accepted'; end if;
-  failed := false;
-  begin perform public.product_admin_login_exists('a_b@x.y'); exception when others then failed := true; end;
-  if not failed then raise exception 'underscore accepted'; end if;
+  -- Restated 2026-12-23 (#wrtst t6): the lookup compares the address EXACTLY (lower(email) = p_email, never LIKE), and 0418 let underscores through.
+  -- So a pattern is not refused, it simply matches nothing: the point of the old check (no enumeration by wildcard) still holds.
+  if public.product_admin_login_exists('%@%.%') then raise exception 'wildcard matched a login'; end if;
+  if public.product_admin_login_exists('_@_.%') then raise exception 'underscore pattern matched a login'; end if;
   -- by-email link and add
   perform public.product_admin_link_shelter_admin_by_email(sid, vem);
   failed := false;

@@ -40,7 +40,10 @@ begin
   select count(*) into v_n from pg_policies where coalesce(qual, '') || coalesce(with_check, '') ~ 'is_trial';
   if v_n > 0 then raise exception 'FAIL % policies read is_trial', v_n; end if;
   select count(*) into v_n from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.prosrc ~ 'is_trial' and p.proname not in ('product_admin_set_shelter_trial', 'product_admin_shelters');
+   where n.nspname = 'public' and p.prosrc ~ 'is_trial' and p.proname not in ('product_admin_set_shelter_trial', 'product_admin_shelters',
+     -- Restated 2026-12-23 (#wrtst t6): later operator tooling reads the flag as a SAFETY GUARD or host-reservation rule, never to decide what a login may do
+     -- (trial wipes/sandpits/retire/convert, unmapping a trial's host, host reservation, seeding sample rows, the scaffold audit). A reader outside this list is still a failure.
+     'product_admin_convert_trial', 'product_admin_retire_trial', 'product_admin_unmap_host', 'shelter_hosts_hold', 'trial_make_sandpit', 'trial_seed_sample_core', 'trial_wipe_check', 'audit_scaffold_shelter');
   if v_n > 0 then raise exception 'FAIL % other functions read is_trial', v_n; end if;
 
   raise exception 'HARNESS OK: born not a trial; refused without claims and at aal1; no end date refused; mark, move (start kept) and stop (dates kept) round-trip; no policy or other function reads is_trial';
