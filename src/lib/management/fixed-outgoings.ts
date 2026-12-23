@@ -1,4 +1,4 @@
-import { withLabel, type Labels } from "@/lib/i18n/labels";
+import { withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import type { CashflowRow } from "./cashflow";
 
 /**
@@ -32,7 +32,7 @@ export type FixedOutgoing = {
 /** What the editor sends, as strings from inputs. Months are `YYYY-MM` from <input type="month">. */
 export type FixedOutgoingFields = {
   label: string;
-  labelTh: string;
+  labelLabels: LabelValues;
   monthlyAmount: string;
   note: string;
   active: boolean;
@@ -97,7 +97,7 @@ export function parseFixedOutgoing(
     ok: true,
     row: {
       label,
-      labels: withLabel(existing, "label", "th", fields.labelTh),
+      labels: withLabelValues(existing, "label", fields.labelLabels),
       monthly_amount: Math.round(amount * 100) / 100,
       note: fields.note.trim() || null,
       active: fields.active,

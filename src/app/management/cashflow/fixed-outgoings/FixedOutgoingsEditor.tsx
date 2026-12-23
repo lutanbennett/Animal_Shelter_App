@@ -9,7 +9,8 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { RowActionButton } from "@/components/RowAction";
 import type { FixedOutgoing, FixedOutgoingFields } from "@/lib/management/fixed-outgoings";
-import { labelIn, labelOr } from "@/lib/i18n/labels";
+import { labelOr, labelValuesOf } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import { createFixedOutgoing, deleteFixedOutgoing, updateFixedOutgoing } from "./actions";
 
 const inputClass =
@@ -17,7 +18,7 @@ const inputClass =
 
 const BLANK: FixedOutgoingFields = {
   label: "",
-  labelTh: "",
+  labelLabels: {},
   monthlyAmount: "",
   note: "",
   active: true,
@@ -27,7 +28,7 @@ const BLANK: FixedOutgoingFields = {
 
 const toFields = (line: FixedOutgoing): FixedOutgoingFields => ({
   label: line.label,
-  labelTh: labelIn(line.labels, "label", "th") ?? "",
+  labelLabels: labelValuesOf(line.labels, "label"),
   monthlyAmount: String(Number(line.monthly_amount)),
   note: line.note ?? "",
   active: line.active,
@@ -121,18 +122,14 @@ export function FixedOutgoingsEditor({ lines, max }: { lines: FixedOutgoing[]; m
           />
           <span className="text-xs text-muted">{m.form.labelHint}</span>
         </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="fo-label-th" className="text-sm font-medium text-muted">
-            {t.translations.thaiName}
-          </label>
-          <input
-            id="fo-label-th"
-            value={fields.labelTh}
-            onChange={(e) => set("labelTh", e.target.value)}
-            lang="th"
-            className={`${inputClass} w-64`}
-          />
-        </div>
+        <LabelInputs
+          column="label"
+          label={m.form.label}
+          idPrefix="fo"
+          className={`${inputClass} w-64`}
+          values={fields.labelLabels}
+          onChange={(l, text) => set("labelLabels", { ...fields.labelLabels, [l]: text })}
+        />
         <div className="flex flex-col gap-1">
           <label htmlFor="fo-amount" className="text-sm font-medium text-muted">
             {m.form.amount}

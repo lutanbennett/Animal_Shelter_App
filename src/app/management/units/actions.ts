@@ -5,7 +5,7 @@ import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/act
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { withLabel, type Labels } from "@/lib/i18n/labels";
+import { withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import { dietUnitLabel, doseUnitLabel } from "@/lib/i18n/enum-labels";
 import { costPerBaseUnit, defaultUnit, parseConversion, type ItemKind } from "@/lib/units";
 import { loadConversions } from "@/lib/units-server";
@@ -34,7 +34,7 @@ const write = (t: Dictionary): WriteMessages => ({
 export type ConversionFields = {
   unit: string;
   /** Optional (0166): empty means Thai readers see the English. */
-  unitTh: string;
+  unitLabels: LabelValues;
   /** Base units in one of this unit, as typed. */
   factor: string;
   note: string;
@@ -129,7 +129,7 @@ export async function saveConversion(
     }
     const row = {
       unit: parsed.unit,
-      labels: withLabel(currentLabels, "unit", "th", fields.unitTh),
+      labels: withLabelValues(currentLabels, "unit", fields.unitLabels),
       base_units_per: parsed.basePer,
       is_purchase_unit: fields.isPurchase || fields.isDefaultPurchase,
       is_default_purchase: fields.isDefaultPurchase,

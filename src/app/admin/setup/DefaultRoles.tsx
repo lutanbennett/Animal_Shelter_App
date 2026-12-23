@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { LabelInputs } from "@/components/LabelInputs";
+import type { LabelValues } from "@/lib/i18n/labels";
 import { useWriteCall } from "@/lib/use-write-form";
 import { addCard, createRole } from "../who-does-what/actions";
 
 export type ProposalRole = {
   id: string;
   name: string;
-  nameTh: string;
+  nameLabels: LabelValues;
   cards: { key: string; label: string; description: string; includes: string; needsApprover: boolean; approves: boolean }[];
 };
 
@@ -16,7 +18,6 @@ export type ProposalLabels = {
   intro: string;
   include: string;
   name: string;
-  nameTh: string;
   includes: string;
   press: string;
   working: string;
@@ -34,7 +35,7 @@ export function DefaultRoles({ roles, labels, done }: { roles: ProposalRole[]; l
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState(() =>
-    roles.map((r) => ({ id: r.id, on: true, name: r.name, nameTh: r.nameTh, cards: r.cards.map((c) => c.key) })),
+    roles.map((r) => ({ id: r.id, on: true, name: r.name, nameLabels: r.nameLabels, cards: r.cards.map((c) => c.key) })),
   );
   const [errors, setErrors] = useState<string[]>([]);
   const [made, setMade] = useState<string[]>([]);
@@ -55,7 +56,7 @@ export function DefaultRoles({ roles, labels, done }: { roles: ProposalRole[]; l
       setPressed(true);
       setErrors([]);
       for (const role of picked) {
-        const created = await writeRole((id) => createRole(role.name, role.nameTh, id));
+        const created = await writeRole((id) => createRole(role.name, role.nameLabels, id));
         if (!created.ok) {
           setErrors((e) => [...e, `${role.name}: ${created.error}`]);
           continue;
@@ -89,10 +90,14 @@ export function DefaultRoles({ roles, labels, done }: { roles: ProposalRole[]; l
                     {labels.name}
                     <input value={role.name} maxLength={80} onChange={(e) => set(role.id, { name: e.target.value })} className="min-h-11 rounded-md border border-border bg-background px-3 py-2" />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm text-foreground">
-                    {labels.nameTh}
-                    <input value={role.nameTh} maxLength={80} onChange={(e) => set(role.id, { nameTh: e.target.value })} className="min-h-11 rounded-md border border-border bg-background px-3 py-2" />
-                  </label>
+                  <LabelInputs
+                    column="name"
+                    label={labels.name}
+                    idPrefix={`role-${role.id}`}
+                    className="min-h-11 rounded-md border border-border bg-background px-3 py-2"
+                    values={role.nameLabels}
+                    onChange={(l, text) => set(role.id, { nameLabels: { ...role.nameLabels, [l]: text } })}
+                  />
                 </div>
                 <ul className="flex flex-col gap-1">
                   {roles[i].cards.map((card) => (
