@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import { databaseFailure, runWriteAction, type ActionRefusal, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -81,12 +82,17 @@ function roomShape(shape: Point[], e: RoomErrors): Point[] | string {
 }
 
 /** A room's two names: English required, Thai optional (a label, so typed here, not queued). */
-function roomNames(name: string, nameTh: string, e: RoomErrors): { name: string; labels: { name?: { th: string } } } | string {
+function roomNames(name: string, nameLabels: LabelValues, e: RoomErrors): { name: string; nameLabels: LabelValues } | string {
   const en = cleanRoomName(name);
   if (!en) return e.roomNameRequired;
-  const th = cleanRoomName(nameTh);
-  if (en.length > ROOM_NAME_MAX || (th?.length ?? 0) > ROOM_NAME_MAX) return e.roomNameTooLong;
-  return { name: en, labels: th ? { name: { th } } : {} };
+  const cleaned: LabelValues = {};
+  for (const [l, text] of Object.entries(nameLabels)) {
+    const v = cleanRoomName(text);
+    if ((v?.length ?? 0) > ROOM_NAME_MAX) return e.roomNameTooLong;
+    cleaned[l] = v ?? "";
+  }
+  if (en.length > ROOM_NAME_MAX) return e.roomNameTooLong;
+  return { name: en, nameLabels: cleaned };
 }
 
 /**
@@ -98,20 +104,21 @@ export async function addRoom(
   mapId: string,
   requestId: string,
   name: string,
-  nameTh: string,
+  nameLabels: LabelValues,
   shape: Point[],
-): Promise<ActionResult<{ id: string; name: string; labels: { name?: { th?: string } }; shape: Point[] }>> {
+): Promise<ActionResult<{ id: string; name: string; labels: Labels; shape: Point[] }>> {
   const { t } = await getT();
   const supabase = await createClient();
   const e = t.admin.facilityMap.errors;
   return runWriteAction("facilityMap.addRoom", write(t), { id: requestId, action: "facilityMap.addRoom", db: supabase }, async () => {
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
-    const names = roomNames(name, nameTh, e);
+    const names = roomNames(name, nameLabels, e);
     if (typeof names === "string") return refuse(names);
     const value = roomShape(shape, e);
     if (typeof value === "string") return refuse(value);
+    const labels = withLabelValues(null, "name", names.nameLabels);
     // The room is what it is (names); where it is drawn is its placement on this plan (0198).
-    const { data, error } = await supabase.from("map_rooms").insert(names).select("id").single<{ id: string }>();
+    const { data, error } = await supabase.from("map_rooms").insert({ name: names.name, labels }).select("id").single<{ id: string }>();
     if (error) return databaseFailure("facilityMap.addRoom", error, t.common);
     const placed = await supabase.from("map_room_placements").insert({ room_id: data.id, map_id: mapId, shape: value });
     if (placed.error) {
@@ -123,7 +130,7 @@ export async function addRoom(
     }
 
     refreshMapViews();
-    return { ok: true, id: data.id, ...names, shape: value };
+    return { ok: true, id: data.id, name: names.name, labels, shape: value };
   });
 }
 
@@ -160,21 +167,20 @@ export async function saveRoomShape(id: string, mapId: string, shape: Point[], r
 export async function saveRoomDetails(
   id: string,
   requestId: string,
-  fields: { name: string; nameTh: string; description: string },
-): Promise<ActionResult<{ name: string; labels: { name?: { th?: string } }; description: string | null }>> {
+  fields: { name: string; nameLabels: LabelValues; description: string },
+): Promise<ActionResult<{ name: string; labels: Labels; description: string | null }>> {
   const { t } = await getT();
   const supabase = await createClient();
   const e = t.admin.facilityMap.errors;
   return runWriteAction("facilityMap.saveRoomDetails", write(t), { id: requestId, action: "facilityMap.saveRoomDetails", db: supabase }, async () => {
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
-    const names = roomNames(fields.name, fields.nameTh, e);
+    const names = roomNames(fields.name, fields.nameLabels, e);
     if (typeof names === "string") return refuse(names);
     const description = cleanRoomDescription(fields.description);
     if ((description?.length ?? 0) > ROOM_DESCRIPTION_MAX) return refuse(e.roomDescriptionTooLong);
-    // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
+    // Merge the listed languages into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("map_rooms").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
-    const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
-    const labels = { ...cur?.labels, name: { ...nameRest, ...(names.labels.name ? { th: names.labels.name.th } : {}) } };
+    const labels = withLabelValues(cur?.labels, "name", names.nameLabels);
     const { data, error } = await supabase.from("map_rooms").update({ name: names.name, labels, description }).eq("id", id).select("id");
     if (error) return databaseFailure("facilityMap.saveRoomDetails", error, t.common);
     if (!data?.length) return refuse(e.notFound);

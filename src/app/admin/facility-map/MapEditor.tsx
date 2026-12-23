@@ -12,6 +12,8 @@ import { TranslationPanel } from "@/components/TranslationPanel";
 import type { TranslationRow } from "@/lib/translations/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { placeName } from "@/lib/enclosures/names";
+import { labelValuesOf, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { LabelInputs } from "@/components/LabelInputs";
 import {
   MIN_SHAPE_AREA,
   centroid,
@@ -39,8 +41,8 @@ import { AddPlan, ReplacePlan } from "./PlanUpload";
  * off the plan is picked, so placing a zone is a run of drawing with nothing in between.
  */
 
-export type EditorZone = { id: string; name: string; labels: { name?: { th?: string } } | null; shape: Point[] | null };
-export type EditorEnclosure = { id: string; name: string; labels: { name?: { th?: string } } | null; zone_id: string; shape: Point[] | null };
+export type EditorZone = { id: string; name: string; labels: Labels; shape: Point[] | null };
+export type EditorEnclosure = { id: string; name: string; labels: Labels; zone_id: string; shape: Point[] | null };
 
 type Tool = "rect" | "poly";
 
@@ -56,7 +58,7 @@ export type EditorPlan = MapPlan & {
 export type EditorRoom = {
   id: string;
   name: string;
-  labels: { name?: { th?: string } } | null;
+  labels: Labels;
   description: string | null;
   /** Where the room is drawn (0198): one outline per plan it is on, none for a room on no plan. */
   placements: { map_id: string; shape: Point[] }[];
@@ -107,7 +109,7 @@ export function MapEditor({
   // The rooms, each placed on any number of plans (0198).
   const [roomList, setRoomList] = useState(rooms);
   // A room being added: named, waiting to be drawn. It is stored only once it has a shape.
-  const [newRoom, setNewRoom] = useState<{ name: string; nameTh: string } | null>(null);
+  const [newRoom, setNewRoom] = useState<{ name: string; nameLabels: LabelValues } | null>(null);
   // A replace that cleared the shapes, an undo that put them back, or a saved description (whose
   // translation row the database writes) changes them on the server: take the fresh rows when the page
   // sends them, without losing which plan is open.
@@ -145,7 +147,7 @@ export function MapEditor({
   const roomItems: Item[] = useMemo(
     () => [
       ...roomList.map((r) => ({ id: roomKey(r.id), name: placeName(locale, r.name, r.labels?.name?.th ?? null), target: "room" as const })),
-      ...(newRoom ? [{ id: NEW_ROOM, name: placeName(locale, newRoom.name, newRoom.nameTh), target: "room" as const }] : []),
+      ...(newRoom ? [{ id: NEW_ROOM, name: placeName(locale, newRoom.name, newRoom.nameLabels[locale] ?? null), target: "room" as const }] : []),
     ],
     [roomList, newRoom, locale],
   );
@@ -248,7 +250,7 @@ export function MapEditor({
     setSaving(true);
     setMessage(null);
     if (item.id === NEW_ROOM && newRoom) {
-      const r = await writeAddRoom((requestId) => addRoom(plan.id, requestId, newRoom.name, newRoom.nameTh, shape));
+      const r = await writeAddRoom((requestId) => addRoom(plan.id, requestId, newRoom.name, newRoom.nameLabels, shape));
       setSaving(false);
       if (!r.ok) {
         setMessage({ kind: "error", text: r.error });
@@ -819,7 +821,7 @@ function AddRoomForm({
   others,
   onPlaceExisting,
 }: {
-  onStart: (names: { name: string; nameTh: string }) => void;
+  onStart: (names: { name: string; nameLabels: LabelValues }) => void;
   /** Rooms not on the open plan, for "place a room already on another plan". */
   others: { id: string; name: string }[];
   onPlaceExisting: (id: string) => void;
@@ -828,7 +830,7 @@ function AddRoomForm({
   const m = t.admin.facilityMap;
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
-  const [nameTh, setNameTh] = useState("");
+  const [nameLabels, setNameLabels] = useState<LabelValues>({});
   const [existing, setExisting] = useState("");
 
   if (!open) {
@@ -846,7 +848,7 @@ function AddRoomForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
-        onStart({ name: name.trim(), nameTh: nameTh.trim() });
+        onStart({ name: name.trim(), nameLabels });
       }}
     >
       <div className="flex flex-col gap-2 border-b border-border pb-2">
@@ -885,10 +887,14 @@ function AddRoomForm({
         {m.roomName}
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={ROOM_NAME_MAX} required autoFocus className={INPUT} />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-        {m.roomNameTh}
-        <input value={nameTh} onChange={(e) => setNameTh(e.target.value)} maxLength={ROOM_NAME_MAX} lang="th" className={INPUT} />
-      </label>
+      <LabelInputs
+        column="name"
+        label={m.roomName}
+        idPrefix="new-room"
+        className={INPUT}
+        values={nameLabels}
+        onChange={(l, text) => setNameLabels((prev) => ({ ...prev, [l]: text }))}
+      />
       <div className="flex flex-wrap justify-end gap-2">
         <ActionButton icon={X} compact onClick={() => setOpen(false)}>
           {t.common.cancel}
@@ -913,17 +919,17 @@ function RoomDetails({
 }: {
   room: EditorRoom;
   canManageTranslations: boolean;
-  onSaved: (saved: { name: string; labels: { name?: { th?: string } } | null; description: string | null }) => void;
+  onSaved: (saved: { name: string; labels: Labels; description: string | null }) => void;
 }) {
   const { t } = useI18n();
   const m = t.admin.facilityMap;
   const [name, setName] = useState(room.name);
-  const [nameTh, setNameTh] = useState(room.labels?.name?.th ?? "");
+  const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(room.labels, "name"));
   const [description, setDescription] = useState(room.description ?? "");
   const writeRoomDetails = useWriteCall();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const changed = name !== room.name || nameTh !== (room.labels?.name?.th ?? "") || description !== (room.description ?? "");
+  const changed = name !== room.name || JSON.stringify(nameLabels) !== JSON.stringify(labelValuesOf(room.labels, "name")) || description !== (room.description ?? "");
 
   return (
     <div className="flex flex-col gap-2 px-1.5 pb-1">
@@ -933,7 +939,7 @@ function RoomDetails({
           e.preventDefault();
           setError(null);
           setPending(true);
-          const r = await writeRoomDetails((requestId) => saveRoomDetails(room.id, requestId, { name, nameTh, description }));
+          const r = await writeRoomDetails((requestId) => saveRoomDetails(room.id, requestId, { name, nameLabels, description }));
           setPending(false);
           if (!r.ok) setError(r.error);
           else onSaved({ name: r.name, labels: r.labels, description: r.description });
@@ -943,10 +949,14 @@ function RoomDetails({
           {m.roomName}
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={ROOM_NAME_MAX} required className={INPUT} />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-          {m.roomNameTh}
-          <input value={nameTh} onChange={(e) => setNameTh(e.target.value)} maxLength={ROOM_NAME_MAX} lang="th" className={INPUT} />
-        </label>
+        <LabelInputs
+          column="name"
+          label={m.roomName}
+          idPrefix={`room-${room.id}`}
+          className={INPUT}
+          values={nameLabels}
+          onChange={(l, text) => setNameLabels((prev) => ({ ...prev, [l]: text }))}
+        />
         <label className="flex flex-col gap-1 text-xs font-medium text-muted">
           {m.roomDescription}
           <textarea
