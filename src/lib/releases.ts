@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "An animal\u2019s page and its Edit page open again, instead of showing \"This page couldn\u2019t load\".", cards: ["view_residents", "residents"] },
   { text: "Settings now shows what is waiting for a person (photos, bills, medical emails and so on) next to your pinned cards, with a link to the full list.", cards: ["review_hub"] },
   { text: "Platform console: a country's tax, currency and zone are now entered once and every shelter in that country follows them. Each shelter just picks its country.", admin: true },
   { text: "The assistant now only offers to record a weight, a vaccination, a move, a hospital stay, a booking, a death or a placement when your cards let you save it, instead of offering it and then refusing.", cards: ["assistant"] },
