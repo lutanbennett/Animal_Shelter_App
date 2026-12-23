@@ -286,9 +286,9 @@ const PINNED = {
   "/management/donations/donors/[id]": { guards: ['requirePermission("donation.receipt")'], decides: [] },
   // Sponsorship drives (0210). The gifts on an appeal's page are read only by a login that may also read donations.
   "/management/sterilisation-drives/new": { guards: ['requirePermission("website.content", "edit")'], decides: [] },
-  "/management/sterilisation-drives/[id]": { guards: ['requirePermission("website.content", "edit")'], decides: [] },
+  "/management/sterilisation-drives/[id]": { guards: ['requirePermission("website.content", "edit")'], decides: ["text.approve"] },
   "/management/campaigns/new": { guards: ['requirePermission("appeal.run")'], decides: [] },
-  "/management/campaigns/[id]": { guards: ['requirePermission("appeal.run")'], decides: ["appeal.medical_photo", "donation.receipt"] },
+  "/management/campaigns/[id]": { guards: ['requirePermission("appeal.run")'], decides: ["appeal.medical_photo", "donation.receipt", "text.approve"] },
   "/management/campaigns/[id]/preview": { guards: ['requirePermission("appeal.run")'], decides: ["donation.receipt"] },
   // Fundraising events (0312, 0314). One activity reads and writes everything on these pages.
   "/management/events/new": { guards: ['requirePermission("events.run")'], decides: ["appeal.run", "events.run", "projects.folders:read"] },
