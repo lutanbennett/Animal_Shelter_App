@@ -371,13 +371,10 @@
   "crwnt": "Code review: Won't for now",
   "icnsr": "Search the home screen icons",
   "encdt": "Enclosure description not on Translations",
-  "rmtab": "Remembered names tabs need supplier card",
-  "stadm": "Shelter setup page Admin only",
   "rjadm": "Recurring job admin case fails",
   "cpdup": "Campaigns have two Publish buttons",
   "bagcs": "Ask what dog food costs",
   "whopd": "Who paid list and I paid",
   "shrgr": "New shelters arrive without defaults",
-  "hrsix": "Six failing SQL harnesses",
-  "rsphl": "Residents link for photos-only login"
+  "hrsix": "Six failing SQL harnesses"
 }
