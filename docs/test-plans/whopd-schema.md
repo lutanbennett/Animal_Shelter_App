@@ -76,7 +76,7 @@
 - [x] Backlog item ticked — #whopd t1 done, blockedBy removed from t2-t4
 - [x] Decision file added — 2026-12-23-who-paid-schema.md
 - [x] README still accurate
-- [ ] Release notes — n/a: nobody would notice, nothing reads the columns yet
+- [ ] **Release notes.** n/a: nobody would notice; no screen reads the new columns and the worker change only lists a new table as not copied to UAT
 - [x] Commit messages say why
 - [x] Claims were measured — back-fill counts read from dev after applying
 
