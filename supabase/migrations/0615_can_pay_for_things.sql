@@ -40,6 +40,10 @@ begin
     execute format('drop policy if exists %I on public.%I', 'shelter_scope_' || cmd, t);
     execute format('create policy %I on public.%I as restrictive for %s to anon, authenticated using (public.is_trusted_caller() or shelter_id = public.current_shelter_id())', 'shelter_scope_' || cmd, t, cmd);
   end loop;
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    execute format('drop policy if exists definer_all on public.%I', t);
+    execute format('create policy definer_all on public.%I for all to rls_definer using (true) with check (true)', t);
+  end if;
 end $$;
 
 -- Back-fill. Only inserts rows that are missing, so a re-run never overwrites a person's own choice.

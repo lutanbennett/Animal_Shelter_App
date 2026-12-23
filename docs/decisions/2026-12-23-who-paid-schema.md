@@ -1,8 +1,8 @@
-# #whopd t1: "Can pay for things" and "I paid" (schema, 0613) - the specification for the app half
+# #whopd t1: "Can pay for things" and "I paid" (schema, 0615) - the specification for the app half
 
 Lutan agreed the shape and the starting values on 2026-12-23. The setting **chooses who is listed as a possible payer and grants nobody anything**; it is read only by `bill_payees()`.
 
-## What exists (migration `0613_can_pay_for_things.sql`)
+## What exists (migration `0615_can_pay_for_things.sql`)
 
 | Where | Column | Default | Written by |
 |---|---|---|---|

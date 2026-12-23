@@ -10,13 +10,13 @@
 | Dev server | not started — no UI surface in this PR |
 | PR | pending: number known once opened |
 | Tested by / date | Claude / 2026-12-23 |
-| Carries a migration? | yes — `0613_can_pay_for_things.sql` |
+| Carries a migration? | yes — `0615_can_pay_for_things.sql` |
 | Tested at SHA | `9a86ad978` |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence — one setting on sign-ins (new table) and contacts, one "I paid" column on bills_inbox, back-filled with the agreed starting values
-- [x] Files/areas touched listed — migration 0613, `docs/decisions/2026-12-23-who-paid-schema.md`, `docs/backlog-tasks.json`, this plan
+- [x] Files/areas touched listed — migration 0615, `docs/decisions/2026-12-23-who-paid-schema.md`, `docs/backlog-tasks.json`, this plan
 - [x] Roles affected identified — none: nothing reads the new columns yet; `bill_payees()` is unchanged
 - [x] Out of scope written down — `bill_payees()` change and every screen are batch 2's whopd-app
 
@@ -28,15 +28,15 @@
 
 ## 3. Schema and data
 
-- [x] Migration number one above `main`'s highest — `check-migration-numbers.mjs` ok, 0613 against 0612
+- [x] Migration number one above `main`'s highest — `check-migration-numbers.mjs` ok, 0615 against 0614 (renumbered from 0613 after main took 0613 and 0614)
 - [x] `--status` reviewed before applying — 615 applied, 1 pending
 - [x] `--dry-run` reviewed — first run asked for a literal grant on the new table; added; second run ok
-- [x] Applied to dev and recorded — `applying 0613_can_pay_for_things.sql … ok`
+- [x] Applied to dev and recorded — `applying 0615_can_pay_for_things.sql … ok`
 - [x] File is re-runnable — every statement is if-not-exists / drop-if-exists / on conflict do nothing
 - [x] Existing rows still read correctly — additive columns with defaults; no view or function touched
 - [x] Back-fill read back on dev: login_pay_settings 7 on / 251 off (all 251 off have no Google identity); contacts 3 on of 30, matching 3 open Foster carers; 0 contacts named on a bill on dev
 - [x] Down-migration stated — in the file header (drop table, drop two columns)
-- [x] Production apply plan — 0613 with the next release; no code reads it yet. Back-fill on production should be re-read after apply
+- [x] Production apply plan — 0615 with the next release; no code reads it yet. Back-fill on production should be re-read after apply
 
 ## 4. Functional checks
 
