@@ -19,7 +19,7 @@ import { exitWith } from "./lib/exit.mjs";
 const { name: envName } = parseEnvArg(process.argv.slice(2));
 const env = loadEnv(envName);
 const sql = `select
-  (select prosrc from pg_proc where proname = 'propose_label_th' and pronamespace = 'public'::regnamespace) as propose_src,
+  (select prosrc from pg_proc where proname = 'propose_label' and pronamespace = 'public'::regnamespace) as propose_src,
   to_regclass('public.scheduled_writer_runs') is not null as has_table,
   (select relrowsecurity from pg_class where oid = to_regclass('public.scheduled_writer_runs')) as rls_on,
   (select oid is not null from pg_proc where proname = 'record_scheduled_writer_run' and pronamespace = 'public'::regnamespace) as has_fn,
@@ -46,7 +46,7 @@ let bad = 0;
 const assert = (ok, name, why) => { if (!ok) bad++; console.log(`${ok ? "ok   " : "FAIL "} ${name}${ok ? "" : `: ${why}`}`); };
 const strip = (s) => s.replace(/--[^\n]*/g, "");
 const insert = /insert\s+into\s+label_drafts\s*\(([^)]*)\)/i.exec(strip(row.propose_src ?? ""));
-assert(Boolean(insert) && /\bshelter_id\b/i.test(insert[1]), "propose_label_th stamps shelter_id from the row it labels", "its insert into label_drafts does not name shelter_id, so the draft takes whatever header the caller sent (apply 0408)");
+assert(Boolean(insert) && /\bshelter_id\b/i.test(insert[1]), "propose_label (0608; propose_label_th wraps it) stamps shelter_id from the row it labels", "its insert into label_drafts does not name shelter_id, so the draft takes whatever header the caller sent (apply 0408)");
 
 const worker = readFileSync(new URL("../worker/translations.mjs", import.meta.url), "utf8");
 const labelFn = worker.slice(worker.indexOf("export async function runLabelDrafts"));

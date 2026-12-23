@@ -228,6 +228,10 @@ export const ALLOWED = {
     reason:
       "reads auth.users (each staff email, to list a person who is also a contact once), which a re-owned role is refused (42501), so it stays owned by postgres, as login_display_name does. Filters by current_shelter_id() by hand; gated by has_permission() (docs/decisions/2026-12-16-staff-paid-schema.md).",
   },
+  "function:public.label_translations_for": {
+    reason:
+      "the language-taking form of label_translations (0608): same dynamic SQL, same auth.users read for the proposer's name, so the same 42501 on a re-owned role. Stays owned by postgres; filters by shelter by hand (0591) and is gated by has_permission().",
+  },
   "function:public.label_translations": {
     reason:
       "builds dynamic SQL and reaches auth.users, which a re-owned role is refused (42501, measured by " +

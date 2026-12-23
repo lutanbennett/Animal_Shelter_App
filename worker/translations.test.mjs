@@ -89,8 +89,8 @@ function fakeSupabase({ shelters, rpcStatus = 200, closed = [] }) {
     if (u.includes("/rest/v1/user_roles")) return Response.json(shelters.map((s) => ({ shelter_id: s })));
     if (u.includes("/rest/v1/shelters")) return Response.json(shelters.filter((x) => !closed.includes(x)).map((x) => ({ id: x })));
     if (rpcStatus !== 200) return new Response("{}", { status: rpcStatus });
-    if (u.endsWith("/rpc/label_translations")) return Response.json([{ status: "missing", source_text: "Dog", table_name: "diet_types", column_name: "name", row_id: `r-${init.headers["x-shelter-id"]}` }]);
-    if (u.endsWith("/rpc/propose_label_th")) return Response.json(true);
+    if (u.endsWith("/rpc/label_translations_for")) return Response.json([{ status: "missing", source_text: "Dog", table_name: "diet_types", column_name: "name", row_id: `r-${init.headers["x-shelter-id"]}` }]);
+    if (u.endsWith("/rpc/propose_label")) return Response.json(true);
     throw new Error(`unexpected ${u}`);
   };
   return { fetchImpl, calls };
@@ -119,7 +119,7 @@ test("runLabelDrafts: a refused rpc is reported as failed, not swallowed", async
   const { fetchImpl } = fakeSupabase({ shelters: ["shelter-a"], rpcStatus: 403 });
   const out = await runLabelDrafts(labelEnv, { fetchImpl, log: () => {} });
   assert.equal(out.outcome, "failed");
-  assert.match(out.note, /rpc label_translations → 403/);
+  assert.match(out.note, /rpc label_translations_for → 403/);
 });
 
 test("runLabelDrafts: not configured is 'skipped', which is healthy", async () => {

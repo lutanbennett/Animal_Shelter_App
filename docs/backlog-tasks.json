@@ -556,8 +556,7 @@
   {
    "id": "t8",
    "text": "Label drafting for a language other than Thai: the RPCs are Thai-named (propose_label_th; label_translations reads labels->th), so runLabelDrafts in worker/translations.mjs stays Thai until a migration makes them take a language (needs the schema slot). The engine side (prompts, script check) is already language-driven (t7a, 2026-12-22)",
-   "state": "buildable",
-   "since": "2026-12-22"
+   "done": "2026-12-23"
   },
   {
    "id": "t9",
