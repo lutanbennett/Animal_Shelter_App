@@ -3894,5 +3894,29 @@
    "text": "An 'I paid for this' tick on the bill form and on the receipt photo screen, remembering each person's last choice",
    "detail": "On the photo screen it means the person who took the photo, not whoever finishes the bill later. Today someone who only photographs a receipt cannot say who paid (docs/decisions/2026-12-17-staff-paid-app.md). The remembered choice must be plain to see before saving, because it records a debt to that person."
   }
+ ],
+ "shrgr": [
+  {
+   "id": "t1",
+   "text": "A migration putting the seed_shelter_defaults call back in product_admin_create_shelter; take both harnesses off STALE.json once they pass. Needs a migration. Also decide whether existing empty shelters on test need seeding.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
+ ],
+ "hrsix": [
+  {
+   "id": "t1",
+   "text": "Diagnose each of the six as #wrtst t6 did: restate the out-of-date ones, write up any real fault for filing, retire any that prove something that no longer exists.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
+ ],
+ "rsphl": [
+  {
+   "id": "t1",
+   "text": "Find where the Residents link and the /residents page disagree, make both ask the same thing, and prove it with a --cards website_photos login.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  }
  ]
 }
