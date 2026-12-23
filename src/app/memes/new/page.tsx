@@ -19,7 +19,7 @@ export default async function NewMemePage() {
     <main className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
       <BackLink href="/memes">{t.memes.page.back}</BackLink>
       <h1 className="text-2xl font-semibold text-foreground">{t.memes.form.newTitle}</h1>
-      <MemeForm mode="new" initial={{ title: "", captionEn: "", captionTh: "", tags: "", residentIds: [] }} residents={options} residentsEmptyNote={emptyKind ? t.memes.form[emptyKind === "cannot" ? "cannotSeeResidents" : "noResidentsOnFile"] : undefined} />
+      <MemeForm mode="new" initial={{ title: "", captionEn: "", captionLabels: {}, tags: "", residentIds: [] }} residents={options} residentsEmptyNote={emptyKind ? t.memes.form[emptyKind === "cannot" ? "cannotSeeResidents" : "noResidentsOnFile"] : undefined} />
     </main>
   );
 }

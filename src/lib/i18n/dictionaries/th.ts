@@ -7539,6 +7539,7 @@ const th: Dictionary = {
       titleHint: "สั้น ๆ เพื่อให้หาเจออีกครั้ง",
       captionEn: "คำบรรยาย (อังกฤษ)",
       captionTh: "คำบรรยาย (ไทย)",
+      captionLanguage: (language: string) => `คำบรรยาย (${language})`,
       captionHint: "ข้อความที่โพสต์คู่กับมีม ไม่บังคับ",
       tags: "แท็ก",
       tagsHint: "คั่นด้วยจุลภาค: ตลก, ระดมทุน, วันจันทร์",

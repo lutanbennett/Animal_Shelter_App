@@ -7746,6 +7746,7 @@ const en = {
       titleHint: "A few words so you can find it again.",
       captionEn: "Caption (English)",
       captionTh: "Caption (Thai)",
+      captionLanguage: (language: string) => `Caption (${language})`,
       captionHint: "The words you post with it. Optional.",
       tags: "Tags",
       tagsHint: "Separate with commas: funny, campaign, monday.",
