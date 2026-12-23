@@ -39,6 +39,7 @@ SELECT id,
    FROM fundraising_events e
   WHERE (published AND (status <> 'cancelled'::text) AND (text_approval = 'public_ok'::text));
 
+alter view public.public_fundraising_events owner to rls_definer;
 grant select, maintain on public.public_fundraising_events to authenticated;
 grant insert, select, update, delete, truncate, references, trigger, maintain on public.public_fundraising_events to service_role;
 grant select on public.public_fundraising_events to anon;
