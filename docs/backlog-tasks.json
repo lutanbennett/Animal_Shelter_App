@@ -3758,14 +3758,6 @@
    "since": "2026-12-23"
   }
  ],
- "cpdup": [
-  {
-   "id": "t1",
-   "text": "Remove the duplicate Publish / Take down from AppealControls, check drives too, and prove publishing and taking down still work from the panel.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
  "bagcs": [
   {
    "id": "t1",
