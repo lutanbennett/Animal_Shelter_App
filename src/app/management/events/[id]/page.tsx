@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadEventPhotos, loadLinkChoices, loadStaffEvent } from "@/lib/events/staff";
-import type { EventFields } from "@/lib/events/form";
+import { toHhmm, type EventFields } from "@/lib/events/form";
 import { EventForm } from "../EventForm";
 import { EventPhotos } from "../EventPhotos";
 import { EventWebsitePanel } from "../EventWebsitePanel";
@@ -35,6 +35,9 @@ export default async function EventPage(props: PageProps<"/management/events/[id
     eventDate: event.event_date,
     endDate: event.end_date ?? "",
     location: event.location ?? "",
+    startTime: toHhmm(event.start_time),
+    endTime: toHhmm(event.end_time),
+    mapUrl: event.map_url ?? "",
     status: event.status,
     appealId: event.appeal_id ?? "",
     projectFolderId: event.project_folder_id ?? "",

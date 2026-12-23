@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format";
 import { bodyLead } from "@/lib/site/body";
 import { loadSiteContent } from "@/lib/site/content";
 import { defaultShareImage, shareImageMetadata } from "@/lib/site/share";
-import { eventText, loadPublicEvent, loadPublicEventPhotos } from "@/lib/events/public";
+import { eventClock, eventText, loadPublicEvent, loadPublicEventPhotos } from "@/lib/events/public";
 import { PublicHeader } from "../../adopt/PublicHeader";
 import { PublicFooter } from "../../adopt/PublicFooter";
 import { requirePageVisible } from "@/lib/public-page-access";
@@ -76,7 +76,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       <article className={`${wrap} flex flex-col gap-8 py-10 lg:py-14`}>
         <header className="flex max-w-3xl flex-col gap-3">
           <h1 className="font-display text-[40px] font-bold leading-tight lg:text-5xl">{text.title}</h1>
-          <p className="text-lg font-semibold text-site-ink-soft">{when}</p>
+          <p className="text-lg font-semibold text-site-ink-soft">{when}{eventClock(event) ? ` · ${eventClock(event)}` : ""}</p>
           {text.location && <p className="text-lg text-site-ink-soft">{text.location}</p>}
           {text.summary && <p className="text-lg leading-relaxed text-site-ink-soft lg:text-xl">{text.summary}</p>}
         </header>
@@ -105,6 +105,11 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             <Link href={`/our-work/${event.project_folder_id}`} className={linkClass}>
               {e.linkedProject} →
             </Link>
+          )}
+          {event.map_url && /^https?:\/\//i.test(event.map_url) && (
+            <a href={event.map_url} rel="noopener noreferrer" target="_blank" className={linkClass}>
+              {e.getDirections} →
+            </a>
           )}
           {links.map((l) => (
             <a key={l} href={l} rel="noopener noreferrer" className={linkClass}>
