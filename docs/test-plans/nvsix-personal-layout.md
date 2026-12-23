@@ -124,7 +124,7 @@ Automated checks by: Claude  Date: 2026-12-23
 
 ### Manual verification
 
-- [ ] The manual list above is empty, or every item was checked by a person
+- [ ] pending: a person drags a page with the mouse (the one item in the manual list above)
 
 Manual verification by: pending: a person drags a page with the mouse on /account/nav-layout
 
