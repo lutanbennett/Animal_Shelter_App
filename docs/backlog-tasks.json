@@ -921,9 +921,9 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
    "text": "Then build it, and prove it on one record before generalising to the other five types - EVENTS DONE 2026-12-22 (EventWebsitePanel, proved driven on dev); t3-t7 are the other five types",
-   "since": "2026-12-09"
+   "done": "2026-12-23",
+   "detail": "Shipped in #2667; ticked by the projects/residents stream."
   },
   {
    "id": "t3",
@@ -937,15 +937,13 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
    "text": "Same panel on projects: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
+   "done": "2026-12-23"
   },
   {
    "id": "t6",
-   "state": "buildable",
    "text": "Same panel on resident edit: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
+   "done": "2026-12-23"
   },
   {
    "id": "t7",

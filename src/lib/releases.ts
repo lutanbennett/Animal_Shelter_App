@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A project folder and an animal\u2019s Edit page now each have one Put this on the website panel: what is done and what is still to do (photos, words, listing), with each press offered only if your cards allow it.", cards: ["project_folders", "residents"] },
   { text: "A fundraising event can now have a start and end time and a map link. The website shows the time beside the date, and a Get directions link on the event page.", cards: ["run_fundraising_events"] },
   { text: "Settings \u2192 Remembered names now has a Stock names tab, and an animal-name form on the Animal names tab: type a name a document uses and pick what it means, and the loaders read it before their old lists.", cards: ["suppliers", "residents"] },
   { text: "An animal that came from a group with a recorded story now shows a link on its page to read that story and see the rescue photos and videos.", cards: ["view_residents", "residents", "edit_origins"] },

@@ -201,6 +201,8 @@ export async function setProjectFolderPublic(
   const { t } = await getT();
   const supabase = await createClient();
   return runWriteAction<ProjectOutcome>("projects.setProjectFolderPublic", write(t), { id: requestId, action: "projects.setProjectFolderPublic", db: supabase }, async () => {
+    // The same activity the database's own rule asks (0182); the check here lets the page's control and the action agree.
+    if (!can(await loadPermissions(), "projects.publish")) return refuse(t.common.notAllowed);
     const { data, error } = await supabase
       .from("project_folders")
       .update({ is_public: isPublic })
