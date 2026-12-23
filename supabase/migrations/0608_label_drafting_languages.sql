@@ -156,3 +156,7 @@ language sql
 security definer
 set search_path = public
 as $$ select public.propose_label('th', p_table, p_row_id, p_column, p_text) $$;
+revoke all on function label_translations() from public, anon;
+grant execute on function label_translations() to authenticated, service_role;
+revoke all on function propose_label_th(text, text, text, text) from public, anon;
+grant execute on function propose_label_th(text, text, text, text) to authenticated, service_role;
