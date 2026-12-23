@@ -236,7 +236,7 @@ export default async function MedicationStockPage(props: PageProps<"/management/
           )}
           {can(perms, "stock.delivery") && (
             <ActionLink
-              href="/deliveries"
+              href="/deliveries/new"
               label={t.management.stock.deliveriesLink}
               icon={Truck}
               iconOnlyOnMobile={false}

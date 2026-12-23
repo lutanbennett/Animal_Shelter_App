@@ -104,7 +104,7 @@ export default async function StocktakePage(props: PageProps<"/stocktake">) {
         {/* Volunteers count but don't record deliveries (0096). */}
         {can(perms, "stock.delivery") && (
           <Link
-            href={initialTab === "diet" ? "/deliveries?tab=diets" : "/deliveries"}
+            href={initialTab === "diet" ? "/deliveries/new?tab=diets" : "/deliveries/new"}
             className="mt-2 inline-flex min-h-12 items-center gap-2 rounded border border-border bg-surface px-4 text-base font-medium text-foreground hover:bg-surface-hover"
           >
             <Truck aria-hidden="true" className="h-5 w-5" />

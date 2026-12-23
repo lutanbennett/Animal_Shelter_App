@@ -1,22 +1,18 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
-import { billCostParam } from "@/lib/bills/cost-param";
 import { Receipt, Scale } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { dietUnitLabel, doseUnitLabel } from "@/lib/i18n/enum-labels";
-import { formatBahtPrice, formatDateTime, todayIso } from "@/lib/format";
+import { formatBahtPrice, formatDateTime } from "@/lib/format";
 import { formatQuantity } from "@/lib/diets/options";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { can } from "@/lib/permissions/can";
 import {
-  countDaysByItem,
   sideOfCount,
-  type DeliveryKind,
 } from "@/lib/management/stock-receipts";
 import { CONVERSION_COLUMNS, groupConversions, type ConversionRow, type EnteredLine } from "@/lib/units";
-import { DeliverySteps } from "./DeliverySteps";
-import { RecordDeliveryForm, type DeliveryFormItem } from "./RecordDeliveryForm";
 import { DeleteDeliveryButton } from "./DeleteDeliveryButton";
 import { BillPhotosSection } from "@/components/BillPhotosSection";
 import { loadBillPhotos } from "@/lib/bills/photos";
@@ -73,8 +69,13 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const { t, locale, region } = await getT();
   const d = t.deliveries;
   const searchParams = await props.searchParams;
-  const initialKind: DeliveryKind = searchParams.tab === "diets" ? "diet" : "medication";
-  const billCost = billCostParam(searchParams.cost);
+  // Old links carried the form's own ?tab= and ?cost=: they go on to the form.
+  if (searchParams.tab || searchParams.cost) {
+    const qs = new URLSearchParams();
+    if (searchParams.tab === "diets") qs.set("tab", "diets");
+    if (typeof searchParams.cost === "string") qs.set("cost", searchParams.cost);
+    redirect(`/deliveries/new${qs.size ? `?${qs}` : ""}`);
+  }
 
   const [medicationResult, dietResult, countsResult, suppliersResult, receiptsResult, conversionsResult] = await Promise.all([
     supabase.from("stock_medications").select("id, name, labels, unit:dose_unit, label_drive_file_id").order("name").returns<ItemRow[]>(),
@@ -105,26 +106,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const conversions = groupConversions(conversionsResult.data ?? []);
   const medications = medicationResult.data ?? [];
   const diets = dietResult.data ?? [];
-  const toItem =
-    (unitLabel: (unit: string) => string) =>
-    (row: ItemRow): DeliveryFormItem => ({
-      id: row.id,
-      name: labelOr(row.labels, "name", locale, row.name),
-      unit: unitLabel(row.unit),
-      labelFileId: row.label_drive_file_id ?? null,
-      conversions: conversions[row.id] ?? [],
-    });
-
   const counts = countsResult.data ?? [];
-  const countDays = {
-    medication: countDaysByItem(
-      counts.flatMap((c) => (c.medication_id ? [{ item_id: c.medication_id, counted_at: c.counted_at }] : [])),
-    ),
-    diet: countDaysByItem(
-      counts.flatMap((c) => (c.diet_type_id ? [{ item_id: c.diet_type_id, counted_at: c.counted_at }] : [])),
-    ),
-  };
-
   // Every count instant per item, for the list's before / after tag.
   const countedAt = new Map<string, string[]>();
   for (const c of counts) {
@@ -167,19 +149,6 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const mayPromote = { medication: canEditItemSettings(perms, "medication"), diet: can(perms, "diets.settings") };
   const shownBills = new Set<string>();
 
-  const formProps = {
-    initialKind,
-    today: todayIso(),
-    items: {
-      medication: medications.map(toItem((u) => doseUnitLabel(t, u))),
-      diet: diets.map(toItem((u) => dietUnitLabel(t, u))),
-    },
-    countDays,
-    suppliers: suppliers.filter((s) => s.archived_at == null).map(({ id, name }) => ({ id, name })),
-    billCost,
-    reviews: can(perms, "bills.all"),
-  };
-
   const loadError =
     medicationResult.error ?? dietResult.error ?? countsResult.error ?? suppliersResult.error ?? conversionsResult.error;
 
@@ -214,12 +183,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
         </p>
       )}
 
-      <div className="md:hidden">
-        <DeliverySteps {...formProps} />
-      </div>
-      <div className="hidden md:block">
-        <RecordDeliveryForm {...formProps} />
-      </div>
+      <Link href="/deliveries/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.deliveriesNew}</Link>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{d.recent.title}</h2>

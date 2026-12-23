@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getT } from "@/lib/i18n/get-t";
 import { LargerScreenNotice } from "@/components/LargerScreenNotice";
 import { refuseFor } from "@/lib/auth/require-role";
@@ -5,7 +6,6 @@ import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { unitKey } from "@/lib/unit-list";
-import { CreateUnitForm } from "./CreateUnitForm";
 import { UnitsTable, type UnitTableRow } from "./UnitsTable";
 
 /**
@@ -52,7 +52,7 @@ export default async function UnitsPage() {
           </p>
         )}
         <section className="flex flex-col gap-4">
-          <CreateUnitForm />
+          <Link href="/admin/units/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.unitsNew}</Link>
           {rows.length === 0 ? <p className="text-sm text-muted">{s.noUnits}</p> : <UnitsTable units={rows} />}
           <p className="max-w-3xl text-xs text-muted">{s.renameNote}</p>
           <p className="max-w-3xl text-xs text-muted">{s.archiveNote}</p>

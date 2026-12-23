@@ -3177,46 +3177,6 @@
    "done": "2026-12-20"
   }
  ],
- "fmspl": [
-  {
-   "id": "t1",
-   "done": "2026-12-22",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Split /bills/list in two: the create form on its own page, the list staying where it is",
-   "detail": "The form is `src/app/bills/list/BillForm.tsx` (452 lines) with its options loaded by `loadBillFormOptions` in `src/lib/bills/form-options.ts`; the list half is the bottom two thirds of `src/app/bills/list/page.tsx`. **KEEP THE LIST AT `/bills/list`** and give the form the new address, not the other way round: five files revalidate `/bills/list` after a write and two link to `#bill-<id>` anchors on it, so moving the list is the expensive half. **The form is keyed on the `visit` search param** (`<BillForm key={fromVisit ?? \"new\"}>`, so arriving from another visit starts it afresh) - whatever the new page is called has to keep that behaviour, because it is how a bill gets attached to a clinic visit."
-  },
-  {
-   "id": "t2",
-   "done": "2026-12-22",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Prove the new page is reachable: its own routes.ts entry, and a card that opens it",
-   "blockedBy": "fmspl.t1",
-   "detail": "`routeFor(path)` in `src/lib/permissions/routes.ts` is an **exact** path match and returns `undefined` for anything not in `ROUTES`, so a new page with no entry is in no menu and no section. `/bills/list` is entry line 701, is listed in `src/lib/menu/subject-menu.ts` and in `src/lib/write-requests.ts:139`, and the `correct_bills` card `opens` it (`src/lib/permissions/cards.ts:528`). Prove the new page per card, not per role, with `node scripts/check-menu-coverage.mjs --card=<key>`. **The gate on the form page asks the activity its own server action asks** (`saveBill` in `src/app/bills/list/actions.ts`), read from there and not guessed from the label - CLAUDE.md, *A button is shown only if the login's cards let it do that action*."
-  },
-  {
-   "id": "t3",
-   "done": "2026-12-22",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Check every link that reached the form still reaches the form, by pressing them",
-   "blockedBy": "fmspl.t1",
-   "detail": "The ones found 2026-12-19, each to be opened and looked at rather than reasoned about: *add for visit* from `src/app/clinic-visits/[id]/page.tsx:227` and `src/app/clinic-visits/[id]/edit/page.tsx:134` (`/bills/list?visit=<id>`, which must land on the FORM); `#bill-<id>` from `src/app/management/expenses/deposits/page.tsx:47` and `src/lib/awaiting/access.ts:35` (which must land on the LIST); the plain `/bills/list` links in `LookalikeWarning.tsx`, `bills/utilities/page.tsx`, `maintenance/[id]/MaintenanceBills.tsx` and `management/prescription-exceptions/page.tsx`; and the chip row in `src/app/bills/page.tsx:61`. Drive it with `scripts/lib/driven-session.mjs`, not the browser pane - a deep link on a directly-loaded page is exactly what the pane gets wrong."
-  },
-  {
-   "id": "t4",
-   "by": "lutan",
-   "text": "ANSWERED BY LUTAN 2026-12-23, having seen the shipped bills page: 'the bills split is the right shape, apply this shape to the other candidates'. Nothing left to decide; the work is t5.",
-   "done": "2026-12-23"
-  },
-  {
-   "id": "t5",
-   "text": "Apply the bills split shape to the other list pages - ANSWERED BY LUTAN 2026-12-23 having seen the shipped bills page. The candidates measured 2026-12-19: /deliveries, /management/clinics, /management/clinics/[id]/doctors, and the /admin type lists (medications, units, blood-test types, immunization types, procedure types), which are a set and move together; /management/recurring-jobs once somebody has opened it. The shape is t1 to t3 repeated per page: the create form on its own page, the list staying where it is, its own routes.ts entry and a card that opens it, and every link that reached the form checked by pressing it. RE-READ EACH PAGE FIRST - that candidate list is a pointer to check, not a claim about what those pages look like today.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
  "slgap": [
   {
    "id": "t1",

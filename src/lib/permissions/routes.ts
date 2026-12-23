@@ -169,6 +169,16 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "operations", at: 4, group: (t) => t.operations.landing.groups.place, description: (t) => t.operations.landing.tiles.stocktake }],
   },
   {
+    // Record a delivery (#fmspl t5): the form that sat above the list. recordDelivery asks stock.delivery, so the page does.
+    path: "/deliveries/new",
+    activity: "stock.delivery",
+    icon: Truck,
+    label: (t) => t.nav.deliveriesNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "place", at: 4.5 },
+  },
+  {
     path: "/deliveries",
     activity: "stock.delivery",
     icon: Truck,
@@ -408,6 +418,16 @@ export const ROUTES: readonly RouteEntry[] = [
     section: "management",
     hub: { hub: "publicFace", at: 5 },
     tiles: [{ section: "management", at: 30, group: (t) => t.management.landing.groups.publicFace, description: (t) => t.management.landing.tiles.reels, label: (t) => t.reels.title }],
+  },
+  {
+    // Add a clinic (#fmspl t5): the form that sat above the list. createClinic asks clinics.list, so the page does.
+    path: "/management/clinics/new",
+    activity: "clinics.list",
+    icon: CLINIC_ICONS.clinic,
+    label: (t) => t.nav.clinicsNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "residents", at: 2.5, sub: "medical" },
   },
   {
     path: "/management/clinics",
@@ -801,6 +821,16 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "settings", at: 2, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.facilityMap, phoneNote: true }],
   },
   {
+    // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
+    path: "/admin/immunization-types/new",
+    activity: "reference.types",
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.immunizationTypesNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "residents", at: 2.5, sub: "medical" },
+  },
+  {
     path: "/admin/immunization-types",
     activity: "reference.types",
     icon: SECTION_ICONS.immunizations,
@@ -809,6 +839,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     hub: { hub: "residents", at: 2, sub: "medical" },
     tiles: [{ section: "settings", at: 3, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.immunizationTypes, phoneNote: true }],
+  },
+  {
+    // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
+    path: "/admin/procedure-types/new",
+    activity: "reference.types",
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.procedureTypesNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "residents", at: 3.5, sub: "medical" },
   },
   {
     path: "/admin/procedure-types",
@@ -821,6 +861,16 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "settings", at: 4, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.procedureTypes }],
   },
   {
+    // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
+    path: "/admin/blood-test-types/new",
+    activity: "reference.types",
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.bloodTestTypesNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "residents", at: 4.5, sub: "medical" },
+  },
+  {
     path: "/admin/blood-test-types",
     activity: "reference.types",
     icon: SECTION_ICONS["blood-tests"],
@@ -829,6 +879,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     hub: { hub: "residents", at: 4, sub: "medical" },
     tiles: [{ section: "settings", at: 5, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.bloodTestTypes }],
+  },
+  {
+    // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
+    path: "/admin/medications/new",
+    activity: "reference.types",
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.medicationsNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "residents", at: 5.5, sub: "medical" },
   },
   {
     // Settings → Medications, the option-list half of the split of 2026-10-08. Admin only:
@@ -1050,6 +1110,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     hub: { hub: "residents", at: 19 },
     tiles: [{ section: "settings", at: 19, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.origins, phoneNote: true }],
+  },
+  {
+    // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
+    path: "/admin/units/new",
+    activity: "reference.types",
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.unitsNew,
+    device: "any",
+    menu: false,
+    hub: { hub: "place", at: 9.5 },
   },
   {
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
