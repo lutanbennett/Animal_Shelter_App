@@ -10,13 +10,19 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'aal', 'aal2')::text, true);
   sid := public.product_admin_create_shelter('zz-shsed', 'ZZ shsed throwaway');
   reset role;
+  -- Restated 2026-12-23 (#wrtst t6): creating a shelter no longer seeds it; the console's Seed defaults press (seed_shelter_defaults) does. So: empty first, then seeded.
+  select count(*) into n from public.site_pages where shelter_id = sid;
+  if n <> 0 then raise exception 'a new shelter was already seeded: %', n; end if;
+  set local role authenticated;
+  perform public.seed_shelter_defaults(sid);
+  reset role;
 
   select count(*) into n from public.site_pages where shelter_id = sid;
   if n <> 8 then raise exception 'site_pages % <> 8', n; end if;
   select count(*) into n from public.public_stat_switches where shelter_id = sid and show_on_website;
   if n <> 4 then raise exception 'public_stat_switches % <> 4', n; end if;
   select count(*) into n from public.bill_kinds where shelter_id = sid;
-  if n <> 14 then raise exception 'bill_kinds % <> 14', n; end if;
+  if n <> 17 then raise exception 'bill_kinds % <> 17 (0526 added three kinds)', n; end if;
   select count(*) into n from public.bill_kinds c join public.bill_kinds p on p.id = c.parent_id and p.shelter_id = sid where c.shelter_id = sid;
   if n <> 6 then raise exception 'bill_kinds children % <> 6', n; end if;
   select count(*) into n from public.frequency where shelter_id = sid;
@@ -41,13 +47,21 @@ begin
   if c1 <> 'ZZS' then raise exception 'series %', c1; end if;
   select count(*) into n from public.receipt_counters where shelter_id = sid and series = 'ZZS' and next_value = 1;
   if n <> 1 then raise exception 'receipt counter missing'; end if;
+  -- Restated 2026-12-23 (#wrtst t6): since 0462 the series can be corrected while nothing has been issued under it, and is refused once a receipt exists
+  -- or its counter has moved. So: a correction is allowed now, then refused after the counter moves.
+  set local role authenticated;
+  perform public.product_admin_set_shelter_receipts(sid, 'ZZT', '{"TH":{"name":"ZZ"}}'::jsonb);
+  reset role;
+  select receipt_series into c2 from public.shelters where id = sid;
+  if c2 <> 'ZZT' then raise exception 'unissued series was not correctable: %', c2; end if;
+  update public.receipt_counters set next_value = 2 where shelter_id = sid and series = 'ZZT';
   failed := false;
   begin
     set local role authenticated;
     perform public.product_admin_set_shelter_receipts(sid, 'OTHER', '{"TH":{"name":"ZZ"}}'::jsonb);
   exception when others then failed := true; end;
   reset role;
-  if not failed then raise exception 'series change was allowed'; end if;
+  if not failed then raise exception 'series change was allowed after the counter moved'; end if;
 
   -- a non-product-admin is refused
   delete from public.product_admins where user_id = u;
@@ -59,6 +73,6 @@ begin
   reset role;
   if not failed then raise exception 'seed allowed for non product admin'; end if;
 
-  raise exception 'HARNESS OK: site_pages 8, public_stat_switches 4, bill_kinds 14 (6 children), frequency 10, group_origins 0, cards 0, idempotent, receipts ZZS counter 1, series change refused, non product admin refused';
+  raise exception 'HARNESS OK: site_pages 8, public_stat_switches 4, bill_kinds 17 (6 children), frequency 10, group_origins 0, cards 0, idempotent, receipts ZZS counter 1, series correctable until a receipt is issued, then refused, non product admin refused';
 end $$;
 rollback;
