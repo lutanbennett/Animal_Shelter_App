@@ -3343,10 +3343,8 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
    "text": "Rewrite the 184 manual references that name a menu location so they name the page instead",
-   "since": "2026-12-22",
-   "detail": "85 say \"Management →\", 54 \"Settings →\", 22 \"Operations →\" and 23 in or under Settings. They break whatever we do, since Management stops existing as a navigation idea, and naming the page rather than the path is the same conclusion as the navigator's own rule. Expect a conflict-heavy file: src/lib/manual/en.ts is on the house list of files every stream touches."
+   "done": "2026-12-23"
   }
  ],
  "pimem": [
