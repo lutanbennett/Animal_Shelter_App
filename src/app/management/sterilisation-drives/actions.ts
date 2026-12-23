@@ -68,6 +68,23 @@ export async function saveDrive(id: string, fields: DriveFields, requestId: stri
   });
 }
 
+/** The panel's one press: open the drive to the public, or put it back to a draft. A cancelled drive stays as it is. Asks website.content, as saveDrive does. */
+export async function setDriveOpen(id: string, open: boolean, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("desexing.setOpen", write(t), { id: requestId, action: "desexing.setOpen", db: supabase }, async () => {
+    if (!(await allowed())) return refuse(t.common.notAllowed);
+    const { data: row, error: rErr } = await supabase.from("desexing_drives").select("status").eq("id", id).maybeSingle<{ status: string }>();
+    if (rErr) return databaseFailure("desexing.setOpen.load", rErr, t.common);
+    if (!row) return refuse(t.desexingAdmin.errors.notFound);
+    if (row.status === "cancelled") return refuse(t.desexingAdmin.website.cancelled);
+    const { error } = await supabase.from("desexing_drives").update({ status: open ? "open" : "draft" }).eq("id", id);
+    if (error) return databaseFailure("desexing.setOpen", error, t.common);
+    revalidateDrives(id);
+    return { ok: true };
+  });
+}
+
 /** Deleting a drive deletes its sign-ups with it (on delete cascade); the page asks first. */
 export async function deleteDrive(id: string, requestId: string): Promise<ActionResult> {
   const { t } = await getT();

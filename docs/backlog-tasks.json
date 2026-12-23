@@ -920,15 +920,13 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
-   "text": "Same panel on campaigns: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
+   "done": "2026-12-23",
+   "text": "Same panel on campaigns: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events"
   },
   {
    "id": "t4",
-   "state": "buildable",
-   "text": "Same panel on sterilisation drives: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
+   "done": "2026-12-23",
+   "text": "Same panel on sterilisation drives: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events"
   },
   {
    "id": "t5",
