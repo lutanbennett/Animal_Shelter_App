@@ -8,6 +8,8 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
+import { IPaidTick } from "@/components/IPaidTick";
+import { rememberedIPaid, rememberIPaid } from "@/lib/bills/paid-memory";
 import { BillForm, type FormOptions } from "./list/BillForm";
 import { SlipRefField } from "./SlipRefField";
 import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
@@ -40,6 +42,8 @@ export type BillCard = {
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
   /** Photos kept while Google Drive is disconnected, to be filed on this card (0586). */
   heldPhotos: number;
+  /** "I paid for this" on the photo (bills_inbox.paid_by_taker): the bill form starts with the person who took it as the payer. */
+  paidBy: string;
 };
 
 /** What the page worked out for one waiting slip: the suggested bill (slip-match.ts), a warning kind (slip-kind.ts), and bills already holding a slip. */
@@ -73,6 +77,9 @@ export function BillsInbox({
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [held, setHeld] = useState(0);
+  // "I paid for this" on the photos about to be added (#whopd t4). Starts on the person's last choice.
+  const [iPaid, setIPaid] = useState(false);
+  useEffect(() => setIPaid(rememberedIPaid()), []);
   const canAdd = storage.usable || storage.holding;
   const [failed, setFailed] = useState<{ name: string; error: string }[]>([]);
   const busy = progress != null;
@@ -97,7 +104,7 @@ export function BillsInbox({
     const errors: { name: string; error: string }[] = [];
     for (const [i, file] of files.entries()) {
       setProgress({ done: i, total: files.length });
-      const result = await uploadAttachmentFile(t, "/api/bills/new", file, () => {});
+      const result = await uploadAttachmentFile(t, iPaid ? "/api/bills/new?paidByTaker=1" : "/api/bills/new", file, () => {});
       if (result.error) errors.push({ name: file.name, error: result.error });
       else if (result.held) kept += 1;
     }
@@ -130,6 +137,7 @@ export function BillsInbox({
             }}
           />
         </div>
+        <IPaidTick checked={iPaid} onChange={(v) => { rememberIPaid(v); setIPaid(v); }} />
         <p className="text-xs text-muted">{b.addHint}</p>
         {held > 0 && (
           <p role="status" className="text-sm text-foreground">
@@ -530,7 +538,7 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
             cardId={card.id}
             options={options}
             initial={{
-              id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
+              id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "", ...(card.paidBy ? { payer: card.paidBy } : {}),
               lines: (card.lines.length ? card.lines : [{ kindId: (card.maintenanceId && options.kinds.find((k) => k.key === "maintenance")?.id) || "", description: "", amount: "", stockReceiptId: "" }]).map((l) => ({
                 ...l, vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: card.maintenanceId, residentId: "", clinicVisitId: "",
               })),

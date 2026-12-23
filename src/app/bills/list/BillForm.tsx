@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Ban, Plus, Trash2 } from "lucide-react";
@@ -14,6 +14,8 @@ import { formatBahtExact, todayIso } from "@/lib/format";
 import { addVatOffer, lineVat, vatReconciles } from "@/lib/bills/vat";
 import { kindsForSupplier, lineShape, vatPreset, type EntryKind } from "@/lib/bills/entry";
 import { PayerSelect } from "@/components/PayerSelect";
+import { IPaidTick } from "@/components/IPaidTick";
+import { rememberedIPaid, rememberIPaid } from "@/lib/bills/paid-memory";
 import type { Payee } from "@/lib/bills/payer";
 import { LookalikeWarning } from "../LookalikeWarning";
 import { findLookalikeBills, findRepeatInvoice, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
@@ -33,6 +35,8 @@ export type FormOptions = {
   jobs: { id: string; label: string }[];
   /** Who can have paid with their own money (bill_payees()). */
   payees: Payee[];
+  /** The signed-in login's id: the "I paid for this" tick names them as the payer (#whopd t4). */
+  me: string;
   /** Open deposits a Deposit line may settle (any supplier). */
   deposits: { id: string; supplierId: string; date: string; balance: number }[];
 };
@@ -101,6 +105,14 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
   const [pending, startTransition] = useTransition();
 
   const set = (patch: Partial<BillInput>) => setBill((v) => ({ ...v, ...patch }));
+  // "I paid for this" names the signed-in person as the payer; offered only to someone the Who paid list offers (Can pay for things on).
+  const mine = options.me ? `user:${options.me}` : "";
+  const iCanPay = !!mine && options.payees.some((p) => p.kind === "user" && p.id === options.me && p.current);
+  // A new bill starts on the person's last choice. A filed bill, or a card that already says who paid, is left as it is.
+  useEffect(() => {
+    if (!initial?.id && initial?.payer === undefined && iCanPay && rememberedIPaid()) setBill((v) => (v.payer ? v : { ...v, payer: mine }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const lines = bill.lines.filter((l) => !l.unallocated);
   const rest = bill.lines.find((l) => l.unallocated) ?? { ...blankLine(), unallocated: true };
   const setLines = (next: LineInput[], nextRest: LineInput = rest) => set({ lines: [...next, nextRest] });
@@ -235,6 +247,7 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
         </label>
         <PayerSelect payees={options.payees} value={bill.payer ?? ""} onChange={(payer) => set({ payer })} className={inputClass} />
       </div>
+      {iCanPay && <IPaidTick checked={bill.payer === mine} onChange={(v) => { rememberIPaid(v); set({ payer: v ? mine : "" }); }} />}
       <BillDateField precision={bill.precision} value={bill.date} onChange={(precision, date) => set({ precision, date })} />
       {!bill.supplierId && (
         <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">

@@ -256,3 +256,19 @@ export async function deleteContact(id: string, requestId: string): Promise<Acti
     return { ok: true };
   });
 }
+
+/**
+ * "Can pay for things" on a contact (#whopd t3): whether they are listed under Who paid on a bill. It chooses who is listed and
+ * grants nothing. Asks the activity updateContact asks (contacts.directory), which is what the contact page's own control is drawn for.
+ */
+export async function setContactCanPay(id: string, on: boolean, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("contacts.setContactCanPay", write(t), { id: requestId, action: "contacts.setContactCanPay", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "contacts.directory")) return refuse(t.management.errors.managementAccessRequired);
+    const { error } = await supabase.from("contacts").update({ can_pay_for_things: on }).eq("id", id);
+    if (error) return refuse(error.message);
+    revalidateContactPages(id);
+    return { ok: true };
+  });
+}

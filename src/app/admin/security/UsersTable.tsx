@@ -16,6 +16,7 @@ import {
   removeExtraRole,
   restoreUser,
   setUserName,
+  setCanPayForThings,
   updateUserRole,
 } from "./actions";
 import { MAX_NAME_LENGTH } from "@/lib/auth/user-name";
@@ -56,6 +57,8 @@ export type SecurityUser = {
   twoStep: boolean;
   /** Until when their first set-up is open; null when it isn't. */
   twoStepSetupOpen: boolean;
+  /** "Can pay for things" (login_pay_settings, 0615): listed under Who paid on a bill. */
+  canPay: boolean;
 };
 
 export type ClinicOption = { id: string; label: string };
@@ -89,6 +92,7 @@ function UserRow({
   const [modal, setModal] = useState<ModalKind>(null);
   const [pickKey, setPickKey] = useState("");
   const [extraEnds, setExtraEnds] = useState("");
+  const [canPay, setCanPay] = useState(user.canPay);
   const [issuedPassword, setIssuedPassword] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -183,6 +187,17 @@ function UserRow({
         closeModal();
         setMessage({ type: "success", text: t.admin.security.table.nameSaved });
       },
+    );
+  }
+
+  function handleCanPay(next: boolean) {
+    const previous = canPay;
+    setCanPay(next);
+    run(
+      () => send(`canPay:${user.id}:${next}`, (id) => setCanPayForThings(user.id, next, id)),
+      t.repayPeople.canPayFailed,
+      () => setMessage({ type: "success", text: t.repayPeople.canPaySaved }),
+      () => setCanPay(previous),
     );
   }
 
@@ -371,6 +386,12 @@ function UserRow({
 
         {/* Two-step state and the less-used actions */}
         <div className="flex items-center justify-between gap-3 lg:justify-end">
+          {!archived && (
+            <label className="flex items-center gap-1.5 text-xs text-foreground" title={t.repayPeople.canPayHelp}>
+              <input type="checkbox" name={`can-pay-${user.id}`} checked={canPay} disabled={isPending} onChange={(e) => handleCanPay(e.target.checked)} />
+              {t.repayPeople.canPay}
+            </label>
+          )}
           <span
             className={
               user.twoStep

@@ -15,7 +15,7 @@ import { todayIso } from "@/lib/format";
 import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
 
 type Up = { id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string };
-type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown };
+type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown; paidByTaker?: boolean };
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -53,7 +53,7 @@ export async function fileOlderType(
     if (!mayFileBill(perms, "bill_inbox")) return refuse(t.photos.errors.notAuthorized, 403);
     const billDate = postedBillDate(input.billDate, input.datePrecision, todayIso());
     if (!billDate) return refuse(t.uploads.errors.dateTakenInvalid, 400);
-    const { data: card, error: cardError } = await supabase.from("bills_inbox").insert({}).select("id").limit(1).returns<{ id: string }[]>();
+    const { data: card, error: cardError } = await supabase.from("bills_inbox").insert(input.paidByTaker ? { paid_by_taker: true } : {}).select("id").limit(1).returns<{ id: string }[]>();
     const cardId = card?.[0]?.id;
     if (cardError || !cardId) return refuse(cardError?.message ?? t.uploads.errors.couldNotStartBill, 500);
     const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));

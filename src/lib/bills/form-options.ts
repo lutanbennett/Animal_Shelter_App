@@ -51,7 +51,8 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
       ? supabase.from("maintenance_job_picker").select("id, job_code, title").order("updated_at", { ascending: false }).limit(100).returns<{ id: string; job_code: string; title: string }[]>()
       : Promise.resolve({ data: [] as { id: string; job_code: string; title: string }[], error: null }),
     allRows<{ id: string; resident_id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels }>((from, to) => supabase.rpc("bill_visit_picker").range(from, to)),
-    supabase.rpc("bill_payees"),
+    loadPayees(supabase),
+    supabase.auth.getUser(),
   ]);
   const deposits = await loadOpenDeposits(supabase);
   const declared = kindsBySupplier(declaredResult.data ?? []);
