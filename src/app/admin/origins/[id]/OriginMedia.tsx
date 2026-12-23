@@ -78,7 +78,6 @@ export function OriginMedia({ originId, items, canEdit }: { originId: string; it
             {item.media_kind === "video" ? (
               <video src={videoUrl(item.drive_file_id)} poster={driveImageUrl(item.drive_file_id, 400)} controls playsInline preload="none" className="w-full rounded bg-black" />
             ) : (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={driveImageUrl(item.drive_file_id, 400)} alt={item.file_name ?? ""} className="w-full rounded" />
             )}
             {canEdit && (
