@@ -28,7 +28,6 @@ import type { ProjectFolder, ProjectFolderPath, ProjectPhoto } from "@/lib/proje
 import {
   deleteProjectFolder,
   renameProjectFolder,
-  setProjectFolderPublic,
   updateProjectFolderInfo,
 } from "../actions";
 import { FolderGrid, folderDisplayName } from "../FolderGrid";
@@ -96,7 +95,6 @@ export function FolderView({
   // One per action: an id kept from an unknown rename sent to another action is refused by claim_write_request().
   const saveRename = useWriteCall();
   const saveInfo = useWriteCall();
-  const savePublic = useWriteCall();
   const saveDelete = useWriteCall();
   const [error, setError] = useState<string | null>(null);
   const [driveWarning, setDriveWarning] = useState<string | null>(null);
@@ -331,22 +329,6 @@ export function FolderView({
                       row={summaryTranslation}
                       canManage={canManageTranslations}
                     />
-                  )}
-                  {canPublish && (
-                    <label className="flex items-center gap-2 border-t border-border pt-3 text-sm text-foreground">
-                      <input
-                        type="checkbox"
-                        checked={isPublic}
-                        disabled={isPending}
-                        onChange={(e) => {
-                          const to = e.target.checked;
-                          setPublicOverride({ from: folder.is_public, to });
-                          run(() => savePublic((requestId) => setProjectFolderPublic(folder.id, to, requestId)));
-                        }}
-                        className="h-4 w-4 accent-primary"
-                      />
-                      {info.showOnWebsite}
-                    </label>
                   )}
                   <p className="text-xs text-muted">
                     {info.created(formatDate(folder.created_at, locale))}

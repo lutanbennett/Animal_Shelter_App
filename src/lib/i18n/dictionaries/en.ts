@@ -9988,6 +9988,27 @@ const en = {
   },
 
   projects: {
+    website: {
+      heading: "Put this on the website",
+      live: "This project is on the website.",
+      ready: "Everything is ready. Press Show on the website.",
+      left: (n: number) => (n === 1 ? "1 thing left before this is public." : n + " things left before this is public."),
+      done: "Done",
+      todo: "Still to do",
+      cover: "A cover photo is chosen and approved",
+      coverHow: "Choose the cover in the photos below",
+      photosDone: "Every photo is approved",
+      photosWaiting: (n: number) => (n === 1 ? "1 photo is waiting for approval" : n + " photos are waiting for approval"),
+      approvePhotos: "Approve the photos",
+      wordsDone: "The words are approved",
+      wordsWaiting: "The words have not been read yet",
+      wordsPrivate: "The words are kept private",
+      needsApprover: "Waiting for someone who can approve",
+      published: "On the website",
+      notPublished: "Not on the website yet",
+      publish: "Show on the website",
+      unpublish: "Take off the website",
+    },
     pageTitle: "Projects",
     pageSubtitle:
       "Photos and stories from the shelter's work, filed by category like a folder tree.",

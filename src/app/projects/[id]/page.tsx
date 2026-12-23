@@ -12,6 +12,7 @@ import {
 } from "@/lib/projects/queries";
 import { loadTranslations } from "@/lib/translations/queries";
 import { FolderView } from "./FolderView";
+import { ProjectWebsitePanel } from "./ProjectWebsitePanel";
 
 /**
  * /projects/[id] — one folder at any level of the tree: its breadcrumb,
@@ -41,6 +42,21 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
     loadTranslations(supabase, "attachments", photos.photos.map((p) => p.id), /* #intpl: the editor panel shows Thai until it can choose a language */ "th"),
   ]);
 
+  // The panel replaces the bar and the show-on-website tick for a project folder (a category is never public).
+  const [{ data: textRow }, { data: waiting }] = await Promise.all([
+    supabase.from("project_folders").select("text_approval").eq("id", id).maybeSingle<{ text_approval: string | null }>(),
+    supabase
+      .from("attachments")
+      .select("id")
+      .eq("owner_type", "project")
+      .eq("owner_id", id)
+      .is("approved_at", null)
+      .is("private_only_at", null)
+      .returns<{ id: string }[]>(),
+  ]);
+  const waitingPhotoIds = (waiting ?? []).map((r) => r.id);
+  const hasCover = !!folder.cover_attachment_id && !waitingPhotoIds.includes(folder.cover_attachment_id);
+
   const error = children.error ?? photos.error;
 
   return (
@@ -50,7 +66,20 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
           {t.projects.couldntLoad}: {error}
         </p>
       )}
-      {folder && <TextApprovalBar kind="project" id={folder.id} />}
+      {folder.parent_folder_id ? (
+        <ProjectWebsitePanel
+          folderId={folder.id}
+          published={folder.is_public}
+          hasCover={hasCover}
+          waitingPhotoIds={waitingPhotoIds}
+          textState={textRow?.text_approval ?? null}
+          canApprovePhotos={can(perms, "photos.approve")}
+          canApproveText={can(perms, "text.approve")}
+          canPublish={can(perms, "projects.publish")}
+        />
+      ) : (
+        <TextApprovalBar kind="project" id={folder.id} />
+      )}
       <FolderView
         folder={folder}
         path={path}
