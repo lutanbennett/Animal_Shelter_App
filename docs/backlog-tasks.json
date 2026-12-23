@@ -3758,14 +3758,6 @@
    "since": "2026-12-23"
   }
  ],
- "rjadm": [
-  {
-   "id": "t1",
-   "text": "Find which /admin/... page and card make staff and volunteer pass. If intended, rewrite the case card-shaped (a login holding exactly that card) instead of a role snapshot; if not, file what is wrong.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
  "cpdup": [
   {
    "id": "t1",
@@ -3836,14 +3828,6 @@
   {
    "id": "t1",
    "text": "A migration putting the seed_shelter_defaults call back in product_admin_create_shelter; take both harnesses off STALE.json once they pass. Needs a migration. Also decide whether existing empty shelters on test need seeding.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
- "hrsix": [
-  {
-   "id": "t1",
-   "text": "Diagnose each of the six as #wrtst t6 did: restate the out-of-date ones, write up any real fault for filing, retire any that prove something that no longer exists.",
    "state": "buildable",
    "since": "2026-12-23"
   }
