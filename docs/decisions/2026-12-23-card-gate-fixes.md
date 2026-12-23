@@ -39,3 +39,10 @@ their own entries and cards.
 | `website_photos` only | `/no-access` | |
 | Admin | | opens |
 | `edit_reference_types` only (a Settings card) | | `/no-access` |
+
+## A visible side effect of `#rmtab`, found by the lint gate
+
+`check-home-screens.mjs` pinned a volunteer's home as Residents and Enclosures and nothing else. Admitting `resident.record` read to
+the Remembered names route gives that login a Remembered names tile (Animal names tab, read only; Forget still asks `resident.record` edit).
+That is what the task asked for ("let the route admit any of the three tabs' cards"), so the pin was updated, not the route. If Lutan
+does not want every resident reader to see that page, the narrowing is a card of its own (needs a migration), not a route change.
