@@ -323,6 +323,7 @@ const en = {
     zones: "Zones",
     facilityMap: "Facility map",
     immunizationTypes: "Immunization Types",
+    origins: "Origins",
     procedureTypes: "Procedure Types",
     bloodTestTypes: "Blood Test Types",
     frequencies: "Frequencies",
@@ -437,6 +438,7 @@ const en = {
       addProjectPhotos: "Add project photos",
       publishProjects: "Publish project folders",
       correctStock: "Correct a stock figure",
+      editOrigins: "Edit origins",
       editReferenceTypes: "Edit reference lists",
       showMedicalPhotos: "Show medical photos in appeals",
       publishShelterFriends: "Publish Shelter Friends",
@@ -2639,6 +2641,8 @@ const en = {
         facilityMap: "Draw each enclosure and zone on the shelter's plans, so the map on Enclosures shows them.",
         immunizationTypes:
           "The vaccines tracked per resident, and how often each one has to be repeated.",
+        origins:
+          "Where groups of animals came from: fix a misspelt name, set the date, tell the story, add rescue photos and videos.",
         procedureTypes:
           "The kinds of procedure staff and doctors pick from when logging one, and where duplicates get merged.",
         bloodTestTypes:
@@ -3901,6 +3905,20 @@ const en = {
         costInvalid: "Cost must be a number of baht, 0 or more. Leave it blank if it isn't priced yet.",
         invalidInterval: "Invalid interval.",
       },
+    },
+    origins: {
+      title: "Origins",
+      subtitle: "Where a group of animals came from. Residents are linked to an origin at intake, so a misspelt one is fixed here. The story and the photos and videos belong to the origin and are not copied onto each animal.",
+      couldntLoad: "Couldn't load origins",
+      noOrigins: "No origins yet. They are made when an animal is registered.",
+      residentsCount: (n: number) => (n === 1 ? "1 resident" : n + " residents"),
+      open: "Open",
+      back: "All origins",
+      notFound: "That origin doesn't exist.",
+      form: { name: "Name", date: "Date", story: "Story", storyHint: "What happened: where the animals were found and how they came to the shelter. Shown to staff only for now.", save: "Save", saving: "Saving…" },
+      saved: "Saved.",
+      errors: { nameRequired: "An origin needs a name.", dateInvalid: "The date isn't a valid date.", notAllowed: "This login can't change origins." },
+      media: { title: "Photos and videos", empty: "No photos or videos yet.", addPhoto: "Add a photo", addVideo: "Add a video", uploading: "Uploading…", remove: "Remove", removeConfirm: "Remove this from the origin?", note: "These show on this page only, never on an animal's own gallery. Nothing here is public." },
     },
     procedureTypes: {
       title: "Procedure Types",

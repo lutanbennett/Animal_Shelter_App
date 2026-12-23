@@ -1036,6 +1036,17 @@ export const ROUTES: readonly RouteEntry[] = [
     hub: { hub: "settings", at: 14 },
   },
   {
+    // Settings → Origins (0609, #ostry): the list and each origin's own page below it. Card edit_origins.
+    path: "/admin/origins",
+    activity: "reference.origins",
+    icon: SECTION_ICONS.diet,
+    label: (t) => t.nav.origins,
+    device: "any",
+    menu: false,
+    hub: { hub: "settings", at: 19 },
+    tiles: [{ section: "settings", at: 19, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.origins, phoneNote: true }],
+  },
+  {
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
     path: "/admin/units",
     activity: "reference.types",
