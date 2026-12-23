@@ -133,6 +133,6 @@ Automated checks by: Claude  Date: 2026-12-23
 
 ### Manual verification
 
-n/a: a one-box filter driven in both languages; nothing needs a person's eyes
+Manual verification by: n/a: a one-box filter driven in both languages; nothing needs a person's eyes
 
 Result: pass
