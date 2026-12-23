@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/ActionButton";
+import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { setOriginArchived } from "../actions";
 
@@ -17,6 +18,7 @@ export function ArchiveButton({ id, archived }: { id: string; archived: boolean 
         <ActionButton
           type="button"
           variant="secondary"
+          icon={archived ? ACTION_ICONS.restore : ACTION_ICONS.archive}
           disabled={pending}
           onClick={() =>
             start(async () => {
