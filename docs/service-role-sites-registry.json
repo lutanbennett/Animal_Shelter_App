@@ -177,6 +177,11 @@
       "reason": "The target login must belong to the acting shelter (userInActingShelter: holds a role here, or none anywhere) before anything is done to it; roles come from givableRole, which is shelter-scoped, and user_roles writes carry the shelter."
     },
     {
+      "id": "src/app/admin/security/actions.ts#setCanPayForThings",
+      "classification": "filtered",
+      "reason": "The target login must belong to the acting shelter (userInActingShelter) before anything is done to it, and the login_pay_settings upsert names the acting shelter (actingShelterId) in its own row; Admin-only (refuseUnlessAdmin)."
+    },
+    {
       "id": "src/app/admin/security/actions.ts#approveAccessRequest",
       "classification": "filtered",
       "reason": "The target login must belong to the acting shelter (userInActingShelter: holds a role here, or none anywhere) before anything is done to it; roles come from givableRole, which is shelter-scoped, and user_roles writes carry the shelter."
