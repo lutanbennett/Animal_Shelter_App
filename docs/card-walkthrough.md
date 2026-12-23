@@ -105,10 +105,10 @@ Result: pending
 
 ## Record a Delivery (`record_delivery`)
 
-- Opens: `/deliveries`
+- Opens: `/deliveries/new`
 
 0. Sign in with `--cards record_delivery`. The home screen shows the **Record a Delivery** tile (or the tile of a card that includes it).
-1. Open `/deliveries`: it loads.
+1. Open `/deliveries/new`: it loads.
 2. **Do:** Record a delivery. Use a disposable record named `walk-record_delivery`. **Read-back:** it is the first row of Recent deliveries on /deliveries after the save (six steps: what arrived, item, amount, day, details, check). It does not change the stock count; usage on /management/stock-usage and the forecast on /management/purchasing read it, and a card-only login is refused there (answered 2026-10-23).
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
