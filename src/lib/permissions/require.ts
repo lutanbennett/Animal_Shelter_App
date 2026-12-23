@@ -6,6 +6,7 @@ import { can, type Permissions } from "./can";
 import { loadPermissions } from "./load";
 import type { Level, LevelKey, ReadOnlyKey, YesNoKey } from "./catalogue";
 import { opensAnyInHub, type HubPageKey } from "@/lib/menu/hub-pages";
+import { loadNavLayout } from "@/lib/menu/nav-layout-load";
 import { canOpen, opensAnyIn, routeFor, type Section } from "./routes";
 
 /**
@@ -114,7 +115,7 @@ export async function requireAnyPageInHub(key: HubPageKey): Promise<Guarded> {
   if (!user) redirect("/login");
 
   const perms = await loadPermissions();
-  if (!perms || !opensAnyInHub(perms, key)) refuseFor(perms);
+  if (!perms || !opensAnyInHub(perms, key, await loadNavLayout(supabase))) refuseFor(perms);
 
   return { supabase, user, perms };
 }

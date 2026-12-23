@@ -88,6 +88,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/",
   "/about",
   "/account/home-screen-icons",
+  "/account/nav-layout",
   "/account/password",
   "/admin",
   "/admin/assistant",

@@ -1,0 +1,157 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useWriteCall } from "@/lib/use-write-form";
+import type { HubKey } from "@/lib/permissions/routes";
+import { boxesOf, deleteReplica, EMPTY_LAYOUT, moveItem, replicateItem, rowsFromLayout, type NavLayout } from "@/lib/menu/nav-layout";
+import { saveNavLayout } from "./actions";
+
+type Item = { path: string; label: string };
+
+/**
+ * The hubs as boxes. Drag a page by its handle into another box to move it; Replicate puts the same page in one more box;
+ * Delete is drawn only on a replica, never on an original, so every page is always in exactly one box of its own.
+ * Everything here is held in the browser until Save; Reset to default clears it.
+ */
+export function NavLayoutEditor({
+  items,
+  defaults,
+  layout: initial,
+  hubs,
+}: {
+  items: Item[];
+  defaults: Record<string, HubKey>;
+  layout: NavLayout;
+  hubs: { key: HubKey; title: string }[];
+}) {
+  const { t } = useI18n();
+  const n = t.account.navLayout;
+  const save = useWriteCall();
+  const router = useRouter();
+  const [layout, setLayout] = useState<NavLayout>(initial);
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+
+  const commit = (next: NavLayout) => {
+    setLayout(next);
+    setMessage(null);
+  };
+  const persist = (next: NavLayout) =>
+    start(async () => {
+      setError(null);
+      const r = await save((id) => saveNavLayout(id, rowsFromLayout(next)));
+      if (r.ok) {
+        setMessage(n.saved);
+        router.refresh();
+      } else setError(("error" in r && r.error) || n.failed);
+    });
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {hubs.map((hub) => {
+          const here = items.filter((i) => boxesOf(layout, defaults, i.path).includes(hub.key));
+          return (
+            <section
+              key={hub.key}
+              aria-label={hub.title}
+              data-hub={hub.key}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragging) commit(moveItem(layout, defaults, dragging, hub.key));
+                setDragging(null);
+              }}
+              className="flex min-h-32 flex-col gap-2 rounded-lg border border-border bg-surface p-3"
+            >
+              <h2 className="text-base font-semibold text-foreground">{hub.title}</h2>
+              <ul className="flex flex-col gap-2">
+                {here.map((item) => {
+                  const isReplica = (layout.replicas[item.path] ?? []).includes(hub.key);
+                  const others = hubs.filter((h) => !boxesOf(layout, defaults, item.path).includes(h.key));
+                  return (
+                    <li
+                      key={item.path}
+                      data-path={item.path}
+                      data-replica={isReplica ? "yes" : "no"}
+                      draggable={!isReplica}
+                      onDragStart={() => setDragging(item.path)}
+                      className="flex flex-wrap items-center gap-2 rounded border border-border bg-background px-2 py-1 text-sm"
+                    >
+                      <span className="flex-1 text-foreground">
+                        {item.label}
+                        {isReplica ? <span className="ml-1 text-muted">({n.replica})</span> : null}
+                      </span>
+                      {!isReplica && others.length > 0 ? (
+                        <select
+                          aria-label={`${n.moveTo}: ${item.label}`}
+                          value=""
+                          onChange={(e) => e.target.value && commit(moveItem(layout, defaults, item.path, e.target.value as HubKey))}
+                          className="rounded border border-border bg-surface px-1 py-0.5"
+                        >
+                          <option value="">{n.moveTo}…</option>
+                          {others.map((h) => (
+                            <option key={h.key} value={h.key}>{h.title}</option>
+                          ))}
+                        </select>
+                      ) : null}
+                      {others.length > 0 ? (
+                        <select
+                          aria-label={`${n.replicate}: ${item.label}`}
+                          value=""
+                          onChange={(e) => e.target.value && commit(replicateItem(layout, defaults, item.path, e.target.value as HubKey))}
+                          className="rounded border border-border bg-surface px-1 py-0.5"
+                        >
+                          <option value="">{n.replicate}…</option>
+                          {others.map((h) => (
+                            <option key={h.key} value={h.key}>{h.title}</option>
+                          ))}
+                        </select>
+                      ) : null}
+                      {isReplica ? (
+                        <button
+                          type="button"
+                          onClick={() => commit(deleteReplica(layout, item.path, hub.key))}
+                          className="rounded border border-border px-2 py-0.5 text-danger hover:bg-surface-hover"
+                        >
+                          {n.delete}
+                        </button>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => persist(layout)}
+          className="rounded bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+        >
+          {n.save}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            commit(EMPTY_LAYOUT);
+            persist(EMPTY_LAYOUT);
+          }}
+          className="rounded border border-border px-3 py-2 text-sm text-foreground hover:bg-surface-hover disabled:opacity-60"
+        >
+          {n.reset}
+        </button>
+        {message ? <span role="status" className="text-sm text-muted">{message}</span> : null}
+        {error ? <span role="alert" className="text-sm text-danger">{error}</span> : null}
+      </div>
+    </div>
+  );
+}

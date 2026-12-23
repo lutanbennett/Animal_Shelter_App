@@ -98,6 +98,14 @@ export function AccountMenu({
             {t.header.homeScreenIcons}
           </Link>
           <Link
+            href="/account/nav-layout"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="rounded py-1 text-foreground underline hover:text-primary"
+          >
+            {t.header.yourMenuLayout}
+          </Link>
+          <Link
             href="/manual"
             role="menuitem"
             onClick={() => setOpen(false)}

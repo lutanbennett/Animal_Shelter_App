@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAnyPageInHub } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { hubPageTiles, isHubPageKey, parentOf } from "@/lib/menu/hub-pages";
+import { loadNavLayout } from "@/lib/menu/nav-layout-load";
 import { SectionTiles } from "@/components/SectionTiles";
 
 /**
@@ -15,9 +16,9 @@ import { SectionTiles } from "@/components/SectionTiles";
 export default async function HubPage(props: PageProps<"/hub/[hub]">) {
   const { hub } = await props.params;
   if (!isHubPageKey(hub)) notFound();
-  const { perms } = await requireAnyPageInHub(hub);
+  const { perms, supabase } = await requireAnyPageInHub(hub);
   const { t } = await getT();
-  const tiles = hubPageTiles(perms, hub, t);
+  const tiles = hubPageTiles(perms, hub, t, await loadNavLayout(supabase));
   const parent = parentOf(hub);
 
   return (
