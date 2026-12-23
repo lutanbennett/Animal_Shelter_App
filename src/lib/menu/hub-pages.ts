@@ -25,6 +25,12 @@ export function parentOf(key: HubPageKey): HubKey | undefined {
   return key in SUB_HUBS ? SUB_HUBS[key as SubHubKey] : undefined;
 }
 
+/** Pages reached from another page of the same subject, so a hub does not draw them (the sidebar still lists them). */
+const SUB_PAGES: ReadonlySet<string> = new Set([
+  "/bills/new", "/bills/settings", "/bills/import", "/bills/utilities", "/bills/vet-costs",
+  "/enclosures/playing-cards", "/management/suppliers/remembered-names",
+]);
+
 type Placed = { route: RouteEntry; at: number; sub?: SubHubKey; hub: HubKey };
 
 function placements(): Placed[] {
@@ -42,7 +48,7 @@ export function opensAnyInHub(perms: Permissions | null | undefined, key: HubPag
   return placements().some((p) => (key in SUB_HUBS ? p.sub === key : p.hub === key) && opens(perms, p.route));
 }
 
-/** A page's tile: the sentence it already had on a landing; a page that never had a tile is drawn only inside a sub-hub, with none. */
+/** A page's tile: the sentence it already had on a landing; a page that never had one is drawn with its label alone. */
 function tileOf(route: RouteEntry, t: Dictionary): SectionTile | null {
   const spec = route.tiles?.[0];
   return {
@@ -59,8 +65,8 @@ export function hubPageTiles(perms: Permissions | null | undefined, key: HubPage
   const isSub = key in SUB_HUBS;
   const mine = placements()
     .filter((p) => (isSub ? p.sub === key : p.hub === key && !p.sub))
-    // A page without a sentence of its own is a sub-page reached from its parent page; it is drawn only inside a sub-hub.
-    .filter((p) => isSub || p.route.tiles?.length)
+    // A page with no sentence of its own is still a tile (label only) unless it is a sub-page reached from its parent page.
+    .filter((p) => isSub || p.route.tiles?.length || !SUB_PAGES.has(p.route.path))
     .filter((p) => opens(perms, p.route))
     .sort((a, b) => a.at - b.at);
   const seen = new Set<string>();

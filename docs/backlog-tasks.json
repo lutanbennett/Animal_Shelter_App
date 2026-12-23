@@ -3356,17 +3356,16 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
    "text": "Six hubs replace the three: Residents, Money, Place and things, People, Public face, The shelter - with Settings dissolved into the subjects, Medical and Set up as sub-hubs, and never a third level",
    "since": "2026-12-22",
-   "detail": "SectionTiles already carries grouping (#adnav, 2026-12-07), so a subject hub is the Operations page with a different list. A setting sits with the thing it configures - vaccination types under Medical, diets under feeding, enclosures under Place and things - so only genuine plumbing stays in The shelter. A group becomes its own nav page only past about eight tiles or when it already has sub-pages (Bills, Who does what, Set up). Suppliers go under Money, not People: supplier appears in 27 files under bills/ and 34 under management/ against 4 in deliveries and 3 in contacts, and the rule it implies is that an organisation lives with the work it is part of."
+   "detail": "SectionTiles already carries grouping (#adnav, 2026-12-07), so a subject hub is the Operations page with a different list. A setting sits with the thing it configures - vaccination types under Medical, diets under feeding, enclosures under Place and things - so only genuine plumbing stays in The shelter. A group becomes its own nav page only past about eight tiles or when it already has sub-pages (Bills, Who does what, Set up). Suppliers go under Money, not People: supplier appears in 27 files under bills/ and 34 under management/ against 4 in deliveries and 3 in contacts, and the rule it implies is that an organisation lives with the work it is part of.",
+   "done": "2026-12-23"
   },
   {
    "id": "t3",
    "state": "buildable",
    "text": "A sidebar heading opens its hub; retire the 79-link accordion and the Operations and Management top links",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t2",
    "detail": "The accordion was a December answer to a problem the home page answers better, and it can only ever show a label - which is no help to the person who does not know the name. The hub page carries a sentence of description per entry, which is why browsing belongs there. Operations and Management stop existing as navigation ideas: they are audiences (field work versus office work), not subjects, and a shelter that names its roles whatever it likes cannot be expected to know which of the two its job lives in."
   },
   {
@@ -3388,7 +3387,6 @@
    "state": "buildable",
    "text": "Residents opens the resident list with its subject tiles on that same page",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t2",
    "detail": "The sidebar already has a Residents link to the animal list, so a Residents subject would otherwise give two entries of the same name. They become one page, and the most-opened page in the app does not move a click further away."
   },
   {
@@ -3396,7 +3394,6 @@
    "state": "buildable",
    "text": "Personal navigation layout: the hubs as boxes, drag an item between them, Replicate to put one in more than one box, Delete only ever on a replica",
    "since": "2026-12-22",
-   "blockedBy": "nvsix.t2",
    "detail": "His design, 2026-12-22: \"a page that has the groupings in boxes and the user can drop and drag items from one box to another to change their nav hubs, it would also need a replicate button to allow them to replicate a nav item to add it to more than one box but delete would only work for a replicated nav item not the original\". Keyed to the login that changed it, so it can deny nobody anything. Because drag moves an original and delete cannot touch one, every original is always in exactly one box and his \"all items must be shown\" rule holds by construction - there is no layout the editor can express that strands a page. One small table keyed on the login, the same shape as the two that landed on 2026-12-21 for pins and recent visits. A replica is the same page, not a copy that can drift. The layout never widens access: a row for a page the cards do not open is simply not drawn, as pins are re-checked at render - for Admin the case cannot arise, and the check is there so this extends to other roles later without a redesign."
   },
   {

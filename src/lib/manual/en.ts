@@ -148,6 +148,18 @@ const manual: Manual = {
           ],
         },
         {
+          id: "subject-pages",
+          everyone: true,
+          title: "Finding a page by its subject",
+          path: "Menu \u2192 a subject heading \u2192 Open the page for this subject",
+          steps: [
+            "In the left-hand menu each heading is a subject: Residents, Money, Place and things, People, Public face, The shelter. Open one and choose Open the page for this subject.",
+            "The page shows a tile for every page you may open under that subject, with a sentence on what it is for. Use it when you do not know what a page is called.",
+            "Residents has a Medical tile and The shelter has a Set up tile. Each opens a page of its own, and that is as deep as it goes.",
+            "You only see tiles for pages your cards open, and a subject you have no pages in shows no page at all.",
+          ],
+        },
+        {
           id: "print-manual",
           everyone: true,
           title: "Printing this manual",
