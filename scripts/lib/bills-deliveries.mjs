@@ -35,6 +35,21 @@ export function readIngredientMap(text) {
   return out;
 }
 
+/**
+ * Confirmed aliases from stock_item_names ([{ alias, ingredient }], #lrnnm t6) first, then the file's map for any alias the table does not hold.
+ * Tidied alike (lower-cased, trimmed) so a table alias wins over the same file alias. Returns null when both are empty.
+ */
+export function mergeConfirmedAliases(confirmed, fileMap) {
+  const out = []; const seen = new Set();
+  for (const m of [...(confirmed ?? []), ...(fileMap ?? [])]) {
+    const alias = String(m.alias ?? "").trim().toLowerCase();
+    if (!alias || seen.has(alias)) continue;
+    seen.add(alias);
+    out.push({ alias, ingredient: m.ingredient });
+  }
+  return out.length ? out : null;
+}
+
 /** The ingredient a name part names: the longest matching alias, or why not. */
 export function matchIngredient(name, map) {
   const n = name.toLowerCase();

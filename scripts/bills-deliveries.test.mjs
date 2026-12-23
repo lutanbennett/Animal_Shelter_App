@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readIngredientMap, matchIngredient, readDeliveryLine, planDeliveries, deliverySql } from "./lib/bills-deliveries.mjs";
+import { readIngredientMap, matchIngredient, readDeliveryLine, planDeliveries, deliverySql, mergeConfirmedAliases } from "./lib/bills-deliveries.mjs";
 
 // Every name and figure here is invented.
 const map = readIngredientMap("alias,ingredient\nbrand a,Kibble\nkibble,Kibble\nchicken,Chicken\nbrand a chicken,Chicken\nrice,Rice\n");
@@ -69,4 +69,10 @@ test("planDeliveries attaches deliveries only to a dated, named-supplier, unacco
   const sql = deliverySql(entries);
   assert.ok(!/cost|amount/.test(sql.replace(/bill_date/g, "")), "no money on the receipt or the header");
   assert.equal(deliverySql([{ p_bill: bill }]), "");
+});
+
+test("confirmed aliases are read first and the file only fills the gaps (#lrnnm t6)", () => {
+  const merged = mergeConfirmedAliases([{ alias: " Brand A ", ingredient: "Chicken" }], readIngredientMap("alias,ingredient\nbrand a,Kibble\nrice,Rice\n"));
+  assert.deepEqual(merged, [{ alias: "brand a", ingredient: "Chicken" }, { alias: "rice", ingredient: "Rice" }]);
+  assert.equal(mergeConfirmedAliases([], null), null);
 });
