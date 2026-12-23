@@ -19,7 +19,6 @@
   "0438_product_admin_shelter_access.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
   "0511_bill_date_precision_harness.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
   "0519_bills_audit_void_vat_harness.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
-  "0523_supplier_kinds_harness.sql": "UNDIAGNOSED failure, may be stale or a real fault: null value in column \\\"vat_rule\\\" of relation \\\"bill_kinds\\\" violates not-null constraint DETAIL:  Failing row",
   "0526_one_bill_path_harness.sql": "UNDIAGNOSED failure, may be stale or a real fault: vet supplier medication VAT preset or override wrong CONTEXT:  PL/pgSQL function inline_code_block line 73 at",
   "0530_bill_receiving_harness.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); column. Not diagnosed individually",
   "0532_maintenance_bill_lines_harness.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
