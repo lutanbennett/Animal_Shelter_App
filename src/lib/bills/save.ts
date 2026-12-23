@@ -179,6 +179,12 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
     },
     p_lines: lines,
   };
+  // A slip made into a bill: the supplier a person chose for the payee name printed on it is the correction (#lrnnm t3). Read before the card is filed.
+  let slipPayee = "";
+  if (cardId && fromSlip && input.supplierId) {
+    const { data: card } = await supabase.from("bills_inbox").select("slip_payee").eq("id", cardId).maybeSingle<{ slip_payee: string | null }>();
+    slipPayee = (card?.slip_payee ?? "").trim();
+  }
   const { data: id, error } = cardId && fromSlip
     ? await supabase.rpc("make_bill_from_slip", { p_card: cardId, p_bill: args.p_bill, p_lines: args.p_lines })
     : cardId
@@ -186,6 +192,12 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
     : await supabase.rpc("save_bill", { p_bill: args.p_bill, p_lines: args.p_lines });
   if (error) return { ok: false, error: dbRefusal("bills.saveBill", error, t).error };
 
+  if (slipPayee && can(await loadPermissions(), "suppliers.directory", "edit")) {
+    // A second step that never undoes the bill. Insert only: a name already held for this supplier (typed, or the suggestion the person
+    // kept) conflicts and is left alone; one held for another supplier makes two, which later asks a question. Asks what the insert
+    // policy asks (suppliers.directory, 0573); without it nothing is learned.
+    await supabase.from("supplier_payees").insert({ name: slipPayee, supplier_id: input.supplierId, is_processor: false, source: "learned" });
+  }
   const written: string[] = [];
   if (readings.some(Boolean)) {
     // save_bill keeps the entered lines in the order sent; the unallocated one is separate.
