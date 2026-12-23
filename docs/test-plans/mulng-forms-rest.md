@@ -14,7 +14,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-23 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | ed7eb0d71 |
 
 ## 1. Scope and risk
 
@@ -43,10 +43,10 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with the gates line, every exit code 0:
 
 ```
-=== gates: typecheck exited 0 after 235s
-=== gates: lint exited 0 after 248s
-=== gates: test exited 0 after 96s
-=== gates: build exited 0 after 227s
+=== gates: typecheck exited 0 after 46s
+=== gates: lint exited 0 after 193s
+=== gates: test exited 0 after 91s
+=== gates: build exited 0 after 122s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR - n/a: not yet — the PR does not exist at this commit
@@ -227,7 +227,7 @@ illegible one is a red people learn to ignore.
 
 - [ ] The manual list above is empty — n/a: nothing needs a person to look
 
-Manual verification by: n/a: no surface a person must look at; Thai-only path driven headless
+Manual verification by: n/a: no surface a person must look at; driven headless on dev (website tagline, new diet, new feature: saved, reloaded, read back)
 
 ### Result
 
