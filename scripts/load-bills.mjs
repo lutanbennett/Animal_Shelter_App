@@ -30,7 +30,7 @@ import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
 const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
 const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
-const { readIngredientMap, planDeliveries } = await import("./lib/bills-deliveries.mjs");
+const { readIngredientMap, planDeliveries, mergeConfirmedAliases } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, invoiceRepeats, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { planFolds, applyFolds, foldRowsFromCsv } = await import("./lib/bills-fold.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
@@ -95,7 +95,8 @@ const h = rows[0];
 const wanted = [...new Set(rows.slice(1).map((r) => r[h.indexOf("account")]).filter(Boolean))];
 
 // ---- the database as it is ----
-const ingredientMap = flag("--ingredients") ? readIngredientMap(readFileSync(flag("--ingredients"), "utf8")) : null;
+const fileIngredientMap = flag("--ingredients") ? readIngredientMap(readFileSync(flag("--ingredients"), "utf8")) : null;
+let ingredientMap = fileIngredientMap;
 const [kinds, places, suppliers, locations, accountsRaw, [{ n: existing }], users] = await Promise.all([
   query(`select id, key, label, parent_id, behaviour, sort, archived_at from bill_kinds where ${S}`),
   query(`select id, name, archived_at from premises where ${S}`),
@@ -151,6 +152,9 @@ try {
 let deliveryPlan = null;
 if (ingredientMap || [...lines.values()].some((ls) => ls.some((l) => l.product))) {
   const held = await query(`select id, name, unit from diet_types where ${S}`);
+  // #lrnnm t6: aliases a person confirmed (stock_item_names) are read first; the file only fills in what the table lacks.
+  const confirmed = await query(`select n.printed_name as alias, d.name as ingredient from stock_item_names n join diet_types d on d.id = n.diet_type_id where n.item_kind = 'diet_type' and n.${S}`);
+  ingredientMap = mergeConfirmedAliases(confirmed, fileIngredientMap);
   deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap ?? [], new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
 }
 const vetLines = argv.includes("--vet-lines");

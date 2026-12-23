@@ -236,3 +236,56 @@ export async function deleteRememberedResidentName(_state: RememberedNameState, 
     return { ok: true as const, deleted: true as const };
   });
 }
+
+/**
+ * Confirm one animal name by hand (#lrnnm t6): the printed name a person types for one resident, saved as source 'typed'.
+ * Asks resident.record at edit, which resident_names' insert policy asks (0602). A name already held for that animal counts as done.
+ */
+export async function addRememberedResidentName(_state: RememberedNameState, formData: FormData): Promise<RememberedNameState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.addRememberedResidentName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.addRememberedResidentName", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "resident.record", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const name = String(formData.get("name") ?? "").trim();
+    const residentId = String(formData.get("resident_id") ?? "");
+    if (!name || !residentId) return refuse(t.management.suppliers.remembered.addMissing);
+    const { error } = await supabase.from("resident_names").insert({ printed_name: name, resident_id: residentId, source: "typed" });
+    if (error && error.code !== "23505") return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    revalidatePath("/management/suppliers/remembered-names");
+    return { ok: true as const, deleted: true as const };
+  });
+}
+
+/** Confirm one stock name by hand (#lrnnm t6): the name a delivery line prints for one diet ingredient. Asks stock.delivery or stock.purchasing at edit (0602 policies). */
+export async function addRememberedStockName(_state: RememberedNameState, formData: FormData): Promise<RememberedNameState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.addRememberedStockName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.addRememberedStockName", db: supabase }, async () => {
+    const perms = await loadPermissions();
+    if (!can(perms, "stock.delivery", "edit") && !can(perms, "stock.purchasing", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const name = String(formData.get("name") ?? "").trim();
+    const dietTypeId = String(formData.get("diet_type_id") ?? "");
+    if (!name || !dietTypeId) return refuse(t.management.suppliers.remembered.addMissing);
+    const { error } = await supabase.from("stock_item_names").insert({ printed_name: name, item_kind: "diet_type", diet_type_id: dietTypeId, source: "typed" });
+    if (error && error.code !== "23505") return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    revalidatePath("/management/suppliers/remembered-names");
+    return { ok: true as const, deleted: true as const };
+  });
+}
+
+/** Forget a remembered stock name. Same cards as adding one. */
+export async function deleteRememberedStockName(_state: RememberedNameState, formData: FormData): Promise<RememberedNameState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.deleteRememberedStockName", write(t), { id: writeRequestIdFrom(formData), action: "suppliers.deleteRememberedStockName", db: supabase }, async () => {
+    const perms = await loadPermissions();
+    if (!can(perms, "stock.delivery", "edit") && !can(perms, "stock.purchasing", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const id = String(formData.get("id") ?? "");
+    if (!id) return refuse(t.management.suppliers.remembered.gone);
+    const { error, count } = await supabase.from("stock_item_names").delete({ count: "exact" }).eq("id", id);
+    if (error) return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (!count) return refuse(t.management.suppliers.remembered.gone);
+    revalidatePath("/management/suppliers/remembered-names");
+    return { ok: true as const, deleted: true as const };
+  });
+}
