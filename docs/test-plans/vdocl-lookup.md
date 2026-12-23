@@ -86,7 +86,7 @@ it. Everything outside those comments is judged.
 | PR | to be opened |
 | Tested by / date | Claude, 2026-12-23 |
 | Carries a migration? | no |
-| Tested at SHA | SHA |
+| Tested at SHA | a1faed15d |
 
 ## 1. Scope and risk
 
@@ -329,4 +329,4 @@ Manual verification by: n/a: no UI surface
 
 Result: pass
 
-Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
+Release manager acknowledgement: n/a: not a release
