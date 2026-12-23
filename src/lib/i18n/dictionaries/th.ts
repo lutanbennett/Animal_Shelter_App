@@ -315,6 +315,8 @@ const th: Dictionary = {
     billsVetCosts: "ค่ารักษาสัตวแพทย์ต่อสัตว์",
     billsScreen: "บิล",
     billsNew: "เพิ่มบิล",
+    deliveriesNew: "บันทึกการรับของ",
+    clinicsNew: "เพิ่มคลินิก",
     procedureTypesNew: "เพิ่มประเภทหัตถการ",
     immunizationTypesNew: "เพิ่มประเภทวัคซีน",
     bloodTestTypesNew: "เพิ่มประเภทการตรวจเลือด",

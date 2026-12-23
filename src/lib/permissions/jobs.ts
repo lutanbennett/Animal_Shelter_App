@@ -139,7 +139,7 @@ export const JOBS: Record<JobKey, Job> = {
     key: "record_delivery",
     label: (t) => t.appHome.jobs.recordDelivery,
     bundle: [{ activity: "stock.delivery" }],
-    opens: "/deliveries",
+    opens: "/deliveries/new",
   },
 };
 

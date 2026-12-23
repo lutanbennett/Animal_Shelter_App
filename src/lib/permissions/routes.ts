@@ -169,6 +169,15 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "operations", at: 4, group: (t) => t.operations.landing.groups.place, description: (t) => t.operations.landing.tiles.stocktake }],
   },
   {
+    // Record a delivery (#fmspl t5): the form that sat above the list. recordDelivery asks stock.delivery, so the page does.
+    path: "/deliveries/new",
+    activity: "stock.delivery",
+    icon: Truck,
+    label: (t) => t.nav.deliveriesNew,
+    device: "any",
+    menu: false,
+  },
+  {
     path: "/deliveries",
     activity: "stock.delivery",
     icon: Truck,
@@ -408,6 +417,15 @@ export const ROUTES: readonly RouteEntry[] = [
     section: "management",
     hub: { hub: "publicFace", at: 5 },
     tiles: [{ section: "management", at: 30, group: (t) => t.management.landing.groups.publicFace, description: (t) => t.management.landing.tiles.reels, label: (t) => t.reels.title }],
+  },
+  {
+    // Add a clinic (#fmspl t5): the form that sat above the list. createClinic asks clinics.list, so the page does.
+    path: "/management/clinics/new",
+    activity: "clinics.list",
+    icon: CLINIC_ICONS.clinic,
+    label: (t) => t.nav.clinicsNew,
+    device: "any",
+    menu: false,
   },
   {
     path: "/management/clinics",

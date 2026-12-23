@@ -2,7 +2,6 @@ import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organ
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { CreateClinicForm } from "./CreateClinicForm";
 import { ClinicsTable, type ClinicRow } from "./ClinicsTable";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
@@ -68,7 +67,7 @@ export default async function ClinicsAdminPage() {
           </p>
         )}
 
-        <CreateClinicForm />
+        <Link href="/management/clinics/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.clinicsNew}</Link>
         <ClinicsTable clinics={clinics} canManageDoctors={can(perms, "clinics.doctors")} />
       </>
     </main>

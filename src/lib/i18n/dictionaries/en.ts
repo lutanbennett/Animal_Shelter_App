@@ -336,6 +336,8 @@ const en = {
     billsVetCosts: "Veterinary care per animal",
     billsScreen: "Bills",
     billsNew: "Add a bill",
+    deliveriesNew: "Record a delivery",
+    clinicsNew: "Add a clinic",
     procedureTypesNew: "Add a procedure type",
     immunizationTypesNew: "Add an immunization type",
     bloodTestTypesNew: "Add a blood test type",
