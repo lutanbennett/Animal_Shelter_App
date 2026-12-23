@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ActionLink } from "@/components/ActionLink";
 import { Boxes } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
@@ -9,7 +10,6 @@ import { refuseFor } from "@/lib/auth/require-role";
 import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
-import { CreateMedicationForm } from "./CreateMedicationForm";
 import { MedicationsTable, type MedicationDefinitionRow } from "./MedicationsTable";
 
 /**
@@ -80,7 +80,7 @@ export default async function MedicationSettingsPage() {
         )}
 
         <section className="flex flex-col gap-4">
-          <CreateMedicationForm />
+          <Link href="/admin/medications/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.medicationsNew}</Link>
           <MedicationsTable medications={medications} />
         </section>
 

@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { CreateImmunizationTypeForm } from "./CreateImmunizationTypeForm";
 import {
   ImmunizationTypesTable,
   type ImmunizationTypeRow,
@@ -50,7 +50,7 @@ export default async function ImmunizationTypesPage() {
           </p>
         )}
 
-        <CreateImmunizationTypeForm />
+        <Link href="/admin/immunization-types/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.immunizationTypesNew}</Link>
         <ImmunizationTypesTable immunizationTypes={immunizationTypes} stocktaking={switches.medical} />
       </LargerScreenNotice>
     </main>
