@@ -128,9 +128,25 @@ export function EventForm({
             <span className={hintClass}>{f.endDateHint}</span>
           </div>
         </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="ev-start-time" className={labelClass}>{f.startTime}</label>
+            <input id="ev-start-time" type="time" value={fields.startTime} onChange={(e) => set("startTime", e.target.value)} className={inputClass} />
+            <span className={hintClass}>{f.timeHint}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="ev-end-time" className={labelClass}>{f.endTime}</label>
+            <input id="ev-end-time" type="time" value={fields.endTime} onChange={(e) => set("endTime", e.target.value)} className={inputClass} />
+          </div>
+        </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="ev-location" className={labelClass}>{f.location}</label>
           <input id="ev-location" value={fields.location} onChange={(e) => set("location", e.target.value)} className={inputClass} lang="und" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="ev-map" className={labelClass}>{f.mapUrl}</label>
+          <input id="ev-map" inputMode="url" value={fields.mapUrl} onChange={(e) => set("mapUrl", e.target.value)} className={inputClass} placeholder="https://" />
+          <span className={hintClass}>{f.mapUrlHint}</span>
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="ev-status" className={labelClass}>{f.status}</label>
