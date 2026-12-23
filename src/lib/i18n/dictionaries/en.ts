@@ -8912,6 +8912,7 @@ const en = {
         "No bio, temperament, past-story, or behaviour notes recorded yet.",
       adoptionProfile: "For adopters",
       noAdoptionProfile: "Nothing recorded yet — colour, sterilised, good with dogs / cats / children and energy level are set on the edit form.",
+      originStoryLink: "Read the story of where {name} came from",
       bioLabels: {
         hookLine: "Hook line",
         bio: "Bio",

@@ -283,6 +283,21 @@ export default async function ResidentPage(
     ["behaviour_notes", "temperament_notes", "past_story_notes"].map((c) => [c, noteTagMap.get(noteKey("residents", c, id)) ?? []]),
   );
 
+  // The link to the origin's story (#ostry t3): drawn only when this resident has an origin WITH a story (notes or media),
+  // and only for a login the origin page itself lets in (reference.origins at read, what /admin/origins/[id] asks).
+  let originStory: { id: string; name: string } | null = null;
+  if (can(perms, 'reference.origins', 'read')) {
+    const { data: link } = await supabase.from('residents').select('group_origin_id').eq('id', id).maybeSingle<{ group_origin_id: string | null }>();
+    const oid = link?.group_origin_id;
+    if (oid) {
+      const [{ data: o }, { count: mediaCount }] = await Promise.all([
+        supabase.from('group_origins').select('id, name, notes').eq('id', oid).maybeSingle<{ id: string; name: string; notes: string | null }>(),
+        supabase.from('attachments').select('id', { count: 'exact', head: true }).eq('owner_type', 'group_origin').eq('owner_id', oid),
+      ]);
+      if (o && ((o.notes ?? '').trim() !== '' || (mediaCount ?? 0) > 0)) originStory = { id: o.id, name: o.name };
+    }
+  }
+
   const memes = canBrowseMemes(perms) ? await loadResidentMemes(supabase, id) : null;
   // The reels featuring this resident (0322): the activity the reel_residents policy asks, social.library at Read.
   const reels = canBrowseReels(perms) ? await loadResidentReels(supabase, id) : null;
@@ -308,6 +323,7 @@ export default async function ResidentPage(
     <>
     {inviteNotice && <p role="status" className="mx-auto max-w-2xl p-3 text-sm text-foreground">{inviteNotice}</p>}
     <ResidentHub
+      originStory={originStory}
       backHref={residentsListHref(listParam)}
       otherPhotos={otherPhotos}
       resident={resident}
