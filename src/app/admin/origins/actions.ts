@@ -70,3 +70,22 @@ export async function removeOriginMedia(originId: string, attachmentId: string, 
     return { ok: true };
   });
 }
+
+/** Archives or restores an origin (0611). Asks reference.origins, the activity group_origins' update policy asks. Residents stay linked. */
+export async function setOriginArchived(id: string, archive: boolean, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("origins.setOriginArchived", write(t), { id: requestId, action: "origins.setOriginArchived", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "reference.origins")) return refuse(t.admin.origins.errors.notAllowed);
+    if (!UUID.test(id)) return refuse(t.admin.origins.notFound);
+    const { data: user } = await supabase.auth.getUser();
+    const patch = archive ? { archived_at: new Date().toISOString(), archived_by: user.user?.id ?? null } : { archived_at: null, archived_by: null };
+    const { error } = await supabase.from("group_origins").update(patch).eq("id", id);
+    if (error) return refuse(error.message);
+    revalidatePath("/admin/origins");
+    revalidatePath(`/admin/origins/${id}`);
+    revalidatePath("/residents/new");
+    refresh();
+    return { ok: true };
+  });
+}

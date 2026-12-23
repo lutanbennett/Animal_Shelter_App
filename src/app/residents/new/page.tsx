@@ -36,6 +36,7 @@ export default async function NewResidentPage(
     supabase
       .from("group_origins")
       .select("id, name")
+      .is("archived_at", null)
       .order("date", { ascending: false })
       .returns<OriginOption[]>(),
     supabase
