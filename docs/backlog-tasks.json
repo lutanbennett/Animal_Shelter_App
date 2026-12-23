@@ -3777,8 +3777,7 @@
  "bagcs": [
   {
    "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-23",
+   "done": "2026-12-23",
    "text": "The upload keeps the number of packs and the pack size on each delivery it makes, and reads several lots written in one line, accepting them only when the sums match",
    "detail": "Do this before the 1,100 bills go into production, or the pack sizes have to be recovered afterwards. Fill stock_receipts.entered as the delivery screen does; the database checks it adds up to quantity. LUTAN'S EXAMPLE, 2026-12-23: 'Hi-Life cat/dog food 400 g 6 @35 = 210, 8 @35 = 280, 10 @35 = 350, 4 @35 = 140; gross 980 less discounts 315' is 28 cans, 980 gross, 665 paid. Run through readDeliveryLine() that day it came back ambiguous, noQuantity; 'Hi-Life cat/dog food 400 g x6 @35 = 210' read correctly."
   },

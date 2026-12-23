@@ -23,7 +23,7 @@ test("the longest alias wins; two ingredients on equal footing are ambiguous", (
 });
 
 test("packs: size, count and price reproduce the line", () => {
-  assert.deepEqual(read("Brand A 20 kg 30 @430.00 = 12,900.00", 12900), { status: "delivered", ingredient: "Kibble", ingredientId: "i-kibble", quantity: 600000 });
+  assert.deepEqual(read("Brand A 20 kg 30 @430.00 = 12,900.00", 12900), { status: "delivered", ingredient: "Kibble", ingredientId: "i-kibble", quantity: 600000, packs: 30, entered: [{ quantity: 30, unit: "pack (20 kg)", factor: 20000 }] });
   assert.equal(read("Brand A 20kg x2 @450").status, "ambiguous"); // no figure to check
   assert.equal(read("Brand A 20kg x2 @450", 900).quantity, 40000);
 });
@@ -61,7 +61,7 @@ test("planDeliveries attaches deliveries only to a dated, named-supplier, unacco
     [4, [{ description: "Brand A 20kg x2 @450", amount: 900 }]],
   ]);
   const plan = planDeliveries(good, entries, lines, map, held);
-  assert.deepEqual(entries[0].deliveries, [{ position: 1, diet_type_id: "i-kibble", quantity: 40000, kind_id: "k" }]);
+  assert.deepEqual(entries[0].deliveries, [{ position: 1, diet_type_id: "i-kibble", quantity: 40000, kind_id: "k", entered: [{ quantity: 2, unit: "pack (20 kg)", factor: 20000 }] }]);
   assert.equal(entries[1].deliveries, undefined);
   assert.equal(entries[2].deliveries, undefined);
   assert.deepEqual(plan.byCategory["Food supplies"], { delivered: 1, ambiguous: 0, noIngredient: 1, notRead: 2 });
@@ -75,4 +75,36 @@ test("confirmed aliases are read first and the file only fills the gaps (#lrnnm 
   const merged = mergeConfirmedAliases([{ alias: " Brand A ", ingredient: "Chicken" }], readIngredientMap("alias,ingredient\nbrand a,Kibble\nrice,Rice\n"));
   assert.deepEqual(merged, [{ alias: "brand a", ingredient: "Chicken" }, { alias: "rice", ingredient: "Rice" }]);
   assert.equal(mergeConfirmedAliases([], null), null);
+});
+
+// #bagcs t1: the pack count and size are kept, and several lots on one line are read when the sums match.
+const hl = readIngredientMap("alias,ingredient\nhi-life,Hi-Life\n");
+const hlHeld = new Map([["hi-life", { id: "i-h", unit: "g" }]]);
+const cans = readDeliveryLine("Hi-Life cat/dog food 400 g 6 @35 = 210, 8 @35 = 280, 10 @35 = 350, 4 @35 = 140; gross 980 less discounts 315", 665, hl, hlHeld);
+
+test("several lots on one line: 28 packs, 980 gross, 665 paid", () => {
+  assert.equal(cans.status, "delivered");
+  assert.equal(cans.packs, 28);
+  assert.equal(cans.gross, 980);
+  assert.equal(cans.paid, 665);
+  assert.equal(cans.quantity, 11200);
+  assert.deepEqual(cans.entered, [{ quantity: 28, unit: "pack (400 g)", factor: 400 }]);
+});
+
+test("a single lot still reads, and keeps its pack count and size", () => {
+  const r = readDeliveryLine("Hi-Life cat/dog food 400 g x6 @35 = 210", 210, hl, hlHeld);
+  assert.equal(r.status, "delivered");
+  assert.equal(r.quantity, 2400);
+  assert.deepEqual(r.entered, [{ quantity: 6, unit: "pack (400 g)", factor: 400 }]);
+});
+
+test("lots whose sums do not match stay ambiguous", () => {
+  const bad = readDeliveryLine("Hi-Life cat/dog food 400 g 6 @35 = 210, 8 @35 = 280; gross 999 less discounts 100", 899, hl, hlHeld);
+  assert.deepEqual(bad, { status: "ambiguous", reason: "figuresDisagree" });
+  const badPaid = readDeliveryLine("Hi-Life cat/dog food 400 g 6 @35 = 210, 8 @35 = 280; gross 490 less discounts 100", 500, hl, hlHeld);
+  assert.equal(badPaid.status, "ambiguous");
+});
+
+test("deliverySql writes entered", () => {
+  assert.match(deliverySql([{ deliveries: [{}] }]), /quantity, entered, delivery_id[\s\S]*r -> 'entered'/);
 });
