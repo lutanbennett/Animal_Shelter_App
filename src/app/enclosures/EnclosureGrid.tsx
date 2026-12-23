@@ -15,6 +15,8 @@ export type EnclosureSummary = {
   id: string;
   name: string;
   labels: Labels;
+  /** enclosures.description (0606): shown after the name where there is room, never on the tag. */
+  description?: string | null;
   short_code: string;
   capacity: number | null;
   notes: string | null;
@@ -61,6 +63,7 @@ function EnclosureCard({
 }) {
   const { t, locale } = useI18n();
   const name = placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale));
+  const description = (locale === "th" ? labelIn(enclosure.labels, "description", locale) : null) || enclosure.description;
   const special = enclosure.special_diet_residents;
   // The whole card opens the enclosure, via the name link's ::after
   // stretched over it; the copy button sits above that layer so a
@@ -77,7 +80,7 @@ function EnclosureCard({
             href={`/enclosures/${enclosure.id}`}
             className="break-words font-medium text-foreground after:absolute after:inset-0 after:content-[''] sm:truncate"
           >
-            {name}
+            {description ? `${name} - ${description}` : name}
           </Link>
         </div>
         {/* The zone is the section heading already; the corner says what

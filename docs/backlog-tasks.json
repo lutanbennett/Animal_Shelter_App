@@ -920,15 +920,13 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
-   "text": "Same panel on campaigns: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
+   "done": "2026-12-23",
+   "text": "Same panel on campaigns: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events"
   },
   {
    "id": "t4",
-   "state": "buildable",
-   "text": "Same panel on sterilisation drives: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events",
-   "since": "2026-12-22"
+   "done": "2026-12-23",
+   "text": "Same panel on sterilisation drives: copy EventWebsitePanel, ask each press own activity (read from its action), prove driven with one card short as in events"
   },
   {
    "id": "t5",
@@ -3399,40 +3397,6 @@
    "text": "Remove the remember tick from the Bills slip attach (#2530): attaching a slip to a bill saves the payee name every time",
    "since": "2026-12-21",
    "done": "2026-12-21"
-  }
- ],
- "encsn": [
-  {
-   "id": "t1",
-   "text": "What identifies the enclosure on the plate once the bracket comes off - ANSWERED BY LUTAN 2026-12-20: nothing on the plate. The FRAME carries the zone colour and the insert stays black and white.",
-   "detail": "HIS WORDS, 2026-12-20: \"the frames will be printed with the zone colours so the insert is always black and white but the frame is either spray painted or printed in the zone Colour\", and then flatly: \"We don't need codes\". SO OPTION (A) IS REJECTED - no short code on the plate - and so is (B) and (C). THE ZONE IS CARRIED PHYSICALLY, BY THE COLOUR OF THE FRAME, which also keeps the insert cheap to print and reprint. THIS IS NOT A NEW IDEA IN THE SYSTEM, which is why it fits: 0162_zone_colour.sql added zones.colour on 2026-10-05 saying \"Zones are known on site by colour (Main Zone blue, House Zone sand, Cat Zone pink), and today the only place to say so is the name, so names carry '(Blue)'\". The frame plan carries that same convention onto the fence, and the colour is already in the database for every zone that has been given one.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t2",
-   "text": "Short name limit - ANSWERED BY LUTAN 2026-12-21: a character limit on the input (not measured width)",
-   "detail": "HIS WORDS SAY \"character limited to the length allowable for the tag\", and a character count is an approximation of the real rule, which is WIDTH: the plate gives 84 mm and the font will not go below 6 mm, so the true ceiling is 14 em. Measured: \"Enclosure 10\" (12 characters) prints at full size, while 29 characters of ordinary Latin text is about the limit - and THAI IS NOT THE SAME COUNT AT ALL, which matters because enclosures carry a name_th as well as a name (0058). RECOMMENDED SHAPE: validate on measured width using the same outlineName() the artwork uses, show the room left as the person types, and keep a generous character cap as a cheap backstop - that way the form cannot accept something the tag cannot print, in either language, and nobody has to maintain two different limits. LUTAN 2026-12-21: \"Character limited on UI input\". So: a maxlength on the form field, English and Thai each with their own cautious cap chosen so the widest likely name still prints at 6 mm or more; the builder picks the two numbers by measuring with outlineName() and states them in the decision file.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t3",
-   "text": "Write the migration: a description column (and its Thai twin), with the nine existing names split into it",
-   "done": "2026-12-22",
-   "detail": "SCHEMA FIRST, AS ITS OWN SMALL PR, and only one migration-carrying stream in a batch. The table today has name, name_th (0058) and short_code (0470); a description needs its Thai twin for the same reason the name has one. THE SPLIT CAN BE DONE BY THE MIGRATION ITSELF rather than by hand: 9 of 65 names match either \"X (Y)\" or \"X - Y\", and those are exactly the nine that need it - E8/E41/E44/E47 (Hallway), E18 (Main Room), E29 (Hallway Small Dogs Only), E50 (Main Room Garden), E59 (Free Roaming, dash form) and E69 (Free Roaming). The other 56 take a null description and are untouched. WHAT TO CHECK BEFORE IT RUNS, from 0058's own header: enclosure names are Drive folder path components (Enclosure Maintenance/<Zone>/<Enclosure>/) and the Lifecycle zone's pseudo-enclosures are MATCHED BY NAME in resident_current_state and the placement functions. The Lifecycle rows carry no bracket so the split leaves them alone, but the nine renames move nine Drive folders, and that is a real consequence to handle rather than discover. ONE CHECK THE FRAME-COLOUR ANSWER LEAVES OPEN, and it must be run BEFORE the migration, not after: the frame colour separates two enclosures only if they are in DIFFERENT zones. Nine short names are shared by two to four enclosures each, and whether any such pair sits in the SAME zone was never measured (the tag data carries no zone). If a pair does, those two frames would be the same colour with the same name on them, and that pair needs a name of its own - a thing to find in a query, not on a fence."
-  },
-  {
-   "id": "t4",
-   "state": "buildable",
-   "text": "Show the description where there is room, and keep it off the tag",
-   "since": "2026-12-20",
-   "detail": "The point of the split is that the tag gets the short name ONLY. Everywhere with room - the enclosure list, the admin Enclosures screen, a resident's location - can show \"Enclosure 3 - Hallway Small Dogs Only\", so nothing is lost to the people reading a screen. List the places that render an enclosure name before changing any of them, and say in the decision file which ones were given the description and which were deliberately left short."
-  },
-  {
-   "id": "t5",
-   "state": "buildable",
-   "text": "Filter the tag print page by zone, so one download is one zone and the whole run of frames is one colour",
-   "since": "2026-12-20",
-   "detail": "LUTAN, 2026-12-20, REPLACING THE EARLIER IDEA OF PRINTING THE COLOUR IN THE DOWNLOAD: \"As it's a physical activity the shelter will know which colour to print the frames - what may be useful is a filter on the enclosures print page that allows you to select a specific zone rather than just all enclosures, that way I can filter on zone A, get the sheet file that has labels and I know the frames will all be the one colour for that run.\" HE IS RIGHT THAT THE COLOUR DOES NOT NEED PRINTING: the shelter knows its own zone colours, and a sheet that is ALL one zone is self-evidently all one colour. SUPERSEDED, SO DO NOT BUILD IT: the earlier plan to add zone and zones.colour columns to tags.csv and the typing list. THE ZONE IS ALREADY IN HAND AND IS THROWN AWAY ONE LINE LATER, which is why this is small: src/app/enclosures/tags/page.tsx already selects \"name, short_code, zones(name)\" and uses the zone to drop the Lifecycle pseudo-zone, then maps it off before passing the list to TagPress. Keep it, add a zone selector defaulting to all, and filter the list the two download buttons act on. TWO THINGS TO GET RIGHT: the count line (\"Enclosures to tag: 65\") must follow the filter, or it contradicts what the button produces; and the saved file names should carry the zone, since the point is to make several runs - that touches the same two names #tgwrd t2 is already deciding, so do them together rather than renaming twice."
   }
  ],
  "nvsix": [

@@ -9,11 +9,12 @@ import { requirePermission } from "@/lib/permissions/require";
 import { loadRaised, loadStaffAppeal } from "@/lib/appeals/staff";
 import { publishBlocker, type AppealFields } from "@/lib/appeals/form";
 import { AppealForm } from "../AppealForm";
+import { AppealWebsitePanel } from "../AppealWebsitePanel";
 import { AppealControls } from "../AppealControls";
 import { AppealGifts, type GiftItem } from "../AppealGifts";
 import { AppealPhotosEditor, type PhotoCandidate, type PhotoChosen } from "../AppealPhotosEditor";
 
-type AttachmentRow = { id: string; drive_file_id: string; file_name: string | null; sub_folder: string | null };
+type AttachmentRow = { id: string; drive_file_id: string; file_name: string | null; sub_folder: string | null; approved_at: string | null };
 type GiftRow = { id: string; received_on: string; donor_name: string; donation_lines: { amount: number | string | null }[] };
 
 const IMAGE = /\.(jpe?g|png|webp|heic|heif|gif)$/i;
@@ -93,6 +94,8 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
     .filter((c) => candidates.some((x) => x.attachmentId === c.attachment_id))
     .map((c) => ({ attachmentId: c.attachment_id, isCover: c.is_cover, isGraphic: c.is_graphic, medicalOk: c.medical_ok }));
 
+  const { data: textRow } = await supabase.from("appeals").select("text_approval").eq("id", appeal.id).maybeSingle<{ text_approval: string | null }>();
+
   const raised = raisedMap?.get(appeal.id);
   const name = (locale === "th" && appeal.residents?.thai_name) || appeal.residents?.name || "";
   const initial: AppealFields = {
@@ -161,7 +164,14 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
         )}
       </section>
 
-      <TextApprovalBar kind="appeal" id={appeal.id} />
+      <AppealWebsitePanel
+        appealId={appeal.id}
+        status={appeal.status}
+        published={appeal.published}
+        hasStory={!publishBlocker(appeal)}
+        textState={textRow?.text_approval ?? null}
+        canApproveText={can(perms, "text.approve")}
+      />
       <AppealForm mode="edit" appealId={appeal.id} initial={initial} raised={raised?.raised ?? 0} />
 
       <AppealPhotosEditor

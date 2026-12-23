@@ -3,10 +3,12 @@ import { TextApprovalBar } from "@/components/TextApprovalBar";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDateTime } from "@/lib/format";
+import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import type { DriveFields, SignupStatus } from "@/lib/desexing/form";
 import { DriveForm } from "../DriveForm";
 import { SignupControls } from "../SignupControls";
+import { DriveWebsitePanel } from "../DriveWebsitePanel";
 
 type DriveRow = {
   id: string;
@@ -47,12 +49,13 @@ const hhmm = (v: string | null) => (v ? v.slice(0, 5) : "");
  * contact details; it is only ever rendered here, behind website.content.
  */
 export default async function DrivePage(props: PageProps<"/management/sterilisation-drives/[id]">) {
-  const { supabase } = await requirePermission("website.content", "edit");
+  const { supabase, perms } = await requirePermission("website.content", "edit");
   const { id } = await props.params;
   if (!UUID.test(id)) notFound();
   const { t, locale } = await getT();
   const a = t.desexingAdmin;
 
+  const { data: textRow } = await supabase.from("desexing_drives").select("text_approval").eq("id", id).maybeSingle<{ text_approval: string | null }>();
   const [drive, signups] = await Promise.all([
     supabase.from("desexing_drives").select("*").eq("id", id).maybeSingle<DriveRow>(),
     supabase
@@ -91,7 +94,7 @@ export default async function DrivePage(props: PageProps<"/management/sterilisat
         <BackLink href="/management/sterilisation-drives">{a.title}</BackLink>
         <h1 className="text-2xl font-semibold text-foreground" lang="und">{d.title}</h1>
       </div>
-      <TextApprovalBar kind="drive" id={d.id} />
+      <DriveWebsitePanel driveId={d.id} status={d.status} textState={textRow?.text_approval ?? null} canApproveText={can(perms, "text.approve")} />
       <DriveForm mode="edit" driveId={d.id} initial={initial} />
 
       <section aria-labelledby="signups-heading" className="flex max-w-3xl flex-col gap-3">

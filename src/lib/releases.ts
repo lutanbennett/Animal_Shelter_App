@@ -77,12 +77,15 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "There is now an Origins page in Settings: list the places groups of animals came from, fix a misspelt name, set the date, write the story, and add the rescue photos and videos. They show on that page only, never on an animal's own gallery, and nothing there is public.", cards: ["edit_origins"] },
+  { text: "An enclosure's description (for example Hallway Small Dogs Only) now shows after its name on the Enclosures list, and can be edited in Settings. The tag still carries the short name only. The tag page also has a zone filter, so one download is one zone.", cards: ["enclosures"] },
   { text: "An animal\u2019s page and its Edit page open again, instead of showing \"This page couldn\u2019t load\".", cards: ["view_residents", "residents"] },
   { text: "Making a bill from a payment slip now remembers the name printed on the slip for the supplier you chose, so the next slip with that name is matched to it. If the same name is later chosen for two suppliers, it asks you instead of picking one.", cards: ["suppliers"] },
   { text: "Settings now shows what is waiting for a person (photos, bills, medical emails and so on) next to your pinned cards, with a link to the full list.", cards: ["review_hub"] },
   { text: "Platform console: a country's tax, currency and zone are now entered once and every shelter in that country follows them. Each shelter just picks its country.", admin: true },
   { text: "The assistant now only offers to record a weight, a vaccination, a move, a hospital stay, a booking, a death or a placement when your cards let you save it, instead of offering it and then refusing.", cards: ["assistant"] },
   { text: "An event now has one \"Put this on the website\" box that says what is still outstanding (cover photo, photo approval, words approval, publishing) and gives you each button you are allowed to press right there.", cards: ["run_fundraising_events"] },
+  { text: "A campaign now has the same \"Put this on the website\" box: the story, words approval and publishing in one place, with each button shown only if your cards let you press it.", cards: ["run_appeals"] },
+  { text: "A sterilisation drive now has the same \"Put this on the website\" box, showing whether its words are approved and letting you open it to the public or put it back to a draft.", cards: ["website"] },
   { text: "When a bill line has no tax figure typed, the tax worked out for it now uses your shelter's own tax rate instead of always 7%.", cards: ["correct_bills"] },
   { text: "What is waiting now shows a graph of how the total waiting has changed over the last month, for anyone who can open that page.", cards: ["review_hub"] },
 ];

@@ -72,6 +72,8 @@ export async function updateEnclosure(
     zoneId: string;
     capacity: number | null;
     notes: string | null;
+    description?: string | null;
+    descriptionTh?: string | null;
   },
 ): Promise<ActionResult> {
   const { t } = await getT();
@@ -83,11 +85,18 @@ export async function updateEnclosure(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const { data: cur } = await supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
     const { th: _oldTh, ...nameRest } = cur?.labels?.name ?? {};
+    const { th: _oldDescTh, ...descRest } = cur?.labels?.description ?? {};
+    const descTh = fields.descriptionTh?.trim();
     const { error } = await supabase
       .from("enclosures")
       .update({
         name: fields.name.trim(),
-        labels: { ...cur?.labels, name: { ...nameRest, ...((fields.nameTh?.trim()) ? { th: fields.nameTh?.trim() } : {}) } },
+        labels: {
+          ...cur?.labels,
+          name: { ...nameRest, ...((fields.nameTh?.trim()) ? { th: fields.nameTh?.trim() } : {}) },
+          description: { ...descRest, ...(descTh ? { th: descTh } : {}) },
+        },
+        description: fields.description?.trim() || null,
         zone_id: fields.zoneId,
         capacity: fields.capacity,
         notes: fields.notes?.trim() || null,
