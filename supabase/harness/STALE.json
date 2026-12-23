@@ -2,7 +2,6 @@
   "0322_reels_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0325_approver_column_narrowing_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0326_social_library_split_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
-  "0328_website_statistic_switches_harness.sql": "UNDIAGNOSED failure, may be stale or a real fault: FAIL: figure not public while on CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE \"}",
   "0329_reels_card_split_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0330_reel_resident_tags_harness.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "0335_suppliers_harness.sql": "UNDIAGNOSED failure, may be stale or a real fault: FAIL 0a no admin login on dev CONTEXT:  PL/pgSQL function inline_code_block line 28 at RAISE \"}",
