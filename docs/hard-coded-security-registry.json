@@ -2298,6 +2298,11 @@
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
       },
       {
+        "migration": "0615_can_pay_for_things.sql",
+        "item": "policy public.login_pay_settings.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
+      },
+      {
         "migration": "0598_login_pins_and_recents.sql",
         "item": "policy public.login_pins.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login, so it grants no person anything."
