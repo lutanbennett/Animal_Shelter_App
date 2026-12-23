@@ -3240,8 +3240,9 @@
   {
    "id": "t3",
    "state": "lutan",
-   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - the phone is the slowest device, so it is the honest final check",
-   "since": "2026-12-19"
+   "text": "Open Residents on the iPhone after the fix and say whether it now feels like the other nav entries - the phone is the slowest device, so it is the honest final check NOT YET ASKABLE, MEASURED 2026-12-23: the fix merged as PR #2662 AFTER 0.59.3 was cut, and production is running 0.59.3 (/api/releases/current), so what is on his phone today is still the old page. This comes back to him once a release carries it.",
+   "since": "2026-12-19",
+   "blockedBy": "rsslo.t1"
   },
   {
    "id": "t4",
