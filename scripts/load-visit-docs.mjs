@@ -14,7 +14,7 @@
 // THE PLAN: { "dir": "<folder>", "files": [ {
 //    "file": "name.pdf", "type": "visit-report" | "invoice" | "blood-test" | "other",
 //    "resident": "R-0062" (or leave out and give "printed_name": the remembered names answer, two animals is a question), "corrected": true (a person chose this animal for printed_name: remembered, insert only), "date": "2026-09-29",
-//    "visit": left out to find the day's one visit, or { "id": "<visit>" } or { "create": { "clinic": "<clinics.id>", "at": "2026-09-29T09:17", "reason": "..." } },
+//    "visit": left out to find the day's one visit, or { "id": "<visit>" } or { "create": { "clinic": "<suppliers.id of a clinic (is_vet)>", "at": "2026-09-29T09:17", "reason": "..." } },
 //    "read": { "model": "...", "text": "<words as read>" } } ] }
 // Only "visit-report" is filed. An "invoice" is for the Bills inbox (scripts/load-bills-inbox.mjs); a "blood-test" is for
 // /upload-blood-work; both are listed, never filed here. Anything ambiguous comes back as a QUESTION, never a guess.
@@ -128,7 +128,7 @@ async function lookup() {
   const held = await heldNames();
   const remembered = names.map((n) => ({ name: n, ...resolveRememberedName(n, held) }));
   if (date) for (const c of candidates) c.visitsThatDay = await query(visitsOnDaySql(c.id, date, zone));
-  done({ remembered, candidates, clinics: await query("select id, name, name_th from clinics order by name") });
+  done({ remembered, candidates, clinics: await query("select s.id, s.name, d.labels->'name'->>'th' as name_th from suppliers s left join supplier_clinic_details d on d.supplier_id = s.id where s.is_vet and s.archived_at is null order by s.name") });
 }
 
 async function putOnDrive(resident, date, fileName, path, hash) {
