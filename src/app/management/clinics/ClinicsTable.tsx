@@ -12,7 +12,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { RowActionButton } from "@/components/RowAction";
-import { labelIn, type Labels } from "@/lib/i18n/labels";
+import { type Labels } from "@/lib/i18n/labels";
 
 export type ClinicRow = {
   id: string;

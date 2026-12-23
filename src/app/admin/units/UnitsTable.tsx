@@ -1,6 +1,5 @@
 "use client";
 
-import { labelIn } from "@/lib/i18n/labels";
 import { labelValuesOf, labelDisplay, type LabelValues } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
 import { useState, useTransition } from "react";

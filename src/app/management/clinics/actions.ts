@@ -6,7 +6,7 @@ import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/act
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { withLabel, type Labels } from "@/lib/i18n/labels";
+import { type Labels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { contactAddressFields } from "@/lib/contacts/contacts";
