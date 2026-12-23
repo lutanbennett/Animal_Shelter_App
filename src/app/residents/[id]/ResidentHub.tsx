@@ -209,6 +209,7 @@ export function ResidentHub({
   adoptionUpdates,
   now,
   tagOrigin,
+  originStory = null,
   shareOrigin,
   otherPhotos,
   backHref,
@@ -273,6 +274,8 @@ export function ResidentHub({
   now: string;
   /** Origin for the RFID-card link (src/lib/tags/origin.ts). */
   tagOrigin: string | null;
+  /** The resident's origin, when it has a story and the login may open it (#ostry t3). */
+  originStory?: { id: string; name: string } | null;
   shareOrigin: string | null;
 }) {
   const { t, locale } = useI18n();
@@ -779,6 +782,13 @@ export function ResidentHub({
             <h3 className="mb-2 text-sm font-medium text-muted">
               {t.residents.hub.bioBehaviour}
             </h3>
+            {originStory && (
+              <p className="mb-3 text-sm">
+                <Link href={`/admin/origins/${originStory.id}`} className="text-primary hover:underline">
+                  {t.residents.hub.originStoryLink.replace("{name}", originStory.name)}
+                </Link>
+              </p>
+            )}
             {bioFields.length > 0 ? (
               <dl className="flex flex-col gap-3">
                 {bioFields.map((f) => (
