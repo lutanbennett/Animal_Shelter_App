@@ -38,9 +38,11 @@ export default async function AdminPage() {
         <p className="text-sm text-muted">{t.admin.landing.subtitle}</p>
       </div>
 
-      <Link href="/admin/setup" className="self-start rounded border border-primary px-3 py-2 text-sm font-medium text-primary">
-        {t.admin.setup.settingsLink}
-      </Link>
+      {perms?.isAdmin && (
+        <Link href="/admin/setup" className="self-start rounded border border-primary px-3 py-2 text-sm font-medium text-primary">
+          {t.admin.setup.settingsLink}
+        </Link>
+      )}
 
       {perms?.isAdmin && (
         <Suspense fallback={<p className="text-sm text-muted">{t.admin.landing.drive.checking}</p>}>

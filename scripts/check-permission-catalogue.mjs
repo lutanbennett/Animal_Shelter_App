@@ -354,8 +354,6 @@ const PINNED = {
 
   // The three landings: a grid of the registry's own pages, open to whoever opens one of them.
   "/admin": { guards: ['requireAnyPageIn("settings")'], decides: [] },
-  // The setup steps (#onbwz): each step is filtered by its own page's entry in src/lib/onboarding/steps.ts.
-  "/admin/setup": { guards: ['requireAnyPageIn("settings")'], decides: [] },
   "/management": { guards: ['requireAnyPageIn("management")'], decides: [] },
   "/operations": { guards: ['requireAnyPageIn("operations")'], decides: [] },
   // The six subject hubs and two sub-hubs (#nvsix t2): /hub/<key>, open to whoever opens one page under it.

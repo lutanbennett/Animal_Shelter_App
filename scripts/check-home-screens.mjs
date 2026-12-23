@@ -164,7 +164,7 @@ eq("C Contacts is one tile, and opens the manager for the role that may use it",
 ], [["/management/contacts"], ["/contacts"]]);
 // R1 (volunteer-read-only): a tile that survives its page is the clearest sign the app is out of step with
 // the cells. The volunteer holds three cells and its home is exactly the two pages they open.
-eq("C a volunteer's home is Residents and Enclosures, and nothing else", homeTilesFor(roles.volunteer, t).map((x) => x.href), ["/residents", "/enclosures", MANUAL_HREF, RELEASES_HREF, PASSWORD_HREF]);
+eq("C a volunteer's home is Residents and Enclosures, and the Remembered names tile its resident.record read now opens (#rmtab), and nothing else", homeTilesFor(roles.volunteer, t).map((x) => x.href), ["/residents", "/enclosures", "/management/suppliers/remembered-names", MANUAL_HREF, RELEASES_HREF, PASSWORD_HREF]);
 
 eq("C Enclosures is the menu's page", [
   homeTilesFor(roles.volunteer, t).filter((x) => x.label === t.nav.enclosures).map((x) => x.href),

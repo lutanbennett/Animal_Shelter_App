@@ -3758,22 +3758,6 @@
    "since": "2026-12-23"
   }
  ],
- "rmtab": [
-  {
-   "id": "t1",
-   "text": "Let the route admit any of the three tabs' cards, each tab still showing only to its own card; prove it with one dev-signin --cards login per tab, each holding only that tab's card.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
- "stadm": [
-  {
-   "id": "t1",
-   "text": "Add the adminOnly registry entry and the matching page guard; prove Admin opens it and a single-card Settings login is refused.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
  "rjadm": [
   {
    "id": "t1",
@@ -3865,14 +3849,6 @@
   {
    "id": "t1",
    "text": "Diagnose each of the six as #wrtst t6 did: restate the out-of-date ones, write up any real fault for filing, retire any that prove something that no longer exists.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
- "rsphl": [
-  {
-   "id": "t1",
-   "text": "Find where the Residents link and the /residents page disagree, make both ask the same thing, and prove it with a --cards website_photos login.",
    "state": "buildable",
    "since": "2026-12-23"
   }

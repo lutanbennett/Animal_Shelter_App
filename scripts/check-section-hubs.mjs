@@ -14,6 +14,7 @@ import { exitWith } from "./lib/exit.mjs";
 
 // path -> why it is not a hub tile. A reason is required.
 const ACCEPTED = {
+  "/admin/setup": "Admin only (#stadm); reached by the Set up your shelter link on the Settings landing, drawn for Admin, which holds no cards",
   "/admin/setup/import/zones": "reached from Set up your shelter (a link on its zones step), not a Settings tile (#bulku)",
   "/admin/setup/import/enclosures": "reached from Set up your shelter (a link on its enclosures step), not a Settings tile (#bulku)",
   "/admin/setup/import/residents": "the residents step of Set up your shelter links here; not a Settings tile (#bulku)",

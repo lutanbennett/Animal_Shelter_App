@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
-import { requirePermission } from "@/lib/permissions/require";
+import { requireRoute } from "@/lib/permissions/require";
 import { learnedNameKey } from "@/lib/residents/learned-names";
 import { DeleteNameButton } from "./DeleteNameButton";
 import { DeleteAnimalNameButton } from "./DeleteAnimalNameButton";
@@ -16,22 +16,29 @@ type PayeeRow = { id: string; name: string; source: string; created_at: string; 
  * also admits other cards); Delete is drawn only at edit, the level the delete policy asks.
  */
 export default async function RememberedNamesPage(props: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {
-  const { supabase, perms } = await requirePermission("suppliers.directory", "read");
+  // The route entry admits a login holding any one tab's card (#rmtab); each tab below is drawn only for its own card.
+  const { supabase, perms } = await requireRoute("/management/suppliers/remembered-names");
   const { t } = await getT();
-  const animalsTab = can(perms, "resident.record", "read") && (await props.searchParams).tab === "animals";
+  const wanted = (await props.searchParams).tab;
+  const canSeeSuppliers = can(perms, "suppliers.directory", "read");
   const canSeeStock = can(perms, "stock.delivery") || can(perms, "stock.purchasing");
-  const canWriteStock = can(perms, "stock.delivery") || can(perms, "stock.purchasing");
-  const stockTab = !animalsTab && canSeeStock && (await props.searchParams).tab === "stock";
+  const canWriteStock = canSeeStock;
+  const canSeeAnimals = can(perms, "resident.record", "read");
+  // The tab asked for if this login holds its card, else the first it does hold (suppliers, animals, stock).
+  const tab = wanted === "animals" && canSeeAnimals ? "animals" : wanted === "stock" && canSeeStock ? "stock"
+    : canSeeSuppliers ? "suppliers" : canSeeAnimals ? "animals" : "stock";
+  const animalsTab = tab === "animals";
+  const stockTab = tab === "stock";
+  const suppliersTab = tab === "suppliers";
   const r = t.management.suppliers.remembered;
   const canDelete = can(perms, "suppliers.directory", "edit");
-  const { data, error } = await supabase
+  const { data, error } = !suppliersTab ? { data: null, error: null } : await supabase
     .from("supplier_payees")
     .select("id, name, source, created_at, is_processor, suppliers(name)")
     .order("created_at", { ascending: false })
     .returns<PayeeRow[]>();
   const rows = data ?? [];
   // The animals tab (#lrnnm t4): remembered_names' resident branch, which only a login that may read residents sees any rows of.
-  const canSeeAnimals = can(perms, "resident.record", "read");
   const canDeleteAnimal = can(perms, "resident.record", "edit");
   type AnimalRow = { id: string; printed_name: string; record_id: string; record_label: string; source: string; created_at: string; differs_from_record: boolean };
   let animals: (AnimalRow & { deceased: boolean })[] = [];
@@ -68,7 +75,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
         <p className="text-sm text-muted">{r.subtitle}</p>
       </div>
       <nav aria-label={r.title} className="flex gap-2">
-        {animalsTab || stockTab ? (
+        {!canSeeSuppliers ? null : !suppliersTab ? (
           <Link href="/management/suppliers/remembered-names" className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted hover:text-foreground">{r.tabSuppliers}</Link>
         ) : (
           <span aria-current="page" className="rounded-full border border-primary bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{r.tabSuppliers}</span>
@@ -149,8 +156,8 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
           )}
         </>
       )}
-      {animalsTab || stockTab ? null : error && <p className="text-sm text-danger">{r.couldntLoad}: {error.message}</p>}
-      {animalsTab || stockTab ? null : rows.length === 0 && !error ? (
+      {!suppliersTab ? null : error && <p className="text-sm text-danger">{r.couldntLoad}: {error.message}</p>}
+      {!suppliersTab ? null : rows.length === 0 && !error ? (
         <p className="text-sm text-muted">{r.none}</p>
       ) : (
         <div className="overflow-x-auto rounded border border-border">

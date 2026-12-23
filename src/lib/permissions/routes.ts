@@ -320,6 +320,9 @@ export const ROUTES: readonly RouteEntry[] = [
     path: "/management/suppliers/remembered-names",
     activity: "suppliers.directory",
     level: "read",
+    // Each tab has its own card (#rmtab): suppliers.directory (names a bill slip may carry), resident.record (animal names), stock.delivery or
+    // stock.purchasing (stock names). The page guards with requireRoute and draws only the tabs this login holds the card for.
+    anyOf: [{ activity: "resident.record", level: "read" }, { activity: "stock.delivery" }, { activity: "stock.purchasing" }],
     icon: Truck,
     label: (t) => t.management.suppliers.remembered.title,
     device: "any",
@@ -1131,6 +1134,16 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     hub: { hub: "place", at: 9 },
     tiles: [{ section: "settings", at: 8, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.units, phoneNote: true }],
+  },
+  {
+    // Set up your shelter (#stadm, Lutan 2026-12-23: "limited to Admin"). It had no entry and opened for any Settings login. The steps it lists
+    // keep their own pages' rules; the import pages under it (/admin/setup/import/*) are separate entries with their own cards.
+    path: "/admin/setup",
+    adminOnly: true,
+    icon: Activity,
+    label: (t) => t.admin.setup.title,
+    device: "any",
+    menu: false,
   },
   {
     path: "/admin/status",

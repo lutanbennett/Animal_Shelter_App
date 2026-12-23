@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { hasTwoStep, stepUpHref } from "@/lib/auth/two-step";
 import { getT } from "@/lib/i18n/get-t";
-import { requireAnyPageIn } from "@/lib/permissions/require";
+import { requireAdminUser } from "@/lib/auth/require-admin";
+import { loadPermissions } from "@/lib/permissions/load";
 import { CARDS } from "@/lib/permissions/cards";
 import { needsApprover } from "@/lib/permissions/approvers";
 import { includedBy } from "@/lib/permissions/card-grants";
@@ -17,12 +18,13 @@ const GROUPS: StepGroup[] = ["team", "connections", "facility", "animals", "medi
  * Settings → Set up your shelter (#onbwz): every step, which are done, and what to do next. Progress is derived on each
  * load and stored nowhere. docs/decisions/2026-12-08-onboarding-wizard.md
  *
- * It opens for whoever opens a Settings page and lists only the steps this login may open. The one thing it writes, the
+ * Admin only (#stadm); it lists only the steps this login may open. The one thing it writes, the
  * starting roles, goes through Who does what's own actions and is drawn only for a login they accept (Admin, at the
  * authenticator-app step).
  */
 export default async function SetupPage() {
-  const { perms } = await requireAnyPageIn("settings");
+  await requireAdminUser();
+  const perms = await loadPermissions();
   const { t } = await getT();
   const s = t.admin.setup;
   const steps = setupSteps(await loadSetupFacts(), perms);
