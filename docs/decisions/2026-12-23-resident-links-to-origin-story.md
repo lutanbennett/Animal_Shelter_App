@@ -1,0 +1,8 @@
+# A resident links to its origin's story (#ostry t3) - 2026-12-23
+
+- **What:** `/residents/[id]` draws one link, above the bio fields, "Read the story of where {name} came from", to `/admin/origins/[id]`. The resident's own `past_story_notes` still show as "Past story" in the same panel, unchanged.
+- **Condition is on the STORY, not the origin:** the resident has an origin AND that origin has non-blank `notes` or at least one `group_origin` attachment. A bare name draws nothing: no heading, no empty page, no "no story yet".
+- **Gate:** the origin page asks `reference.origins` at read (`requirePermission`), so the link is drawn only when `can(perms, "reference.origins", "read")`. The database reads (origin row, attachment count) run only for such a login. Hiding is the courtesy; the page still refuses.
+- **No migration, no new card.** Origin media stays on the origin page only; nothing is added to a resident's gallery.
+- **Found, not fixed:** an Admin at aal1 who follows the link lands on the sign-in step, because `/admin/*` demands the second step; with aal2, or with a login holding `edit_origins`, it opens. That is the admin area's existing rule, not this link's.
+- **Open question for Lutan (not built): does the PUBLIC adoption page carry the same link?** Options: (a) yes, link to a public origin page, which needs t7's public view and t6's external story first (recommended: the item recommends yes, and it is the point of putting the rescue on the origin); (b) yes, but only the external story text inline, no page; (c) no, staff only. Until t6/t7 exist nothing public can be shown, so this waits on them either way.
