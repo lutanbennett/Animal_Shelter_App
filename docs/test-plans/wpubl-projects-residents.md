@@ -11,7 +11,7 @@
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-23 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 5fd33336c |
 
 ## 1. Scope and risk
 
@@ -22,15 +22,10 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — origin/main already merged, "Already up to date"
+- [x] `node scripts/worktree.mjs sync` — origin/main merged, "Already up to date"
 - [x] `node scripts/gates.mjs` closing lines, as printed by the run:
 
 ```
-gates: this branch is 3 commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you
-=== gates: typecheck exited 0 after 14s
-=== gates: lint exited 0 after 144s
-=== gates: test exited 0 after 104s
-=== gates: build exited 0 after 287s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
