@@ -3493,5 +3493,426 @@
    "since": "2026-12-23",
    "blockedBy": "z04wr.t10"
   }
+ ],
+ "crmst": [
+  {
+   "id": "t1",
+   "text": "Lutan reviews this list and decides which items to work on. Check each against the open backlog for a duplicate before it is started.",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t2",
+   "text": "CR-01: Public website: a safety step on page data needs fixing (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crmst.t1"
+  },
+  {
+   "id": "t3",
+   "text": "CR-02: A sign-in with no role must be kept to one shelter (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crmst.t1"
+  },
+  {
+   "id": "t4",
+   "text": "CR-47: Animal pages failed to load (fixed in PR 2674): confirm the fix is in the next release and open an animal on the live site",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crmst.t1"
+  }
+ ],
+ "crshd": [
+  {
+   "id": "t1",
+   "text": "Lutan reviews this list and decides which items to work on. Check each against the open backlog for a duplicate before it is started.",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t2",
+   "text": "CR-03: Upload centre: check which stored file was uploaded (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t3",
+   "text": "CR-04: The public \"send us news\" form can be fooled into treating a stranger as a known adopter",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t4",
+   "text": "CR-05: \"Email me a sign-in link\" can be pressed without limit",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t5",
+   "text": "CR-06: The public \"report an animal\" form has no protection against automated junk",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t6",
+   "text": "CR-07: Staff are shown the database's technical error text in 194 places",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t7",
+   "text": "CR-08: Security screens load every sign-in on the whole platform each time",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t8",
+   "text": "CR-20: A daily clean-up job could bin uploads that are still waiting to be filed",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t9",
+   "text": "CR-25: Automatic tests do not cover the code that makes typed text safe (see #wrtst, which covers this; do not duplicate)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t10",
+   "text": "CR-28: Several working lists would silently leave records out once a table passes 1,000 rows, starting with stock counts and the medication list",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t11",
+   "text": "CR-34: Keep one shelter's website from acting on another shelter's app (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t12",
+   "text": "CR-35: A vet visit's time depends on which server happens to answer",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t13",
+   "text": "CR-36: The \"database is in step\" health check will start raising a false alarm, probably around late February 2027",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t14",
+   "text": "CR-37: A vet visit change that fails to reach Google Calendar the first time is never sent again",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t15",
+   "text": "CR-39: A shelter's Admin sees activity totals for the whole platform on the System status page",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t16",
+   "text": "CR-42: Security page: doctor links must stay inside the shelter, and \"create a doctor\" must work (detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t17",
+   "text": "CR-48: A temporary extra role cannot be given an end date, so every cover stays until someone remembers to remove it",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t18",
+   "text": "CR-49: When staff type the first name to publish with an adopter's news, every small letter 's' disappears",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t19",
+   "text": "CR-50: Shop product form: check the photo is one of the shop's own pictures (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  },
+  {
+   "id": "t20",
+   "text": "CR-54: Website proposals: limit what a proposal may change (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crshd.t1"
+  }
+ ],
+ "crcld": [
+  {
+   "id": "t1",
+   "text": "Lutan reviews this list and decides which items to work on. Check each against the open backlog for a duplicate before it is started.",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t2",
+   "text": "CR-09: Six search boxes each clean typed text differently",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t3",
+   "text": "CR-10: Ten background jobs each carry their own copy of the same lock, keyed with the database master key",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t4",
+   "text": "CR-11: Request limits reset when the server restarts",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t5",
+   "text": "CR-12: The card \"features\" list is shared by all shelters but any shelter's Admin can edit it",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t6",
+   "text": "CR-13: Emailed sign-in links can be used up by an email scanner before the person clicks",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t7",
+   "text": "CR-14: Rare timing cases can leave a stray file or record behind",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t8",
+   "text": "CR-15: Three screens find the Admin by the role's name instead of its Admin switch",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t9",
+   "text": "CR-16: Some refusals say \"Admin access required\" when the rule is a card; some emails are copied into the server log",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t10",
+   "text": "CR-17: Each page load checks the person's permissions twice",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t11",
+   "text": "CR-21: Donation and cash-flow totals would miss rows past the first 1,000",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t12",
+   "text": "CR-22: \"Today\" is Thailand's day for every shelter, whatever its time zone",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t13",
+   "text": "CR-23: Approving a visitor's update saves the words before the photos, so a failure can leave a duplicate",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t14",
+   "text": "CR-24: The assistant's free daily allowance is one pot shared by all shelters",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t15",
+   "text": "CR-26: The same small pieces of code are copied dozens of times",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t16",
+   "text": "CR-29: The browser safety net would not catch planted web code",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t17",
+   "text": "CR-30: Sixteen pages show \"nothing here\" when the database could not be read",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t18",
+   "text": "CR-31: Some alert emails put a shelter's name straight into the email without making it safe",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t19",
+   "text": "CR-32: A shop order can pay Thailand postage while giving an overseas address",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t20",
+   "text": "CR-33: If a shelter hides a section of its website, item pages in it may still give away a title and picture",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t21",
+   "text": "CR-38: Files kept while Google Drive was disconnected can get stuck, and enough stuck ones block the rest",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t22",
+   "text": "CR-40: Some screens ask the database about every animal in one very long web address, which stops working past a certain size",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t23",
+   "text": "CR-41: During a server outage, a visitor could make cached public pages carry a web address of their choosing",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t24",
+   "text": "CR-43: For up to a minute, the 'Google Drive' tile on System status can show another shelter's connection state",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t25",
+   "text": "CR-44: The 'vaccines needed' figures can undercount, because animals that have died or been adopted use up the row limit first",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t26",
+   "text": "CR-45: For someone who is Admin at two shelters, pinning a card at the second shelter can silently do nothing",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t27",
+   "text": "CR-46: Saving a Thai name can wipe a record's other-language text if the database hiccups at that moment",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t28",
+   "text": "CR-51: A photo sent in from the public website just before a month ends can never be filed, and each attempt publishes the news again",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t29",
+   "text": "CR-52: Making someone's extra role their main role is refused with a message that does not say why",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t30",
+   "text": "CR-53: A 'posted on' date for a meme or reel can be in the future, and a vet-report time such as 99:99 is accepted",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  },
+  {
+   "id": "t31",
+   "text": "CR-55: On the shop's staff screens an order placed or paid early in the morning can show yesterday's date",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "blockedBy": "crcld.t1"
+  }
+ ],
+ "crwnt": [
+  {
+   "id": "t1",
+   "text": "Lutan reviews this list and decides which items to work on. Check each against the open backlog for a duplicate before it is started.",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t2",
+   "text": "CR-18: A photo taken off the public site can keep showing for up to a day",
+   "state": "parked",
+   "since": "2026-12-23",
+   "blockedBy": "crwnt.t1"
+  },
+  {
+   "id": "t3",
+   "text": "CR-19: A handful of files are very long",
+   "state": "parked",
+   "since": "2026-12-23",
+   "blockedBy": "crwnt.t1"
+  },
+  {
+   "id": "t4",
+   "text": "CR-27: The kennel-card page works for every animal, and card numbers simply count up",
+   "state": "parked",
+   "since": "2026-12-23",
+   "blockedBy": "crwnt.t1"
+  }
  ]
 }
