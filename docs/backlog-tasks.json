@@ -565,11 +565,17 @@
    "since": "2026-12-22"
   },
   {
+   "id": "t12",
+   "text": "Approving a Thai label draft deletes the whole label_drafts row (approve_label_th, 0509), so another language's waiting draft is lost and redrafted. Remove only the approved language (labels - 'th') and delete the row only when nothing is left, as 0608's clear path does. Needs a migration. Must land before t10. Found by #2671; added with Lutan's yes 2026-12-23.",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
    "id": "t10",
    "text": "Last: add the third language itself and its dictionary (only after t8 and t9)",
    "state": "buildable",
    "since": "2026-12-22",
-   "blockedBy": "mulng.t9"
+   "blockedBy": "mulng.t12"
   },
   {
    "id": "t11",
