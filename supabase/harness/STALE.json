@@ -30,9 +30,7 @@
   "meter_readings.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
   "month_only_payment_slip.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
   "new_shelter_rows.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
-  "product_admin_setup_state.sql": "REAL FAULT (#wrtst t6): product_admin_create_shelter no longer calls seed_shelter_defaults (0421 rebuilt it from 0414 and dropped the call 0419 added; the 0416 decision says creation seeds). Rest of the harness restated and proven to pass through the Seed press; 0502 gives a new shelter a host",
   "receipt_follows_bill.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
   "translations_read_by_language_before.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
-  "seed_new_shelter.sql": "REAL FAULT (#wrtst t6): product_admin_create_shelter no longer calls seed_shelter_defaults (0421 rebuilt it from 0414 and dropped the call 0419 added; the 0416 decision says creation seeds). Rest of the harness restated and proven to pass through the Seed press; 0502 gives a new shelter a host",
   "0586_held_bill_photos_harness.sql": "REAL FAULT (#hrsix): records_awaiting_document no longer leaves out a bill with a held photo (0586 added and 0593 kept `and not record_file_is_held('bill', b.id, null)`; 0605 rebuilt the view from an older body and dropped it, so a held bill photo still shows as awaiting its document)"
 }

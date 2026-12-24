@@ -1698,6 +1698,11 @@
         "reason": "PADMIN list (docs/decisions/2026-11-19-platform-console-finish.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is the earlier one plus a transaction-local scope to the shelter it works on; it grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
       },
       {
+        "migration": "0617_create_shelter_seeds_again.sql",
+        "item": "function public.product_admin_create_shelter definer",
+        "reason": "PADMIN list: gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision. The body is 0502's plus one call to seed_shelter_defaults; it grants nobody anything. docs/decisions/2026-12-23-create-shelter-seeds-again.md"
+      },
+      {
         "migration": "0419_product_admin_writes_scope_their_shelter.sql",
         "item": "function public.seed_shelter_defaults definer",
         "reason": "PADMIN list (docs/decisions/2026-11-19-platform-console-finish.md): gated by is_product_admin() and aal2, a list of people outside the card system, by Lutan's 2026-11-18 decision. The body is the earlier one plus a transaction-local scope to the shelter it works on; it grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt."
