@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "You can now ask the assistant what a food costs on average: \"average cost of a 20 kg bag of Lucky Dog\". It answers the average paid per pack and per kilo over the last twelve months (or the months you name), after discounts, and says how many purchases it used and how many had no pack size recorded. It needs the expense report, Bills and a delivery card together.", cards: ["assistant", "view_expenses", "bills", "record_delivery"] },
   { text: "A campaign's page now has one Publish button, in the \"Put this on the website\" box. The second Publish and Take down buttons beside it are gone; marking the goal reached, reopening, closing and deleting a draft are unchanged.", cards: ["run_appeals"] },
   { text: "A shelter created from Platform now arrives filled in with its default pages, bill kinds and settings, instead of empty until Seed defaults is pressed.", admin: true },
   { text: "Who paid on a bill now lists only the people marked Can pay for things. Tick it on a contact's page or on a sign-in in Settings → Security (it lets nobody do anything, it only lists them), and anyone already named on a bill stays shown on it. A new I paid for this tick on the bill form and when you photograph a receipt records that you paid with your own money, and remembers your last choice.", cards: ["bills", "contacts"] },

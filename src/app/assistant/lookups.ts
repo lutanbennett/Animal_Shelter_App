@@ -714,9 +714,18 @@ export async function assistantLookup(input: {
 
   const perms = await loadPermissions();
   if (!perms || !can(perms, "assistant.ask")) return { error: t.assistant.notAuthorized };
-  // The same activity the expense report asks, plus the one the bill tables themselves are readable to
-  // (bills.all, 0526), so a login without either gets the ordinary refusal and never a figure.
-  if (input.draft.kind === "cost" && !(can(perms, "reports.expenses", "read") && can(perms, "bills.all"))) {
+  // The activity the expense report asks (reports.expenses), plus what the tables this answer reads are readable
+  // to: bills.all for the bill lines (0526) and stock.delivery or stock.purchasing for the receipts (0143). The sum
+  // runs in the login's own client with no migration, so without all three the rows are empty; the ordinary
+  // refusal is better than a figure of "nothing bought".
+  if (
+    input.draft.kind === "cost" &&
+    !(
+      can(perms, "reports.expenses", "read") &&
+      can(perms, "bills.all") &&
+      (can(perms, "stock.delivery") || can(perms, "stock.purchasing"))
+    )
+  ) {
     return { error: t.assistant.notAuthorized };
   }
 
