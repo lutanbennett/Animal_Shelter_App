@@ -573,15 +573,14 @@
    "id": "t10",
    "text": "Last: add the third language itself and its dictionary (only after t11)",
    "state": "buildable",
-   "since": "2026-12-22",
-   "blockedBy": "mulng.t11"
+   "since": "2026-12-22"
   },
   {
    "id": "t11",
-   "state": "buildable",
    "text": "The last two editor forms on a fixed Thai field, both on the product console (FaqEditor and ProductContentEditor): they need a per-language store first, so a migration, then LabelInputs",
    "since": "2026-12-23",
-   "detail": "2026-12-23 (mulng-forms-rest): 14 of the 16 are converted. Left: platform/content/faq/FaqEditor and platform/content/ProductContentEditor, whose Thai is not typed in the form and is read from the platform_content.th column, which has no per-language store (needs a schema slot). Pattern: labelValuesFromForm/withLabelValues in the action, LabelInputs in the form. t10 stays blocked until these two are done."
+   "detail": "2026-12-23 (mulng-forms-rest): 14 of the 16 are converted. Left: platform/content/faq/FaqEditor and platform/content/ProductContentEditor, whose Thai is not typed in the form and is read from the platform_content.th column, which has no per-language store (needs a schema slot). Pattern: labelValuesFromForm/withLabelValues in the action, LabelInputs in the form. t10 stays blocked until these two are done.",
+   "done": "2026-12-24"
   }
  ],
  "acctm": [

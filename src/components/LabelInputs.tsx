@@ -29,6 +29,7 @@ export function LabelInputs({
   className,
   bare,
   rows,
+  readOnly,
 }: {
   column: string;
   label: string;
@@ -41,6 +42,8 @@ export function LabelInputs({
   bare?: boolean;
   /** Draw a textarea of this many rows instead of a one-line input (a sentence or two of prose). */
   rows?: number;
+  /** Show the text without letting it be typed (a language whose text is approved elsewhere). */
+  readOnly?: boolean;
 }) {
   const controlled = values !== undefined;
   return (
@@ -54,6 +57,7 @@ export function LabelInputs({
             rows={rows}
             name={labelFieldName(column, l)}
             lang={l}
+            readOnly={readOnly || undefined}
             aria-label={bare ? `${label} (${languageName(l)})` : undefined}
             className={className ?? inputClass}
             {...(controlled

@@ -11,7 +11,7 @@ test("rows become a map by key, read from the public view for that page", async 
   // The Thai is the APPROVED translation riding on the view (#ptxlq), never the old `th` column: a stale value in that column is ignored.
   const m = await loadProductPage(client({ data: [{ key: "heading", en: "Hi", th: "old column", translations: { en: { th: "สวัสดี" } }, drive_file_id: "f1" }] }, seen), "home");
   assert.deepEqual(seen, { view: "public_platform_content", c: "page", v: "home" });
-  assert.deepEqual(m.get("heading"), { en: "Hi", th: "สวัสดี", driveFileId: "f1" });
+  assert.deepEqual(m.get("heading"), { en: "Hi", th: "สวัสดี", tr: { th: "สวัสดี" }, driveFileId: "f1" });
 });
 
 test("a line with no approved translation has no Thai, so a Thai visitor is shown the English (pending, draft and stale never reach the view)", async () => {

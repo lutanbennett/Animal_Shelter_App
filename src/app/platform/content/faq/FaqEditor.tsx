@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { LabelInputs } from "@/components/LabelInputs";
+import { labelLocales } from "@/lib/i18n/labels";
 import { useWriteCall } from "@/lib/use-write-form";
 import { faqLines, newFaqId, type FaqItem } from "@/lib/site/faq-content";
 import { saveProductContent } from "../actions";
@@ -61,7 +63,7 @@ export function FaqEditor({ initialLive, initialRemoved, canWrite, stepUpPath }:
   };
   const add = () => {
     touch();
-    setLive((l) => [...l, { id: newFaqId(), q: "", a: "", qTh: "", aTh: "", source: "" }]);
+    setLive((l) => [...l, { id: newFaqId(), q: "", a: "", qTh: "", aTh: "", qTr: {}, aTr: {}, source: "" }]);
   };
 
   function save() {
@@ -105,20 +107,14 @@ export function FaqEditor({ initialLive, initialRemoved, canWrite, stepUpPath }:
                 {f.questionEn}
                 <input className={field} value={i.q} disabled={!canWrite} onChange={(e) => set(i.id, { q: e.target.value })} />
               </label>
-              <label className="flex flex-col gap-1 text-sm text-foreground">
-                {f.questionTh}
-                <input className={field} value={i.qTh} readOnly lang="th" />
-              </label>
+              <LabelInputs column="q" label={f.question} values={i.qTr} readOnly idPrefix={`faq-${i.id}`} className={field} />
               <label className="flex flex-col gap-1 text-sm text-foreground">
                 {f.answerEn}
                 <textarea className={field} rows={4} value={i.a} disabled={!canWrite} onChange={(e) => set(i.id, { a: e.target.value })} />
               </label>
-              <label className="flex flex-col gap-1 text-sm text-foreground">
-                {f.answerTh}
-                <textarea className={field} rows={4} value={i.aTh} readOnly lang="th" />
-              </label>
+              <LabelInputs column="a" label={f.answer} values={i.aTr} readOnly rows={4} idPrefix={`faq-${i.id}`} className={field} />
             </div>
-            {i.qTh.trim() === "" || i.aTh.trim() === "" ? <p className="text-sm text-muted">{f.thaiMissing}</p> : null}
+            {labelLocales.some((l) => !i.qTr[l]?.trim() || !i.aTr[l]?.trim()) ? <p className="text-sm text-muted">{f.thaiMissing}</p> : null}
             <label className="flex flex-col gap-1 text-sm text-foreground">
               {f.source}
               <input className={field} value={i.source} disabled={!canWrite} onChange={(e) => set(i.id, { source: e.target.value })} />

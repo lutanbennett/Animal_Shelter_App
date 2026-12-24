@@ -5,7 +5,7 @@ import { isProductAdmin } from "@/lib/auth/product-admin";
 import { getT } from "@/lib/i18n/get-t";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import { createClient } from "@/lib/supabase/server";
-import { approvedThai, type ProductPageContent } from "@/lib/site/product-content";
+import { approvedAll, approvedThai, type ProductPageContent } from "@/lib/site/product-content";
 import type { PublicTranslations } from "@/lib/translations/types";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { buildMirror } from "@/lib/site/product-mirror";
@@ -41,13 +41,13 @@ export default async function ProductContentPage() {
   ]);
   const statusOf = new Map(((statuses ?? []) as { row_id: string; status: string }[]).map((s) => [s.row_id, s.status]));
   // th is the APPROVED Thai (the view carries approved rows only), not a column the console writes.
-  const data = (raw ?? []).map((r) => ({ page: r.page, key: r.key, en: r.en, th: approvedThai(r.translations), thStatus: statusOf.get(r.id) ?? null, drive_file_id: r.drive_file_id }));
+  const data = (raw ?? []).map((r) => ({ page: r.page, key: r.key, en: r.en, th: approvedThai(r.translations), tr: approvedAll(r.translations), thStatus: statusOf.get(r.id) ?? null, drive_file_id: r.drive_file_id }));
   // The mirror (#pcedt): every page the product draws, with the words a visitor would read. A stored line the mirror has no slot for
   // is NOT dropped: it goes to "Other lines" below, where it can still be read, edited or removed.
   const byPage = new Map<string, ProductPageContent>();
   for (const r of data) {
     const m = byPage.get(r.page) ?? new Map();
-    m.set(r.key, { en: r.en, th: r.th, thStatus: r.thStatus, driveFileId: r.drive_file_id });
+    m.set(r.key, { en: r.en, th: r.th, tr: r.tr, thStatus: r.thStatus, driveFileId: r.drive_file_id });
     byPage.set(r.page, m);
   }
   const en = getDictionary("en").admin.productAdmin;
@@ -56,7 +56,7 @@ export default async function ProductContentPage() {
   const placed = new Set(mirror.flatMap((p) => p.slots.map((s) => p.id + "\u0000" + s.key)));
   const rows: ContentRow[] = data
     .filter((r) => r.page !== "faq" && !placed.has(r.page + "\u0000" + r.key))
-    .map((r) => ({ page: r.page, key: r.key, en: r.en, th: r.th, thStatus: r.thStatus, driveFileId: r.drive_file_id, inert: true }));
+    .map((r) => ({ page: r.page, key: r.key, en: r.en, th: r.th, tr: r.tr, thStatus: r.thStatus, driveFileId: r.drive_file_id, inert: true }));
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

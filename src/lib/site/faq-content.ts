@@ -12,9 +12,10 @@ import type { ProductPageContent } from "@/lib/site/product-content";
 export const FAQ_PAGE = "faq";
 export const FAQ_ORDER_KEY = "order";
 
-export type FaqItem = { id: string; q: string; a: string; qTh: string; aTh: string; source: string };
+export type FaqItem = { id: string; q: string; a: string; qTh: string; aTh: string; /** Approved text per listed language (#mulng t11); qTh and aTh are its Thai. */ qTr: Record<string, string>; aTr: Record<string, string>; source: string };
 export type FaqSeed = { q: string; a: string };
 
+const nonBlank = (m: Record<string, string> | undefined) => Object.fromEntries(Object.entries(m ?? {}).filter(([, v]) => v.trim() !== ""));
 const seedId = (i: number) => `d${i}`;
 
 export function parseOrder(content: ProductPageContent): string[] | null {
@@ -31,12 +32,12 @@ export function parseOrder(content: ProductPageContent): string[] | null {
 /** Every question the store holds, live or removed, as editable items. With no `order` row the seeds are the live ones. */
 export function faqItems(content: ProductPageContent, en: readonly FaqSeed[], th: readonly FaqSeed[], sources: readonly string[] = []): { live: FaqItem[]; removed: FaqItem[] } {
   const order = parseOrder(content);
-  const seeded = (i: number): FaqItem => ({ id: seedId(i), q: en[i].q, a: en[i].a, qTh: th[i]?.q ?? "", aTh: th[i]?.a ?? "", source: sources[i] ?? "" });
+  const seeded = (i: number): FaqItem => ({ id: seedId(i), q: en[i].q, a: en[i].a, qTh: th[i]?.q ?? "", aTh: th[i]?.a ?? "", qTr: { th: th[i]?.q ?? "" }, aTr: { th: th[i]?.a ?? "" }, source: sources[i] ?? "" });
   const stored = (id: string): FaqItem => {
     const s = en.findIndex((_, i) => seedId(i) === id);
     const seed = s >= 0 ? seeded(s) : null;
     const g = (p: string) => content.get(`${p}.${id}`);
-    return { id, q: g("q")?.en ?? seed?.q ?? "", a: g("a")?.en ?? seed?.a ?? "", qTh: g("q")?.th ?? seed?.qTh ?? "", aTh: g("a")?.th ?? seed?.aTh ?? "", source: g("src")?.en ?? seed?.source ?? "" };
+    return { id, q: g("q")?.en ?? seed?.q ?? "", a: g("a")?.en ?? seed?.a ?? "", qTh: g("q")?.th ?? seed?.qTh ?? "", aTh: g("a")?.th ?? seed?.aTh ?? "", qTr: { ...(seed?.qTr ?? {}), ...nonBlank(g("q")?.tr) }, aTr: { ...(seed?.aTr ?? {}), ...nonBlank(g("a")?.tr) }, source: g("src")?.en ?? seed?.source ?? "" };
   };
   if (order === null) return { live: en.map((_, i) => seeded(i)), removed: [] };
   const ids = new Set<string>();
@@ -52,8 +53,8 @@ export function faqItems(content: ProductPageContent, en: readonly FaqSeed[], th
 /** What a visitor reads: Thai that has not been approved reads as the English (widen, never narrow), and a blank question is skipped. */
 export function faqForReader(content: ProductPageContent, locale: Locale, en: readonly FaqSeed[], th: readonly FaqSeed[]): FaqSeed[] {
   const { live } = faqItems(content, en, th);
-  const pick = (x: string, xTh: string) => (locale === "th" && xTh.trim() ? xTh : x);
-  return live.map((i) => ({ q: pick(i.q, i.qTh), a: pick(i.a, i.aTh) })).filter((i) => i.q.trim() !== "");
+  const pick = (x: string, tr: Record<string, string>) => (locale !== "en" && tr[locale]?.trim() ? tr[locale] : x);
+  return live.map((i) => ({ q: pick(i.q, i.qTr), a: pick(i.a, i.aTr) })).filter((i) => i.q.trim() !== "");
 }
 
 /** The lines to save for a whole list: every item's rows plus the order. One atomic call writes them. English only: the Thai is queued and approved elsewhere (#ptxlq). */

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
 import type { PublicTranslations } from "@/lib/translations/types";
+import { labelLocales } from "@/lib/i18n/labels";
 
 /**
  * The cooperjaidee.org product pages' words and photos (#pcmsx, 0441). One row per (page, key). The English is typed in the console; the
@@ -9,7 +10,7 @@ import type { PublicTranslations } from "@/lib/translations/types";
  * old `platform_content.th` column is unused and is dropped by a later migration). Pages are 'home' and 'feature-<slug>'; a key is a dotted
  * path ('heading', 'bands.0.name'). A new page or a new line is rows, never a migration.
  */
-export type ProductEntry = { en: string; th: string; driveFileId: string | null; /** The queue state of the Thai (console only; the public view carries approved rows alone). */ thStatus?: string | null };
+export type ProductEntry = { en: string; th: string; /** The approved text in every listed language but English (#mulng t11); `th` is the same as `tr.th`. */ tr?: Record<string, string>; driveFileId: string | null; /** The queue state of the Thai (console only; the public view carries approved rows alone). */ thStatus?: string | null };
 export type ProductPageContent = Map<string, ProductEntry>;
 
 type Row = { key: string; en: string; translations: PublicTranslations; drive_file_id: string | null };
@@ -18,9 +19,18 @@ type Row = { key: string; en: string; translations: PublicTranslations; drive_fi
  * The Thai of a line, or '' while there is none a person has approved. The view carries approved rows only, so a pending, draft or stale
  * translation is simply absent here: the page falls back to the English, never to a draft or to Thai that is out of date (widen, never narrow).
  */
-export function approvedThai(translations: PublicTranslations | undefined): string {
-  const text = translations?.en?.th;
+export function approvedIn(translations: PublicTranslations | undefined, locale: string): string {
+  const text = translations?.en?.[locale];
   return typeof text === "string" ? text : "";
+}
+export function approvedThai(translations: PublicTranslations | undefined): string {
+  return approvedIn(translations, "th");
+}
+/** The approved text of every listed language but English, one key each, "" while none is approved (#mulng t11). */
+export function approvedAll(translations: PublicTranslations | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of labelLocales) out[l] = approvedIn(translations, l);
+  return out;
 }
 
 /** Every row of one page, by key. A page with no rows (or a failed read) is an empty map, so a caller falls back to its own words. */
@@ -30,7 +40,7 @@ export async function loadProductPage(supabase: SupabaseClient, page: string): P
     .select("key, en, translations, drive_file_id")
     .eq("page", page)
     .returns<Row[]>();
-  return new Map((data ?? []).map((r) => [r.key, { en: r.en, th: approvedThai(r.translations), driveFileId: r.drive_file_id }]));
+  return new Map((data ?? []).map((r) => [r.key, { en: r.en, th: approvedThai(r.translations), tr: approvedAll(r.translations), driveFileId: r.drive_file_id }]));
 }
 
 /**
@@ -40,9 +50,9 @@ export async function loadProductPage(supabase: SupabaseClient, page: string): P
 export function productText(content: ProductPageContent, key: string, locale: Locale, fallback = ""): string {
   const e = content.get(key);
   if (!e) return fallback;
-  const th = e.th.trim();
   const en = e.en.trim();
-  if (locale === "th" && th) return th;
+  const own = (e.tr?.[locale] ?? (locale === "th" ? e.th : "")).trim();
+  if (locale !== "en" && own) return own;
   return en || fallback;
 }
 
