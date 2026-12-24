@@ -3123,31 +3123,28 @@
  "crmst": [
   {
    "id": "t1",
-   "text": "Lutan reviews this list and decides which items to work on. Check each against the open backlog for a duplicate before it is started.",
-   "state": "decision",
-   "by": "lutan",
-   "since": "2026-12-23"
+   "text": "Lutan reviewed this list on 2026-12-24 and approved CR-01 and CR-02 to build ('Approve both'); both were re-checked against main that day and are still there",
+   "done": "2026-12-24"
   },
   {
    "id": "t2",
    "text": "CR-01: Public website: a safety step on page data needs fixing (security; detail kept privately)",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "crmst.t1"
+   "detail": "Approved 2026-12-24. The private finding names the places and the test to add (.local/code-review/ in the main checkout)."
   },
   {
    "id": "t3",
    "text": "CR-02: A sign-in with no role must be kept to one shelter (security; detail kept privately)",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "crmst.t1"
+   "detail": "Approved 2026-12-24. Before building, check it against the earlier access-request work so the two do not overlap. Private finding in .local/code-review/."
   },
   {
    "id": "t4",
-   "text": "CR-47: Animal pages failed to load (fixed in PR 2674): confirm the fix is in the next release and open an animal on the live site",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crmst.t1"
+   "text": "CR-47: Animal pages failed to load (fixed in PR 2674, live since 0.60.0/0.60.1): Lutan opens an animal on the live site to confirm",
+   "state": "lutan",
+   "since": "2026-12-23"
   }
  ],
  "crshd": [
