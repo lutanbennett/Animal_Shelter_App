@@ -16,10 +16,10 @@
 // A delivery adds NO money: the bill line is the expense, so the receipt carries no cost and the delivery header no amount.
 
 import { parseCsv } from "./csv.mjs";
+import { UNIT, packUnit } from "../../src/lib/bills/pack-reading.mjs";
 
 const NUM = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?`;
 const toNumber = (s) => Number(String(s).replace(/,/g, ""));
-const UNIT = { g: ["weight", 1], kg: ["weight", 1000], ml: ["volume", 1], l: ["volume", 1000] };
 
 /**
  * What an ingredient's PURCHASE SIZES say about weight or volume, for an ingredient counted in something else (dry kibble in cups, bought as
@@ -103,7 +103,6 @@ const GROSS_TAIL = new RegExp(String.raw`[;,]?\s*gross\s*(${NUM})(?:\s*less\s*(?
 const HEAD = /^(.*?)\s*(\d+(?:\.\d+)?)\s?(kg|ml|g|l)\b\s*(.+)$/i;
 const LOT = new RegExp(String.raw`^x?\s*(\d+)\s*@\s*(${NUM})\s*(?:=\s*(${NUM}))?$`, "i");
 /** The label a pack is recorded under in stock_receipts.entered (the delivery screen uses the shelter's own unit name; a loader cannot know it). */
-const packUnit = (size, unit) => `pack (${size} ${unit.toLowerCase()})`;
 
 /**
  * Several lots of one size on one line: "<name> 400 g 6 @35 = 210, 8 @35 = 280; gross 980 less discounts 315". Accepted only when the lots add up to
