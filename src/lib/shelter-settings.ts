@@ -57,7 +57,11 @@ export const shelterRegionOfRequest = cache(async (): Promise<ShelterRegion> => 
     if (!shelterId) return FALLBACK_REGION;
     const { data, error } = await createAdminClient({ shelterId }).from("shelters").select("country_code, tax_name, tax_rate, currency_code, time_zone").eq("id", shelterId).maybeSingle();
     if (error || !data) return FALLBACK_REGION;
-    return { ...parseRegion(data), isFallback: false };
+    // 0607: a shelter points at a country; the country's row wins over the shelter's own old columns, exactly as shelter_region() does in SQL.
+    // Without this the picker saved a country and every page kept showing the old columns (found driving an Australian shelter, #regst t12).
+    const code = (data as { country_code?: string | null }).country_code;
+    const { data: country } = code ? await createAdminClient({ shelterId }).from("countries").select("tax_name, tax_rate, currency_code, time_zone").eq("code", code).maybeSingle() : { data: null };
+    return { ...parseRegion(country ? { ...data, ...country, time_zone: country.time_zone ?? data.time_zone } : data), isFallback: false };
   } catch {
     return FALLBACK_REGION;
   }
