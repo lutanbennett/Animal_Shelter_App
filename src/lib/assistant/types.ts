@@ -78,6 +78,7 @@ export type Intent =
   | "who"
   | "due"
   | "find-enclosure"
+  | "cost"
   | "summary";
 
 /** Intents that write; the rest are answered inline with no confirm step. */
@@ -219,6 +220,20 @@ export type FindEnclosureDraft = {
 /** "Tell me about Panda" — one resident's current state, gathered, read only. */
 export type SummaryDraft = { kind: "summary"; residentId: string | null };
 
+/**
+ * "What does a 20 kg bag of dog food cost on average?" The model only routes it:
+ * the app does the sum (cost.ts) from what the bills paid.
+ */
+export type CostDraft = {
+  kind: "cost";
+  /** The food as the person said it; matched to a food product by the server. */
+  item: string | null;
+  /** A pack size in kilos, when one was named. Null shows every size. */
+  packKg: number | null;
+  /** How many months back. Null reads as twelve. */
+  months: number | null;
+};
+
 export type DueDraft = {
   kind: "due";
   /** How far ahead to look, in days. "today" is 1, "this week" is 7. */
@@ -240,6 +255,7 @@ export type Draft =
   | WhoDraft
   | DueDraft
   | FindEnclosureDraft
+  | CostDraft
   | SummaryDraft;
 
 export type ParseResult = {

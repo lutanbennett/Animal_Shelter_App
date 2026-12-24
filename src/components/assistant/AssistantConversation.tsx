@@ -366,6 +366,7 @@ export function AssistantConversation({
       draft.kind !== "who" &&
       draft.kind !== "due" &&
       draft.kind !== "find-enclosure" &&
+      draft.kind !== "cost" &&
       draft.kind !== "summary"
     ) {
       return;
@@ -376,7 +377,7 @@ export function AssistantConversation({
   }
 
   function runLookup(id: number, trimmed: string, draft: Draft) {
-    if (draft.kind !== "where" && draft.kind !== "who" && draft.kind !== "due" && draft.kind !== "find-enclosure" && draft.kind !== "summary") return;
+    if (draft.kind !== "where" && draft.kind !== "who" && draft.kind !== "due" && draft.kind !== "find-enclosure" && draft.kind !== "cost" && draft.kind !== "summary") return;
     void assistantLookup({
       request: trimmed,
       draft,

@@ -36,7 +36,7 @@
  *   - move last, as the broadest of them ("put", "shift", "transfer").
  */
 
-import { dueIntent, findEnclosureIntent, listResidentsIntent, summaryIntent, whereIntent, whoIntent } from "./intents/lookups";
+import { costIntent, dueIntent, findEnclosureIntent, listResidentsIntent, summaryIntent, whereIntent, whoIntent } from "./intents/lookups";
 import { hospitalIntent, hospitalReturnIntent } from "./intents/hospital";
 import { deathIntent } from "./intents/death";
 import { rehomeIntent } from "./intents/rehome";
@@ -48,6 +48,7 @@ import { moveIntent } from "./intents/move";
 import type { Intent, IntentParser, ParseContext, ParseResult } from "./types";
 
 export const INTENT_PARSERS: readonly IntentParser[] = [
+  costIntent,
   findEnclosureIntent,
   summaryIntent,
   whereIntent,
