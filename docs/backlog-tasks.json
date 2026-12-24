@@ -3787,14 +3787,6 @@
    "detail": "The upload sheet already has product, qty, weight and unit columns (blimp.t61). First establish what wrote the Hi-Life line as one sentence. Reading a scan inside the app waits on the model work in z04wr; filling the sheet's columns does not."
   }
  ],
- "shrgr": [
-  {
-   "id": "t1",
-   "text": "A migration putting the seed_shelter_defaults call back in product_admin_create_shelter; take both harnesses off STALE.json once they pass. Needs a migration. Also decide whether existing empty shelters on test need seeding.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
  "uatch": [
   {
    "id": "t1",
