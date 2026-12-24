@@ -2557,6 +2557,7 @@ const en = {
         "bills.record": "Recording a receipt for review",
         "medical.triage": "Sorting emailed medical documents",
         "hub.waiting": "Seeing what is waiting in every queue",
+        "reports.explorer_share": "Share Report explorer views with the whole shelter",
         "reference.origins": "Origins: name, date, story, photos and videos",
         "files.dead_links": "Missing files in Google Drive",
 

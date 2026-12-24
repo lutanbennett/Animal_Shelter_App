@@ -2419,6 +2419,7 @@ const th: Dictionary = {
         "reports.health_schedule": "ตารางสุขภาพ (ตรวจเลือดและวัคซีนที่ถึงกำหนด)",
         "facility.signage_print": "พิมพ์คิวอาร์โค้ดและการ์ดประจำตัวสัตว์",
         "bills.record": "บันทึกใบเสร็จเพื่อรอตรวจ",
+        "reports.explorer_share": "แชร์มุมมองตัวสำรวจรายงานกับทั้งศูนย์",
         "reference.origins": "แหล่งที่มา: ชื่อ วันที่ เรื่องราว ภาพและวิดีโอ",
         "files.dead_links": "ไฟล์ที่หายไปใน Google Drive",
 

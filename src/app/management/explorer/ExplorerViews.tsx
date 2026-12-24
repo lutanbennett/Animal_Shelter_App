@@ -25,11 +25,11 @@ export function ExplorerViews({ views, state, canShare, path }: { views: SavedVi
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run(f: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
+  async function run(f: () => Promise<{ ok: boolean; error?: unknown }>, after?: () => void) {
     setBusy(true);
     const r = await f();
     setBusy(false);
-    if (!r.ok) { setMsg(r.error ?? t.common.somethingWentWrong); return; }
+    if (!r.ok) { setMsg(typeof r.error === "string" ? r.error : v.invalid); return; }
     setMsg(null);
     after?.();
     router.refresh();
