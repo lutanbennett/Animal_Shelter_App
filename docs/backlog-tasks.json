@@ -1433,10 +1433,10 @@
   },
   {
    "id": "t68",
-   "text": "Apply the approved corrections from the receipts: 4 amounts and 70 dates, tested on UAT, then run on production",
+   "text": "Apply the approved corrections from the receipts: 4 amounts, 70 dates and 1 animal, tested on UAT, then run on production",
    "state": "buildable",
    "since": "2026-12-24",
-   "detail": "APPROVED BY LUTAN 2026-12-24. The list is corrections-from-photos-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout: apply only rows whose decision starts APPROVED. 58 of the 74 are bills already on production (change the bill, in one transaction, with a dry run that prints before and after); 11 are held-back bills and 5 are electricity or water bills, so those go into the import file before THEIR load (t44, t46) and not through this job. Amounts: 807, 921, 932, 945; the line items have to add up to the new total. About half of the dates fill in a bill that had only a month, a year or nothing, so date_precision changes with the date; a few give only a month or a year. Four bills (21, 106, 165, 228) stay as they are on purpose. Bill 886 stays at 800 on Lutan's word although its receipt reads 300. A changed date can move a vet visit or a stock delivery the load made from that bill: check and move those with it."
+   "detail": "APPROVED BY LUTAN 2026-12-24. The list is corrections-from-photos-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout: apply only rows whose decision starts APPROVED. 58 of the 74 are bills already on production (change the bill, in one transaction, with a dry run that prints before and after); 11 are held-back bills and 5 are electricity or water bills, so those go into the import file before THEIR load (t44, t46) and not through this job. Amounts: 807, 921, 932, 945; the line items have to add up to the new total. About half of the dates fill in a bill that had only a month, a year or nothing, so date_precision changes with the date; a few give only a month or a year. Four bills (21, 106, 165, 228) stay as they are on purpose. Bill 886 stays at 800 on Lutan's word although its receipt reads 300. A changed date can move a vet visit or a stock delivery the load made from that bill: check and move those with it. ADDED WITH LUTAN'S YES 2026-12-24: the row marked \"animal\". Receipt 957886 (17 September 2026, 1,200) was loaded against R-0183 and belongs to R-0178; move its lines, and the visit, medicines and lab test the load made from it, with it."
   },
   {
    "id": "t69",
