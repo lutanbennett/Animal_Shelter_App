@@ -7,7 +7,7 @@
 
 | | |
 |---|---|
-| Feature | |
+| Feature | Lao (lo) as the third language, partial machine-draft dictionary |
 | Backlog item | `docs/backlog.md` → #mulng t10 (ticked; t13 added for the rest) |
 | Branch / worktree | `claude/mulng-third-language` @ `C:\Development\Animal_Shelter_mulng-third-language` |
 | Dev server | `http://localhost:3006` |
