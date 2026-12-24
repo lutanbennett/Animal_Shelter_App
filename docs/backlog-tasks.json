@@ -1493,10 +1493,10 @@
   },
   {
    "id": "t69",
-   "text": "Enter Ja Ja's vet bill of 22 September 2026 (CMU animal hospital, receipt 977966) once page 2 gives the total",
-   "state": "person",
+   "text": "Ask Novel (CMU animal hospital) for copies of the receipts with a missing page, then enter Ja Ja's bill of 22 September 2026 (977966) from its copy",
+   "state": "lutan",
    "since": "2026-12-24",
-   "detail": "No bill exists for it. Only page 1 was photographed (beside Coffee's receipt, bill 953): hospital 200, doctor 80, imaging 700, medicine 200, supplies 255 = 1,435 so far. Page 2 is probably receipt 977967. Waiting on whoever photographed the receipts; ask for Mui's page 1 (931855, see t64) at the same time."
+   "detail": "Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
   }
  ],
  "mtred": [
