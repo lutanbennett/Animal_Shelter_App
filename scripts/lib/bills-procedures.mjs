@@ -4,8 +4,8 @@
 //
 // ONE PROCEDURE PER BILL, PER ANIMAL, PER DAY, PER TYPE. A procedure that animal already has for that day and type (a person typed it, or an
 // earlier run made it) is THE procedure: nothing is added. No guessing: a procedure that is no type of the shelter stops the load, by row.
-// A DECEASED animal is left alone and counted: the database lock refuses a new procedure on a closed record (0603 allows a visit, not a procedure),
-// and one refusal would roll back the whole load. That is a rule for Lutan to change, not for the loader to work round.
+// A DECEASED animal: since 0619 the lock accepts a procedure dated on or before the day of death (as 0603 does for a visit) and refuses one after.
+// One refusal would roll back the whole load, so a procedure dated after the death is left alone and counted (afterDeath).
 
 /** The type a procedure name means: { type } or { fault: true }. types: [{ id, name }]. Exact name, case aside. */
 export function resolveProcedure(value, types) {
@@ -20,9 +20,9 @@ export function resolveProcedure(value, types) {
  *   good, entries, lines   as planVisits (entries carry .visit / .moreVisits / .vetSplit from it)
  *   types                  [{ id, name }] the shelter's procedure types
  *   existing               [{ resident_id, procedure_type_id, date }] every live procedure (dates as YYYY-MM-DD)
- *   deceased               Set of resident ids whose record is closed
+ *   deceased               Map of resident id -> the day of death (YYYY-MM-DD), for animals whose record is closed
  */
-export function planProcedures({ good, entries, lines, types, existing, deceased = new Set() }) {
+export function planProcedures({ good, entries, lines, types, existing, deceased = new Map() }) {
   const out = { creates: 0, matched: 0, billsMarked: 0, leftAlone: {}, typeFailures: [] };
   const live = existing.map((p) => ({ resident_id: p.resident_id, type: p.procedure_type_id, date: p.date }));
   const no = (why) => { out.leftAlone[why] = (out.leftAlone[why] ?? 0) + 1; };
@@ -41,7 +41,7 @@ export function planProcedures({ good, entries, lines, types, existing, deceased
       if (!rid) { no("lineNamesNoAnimal"); continue; }
       const m = made.find((v) => v.resident_id === rid);
       if (!m) { no("lineNamesNoAnimal"); continue; }
-      if (deceased.has(rid)) { no("animalIsDeceased"); continue; }
+      if (deceased.has(rid) && m.day > deceased.get(rid)) { no("afterDeath"); continue; }
       if (live.some((p) => p.resident_id === rid && p.type === x.mark.type.id && p.date === m.day)) { out.matched++; continue; }
       (m.procedures ??= []).push({ type_id: x.mark.type.id, description: x.l.description ?? "" });
       live.push({ resident_id: rid, type: x.mark.type.id, date: m.day });

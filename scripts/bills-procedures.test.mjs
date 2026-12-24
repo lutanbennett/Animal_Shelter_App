@@ -26,7 +26,10 @@ test("a marked line makes one procedure on its animal's visit; a repeat is match
 
 test("no visit, a deceased animal, or an unknown type is left alone or stops the load, never guessed", () => {
   assert.deepEqual(planProcedures(mk([{ procedure: "X-ray" }], {})).leftAlone, { billHasNoVisit: 1 });
-  assert.deepEqual(planProcedures({ ...mk([{ procedure: "X-ray" }], { visit: { resident_id: "r1", day: "2026-02-12" } }), deceased: new Set(["r1"]) }).leftAlone, { animalIsDeceased: 1 });
+  assert.deepEqual(planProcedures({ ...mk([{ procedure: "X-ray" }], { visit: { resident_id: "r1", day: "2026-02-12" } }), deceased: new Map([["r1", "2026-02-11"]]) }).leftAlone, { afterDeath: 1 });
+  // on or before the day of death is accepted (0619)
+  assert.equal(planProcedures({ ...mk([{ procedure: "X-ray" }], { visit: { resident_id: "r1", day: "2026-02-12" } }), deceased: new Map([["r1", "2026-02-12"]]) }).creates, 1);
+  assert.equal(planProcedures({ ...mk([{ procedure: "X-ray" }], { visit: { resident_id: "r1", day: "2026-02-10" } }), deceased: new Map([["r1", "2026-02-12"]]) }).creates, 1);
   assert.deepEqual(planProcedures(mk([{ procedure: "MRI" }], { visit: { resident_id: "r1", day: "2026-02-12" } })).typeFailures, [2]);
 });
 
