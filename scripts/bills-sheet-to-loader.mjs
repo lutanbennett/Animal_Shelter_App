@@ -50,8 +50,10 @@ const lineList = (f) => readFileSync(f, "utf8").split(/\r?\n/).map((s) => s.trim
 const holdBack = new Set(flag("--hold-back") ? lineList(flag("--hold-back")).map((s) => /^(\d+)\b/.exec(s)?.[1]).filter(Boolean).map(Number) : []);
 const labTypes = flag("--blood-test-types") ? new Set(lineList(flag("--blood-test-types")).map((s) => s.toLowerCase())) : null;
 
+// --procedure-types <names, one per line>: a procedure the sheet names is written as that type's own name; a word that is none of them is a finding.
+const procTypes = flag("--procedure-types") ? new Map(lineList(flag("--procedure-types")).map((s) => [s.toLowerCase(), s])) : null;
 const kinds = flag("--kinds") ? new Set([...readCostTypeList(readFileSync(flag("--kinds"), "utf8")), "Discount", "Deposit"]) : null; // Discount and Deposit (0543) are real cost types the Desktop list predates
-const r = convertSheet({ header, rows, base: { header: ih, rows: ir }, baseSidecars, holdBack, labTypes, kinds });
+const r = convertSheet({ header, rows, base: { header: ih, rows: ir }, baseSidecars, holdBack, labTypes, kinds, procTypes });
 writeFileSync(out, toCsv([r.out.header, ...r.out.importRows]));
 writeFileSync(out + ".no-name.csv", r.out.noName);
 writeFileSync(out + ".vat.csv", r.out.vat);

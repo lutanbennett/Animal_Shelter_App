@@ -24,7 +24,7 @@ export function readSidecar(text, column, expectRows) {
  * reader's checks. A column not listed is refused by name, so a typo cannot be silently dropped.
  * key = the column heading, value = the field it sets on each line.
  */
-export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill", resident_code: "resident_code", lab: "lab", invoice_number: "invoice_number", animal_name: "animal_name", product: "product", qty: "qty", weight: "weight", unit: "unit" };
+export const LINE_OPTIONAL_COLUMNS = { kind: "kind", deposit_bill: "depositBill", resident_code: "resident_code", lab: "lab", invoice_number: "invoice_number", animal_name: "animal_name", product: "product", qty: "qty", weight: "weight", unit: "unit", procedure: "procedure" };
 
 /** The two kinds a line may carry a minus on (0543). Any other kind with a minus is refused here, before anything is written. */
 const MINUS_KEYS = ["discount", "deposit"];

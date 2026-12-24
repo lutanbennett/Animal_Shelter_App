@@ -52,7 +52,13 @@ const num = (v) => {
 /** The sheet's short lab marks, and the blood test type each one means (Lutan, 2026-12-22: CBC is "CBC (Complete Blood Count)", PCR is UPCR). */
 export const LAB_ALIASES = { cbc: "CBC (Complete Blood Count)", pcr: "UPCR" };
 
-export function lineFromRow(cells, cols, labTypes = null) {
+/** The sheet's words for a procedure, and the procedure type each one means (Lutan, 2026-12-24: Dental X-Ray is an X-ray). Keys lower-cased. */
+export const PROCEDURE_ALIASES = {
+  "diagnostic vision": "Diagnostic Vision Test", "x-ray": "X-ray", xray: "X-ray", "dental xray": "X-ray", "dental x-ray": "X-ray", "dental x ray": "X-ray",
+  "teeth clean": "Teeth cleaning", euthenasia: "Euthanasia",
+};
+
+export function lineFromRow(cells, cols, labTypes = null, procTypes = null) {
   const get = (h) => (cols[h] == null ? "" : text(cells[cols[h]]));
   const problems = [];
   const description = get("line description");
@@ -96,6 +102,15 @@ export function lineFromRow(cells, cols, labTypes = null) {
     if (labTypes && !isYes && !labTypes.has(named.toLowerCase())) problems.push("labNotABloodTestType");
     else line.lab = isYes ? "yes" : named;
   }
+  // the procedure: a procedure type's name, or one of the sheet's own words for it. Nothing is guessed: a word that is neither is a finding.
+  const proc = get("procedure");
+  if (proc) {
+    const hit = procTypes?.get(proc.toLowerCase());
+    const alias = PROCEDURE_ALIASES[proc.toLowerCase()];
+    const named = hit ?? (alias && (!procTypes || procTypes.has(alias.toLowerCase())) ? (procTypes?.get(alias.toLowerCase()) ?? alias) : null);
+    if (procTypes && !named) problems.push("procedureNotAType");
+    else line.procedure = named ?? proc;
+  }
   return { line, problems };
 }
 
@@ -103,7 +118,7 @@ const CSV_CELL = (s) => (/[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' 
 /** Rows of strings to the same CSV text the converter writes (BOM, CRLF). */
 export const toCsv = (rows) => "\uFEFF" + rows.map((r) => r.map((c) => CSV_CELL(String(c ?? ""))).join(",")).join("\r\n") + "\r\n";
 
-export const LINE_FIELDS = ["kind", "resident_code", "animal_name", "lab", "product", "qty", "weight", "unit"];
+export const LINE_FIELDS = ["kind", "resident_code", "animal_name", "lab", "product", "qty", "weight", "unit", "procedure"];
 
 /**
  * header, rows: the sheet (rows from sheet row 2). base: { header: [..], rows: [[..]] } the original import file (rows WITHOUT the header);
@@ -111,7 +126,7 @@ export const LINE_FIELDS = ["kind", "resident_code", "animal_name", "lab", "prod
  * holdBack: Set<number>; labTypes: Set<lower-cased name> or null.
  * Returns { out: { importRows, header, noName, vat, lines }, counts, findings: [{ sheetRow, bill, why }] }.
  */
-export function convertSheet({ header, rows, base, baseSidecars, holdBack = new Set(), labTypes = null, kinds = null }) {
+export function convertSheet({ header, rows, base, baseSidecars, holdBack = new Set(), labTypes = null, kinds = null, procTypes = null }) {
   const kindByLower = kinds ? new Map([...kinds].map((k) => [k.toLowerCase(), k])) : null;
   const names = header.map((h) => text(h).toLowerCase());
   const cols = {};
@@ -132,7 +147,7 @@ export function convertSheet({ header, rows, base, baseSidecars, holdBack = new 
     if (!id) return note(sheetRow, text(cells[cols.bill]), "billNumberNotRecognised");
     if (id.n < 2 || id.n > baseCount + 1) return note(sheetRow, id.id, "billNotInTheImportFile");
     const g = bills.get(id.id) ?? { ...id, lines: [], sheetRows: [], desc: "" };
-    const { line, problems } = lineFromRow(cells, cols, labTypes);
+    const { line, problems } = lineFromRow(cells, cols, labTypes, procTypes);
     // A cost type is matched by its exact label at load, so a spelling that differs only in capitals is made the shelter's own; one that is no type at all is a finding.
     if (kindByLower && line.kind) {
       const own = kindByLower.get(line.kind.toLowerCase());
@@ -164,7 +179,7 @@ export function convertSheet({ header, rows, base, baseSidecars, holdBack = new 
   const ix = (n) => bi.indexOf(n);
   const importRows = [], noName = [], vat = [], lineRows = [];
   const counts = { importRows: 0, billsInSheet: bills.size, splitBillsMade: 0, heldBack: heldBills.size, heldBackNotInTheImportFile: [...holdBack].filter((n) => n < 2 || n > baseCount + 1).length,
-    linesFromTheSheet: 0, linesKeptFromTheImportFile: 0, withAnimalCode: 0, withVetName: 0, noResident: 0, withProduct: 0, withLabMark: 0, amountsSetFromLines: 0, vatDroppedOnSplitBills: 0 };
+    linesFromTheSheet: 0, linesKeptFromTheImportFile: 0, withAnimalCode: 0, withVetName: 0, noResident: 0, withProduct: 0, withLabMark: 0, withProcedure: 0, amountsSetFromLines: 0, vatDroppedOnSplitBills: 0 };
   outRows.forEach((o, k) => {
     const newRow = k + 2;
     const orig = base.rows[o.n - 2].slice();
@@ -186,6 +201,7 @@ export function convertSheet({ header, rows, base, baseSidecars, holdBack = new 
         if (l.animal_name === "No resident") counts.noResident++;
         if (l.product) counts.withProduct++;
         if (l.lab) counts.withLabMark++;
+        if (l.procedure) counts.withProcedure++;
         lineRows.push([String(newRow), String(j + 1), l.description, l.amount, ...LINE_FIELDS.map((f) => l[f] ?? "")]);
       });
     } else {

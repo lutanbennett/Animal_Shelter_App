@@ -184,6 +184,13 @@ export function visitSql(entries, addedBy, zone = "Asia/Bangkok") {
         values ((t ->> 'resident_id')::uuid, vis, (t -> 'labTest' ->> 'type_id')::uuid, (t ->> 'day')::date,
                 case when coalesce(t -> 'labTest' ->> 'description', '') = '' then null else 'Ordered (from the bill): ' || (t -> 'labTest' ->> 'description') end, '${addedBy}'::uuid);
       end if;
+      if vis is not null and t ? 'procedures' then
+        -- The procedures this bill stands for (the plan found none of that type already there that day). No cost: the bill line is the money.
+        insert into public.procedures (resident_id, clinic_visit_id, procedure_type_id, date, notes, created_by)
+        select (t ->> 'resident_id')::uuid, vis, (p ->> 'type_id')::uuid, (t ->> 'day')::date,
+               case when coalesce(p ->> 'description', '') = '' then null else 'From the bill: ' || (p ->> 'description') end, '${addedBy}'::uuid
+          from jsonb_array_elements(t -> 'procedures') p;
+      end if;
       if vis is not null then
         -- #obvst.t2, blood work FIRST: this animal's blood tests that name no visit, on this day or the day before, join it. Others are left alone.
         update public.blood_tests set clinic_visit_id = vis
