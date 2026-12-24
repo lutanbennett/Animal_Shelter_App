@@ -1309,10 +1309,10 @@
   },
   {
    "id": "t44",
-   "text": "Say the description rule's scope in one word: at its location (15 bills, 237,924 THB; what the file says and what the converter now applies) or anywhere (30 bills, 353,024 THB)",
+   "text": "When the held-back bills are loaded, re-run the converter with --rules so the 24 bills the supplier rule covers get their supplier",
    "state": "buildable",
    "since": "2026-12-14",
-   "detail": "From bills-converter-rules, 2026-12-14. The converter reads --rules and applies the rule at its written location. Options: (a) location, as written - nothing to do (recommended: it is what the rule says); (b) anywhere - delete \"location\" from the rule's \"when\" in the private rules file, no code change; (c) also correct the file's own \"bills\" figure, which says 24 and matches 15. Whoever settles it edits only the private file in .local/."
+   "detail": "The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. LEFT: pass --rules with the private rules file in .local/ when the held-back load (t19, t64) is converted. Confirm in its dry run that the supplier is found on production."
   },
   {
    "id": "t43",
@@ -1324,16 +1324,17 @@
   {
    "id": "t45",
    "text": "Delete or correct the named map row whose location is on no row of the file (24 bills by the map's own count): the converter now warns about it in report.txt",
-   "state": "buildable",
    "since": "2026-12-14",
-   "detail": "From bills-converter-rules, 2026-12-14. It names nothing, so the map's named total (772) and the converter's (now 763 with the rule's 15) disagree by it. Most likely the description rule's result written as a map row. Options: (a) delete the row from the private filled map (recommended: the rule now does that job); (b) correct its location text, if it was meant to match a real Location. Lutan's private file in .local/: a stream does it on his word."
+   "detail": "DONE 2026-12-24 on Lutan's yes. The row was a hand-written copy of the description rule (t44) and held the right supplier and count, so the rule was corrected from it first and the row then deleted. The converter now reports no named map row without a location. Dated copies of both private files were kept beside them.",
+   "done": "2026-12-24"
   },
   {
    "id": "t46",
-   "state": "person",
+   "state": "buildable",
    "since": "2026-12-14",
-   "text": "The shelter's properties do not exist in ANY environment, so 145 utility bills cannot load anywhere",
-   "detail": "FOUND BY THE RELEASE MANAGER DURING THE UAT LOAD, 2026-12-14, and it is the finding of the day on this item: the 145 rejected bills are all placeUnknown, and UAT holds ZERO premises - SO DOES PRODUCTION. The shelter's properties have never been created, anywhere. So this is not a mirroring problem (t39) and not an importer problem: there is nothing to point a utility bill at. WHY IT IS 'person' AND NOT 'buildable': a property is a real place with a real name, and only the shelter knows what they are and what each one is called - about six properties by the meter-readings item's own estimate (#mtred), times two utilities. Nobody should invent them from the bills file, because the names would then be ours rather than theirs and every later reading would hang off a guess. WHAT TO ASK FOR, and keep it to one short list: the name of each property the shelter pays a bill for. The meter numbers are #mtred's business and can follow; this task only needs the places to exist. UNTIL THEY DO: 145 utility bills stay unloadable in every environment, consumption cannot be reported per property, and #mtred cannot start. THAT MAKES THIS THE SMALLEST QUESTION BLOCKING THE MOST WORK on this item."
+   "text": "Load the 145 electricity and water bills once the properties exist",
+   "detail": "REWRITTEN 2026-12-24 on Lutan's yes: creating the properties was tracked twice, here and on bbase.t37, and bbase.t37 owns it. MEASURED 2026-12-24: production holds 0 premises, and the production load refused all 145 as placeUnknown; the other 11 utility rows loaded. The property names must be spelled as the import file spells them.",
+   "blockedBy": "bbase.t37"
   },
   {
    "id": "t53",
@@ -1412,9 +1413,9 @@
   {
    "id": "t52",
    "text": "Create the ingredient list on UAT, build the private alias,ingredient map in .local/, and run the delivery reading against it: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. Report delivered / ambiguous / no-ingredient by category before any load. RETAGGED 2026-12-23 FROM lutan TO buildable, ON HIS OWN ANSWER: the ingredient list is needed on UAT as well as production, UAT being where the upload is tested, so this half needs nobody's hands - and he will USE THIS DRY RUN to decide what production needs (his words: 'I will use the next dry run in UAT to identify the required documents'), which makes the output the deliverable. The t49 reader is built; dev held none of the ingredients, so the real count is still unmeasured.",
-   "state": "buildable",
    "since": "2026-12-23",
-   "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
+   "detail": "DONE 2026-12-24, closed on Lutan's yes: it was the trial run for t65. The final production load read all 216 stock lines as deliveries, none ambiguous and none skipped for a missing ingredient or a unit mismatch, with no alias map needed.",
+   "done": "2026-12-24"
   },
   {
    "id": "t39",
@@ -1430,17 +1431,16 @@
   {
    "id": "t26",
    "text": "Lutan reviews the shape of the bills before any production load - either on uat.lannacare.org (Bills) or from the spreadsheet of all 977 read out of UAT on 2026-12-12 (Desktop, UAT-bills-for-review-FINANCIAL-DATA.xlsx: one row per bill with type split into parent and leaf, plus a by-type sheet)",
-   "state": "lutan",
    "since": "2026-12-12",
-   "detail": "MOVED 2026-12-17 to sit immediately before t29, the production load it gates - which is what it says it gates. It was second in the list, so clearing t18 would have left the item reading `lutan` instead. IN PROGRESS, HIS OWN REPORT 2026-12-17: 'I'm one quarter of the way through pass 2 of 3.' So he is reviewing from the SPREADSHEET on his Desktop, not on uat.lannacare.org - which is just as well, because UAT was mirrored from production on 2026-12-16 and no longer holds the 977 (#uatrf.t12). DO NOT send him to UAT for this review, and do not offer to re-export the spreadsheet mid-pass: he is working through the copy he has. Three passes is his own shape for it, not ours."
+   "detail": "MOVED 2026-12-17 to sit immediately before t29, the production load it gates - which is what it says it gates. It was second in the list, so clearing t18 would have left the item reading `lutan` instead. IN PROGRESS, HIS OWN REPORT 2026-12-17: 'I'm one quarter of the way through pass 2 of 3.' So he is reviewing from the SPREADSHEET on his Desktop, not on uat.lannacare.org - which is just as well, because UAT was mirrored from production on 2026-12-16 and no longer holds the 977 (#uatrf.t12). DO NOT send him to UAT for this review, and do not offer to re-export the spreadsheet mid-pass: he is working through the copy he has. Three passes is his own shape for it, not ours. DONE 2026-12-24: Lutan, after the final UAT load, said it was ready to move to a production load.",
+   "done": "2026-12-24"
   },
   {
    "id": "t29",
-   "state": "buildable",
    "since": "2026-12-12",
    "text": "Load the 977 general bills into production - after the structure, and after the UAT rehearsal",
-   "blockedBy": "blimp.t26",
-   "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The 2026-12-12 rehearsal proved the LOAD; the rehearsal this now waits on proves the SPLIT over those same UAT bills, by his instruction of 2026-12-12. What this waits on is the structure and that run, not the data. CONFIRMED BY LUTAN 2026-12-12, asked outright whether to load now and split later: 'No the load can wait' - and he was told first that the structure had become a programme and that the queue in front of this had grown twice in an hour. So this wait is a decision taken with its cost in view, not a drift, and #bldat's deadline is no argument against it: that fix has shipped (upload.ts:103 and :111). REAFFIRMED 2026-12-12: 'I'd prefer to delay the load and get it all correct.' WHAT THE LOAD WAITS FOR IS BOUNDED, AND THE BOUNDARY IS WRITTEN DOWN HERE SO 'all correct' CANNOT GROW BY INFERENCE - measured 2026-12-12, the one bill path (#bdsln) is the ONLY structural work it waits for. It does NOT wait for: #skind's multi-select, which narrows pickers and changes no loaded row; #kmove, because a bill records its kind and never its parent, so a regroup redraws every past bill with no migration and is instantly reversible (measured on the item itself); #mtred, which has SHIPPED - meter_readings (0516) plus the utilities page and actions that read and write it; #orgcl, whose own text says it does not retrofit the past because the 977 have no visits to attach to; and #bldat, whose deadline is met (upload.ts:103 and :111). If a later session wants to add a gate to this load, it needs a reason of the same kind: that the bills would land in the wrong shape and have to be touched again. **PRECONDITION ADDED 2026-12-19: t56 must be in place before this runs** - Lutan ruled that imported bills are stamped as history so they are never marked as awaiting a document, and if this load goes first, about a thousand bills land on the Awaiting a document page that shipped in 0.59.0. 2026-12-20 (fold-deposits): RUN THE LOAD WITH `--fold-deposits`; without it the two folded discharges have lines over their amount (refused) and the deposits load as cost rows of their own. DEPOSITS, SETTLED ON t60: fold each into its final bill where the grand total pairs, and load the rest as standalone rows (Lutan, 2026-12-21 and 2026-12-22). No deposit row is dropped."
+   "detail": "THE LOAD ITSELF HAD NO TASK: the review before it and the reconciliation after it were both written down, and the step between them was not. It is blocked on #bdsln's splitter (bdsln.4) by Lutan's decision of 2026-12-12 - 'the structure has to be built before the upload is done' - so the bills arrive with their lines on them and are never revisited. The 2026-12-12 rehearsal proved the LOAD; the rehearsal this now waits on proves the SPLIT over those same UAT bills, by his instruction of 2026-12-12. What this waits on is the structure and that run, not the data. CONFIRMED BY LUTAN 2026-12-12, asked outright whether to load now and split later: 'No the load can wait' - and he was told first that the structure had become a programme and that the queue in front of this had grown twice in an hour. So this wait is a decision taken with its cost in view, not a drift, and #bldat's deadline is no argument against it: that fix has shipped (upload.ts:103 and :111). REAFFIRMED 2026-12-12: 'I'd prefer to delay the load and get it all correct.' WHAT THE LOAD WAITS FOR IS BOUNDED, AND THE BOUNDARY IS WRITTEN DOWN HERE SO 'all correct' CANNOT GROW BY INFERENCE - measured 2026-12-12, the one bill path (#bdsln) is the ONLY structural work it waits for. It does NOT wait for: #skind's multi-select, which narrows pickers and changes no loaded row; #kmove, because a bill records its kind and never its parent, so a regroup redraws every past bill with no migration and is instantly reversible (measured on the item itself); #mtred, which has SHIPPED - meter_readings (0516) plus the utilities page and actions that read and write it; #orgcl, whose own text says it does not retrofit the past because the 977 have no visits to attach to; and #bldat, whose deadline is met (upload.ts:103 and :111). If a later session wants to add a gate to this load, it needs a reason of the same kind: that the bills would land in the wrong shape and have to be touched again. **PRECONDITION ADDED 2026-12-19: t56 must be in place before this runs** - Lutan ruled that imported bills are stamped as history so they are never marked as awaiting a document, and if this load goes first, about a thousand bills land on the Awaiting a document page that shipped in 0.59.0. 2026-12-20 (fold-deposits): RUN THE LOAD WITH `--fold-deposits`; without it the two folded discharges have lines over their amount (refused) and the deposits load as cost rows of their own. DEPOSITS, SETTLED ON t60: fold each into its final bill where the grand total pairs, and load the rest as standalone rows (Lutan, 2026-12-21 and 2026-12-22). No deposit row is dropped. DONE 2026-12-24: applied to production in one transaction, 878 bills (1,638,341.36 THB) with 128 clinic visits, 23 procedures, 1 blood test and 216 stock deliveries, read back from the database and matching the dry run. Held back on purpose, for the after-document load (t18, t19, t64): 128 bills. Not loaded here: the 145 electricity and water rows (t46).",
+   "done": "2026-12-24"
   },
   {
    "id": "t61",
@@ -1471,9 +1471,9 @@
   {
    "id": "t65",
    "text": "Create the ingredient list on PRODUCTION, before the real load of the 1,100 bills. Lutan, 2026-12-23: the list is needed on production as well as UAT, and he will use t52's UAT dry run to identify what is required - 'I will use the next dry run in UAT to identify the required documents'. SO THIS WAITS ON THAT OUTPUT, and HOW it is created is NOT YET DECIDED: a script the way the suppliers were loaded (load-suppliers.mjs --env production), or by hand in the app. Do not assume either; put it to him with the dry run's counts in front of him.",
-   "state": "lutan",
    "since": "2026-12-23",
-   "blockedBy": "blimp.t52"
+   "detail": "DONE 2026-12-24, closed on Lutan's yes: the list is in place on production. The load wrote 216 deliveries across six ingredient names, none skipped. The 128 held-back bills name five of the same six; their quantities and units have not been tested, and the dry run before that load does it.",
+   "done": "2026-12-24"
   },
   {
    "id": "t66",
@@ -2685,7 +2685,6 @@
    "state": "buildable",
    "since": "2026-12-16",
    "text": "File the Director's existing payment screenshots as slips on the loaded bills, using what t6 matches",
-   "blockedBy": "blimp.t29",
    "detail": "WHERE THEY ARE IS ANSWERED, 2026-12-18: Lutan gave two folders on the shelter's own Google Drive account, titled 'BKK Bank 30/11/25 - 25/8/26' and 'Kbank 3/1 - 26/8/26'. The link ids are deliberately NOT recorded here because this repo is public; they are reachable from his Drive. SO THIS TASK NO LONGER WAITS ON HIM FOR ANYTHING - it waits on the bills themselves (blimp.t29) and on t6's match. THE FILES ARE FINANCIAL AND PERSONAL: they carry a real person's name and partial account numbers, so any working file lives in .local/ with PERSONAL-DATA in its name or on his Desktop, never in the repo, and no amounts are printed to a console. **BOTH FOLDERS ENUMERATED 2026-12-19 and the connector reads them**: 594 slips in BKK Bank and 531 in Kbank, 1,125 in all. The ids are still not recorded here, for the same reason. **The 18 December note that the folders could not be listed reliably was wrong about the cause** - it was paging five files at a time; one call asking for a thousand returns the lot. **Still blocked by `blimp.t29`, which is still open and still blocked on t28** (checked 2026-12-19), so nothing here has become actionable. **Lutan, 2026-12-19, on the slips older than 2025-11-30:** *\"older ones do exist but may be harder to find. We should work off this initially\"* - deferred, not ruled out, and parked as `#slgap` t7. **CORRECTED 2026-12-20: 1,855 slips, not 1,125, and the older ones are not hard to find after all** - he consolidated every payment file into one Drive folder on the BWM account and 473 dated slips before 2025-11-30 came with it, back to 2024-01-02 (`#slgap` t1). 2026-12-20, from #bphfl t16 (0590, slip-duplicates): THE LOADER MUST NOW GIVE EACH SLIP ITS TRANSACTION REFERENCE. It writes it to attachments.slip_ref (the slip file row; public.normalize_slip_ref() tidies it, scripts/lib/slip-parse.mjs reads it), asks public.slip_ref_exists(shelter, ref) first and skips what is there, so a second run adds nothing. The 3 slips with no reference load with none. Two slips sharing a reference are NOT dropped: load both, with slip_ref_both_reason set, and let a person confirm."
   },
   {
