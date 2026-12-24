@@ -3821,7 +3821,7 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
+   "done": "2026-12-24",
    "since": "2026-12-23",
    "text": "Clicking a bar, point or slice filters the other charts and opens a drawer of the records behind it, a page at a time",
    "detail": "The drawer follows the same card rule as the chart: it never shows a record the login could not open."
@@ -3837,7 +3837,6 @@
    "id": "t5",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "xprpt.t3",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks"
   }
  ]

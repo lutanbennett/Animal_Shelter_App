@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "In the Report explorer, click a bar, point, slice or table row to see the same figures broken down for just that group, and the records behind it, 25 at a time. The selection is kept in the web address. A record opens its page only where your cards let you.", cards: ["view_expenses", "view_residents", "view_medical"] },
   { text: "There is now a Report explorer page on The shelter: pick expenses, residents or clinic visits, choose what to measure, how to group it, the time step and a bar, line, area, donut or table chart. Your choices are kept in the web address, and each total says what it leaves out. You only see the subjects your cards let you read.", cards: ["view_expenses", "view_residents", "view_medical"] },
   { text: "A one-off vaccine can now be saved: leave Repeats every blank when adding an immunization type and it is recorded as given once and never due again.", cards: ["edit_reference_types"] },
   { text: "When you type a bill line like \"Lucky Dog 20kg x 7\", the bill form now offers \"Add 7 x 20 kg to stock as\" with a list of your foods. Pick one and saving the bill also records the delivery, so the assistant can answer average cost. Leave it on Not now and nothing changes; you never have to use it.", cards: ["bills", "record_delivery"] },
