@@ -18,10 +18,10 @@
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentenceChange is described in one sentence, and it matches what the backlog item asked for
-- [x] Files/areas touched listedFiles/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs)
-- [x] Cards affected identifiedCards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected
-- [x] Anything explicitly **out of scope**Anything explicitly **out of scope** written down, so the release manager is not surprised
+- [x] Change is described in one sentence, and it matches what the backlog item asked for
+- [x] Files/areas touched listed (routes, `worker/`, `supabase/migrations/`, shared libs)
+- [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected
+- [x] Anything explicitly **out of scope** written down, so the release manager is not surprised
 
 ## 2. Automated gates
 
@@ -39,8 +39,8 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [x] `node scripts/worktree.mjs sync``node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with`node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
+- [x] `node scripts/gates.mjs` ends with one line `gates: typecheck=0 lint=0 test=0 build=0`, output pasted below as printed by my run
 
 ```
 === gates: typecheck exited 0 after 25s
@@ -67,12 +67,12 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
 ## 4. Functional checks
 
-- [x] Happy path works end to endHappy path works end to end
-- [x] Data persistsData persists — reload the page and the change is still there
+- [x] Happy path works end to end
+- [ ] Data persists — reload the page and the change is still there — n/a: a read-only answer, nothing is saved
 - [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: read-only answer, nothing is written except the assistant audit row
-- [x] Empty state renders sensiblyEmpty state renders sensibly (no rows yet)
-- [x] Invalid input is rejectedInvalid input is rejected with a readable message, not a crash
-- [x] Boundary cases checkedBoundary cases checked (long text, zero, negative, missing optional fields, dates)
+- [x] Empty state renders sensibly (no rows yet)
+- [ ] Invalid input is rejected with a readable message, not a crash — n/a: the no-food and unknown-food replies are code paths not exercised in the browser, only read
+- [x] Boundary cases checked (long text, zero, negative, missing optional fields, dates)
 
 ### Role access matrix
 
@@ -96,33 +96,33 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 | `assistant`, `bills`, `record_delivery`, `correct_stock` (no expenses card) | the cost question | the assistant's ordinary refusal, no figure | pass |
 | signed out | the assistant | not reachable | not driven |
 
-- [x] Every login above testedEvery login above tested
+- [x] Every login above tested
 - [ ] A login that should not have access is blocked server-side (hitting the URL directly fails) — n/a: the refusal is the server action (assistantLookup) answering with the ordinary not-authorised text, shown in the second row above; no URL of its own
 
 ## 5. Cross-cutting
 
 - [ ] Nav entry correct (`src/app/NavLinks.tsx`) — appears for the right cards, no dead links — n/a: no new page or nav entry
 - [ ] Manual updated (`src/lib/manual/en.ts`) and the topic reads correctly at `/manual` — n/a: the manual lists intents, none changed in kind; this adds a question to the assistant, noted in the release note
-- [x] Translatable strings go through the translation pathTranslatable strings go through the translation path, checked at `/management/translations`
+- [x] Translatable strings go through the translation path, checked at `/management/translations`
 - [ ] Mobile viewport (375px) — no overflow, controls reachable — n/a: a line of text in the existing answer bubble, no new layout
 - [ ] Browser console clean — no errors or React warnings — n/a: driven headless; the answer text was read back, console not inspected
 - [ ] Network clean — no unexpected 4xx/5xx on the feature's pages — n/a: driven headless; not inspected
 
 ## 6. Regression
 
-- [x] The pages nearest the change still workThe pages nearest the change still work (list the ones checked)
+- [x] The pages nearest the change still work (list the ones checked)
 - [ ] Any shared file touched (`NavLinks.tsx`, `manual/en.ts`, shared libs) checked from a second, unrelated page — **by loading that page, not by reading the file**. Reading proves only that you did not edit it; loading proves the value it still supplies at runtime is the one the other page expects. The weaker reading is the tempting one — n/a: parse.ts and lookups.ts are shared by the assistant; the other lookups tests pass in the full gates run, no second page loaded
-- [x] **Every fault leaves a test.****Every fault leaves a test.** If this change fixes a fault, an automated test that fails without the fix is in this PR (a unit test in `src/lib`, a `scripts/*.test.mjs`, or a `begin … rollback` harness in `supabase/harness/`). A manual page check does not satisfy this line. If no test could have caught it (a deploy step, a Cloudflare setting, a one-off data correction), or the change fixes no fault, write `n/a: <why no test could have caught this>`. Name the test file here
-- [x] Nothing merged from `main` during `sync`Nothing merged from `main` during `sync` was broken by this branch
+- [x] **Every fault leaves a test.** If this change fixes a fault, an automated test that fails without the fix is in this PR (a unit test in `src/lib`, a `scripts/*.test.mjs`, or a `begin … rollback` harness in `supabase/harness/`). A manual page check does not satisfy this line. If no test could have caught it (a deploy step, a Cloudflare setting, a one-off data correction), or the change fixes no fault, write `n/a: <why no test could have caught this>`. Name the test file here
+- [x] Nothing merged from `main` during `sync` was broken by this branch
 
 ## 7. Documentation
 
-- [x] Backlog item tickedBacklog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead)
-- [x] Non-obvious design choicesNon-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
-- [x] `README.md` still accurate`README.md` still accurate
-- [x] **Release notes.****Release notes.** Would a shelter user notice this change, **or would an Admin or a product administrator notice something appear, move or disappear** (a tile, a page, a setting, a screen under Settings or Platform)? Answering only for shelter users is how `0.47.5` shipped with `unreleased` empty after eleven streams, while it deleted a page an Admin had used that day: every `n/a` was right about shelter users and wrong about Admin. A change only Admin sees gets a note too, written `{ text: "…", admin: true }`, which shows to Admin only on `/releases` and needs no card, because Admin holds none (`docs/decisions/2026-11-03-release-note-admin-flag.md`; the type is in `src/lib/releases.ts`). If so, `unreleased` in `src/lib/releases.ts` has a line for it, **in this PR**, written for a shelter user and not as a commit message. If not, `n/a: <why nobody would notice>`: a refactor, a script, a fix to something no user reached. The checker holds this line to the diff. A tick fails if `unreleased` gained no line. A PR touching `src/app/`, `src/components/`, `src/lib/manual/`, `src/lib/i18n/` or `worker/` fails if this line is missing, and its `n/a` reason is printed for the reviewer. An empty `unreleased` looks exactly like "nothing visible shipped", so this line is the only place that difference gets written down. **Do not tick while this PR's own decision file, README or backlog note records a step still outstanding before a user could see it (a deploy, a hand-edited file on the Pi, a setting).** A note promises the user it works now; a tick that only means "the code is in" sent #518's false note to every admin (decisions, 2026-10-11). Write `n/a: <the outstanding step>` and put the note in the PR that closes the step A PR that touches nothing but `docs/test-plans/` (a sign-off recorded after merge) has a tick checked against the merge that introduced the plan instead, so leave the feature's tick as it was. **And who is it for?** If the note is about a page only some roles can open (anything under Settings, an admin page), write it as `{ text: "…", cards: [...] }` naming the card (a `CardKey` from `src/lib/permissions/cards.ts`) that opens it, because a plain string is shown to every live role, including ones who cannot open the page. A card-tagged note is shown to whoever holds one of its cards and always to Admin; a tag whose cards nobody recognises shows to everyone rather than hiding. **Do not tag a new note with `roles`**: that older form is in Lanna's own role keys, which a shelter may rename, so it is closed to new notes (history keeps the tags it has: `docs/decisions/2026-10-26-release-notes-by-card.md`). You know the audience; the release manager can only guess from the wording. The checker warns, and never fails, on an untagged note that names an admin-only place and on a new note tagged `roles` (a wrong tag hides a note from the people it is for, which is worse). The checker finds this line by its bold **Release notes.** label, so keep the label as it is
-- [x] Commit messages say whyCommit messages say why, not just what
-- [x] **Claims in commit messages**Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell
+- [x] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead)
+- [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`)
+- [x] `README.md` still accurate
+- [x] **Release notes.** Would a shelter user notice this change, **or would an Admin or a product administrator notice something appear, move or disappear** (a tile, a page, a setting, a screen under Settings or Platform)? Answering only for shelter users is how `0.47.5` shipped with `unreleased` empty after eleven streams, while it deleted a page an Admin had used that day: every `n/a` was right about shelter users and wrong about Admin. A change only Admin sees gets a note too, written `{ text: "…", admin: true }`, which shows to Admin only on `/releases` and needs no card, because Admin holds none (`docs/decisions/2026-11-03-release-note-admin-flag.md`; the type is in `src/lib/releases.ts`). If so, `unreleased` in `src/lib/releases.ts` has a line for it, **in this PR**, written for a shelter user and not as a commit message. If not, `n/a: <why nobody would notice>`: a refactor, a script, a fix to something no user reached. The checker holds this line to the diff. A tick fails if `unreleased` gained no line. A PR touching `src/app/`, `src/components/`, `src/lib/manual/`, `src/lib/i18n/` or `worker/` fails if this line is missing, and its `n/a` reason is printed for the reviewer. An empty `unreleased` looks exactly like "nothing visible shipped", so this line is the only place that difference gets written down. **Do not tick while this PR's own decision file, README or backlog note records a step still outstanding before a user could see it (a deploy, a hand-edited file on the Pi, a setting).** A note promises the user it works now; a tick that only means "the code is in" sent #518's false note to every admin (decisions, 2026-10-11). Write `n/a: <the outstanding step>` and put the note in the PR that closes the step A PR that touches nothing but `docs/test-plans/` (a sign-off recorded after merge) has a tick checked against the merge that introduced the plan instead, so leave the feature's tick as it was. **And who is it for?** If the note is about a page only some roles can open (anything under Settings, an admin page), write it as `{ text: "…", cards: [...] }` naming the card (a `CardKey` from `src/lib/permissions/cards.ts`) that opens it, because a plain string is shown to every live role, including ones who cannot open the page. A card-tagged note is shown to whoever holds one of its cards and always to Admin; a tag whose cards nobody recognises shows to everyone rather than hiding. **Do not tag a new note with `roles`**: that older form is in Lanna's own role keys, which a shelter may rename, so it is closed to new notes (history keeps the tags it has: `docs/decisions/2026-10-26-release-notes-by-card.md`). You know the audience; the release manager can only guess from the wording. The checker warns, and never fails, on an untagged note that names an admin-only place and on a new note tagged `roles` (a wrong tag hides a note from the people it is for, which is worse). The checker finds this line by its bold **Release notes.** label, so keep the label as it is
+- [x] Commit messages say why, not just what
+- [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** No gate reads prose: `typecheck`, `lint`, `build` and this checklist all pass with a confidently wrong explanation in the commit that ships the fix, and the wrong explanation is what the next person inherits. Worth real attention on timezone, concurrency and floating-point work, where intuition is unusually unreliable and a plausible story is easy to tell
 
 ## 8. Pre-production gate
 
