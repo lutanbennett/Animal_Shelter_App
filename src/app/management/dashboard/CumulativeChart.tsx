@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n/locales";
 import { formatMonth } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { DailyPoint } from "@/lib/management/daily-count";
@@ -21,7 +22,7 @@ export function monthEnds(daily: DailyPoint[]): DailyPoint[] {
   );
 }
 
-export function monthLabel(iso: string, locale: "en" | "th") {
+export function monthLabel(iso: string, locale: Locale) {
   return formatMonth(dayDate(iso), locale, true);
 }
 

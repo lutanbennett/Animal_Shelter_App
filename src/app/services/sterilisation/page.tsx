@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Locale } from "@/lib/i18n/locales";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -94,7 +95,7 @@ function DriveCard({
   t,
 }: {
   drive: PublicDrive;
-  locale: "en" | "th";
+  locale: Locale;
   t: Awaited<ReturnType<typeof getT>>["t"];
 }) {
   const d = t.desexing;

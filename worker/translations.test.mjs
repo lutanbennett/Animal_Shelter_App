@@ -102,7 +102,7 @@ test("runLabelDrafts: every database call for a shelter carries that shelter's x
   assert.equal(out.outcome, "ok");
   assert.equal(out.proposed, 2);
   const rpcs = calls.filter((c) => c.url.includes("/rpc/"));
-  assert.equal(rpcs.length, 4);
+  assert.equal(rpcs.length, 6); // one more call per shelter since Lao joined the language list (#mulng t10)
   assert.ok(rpcs.every((c) => c.headers["x-shelter-id"]), "an rpc went out with no shelter");
   assert.deepEqual([...new Set(rpcs.map((c) => c.headers["x-shelter-id"]))].sort(), ["shelter-a", "shelter-b"]);
 });

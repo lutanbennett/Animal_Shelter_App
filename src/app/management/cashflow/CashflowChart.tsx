@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n/locales";
 import { formatBaht, formatMonth } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import {
@@ -44,7 +45,7 @@ function moneyTicks(max: number): number[] {
 }
 
 /** "฿84k" / "฿1.2M" — the axis has no room for grouped digits. */
-function shortBaht(value: number, locale: "en" | "th", currency?: string): string {
+function shortBaht(value: number, locale: Locale, currency?: string): string {
   if (value === 0) return formatBaht(0, locale, currency);
   if (Math.abs(value) >= 1_000_000) return `${formatBaht(value / 1_000_000, locale, currency)}M`;
   if (Math.abs(value) >= 1_000) return `${formatBaht(value / 1_000, locale, currency)}k`;

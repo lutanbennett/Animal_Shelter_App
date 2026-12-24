@@ -1,4 +1,5 @@
 import { can } from "@/lib/permissions/can";
+import type { Locale } from "@/lib/i18n/locales";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
@@ -37,7 +38,7 @@ export default async function MaintenancePage(props: PageProps<"/maintenance">) 
     jobs.map((job) => job.id),
     locale,
   );
-  const titles: Record<string, { lang: "en" | "th"; text: string }> = {};
+  const titles: Record<string, { lang: Locale; text: string }> = {};
   for (const row of titleTranslations.values()) {
     if (row.column_name === "title" && row.status === "approved" && row.text) {
       titles[row.row_id] = { lang: row.target_lang, text: row.text };

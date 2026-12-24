@@ -21,7 +21,7 @@ import { linkTargets } from "../src/lib/site/links.ts";
 
 // The prompt names a language in English. A language added to src/lib/i18n/locales.ts needs one entry here;
 // an unlisted one falls back to its own code, so a prompt never says "undefined".
-const LANG_NAME = { en: "English", th: "Thai" };
+const LANG_NAME = { en: "English", th: "Thai", lo: "Lao" };
 const langName = (code) => LANG_NAME[code] ?? code;
 
 export const PROMPTS = {
@@ -152,7 +152,8 @@ export function pickEngine(env) {
 const THAI = /[฀-๿]/g;
 // The script each non-Latin target is written in. A target not listed here is Latin-script (or unchecked): the
 // script test is skipped for it rather than guessed, and the rest of the checks still apply.
-const SCRIPT_OF = { th: THAI };
+const LAO = /[\u0E80-\u0EFF]/g;
+const SCRIPT_OF = { th: THAI, lo: LAO };
 const LATIN = /[A-Za-z]/g;
 const count = (s, re) => (s.match(re) ?? []).length;
 

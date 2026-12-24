@@ -67,6 +67,17 @@ export function LanguageSwitcher({ tone = "app" }: { tone?: keyof typeof TONES }
       >
         ไทย
       </button>
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() => handleChange("lo")}
+        aria-pressed={locale === "lo"}
+        className={`transition disabled:opacity-50 ${style.button} ${
+          locale === "lo" ? style.on : style.off
+        }`}
+      >
+        ລາວ
+      </button>
     </div>
   );
 }

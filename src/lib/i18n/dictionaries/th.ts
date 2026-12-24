@@ -10613,7 +10613,7 @@ const th: Dictionary = {
       approved: "อนุมัติแล้ว",
       stale: "ล้าสมัย — ต้นฉบับมีการเปลี่ยนแปลง",
     },
-    language: { en: "อังกฤษ", th: "ไทย" },
+    language: { en: "อังกฤษ", th: "ไทย", lo: "ลาว" },
     fields: {
       "residents.bio": "ประวัติ",
       "residents.temperament_notes": "นิสัย",

@@ -23,6 +23,7 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 const loaders: Record<Locale, () => Promise<{ default: Dictionary }>> = {
   en: () => import("./dictionaries/en"),
   th: () => import("./dictionaries/th"),
+  lo: () => import("./dictionaries/lo"),
 };
 const cache = new Map<Locale, Promise<Dictionary>>();
 
