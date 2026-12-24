@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Expenses page: the total now counts every bill line in the year. A year with more than 1,000 lines used to show a total that was too low.",
   "A page added in a release now appears in its hub in your menu, marked New, even if you have rearranged your layout. Press the x on the mark, or move the page yourself, and the mark goes.",
   "Report explorer: you can now save a chart as a view, rename it, open it again later exactly as you left it, and delete it. A login with the new Share explorer views card can also save a view for the whole shelter.",
   { text: "The UAT refresh page has a Clear history button that removes old finished, failed and stopped refreshes from the list, keeping the latest.", platform: true },
