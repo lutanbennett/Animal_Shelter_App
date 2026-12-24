@@ -11,7 +11,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude / 2026-12-24 |
 | Carries a migration? | no |
-| Tested at SHA | e203a5604 |
+| Tested at SHA | 4a57b896f |
 
 ## 1. Scope and risk
 
@@ -26,12 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with the line below
 
 ```
-gates: this branch is 1 commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you
-=== gates: typecheck exited 0 after 15s
-=== gates: lint exited 0 after 183s
-=== gates: test exited 0 after 114s
-=== gates: build exited 0 after 119s
-
+=== gates: typecheck exited 0 after 21s
+=== gates: lint exited 0 after 149s
+=== gates: test exited 0 after 73s
+=== gates: build exited 0 after 57s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
