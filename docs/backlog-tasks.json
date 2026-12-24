@@ -3383,7 +3383,7 @@
    "state": "buildable",
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
-   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628). More subjects remain, one at a time."
+   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR pending number). More subjects remain, one at a time."
   }
  ],
  "intkb": [
