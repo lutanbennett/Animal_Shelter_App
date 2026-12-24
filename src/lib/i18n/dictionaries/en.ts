@@ -12333,6 +12333,8 @@ const en = {
       title: "Receipts not yet saved to Drive",
       intro: "Each receipt below was issued but Drive has not taken its copy yet. Press the button to try again.",
       none: "Every receipt is saved to Drive.",
+      range: "Gifts received:",
+      limited: "Showing the oldest 500. Narrow the dates to see the rest.",
     },
     title: "Donations",
     subtitle: "Every gift recorded, with its receipt. Newest first.",

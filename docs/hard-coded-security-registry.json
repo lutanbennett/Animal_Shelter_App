@@ -1078,6 +1078,11 @@
         "reason": "Reads the caller OWN shelter only (current_shelter_id(), no argument) through its country row: facts about the shelter, not access. docs/decisions/2026-12-23-country-settings.md"
       },
       {
+        "migration": "0629_countries_financial_year_start.sql",
+        "item": "function public.shelter_fy_start_month definer",
+        "reason": "Reads the caller OWN shelter only (current_shelter_id(), no argument) through its country row: a fact about the shelter, not access, exactly as shelter_region(). docs/decisions/2026-12-24-financial-year-from-the-country.md"
+      },
+      {
         "migration": "0607_countries.sql",
         "item": "function public.product_admin_countries definer",
         "reason": "Gated on is_product_admin() (0411). Returns country, tax, currency, zone. docs/decisions/2026-12-23-country-settings.md"
