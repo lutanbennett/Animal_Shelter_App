@@ -1535,7 +1535,8 @@
    "id": "t3",
    "state": "lutan",
    "text": "Go through the inventory in a guided session, one at a time, and rule on each",
-   "since": "2026-12-10"
+   "since": "2026-12-10",
+   "detail": "GUIDED SESSION STARTED 2026-12-24, the nine re-checked against the code that day. GONE ALREADY: 1 (artwork can be chosen while creating an event), 2 (\"Something else\" is on the first step of a delivery), the on-site half of 7 (#cvopt). NO CHANGE NEEDED: 8 and 9. RULED: 5 and 6, size and starting diet may be blank at intake; Lutan: \"ok they can be blank, if size is not set the calculation should be their diet based on medium size, that gives us the average\"; the animal still shows as size not set. 4, a maintenance job may have no enclosure or zone, with a short typed place instead (Lutan: \"Yes, allow it\"). STILL TO RULE: 3 (bill category capitals on import) and what is left of 7 (a visit to a vet who is not on the clinic list)."
   },
   {
    "id": "t4",
