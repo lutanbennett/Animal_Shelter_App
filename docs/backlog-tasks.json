@@ -3459,13 +3459,5 @@
    "since": "2026-12-24",
    "detail": "scripts/load-bills.mjs only counts existing bills. Same supplier, date and amount is a question and not proof: genuine pairs exist (three dogs at 2,100 each on one day). Same animal as well is what proved the three doubles."
   }
- ],
- "nvdsm": [
-  {
-   "id": "t1",
-   "text": "Keep the New-mark dismissal per login (a small migration), and keep the cookie as a fallback for the 60-day window",
-   "state": "buildable",
-   "since": "2026-12-25"
-  }
  ]
 }

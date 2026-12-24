@@ -182,6 +182,7 @@ export const NOT_COPIED = {
   saved_dashboard_views: { why: "a production login's own saved chart settings, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
   login_pay_settings: { why: "which production logins are listed as payers, keyed by login (UAT has different logins)", repoint: ["shelter_id"] },
   login_nav_layout: { why: "a production login's own navigation layout, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
+  login_nav_seen: { why: "a production login's dismissed New marks, keyed by that login (UAT has different logins)", repoint: ["shelter_id"] },
   front_door_handoffs: { why: "short-lived sign-in hand-off tokens (hashes), per login", repoint: ["shelter_id"] },
   product_admin_login_grants: { why: "production's product-administrator grants, by login" },
   product_admin_lookups: { why: "production's product-administrator lookups, by email" },
