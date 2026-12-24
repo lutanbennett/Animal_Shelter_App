@@ -768,9 +768,10 @@
  "dnsit": [
   {
    "id": "t1",
-   "state": "lutan",
-   "text": "Walk the six devices from the Da Nang site together and record each one as wanted, not wanted, or changed",
-   "since": "2026-12-09"
+   "state": "director",
+   "text": "A session with the Director to go through the six ideas from the Da Nang site and agree which she wants",
+   "since": "2026-12-09",
+   "detail": "Lutan, 2026-12-24: \"leave these for now, i think it needs a session with the director to agree what she wants\". So nobody puts these to him one by one. Starting point for idea 1 (how long an animal has waited), offered and not answered: friendly bands (\"waiting over a year\") rather than an exact number of days."
   }
  ],
  "qr3dp": [
