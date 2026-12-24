@@ -3607,5 +3607,13 @@
    "since": "2026-12-24",
    "detail": "No database change. The heading and the cell in both the dated rows and the month-only rows go together, or the columns shift."
   }
+ ],
+ "thpol": [
+  {
+   "id": "t1",
+   "text": "Make the year one calendar per page, add the missing space in the GST label, and translate the two type names; check each on screen in Thai on a Thai shelter and an Australian one",
+   "state": "buildable",
+   "since": "2026-12-24"
+  }
  ]
 }
