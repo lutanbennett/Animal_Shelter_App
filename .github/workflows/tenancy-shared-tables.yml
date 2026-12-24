@@ -58,7 +58,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/check-tenancy-shared-tables.mjs
+      - run: node scripts/check-tenancy-shared-tables.mjs --judge-by-migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN_PROD }}
           # Already committed in wrangler.jsonc's production env; not a secret.

@@ -2843,6 +2843,7 @@
   },
   {
    "id": "t7",
+   "done": "2026-12-24",
    "text": "Stop the nightly production check failing on a shared table whose migration has not been released yet",
    "state": "buildable",
    "since": "2026-12-24",
@@ -2853,7 +2854,7 @@
    "text": "Confirm a nightly run is green on dev and production, after t7",
    "state": "event",
    "since": "2026-12-19",
-   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both."
+   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
   },
   {
    "id": "t5",
