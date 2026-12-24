@@ -12,6 +12,7 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
     if (state.subject === "expenses") return links.bills ? `/bills/list#bill-${r.link_id}` : null;
     if (state.subject === "clinic_visits") return links.visits ? `/clinic-visits/${r.row_id}` : null;
     if (state.subject === "deliveries") return "/deliveries";
+    if (state.subject === "donations") return `/management/donations/${r.link_id}`;
     if (state.subject === "blood_tests") return links.residents ? `/residents/${r.link_id}/blood-tests` : null;
     return links.residents ? `/residents/${r.link_id}` : null;
   };
@@ -27,7 +28,7 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
             return (
               <li key={r.row_id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
                 <span className="min-w-0 break-words">{to ? <Link href={to} className={link}>{r.label}</Link> : r.label}</span>
-                <span className="text-muted tabular-nums">{r.date}{state.subject === "expenses" ? ` · ${Number(r.value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}` : ""}</span>
+                <span className="text-muted tabular-nums">{r.date}{state.subject === "expenses" || (state.subject === "donations" && state.metric === "amount") ? ` · ${Number(r.value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}` : ""}</span>
               </li>
             );
           })}

@@ -2539,6 +2539,7 @@ const manual: Manual = {
             "Press a view's name to open it exactly as it was saved. Rename and Delete sit beside it.",
             "The Subject list offers only what your cards let you read. Blood tests (with the Blood tests card) counts tests by month, by test type, by species or by the doctor of the visit it was linked to; press a bar to see the tests behind it, each linking to that animal's Blood tests page.",
             "Deliveries (with the Record deliveries card) counts the lines received by month, by supplier, by line type (medication, diet or typed line) or by item; press a bar to see the lines behind it, each linking to the Deliveries page.",
+            "Donations (with the Donation receipts card) counts gifts, or adds up the baht given, by month, by channel, by designation or by appeal; press a bar to see the gifts behind it, each linking to its receipt page. Donor names are never shown here.",
             "With the Share explorer views card a Who sees it choice appears: Only me, or Everyone in the shelter. Anyone in the shelter sees a shelter view in the list, but only a holder of the card can rename or delete it.",
           ],
           callouts: [
