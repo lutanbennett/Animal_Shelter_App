@@ -3795,22 +3795,6 @@
    "detail": "The upload sheet already has product, qty, weight and unit columns (blimp.t61). First establish what wrote the Hi-Life line as one sentence. Reading a scan inside the app waits on the model work in z04wr; filling the sheet's columns does not."
   }
  ],
- "uatch": [
-  {
-   "id": "t1",
-   "done": "2026-12-24",
-   "since": "2026-12-23",
-   "text": "Schema: a clear function that deletes finished, failed and stopped refreshes with their table-by-table records, keeping any queued or running one and the most recent one",
-   "detail": "Same lock as Start and Stop (0538): product administrator and the authenticator step. The platform console sits outside the card system by the decision of 2026-11-18. Deleting a run already removes its table rows (on delete cascade). The most recent run is kept because the screen shows when UAT was last refreshed, and because product_admin_continue_uat_refresh() (0569) resumes a failed run from that run's own table rows."
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "text": "A 'Clear history' button above the recent list, asking 'are you sure' first, and not drawn when there is nothing to clear",
-   "detail": "Drawn only when the second step is done, as Start and Stop are."
-  }
- ],
  "xprpt": [
   {
    "id": "t1",
