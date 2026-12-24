@@ -727,6 +727,18 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "management", at: 21, group: (t) => t.management.landing.groups.money, description: (t) => t.management.landing.tiles.expenses }],
   },
   {
+    path: "/management/explorer",
+    // Opens for a login holding any one subject's card; the page and the database function ask the subject's own card again.
+    activity: "reports.expenses",
+    level: "read",
+    anyOf: [{ activity: "resident.record", level: "read" }, { activity: "medical.visits", level: "read" }],
+    icon: LayoutDashboard,
+    label: (t) => t.nav.explorer,
+    device: "any",
+    menu: false,
+    hub: { hub: "shelter", at: 2 },
+  },
+  {
     path: "/management/cashflow",
     activity: "reports.cashflow",
     // Read opens the page (0280): the forecast card holds only that. Every control on it asks edit.
