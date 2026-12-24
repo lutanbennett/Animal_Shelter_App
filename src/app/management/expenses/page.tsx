@@ -6,6 +6,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { expenseYear } from "@/lib/bills/expense-year";
 import { groupExpenses, typeTotals, type ExpenseGroup, type ExpenseLine } from "@/lib/bills/expense-groups";
+import { allRowsResult } from "@/lib/bills/export";
 import { labelPath } from "@/lib/bills/kind-tree";
 import { ChevronDown } from "lucide-react";
 
@@ -79,14 +80,14 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
 
   const supabase = await createClient();
   const [report, waiting, lessPrecise, monthOnly, kindTree] = await Promise.all([
-    supabase.rpc("expense_report", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
+    allRowsResult<never>((from, to) => supabase.rpc("expense_report", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }).range(from, to)),
     supabase.rpc("expense_waiting_count"),
     // Bills whose date is only a month, only a year or unreadable (0511) are not in expense_report, which filters on a day. This
     // asks for them so they are shown as undated rather than absent. The function is proposed in
     // docs/decisions/2026-12-10-bill-date-precision-app.md and may not exist yet: that is reported, never hidden.
-    supabase.rpc("expense_less_precise", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
+    allRowsResult<never>((from, to) => supabase.rpc("expense_less_precise", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }).range(from, to)),
     // Bills dated only to a month (0515) ARE counted, in their month, and marked so the page never implies a day it does not know.
-    supabase.rpc("expense_month_only", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }),
+    allRowsResult<never>((from, to) => supabase.rpc("expense_month_only", { p_from: `${year}-01-01`, p_to: `${year}-12-31` }).range(from, to)),
     // The groups each bill type sits in (0536). If it fails the report says so: parent labels alone would subtotal wrongly.
     supabase.rpc("expense_kinds"),
   ]);

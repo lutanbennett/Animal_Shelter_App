@@ -80,3 +80,12 @@ export async function allRows<T>(read: (from: number, to: number) => PromiseLike
     if (rows.length < PAGE) return out;
   }
 }
+
+/** allRows, but a failed read comes back as { data: null, error } like a single call, for a page that shows the failure rather than throwing. */
+export async function allRowsResult<T>(read: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<{ data: T[] | null; error: { message: string } | null }> {
+  try {
+    return { data: await allRows<T>(read), error: null };
+  } catch (e) {
+    return { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
+  }
+}
