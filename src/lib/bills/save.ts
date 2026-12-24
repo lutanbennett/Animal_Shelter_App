@@ -8,6 +8,7 @@ import { dbRefusal } from "@/lib/db-refusal";
 import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
 import { payerColumns } from "@/lib/bills/payer";
 import { coversMonthDate } from "@/lib/bills/utility";
+import { makeTypedReceipt } from "@/lib/bills/typed-receipt";
 
 // The one way the app writes a bill (#bdsln): validate, call save_bill(), then the meter readings. Used by the bill screen
 // and by the Bills inbox when it files a card. It asks bills.all, and bills.correct for an existing bill.
@@ -29,6 +30,8 @@ export type LineInput = {
   residentId: string;
   clinicVisitId: string;
   stockReceiptId: string;
+  /** #bagcs t3: the stock item a person named when they accepted the quantity read from the description ("" = not taken up). */
+  stockItemId?: string;
   /** On a Deposit line: the deposit bill it settles ("" = none). */
   depositBillId?: string;
   reading?: ReadingInput;
@@ -94,6 +97,8 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
   const mayBeMinus = (kindId: string) => ["discount", "deposit"].includes(keyOf.get(kindId) ?? "");
   const entered = input.lines.filter((l) => !l.unallocated);
   const lines: Record<string, unknown>[] = [];
+  const madeDeliveries: string[] = [];
+  const undoDeliveries = async () => { if (madeDeliveries.length) await supabase.from("stock_deliveries").delete().in("id", madeDeliveries); };
   const readings: ({ cols: Record<string, unknown>; accountId: string } | null)[] = [];
   for (const l of input.lines) {
     // A Discount carries its own VAT share, which is a minus (#bdisc t4); every other line's is not.
@@ -128,6 +133,12 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
         reading = { accountId: l.accountId, cols: { opening_reading: opening, closing_reading: closing, units_used: units, unit_label: r.label.trim() || null, unit_rate: rate } };
       }
     }
+    // An accepted suggestion makes its delivery through the same rows the Deliveries screen writes; skipped, nothing is made.
+    let receiptId = l.stockReceiptId;
+    if (l.stockItemId && !receiptId && can(perms, "stock.delivery")) {
+      const made = await makeTypedReceipt(supabase, l.description, l.stockItemId, input.supplierId);
+      if (made) { receiptId = made.receiptId; madeDeliveries.push(made.deliveryId); }
+    }
     readings.push(reading);
     lines.push({
       kind_id: l.kindId,
@@ -139,7 +150,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       maintenance_id: l.maintenanceId,
       resident_id: l.residentId,
       clinic_visit_id: l.clinicVisitId,
-      stock_receipt_id: l.stockReceiptId,
+      stock_receipt_id: receiptId,
       ...(l.depositBillId ? { deposit_bill_id: l.depositBillId } : {}),
       ...vatFields,
     });
@@ -190,7 +201,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
     : cardId
     ? await supabase.rpc("finalise_bill_card", { p_card: cardId, p_bill: args.p_bill, p_lines: args.p_lines })
     : await supabase.rpc("save_bill", { p_bill: args.p_bill, p_lines: args.p_lines });
-  if (error) return { ok: false, error: dbRefusal("bills.saveBill", error, t).error };
+  if (error) { await undoDeliveries(); return { ok: false, error: dbRefusal("bills.saveBill", error, t).error }; }
 
   if (slipPayee && can(await loadPermissions(), "suppliers.directory", "edit")) {
     // A second step that never undoes the bill. Insert only: a name already held for this supplier (typed, or the suggestion the person

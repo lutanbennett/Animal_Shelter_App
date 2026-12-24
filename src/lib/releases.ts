@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "When you type a bill line like \"Lucky Dog 20kg x 7\", the bill form now offers \"Add 7 x 20 kg to stock as\" with a list of your foods. Pick one and saving the bill also records the delivery, so the assistant can answer average cost. Leave it on Not now and nothing changes; you never have to use it.", cards: ["bills", "record_delivery"] },
   { text: "You can now ask the assistant what a food costs on average: \"average cost of a 20 kg bag of Lucky Dog\". It answers the average paid per pack and per kilo over the last twelve months (or the months you name), after discounts, and says how many purchases it used and how many had no pack size recorded. It needs the expense report, Bills and a delivery card together.", cards: ["assistant", "view_expenses", "bills", "record_delivery"] },
   { text: "A campaign's page now has one Publish button, in the \"Put this on the website\" box. The second Publish and Take down buttons beside it are gone; marking the goal reached, reopening, closing and deleting a draft are unchanged.", cards: ["run_appeals"] },
   { text: "A shelter created from Platform now arrives filled in with its default pages, bill kinds and settings, instead of empty until Seed defaults is pressed.", admin: true },
