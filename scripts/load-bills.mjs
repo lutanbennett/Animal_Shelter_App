@@ -30,6 +30,7 @@ import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
 const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
 const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
+const { planProcedures } = await import("./lib/bills-procedures.mjs");
 const { readIngredientMap, planDeliveries, mergeConfirmedAliases, purchaseSizeConversions } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, invoiceRepeats, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { planFolds, applyFolds, foldRowsFromCsv } = await import("./lib/bills-fold.mjs");
@@ -160,10 +161,13 @@ if (ingredientMap || [...lines.values()].some((ls) => ls.some((l) => l.product))
 }
 const vetLines = argv.includes("--vet-lines");
 if (vetLines && !argv.includes("--visits")) stop("--vet-lines needs --visits: a vet bill is given its lines only when its animal and visit are settled.");
+const proceduresFlag = argv.includes("--procedures");
+if (proceduresFlag && !argv.includes("--visits")) stop("--procedures needs --visits: a bill-made procedure is linked to the visit the bill makes.");
 const bloodTestsFlag = argv.includes("--blood-tests");
 if (bloodTestsFlag && !argv.includes("--visits")) stop("--blood-tests needs --visits: a bill-made blood test is linked to the visit the bill makes.");
 let visitPlan = null;
 let bloodPlan = null;
+let procedurePlan = null;
 if (argv.includes("--visits")) {
   const [res, died, clin, vis, bt] = await Promise.all([
     query(`select id, name, resident_code from residents where ${S}`),
@@ -197,6 +201,14 @@ if (argv.includes("--visits")) {
     ]);
     bloodPlan = planBloodTests({ good: r.good, entries, lines, types, tests: allTests });
     if (bloodPlan.typeFailures.length) stop("the lab column names no blood test type (use yes, or a type's exact name) at row(s): " + bloodPlan.typeFailures.join(", "));
+  }
+  if (proceduresFlag) {
+    const [ptypes, existing] = await Promise.all([
+      query(`select id, name from procedure_types where ${S}`),
+      query(`select resident_id, procedure_type_id, date::text as date from procedures where ${S}`),
+    ]);
+    procedurePlan = planProcedures({ good: r.good, entries, lines, types: ptypes, existing, deceased: new Set(diedOn.keys()) });
+    if (procedurePlan.typeFailures.length) stop("the procedure column names no procedure type (use a type's exact name) at row(s): " + procedurePlan.typeFailures.join(", "));
   }
   if (visitPlan.codeFailures.length) stop("a resident code in the lines file matches no resident, at row(s): " + visitPlan.codeFailures.join(", "));
 }
@@ -233,6 +245,7 @@ const counts = {
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
   ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, bloodTestsWithNoVisitToLink: visitPlan.testsToLink, bloodTestsNearButLeftAlone: visitPlan.testsNear, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
+  ...(procedurePlan ? { billsWithProcedures: procedurePlan.billsMarked, proceduresToCreate: procedurePlan.creates, proceduresMatchedToAnExistingOne: procedurePlan.matched, procedureLeftAloneBecause: procedurePlan.leftAlone } : {}),
   ...(bloodPlan ? { billsWithLabLines: bloodPlan.billsMarked, bloodTestsToCreate: bloodPlan.creates, bloodTestsMatchedToAnExistingOne: bloodPlan.matched, bloodTestsNearButLeftAlone_lab: bloodPlan.near, labLinesLeftAloneBecause: bloodPlan.leftAlone } : {}),
   ...(deliveryPlan ? { stockDeliveries: deliveryPlan.deliveries, billsWithDeliveries: deliveryPlan.billsWithDeliveries, deliveryReadingByCategory: deliveryPlan.byCategory, deliveryWouldReadIfTheIngredientWereHeld: deliveryPlan.wouldDeliverIfTheIngredientWereHeld, deliveryAmbiguousBecause: deliveryPlan.ambiguousReasons } : {}),
 };
