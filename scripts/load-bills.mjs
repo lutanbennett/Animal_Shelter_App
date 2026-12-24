@@ -30,7 +30,7 @@ import { readPairs } from "./lib/supplier-load.mjs";
 (await import("node:module")).register("./test-support/resolve-hooks.mjs", import.meta.url);
 const { planVisits, visitDays } = await import("./lib/bills-visits.mjs");
 const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
-const { readIngredientMap, planDeliveries, mergeConfirmedAliases } = await import("./lib/bills-deliveries.mjs");
+const { readIngredientMap, planDeliveries, mergeConfirmedAliases, purchaseSizeConversions } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, invoiceRepeats, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
 const { planFolds, applyFolds, foldRowsFromCsv } = await import("./lib/bills-fold.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
@@ -152,10 +152,11 @@ try {
 let deliveryPlan = null;
 if (ingredientMap || [...lines.values()].some((ls) => ls.some((l) => l.product))) {
   const held = await query(`select id, name, unit from diet_types where ${S}`);
+  const sizes = await query(`select diet_type_id, unit, base_units_per from item_unit_conversions where item_kind = 'diet_type' and is_purchase_unit and diet_type_id in (select id from diet_types where ${S})`);
   // #lrnnm t6: aliases a person confirmed (stock_item_names) are read first; the file only fills in what the table lacks.
   const confirmed = await query(`select n.printed_name as alias, d.name as ingredient from stock_item_names n join diet_types d on d.id = n.diet_type_id where n.item_kind = 'diet_type' and n.${S}`);
   ingredientMap = mergeConfirmedAliases(confirmed, fileIngredientMap);
-  deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap ?? [], new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit }])));
+  deliveryPlan = planDeliveries(r.good, entries, lines, ingredientMap ?? [], new Map(held.map((d) => [d.name.trim().toLowerCase(), { id: d.id, unit: d.unit, conv: purchaseSizeConversions(sizes.filter((s) => s.diet_type_id === d.id)) }])));
 }
 const vetLines = argv.includes("--vet-lines");
 if (vetLines && !argv.includes("--visits")) stop("--vet-lines needs --visits: a vet bill is given its lines only when its animal and visit are settled.");
