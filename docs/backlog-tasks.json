@@ -154,6 +154,21 @@
    "detail": "Admin's home page only, his answer of 2026-12-11. Admin may open roughly sixty pages against the 73 in the route registry, which is exactly why a recent list is worth more here than anywhere else. The open questions are how many to show, whether a page visited once a month ago deserves a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend the last five distinct routes, registry pages only to start with, and canOpen() asked again at render."
   },
   {
+   "id": "t10",
+   "text": "Give Admin a real Home page: /home stops redirecting to Settings and shows the pins, the five most recent and the waiting counts, and Settings goes back to being settings only",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "detail": "RAISED BY LUTAN 2026-12-25: \"I stil can't get to the home page as an admin, I get redirected to settings\", and on the proposal: \"Yes and the settings page can revert back\". MEASURED THE SAME DAY: src/app/home/page.tsx sends perms.isAdmin to /admin, and t2, t3 and t8 drew their parts on src/app/admin/page.tsx (PinnedAndRecent, WaitingOnHome), so the home agreed in docs/decisions/2026-12-22-navigation-two-surfaces.md never became a page. BUILD: draw Home for Admin at /home; MOVE those parts there and take them off Settings; add a link to each of the six subject hubs; show the Google Drive and calendar notices on Home only when something needs fixing (they stay on Settings as they are). An Admin's sign-in lands on Home, on every device. Supersedes 2026-11-23-admin-phone-home-is-admin.md and his \"keep redirect for now\" of 2026-12-09. No database change. Pinning still happens from Settings and the hub tiles, so check the pin toggle and its empty-state wording still make sense. Admin is chosen by perms.isAdmin as today, never by a role's name."
+  },
+  {
+   "id": "t11",
+   "text": "Put the assistant's dialogue box on Admin's Home page, ready to type into",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "blockedBy": "ainav.t10",
+   "detail": "LUTAN, 2026-12-25: \"also we need the assistant dialogue box on the home page too\". This is the assistant that already exists, today opened from the header button, drawn on the page itself: the same component and the same conversation, not a second assistant. The header button stays for every other page. It must say plainly when the assistant is not available and leave the rest of Home working. The navigator (t4, t5, t7) later answers through this same box."
+  },
+  {
    "id": "t4",
    "state": "buildable",
    "text": "The AI harness as the home page's front, driving navigation AND system actions",
