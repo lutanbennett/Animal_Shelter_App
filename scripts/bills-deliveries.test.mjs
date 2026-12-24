@@ -124,3 +124,13 @@ test("purchase sizes that disagree, or name no weight, give no conversion", () =
   assert.deepEqual(purchaseSizeConversions([{ unit: "Dozen", base_units_per: "12" }]), {});
   assert.deepEqual(purchaseSizeConversions([{ unit: "Kg", base_units_per: "1000" }]).weight, ["weight", 1]);
 });
+
+test("an 'Each' purchase size lets a sheet count in each read an ingredient counted in portions (made-up figures)", () => {
+  const conv = purchaseSizeConversions([{ unit: "Dozen Eggs", base_units_per: "12" }, { unit: "Each", base_units_per: "1" }]);
+  assert.deepEqual(conv.counts, { ea: 1 });
+  const held2 = new Map([["egg", { id: "i-egg", unit: "portion", conv }], ["plain", { id: "i-p", unit: "portion" }]]);
+  assert.equal(readSheetDelivery({ product: "egg", qty: "30", unit: "ea" }, [], held2).quantity, 30);
+  assert.equal(readSheetDelivery({ product: "plain", qty: "30", unit: "ea" }, [], held2).reason, "unitMismatch"); // no Each size: still refused
+  const two = purchaseSizeConversions([{ unit: "Each", base_units_per: "1" }, { unit: "pc", base_units_per: "2" }]);
+  assert.equal(two.counts, undefined); // two sizes for the same word that disagree
+});

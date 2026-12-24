@@ -152,7 +152,7 @@ try {
 let deliveryPlan = null;
 if (ingredientMap || [...lines.values()].some((ls) => ls.some((l) => l.product))) {
   const held = await query(`select id, name, unit from diet_types where ${S}`);
-  const sizes = await query(`select diet_type_id, unit, base_units_per from item_unit_conversions where item_kind = 'diet_type' and is_purchase_unit and diet_type_id in (select id from diet_types where ${S})`);
+  const sizes = await query(`select diet_type_id, unit, base_units_per from item_unit_conversions where item_kind = 'diet_type' and (is_purchase_unit or is_count_unit) and diet_type_id in (select id from diet_types where ${S})`);
   // #lrnnm t6: aliases a person confirmed (stock_item_names) are read first; the file only fills in what the table lacks.
   const confirmed = await query(`select n.printed_name as alias, d.name as ingredient from stock_item_names n join diet_types d on d.id = n.diet_type_id where n.item_kind = 'diet_type' and n.${S}`);
   ingredientMap = mergeConfirmedAliases(confirmed, fileIngredientMap);
