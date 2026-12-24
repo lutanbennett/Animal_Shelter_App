@@ -155,13 +155,15 @@ type NotOnDriveRow = { id: string; number: string; issued_at: string; donations:
  */
 async function NotOnDriveList({ supabase, t, locale, range }: { range: { from: string | null; to: string | null }; supabase: Awaited<ReturnType<typeof createClient>>; t: Awaited<ReturnType<typeof getT>>["t"]; locale: Awaited<ReturnType<typeof getT>>["locale"] }) {
   const d = t.donations;
-  const { data, error } = await supabase
+  const ranged = range.from != null || range.to != null;
+  let q = supabase
     .from("donation_receipts")
-    .select("id, number, issued_at, donations(id, received_on, donor_name)")
+    .select(ranged ? "id, number, issued_at, donations!inner(id, received_on, donor_name)" : "id, number, issued_at, donations(id, received_on, donor_name)")
     .is("voided_at", null)
-    .is("drive_file_id", null)
-    .order("issued_at", { ascending: true })
-    .returns<NotOnDriveRow[]>();
+    .is("drive_file_id", null);
+  if (range.from) q = q.gte("donations.received_on", range.from);
+  if (range.to) q = q.lte("donations.received_on", range.to);
+  const { data, error } = await q.order("issued_at", { ascending: true }).limit(500).returns<NotOnDriveRow[]>();
   const rows = data ?? [];
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 sm:p-6">
