@@ -358,10 +358,8 @@
   },
   {
    "id": "t16",
-   "text": "Check the true answers for the 13 real documents against the papers themselves",
-   "state": "lutan",
-   "since": "2026-12-20",
-   "detail": "From PR #2568. The answers were read by Claude, not by a person, and nothing the shelter recorded matched the files. They are in .local/extraction-real-PERSONAL-DATA in the main checkout. The receipt with two possible totals is SETTLED by Lutan 2026-12-24, and it is the rule for every receipt with a discount: the total is the amount paid after the discount, and the discount is its own negative line. The answer file is corrected, so the 2026-12-20 scores for that one total are reversed. The other 12 are still to check with him."
+   "text": "Check the true answers for the 13 real documents against the papers themselves. Done with Lutan: every number and date was right; one total, one supplier (on two receipts) and two Thai names were corrected, and an animal's Thai or English name now both count. RE-MARKED against the corrected answers, of 82 fields right: qwen3-vl:8b 74 (was 68), qwen2.5vl:7b 74 (was 68), qwen3-vl:30b 70 (was 66), so the figures in docs/decisions/2026-12-20-real-documents-scored.md are superseded. Rule for any receipt: the total is the amount paid after a discount, and the discount is its own negative line",
+   "done": "2026-12-24"
   },
   {
    "id": "t10",
