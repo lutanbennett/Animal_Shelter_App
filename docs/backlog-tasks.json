@@ -1309,10 +1309,10 @@
   },
   {
    "id": "t44",
-   "text": "Say the description rule's scope in one word: at its location (15 bills, 237,924 THB; what the file says and what the converter now applies) or anywhere (30 bills, 353,024 THB)",
+   "text": "Use the supplier description rule, at its written location only, when the held-back bills are loaded: correct its pattern and its supplier name in the private rules file first, then pass --rules to the converter",
    "state": "buildable",
    "since": "2026-12-14",
-   "detail": "From bills-converter-rules, 2026-12-14. The converter reads --rules and applies the rule at its written location. Options: (a) location, as written - nothing to do (recommended: it is what the rule says); (b) anywhere - delete \"location\" from the rule's \"when\" in the private rules file, no code change; (c) also correct the file's own \"bills\" figure, which says 24 and matches 15. Whoever settles it edits only the private file in .local/."
+   "detail": "REWRITTEN 2026-12-24 on Lutan's yes; the scope question is settled as 'at its location'. MEASURED THAT DAY: the production load file was converted WITHOUT --rules, and no bill was mis-loaded by it, because every bill the rule covers is among the 128 held back. THE RULE FILE IS WRONG IN TWO WAYS. (1) Its pattern has lost its backslashes: JSON reads the single-backslash b as a backspace and the digit marker is a plain letter d, so the product-code half never matches. As written it finds 15 bills (237,924 THB); as intended it finds 24 (334,645 THB), which is the file's own figure and the map row's (t45). In JSON both backslashes must be doubled. (2) The supplier it names is not the one on the map row, and only the map row's name was in the production suppliers list read 2026-12-12. Fix both, re-run the converter and expect 24 at its location, before the held-back load (t19, t64). The names stay in .local/."
   },
   {
    "id": "t43",
@@ -1330,10 +1330,11 @@
   },
   {
    "id": "t46",
-   "state": "person",
+   "state": "buildable",
    "since": "2026-12-14",
-   "text": "The shelter's properties do not exist in ANY environment, so 145 utility bills cannot load anywhere",
-   "detail": "FOUND BY THE RELEASE MANAGER DURING THE UAT LOAD, 2026-12-14, and it is the finding of the day on this item: the 145 rejected bills are all placeUnknown, and UAT holds ZERO premises - SO DOES PRODUCTION. The shelter's properties have never been created, anywhere. So this is not a mirroring problem (t39) and not an importer problem: there is nothing to point a utility bill at. WHY IT IS 'person' AND NOT 'buildable': a property is a real place with a real name, and only the shelter knows what they are and what each one is called - about six properties by the meter-readings item's own estimate (#mtred), times two utilities. Nobody should invent them from the bills file, because the names would then be ours rather than theirs and every later reading would hang off a guess. WHAT TO ASK FOR, and keep it to one short list: the name of each property the shelter pays a bill for. The meter numbers are #mtred's business and can follow; this task only needs the places to exist. UNTIL THEY DO: 145 utility bills stay unloadable in every environment, consumption cannot be reported per property, and #mtred cannot start. THAT MAKES THIS THE SMALLEST QUESTION BLOCKING THE MOST WORK on this item."
+   "text": "Load the 145 electricity and water bills once the properties exist",
+   "detail": "REWRITTEN 2026-12-24 on Lutan's yes: creating the properties was tracked twice, here and on bbase.t37, and bbase.t37 owns it. MEASURED 2026-12-24: production holds 0 premises, and the production load refused all 145 as placeUnknown; the other 11 utility rows loaded. The property names must be spelled as the import file spells them.",
+   "blockedBy": "bbase.t37"
   },
   {
    "id": "t53",
@@ -1412,9 +1413,9 @@
   {
    "id": "t52",
    "text": "Create the ingredient list on UAT, build the private alias,ingredient map in .local/, and run the delivery reading against it: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. Report delivered / ambiguous / no-ingredient by category before any load. RETAGGED 2026-12-23 FROM lutan TO buildable, ON HIS OWN ANSWER: the ingredient list is needed on UAT as well as production, UAT being where the upload is tested, so this half needs nobody's hands - and he will USE THIS DRY RUN to decide what production needs (his words: 'I will use the next dry run in UAT to identify the required documents'), which makes the output the deliverable. The t49 reader is built; dev held none of the ingredients, so the real count is still unmeasured.",
-   "state": "buildable",
    "since": "2026-12-23",
-   "detail": "Needs his hands: create the ingredient list on the target shelter, and the private alias,ingredient map in .local/. Then a dry run: node scripts/load-bills.mjs <file> --suppliers <map> --added-by <id> --ingredients <map>. t49 loaded nothing into UAT or production."
+   "detail": "DONE 2026-12-24, closed on Lutan's yes: it was the trial run for t65. The final production load read all 216 stock lines as deliveries, none ambiguous and none skipped for a missing ingredient or a unit mismatch, with no alias map needed.",
+   "done": "2026-12-24"
   },
   {
    "id": "t39",
@@ -1470,9 +1471,9 @@
   {
    "id": "t65",
    "text": "Create the ingredient list on PRODUCTION, before the real load of the 1,100 bills. Lutan, 2026-12-23: the list is needed on production as well as UAT, and he will use t52's UAT dry run to identify what is required - 'I will use the next dry run in UAT to identify the required documents'. SO THIS WAITS ON THAT OUTPUT, and HOW it is created is NOT YET DECIDED: a script the way the suppliers were loaded (load-suppliers.mjs --env production), or by hand in the app. Do not assume either; put it to him with the dry run's counts in front of him.",
-   "state": "lutan",
    "since": "2026-12-23",
-   "blockedBy": "blimp.t52"
+   "detail": "DONE 2026-12-24, closed on Lutan's yes: the list is in place on production. The load wrote 216 deliveries across six ingredient names, none skipped. The 128 held-back bills name five of the same six; their quantities and units have not been tested, and the dry run before that load does it.",
+   "done": "2026-12-24"
   },
   {
    "id": "t66",
