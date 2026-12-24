@@ -300,7 +300,6 @@
   "uatrf": "Refresh UAT from production",
   "kmove": "Move a bill kind between groups",
   "uatgd": "Six scripts still refuse UAT",
-  "expac": "Expenses by month as accordion",
   "orgcl": "One organisation, clinic flagged",
   "sdcrd": "Suppliers card no longer edits",
   "cvopt": "A visit may have no clinic",
@@ -375,5 +374,6 @@
   "shrgr": "New shelters arrive without defaults",
   "xprpt": "Self-service report explorer",
   "imone": "One-off vaccines cannot save",
-  "exrcp": "Expenses page under-reports total"
+  "exrcp": "Expenses page under-reports total",
+  "cvcol": "Hide empty Covers column"
 }

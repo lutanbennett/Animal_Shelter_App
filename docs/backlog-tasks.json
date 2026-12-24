@@ -1994,61 +1994,6 @@
    "since": "2026-12-20"
   }
  ],
- "expac": [
-  {
-   "id": "t1",
-   "text": "Make the By month section a three-level accordion: month > expense type > the days, each level collapsed and showing its own total",
-   "done": "2026-12-12",
-   "since": "2026-12-12",
-   "detail": "The section is a flat months.map() at src/app/management/expenses/page.tsx:174 with one table of every bill per month - 488 rows on the year Lutan was looking at. <details>/<summary> is already used across this codebase, so this needs no new dependency and the page can stay a server component. Nest a child type under its parent (typeLabel() at :66 renders 'Parent > Child', so Fuel belongs INSIDE Vehicle costs, not beside it) or the same money is shown twice. Keep the month-only rows (0515, expense_month_only): they are per-type aggregates with no day, so they are a type group with no day level, and the '* included in this month' note must survive."
-  },
-  {
-   "id": "t2",
-   "text": "Let the grid pivot, so the same data also reads expense type > month > the days",
-   "done": "2026-12-12",
-   "since": "2026-12-12",
-   "detail": "Lutan asked for this in the same breath as the accordion. It is the By type table at the top of the page made openable: today it gives a type its year total and there is nowhere to go from it. Month-first is the default because that is the order he asked for first; the pivot is a control on the section. The grouping is built in the page from rows (byMonth at :72), not in SQL, so both pivots are the same data regrouped and neither needs a new RPC."
-  },
-  {
-   "id": "t3",
-   "text": "Check it on a real year's data and on a phone - a year is hundreds of bills and the point is that it opens as twelve lines, not that it merely collapses",
-   "done": "2026-12-12",
-   "since": "2026-12-12",
-   "detail": "The section already has overflow-x-auto on each month because the table is seven columns wide. An accordion that still renders every row inside a closed <details> fixes the scrolling but not the page weight - say which it does."
-  },
-  {
-   "id": "t4",
-   "text": "Give an expense a supplier it can be grouped by - a real key to the suppliers table, not a free-text label and not a line in the note",
-   "detail": "PREREQUISITE for the Type > Supplier > Month > day pivot, and the only part of this story that is not a page change. Today a bill reaches a supplier only through account_id -> bill_accounts.supplier (0305), which is free text with no key to the suppliers table (0335); an unmatched supplier is kept in the free-text note instead (bills-import-convert.mjs:334, 'Supplier: <text>'), and expense_report() (0317) returns no supplier column at all. Production holds zero bill_accounts rows, so grouping on what exists today would file every bill under 'no supplier'. Sequence it against the bills import (#blimp) rather than beside it: the import is what will actually put suppliers on hundreds of bills, and it already has the matched name in hand at the moment it writes each row.",
-   "done": "2026-12-13"
-  },
-  {
-   "id": "t5",
-   "text": "Add the fourth-level pivot: expense type > supplier > month > the days",
-   "detail": "Lutan, 2026-12-12: 'the other pivot would be Type > Supplier > Month > daily Details'. Four levels. Once a supplier is a real field this is the same regrouping as the other two and costs little; before that it is not buildable at all. Decide what a bill with no supplier does - a named group rather than a silent omission, because the shelter will have plenty of them for a long time.",
-   "done": "2026-12-13"
-  },
-  {
-   "id": "t7",
-   "since": "2026-12-13",
-   "text": "expense_report times out on UAT's real bill volume, and production only works because it holds four bills",
-   "detail": "FOUND BY LUTAN 2026-12-13 CHECKING t6 ON BOTH ENVIRONMENTS, with both screens side by side. On UAT the page shows **\"Couldn't load the expenses: canceling statement due to statement timeout\"** in red where the figures should be. On production the same page renders correctly - and the reason it does is in its own figures: **Total for the year 9,680 THB across 4 bills**, all Veterinary, no supplier named. **SO PRODUCTION IS NOT A PASS, IT IS AN EMPTY DATASET.** His own reading, which is the right instinct: *\"I think the size of the dataset may be an issue for it\"*. **WHY THIS IS A BLOCKER FOR THE BILLS UPLOAD AND NOT A UAT CURIOSITY:** UAT carries the 977-bill rehearsal load (#blimp t24/t25), which is exactly what production receives when #blimp.t29 runs. So the UAT failure is a preview of production after the upload, and the Expenses page is one of the two screens the upload exists to populate. Whoever picks up #blimp.t29 should know this stands in front of it. **AND THE VOLUME IS SMALL, WHICH MAKES IT A QUERY FAULT RATHER THAN A CAPACITY ONE.** Roughly a thousand bills is a tiny table; a statement timeout at that size means the query shape or a missing index, not the data. Do not 'fix' it by raising the statement timeout - that hides it until the second year of bills. **WHAT IS ALREADY KNOWN FROM THE CODE, offered as suspects and not as a diagnosis - nothing was profiled, and the row counts could not be measured (the read was refused, so the sizes below are from the screens, not from the database).** src/app/management/expenses/page.tsx calls five RPCs; the screenshots show the other four answering - the waiting-bills notice renders, and so does **\"78 bills (89,312 THB) where the date cannot be read\"** - so it is **`expense_report` alone** that times out. Its newest definition is supabase/migrations/0534_expense_lines_supplier.sql, where it is a **seven-way `union all`** over utility_bills, general_bills, bill_lines joined to bills, maintenance_bills, stock_deliveries, stock_receipts and clinic_visits, then three `left join`s onto bill_kinds twice and suppliers. **The first thing to look at is line 51**, a correlated `not exists (select 1 from bill_lines bl join bills bb ...)` evaluated per clinic_visits row, which is the one construct in there that degrades with the number of bill lines rather than with the number of visits. **Prove it with `explain analyze` before changing anything**, and re-measure on UAT rather than on production, because production cannot reproduce it until the upload lands. **IT IS ALSO A RECENT REGRESSION, WHICH NARROWS THE SEARCH:** expense_report was moved onto the new bill path by #bdsln.t5 and rewritten again by 0533 and 0534 on 2026-12-13. The version that ran over this same UAT load before that move is in 0520/0526 - worth diffing rather than optimising from scratch. **NOTE t6 IS STILL OPEN AND IS LUTAN'S**: he has now looked on production, where the page works but has four bills in it, so the phone-and-Thai check on a real year still has nothing real to look at until this is fixed. CORRECTION TO THE SUSPECTS ABOVE, 2026-12-13, after reading 0534 again rather than skimming it: THE FIRST THING TO LOOK AT IS LINE 56, NOT LINE 51. Line 56 is a correlated subquery that runs **for every row in the result** - it reaches into `attachments` to find the receipt, and nested inside it is a second subquery (`select bl.bill_id from bill_lines bl where x.src = 'bill' and bl.id = x.rid`). The clinic-visit `not exists` at line 51 runs only per clinic visit, of which there are few; line 56 runs per BILL, for the whole range asked for. That makes it the construct whose cost tracks the number of rows on the page, which is exactly the variable that differs between production (4 bills, renders) and UAT (the 977-bill load, times out). Both are worth an `explain analyze`, but in that order. LUTAN ADDED 2026-12-13: *\"So it was excessively slow to load the page on UAT\"* - and the slowness and the error are **ONE event, not two symptoms**. page.tsx line 80 runs all five RPCs in a single `Promise.all`, so the page's load time is the slowest of them; the wait he sat through IS the statement timeout elapsing before `expense_report` gave up. Nobody should go looking for a second cause of slowness, and fixing the one query fixes the wait as well as the red message. **A CHECKABLE ROOT CAUSE, found by reading line 56 and the indexes together - still a hypothesis, no `explain analyze` has been run.** The per-row subquery filters `a.owner_type::text = x.src`. The index that exists is `attachments_owner_idx on attachments (owner_type, owner_id)` (0001_initial_schema.sql line 431), on the RAW column. **Casting the indexed column to text can stop that index being used**, which would turn each row's receipt lookup into a scan of `attachments`. On production that is 4 scans and invisible; on UAT's load it is roughly a thousand, which is the shape of a statement timeout. **If that is confirmed, the fix is small and is NOT a redesign** - match the types instead of casting the column (cast `x.src` to the enum, or compare without the cast), or add an index that matches the expression. Prove it with `explain analyze` on UAT first; and note it would make `expense_report` fast again for the whole year, which changes how urgent t8 is but not whether t8 is worth building. **ONE THING THIS DOES NOT EXPLAIN AND SOMEONE SHOULD CHECK:** `expense_month_only` does the same job without any attachments subquery, so if a month view still feels slow after this is fixed, the cause is elsewhere and this note is not the answer. WHERE THE CHART IDEA WENT: Lutan's month drill-down design, raised while looking at this timeout, moved to #00e3u (the fuller financial report) on 2026-12-13 at his own ask - the scoping is 00e3u.t5 and the build 00e3u.t6. THIS TASK IS UNAFFECTED AND IS NOT WAITING ON IT: the timeout is a query fault with its own small fix, and it should be settled first so he scopes a feature rather than a workaround.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t9",
-   "text": "Check that Management, Expenses loads where there is a real year of bills - UAT was mirrored from production on 2026-12-16 and now holds 4 bills, not 977",
-   "done": "2026-12-24",
-   "detail": "expense_report was fixed in 0539 (#expac t7, docs/decisions/2026-12-14-expense-report-fix.md): 6,040 ms to 70 ms on UAT volume, measured in a rolled-back transaction on UAT. It was applied to dev only, by brief: UAT takes it with its next deploy, which is the release that carries this PR. Done when expense_report on UAT holds visit_invoice in its body and Management, Expenses loads there. THE WAIT IS OVER, MEASURED 2026-12-17: apply-migrations --status --env uat reports 545 applied, so 0539 is live on UAT and nothing is waiting for a deploy. What is left is the check this task always described, and it is a read: open Expenses on UAT against the 977-bill year. Confirming it also unblocks t6, his own look on a phone, which has had nowhere to run since 2026-12-13. DO THIS BEFORE #uatrf.t12 IS PRESSED: that press copies production into UAT, and production holds 4 bills against UAT's 977, so the real year this check needs would be gone. REWRITTEN 2026-12-17: THE 977-BILL YEAR IS NO LONGER ON UAT. Lutan mirrored production into UAT on the night of 2026-12-16 (#uatrf.t12), so UAT now holds production's tables - 4 bills for the whole year. 0539 is still applied there (545 migrations, measured 2026-12-17), so the migration half is fine and the page will load; what is gone is the volume that made the check worth taking, because 6,040 ms to 70 ms was measured on 977 bills. TWO HONEST WAYS FORWARD, and neither is a blocker: take the check as a correctness read on UAT now (does the page load, does expense_report hold visit_invoice) and say plainly that it proves nothing about speed; or wait and take the speed reading on production once the 977 are loaded (#blimp.t29). DO NOT re-report the old UAT timing as though it still stood on live data. t6, his own look on a phone, has the same problem and the same two choices."
-  },
-  {
-   "id": "t6",
-   "text": "Open Expenses on a phone after the release and look at the real year in the new accordion, in English and Thai",
-   "state": "lutan",
-   "since": "2026-12-13",
-   "detail": "BLOCKED, NOT WAITING ON HIM - CORRECTED 2026-12-13 WHEN LUTAN POINTED IT OUT HIMSELF: *\"So next item for expac is still against me\"*. It was. **He cannot do this check, and that is not for want of trying: he did the looking tonight and there was nothing to see.** On production the page renders but the whole year is **4 bills and 9,680 THB**, so there is no real year in the accordion to judge. On UAT, which does hold a real year (the 977-bill rehearsal load), the page times out before it draws anything - t7. **So neither environment can currently show him what this task asks him to look at.** blockedBy t7 added, and t7 moved ahead of this task in the order, because an item's state is the state of its FIRST OPEN task and a blocked task of his sitting first made the whole item read as waiting on Lutan while the only actionable work on it was buildable underneath. **WHAT UNBLOCKS IT, and it is not the bills upload:** fixing t7 gives him UAT, which already has a real year of bills on it. He does not need to wait for the production load (#blimp.t29) to judge an accordion, a phone layout or the Thai text - UAT is the right place for this and is available the moment the query is fixed. **WHAT THIS STILL ASKS FOR WHEN IT COMES ROUND**, unchanged: Expenses opened on a phone, on a real year, in English and in Thai, looking at whether the accordion opens closed and is readable at that width. **It is genuinely his** - it needs his eyes on his own phone - so it stays tagged `lutan` rather than being softened into something a stream can sign off."
-  }
- ],
  "cvopt": [
   {
    "id": "t1",
@@ -3657,6 +3602,15 @@
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
    "detail": "Subjects landed: blood tests (2026-12-24, migration 0624, PR pending number). More subjects remain, one at a time."
+  }
+ ],
+ "cvcol": [
+  {
+   "id": "t1",
+   "text": "On Management, Expenses, show the Covers column only in a table where at least one bill has a covered month",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "detail": "No database change. The heading and the cell in both the dated rows and the month-only rows go together, or the columns shift."
   }
  ]
 }
