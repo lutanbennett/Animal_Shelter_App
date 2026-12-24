@@ -3424,15 +3424,6 @@
    "detail": "Subjects landed: blood tests (2026-12-24, migration 0624, PR pending number). More subjects remain, one at a time."
   }
  ],
- "cvcol": [
-  {
-   "id": "t1",
-   "text": "On Management, Expenses, show the Covers column only in a table where at least one bill has a covered month",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "No database change. The heading and the cell in both the dated rows and the month-only rows go together, or the columns shift."
-  }
- ],
  "thpol": [
   {
    "id": "t1",
