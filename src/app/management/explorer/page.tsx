@@ -1,7 +1,8 @@
 import { getT } from "@/lib/i18n/get-t";
 import { todayIso } from "@/lib/format";
 import { requireRoute } from "@/lib/permissions/require";
-import { can, type LevelKey } from "@/lib/permissions/can";
+import { can } from "@/lib/permissions/can";
+import type { LevelKey } from "@/lib/permissions/catalogue";
 import { SUBJECT_KEYS, SUBJECTS, parseExplorer, type ExplorerTotals, type Subject } from "@/lib/explorer/spec";
 import { ExplorerControls } from "./ExplorerControls";
 import { ExplorerChart } from "./ExplorerChart";
