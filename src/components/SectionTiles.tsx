@@ -18,6 +18,8 @@ export type SectionTile = {
    * shows, so filter the list first and a group with no tiles has no heading.
    */
   group?: string;
+  /** Marked new (#nvsix t8); the hub page passes the mark and its dismiss control as `newMark`. */
+  isNew?: boolean;
 };
 
 /**
@@ -50,9 +52,9 @@ export function SectionTiles({ tiles, newMark }: { tiles: SectionTile[]; newMark
 function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {tiles.map(({ href, label, description, icon: Icon, phoneNote }) => (
+      {tiles.map(({ href, label, description, icon: Icon, phoneNote, isNew }) => (
+        <div key={href} className="relative">
         <Link
-          key={href}
           href={href}
           className="group flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition hover:bg-surface-hover"
         >
@@ -76,6 +78,16 @@ function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark 
           </span>
           {description && <p className="text-xs text-muted">{description}</p>}
         </Link>
+        {isNew && newMark && (
+          <div className="absolute right-2 top-2 flex items-center gap-1">
+            <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-white">{newMark.label}</span>
+            <form action={newMark.dismiss}>
+              <input type="hidden" name="route" value={href} />
+              <button type="submit" className="rounded px-1 text-xs text-muted hover:text-foreground" aria-label={newMark.dismissLabel} title={newMark.dismissLabel}>×</button>
+            </form>
+          </div>
+        )}
+        </div>
       ))}
     </div>
   );

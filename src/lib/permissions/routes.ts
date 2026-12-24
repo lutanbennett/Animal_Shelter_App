@@ -115,6 +115,8 @@ export type RouteEntry = {
    * page (see offersSection). /awaiting-documents (#nodoc t47).
    */
   noHomeTile?: true;
+  /** The date (YYYY-MM-DD) a release added this page: for 60 days it is marked new in its hub (#nvsix t8). Layout only. */
+  newSince?: string;
 };
 
 /** The three sections with a landing page of tiles (Lutan, 2026-10-08). */
@@ -737,6 +739,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     hub: { hub: "shelter", at: 2 },
+    newSince: "2026-12-22",
     tiles: [{ section: "management", at: 30, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.explorer }],
   },
   {
