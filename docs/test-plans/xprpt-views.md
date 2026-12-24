@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with the four-gate line:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 36s
+=== gates: lint exited 0 after 209s
+=== gates: test exited 0 after 107s
+=== gates: build exited 0 after 80s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -66,7 +70,7 @@ GATES_HERE
 ## 5. Cross-cutting
 
 - [ ] Nav entry — n/a: no new page
-- [ ] Manual — n/a: no explorer topic exists in `src/lib/manual/en.ts`, so none was invented
+- [x] Manual updated: new topic "Saved views in the Report explorer" (the explorer had none) and an acceptance-matrix row
 - [x] Strings in English and Thai dictionaries
 - [ ] Mobile viewport — pending: not driven at 375px
 - [ ] Browser console clean — pending: console not read in the driven run
