@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Translations: bill categories (Food, Other and the rest) now appear on the Translations page under Money, so you can give each a Thai name. Expenses and the bill form show it in Thai and keep the typed English otherwise.", cards: ["translations"] },
   "Expenses: the Covers column now shows only in a table where at least one bill covers a month, so tables without any are not padded with an empty column.",
   { text: "Translations: an enclosure’s description (the words after its name) now appears on the Translations page under Places, so you can write and approve its Thai there.", cards: ["translations"] },
   "Cashflow: a new table compares each of the last six months’ forecast with what was actually billed, so you can see whether the estimates are close. It shows only to a login that can also see Expenses.",
