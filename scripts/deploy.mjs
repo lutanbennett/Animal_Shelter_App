@@ -382,7 +382,8 @@ if (GUARDED) {
 // Test is not GUARDED (a missing migration there is fine) but it may not be cut from a branch or a dirty tree
 // unless asked for with --allow-branch: #mgdft t3, scripts/lib/test-deploy-guard.mjs.
 if (envName === "test") {
-  const problems = testDeployProblems({ branch: git("rev-parse --abbrev-ref HEAD"), dirty: git("status --porcelain"), allowBranch: rest.includes(ALLOW_BRANCH_FLAG) });
+  git("fetch --quiet origin main"); // a stale origin/main would let a detached HEAD pass or fail wrongly (#tstbd t2)
+  const problems = testDeployProblems({ head: git("rev-parse HEAD"), originMain: git("rev-parse origin/main"), branch: git("rev-parse --abbrev-ref HEAD"), dirty: git("status --porcelain"), allowBranch: rest.includes(ALLOW_BRANCH_FLAG) });
   if (problems.length) {
     console.error(`deploy: test deploys only from a clean main (its mail rules are live):\n  - ` + problems.join("\n  - ") + `\n  A branch on purpose: add ${ALLOW_BRANCH_FLAG}, and redeploy main when it merges.`);
     bail(2);
