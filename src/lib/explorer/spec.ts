@@ -24,6 +24,10 @@ export type ExplorerState = {
   chart: ChartType;
   from: string;
   to: string;
+  /** The clicked bucket (a bucket string from explorer_totals), or empty for none. */
+  sel: string;
+  /** The drawer page, from 1. */
+  page: number;
 };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -47,12 +51,33 @@ export function parseExplorer(sp: Record<string, string | string[] | undefined>,
   const t = one(sp.to);
   const from = f && ISO.test(f) ? f : yearStart;
   const to = t && ISO.test(t) ? t : today;
-  return { subject, metric, dimension, grain, chart, from, to };
+  const sel = one(sp.sel) ?? "";
+  const pg = Number(one(sp.page));
+  const page = Number.isInteger(pg) && pg >= 1 ? Math.min(pg, 100000) : 1;
+  return { subject, metric, dimension, grain, chart, from, to, sel: sel.slice(0, 200), page };
 }
 
 export function explorerQuery(s: ExplorerState): string {
-  return new URLSearchParams({ subject: s.subject, metric: s.metric, dimension: s.dimension, grain: s.grain, chart: s.chart, from: s.from, to: s.to }).toString();
+  const p = new URLSearchParams({ subject: s.subject, metric: s.metric, dimension: s.dimension, grain: s.grain, chart: s.chart, from: s.from, to: s.to });
+  if (s.sel) p.set("sel", s.sel);
+  if (s.sel && s.page > 1) p.set("page", String(s.page));
+  return p.toString();
 }
+
+/** The date range a clicked time bucket covers, clamped to the chosen range. Buckets are the period's first day. */
+export function bucketRange(sel: string, grain: Grain, from: string, to: string): { from: string; to: string } {
+  if (!ISO.test(sel)) return { from, to };
+  const end = new Date(sel + "T00:00:00Z");
+  if (grain === "week") end.setUTCDate(end.getUTCDate() + 6);
+  else if (grain === "month") end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  else if (grain === "year") end.setUTCMonth(11, 31);
+  const iso = end.toISOString().slice(0, 10);
+  return { from: sel > from ? sel : from, to: iso < to ? iso : to };
+}
+
+export type ExplorerRow = { row_id: string; link_id: string; date: string; label: string; a: string; b: string; c: string; value: number };
+export type ExplorerRows = { total_count: number; limit: number; offset: number; rows: ExplorerRow[] };
+export const DRAWER_PAGE = 25;
 
 export type ExplorerTotals = {
   buckets: { bucket: string; value: number; count: number }[];

@@ -3,7 +3,9 @@ import { todayIso } from "@/lib/format";
 import { requireRoute } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import type { LevelKey } from "@/lib/permissions/catalogue";
-import { SUBJECT_KEYS, SUBJECTS, parseExplorer, type ExplorerTotals, type Subject } from "@/lib/explorer/spec";
+import Link from "next/link";
+import { DRAWER_PAGE, SUBJECT_KEYS, SUBJECTS, bucketRange, explorerQuery, parseExplorer, type ExplorerRows, type ExplorerTotals, type Subject } from "@/lib/explorer/spec";
+import { ExplorerDrawer } from "./ExplorerDrawer";
 import { ExplorerControls } from "./ExplorerControls";
 import { ExplorerChart } from "./ExplorerChart";
 
@@ -17,6 +19,12 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
   const { t } = await getT();
   const c = t.management.explorer;
   const sp = await props.searchParams;
+  const path = "/management/explorer";
+  const links = {
+    bills: can(perms, "bills.all" as LevelKey, "read"),
+    residents: can(perms, "resident.record" as LevelKey, "read"),
+    visits: can(perms, "medical.visits" as LevelKey, "read"),
+  };
   const allowed = SUBJECT_KEYS.filter((s) => can(perms, SUBJECTS[s].activity as LevelKey, "read"));
   const state = parseExplorer(sp, allowed, todayIso());
 
@@ -29,6 +37,18 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
     );
   }
 
+  const timeSel = state.sel && state.dimension === "time";
+  const range = timeSel ? bucketRange(state.sel, state.grain, state.from, state.to) : { from: state.from, to: state.to };
+  const selFilter = state.sel && !timeSel && state.dimension !== "none" ? [{ field: state.dimension, op: "eq", value: state.sel }] : [];
+  async function siblings() {
+    const dims = ["time", ...SUBJECTS[state!.subject].dimensions].filter((d) => d !== state!.dimension);
+    return Promise.all(dims.map(async (d) => {
+      const r = await supabase.rpc("explorer_totals", { p_subject: state!.subject, p_metric: state!.metric, p_dimension: d, p_grain: state!.grain, p_filters: selFilter, p_from: range.from, p_to: range.to });
+      const tt = (r.data ?? null) as ExplorerTotals | null;
+      return { dim: d, buckets: (tt?.buckets ?? []).map((b) => ({ bucket: b.bucket, value: Number(b.value), count: b.count })) };
+    }));
+  }
+
   const { data, error } = await supabase.rpc("explorer_totals", {
     p_subject: state.subject,
     p_metric: state.metric,
@@ -38,7 +58,13 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
     p_from: state.from,
     p_to: state.to,
   });
+  const sib = state.sel ? await siblings() : [];
   const totals = (data ?? null) as ExplorerTotals | null;
+  let drawer: ExplorerRows | null = null;
+  if (state.sel && !error) {
+    const r = await supabase.rpc("explorer_rows", { p_subject: state.subject, p_metric: state.metric, p_dimension: state.dimension, p_grain: state.grain, p_bucket: state.sel, p_filters: [], p_from: state.from, p_to: state.to, p_limit: DRAWER_PAGE, p_offset: (state.page - 1) * DRAWER_PAGE });
+    drawer = (r.data ?? null) as ExplorerRows | null;
+  }
   const refused = error?.code === "42501";
   const leftOut = totals?.left_out ?? [];
 

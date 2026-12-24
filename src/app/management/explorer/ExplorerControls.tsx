@@ -13,7 +13,7 @@ export function ExplorerControls({ state, subjects }: { state: ExplorerState; su
   const path = usePathname();
 
   const go = (patch: Partial<ExplorerState>) => {
-    const next = { ...state, ...patch };
+    const next = { ...state, sel: "", page: 1, ...patch };
     const def = SUBJECTS[next.subject];
     // A subject change resets the choices that belong to the old subject.
     if (patch.subject && patch.subject !== state.subject) {
