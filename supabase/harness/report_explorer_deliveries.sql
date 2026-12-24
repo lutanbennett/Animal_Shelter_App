@@ -31,7 +31,7 @@ begin
 
   -- grant the card, then: totals match a plain count over the same range
   reset role;
-  insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'stock.delivery', 1, a);
+  insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'stock.delivery', 2, a);
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', u, 'aal', 'aal1')::text, true);
   perform set_config('request.headers', json_build_object('x-shelter-id', a)::text, true);

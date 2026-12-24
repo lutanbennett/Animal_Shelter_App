@@ -2538,6 +2538,7 @@ const manual: Manual = {
             "Choose what to look at, then type a name under Saved views and press Save this view. The subject, measure, grouping, time step, chart and dates are all kept.",
             "Press a view's name to open it exactly as it was saved. Rename and Delete sit beside it.",
             "The Subject list offers only what your cards let you read. Blood tests (with the Blood tests card) counts tests by month, by test type, by species or by the doctor of the visit it was linked to; press a bar to see the tests behind it, each linking to that animal's Blood tests page.",
+            "Deliveries (with the Record deliveries card) counts the lines received by month, by supplier, by kind (medication, diet or typed line) or by item; press a bar to see the lines behind it, each linking to the Deliveries page.",
             "With the Share explorer views card a Who sees it choice appears: Only me, or Everyone in the shelter. Anyone in the shelter sees a shelter view in the list, but only a holder of the card can rename or delete it.",
           ],
           callouts: [

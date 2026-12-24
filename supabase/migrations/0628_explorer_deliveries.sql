@@ -1,7 +1,7 @@
 -- consumer: src/lib/explorer/spec.ts, src/app/management/explorer/page.tsx
 -- #xprpt t5: deliveries (goods received) as the report explorer's fifth subject. Replaces explorer_base and explorer_rowset (bodies of 0624, one new branch each).
 -- Asks stock.delivery (read) FIRST, 42501 naming it: the card the Deliveries page asks. Metric: receipts (a count of received lines; no cost or quantity,
--- see docs/decisions/2026-12-24-explorer-deliveries.md). Dimensions/filters: supplier (contacts.name), kind (medication / diet / typed line), item. Bucketed on
+-- see docs/decisions/2026-12-24-explorer-deliveries.md). Dimensions/filters: supplier (suppliers.name), kind (medication / diet / typed line), item. Bucketed on
 -- stock_receipts.received_at in Asia/Bangkok. Anything else raises 22023. No new card. Totals/rows/left_out functions are unchanged and call these.
 -- Down: re-run the explorer_base and explorer_rowset definitions from 0624.
 
@@ -74,7 +74,7 @@ begin
              coalesce(m.name, dt.name, nullif(btrim(sr.description), ''), '(unnamed)'), 1::numeric,
              coalesce(m.name, dt.name, nullif(btrim(sr.description), ''), 'delivery line')
         from public.stock_receipts sr
-        left join public.contacts c on c.id = sr.supplier_contact_id
+        left join public.suppliers c on c.id = sr.supplier_id
         left join public.medication m on m.id = sr.medication_id
         left join public.diet_types dt on dt.id = sr.diet_type_id
        where (sr.received_at at time zone 'Asia/Bangkok')::date >= p_from and (sr.received_at at time zone 'Asia/Bangkok')::date <= p_to;
