@@ -1404,7 +1404,7 @@
   },
   {
    "id": "t19",
-   "text": "Match each photo to its bill (1,103 of 1,107 matched by reading each receipt: date, amount, shop and items; 4 left for Lutan)",
+   "text": "Match each photo to its bill (all 1,107 matched by reading each receipt: date, amount, shop and items; Lutan settled the last few)",
    "done": "2026-12-24"
   },
   {
@@ -1460,7 +1460,7 @@
   },
   {
    "id": "t64",
-   "text": "Review the photographs of sheet bills 96, 361 and 639 and correct their line item descriptions, once the images are linked (t19). BILL 96 (Jaidee Animal Clinic, 2024-09-29, 4,080 THB): the upload file's text for it is cut off at the start and its descriptions have slipped against the amounts - the 800 and the 180 have no name of their own, the 5 x @20 = 100.00 text sits against the 800 as well as the 100, and 'puppy ...' is partly covered by fingers in the source. The six lines add up to the bill total, so only the labels need fixing, and re-check the line kinds, since line 1 is Medicine and line 3 is Vet appointment. BILL 639 (NOVEL CMU, 2026-04-10, 3,530 THB, resident R-0428; added by Lutan 2026-12-23): it is one line whose description only says that receipts 931855 and 931856 together total 3,530 (2,430 + 1,100, the 1,100 being lab work); read both receipt pages and split it into its real line items, with the lab work as its own line. BILL 361: added by Lutan 2026-12-23; no fault is recorded for it yet, so read its photograph and say what needs correcting. All three bills stay in the upload as they are until then.",
+   "text": "Review the photographs of sheet bills 96, 361 and 639 and correct their line item descriptions, once the images are linked (t19). BILL 96 (Jaidee Animal Clinic, 2024-09-29, 4,080 THB): the upload file's text for it is cut off at the start and its descriptions have slipped against the amounts - the 800 and the 180 have no name of their own, the 5 x @20 = 100.00 text sits against the 800 as well as the 100, and 'puppy ...' is partly covered by fingers in the source. The six lines add up to the bill total, so only the labels need fixing, and re-check the line kinds, since line 1 is Medicine and line 3 is Vet appointment. BILL 639 (NOVEL CMU, 2026-04-10, 3,530 THB, resident R-0428; added by Lutan 2026-12-23): it is one line whose description only says that receipts 931855 and 931856 together total 3,530 (2,430 + 1,100, the 1,100 being lab work); read both receipt pages and split it into its real line items, with the lab work as its own line. BILL 361: added by Lutan 2026-12-23; no fault is recorded for it yet, so read its photograph and say what needs correcting. All three bills stay in the upload as they are until then. THE PHOTO OF BILL 639 IS PAGE 2 ONLY (seen 2026-12-24): page 1, receipt 931855, is not among the 1,107 photos, so its 2,430 cannot be split into lines until someone photographs it; the total is safe.",
    "state": "buildable",
    "since": "2026-12-22"
   },
@@ -1479,7 +1479,7 @@
   },
   {
    "id": "t67",
-   "text": "Build and test on UAT a tool that attaches the 831 matched photos to their bills, then run it on production",
+   "text": "Build and test on UAT a tool that attaches the 835 matched photos to their bills, then run it on production",
    "state": "buildable",
    "since": "2026-12-24",
    "detail": "Attach only: these bills are already loaded, so nothing may create a bill. Input is photo-matches-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout (bill no = the spreadsheet's row number). A clinic page that was entered as one bill was SPLIT into one bill per receipt by the load (597 and 597.2; prod1/import.csv.rows.csv has the map), so one photo can belong to several bills. A photo moves from 'Matched - photo not attached yet' to 'Done' only when it is attached. The Pending folder (272: electricity, water and held-back bills) gets its photos when those bills load."
@@ -1489,7 +1489,14 @@
    "text": "Correct the amounts and dates the receipts show are wrong, after Lutan has checked the list",
    "state": "lutan",
    "since": "2026-12-24",
-   "detail": "corrections-from-photos-FINANCIAL-DATA.csv in the same folder: 3 amounts (bills 807, 921, 945), 37 dates that differ and 36 missing or partial dates; about half are marked 'check' because the handwriting is unclear. His check comes first, then a stream applies them."
+   "detail": "corrections-from-photos-FINANCIAL-DATA.csv in the same folder: 4 amounts (bills 807, 921, 932, 945; Lutan has already confirmed 932 as 9,304), 37 dates that differ and 37 missing or partial dates; about half are marked 'check' because the handwriting is unclear. His check comes first, then a stream applies them."
+  },
+  {
+   "id": "t69",
+   "text": "Enter Ja Ja's vet bill of 22 September 2026 (CMU animal hospital, receipt 977966) once page 2 gives the total",
+   "state": "person",
+   "since": "2026-12-24",
+   "detail": "No bill exists for it. Only page 1 was photographed (beside Coffee's receipt, bill 953): hospital 200, doctor 80, imaging 700, medicine 200, supplies 255 = 1,435 so far. Page 2 is probably receipt 977967. Waiting on whoever photographed the receipts; ask for Mui's page 1 (931855, see t64) at the same time."
   }
  ],
  "mtred": [
