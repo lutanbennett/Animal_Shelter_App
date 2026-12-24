@@ -154,6 +154,21 @@
    "detail": "Admin's home page only, his answer of 2026-12-11. Admin may open roughly sixty pages against the 73 in the route registry, which is exactly why a recent list is worth more here than anywhere else. The open questions are how many to show, whether a page visited once a month ago deserves a slot, and whether a resident-scoped page (a particular animal's medical records) counts as a visit worth repeating. Recommend the last five distinct routes, registry pages only to start with, and canOpen() asked again at render."
   },
   {
+   "id": "t10",
+   "text": "Give Admin a real Home page: /home stops redirecting to Settings and shows the pins, the five most recent and the waiting counts, and Settings goes back to being settings only",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "detail": "RAISED BY LUTAN 2026-12-25: \"I stil can't get to the home page as an admin, I get redirected to settings\", and on the proposal: \"Yes and the settings page can revert back\". MEASURED THE SAME DAY: src/app/home/page.tsx sends perms.isAdmin to /admin, and t2, t3 and t8 drew their parts on src/app/admin/page.tsx (PinnedAndRecent, WaitingOnHome), so the home agreed in docs/decisions/2026-12-22-navigation-two-surfaces.md never became a page. BUILD: draw Home for Admin at /home; MOVE those parts there and take them off Settings; add a link to each of the six subject hubs; show the Google Drive and calendar notices on Home only when something needs fixing (they stay on Settings as they are). An Admin's sign-in lands on Home, on every device. Supersedes 2026-11-23-admin-phone-home-is-admin.md and his \"keep redirect for now\" of 2026-12-09. No database change. Pinning still happens from Settings and the hub tiles, so check the pin toggle and its empty-state wording still make sense. Admin is chosen by perms.isAdmin as today, never by a role's name."
+  },
+  {
+   "id": "t11",
+   "text": "Put the assistant's dialogue box on Admin's Home page, ready to type into",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "blockedBy": "ainav.t10",
+   "detail": "LUTAN, 2026-12-25: \"also we need the assistant dialogue box on the home page too\". This is the assistant that already exists, today opened from the header button, drawn on the page itself: the same component and the same conversation, not a second assistant. The header button stays for every other page. It must say plainly when the assistant is not available and leave the rest of Home working. The navigator (t4, t5, t7) later answers through this same box."
+  },
+  {
    "id": "t4",
    "state": "buildable",
    "text": "The AI harness as the home page's front, driving navigation AND system actions",
@@ -3333,33 +3348,6 @@
    "text": "CR-27: The kennel-card page works for every animal, and card numbers simply count up",
    "state": "parked",
    "since": "2026-12-23"
-  }
- ],
- "bagcs": [
-  {
-   "id": "t1",
-   "done": "2026-12-23",
-   "text": "The upload keeps the number of packs and the pack size on each delivery it makes, and reads several lots written in one line, accepting them only when the sums match",
-   "detail": "Do this before the 1,100 bills go into production, or the pack sizes have to be recovered afterwards. Fill stock_receipts.entered as the delivery screen does; the database checks it adds up to quantity. LUTAN'S EXAMPLE, 2026-12-23: 'Hi-Life cat/dog food 400 g 6 @35 = 210, 8 @35 = 280, 10 @35 = 350, 4 @35 = 140; gross 980 less discounts 315' is 28 cans, 980 gross, 665 paid. Run through readDeliveryLine() that day it came back ambiguous, noQuantity; 'Hi-Life cat/dog food 400 g x6 @35 = 210' read correctly."
-  },
-  {
-   "id": "t2",
-   "done": "2026-12-24",
-   "text": "The assistant answers the average cost per pack size or per kilo over a period: the app does the sum, after discounts, and says how many purchases it used",
-   "detail": "Show the before-discount price beside it: in the t1 example 35 a can before, 23.75 paid. A discount can also be its own bill line (0543), so decide how a whole-bill discount is shared across its lines. Leave out voided bills. Ask the same activity the cost figures already ask, read from the code, never a role. Where a line mixes products ('cat/dog food') answer for the mix and say so."
-  },
-  {
-   "id": "t3",
-   "done": "2026-12-24",
-   "text": "When a bill is typed by hand, offer the quantity read from the description as a one-tap suggestion that can be skipped",
-   "detail": "'20kg x 7' offers '7 bags of 20 kg, 140 kg?'. Skipping it still saves the bill. Taking it makes the delivery and links the line, so check first that the goods were not already received on the delivery screen, or stock is counted twice."
-  },
-  {
-   "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "text": "When a receipt is read from a scan, put product, quantity, pack size, unit and discount in their own boxes, and keep the original wording as the description",
-   "detail": "The upload sheet already has product, qty, weight and unit columns (blimp.t61). First establish what wrote the Hi-Life line as one sentence. Reading a scan inside the app waits on the model work in z04wr; filling the sheet's columns does not."
   }
  ],
  "xprpt": [
