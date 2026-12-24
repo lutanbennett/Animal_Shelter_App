@@ -3851,5 +3851,19 @@
    "blockedBy": "xprpt.t3",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks"
   }
+ ],
+ "imone": [
+  {
+   "id": "t1",
+   "text": "Migration: drop NOT NULL on immunization_types.interval_months",
+   "state": "buildable",
+   "since": "2026-12-24"
+  },
+  {
+   "id": "t2",
+   "text": "Check due-date code and lists treat a null interval as one-off (never due again); prove a one-off type saves",
+   "state": "buildable",
+   "since": "2026-12-24"
+  }
  ]
 }

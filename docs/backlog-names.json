@@ -375,5 +375,6 @@
   "bagcs": "Ask what dog food costs",
   "shrgr": "New shelters arrive without defaults",
   "uatch": "Clear UAT refresh history",
-  "xprpt": "Self-service report explorer"
+  "xprpt": "Self-service report explorer",
+  "imone": "One-off vaccines cannot save"
 }
