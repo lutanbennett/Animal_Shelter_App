@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { DateInput } from "@/components/DateInput";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { CHART_TYPES, GRAINS, SUBJECTS, explorerQuery, type ExplorerState, type Subject } from "@/lib/explorer/spec";
 
@@ -59,11 +60,11 @@ export function ExplorerControls({ state, subjects }: { state: ExplorerState; su
       </label>
       <label className={field}>
         {c.from}
-        <input type="date" className={input} value={state.from} onChange={(e) => e.target.value && go({ from: e.target.value })} />
+        <DateInput className={input} value={state.from} onChange={(e) => e.target.value && go({ from: e.target.value })} />
       </label>
       <label className={field}>
         {c.to}
-        <input type="date" className={input} value={state.to} onChange={(e) => e.target.value && go({ to: e.target.value })} />
+        <DateInput className={input} value={state.to} onChange={(e) => e.target.value && go({ to: e.target.value })} />
       </label>
     </form>
   );
