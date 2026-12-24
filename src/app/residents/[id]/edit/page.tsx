@@ -54,7 +54,7 @@ export default async function EditResidentPage(
     loadPermissions(),
     supabase
       .from("resident_list_view")
-      .select("enclosure_id, enclosure_name, labels, zone_name, ")
+      .select("enclosure_id, enclosure_name, labels, zone_name")
       .eq("resident_id", id)
       .limit(1)
       .returns<

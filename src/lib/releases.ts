@@ -81,6 +81,16 @@ export const unreleased: ReleaseNote[] = [
 /** Newest first. */
 export const releases: Release[] = [
   {
+    version: "0.60.1",
+    date: "2026-12-24",
+    title: "Special diets list and an animal's enclosure on its Edit page work again",
+    major: false,
+    notes: [
+      { text: "Feed Special Diets shows its list again, instead of \"Couldn't load the special diets\".", cards: ["view_medical", "medical_records"] },
+      { text: "An animal's Edit page shows the enclosure it is in again. It had been blank; no animal was moved by it.", cards: ["residents"] },
+    ],
+  },
+  {
     version: "0.60.0",
     date: "2026-12-24",
     title: "Report explorer, a menu you arrange yourself, and one panel to put things on the website",
