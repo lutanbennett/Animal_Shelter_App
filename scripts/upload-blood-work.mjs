@@ -38,7 +38,7 @@
 //     "date":     "2026-09-29",               the collection date on the report
 //     "visit":    left out when no visit was recorded: none is made, the tests have none
 //              or { "id": "<clinic_visits.id>" }
-//              or { "create": { "clinic": "<clinics.id>", "at": "2026-09-29T09:17",
+//              or { "create": { "clinic": "<suppliers.id of a clinic (is_vet)>", "at": "2026-09-29T09:17",
 //                               "reason": "Blood test" } }     at = shelter time
 //     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…" }, … ],
 //     "read":    { "model": "<who read it>", "at": "<ISO time, optional>",
@@ -93,6 +93,7 @@ import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ORDERED_PREFIX, matchBillTests, reportTestsSql } from "./lib/bills-bloodtests.mjs";
+import { matchVisit } from "./lib/visit-match.mjs";
 import { fileURLToPath } from "node:url";
 
 // The skill's three Drive folders on the BWM account (2026-10-15).
@@ -358,7 +359,7 @@ async function lookup() {
     const visits = await query(`
       select v.id, v.resident_id, v.status, v.reason, c.name as clinic, v.clinic_id,
              to_char(v.appointment_date at time zone '${SHELTER_TZ}', 'YYYY-MM-DD HH24:MI') as at
-      from clinic_visits v left join clinics c on c.id = v.clinic_id
+      from clinic_visits v left join suppliers c on c.id = v.clinic_id
       where v.resident_id in (${ids}) and v.archived_at is null
         and (v.appointment_date at time zone '${SHELTER_TZ}')::date between ${q(from)} and ${q(date)}
       order by v.appointment_date`);
@@ -421,7 +422,7 @@ async function load() {
   const sameDays = await query(`
     select v.id, v.resident_id, v.archived_at, c.name as clinic,
            (v.appointment_date at time zone '${SHELTER_TZ}')::date::text as day
-    from clinic_visits v left join clinics c on c.id = v.clinic_id
+    from clinic_visits v left join suppliers c on c.id = v.clinic_id
     where v.resident_id = ${q(resident.id)}
       and (v.appointment_date at time zone '${SHELTER_TZ}')::date between ${q(from)} and ${q(date)}
       and v.archived_at is null`);
@@ -436,7 +437,7 @@ async function load() {
     const [v] = await query(`
       select v.id, v.resident_id, v.archived_at, c.name as clinic,
              (v.appointment_date at time zone '${SHELTER_TZ}')::date::text as day
-      from clinic_visits v left join clinics c on c.id = v.clinic_id where v.id = ${q(visit.id)}`);
+      from clinic_visits v left join suppliers c on c.id = v.clinic_id where v.id = ${q(visit.id)}`);
     if (!v) fail(`There is no clinic visit ${visit.id}.`);
     if (v.resident_id !== resident.id) fail(`Clinic visit ${visit.id} belongs to another resident.`);
     if (v.archived_at) fail(`Clinic visit ${visit.id} is archived.`);
