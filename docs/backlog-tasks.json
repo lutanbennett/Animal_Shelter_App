@@ -2780,21 +2780,6 @@
    "detail": "DEFERRED BY LUTAN 2026-12-19, AND HE GAVE IT A SHAPE IN THE SAME BREATH: 'I will defer the decision on whether to implement an alert, we could have an optional threshold setting per shelter which when turned in would email at a shelter defined threshold.' PARKED, NOT HIS: nothing here needs his hands, and he has not been asked a question he owes an answer to - he has chosen not to decide yet. IT SITS LAST IN THIS ITEM'S TASKS ON PURPOSE, because an item takes the state of its FIRST open task and a parked task at the top would hide t2, t3 and t4. THE SHAPE, AS HE PUT IT, AND WHY IT ANSWERS THE USUAL OBJECTION TO ALERTS: OPTIONAL, OFF BY DEFAULT, PER SHELTER, and the threshold is set BY THE SHELTER rather than by us. So nobody receives mail they did not ask for, and the figure that triggers it is one the shelter chose and can therefore act on - which is the difference between this and an alert people filter, the fault he has met himself on CI's own red checks. IT IS ALSO CONSISTENT WITH WHAT HE SETTLED FIRST: the shelter is the reader who can act (t1, t4), so the shelter sets the threshold. WHAT EXISTS ALREADY, so the deferred decision is about whether rather than how: the alerts mechanism beside the status tiles (src/lib/status/alerts.ts, alert-tile.tsx), run from the Worker cron on the platform host, and the mail path the release notices already use. A THRESHOLD SETTING IS A SHELTER SETTING, and shelter settings have a home (site_content / the shelter console), so this needs no new kind of thing. DO NOT UNPARK IT BY INFERENCE. A surge seen on the graph is not a request for an alert; he has twice settled that seeing is the mechanism and the conversation happens off the system. It unparks when he says so."
   }
  ],
- "tstbd": [
-  {
-   "id": "t1",
-   "text": "Bring the Pi's test clone up to main with deploy-pi.sh --env test, and read /api/version back",
-   "done": "2026-12-24",
-   "detail": "Test only, never production."
-  },
-  {
-   "id": "t2",
-   "text": "Let deploy.mjs --env test accept a detached HEAD that equals origin/main",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "The guard and its test: scripts/lib/test-deploy-guard.test.mjs. Keep refusing a dirty tree."
-  }
- ],
  "pgiph": [
   {
    "id": "t1",
