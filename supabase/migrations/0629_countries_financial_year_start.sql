@@ -17,3 +17,10 @@ as $$
 $$;
 revoke all on function public.shelter_fy_start_month() from public, anon;
 grant execute on function public.shelter_fy_start_month() to authenticated, service_role;
+
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    alter function public.shelter_fy_start_month() owner to rls_definer;
+  end if;
+end $$;
