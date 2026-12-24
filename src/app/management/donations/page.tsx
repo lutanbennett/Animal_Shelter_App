@@ -6,6 +6,7 @@ import { addDaysIso, formatBahtExact, formatDate, todayIso } from "@/lib/format"
 import { requirePermission } from "@/lib/permissions/require";
 import type { DonationMethod } from "@/lib/donations/donations";
 import { DateInput } from "@/components/DateInput";
+import { queueRange } from "@/lib/financial-year";
 import { RetryReceiptButton } from "./RetryReceiptButton";
 
 type ListRow = {
@@ -38,7 +39,11 @@ export default async function DonationsPage(props: PageProps<"/management/donati
   const to = typeof sp.to === "string" && ISO.test(sp.to) ? sp.to : today;
 
   const supabase = await createClient();
-  if (sp.show === "notondrive") return NotOnDriveList({ supabase, t, locale });
+  if (sp.show === "notondrive") {
+    const { data: m } = await supabase.rpc("shelter_fy_start_month");
+    const range = queueRange(sp, typeof m === "number" ? m : 1);
+    return NotOnDriveList({ supabase, t, locale, range });
+  }
   const { data, error } = await supabase
     .from("donations")
     .select("id, received_on, donor_name, method, donation_lines(amount), donation_receipts(id, number, voided_at, drive_file_id, sent_at, issued_at)")
@@ -148,7 +153,7 @@ type NotOnDriveRow = { id: string; number: string; issued_at: string; donations:
  * ?show=notondrive: every live receipt Drive has not taken yet, across all dates, which is exactly what What is waiting counts (#rvhub t3):
  * not voided and no Drive file. The page already asks donation.receipt and already shows the donor, so nothing new is shown to anyone.
  */
-async function NotOnDriveList({ supabase, t, locale }: { supabase: Awaited<ReturnType<typeof createClient>>; t: Awaited<ReturnType<typeof getT>>["t"]; locale: Awaited<ReturnType<typeof getT>>["locale"] }) {
+async function NotOnDriveList({ supabase, t, locale, range }: { range: { from: string | null; to: string | null }; supabase: Awaited<ReturnType<typeof createClient>>; t: Awaited<ReturnType<typeof getT>>["t"]; locale: Awaited<ReturnType<typeof getT>>["locale"] }) {
   const d = t.donations;
   const { data, error } = await supabase
     .from("donation_receipts")
@@ -164,6 +169,8 @@ async function NotOnDriveList({ supabase, t, locale }: { supabase: Awaited<Retur
         <BackLink href="/management/donations">{d.title}</BackLink>
         <h1 className="text-2xl font-semibold text-foreground">{d.notOnDriveList.title}</h1>
         <p className="text-sm text-muted">{d.notOnDriveList.intro}</p>
+        {ranged ? <p className="text-sm text-muted">{d.notOnDriveList.range} {range.from ? formatDate(range.from, locale) : "…"} – {range.to ? formatDate(range.to, locale) : "…"}</p> : null}
+        {rows.length >= 500 ? <p className="text-sm text-muted">{d.notOnDriveList.limited}</p> : null}
       </div>
       {error ? (
         <p className="text-sm text-danger">{d.couldntLoad}: {error.message}</p>
