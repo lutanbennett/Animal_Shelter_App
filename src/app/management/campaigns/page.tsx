@@ -16,7 +16,7 @@ import { AppealProgressDisplay } from "@/app/campaigns/AppealProgressDisplay";
  */
 export default async function AppealsPage() {
   const { supabase, perms } = await requirePermission("appeal.run");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const a = t.appealsAdmin;
   const canSeeGifts = can(perms, "donation.receipt");
 
@@ -55,10 +55,10 @@ export default async function AppealsPage() {
                 <p className="text-sm text-muted">{a.forResident(x.residents?.name ?? "")}</p>
                 {raised ? (
                   <div className="font-site text-foreground [--site-ink:var(--foreground)] [--site-ink-soft:var(--muted)] [--site-sand:var(--background)] [--site-line:var(--border)]">
-                    <AppealProgressDisplay style="bar" compact raised={r} target={x.target_amount} locale={locale} t={t} />
+                    <AppealProgressDisplay style="bar" compact raised={r} target={x.target_amount} locale={locale} currency={region.currencyCode} t={t} />
                   </div>
                 ) : (
-                  <p className="text-sm text-muted">{formatBahtExact(x.target_amount, locale)}</p>
+                  <p className="text-sm text-muted">{formatBahtExact(x.target_amount, locale, region.currencyCode)}</p>
                 )}
               </li>
             );

@@ -11,6 +11,11 @@ const SCREENS = [
   "src/app/management/cashflow/CashflowChart.tsx", "src/app/management/cashflow/CashflowView.tsx",
   "src/app/management/cashflow/fixed-outgoings/FixedOutgoingsEditor.tsx", "src/app/management/dashboard/page.tsx",
   "src/app/management/diets/DietStockCards.tsx", "src/app/management/medications/MedicationStockCards.tsx",
+  "src/app/admin/immunization-types/ImmunizationTypesTable.tsx", "src/app/awaiting-documents/page.tsx", "src/app/campaigns/AppealProgressDisplay.tsx",
+  "src/app/campaigns/AppealView.tsx", "src/app/campaigns/[id]/page.tsx", "src/app/clinic-visits/[id]/page.tsx", "src/app/management/campaigns/AppealGifts.tsx",
+  "src/app/management/campaigns/page.tsx", "src/app/management/campaigns/[id]/page.tsx", "src/app/management/donations/donors/[id]/page.tsx",
+  "src/app/management/donations/e-donation/page.tsx", "src/app/management/donations/new/DonationForm.tsx", "src/app/management/donations/page.tsx",
+  "src/app/management/tax-pack/page.tsx", "src/app/residents/[id]/[section]/sections/clinic-visits.tsx", "src/components/UnitsPanel.tsx",
 ];
 
 test("no converted screen calls a money formatter without a currency", () => {

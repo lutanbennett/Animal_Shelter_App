@@ -107,7 +107,7 @@ export function ItemUnits({
   plain?: boolean;
   open?: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const confirm = useConfirm();
   const u = t.units;
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
@@ -240,7 +240,7 @@ export function ItemUnits({
             {priced && item.costPerBase != null && (
               <span className="text-xs text-muted">
                 {u.price.now(
-                  formatBahtPrice(priced.price, locale),
+                  formatBahtPrice(priced.price, locale, region.currencyCode),
                   priced.unit,
                   String(roundUnitCost(item.costPerBase)),
                   item.baseUnit,

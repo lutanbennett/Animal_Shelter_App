@@ -34,7 +34,7 @@ function giftItem(r: GiftRow): GiftItem {
 export default async function AppealPage(props: PageProps<"/management/campaigns/[id]">) {
   const { supabase, perms } = await requirePermission("appeal.run");
   const { id } = await props.params;
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const a = t.appealsAdmin;
 
   const appeal = await loadStaffAppeal(supabase, id);
@@ -138,7 +138,7 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
         {canSeeGifts ? (
           <>
             <p className="text-lg font-semibold text-foreground">
-              {a.gifts.raised(formatBahtExact(raised?.raised ?? 0, locale), formatBahtExact(appeal.target_amount, locale))}
+              {a.gifts.raised(formatBahtExact(raised?.raised ?? 0, locale, region.currencyCode), formatBahtExact(appeal.target_amount, locale, region.currencyCode))}
             </p>
             {raised?.asOf && <p className="text-sm text-muted">{a.gifts.asOf(formatDate(raised.asOf, locale))}</p>}
             <p className="text-sm text-muted">{a.gifts.explain}</p>

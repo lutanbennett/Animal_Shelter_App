@@ -38,7 +38,7 @@ export function AppealGifts({
   counted: GiftItem[];
   movable: GiftItem[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const g = t.appealsAdmin.gifts;
   const router = useRouter();
   const confirm = useConfirm();
@@ -49,7 +49,7 @@ export function AppealGifts({
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
 
-  const money = (n: number) => formatBahtExact(n, locale);
+  const money = (n: number) => formatBahtExact(n, locale, region.currencyCode);
   const amountText = (x: GiftItem) => (x.amount == null ? g.inKind : money(x.amount));
   const pickedTotal = movable.filter((m) => picked.has(m.id)).reduce((s, m) => s + Math.round((m.amount ?? 0) * 100), 0) / 100;
 

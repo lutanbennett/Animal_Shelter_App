@@ -1,3 +1,4 @@
+import { shelterRegionOfRequest } from "@/lib/shelter-settings";
 import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import { RecordList } from "./shared";
 
 export async function renderClinicVisitsSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, resident, residentState, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList } = ctx;
+  const region = await shelterRegionOfRequest();
   const [{ data }, { data: visitWeights }] = await Promise.all([
     supabase
       .from("clinic_visits")
@@ -145,7 +147,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
           </span>
           <span className="text-xs capitalize text-muted">
             {appointmentStatusLabel(t, row.status)}
-            {row.cost != null && ` · ${formatBaht(Number(row.cost), locale)}`}
+            {row.cost != null && ` · ${formatBaht(Number(row.cost), locale, region.currencyCode)}`}
           </span>
           <div className="flex flex-wrap justify-end gap-2">
             {/* Says when the entry reaches the shelter calendar, so a silent failure never looks like a working feature. */}

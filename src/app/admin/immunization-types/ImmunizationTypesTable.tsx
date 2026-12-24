@@ -32,7 +32,7 @@ function ImmunizationTypeRowItem({
   immunizationType: ImmunizationTypeRow;
   stocktaking: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const confirm = useConfirm();
   const [name, setName] = useState(immunizationType.name);
   const [nameLabels, setNameLabels] = useState<LabelValues>(labelValuesOf(immunizationType.labels, "name"));
@@ -196,7 +196,7 @@ function ImmunizationTypeRowItem({
             </span>
           ) : (
             <span className="text-foreground">
-              {formatBahtPrice(immunizationType.cost, locale)}
+              {formatBahtPrice(immunizationType.cost, locale, region.currencyCode)}
             </span>
           )}
         </td>

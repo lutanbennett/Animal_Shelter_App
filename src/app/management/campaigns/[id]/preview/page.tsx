@@ -30,7 +30,7 @@ const IMAGE = /\.(jpe?g|png|webp|heic|heif|gif)$/i;
 export default async function AppealPreviewPage(props: PageProps<"/management/campaigns/[id]/preview">) {
   const { supabase, perms } = await requirePermission("appeal.run");
   const { id } = await props.params;
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const a = t.appealsAdmin.publish;
 
   const appeal = await loadStaffAppeal(supabase, id);
@@ -116,6 +116,7 @@ export default async function AppealPreviewPage(props: PageProps<"/management/ca
           bio={residentRes.data?.bio ?? ""}
           pageUrl={origin && appeal.status !== "draft" ? new URL(`/campaigns/${appeal.id}`, origin).toString() : null}
           locale={locale}
+          currency={region.currencyCode}
           t={t}
           backHref={`/management/campaigns/${appeal.id}`}
         />

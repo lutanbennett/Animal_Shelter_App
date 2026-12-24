@@ -59,7 +59,7 @@ export function DonationForm({
   presetReceivedOn?: string;
   presetMethod?: DonationFields["method"];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const f = t.donations.form;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -285,7 +285,7 @@ export function DonationForm({
                 <li key={g.id} className="flex flex-wrap items-baseline gap-x-3 text-sm text-foreground">
                   <span className="min-w-0 flex-1 font-medium" lang="und">{g.donorName}</span>
                   <span className="text-muted">{t.donations.methods[g.method]}</span>
-                  <span className="w-24 text-right">{g.amount == null ? f.alreadyInKind : formatBahtExact(g.amount, locale)}</span>
+                  <span className="w-24 text-right">{g.amount == null ? f.alreadyInKind : formatBahtExact(g.amount, locale, region.currencyCode)}</span>
                 </li>
               ))}
             </ul>
@@ -333,7 +333,7 @@ export function DonationForm({
                 {(() => {
                   const chosen = appeals.find((a) => a.id === fields.designationAppealId);
                   return chosen ? (
-                    <span className="text-xs text-muted">{f.appealRaised(formatBahtExact(chosen.raised, locale), formatBahtExact(chosen.target, locale))}</span>
+                    <span className="text-xs text-muted">{f.appealRaised(formatBahtExact(chosen.raised, locale, region.currencyCode), formatBahtExact(chosen.target, locale, region.currencyCode))}</span>
                   ) : null;
                 })()}
               </>
@@ -385,7 +385,7 @@ export function DonationForm({
         )}
         {!inKind && (
           <p className="text-right text-base font-semibold text-foreground">
-            {f.total}: {formatBahtExact(total, locale)}
+            {f.total}: {formatBahtExact(total, locale, region.currencyCode)}
           </p>
         )}
       </fieldset>

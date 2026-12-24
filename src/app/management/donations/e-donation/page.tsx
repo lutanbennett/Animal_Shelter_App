@@ -16,7 +16,7 @@ import { RecordButton } from "./RecordButton";
  */
 export default async function EDonationPage() {
   await requirePermission("donation.receipt");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const x = t.donations.taxId;
   const supabase = await createClient();
   const [todo, done] = await Promise.all([loadTaxIdList(supabase, false), loadTaxIdList(supabase, true)]);
@@ -53,7 +53,7 @@ export default async function EDonationPage() {
                 </Link>
                 <span className="font-mono text-sm text-foreground">{r.taxId}</span>
                 <span className="text-sm text-muted">{x[r.holderKind]}</span>
-                <span className="w-28 text-right text-sm text-foreground">{r.amount == null ? t.donations.inKind : formatBahtExact(r.amount, locale)}</span>
+                <span className="w-28 text-right text-sm text-foreground">{r.amount == null ? t.donations.inKind : formatBahtExact(r.amount, locale, region.currencyCode)}</span>
                 <RecordButton donationId={r.donationId} />
               </li>
             ))}
