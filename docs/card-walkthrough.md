@@ -11,7 +11,7 @@ Make the login (dev project only; it never prints the password; `--remove` delet
 node scripts/dev-signin.mjs --cards <card key> --port <your port>
 ```
 
-82 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
+83 cards. A step marked **TODO** is a named gap, not a step: the catalogue does not say what the job is, so the person running that group answers the question first.
 
 ## Administer Medication (`administer_medication`)
 
@@ -1003,6 +1003,17 @@ Result: pending
 0. Sign in with `--cards edit_origins`. The home screen shows the **Edit origins** tile (or the tile of a card that includes it).
 1. Open `/admin/origins`: it loads.
 2. **TODO:** Origins: name, date, story, photos and videos. Do it on a disposable record named `walk-edit_origins`. Question: where should this write show afterwards (which page, which row)?
+3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
+
+Result: pending
+
+## Share explorer views (`share_explorer_views`)
+
+- Opens: `/management/explorer`
+
+0. Sign in with `--cards share_explorer_views`. The home screen shows the **Share explorer views** tile (or the tile of a card that includes it).
+1. Open `/management/explorer`: it loads.
+2. **TODO:** Share Report explorer views with the whole shelter. Do it on a disposable record named `walk-share_explorer_views`. Question: where should this write show afterwards (which page, which row)?
 3. **Refused:** open `/operations/medication-list` (the page of **Administer Medication**, which this login does not hold). Expect a refusal or redirect, not the page.
 
 Result: pending

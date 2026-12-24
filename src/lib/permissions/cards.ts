@@ -73,6 +73,7 @@ export type NewCardKey =
   | "close_deposits"
   | "drive_links"
   | "edit_origins"
+  | "share_explorer_views"
   | "tax_pack"
   | "record_bill"
   | "review_hub"
@@ -559,6 +560,8 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // bill photos ask; reports.finance opens the pack and the issued donation receipts. Given to no role.
   // 0609 (#ostry): the origins screen. Edit changes name, date, story and the origin's photos and videos; Read lists them. Given to no role.
   edit_origins: { includes: [], bundle: [{ activity: "reference.origins", level: "edit" }], opens: "/admin/origins" },
+  // 0622 (#xprpt t4): save, rename and delete explorer views that the whole shelter sees. Reading the figures still asks each subject card. Given to no role.
+  share_explorer_views: { includes: [], bundle: [{ activity: "reports.explorer_share" }], opens: "/management/explorer" },
   tax_pack: {
     includes: [],
     bundle: [{ activity: "reports.finance", level: "read" }, { activity: "reports.expenses", level: "read" }],
@@ -650,6 +653,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   close_deposits: (t) => t.appHome.cards.closeDeposits,
   drive_links: (t) => t.appHome.cards.driveLinks,
   edit_origins: (t) => t.appHome.cards.editOrigins,
+  share_explorer_views: (t) => t.appHome.cards.shareExplorerViews,
   tax_pack: (t) => t.appHome.cards.taxPack,
   record_bill: (t) => t.appHome.cards.recordBill,
   review_hub: (t) => t.appHome.cards.reviewHub,

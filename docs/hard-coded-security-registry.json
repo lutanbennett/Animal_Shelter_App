@@ -2345,17 +2345,17 @@
       {
         "migration": "0618_report_explorer_schema.sql",
         "item": "policy public.saved_dashboard_views.saved_dashboard_views_insert",
-        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views only; shelter-wide inserts are refused to everyone until t4 adds the card."
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views; a shelter-wide view is written only through has_permission('reports.explorer_share') since 0622."
       },
       {
         "migration": "0618_report_explorer_schema.sql",
         "item": "policy public.saved_dashboard_views.saved_dashboard_views_update",
-        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views only; shelter-wide edits are refused to everyone until t4 adds the card."
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views; a shelter-wide view is written only through has_permission('reports.explorer_share') since 0622."
       },
       {
         "migration": "0618_report_explorer_schema.sql",
         "item": "policy public.saved_dashboard_views.saved_dashboard_views_delete",
-        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views only; shelter-wide deletes are refused to everyone until t4 adds the card."
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views; a shelter-wide view is written only through has_permission('reports.explorer_share') since 0622."
       },
       {
         "migration": "0618_report_explorer_schema.sql",

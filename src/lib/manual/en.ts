@@ -2527,6 +2527,26 @@ const manual: Manual = {
           ],
         },
         {
+          id: "explorer-views",
+          title: "Saved views in the Report explorer",
+          activity: "reports.explorer_share",
+          activityLevel: "read",
+          path: "Report explorer",
+          intro:
+            "Any login that can open the Report explorer can save the chart it is looking at as a view and open it again later. A login holding the Share explorer views card can also save a view for the whole shelter.",
+          steps: [
+            "Choose what to look at, then type a name under Saved views and press Save this view. The subject, measure, grouping, time step, chart and dates are all kept.",
+            "Press a view's name to open it exactly as it was saved. Rename and Delete sit beside it.",
+            "With the Share explorer views card a Who sees it choice appears: Only me, or Everyone in the shelter. Anyone in the shelter sees a shelter view in the list, but only a holder of the card can rename or delete it.",
+          ],
+          callouts: [
+            {
+              kind: "note",
+              text: "A view only saves the settings, never the figures. If you open a shelter view about something your cards do not let you read (for example Expenses), the page says which card it needs instead of drawing an empty chart.",
+            },
+          ],
+        },
+        {
           id: "tax-pack",
           title: "The tax pack",
           activity: "reports.finance",

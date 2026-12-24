@@ -1661,6 +1661,15 @@ export const ENTRIES = {
       expect: "The picture shows on that origin's page only and is gone after Remove; it never appears on an animal's own photos.",
     },
   ],
+  "explorer-views": [
+    {
+      activity: "Share a Report explorer view with the shelter",
+      needs: "reports.explorer_share",
+      device: "desktop",
+      do: "In the Report explorer choose a chart, type a name under Saved views, choose Everyone in the shelter and press Save this view.",
+      expect: "The view is listed under its name marked for the shelter, and after a reload pressing its name opens the same chart.",
+    },
+  ],
   "procedure-types": [
     {
       activity: "Add or merge a procedure type",
