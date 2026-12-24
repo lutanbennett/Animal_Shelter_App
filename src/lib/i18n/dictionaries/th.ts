@@ -157,6 +157,7 @@ const th: Dictionary = {
     "photo.add_shelter_not_allowed": () => "สิทธิ์ของคุณไม่รวมการเพิ่มรูปของศูนย์พักพิง",
     "photo.folder_id_invalid": () => "นี่ไม่ใช่โฟลเดอร์ Google Drive ที่ถูกต้อง โปรดลองอีกครั้ง และแจ้งผู้ดูแลระบบหากยังเกิดขึ้นอีก",
     "photo.website_not_allowed": () => "สิทธิ์ของคุณไม่รวมการเปลี่ยนรูปบนเว็บไซต์",
+    "languages.not_allowed": () => "สิทธิ์ของคุณไม่รวมการเปลี่ยนภาษาของศูนย์พักพิง",
     // UNREVIEWED Thai (not yet read by a human, #y1dqu): the ten recurring-job refusals.
     "recurring_job.record_not_allowed": () => "สิทธิ์ของคุณไม่รวมการบันทึกงานประจำ",
     "recurring_job.outcome_invalid": () => "งานทำได้เพียงทำเครื่องหมายว่าเสร็จแล้วหรือข้ามเท่านั้น",

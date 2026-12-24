@@ -176,6 +176,7 @@ const en = {
     "photo.add_shelter_not_allowed": () => "Your access does not include adding shelter photos.",
     "photo.folder_id_invalid": () => "That is not a valid Google Drive folder. Try again, and tell an administrator if it keeps happening.",
     "photo.website_not_allowed": () => "Your access does not include changing the website photo.",
+    "languages.not_allowed": () => "Your access does not include changing the shelter's languages.",
     "recurring_job.record_not_allowed": () => "Your access does not include recording recurring jobs.",
     "recurring_job.outcome_invalid": () => "A job can only be marked done or skipped.",
     "recurring_job.not_found": () => "That recurring job no longer exists. Reload the page to see where it stands.",
