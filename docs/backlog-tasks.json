@@ -729,9 +729,8 @@
   },
   {
    "id": "t14",
-   "text": "Merge the duplicate procedure types on production at /admin/procedure-types (the other half of t11)",
-   "state": "lutan",
-   "since": "2026-12-17"
+   "text": "Merge the duplicate procedure types on production at /admin/procedure-types (the other half of t11). Lutan looked at the page on 2026-12-24: no duplicates, nothing to merge",
+   "done": "2026-12-24"
   }
  ],
  "s0jgi": [
