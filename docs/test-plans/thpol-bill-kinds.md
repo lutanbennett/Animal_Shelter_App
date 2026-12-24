@@ -11,7 +11,7 @@
 | PR | pending |
 | Tested by / date | Claude, 2026-12-24 |
 | Carries a migration? | yes, 0627 |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 09a4e724d |
 
 ## 1. Scope and risk
 - [x] Change is described in one sentence: bill category names go through the label path so they can be given a Thai name.
@@ -23,7 +23,13 @@
 - [x] `node scripts/worktree.mjs sync` — merged cleanly
 - [x] `node scripts/gates.mjs` ends with four exit codes of 0
 
-GATES_HERE
+```
+=== gates: typecheck exited 0 after 12s
+=== gates: lint exited 0 after 105s
+=== gates: test exited 0 after 74s
+=== gates: build exited 0 after 83s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
