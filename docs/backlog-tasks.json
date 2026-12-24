@@ -1399,18 +1399,13 @@
   },
   {
    "id": "t18",
-   "text": "Get access to the Drive of bill photographs: photo_filename is empty on all 1,133 rows and only 26 name an image anywhere, so how they are matched depends entirely on how that Drive is arranged",
-   "state": "person",
-   "since": "2026-12-11",
-   "detail": "MOVED HERE FROM #bbase 2026-12-11. It sat on the base-data item, where it was the first open task and so made that whole item read as blocked, while the work that actually needs the photographs is on THIS item - joining each image to its row by date, supplier and bill number. Lutan said 2026-12-11 'I'll ask again for access to the drive', so it is with whoever grants it rather than with him. The agreed filename format is YYMMDD-Supplier Name-bill number, which is his SPECIFICATION for how they are to be stored, not an observation of how they are stored today - nobody has seen the Drive. Do not plan the join around it until the Drive has been looked at. #bldat.t5 ASKED THE SAME QUESTION AND WAS FOLDED IN HERE ON 2026-12-17 - whether the files on that Drive actually follow YYMMDD-Supplier Name-bill number. They are one wait: nobody can answer it until somebody can see the Drive, and the answer is needed by t19's join, which is on this item. The reasoning about what stays designable either way - the date matching both date columns, Gregorian told from Thai BE by value, the supplier matching the map's spellings, the bill number as the tiebreak for the 117 repeated date-and-location pairs - is on that ticked task and is still worth reading before building the join. MOVED DOWN 2026-12-17 to sit with t42, the other task that cannot start until somebody can see that Drive. It was the item's first open task, so the whole importer read `person` while seven buildable tasks needed nothing from the photographs. t19 moved with it because it depends on it."
+   "text": "Get access to the Drive of bill photographs (1,107 photos, downloaded 2026-12-24; the names are camera names, not the agreed format)",
+   "done": "2026-12-24"
   },
   {
    "id": "t19",
-   "text": "Join each image to its row by DATE, SUPPLIER AND BILL NUMBER - not by amount; the filename carries no amount",
-   "state": "buildable",
-   "since": "2026-12-10",
-   "blockedBy": "blimp.t18",
-   "detail": " CORRECTED 2026-12-11: this read 'by date and amount', which predates #bldat settling the filename shape as YYMMDD-Supplier Name-bill number. THE AMOUNT IS NOT IN THE FILENAME AT ALL, so a join on it cannot work; the three parts that are there are the date, the supplier and the bill number, and the bill number is the part that matters because 117 date-and-supplier groups repeat. Also needs the Drive access #bbase is chasing - nobody has been able to look at the folder, so whether the files really follow that convention is still unknown (#bldat). THE SAME PROBLEM WAS ALSO FILED SEPARATELY AND IS FOLDED IN HERE, 2026-12-11: 'NOT ONE of the 1,133 rows carries a photo_filename, so the upload would create 1,133 bills with no photograph attached.' That was the statement of the problem and this is the work that answers it - two tasks for one job, which is what made these items read longer than they are."
+   "text": "Match each photo to its bill (1,103 of 1,107 matched by reading each receipt: date, amount, shop and items; 4 left for Lutan)",
+   "done": "2026-12-24"
   },
   {
    "id": "t52",
@@ -1467,8 +1462,7 @@
    "id": "t64",
    "text": "Review the photographs of sheet bills 96, 361 and 639 and correct their line item descriptions, once the images are linked (t19). BILL 96 (Jaidee Animal Clinic, 2024-09-29, 4,080 THB): the upload file's text for it is cut off at the start and its descriptions have slipped against the amounts - the 800 and the 180 have no name of their own, the 5 x @20 = 100.00 text sits against the 800 as well as the 100, and 'puppy ...' is partly covered by fingers in the source. The six lines add up to the bill total, so only the labels need fixing, and re-check the line kinds, since line 1 is Medicine and line 3 is Vet appointment. BILL 639 (NOVEL CMU, 2026-04-10, 3,530 THB, resident R-0428; added by Lutan 2026-12-23): it is one line whose description only says that receipts 931855 and 931856 together total 3,530 (2,430 + 1,100, the 1,100 being lab work); read both receipt pages and split it into its real line items, with the lab work as its own line. BILL 361: added by Lutan 2026-12-23; no fault is recorded for it yet, so read its photograph and say what needs correcting. All three bills stay in the upload as they are until then.",
    "state": "buildable",
-   "since": "2026-12-22",
-   "blockedBy": "blimp.t19"
+   "since": "2026-12-22"
   },
   {
    "id": "t65",
@@ -1482,6 +1476,20 @@
    "text": "Review the deposit invoices the bills upload loaded, once reporting is set up. Lutan, 2026-12-24: deposits go in as standalone rows unless they can be matched (the loader folds a deposit into its bill when it can, and otherwise leaves it as its own row). The sheet's LOOK AT? column flags the ones he wants to look at more closely (bills 380, 560, 590, 637, 704, 755 and 764 on the 2026-12-24 sheet), and the sheet's Notes, Prescription and LOOK AT? values are not loaded and need nothing from the loader.",
    "state": "parked",
    "since": "2026-12-24"
+  },
+  {
+   "id": "t67",
+   "text": "Build and test on UAT a tool that attaches the 831 matched photos to their bills, then run it on production",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "detail": "Attach only: these bills are already loaded, so nothing may create a bill. Input is photo-matches-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout (bill no = the spreadsheet's row number). A clinic page that was entered as one bill was SPLIT into one bill per receipt by the load (597 and 597.2; prod1/import.csv.rows.csv has the map), so one photo can belong to several bills. A photo moves from 'Matched - photo not attached yet' to 'Done' only when it is attached. The Pending folder (272: electricity, water and held-back bills) gets its photos when those bills load."
+  },
+  {
+   "id": "t68",
+   "text": "Correct the amounts and dates the receipts show are wrong, after Lutan has checked the list",
+   "state": "lutan",
+   "since": "2026-12-24",
+   "detail": "corrections-from-photos-FINANCIAL-DATA.csv in the same folder: 3 amounts (bills 807, 921, 945), 37 dates that differ and 36 missing or partial dates; about half are marked 'check' because the handwriting is unclear. His check comes first, then a stream applies them."
   }
  ],
  "mtred": [
