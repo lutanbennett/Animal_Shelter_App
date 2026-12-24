@@ -3827,13 +3827,5 @@
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks"
   }
- ],
- "exrcp": [
-  {
-   "id": "t1",
-   "text": "Find the cause by comparing the two totals on the same date range, fix the page so it reads every row, and prove the two figures agree on dev",
-   "state": "buildable",
-   "since": "2026-12-24"
-  }
  ]
 }
