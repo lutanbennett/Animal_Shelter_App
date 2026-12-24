@@ -11,7 +11,7 @@
 | PR | pending: opened after this commit |
 | Tested by / date | Claude, 2026-12-24 |
 | Carries a migration? | yes, 0622 |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | b647f62fb |
 
 ## 1. Scope and risk
 
