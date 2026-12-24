@@ -3837,7 +3837,8 @@
    "state": "buildable",
    "since": "2026-12-23",
    "text": "Save, rename, load and delete views: personal ones for anyone, and shelter-wide ones for a login holding a new card",
-   "detail": "Reloading restores chartType, dimension, metric, time_grain and filters exactly. A shelter view opened by someone whose cards do not cover its subject says so, and does not show an empty chart."
+   "detail": "Reloading restores chartType, dimension, metric, time_grain and filters exactly. A shelter view opened by someone whose cards do not cover its subject says so, and does not show an empty chart.",
+   "done": "2026-12-24"
   },
   {
    "id": "t5",

@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Report explorer: you can now save a chart as a view, rename it, open it again later exactly as you left it, and delete it. A login with the new Share explorer views card can also save a view for the whole shelter.",
 ];
 
 /** Newest first. */
