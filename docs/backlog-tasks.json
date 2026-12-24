@@ -1433,17 +1433,17 @@
   },
   {
    "id": "t68",
-   "text": "Correct the amounts and dates the receipts show are wrong, after Lutan has checked the list",
-   "state": "lutan",
+   "text": "Apply the approved corrections from the receipts: 4 amounts and 70 dates, tested on UAT, then run on production",
+   "state": "buildable",
    "since": "2026-12-24",
-   "detail": "corrections-from-photos-FINANCIAL-DATA.csv in the same folder: 4 amounts (bills 807, 921, 932, 945; Lutan has already confirmed 932 as 9,304), 37 dates that differ and 37 missing or partial dates; about half are marked 'check' because the handwriting is unclear. His check comes first, then a stream applies them."
+   "detail": "APPROVED BY LUTAN 2026-12-24. The list is corrections-from-photos-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout: apply only rows whose decision starts APPROVED. 58 of the 74 are bills already on production (change the bill, in one transaction, with a dry run that prints before and after); 11 are held-back bills and 5 are electricity or water bills, so those go into the import file before THEIR load (t44, t46) and not through this job. Amounts: 807, 921, 932, 945; the line items have to add up to the new total. About half of the dates fill in a bill that had only a month, a year or nothing, so date_precision changes with the date; a few give only a month or a year. Four bills (21, 106, 165, 228) stay as they are on purpose. Bill 886 stays at 800 on Lutan's word although its receipt reads 300. A changed date can move a vet visit or a stock delivery the load made from that bill: check and move those with it."
   },
   {
    "id": "t69",
-   "text": "Ask Novel (CMU animal hospital) for copies of the receipts with a missing page, then enter Ja Ja's bill of 22 September 2026 (977966) from its copy",
-   "state": "lutan",
+   "text": "Waiting on Novel (CMU animal hospital) for copies of the receipts with a missing page; when they arrive, enter Ja Ja's bill of 22 September 2026 (977966) from its copy",
+   "state": "person",
    "since": "2026-12-24",
-   "detail": "Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
+   "detail": "ASKED 2026-12-24: Lutan sent Novel the message. Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
   }
  ],
  "mtred": [
@@ -1492,9 +1492,9 @@
   {
    "id": "t3",
    "text": "Open the 0.60.0 release email in a mail program on the PC and say whether the logo appears at once",
-   "state": "lutan",
    "since": "2026-12-13",
-   "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once."
+   "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once. ANSWERED BY LUTAN 2026-12-24, on the PC with the 0.60.0 release email: the logo shows straight away.",
+   "done": "2026-12-24"
   },
   {
    "id": "t4",
@@ -2843,6 +2843,7 @@
   },
   {
    "id": "t7",
+   "done": "2026-12-24",
    "text": "Stop the nightly production check failing on a shared table whose migration has not been released yet",
    "state": "buildable",
    "since": "2026-12-24",
@@ -2853,7 +2854,7 @@
    "text": "Confirm a nightly run is green on dev and production, after t7",
    "state": "event",
    "since": "2026-12-19",
-   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both."
+   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
   },
   {
    "id": "t5",
@@ -3421,15 +3422,6 @@
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
    "detail": "Subjects landed: blood tests (2026-12-24, migration 0624, PR pending number). More subjects remain, one at a time."
-  }
- ],
- "cvcol": [
-  {
-   "id": "t1",
-   "text": "On Management, Expenses, show the Covers column only in a table where at least one bill has a covered month",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "No database change. The heading and the cell in both the dated rows and the month-only rows go together, or the columns shift."
   }
  ],
  "intkb": [
