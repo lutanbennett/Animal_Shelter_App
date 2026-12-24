@@ -6,4 +6,4 @@
 alter table immunization_types alter column interval_months drop not null;
 
 comment on column immunization_types.interval_months is
-  'Months between doses (e.g. 24 for Rabies, 3 for Heartworm). NULL = a one-off vaccine, never due again (0619).';
+  'Months between doses (e.g. 24 for Rabies, 3 for Heartworm). NULL = a one-off vaccine, never due again (0620).';

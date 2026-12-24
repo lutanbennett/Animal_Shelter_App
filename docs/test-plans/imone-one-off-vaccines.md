@@ -11,11 +11,11 @@
 | Backlog item | `docs/backlog.md` → `#imone` t1 + t2 |
 | Branch | `claude/imone-one-off-vaccines` |
 | Tested at SHA | 1f802dcaa |
-| Carries a migration? | yes, 0619 |
+| Carries a migration? | yes, 0620 |
 
 ## 1. Scope and risk
 
-- [x] `0619_one_off_vaccines.sql` drops NOT NULL on `immunization_types.interval_months`; `interval_months_positive` kept for non-null values
+- [x] `0620_one_off_vaccines.sql` drops NOT NULL on `immunization_types.interval_months`; `interval_months_positive` kept for non-null values
 - [x] Readers audited: views `immunization_next_due`, `vaccination_due` already treat null as never due; TypeScript readers already handle null; no code change needed
 
 ## 2. Automated gates
@@ -31,7 +31,7 @@
 - [ ] Constraints and defaults harness — n/a: the only change drops a constraint; the positive check is unchanged
 - [x] Driven proof on dev: Admin created a type with a blank interval (saved, interval null); a dose recorded on a resident shows given, next due empty, not overdue in `vaccination_due`
 - [ ] Down-migration — n/a: re-adding NOT NULL would fail once a one-off type exists
-- [x] Production apply plan: `apply-migrations.mjs --env production` for 0619
+- [x] Production apply plan: `apply-migrations.mjs --env production` for 0620
 
 ## 4-7. Functional, cross-cutting, regression, documentation
 
