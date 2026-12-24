@@ -374,5 +374,6 @@
   "shrgr": "New shelters arrive without defaults",
   "xprpt": "Self-service report explorer",
   "imone": "One-off vaccines cannot save",
-  "exrcp": "Expenses page under-reports total"
+  "exrcp": "Expenses page under-reports total",
+  "cvcol": "Hide empty Covers column"
 }
