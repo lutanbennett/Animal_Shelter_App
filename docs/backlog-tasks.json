@@ -3142,9 +3142,8 @@
   },
   {
    "id": "t4",
-   "text": "CR-47: Animal pages failed to load (fixed in PR 2674, live since 0.60.0/0.60.1): Lutan opens an animal on the live site to confirm",
-   "state": "lutan",
-   "since": "2026-12-23"
+   "text": "CR-47: Animal pages failed to load (fixed in PR 2674, live in 0.60.1). Lutan opened one animal's page on the live site on 2026-12-24 and it loads",
+   "done": "2026-12-24"
   }
  ],
  "crshd": [
