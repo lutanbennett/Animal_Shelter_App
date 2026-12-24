@@ -2154,10 +2154,8 @@
   },
   {
    "id": "t12",
-   "state": "buildable",
-   "since": "2026-12-24",
    "text": "Drive bill form, bill list and Expenses on a shelter set to Australia, English and Thai",
-   "detail": "Never driven in a browser: editing another shelter's region row was refused twice (2026-12-22, 2026-12-24 not attempted), so only unit tests prove it. Needs a disposable shelter whose region may be set; dev-signin.mjs --shelter, then scripts/lib/driven-session.mjs."
+   "done": "2026-12-24"
   }
  ],
  "lblsh": [

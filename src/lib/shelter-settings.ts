@@ -4,7 +4,7 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { chooseMailLogo } from "@/lib/mail-logo";
 import { publicSiteStateFor } from "@/lib/public-site";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
-import { FALLBACK_REGION, parseRegion, type ShelterRegion } from "@/lib/region";
+import { FALLBACK_REGION, regionFromRows, type ShelterRegion } from "@/lib/region";
 import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
@@ -55,9 +55,14 @@ export const shelterRegionOfRequest = cache(async (): Promise<ShelterRegion> => 
   try {
     const shelterId = await actingShelterId();
     if (!shelterId) return FALLBACK_REGION;
-    const { data, error } = await createAdminClient({ shelterId }).from("shelters").select("country_code, tax_name, tax_rate, currency_code, time_zone").eq("id", shelterId).maybeSingle();
+    const db = createAdminClient({ shelterId });
+    const { data, error } = await db.from("shelters").select("country_code, tax_name, tax_rate, currency_code, time_zone").eq("id", shelterId).maybeSingle();
     if (error || !data) return FALLBACK_REGION;
-    return { ...parseRegion(data), isFallback: false };
+    // 0607: a shelter points at a country; the country's row wins over the shelter's own old columns, exactly as shelter_region() does in SQL.
+    // Without this the picker saved a country and every page kept showing the old columns (found driving an Australian shelter, #regst t12).
+    const code = (data as { country_code?: string | null }).country_code;
+    const { data: country } = code ? await db.from("countries").select("tax_name, tax_rate, currency_code, time_zone").eq("code", code).maybeSingle() : { data: null };
+    return { ...regionFromRows(data, country), isFallback: false };
   } catch {
     return FALLBACK_REGION;
   }
