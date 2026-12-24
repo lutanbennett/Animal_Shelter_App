@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The UAT refresh page has a Clear history button that removes old finished, failed and stopped refreshes from the list, keeping the latest.", platform: true },
 ];
 
 /** Newest first. */

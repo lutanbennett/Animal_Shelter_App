@@ -70,3 +70,17 @@ export async function cancelUatRefresh(runId: string, requestId: string | null):
     return { ok: true };
   });
 }
+
+export async function clearUatRefreshHistory(requestId: string | null): Promise<ActionResult<{ removed: number }>> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("uatRefresh.clear", write(t), { id: requestId, action: "uatRefresh.clear", db: supabase }, async () => {
+    const no = await gate(t);
+    if (no) return { ok: false, error: no };
+    // product_admin_clear_uat_refresh_history() (0621) keeps any queued or running run and the most recent one, and returns how many it deleted.
+    const { data, error } = await supabase.rpc("product_admin_clear_uat_refresh_history");
+    if (error) return databaseFailure("uatRefresh.clear", error, t.common);
+    revalidatePath("/platform/uat-refresh");
+    return { ok: true, removed: Number(data ?? 0) };
+  });
+}
