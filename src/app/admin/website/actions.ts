@@ -1,5 +1,6 @@
 "use server";
 
+import { defaultLocale, locales } from "@/lib/i18n/locales";
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { forgetLoginLogo } from "@/lib/login-identity";
 import { revalidatePath } from "next/cache";
@@ -1307,6 +1308,34 @@ export async function savePagePhotoAlt(page: string, formData: FormData): Promis
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     revalidateWebsitePages();
+    return { ok: true, success: t.common.saved };
+  });
+}
+
+/**
+ * The languages this shelter publishes in (shelters.languages, 0490). set_shelter_languages() asks website.content
+ * itself (0630) and always keeps 'en'; the list is read back so a save that did not land is reported.
+ */
+// (locales and defaultLocale come from the shared list so a fourth language needs no edit here)
+export async function saveShelterLanguages(
+  _state: SiteContentFormState,
+  formData: FormData,
+): Promise<SiteContentFormState> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("website.saveShelterLanguages", write(t), { id: writeRequestIdFrom(formData), action: "website.saveShelterLanguages", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "website.content")) return refuse(t.admin.security.errors.adminAccessRequired);
+
+    const wanted = locales.filter((l) => l === defaultLocale || formData.get(`lang_${l}`) === "on");
+    const { error } = await supabase.rpc("set_shelter_languages", { p_languages: wanted });
+    if (error) return dbRefusal("website.setShelterLanguages", error, t);
+
+    const after = await supabase.rpc("get_shelter_languages");
+    const got = (after.data as string[] | null) ?? [];
+    if (wanted.some((l) => !got.includes(l))) return refuse(t.admin.website.languages.notSaved);
+
+    revalidatePath("/admin/website");
+    revalidatePath("/admin/translations");
     return { ok: true, success: t.common.saved };
   });
 }

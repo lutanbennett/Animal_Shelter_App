@@ -157,6 +157,7 @@ const th: Dictionary = {
     "photo.add_shelter_not_allowed": () => "สิทธิ์ของคุณไม่รวมการเพิ่มรูปของศูนย์พักพิง",
     "photo.folder_id_invalid": () => "นี่ไม่ใช่โฟลเดอร์ Google Drive ที่ถูกต้อง โปรดลองอีกครั้ง และแจ้งผู้ดูแลระบบหากยังเกิดขึ้นอีก",
     "photo.website_not_allowed": () => "สิทธิ์ของคุณไม่รวมการเปลี่ยนรูปบนเว็บไซต์",
+    "languages.not_allowed": () => "สิทธิ์ของคุณไม่รวมการเปลี่ยนภาษาของศูนย์พักพิง",
     // UNREVIEWED Thai (not yet read by a human, #y1dqu): the ten recurring-job refusals.
     "recurring_job.record_not_allowed": () => "สิทธิ์ของคุณไม่รวมการบันทึกงานประจำ",
     "recurring_job.outcome_invalid": () => "งานทำได้เพียงทำเครื่องหมายว่าเสร็จแล้วหรือข้ามเท่านั้น",
@@ -4152,6 +4153,12 @@ const th: Dictionary = {
         preferredFirst: "ช่องทางหลัก",
         moveUp: (name: string) => `ย้าย ${name} ขึ้น`,
         moveDown: (name: string) => `ย้าย ${name} ลง`,
+      },
+      languages: {
+        heading: "ภาษา",
+        subtitle: "ภาษาที่ศูนย์พักพิงนี้เผยแพร่ หน้าการแปลจะเสนอร่างสำหรับแต่ละภาษาที่เลือก ภาษาอังกฤษจะคงอยู่เสมอ ภาษาลาวเป็นร่างจากเครื่องที่ยังไม่มีผู้พูดภาษาลาวตรวจ",
+        names: { en: "อังกฤษ (English)", th: "ไทย", lo: "ลาว (ລາວ)" },
+        notSaved: "ไม่ได้บันทึกภาษา กรุณาลองอีกครั้ง",
       },
       vetVisit: {
         heading: "ค่าไปคลินิกโดยทั่วไป",

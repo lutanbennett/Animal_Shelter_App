@@ -176,6 +176,7 @@ const en = {
     "photo.add_shelter_not_allowed": () => "Your access does not include adding shelter photos.",
     "photo.folder_id_invalid": () => "That is not a valid Google Drive folder. Try again, and tell an administrator if it keeps happening.",
     "photo.website_not_allowed": () => "Your access does not include changing the website photo.",
+    "languages.not_allowed": () => "Your access does not include changing the shelter's languages.",
     "recurring_job.record_not_allowed": () => "Your access does not include recording recurring jobs.",
     "recurring_job.outcome_invalid": () => "A job can only be marked done or skipped.",
     "recurring_job.not_found": () => "That recurring job no longer exists. Reload the page to see where it stands.",
@@ -4301,6 +4302,12 @@ const en = {
         preferredFirst: "Preferred",
         moveUp: (name: string) => `Move ${name} up`,
         moveDown: (name: string) => `Move ${name} down`,
+      },
+      languages: {
+        heading: "Languages",
+        subtitle: "The languages this shelter publishes in. The Translations page offers a draft for each one ticked. English is always kept. The Lao is a machine draft that no Lao speaker has read.",
+        names: { en: "English", th: "Thai (ไทย)", lo: "Lao (ລາວ)" },
+        notSaved: "The languages were not saved. Please try again.",
       },
       vetVisit: {
         heading: "Typical clinic visit",

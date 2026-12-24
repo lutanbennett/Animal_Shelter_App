@@ -6,6 +6,7 @@ import { loadTranslations, translationKey } from "@/lib/translations/queries";
 import { SiteSettingsForm } from "./SiteSettingsForm";
 import { CreateSiteContentRow } from "./CreateSiteContentRow";
 import { ClinicVisitEstimate } from "./ClinicVisitEstimate";
+import { ShelterLanguages } from "./ShelterLanguages";
 import { type SitePageRow } from "./SitePageForm";
 import { HeroPhoto } from "./HeroPhoto";
 import { ShelterLogo } from "./ShelterLogo";
@@ -22,6 +23,7 @@ import { WebsiteTabs, WEBSITE_TABS } from "./WebsiteTabs";
 import { PageCards, type PageEditorMeta } from "./PageCards";
 import { PublishedProjects, type PublishedProjectRow } from "./PublishedProjects";
 import Link from "next/link";
+import { defaultLocale } from "@/lib/i18n/locales";
 import { requirePermission, requireRoute } from "@/lib/permissions/require";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
@@ -102,6 +104,8 @@ export default async function WebsitePage({
     pairing = { inCare: careRes.count, isPublic: publicRes.count };
   }
 
+  const languagesRead = canContent ? await supabase.rpc("get_shelter_languages") : null;
+  const shelterLanguages = (languagesRead?.data as string[] | null | undefined) ?? [defaultLocale];
   const [
     contentRead,
     clinicVisitEstimate,
@@ -288,6 +292,7 @@ export default async function WebsitePage({
               <>
                 <SiteSettingsForm content={content} canEdit={canContent} />
                 <ClinicVisitEstimate estimate={clinicVisitEstimate} canEdit={canContent} />
+                <ShelterLanguages languages={shelterLanguages} canEdit={canContent} />
               </>
             ),
             pages: (
