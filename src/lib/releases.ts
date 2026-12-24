@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A one-off vaccine can now be saved: leave Repeats every blank when adding an immunization type and it is recorded as given once and never due again.", cards: ["edit_reference_types"] },
   { text: "You can now ask the assistant what a food costs on average: \"average cost of a 20 kg bag of Lucky Dog\". It answers the average paid per pack and per kilo over the last twelve months (or the months you name), after discounts, and says how many purchases it used and how many had no pack size recorded. It needs the expense report, Bills and a delivery card together.", cards: ["assistant", "view_expenses", "bills", "record_delivery"] },
   { text: "A campaign's page now has one Publish button, in the \"Put this on the website\" box. The second Publish and Take down buttons beside it are gone; marking the goal reached, reopening, closing and deleting a draft are unchanged.", cards: ["run_appeals"] },
   { text: "A shelter created from Platform now arrives filled in with its default pages, bill kinds and settings, instead of empty until Seed defaults is pressed.", admin: true },
