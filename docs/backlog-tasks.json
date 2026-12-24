@@ -557,7 +557,7 @@
   },
   {
    "id": "t13",
-   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts): only common, header, nav, hub titles and Log Weight are Lao, the rest falls back to English; a Lao speaker also has to read it. Needs a migration for the rest: detect_language() counts Thai against Latin only, so typed Lao reads as English; and nothing in the app lets a shelter list lo in shelters.languages, so the Translations page cannot offer Lao yet",
+   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Still English: the resident intake wizard and tags, bills and Expenses, management, admin, the public website and the rest (about 8,000 of 8,578 strings), and every string that is a function. A Lao speaker also has to read it. The migration and shelter setting are mulng-lao-settings: detect_language() counts Thai against Latin only, so typed Lao reads as English; nothing lets a shelter list lo in shelters.languages",
    "state": "buildable",
    "since": "2026-12-24"
   }

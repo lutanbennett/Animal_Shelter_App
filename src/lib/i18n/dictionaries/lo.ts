@@ -1,4 +1,6 @@
 import en, { type Dictionary } from "./en";
+import { loFlat } from "./lo-areas";
+import { resolvePath } from "./lo-areas/resolve";
 
 // LAO (#mulng t10). A MACHINE DRAFT: no Lao speaker has read it. Covers the common controls, the header, the
 // navigation, the hub titles and one whole area (Log Weight). Every key not written here falls back to the English
@@ -161,4 +163,16 @@ const lo: DeepPartial<Dictionary> = {
   },
 };
 
-export default overlay(en, lo as DeepPartial<typeof en>) as Dictionary;
+function unflatten(flat: Record<string, string>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [path, text] of Object.entries(flat)) {
+    const parts = resolvePath(en, path);
+    if (!parts) continue;
+    let node = out;
+    for (const p of parts.slice(0, -1)) node = (node[p] ??= {}) as Record<string, unknown>;
+    node[parts[parts.length - 1]] = text;
+  }
+  return out;
+}
+
+export default overlay(overlay(en, lo as DeepPartial<typeof en>), unflatten(loFlat) as DeepPartial<typeof en>) as Dictionary;
