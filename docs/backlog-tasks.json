@@ -3542,14 +3542,6 @@
    "blockedBy": "crwnt.t1"
   }
  ],
- "encdt": [
-  {
-   "id": "t1",
-   "text": "Write the migration registering enclosures.description in translatable_fields, and check the Translations page lists it.",
-   "state": "buildable",
-   "since": "2026-12-23"
-  }
- ],
  "bagcs": [
   {
    "id": "t1",

@@ -10623,6 +10623,7 @@ const th: Dictionary = {
       "recurring_jobs.title": "ชื่องานประจำ",
       "recurring_jobs.description": "รายละเอียดงานประจำ",
       "map_rooms.description": "ห้องบนแผนที่: ใช้ทำอะไร",
+      "enclosures.description": "กรง: คำอธิบายต่อท้ายชื่อ",
       "site_pages.title": "หัวข้อหน้าเว็บ",
       "site_pages.body": "ข้อความหน้าเว็บ",
     } as Record<string, string>,

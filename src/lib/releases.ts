@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Translations: an enclosure’s description (the words after its name) now appears on the Translations page under Places, so you can write and approve its Thai there.", cards: ["translations"] },
   "Cashflow: a new table compares each of the last six months’ forecast with what was actually billed, so you can see whether the estimates are close. It shows only to a login that can also see Expenses.",
   "Report explorer: Blood tests is now a subject. Count tests by month, by test type, by species or by the vet who saw the animal, and open the tests behind a bar. It shows only to a login that can see blood tests.",
   "Expenses page: the total now counts every bill line in the year. A year with more than 1,000 lines used to show a total that was too low.",

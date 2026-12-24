@@ -10930,6 +10930,7 @@ const en = {
       "recurring_jobs.title": "Recurring job title",
       "recurring_jobs.description": "Recurring job description",
       "map_rooms.description": "Map room: what it is for",
+      "enclosures.description": "Enclosure: the words after its name",
       "site_pages.title": "Page heading",
       "site_pages.body": "Page text",
     } as Record<string, string>,

@@ -56,6 +56,7 @@ function revalidateFor(row: TranslationRow, recordPathHint?: string | null) {
     revalidatePath("/enclosures");
     revalidatePath("/admin/facility-map");
   }
+  if (row.table_name === "enclosures") revalidatePath("/enclosures");
   if (recordPathHint && recordPathHint !== own) revalidatePath(recordPathHint);
   revalidatePath("/");
   revalidatePath("/adopt");
