@@ -3,10 +3,10 @@
 One fix: a shelter's country row now decides its tax and currency in the app (`regionFromRows`, `src/lib/region.ts`; test in `region.test.mjs`). Found by driving bill form, bill list and Expenses on an Australian shelter in English and Thai (see `docs/decisions/2026-12-24-regional-browser-proof.md`). Out of scope: t10's `save_bill()` 7/107 (a migration).
 
 ```
-=== gates: typecheck exited 0 after 128s
-=== gates: lint exited 0 after 142s
-=== gates: test exited 0 after 74s
-=== gates: build exited 0 after 178s
+=== gates: typecheck exited 0 after 49s
+=== gates: lint exited 0 after 89s
+=== gates: test exited 0 after 79s
+=== gates: build exited 0 after 137s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -24,7 +24,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 | PR | pending |
 | Tested by / date | Claude, 2026-12-24 |
 | Carries a migration? | no |
-| Tested at SHA | 45e1de872 |
+| Tested at SHA | d38a5b7a3 |
 
 ## 1. Scope and risk
 
