@@ -748,6 +748,15 @@ clean.`, and **refuses rather than uploading** if `HEAD` moved or the tree went 
 (`docs/decisions/2026-12-06-deploy-rechecks-the-checkout-before-upload.md`). **A refusal there is not a
 flake** — it means something edited the checkout mid-build, and the deploy should simply be run again.
 
+### Every column the code names exists (after the apply, production and UAT)
+
+```bash
+node scripts/check-query-columns.mjs --env production
+node scripts/check-query-columns.mjs --env uat
+```
+
+Read-only. It reads every select, filter and write in `src/` and asks the database whether each column is there. **Exit 0 with *Every column it could read exists* is the pass; a named column is a stop**, because the page that names it will not load. Before the apply, the columns it lists should be exactly what the pending migrations add. `0.59.3` shipped without this and the animal page was down on production for two days: a migration had dropped a column two pages still selected, and typecheck, tests and build cannot see inside a string (`docs/decisions/2026-12-23-string-column-lists-are-unchecked.md`).
+
 ### Thai columns nobody can reach (after the apply, production and test)
 
 ```bash
