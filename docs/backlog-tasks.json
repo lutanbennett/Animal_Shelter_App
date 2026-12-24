@@ -1492,9 +1492,9 @@
   {
    "id": "t3",
    "text": "Open the 0.60.0 release email in a mail program on the PC and say whether the logo appears at once",
-   "state": "lutan",
    "since": "2026-12-13",
-   "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once."
+   "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once. ANSWERED BY LUTAN 2026-12-24, on the PC with the 0.60.0 release email: the logo shows straight away.",
+   "done": "2026-12-24"
   },
   {
    "id": "t4",
