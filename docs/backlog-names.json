@@ -376,5 +376,6 @@
   "shrgr": "New shelters arrive without defaults",
   "uatch": "Clear UAT refresh history",
   "xprpt": "Self-service report explorer",
-  "imone": "One-off vaccines cannot save"
+  "imone": "One-off vaccines cannot save",
+  "exrcp": "Expenses page under-reports total"
 }
