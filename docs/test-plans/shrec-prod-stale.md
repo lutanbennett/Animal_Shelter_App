@@ -8,7 +8,7 @@
 |---|---|
 | Feature | shrec-prod-stale: shared-tables check judges production by schema_migrations |
 | Backlog item | `docs/backlog.md` → #shrec t7 |
-| Branch / worktree | `claude/shrec-prod-stale` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/shrec-prod-stale` @ `C:\Development\Animal_Shelter_shrec-prod-stale` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-24 |
@@ -39,7 +39,14 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync`: origin/main merged in cleanly
-- [ ] `node scripts/gates.mjs` — pending: the gates run is recorded in the PR body
+- [x] `node scripts/gates.mjs` ends with `gates: typecheck=0 lint=0 test=0 build=0` (two overlapping runs shared one output file, so the typecheck per-gate line was overwritten; its exit code is in the final line):
+
+```
+=== gates: lint exited 0 after 271s
+=== gates: test exited 0 after 181s
+=== gates: build exited 0 after 468s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -207,8 +214,8 @@ assurance.
 Gates, scripts, server-side behaviour, and any browser check that was actually
 driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 
-- [ ] Everything in this checklist that could be verified without human eyes — deferred: release manager (CI script change, no deploy of its own)
-- [ ] Nothing is ticked that was not actually executed — deferred: release manager (CI script change, no deploy of its own)
+- [x] Everything in this checklist that could be verified without human eyes
+- [x] Nothing is ticked that was not actually executed
 
 Automated checks by: Claude  Date: 2026-12-24
 
