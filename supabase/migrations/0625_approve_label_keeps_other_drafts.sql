@@ -46,7 +46,7 @@ begin
 end;
 $$;
 comment on function approve_label_th(text, text, text) is
-  'Publishes the proposed Thai onto the row (its labels, 0509) and clears its Thai from the draft, keeping other languages' waiting drafts (0625). The text comes from label_drafts, never from an argument. For translations.manage.';
+  'Publishes the proposed Thai onto the row (its labels, 0509) and clears its Thai from the draft, keeping the waiting drafts of other languages (0625). The text comes from label_drafts, never from an argument. For translations.manage.';
 revoke all on function approve_label_th(text, text, text) from public, anon;
 grant execute on function approve_label_th(text, text, text) to authenticated, service_role;
 
