@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Lao is now offered beside English and Thai in the language switch (ລາວ). The Lao is a machine draft that no Lao speaker has read: it covers the menu, the common buttons and the Log Weight page, and every other screen stays in English until it is translated.",
   "Report explorer: Deliveries is now a subject. Count the lines received by month, by supplier, by line type or by item, and open the lines behind a bar. It shows only to a login that can record deliveries.",
   { text: "Translations: bill categories (Food, Other and the rest) now appear on the Translations page under Money, so you can give each a Thai name. Expenses and the bill form show it in Thai and keep the typed English otherwise.", cards: ["translations"] },
   "Expenses: the Covers column now shows only in a table where at least one bill covers a month, so tables without any are not padded with an empty column.",
