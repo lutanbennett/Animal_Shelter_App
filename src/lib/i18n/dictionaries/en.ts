@@ -5055,6 +5055,8 @@ const en = {
       chooseType: "Choose a type",
       price: "Price ({money})",
       notPriced: "Not priced",
+      packSuggest: "Add {n} x {size} to stock as",
+      packNotNow: "Not now",
       description: "Description",
       animal: "Animal treated",
       chooseAnimal: "Choose an animal",

@@ -3,6 +3,7 @@
 // The unit table and the pack label are the loader's own, moved here so the two cannot drift.
 
 /** Unit -> [family, size in the family's base (g or ml)]. */
+/** @type {Record<string, [string, number]>} */
 export const UNIT = { g: ["weight", 1], kg: ["weight", 1000], ml: ["volume", 1], l: ["volume", 1000] };
 
 /** The label a pack is recorded under in stock_receipts.entered. */
