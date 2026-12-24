@@ -28,24 +28,26 @@ export type SectionTile = {
  * Tiles that name a `group` are drawn under its heading, groups in the order
  * they first appear. With no groups it is one grid.
  */
-export function SectionTiles({ tiles }: { tiles: SectionTile[] }) {
+export type NewMark = { label: string; dismissLabel: string; dismiss: (formData: FormData) => Promise<void> };
+
+export function SectionTiles({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
   const groups = new Map<string | undefined, SectionTile[]>();
   for (const tile of tiles) {
     groups.set(tile.group, [...(groups.get(tile.group) ?? []), tile]);
   }
   return [...groups].map(([group, members]) =>
     group === undefined ? (
-      <TileGrid key="" tiles={members} />
+      <TileGrid key="" tiles={members} newMark={newMark} />
     ) : (
       <section key={group} className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{group}</h2>
-        <TileGrid tiles={members} />
+        <TileGrid tiles={members} newMark={newMark} />
       </section>
     ),
   );
 }
 
-function TileGrid({ tiles }: { tiles: SectionTile[] }) {
+function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(({ href, label, description, icon: Icon, phoneNote }) => (

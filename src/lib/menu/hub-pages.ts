@@ -12,6 +12,7 @@ import type { Permissions } from "@/lib/permissions/can";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import { EMPTY_LAYOUT, type NavLayout } from "@/lib/menu/nav-layout";
+import { isNewPage } from "@/lib/menu/new-pages";
 
 export type HubPageKey = HubKey | SubHubKey;
 
@@ -67,7 +68,7 @@ export function opensAnyInHub(perms: Permissions | null | undefined, key: HubPag
 }
 
 /** A page's tile: the sentence it already had on a landing; a page that never had one is drawn with its label alone. */
-function tileOf(route: RouteEntry, t: Dictionary): SectionTile | null {
+function tileOf(route: RouteEntry, t: Dictionary, isNew = false): SectionTile | null {
   const spec = route.tiles?.[0];
   return {
     href: route.path,
@@ -79,7 +80,7 @@ function tileOf(route: RouteEntry, t: Dictionary): SectionTile | null {
 }
 
 /** The tiles of one hub page: its own pages the login opens, then a tile per sub-hub it opens something in. */
-export function hubPageTiles(perms: Permissions | null | undefined, key: HubPageKey, t: Dictionary, layout?: NavLayout): SectionTile[] {
+export function hubPageTiles(perms: Permissions | null | undefined, key: HubPageKey, t: Dictionary, layout?: NavLayout, seen: readonly string[] = [], now: Date = new Date()): SectionTile[] {
   const isSub = key in SUB_HUBS;
   const mine = placements(layout)
     .filter((p) => (isSub ? p.sub === key : p.hub === key && !p.sub))
@@ -90,7 +91,7 @@ export function hubPageTiles(perms: Permissions | null | undefined, key: HubPage
   const seen = new Set<string>();
   const tiles: SectionTile[] = [];
   for (const p of mine) {
-    const tile = tileOf(p.route, t);
+    const tile = tileOf(p.route, t, isNewPage(p.route, layout ?? EMPTY_LAYOUT, seen, now));
     if (!tile || seen.has(tile.label)) continue;
     seen.add(tile.label);
     tiles.push(tile);

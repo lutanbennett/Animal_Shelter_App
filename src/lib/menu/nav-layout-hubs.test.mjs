@@ -25,3 +25,33 @@ test("the empty layout draws exactly what no layout draws", () => {
     assert.deepEqual(hubPageTiles(admin, hub, t, EMPTY_LAYOUT).map((x) => x.href), hubPageTiles(admin, hub, t).map((x) => x.href));
   }
 });
+
+import { isNewPage } from "./new-pages.ts";
+import { ROUTES } from "../permissions/routes.ts";
+
+const fresh = { path: "/management/explorer", newSince: "2026-12-22" };
+const day = new Date("2026-12-24");
+
+test("a page missing from a saved layout lands in its default hub, marked new", () => {
+  const homes = defaultHomes();
+  const l = moveItem(EMPTY_LAYOUT, homes, "/management/purchasing", "people");
+  const admin = { isAdmin: true };
+  const tiles = hubPageTiles(admin, "shelter", t, l, [], day);
+  const explorer = tiles.find((x) => x.href === "/management/explorer");
+  assert.ok(explorer, "explorer is in its default hub");
+  assert.equal(explorer.isNew, true);
+});
+
+test("a moved page keeps its place and is not marked", () => {
+  const homes = defaultHomes();
+  const l = moveItem(EMPTY_LAYOUT, homes, "/management/explorer", "people");
+  assert.equal(isNewPage(fresh, l, [], day), false);
+  assert.ok(hubPageTiles({ isAdmin: true }, "people", t, l, [], day).some((x) => x.href === "/management/explorer"));
+});
+
+test("a dismissed flag stays dismissed, and an old page is not new", () => {
+  assert.equal(isNewPage(fresh, EMPTY_LAYOUT, ["/management/explorer"], day), false);
+  assert.equal(isNewPage(fresh, EMPTY_LAYOUT, [], new Date("2027-03-01")), false);
+  assert.equal(isNewPage(fresh, EMPTY_LAYOUT, [], day), true);
+  assert.ok(ROUTES.find((r) => r.path === fresh.path)?.newSince);
+});
