@@ -5503,6 +5503,7 @@ const en = {
         merchShop: "Run the merchandise shop: products, photos and prices.",
         animalReports: "Reports of animals sent in through the public form, waiting for someone to review.",
         expenses: "What the shelter has spent, by category.",
+        explorer: "Chart expenses, residents and clinic visits any way you like.",
         taxPack: "For the accountant: a period's expenses and donation receipts.",
         healthSchedule: "Which animals are due a blood test or vaccination.",
         files: "Browse the shelter's files by record.",

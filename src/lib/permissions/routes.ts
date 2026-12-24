@@ -737,6 +737,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     hub: { hub: "shelter", at: 2 },
+    tiles: [{ section: "management", at: 30, group: (t) => t.management.landing.groups.running, description: (t) => t.management.landing.tiles.explorer }],
   },
   {
     path: "/management/cashflow",
