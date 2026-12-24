@@ -7,8 +7,8 @@
 alter table public.bill_kinds add column if not exists labels jsonb not null default '{}';
 
 insert into public.translatable_labels (table_name, column_name, th_column, label_group, optional)
-values ('bill_kinds', 'label', 'label_th', 'money', true)
-on conflict do nothing;
+values ('bill_kinds', 'label', 'label_th', 'money', false)
+on conflict (table_name, column_name) do update set optional = excluded.optional, label_group = excluded.label_group;
 
 drop trigger if exists bill_kinds_label_sources on public.bill_kinds;
 create trigger bill_kinds_label_sources after insert or update or delete on public.bill_kinds

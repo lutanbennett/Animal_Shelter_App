@@ -3580,19 +3580,5 @@
    "since": "2026-12-24",
    "detail": "No database change. The heading and the cell in both the dated rows and the month-only rows go together, or the columns shift."
   }
- ],
- "thpol": [
-  {
-   "id": "t1",
-   "text": "Make the year one calendar per page, add the missing space in the GST label, and translate the two type names; check each on screen in Thai on a Thai shelter and an Australian one - DONE IN PART by #2744: the year is Buddhist-era throughout in Thai and the GST label has its space; the two type names are t2",
-   "done": "2026-12-24"
-  },
-  {
-   "id": "t2",
-   "text": "Give bill categories a Thai name, so Food and Other stop showing in English on Thai pages (a small migration, then the Translations page)",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "bill_kinds.label is one free-text column not registered in translatable_labels (docs/decisions/2026-12-24-thai-year-one-calendar.md). Use the normal label path, not a dictionary lookup on the key, which would override what a shelter typed."
-  }
  ]
 }

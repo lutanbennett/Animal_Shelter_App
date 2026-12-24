@@ -10834,7 +10834,7 @@ const en = {
       maintenance: "Maintenance",
       recurring_jobs: "Recurring jobs",
       friends: "Shelter Friends",
-      money: "Fixed outgoings",
+      money: "Money",
       home: "Home screen",
       roles: "Roles",
     } as Record<string, string>,
@@ -10873,6 +10873,7 @@ const en = {
       "blood_test_types.name": "Blood test type",
       "clinics.name": "Clinic",
       "fixed_outgoings.label": "Fixed outgoing",
+      "bill_kinds.label": "Bill category",
       "roles.name": "Role",
       // The eleven labels 0293 registered.
       "site_content.contact_address": "Contact address",

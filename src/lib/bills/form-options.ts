@@ -12,7 +12,6 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { KindRoute } from "@/lib/bills/kinds";
 import type { Locale } from "@/lib/i18n/locales";
-import { labelOr, type Labels } from "@/lib/i18n/labels";
 
 /**
  * This shelter's open deposits (#bdpst): a bill holding a positive Deposit line, whose Deposit lines plus every line naming it
