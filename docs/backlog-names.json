@@ -62,7 +62,6 @@
   "utcds": "Check refuses today's local date",
   "ckcia": "New checks verified in CI",
   "rqv5c": "Move photos to shelter Drive",
-  "00e3u": "Fuller financial and tax report",
   "gcnst": "Shelter sees Cooper Jaidee Google name",
   "stpbk": "Two-step returns to origin page",
   "pimir": "Unlock the Pi mirror disk",
@@ -275,7 +274,6 @@
   "blimp": "Importer for the 1,100 bills",
   "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
-  "shcon": "Constraints shelters cannot meet",
   "tnstl": "Shelter lookup cache TTL",
   "phorg": "Original-size photos never cached",
   "bbase": "Base data before the bills upload",
@@ -311,7 +309,6 @@
   "epemp": "Empty epics in the priority list",
   "regst": "Regional settings per shelter",
   "tskid": "Stable ids for backlog tasks",
-  "lblsh": "Labels half leaks every shelter",
   "upbtn": "Upload buttons live with no Drive",
   "nodoc": "Records without their documents",
   "tpres": "Unfinished test plans merge silently",
@@ -374,5 +371,8 @@
   "imone": "One-off vaccines cannot save",
   "exrcp": "Expenses page under-reports total",
   "cvcol": "Hide empty Covers column",
-  "thpol": "Thai pages mix calendars"
+  "thpol": "Thai pages mix calendars",
+  "intkb": "Admit without size or diet",
+  "jbplc": "Maintenance jobs without a place",
+  "imcap": "Bill import ignores capitals"
 }
