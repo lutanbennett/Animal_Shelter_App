@@ -8,6 +8,7 @@ import { expenseYear } from "@/lib/bills/expense-year";
 import { groupExpenses, typeTotals, type ExpenseGroup, type ExpenseLine } from "@/lib/bills/expense-groups";
 import { allRowsResult } from "@/lib/bills/export";
 import { labelPath } from "@/lib/bills/kind-tree";
+import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { ChevronDown } from "lucide-react";
 
 type ExpenseRow = {
@@ -92,7 +93,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
     supabase.rpc("expense_kinds"),
   ]);
   const failed = report.error ?? waiting.error ?? kindTree.error;
-  const kinds = ((kindTree.data ?? []) as { id: string; label: string; parent_id: string | null }[]).map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }));
+  const kinds = ((kindTree.data ?? []) as { id: string; label: string; parent_id: string | null; labels: Labels }[]).map((k) => ({ id: k.id, label: labelOr(k.labels, "label", locale, k.label), parentId: k.parent_id }));
   const rows = ((report.data ?? []) as ExpenseRow[]).map((r) => ({ ...r, amountNum: Number(r.amount) }));
   const waitingCount = typeof waiting.data === "number" ? waiting.data : 0;
   const lessPreciseRows = lessPrecise.error ? null : ((lessPrecise.data ?? []) as { date_precision: string; bills: number; total: number | string }[]);
