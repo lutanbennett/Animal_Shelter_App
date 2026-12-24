@@ -263,21 +263,20 @@
   {
    "id": "t1",
    "state": "event",
-   "text": "Wait for the interim model on Cloudflare (#z04wr t19) to answer in the live app",
+   "text": "Wait for the interim model on Cloudflare (#z04wr t21) to answer in the live app",
    "blockedBy": "z04wr.t21",
    "since": "2026-12-10"
   },
   {
    "id": "t2",
-   "state": "event",
-   "text": "Wait for #fbrow stage 3, whose index this would run against",
-   "since": "2026-12-10"
+   "text": "Wait for #fbrow stage 3, whose index this would run against - ANSWERED: stage 3 of the file browser was ruled out for good on 2026-12-19 and never carried the index; the index shipped with stage 2",
+   "done": "2026-12-24"
   },
   {
    "id": "t3",
    "state": "buildable",
    "text": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
-   "blockedBy": "fchat.t2",
+   "blockedBy": "fchat.t1",
    "since": "2026-12-10"
   }
  ],
@@ -293,7 +292,7 @@
    "id": "t2",
    "state": "event",
    "text": "Phase 2 also needs a vision model",
-   "blockedBy": "z04wr.t6",
+   "blockedBy": "z04wr.t11",
    "since": "2026-12-10",
    "detail": "CORRECTED 2026-12-20: the task used to read \"which #z04wr's runbook still does not name\". The runbook NAMES FOUR vision candidates (V1-V4, docs/self-hosted-model-runbook.md from line 65), added by #z04wr t3, which is ticked. What is still open is which one is CHOSEN, and that is #z04wr t7 (score real documents) - so this waits on t7's result, not on the runbook."
   }
@@ -562,9 +561,8 @@
   },
   {
    "id": "t9",
-   "text": "The editor panels: about 36 forms hold a fixed Thai field (nameTh etc.) beside the English one; make each take one field per listed language, with matching actions (list: docs/two-language-assumptions.md, Forms with a Thai field). #intpl stays parked",
-   "state": "buildable",
-   "since": "2026-12-22"
+   "text": "The editor panels: about 36 forms hold a fixed Thai field (nameTh etc.) beside the English one; make each take one field per listed language, with matching actions (list: docs/two-language-assumptions.md, Forms with a Thai field). #intpl stays parked - FOLDED INTO t11, which holds the two forms that are left",
+   "done": "2026-12-24"
   },
   {
    "id": "t12",
@@ -573,14 +571,15 @@
   },
   {
    "id": "t10",
-   "text": "Last: add the third language itself and its dictionary (only after t8 and t9)",
+   "text": "Last: add the third language itself and its dictionary (only after t11)",
    "state": "buildable",
-   "since": "2026-12-22"
+   "since": "2026-12-22",
+   "blockedBy": "mulng.t11"
   },
   {
    "id": "t11",
    "state": "buildable",
-   "text": "Finish t9: the 16 editor forms still on a fixed Thai field take one field per listed language, using LabelInputs (src/components/LabelInputs.tsx)",
+   "text": "The last two editor forms on a fixed Thai field, both on the product console (FaqEditor and ProductContentEditor): they need a per-language store first, so a migration, then LabelInputs",
    "since": "2026-12-23",
    "detail": "2026-12-23 (mulng-forms-rest): 14 of the 16 are converted. Left: platform/content/faq/FaqEditor and platform/content/ProductContentEditor, whose Thai is not typed in the form and is read from the platform_content.th column, which has no per-language store (needs a schema slot). Pattern: labelValuesFromForm/withLabelValues in the action, LabelInputs in the form. t10 stays blocked until these two are done."
   }
@@ -622,15 +621,14 @@
  "rnmcp": [
   {
    "id": "t1",
-   "state": "stream",
-   "text": "Blocked until #acctm's account moves are done; no rename step runs before them",
-   "since": "2026-12-09"
+   "text": "Blocked until #acctm's account moves are done; no rename step runs before them - NOT A JOB, ONLY A WAIT: t2 now waits on #acctm itself",
+   "done": "2026-12-24"
   },
   {
    "id": "t2",
    "state": "buildable",
    "text": "Then run the order in docs/platform-rename-order.md, option (a), keeping test.lannacare.org and uat.lannacare.org",
-   "blockedBy": "rnmcp.t1",
+   "blockedBy": "acctm",
    "since": "2026-12-09"
   }
  ],
@@ -648,15 +646,6 @@
    "id": "t1",
    "state": "parked",
    "text": "Build only on bulk damage actually happening, or a shelter or contract asking for a point-in-time guarantee; neither has",
-   "since": "2026-12-09"
-  }
- ],
- "gcln7": [
-  {
-   "id": "t1",
-   "state": "parked",
-   "text": "Keep the old sign-in client",
-   "detail": "Keep the old sign-in client. Revisit only if the move is old enough that a revert is implausible, or the client is seen being used",
    "since": "2026-12-09"
   }
  ],
@@ -735,16 +724,17 @@
  ],
  "s0jgi": [
   {
-   "id": "t1",
-   "state": "person",
-   "text": "A staff member and a volunteer follow the manual on a phone for a day and write down what it got wrong",
-   "since": "2026-12-09"
-  },
-  {
    "id": "t2",
    "state": "lutan",
    "text": "Arrange the day — that part is asking, not doing",
    "since": "2026-12-09"
+  },
+  {
+   "id": "t1",
+   "state": "person",
+   "text": "A staff member and a volunteer follow the manual on a phone for a day and write down what it got wrong",
+   "since": "2026-12-09",
+   "blockedBy": "s0jgi.t2"
   }
  ],
  "1o5tk": [
@@ -1055,8 +1045,9 @@
    "id": "t4",
    "state": "buildable",
    "since": "2026-12-11",
-   "text": "Re-run bills-refile-by-bill-date AFTER the import - measured today, there is nothing for it to move yet",
-   "detail": "GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something."
+   "text": "Re-run bills-refile-by-bill-date once the photos are attached: until then no bill has a file to move",
+   "detail": "GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something.",
+   "blockedBy": "blimp.t67"
   },
   {
    "id": "t5",
@@ -1308,10 +1299,10 @@
   },
   {
    "id": "t44",
-   "text": "When the held-back bills are loaded, re-run the converter with --rules so the 24 bills the supplier rule covers get their supplier",
+   "text": "Fill in the 128 held-back bills from their photos (shop, date or animal), have Lutan check them, then load them with the supplier rule switched on",
    "state": "buildable",
    "since": "2026-12-14",
-   "detail": "The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. LEFT: pass --rules with the private rules file in .local/ when the held-back load (t19, t64) is converted. Confirm in its dry run that the supplier is found on production."
+   "detail": "REWORDED 2026-12-24: nothing covered this whole job. 127 of the 128 have their photo (Pending folder, .local/receipt-photos-PERSONAL-DATA/ in the main checkout; photo-matches lists which). Most only lack a shop or a full date; the vet ones lack an animal. held.txt gives each one's reason. One is explained already: bill 468 was 4,455 less 455 discount, 2,000 paid as a deposit and 2,000 on the receipt. || THE SUPPLIER RULE: The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. Pass --rules with the private rules file in .local/ when this load is converted. Confirm in its dry run that the supplier is found on production."
   },
   {
    "id": "t43",
@@ -1519,10 +1510,11 @@
   },
   {
    "id": "t5",
-   "state": "event",
+   "state": "buildable",
    "since": "2026-12-11",
-   "text": "The meter numbers come off the invoice photographs: when they arrive, give each provisional meter account its number and check which readings belong to which meter",
-   "detail": "ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import."
+   "text": "Check that each meter reading hangs off the right account, using the numbers on the bill photographs",
+   "detail": "UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import.",
+   "blockedBy": "bbase.t38"
   }
  ],
  "shcon": [
@@ -1567,8 +1559,8 @@
   },
   {
    "id": "t3",
-   "text": "Prove it: the same unsized URL under 200ms on the second ask, and a logo that renders at once in a desktop mail client",
-   "state": "event",
+   "text": "Open the 0.60.0 release email in a mail program on the PC and say whether the logo appears at once",
+   "state": "lutan",
    "since": "2026-12-13",
    "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once."
   },
@@ -1800,10 +1792,10 @@
   },
   {
    "id": "t36",
-   "state": "person",
+   "state": "director",
    "since": "2026-12-11",
-   "text": "ONE session with the Director over the paper files - four questions and a list of months to look for",
-   "detail": "COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
+   "text": "ONE session with the Director: which property each electricity bill is really for, then the other questions and the months to look for",
+   "detail": "FIRST QUESTION MADE CONCRETE 2026-12-24: Lutan is giving her one bill for each of the six electricity accounts. Ask of each: which property is this meter actually at, and do we still pay for it? || COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
   },
   {
    "id": "t37",
@@ -1815,10 +1807,10 @@
   },
   {
    "id": "t38",
-   "text": "Create the utility accounts in bill_accounts, each pointed at its property",
+   "text": "Create the utility accounts in bill_accounts, each pointed at its property and carrying its real customer number",
    "state": "buildable",
    "since": "2026-12-11",
-   "detail": "Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
+   "detail": "THE ELECTRICITY NUMBERS ARE KNOWN SINCE 2026-12-24: six accounts at five addresses, read off the bill photographs. The numbers stay out of this public repo: they are in the readings under .local/receipt-photos-PERSONAL-DATA/_work/. Two of the addresses may be a company's registered address and not where the meter is, so wait for the Director's answer (t36). Water slips carry a customer name and no number || Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
    "blockedBy": "bbase.t36"
   },
   {
@@ -1861,7 +1853,7 @@
    "id": "t3",
    "state": "decision",
    "by": "lutan",
-   "text": "Then decide #gcln7 for real: delete the old sign-in client or keep it and say why",
+   "text": "Then decide the old shelter sign-in client for real (this was #gcln7): delete it or keep it and say why",
    "since": "2026-12-11",
    "detail": "Retiring the account forces this, which is the point: #gcln7 is parked on purpose, and closing an account around a live OAuth client is not the same as deciding about it. The client has a valid secret, nobody monitors it, and no environment points at it - so deleting it is the clean end, and keeping it needs a reason written down. blockedBy the question above, because what the project holds decides whether this is a deletion or an account transfer. UNBLOCKED 2026-12-17: t2 is answered - the project holds four OAuth clients and nothing else, so this is a deletion question, not an account transfer. Note that the three sign-in clients are provably dead (every environment signs in through the CooperJaidee project, measured 2026-12-17); the fourth, Lanna Care Drive Access, is LIVE and is handled by t4, not here.",
    "blockedBy": "bwmrt.t1"
@@ -1894,9 +1886,10 @@
   },
   {
    "id": "t5",
-   "text": "Settle t4 for real: at the next real mail carrying the logo, read the origin log for /api/shelter-logo and count the fetches against the number of recipients. Found by #2663, which could not settle it from the code; added with Lutan's yes 2026-12-23.",
+   "text": "Settle t4 for real: at a mail carrying the logo, count the fetches of /api/shelter-logo against the number of recipients",
    "state": "event",
-   "since": "2026-12-23"
+   "since": "2026-12-23",
+   "detail": "The Pi's service journal holds no request lines (read after the 0.60.0 mail of 2026-12-24: 0 for shelter-logo), so the count has to come from somewhere else, such as Cloudflare's own analytics. Found by #2663; added with Lutan's yes 2026-12-23."
   }
  ],
  "uatrf": [
@@ -1957,17 +1950,15 @@
   },
   {
    "id": "t3",
-   "text": "Confirm on the first real refresh that uat.lannacare.org still answers for the copied shelter",
-   "state": "event",
-   "since": "2026-12-12",
-   "detail": "BUILT INTO t7 2026-12-14, NOT AS A LAST STEP: shelter_hosts is not copied; UAT keeps its own host rows and the shelter swap re-points them from UAT's old shelter to the copied shelter with the same key, in the same transaction (worker/uat-refresh.mjs writeSql). Proven on dev in a rolled-back transaction with every shelter given a new id: 45 host rows re-pointed, 0 left naming a missing shelter. What is left is the reading on UAT itself after the first real run. SUPERSEDED 2026-12-14: \"remap shelter_hosts to uat.lannacare.org as the LAST step\". MOVED 2026-12-17 to sit with t10, the other task that can only be done once a real refresh has run. It was first, so the item read `event` while t4, t6, t9 and t14 were buildable now."
+   "text": "Confirm on the first real refresh that uat.lannacare.org still answers for the copied shelter - DONE: uat.lannacare.org answers after the refresh (200, 2026-12-24) and two bills rehearsals have run on the copied shelter since",
+   "done": "2026-12-24"
   },
   {
    "id": "t10",
-   "text": "Read the first real refresh: ticks taken, any table UAT refused, and that UAT's logins, roles, host and Drive connection survived",
+   "text": "Read one refresh that runs through every table in the plan: ticks taken, any table UAT refused, and that UAT's logins, roles, host and Drive connection survived",
    "state": "event",
    "since": "2026-12-14",
-   "detail": "From t7 2026-12-14. Proven on dev only (unit tests, and the real SQL in a rolled-back transaction). Not provable before t8: a UAT insert can still refuse on a constraint dev's data never exercises (a unique index, a NOT NULL production leaves empty); the run then stops at that table with the database's own message on the console, which is the reading to take. Also record how long the run took against the \"an hour or more\" expectation (one tick copies about fifteen pages of 250 rows)."
+   "detail": "REWORDED 2026-12-24: a refresh HAS run, and it stopped at memes, 112 of 129 tables (2026-12-22), on the shared Drive placeholder, fixed in 0.59.3. What is unread is a run that finishes; the plan now holds 132 tables || From t7 2026-12-14. Proven on dev only (unit tests, and the real SQL in a rolled-back transaction). Not provable before t8: a UAT insert can still refuse on a constraint dev's data never exercises (a unique index, a NOT NULL production leaves empty); the run then stops at that table with the database's own message on the console, which is the reading to take. Also record how long the run took against the \"an hour or more\" expectation (one tick copies about fifteen pages of 250 rows)."
   },
   {
    "id": "t11",
@@ -1998,10 +1989,8 @@
   },
   {
    "id": "t16",
-   "text": "Confirm the refresh dry run is clean once UAT has taken 0581: today it names only clinic_id_map, which 0581 drops",
-   "state": "event",
-   "detail": "node scripts/uat-refresh.mjs --dry-run, run by the planner 2026-12-20: clinics_pre_0564 went with 0570 and shelter_access_requests is on UAT and in the plan, so t15 is closed.",
-   "since": "2026-12-20"
+   "text": "Confirm the refresh dry run is clean once UAT has taken 0581: today it names only clinic_id_map, which 0581 drops - DONE: the dry run of 2026-12-24 covers 132 tables and names nothing it would refuse",
+   "done": "2026-12-24"
   }
  ],
  "cvopt": [
@@ -2053,10 +2042,10 @@
   },
   {
    "id": "t3",
-   "text": "Prove it on production: the screen shows no Sample anything, and a database count agrees with what it lists",
-   "state": "buildable",
+   "text": "Open Management, Translations on the live site and check that nothing is called Sample",
+   "state": "lutan",
    "since": "2026-12-13",
-   "detail": "The prose half's proof is the model: a named read-only check in scripts/lib/readonly-checks.mjs printing counts only - no label text, no row ids - and Lutan pressing once on lannacareforanimals.org. Note that the fault is fixed by the MIGRATION alone, as 0522 was: the screen reads the function, so the Sample rows stop being listed as soon as the database has it, without waiting on a Worker deploy. Write the check to ask whether the function still returns a foreign shelter's label, NOT whether foreign labels exist - trsav.t11 records why the other way round makes a check that fails forever. The check EXISTS since t1: node scripts/check-production.mjs label-translations-by-shelter [--env test]; it reports the fault today. What remains is the migration (t2) and the production press."
+   "detail": "THE DATABASE HALF IS DONE, 2026-12-24: label-translations-by-shelter on production returns 282 rows, none from another shelter. Only the look is left || The prose half's proof is the model: a named read-only check in scripts/lib/readonly-checks.mjs printing counts only - no label text, no row ids - and Lutan pressing once on lannacareforanimals.org. Note that the fault is fixed by the MIGRATION alone, as 0522 was: the screen reads the function, so the Sample rows stop being listed as soon as the database has it, without waiting on a Worker deploy. Write the check to ask whether the function still returns a foreign shelter's label, NOT whether foreign labels exist - trsav.t11 records why the other way round makes a check that fails forever. The check EXISTS since t1: node scripts/check-production.mjs label-translations-by-shelter [--env test]; it reports the fault today. What remains is the migration (t2) and the production press."
   },
   {
    "id": "t4",
@@ -2066,9 +2055,8 @@
   },
   {
    "id": "t5",
-   "text": "Apply 0576 to production and re-run label-writers-can-run --env production",
-   "state": "stream",
-   "since": "2026-12-19"
+   "text": "Apply 0576 to production and re-run label-writers-can-run --env production - DONE: 0576 is applied on production and label-writers-can-run answers that label saves can run (read 2026-12-24)",
+   "done": "2026-12-24"
   },
   {
    "id": "t6",
@@ -2695,7 +2683,7 @@
    "text": "Have the reading fill that same form from the report",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "z04wr"
+   "blockedBy": "z04wr.t11"
   },
   {
    "id": "t7",
@@ -2757,8 +2745,8 @@
   },
   {
    "id": "t2",
-   "text": "Run the production load from the main checkout once Lutan has saved the Director's files where it reads them",
-   "state": "buildable",
+   "text": "Save the Director's vet visit files where the loader reads them, then run the production load from the main checkout (the load itself is Claude's, with Lutan answering its questions)",
+   "state": "lutan",
    "since": "2026-12-16"
   }
  ],
@@ -2800,9 +2788,10 @@
   },
   {
    "id": "t6",
-   "text": "The Pi's copy of .env.deploy.production is stale and partial (29 of 40 key names, written 2026-12-08; it lacks CLOUDFLARE_API_TOKEN, CLOUDFLARE_PURGE_TOKEN and the BACKUP_R2_* names), and the Pi's spare boot drive clones that stale copy. Found by pistb-env-copy (#2513), filed by the planner. Whatever custody t5 chooses, this copy must be kept current or removed.",
+   "text": "The home Pi's copy of .env.deploy.production is stale and partial, and its spare boot drive clones it: settle which names the Pi uses at all, then refresh or trim it",
    "state": "buildable",
-   "since": "2026-12-18"
+   "since": "2026-12-18",
+   "detail": "29 of the PC's 40 key names, written 2026-12-08; it lacks CLOUDFLARE_API_TOKEN, CLOUDFLARE_PURGE_TOKEN and the BACKUP_R2_* names. Found by #2513, key NAMES only. A key the Pi never uses should not be there. Never print a value; any copying is Lutan's hands."
   },
   {
    "id": "t7",
@@ -2812,10 +2801,8 @@
   },
   {
    "id": "t8",
-   "text": "Settle whether the home Pi needs its stale copy of the production settings file, and refresh or trim it",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "Found by #2513, key NAMES only: the PC holds 40, the Pi 29 (written 2026-12-08), and the spare boot drive clones the Pi. First establish which of the missing names the Pi uses at all; a key it never uses should not be there. Never print a value. Any copying is Lutan's hands."
+   "text": "Settle whether the home Pi needs its stale copy of the production settings file, and refresh or trim it - FOLDED INTO t6, the same stale copy",
+   "done": "2026-12-24"
   }
  ],
  "ostry": [
@@ -2965,10 +2952,10 @@
   },
   {
    "id": "t3",
-   "text": "Split the three stories that are too big to be stories - blimp, z04wr, nodoc",
+   "text": "Fold #z04wr's notes, 60,000 characters on one line; no story needs splitting any more",
    "state": "buildable",
    "since": "2026-12-19",
-   "detail": "RAISED BY LUTAN 2026-12-19: \"possibly should be split\". MEASURED, AND HE IS RIGHT ABOUT THESE THREE AND ONLY THESE THREE. Against a median of 2 open tasks per story: blimp 16 open of 52 (an epic wearing a story's clothes), z04wr 9 of 13, nodoc 9 of 45. No other open story has more than 8 open tasks. z04wr needs t2's treatment as well, being the one item big both ways. BEFORE SPLITTING ANY OF THEM, apply the groom checks, because some of those open tasks will not survive contact: a concluded investigation gets ticked rather than carried into a new story, and several tasks that are really one visit stay one task. SPLIT ON SUBJECT, NOT ON COUNT - the test is whether each new story has an outcome someone could describe in a sentence, not whether the tasks divide evenly. Every task KEEPS ITS ID when it moves, ids are never reused, and every blockedBy crossing a new boundary must be re-aimed at the object it meant, not at the number it used to sit on. GROOMING WORK, BACKLOG MANAGER, NOT A STREAM."
+   "detail": "REMEASURED 2026-12-24: blimp and z04wr have under ten open tasks each and nodoc has one, so the split this asked for (2026-12-19) is no longer needed. z04wr is the one long line left; the next longest are ainav 13,442 and wsadd 12,904. Grooming work, backlog manager, not a stream."
   }
  ],
  "shrec": [
@@ -2989,11 +2976,18 @@
    "detail": "Found by PR #2532: a one-off mapping table that holds contact details. Needs its own migration; confirm nothing still reads it first."
   },
   {
+   "id": "t7",
+   "text": "Stop the nightly production check failing on a shared table whose migration has not been released yet",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "detail": "scripts/check-tenancy-shared-tables.mjs calls a registry record STALE when the table is missing, and on production that is normal between a merge and the next release. Judge production against the migrations it has applied; keep STALE a failure on dev."
+  },
+  {
    "id": "t3",
-   "text": "Confirm the first nightly run after the merge is green on dev and production",
+   "text": "Confirm a nightly run is green on dev and production, after t7",
    "state": "event",
    "since": "2026-12-19",
-   "detail": "Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both."
+   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both."
   },
   {
    "id": "t5",
@@ -3205,7 +3199,7 @@
   },
   {
    "id": "t9",
-   "text": "CR-25: Automatic tests do not cover the code that makes typed text safe (see #wrtst, which covers this; do not duplicate)",
+   "text": "CR-25: Automatic tests do not cover the code that makes typed text safe (#wrtst is closed and did not add these; CR-01 adds the first one)",
    "state": "buildable",
    "since": "2026-12-23",
    "blockedBy": "crshd.t1"
@@ -3612,9 +3606,15 @@
  "thpol": [
   {
    "id": "t1",
-   "text": "Make the year one calendar per page, add the missing space in the GST label, and translate the two type names; check each on screen in Thai on a Thai shelter and an Australian one",
+   "text": "Make the year one calendar per page, add the missing space in the GST label, and translate the two type names; check each on screen in Thai on a Thai shelter and an Australian one - DONE IN PART by #2744: the year is Buddhist-era throughout in Thai and the GST label has its space; the two type names are t2",
+   "done": "2026-12-24"
+  },
+  {
+   "id": "t2",
+   "text": "Give bill categories a Thai name, so Food and Other stop showing in English on Thai pages (a small migration, then the Translations page)",
    "state": "buildable",
-   "since": "2026-12-24"
+   "since": "2026-12-24",
+   "detail": "bill_kinds.label is one free-text column not registered in translatable_labels (docs/decisions/2026-12-24-thai-year-one-calendar.md). Use the normal label path, not a dictionary lookup on the key, which would override what a shelter typed."
   }
  ]
 }
