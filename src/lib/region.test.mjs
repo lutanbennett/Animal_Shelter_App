@@ -18,3 +18,13 @@ test("nothing, or an unusable answer, is the Thai fallback and says so", () => {
 test("a failed read is the fallback, not an exception", async () => {
   assert.deepEqual(await readShelterRegion({ rpc: async () => ({ data: null, error: { message: "x" } }) }), FALLBACK_REGION);
 });
+
+import { regionFromRows } from "./region.ts";
+test("a country's row wins over the shelter's old Thai columns, and a country with no zone keeps the shelter's (#regst t12)", () => {
+  const shelter = { country_code: "AU", tax_name: "VAT", tax_rate: "7.00", currency_code: "THB", time_zone: "Asia/Bangkok" };
+  const r = regionFromRows(shelter, { tax_name: "GST", tax_rate: "10.00", currency_code: "AUD", time_zone: null });
+  assert.equal(r.currencyCode, "AUD");
+  assert.deepEqual(r.tax, { name: "GST", rate: 10 });
+  assert.equal(r.timeZone, "Asia/Bangkok");
+  assert.equal(regionFromRows(shelter, null).currencyCode, "THB");
+});

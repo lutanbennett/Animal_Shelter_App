@@ -4,7 +4,7 @@ import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { chooseMailLogo } from "@/lib/mail-logo";
 import { publicSiteStateFor } from "@/lib/public-site";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
-import { FALLBACK_REGION, parseRegion, type ShelterRegion } from "@/lib/region";
+import { FALLBACK_REGION, regionFromRows, type ShelterRegion } from "@/lib/region";
 import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
@@ -61,7 +61,7 @@ export const shelterRegionOfRequest = cache(async (): Promise<ShelterRegion> => 
     // Without this the picker saved a country and every page kept showing the old columns (found driving an Australian shelter, #regst t12).
     const code = (data as { country_code?: string | null }).country_code;
     const { data: country } = code ? await createAdminClient({ shelterId }).from("countries").select("tax_name, tax_rate, currency_code, time_zone").eq("code", code).maybeSingle() : { data: null };
-    return { ...parseRegion(country ? { ...data, ...country, time_zone: country.time_zone ?? data.time_zone } : data), isFallback: false };
+    return { ...regionFromRows(data, country), isFallback: false };
   } catch {
     return FALLBACK_REGION;
   }

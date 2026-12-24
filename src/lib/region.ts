@@ -48,3 +48,14 @@ export async function readShelterRegion(db: { rpc: (fn: string) => PromiseLike<{
   const { data, error } = await db.rpc("shelter_region");
   return error ? FALLBACK_REGION : parseRegion(data);
 }
+
+type Loose = { country_code?: string | null; tax_name?: string | null; tax_rate?: unknown; currency_code?: string | null; time_zone?: string | null };
+
+/**
+ * A shelter row plus the row of the country it points at (0607). The country's tax and currency win over the shelter's own old columns, and a
+ * country with no zone yet leaves the shelter's, exactly as shelter_region() does with coalesce. No country row: the shelter's own columns.
+ */
+export function regionFromRows(shelter: Loose, country: Loose | null | undefined): ShelterRegion {
+  if (!country) return parseRegion(shelter);
+  return parseRegion({ ...shelter, tax_name: country.tax_name, tax_rate: country.tax_rate, currency_code: country.currency_code, time_zone: country.time_zone ?? shelter.time_zone });
+}
