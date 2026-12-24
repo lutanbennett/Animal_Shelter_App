@@ -6,6 +6,8 @@ import type { Locale } from "./i18n/locales";
 const NUMBER_LOCALE_TAG: Record<Locale, string> = {
   en: "en-GB",
   th: "th-TH",
+  // Lao, in the Gregorian year: Lao papers write 2026, not the Buddhist-era 2569.
+  lo: "lo-LA",
 };
 
 /** The BCP-47 tag Intl wants for a language: the one place a date or number formatter learns it. */
@@ -24,6 +26,7 @@ export const intlTag = (locale: Locale): string => NUMBER_LOCALE_TAG[locale];
 const SHORT_MONTHS: Record<Locale, readonly string[]> = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   th: ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."],
+  lo: ["ມ.ກ.", "ກ.ພ.", "ມ.ນ.", "ມ.ສ.", "ພ.ພ.", "ມິ.ຖ.", "ກ.ລ.", "ສ.ຫ.", "ກ.ຍ.", "ຕ.ລ.", "ພ.ຈ.", "ທ.ວ."],
 };
 
 /**
@@ -256,7 +259,7 @@ export function formatAge(
 // The kilogram abbreviation per locale — Thai writes it กก., and it appears
 // beside numbers in too many places (tiles, chart, list, form suffix) to
 // carry through the dictionary each time.
-const KG_UNIT: Record<Locale, string> = { en: "kg", th: "กก." };
+const KG_UNIT: Record<Locale, string> = { en: "kg", th: "กก.", lo: "ກກ." };
 
 export function weightUnit(locale: Locale = "en") {
   return KG_UNIT[locale];
