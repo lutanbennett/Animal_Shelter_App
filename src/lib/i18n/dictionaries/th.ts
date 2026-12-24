@@ -4890,6 +4890,8 @@ const th: Dictionary = {
       chooseType: "เลือกประเภท",
       price: "ราคา ({moneyTh})",
       notPriced: "ไม่ระบุราคา",
+      packSuggest: "เพิ่ม {n} x {size} เข้าสต็อกเป็น",
+      packNotNow: "ไว้ก่อน",
       description: "รายละเอียด",
       animal: "สัตว์ที่รักษา",
       chooseAnimal: "เลือกสัตว์",
