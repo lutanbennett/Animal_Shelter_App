@@ -1,7 +1,7 @@
 -- consumer: src/lib/explorer/spec.ts, src/app/management/explorer/page.tsx
 -- #xprpt t5: deliveries (goods received) as the report explorer's fifth subject. Replaces explorer_base and explorer_rowset (bodies of 0624, one new branch each).
 -- Asks stock.delivery (read) FIRST, 42501 naming it: the card the Deliveries page asks. Metric: receipts (a count of received lines; no cost or quantity,
--- see docs/decisions/2026-12-24-explorer-deliveries.md). Dimensions/filters: supplier (suppliers.name), kind (medication / diet / typed line), item. Bucketed on
+-- see docs/decisions/2026-12-24-explorer-deliveries.md). Dimensions/filters: supplier (suppliers.name), line_type (medication / diet / typed line), item. Bucketed on
 -- stock_receipts.received_at in Asia/Bangkok. Anything else raises 22023. No new card. Totals/rows/left_out functions are unchanged and call these.
 -- Down: re-run the explorer_base and explorer_rowset definitions from 0624.
 
@@ -99,7 +99,7 @@ begin
     when p_subject = 'expenses' then case p_dimension when 'kind' then 'a' when 'parent_kind' then 'b' when 'supplier' then 'c' end
     when p_subject = 'residents' then case p_dimension when 'species' then 'a' when 'sex' then 'b' when 'size' then 'c' end
     when p_subject = 'blood_tests' then case p_dimension when 'panel' then 'a' when 'species' then 'b' when 'doctor' then 'c' end
-    when p_subject = 'deliveries' then case p_dimension when 'supplier' then 'a' when 'kind' then 'b' when 'item' then 'c' end
+    when p_subject = 'deliveries' then case p_dimension when 'supplier' then 'a' when 'line_type' then 'b' when 'item' then 'c' end
     else case p_dimension when 'status' then 'a' when 'doctor' then 'b' when 'species' then 'c' end
   end;
   if v_dimcol is null then raise exception 'unknown dimension % for %', p_dimension, p_subject using errcode = '22023'; end if;
@@ -110,7 +110,7 @@ begin
       when p_subject = 'expenses' then case f ->> 'field' when 'kind' then 'a' when 'parent_kind' then 'b' when 'supplier' then 'c' end
       when p_subject = 'residents' then case f ->> 'field' when 'species' then 'a' when 'sex' then 'b' when 'size' then 'c' end
       when p_subject = 'blood_tests' then case f ->> 'field' when 'panel' then 'a' when 'species' then 'b' when 'doctor' then 'c' end
-      when p_subject = 'deliveries' then case f ->> 'field' when 'supplier' then 'a' when 'kind' then 'b' when 'item' then 'c' end
+      when p_subject = 'deliveries' then case f ->> 'field' when 'supplier' then 'a' when 'line_type' then 'b' when 'item' then 'c' end
       else case f ->> 'field' when 'status' then 'a' when 'doctor' then 'b' when 'species' then 'c' end
     end;
     if v_col is null then raise exception 'unknown filter field % for %', f ->> 'field', p_subject using errcode = '22023'; end if;

@@ -6238,7 +6238,7 @@ const en = {
       to: "To",
       subjects: { expenses: "Expenses", residents: "Residents", clinic_visits: "Clinic visits", blood_tests: "Blood tests", deliveries: "Deliveries" } as Record<string, string>,
       metrics: { total: "Total spent", count: "Number of lines", vat: "VAT", arrivals: "Arrivals", adoptions: "Adoptions", deaths: "Deaths", visits: "Visits", tests: "Blood tests", receipts: "Lines received" } as Record<string, string>,
-      dimensions: { none: "Nothing (one total)", time: "Time", kind: "Bill type", parent_kind: "Bill type group", supplier: "Supplier", species: "Species", sex: "Sex", size: "Size", status: "Status", doctor: "Doctor", panel: "Test type", item: "Item" } as Record<string, string>,
+      dimensions: { none: "Nothing (one total)", time: "Time", kind: "Bill type", parent_kind: "Bill type group", supplier: "Supplier", species: "Species", sex: "Sex", size: "Size", status: "Status", doctor: "Doctor", panel: "Test type", item: "Item", line_type: "Line type" } as Record<string, string>,
       grains: { day: "Day", week: "Week", month: "Month", year: "Year" } as Record<string, string>,
       charts: { bar: "Bar", line: "Line", area: "Area", donut: "Donut", table: "Table" } as Record<string, string>,
       total: "Total",

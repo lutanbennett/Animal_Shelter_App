@@ -6055,7 +6055,7 @@ const th: Dictionary = {
       to: "ถึง",
       subjects: { expenses: "ค่าใช้จ่าย", residents: "สัตว์ในความดูแล", clinic_visits: "การไปคลินิก", blood_tests: "การตรวจเลือด", deliveries: "การรับของ" } as Record<string, string>,
       metrics: { total: "ยอดที่จ่าย", count: "จำนวนรายการ", vat: "ภาษีมูลค่าเพิ่ม", arrivals: "การรับเข้า", adoptions: "การรับเลี้ยง", deaths: "การตาย", visits: "การไปคลินิก", tests: "การตรวจเลือด", receipts: "รายการที่รับ" } as Record<string, string>,
-      dimensions: { none: "ไม่จัดกลุ่ม (ยอดรวมเดียว)", time: "เวลา", kind: "ประเภทบิล", parent_kind: "กลุ่มประเภทบิล", supplier: "ผู้จัดจำหน่าย", species: "ชนิดสัตว์", sex: "เพศ", size: "ขนาด", status: "สถานะ", doctor: "แพทย์", panel: "ประเภทการตรวจ", item: "รายการสินค้า" } as Record<string, string>,
+      dimensions: { none: "ไม่จัดกลุ่ม (ยอดรวมเดียว)", time: "เวลา", kind: "ประเภทบิล", parent_kind: "กลุ่มประเภทบิล", supplier: "ผู้จัดจำหน่าย", species: "ชนิดสัตว์", sex: "เพศ", size: "ขนาด", status: "สถานะ", doctor: "แพทย์", panel: "ประเภทการตรวจ", item: "รายการสินค้า", line_type: "ชนิดรายการ" } as Record<string, string>,
       grains: { day: "วัน", week: "สัปดาห์", month: "เดือน", year: "ปี" } as Record<string, string>,
       charts: { bar: "แท่ง", line: "เส้น", area: "พื้นที่", donut: "โดนัท", table: "ตาราง" } as Record<string, string>,
       total: "รวม",
