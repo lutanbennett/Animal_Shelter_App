@@ -134,6 +134,8 @@ export const ACTIVITIES = [
   { key: "files.dead_links", kind: "level", area: "management", sort: 109, requires: [], probes: [] },
   // 0609 (#ostry): edit the shelter's origins (name, date, story) and their photos and videos. Card edit_origins.
   { key: "reference.origins", kind: "level", area: "settings", sort: 111, requires: [], probes: [] },
+  // 0622 (#xprpt t4): write a shelter-wide saved explorer view. Card share_explorer_views.
+  { key: "reports.explorer_share", kind: "yesno", area: "management", sort: 112, requires: [], probes: [] },
   // 0557 (#00e3u): the accountant's tax pack: issued donation receipts for a period. Read opens it. Card tax_pack.
   { key: "reports.finance", kind: "readonly", area: "management", sort: 110, requires: [], probes: [] },
   // 0520 (#bedit): change or void a filed bill. The update policy on bills asks it besides bills.all.
