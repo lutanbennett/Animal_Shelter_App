@@ -13,7 +13,7 @@ begin
   reset role;
   delete from public.user_roles where user_id = u;
   insert into public.donations (shelter_id, received_on, donor_name, method) values (a, current_date - 3, 'ZZ donor one', 'cash'), (a, current_date - 2, 'ZZ donor two', 'promptpay'), (a, current_date - 400, 'ZZ old', 'cash');
-  insert into public.donation_lines (donation_id, position, description, amount) select id, 0, 'gift', 100 from public.donations where donor_name like 'ZZ%';
+  insert into public.donation_lines (shelter_id, donation_id, position, description, amount) select a, id, 0, 'gift', 100 from public.donations where donor_name like 'ZZ%';
   insert into public.roles (shelter_id, key, name, kind) values (a, 'zz_xd_res', 'ZZ res', 'custom') returning id into rid;
   insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'resident.record', 1, a);
   insert into public.user_roles (user_id, role_id, shelter_id) values (u, rid, a);
