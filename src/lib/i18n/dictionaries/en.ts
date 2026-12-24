@@ -6362,6 +6362,18 @@ const en = {
         `Clinic visits: about ${perWeek} a week, from ${visits} completed in the last 90 days. Each week counts the larger of that and the visits actually booked, so a busy week is not understated.`,
       vetNoHistory:
         "Clinic visits: no completed visit in the last 90 days, so there is no typical rate to forecast from — only visits already booked are counted, and an empty month here means nothing is booked, not that no visits are expected.",
+      vsActual: {
+        heading: "Forecast against what was billed",
+        note: (months: number) =>
+          `The last ${months} complete months. The forecast column is what today's rules and prices say that month should have cost, not a figure kept at the time. Billed is every bill dated in the month, including things the forecast does not count (owner-supplied medicine, one-off repairs, deliveries bought ahead).`,
+        month: "Month",
+        forecast: "Forecast",
+        billed: "Billed",
+        difference: "Billed minus forecast",
+        noForecast: "no forecast",
+        noBills: "no bills",
+        couldntLoad: "Couldn't load the bills",
+      },
       vetCostActual: (amount: string, n: number) =>
         `Costed at ${amount} a visit, the average of ${n} invoiced visits; a booked visit with its own cost uses that instead.`,
       vetCostEstimate: (amount: string) =>

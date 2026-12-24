@@ -14,6 +14,9 @@ import { fixedOutgoingRows, type FixedOutgoing } from "@/lib/management/fixed-ou
 import { CLINIC_HISTORY_DAYS, clinicForecast, type ClinicVisit } from "@/lib/management/clinic-forecast";
 import { incomeHistory, incomeWindow, type GiftRow } from "@/lib/management/cashflow-income";
 import { CashflowView } from "./CashflowView";
+import { ForecastVsActual } from "./ForecastVsActual";
+import { allRowsResult } from "@/lib/bills/export";
+import { forecastVsActual, vsActualWindow, type ActualLine } from "@/lib/management/forecast-vs-actual";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 
@@ -112,6 +115,26 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
     if (gifts.error) incomeError = true;
     else income = incomeHistory(gifts.data ?? [], today);
   }
+  // Forecast against billed (#9b0vq a). Billed comes from expense_report(), which asks reports.expenses itself, so it is read
+  // only for a login holding that; the comparison is drawn only then. Forecast = today's rules asked of the past months.
+  const canSeeActuals = can(perms, "reports.expenses", "read");
+  let vsActual = null;
+  let vsActualError: string | undefined;
+  if (canSeeActuals) {
+    const win = vsActualWindow(today);
+    const [pastForecast, billed] = await Promise.all([
+      supabase.rpc("cashflow_forecast", { p_from: win.from, p_to: win.to }),
+      allRowsResult<ActualLine>((from, to) => supabase.rpc("expense_report", { p_from: win.from, p_to: win.to }).range(from, to)),
+    ]);
+    const pastError = pastForecast.error?.message ?? billed.error?.message;
+    if (pastError) vsActualError = pastError;
+    else
+      vsActual = forecastVsActual(
+        [...((pastForecast.data ?? []) as CashflowRow[]), ...fixedOutgoingRows(fixedLines, win.from, win.to)],
+        billed.data ?? [],
+        win,
+      );
+  }
   const rows = [
     // The RPC's own clinic rows (booked visits at the flat figure) are
     // superseded by clinic.rows.
@@ -193,6 +216,8 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
           }}
         />
       )}
+
+      {canSeeActuals && (vsActual || vsActualError) && <ForecastVsActual months={vsActual ?? []} error={vsActualError} />}
     </main>
   );
 }
