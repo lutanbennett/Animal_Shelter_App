@@ -168,3 +168,38 @@ export const listResidentsIntent: IntentParser = {
     };
   },
 };
+
+const COST_RE = /(?<![a-z])(average|avg|typical|usual)(?![a-z])/i;
+const COST_WORD_RE = /(?<![a-z])(cost|costs|price|paid|pay|spend|spent)(?![a-z])/i;
+
+/**
+ * "What is the average cost of a 20kg bag of Lucky Dog?" Needs the word
+ * average and a money word. The item is whatever follows "of"/"for" once the
+ * size and period words are taken off; the server matches it to a product.
+ */
+export const costIntent: IntentParser = {
+  intent: "cost",
+  parse(text) {
+    if (!COST_RE.test(text) || !COST_WORD_RE.test(text)) return null;
+    const kg = text.match(/(\d+(?:\.\d+)?)\s*-?\s*kg/i);
+    const months = text.match(/(\d{1,2})\s*months?/i);
+    const after = text.match(/(?<![a-z])(?:of|for)\s+(.+)$/i)?.[1] ?? "";
+    const item = after
+      .replace(/\b(over|in|during|for|from)\s+(the\s+)?(last|past)\b.*$/i, " ")
+      .replace(/\d+(?:\.\d+)?\s*-?\s*kg/gi, " ")
+      .replace(/\bper\s*(kilo|kg)\b/gi, " ")
+      .replace(/\b(a|an|the|of|pack|packs|bag|bags|sack|sacks)\b/gi, " ")
+      .replace(/[?.!]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return {
+      draft: {
+        kind: "cost",
+        item: item || null,
+        packKg: kg ? Number(kg[1]) : null,
+        months: months ? Number(months[1]) : null,
+      },
+      residentCandidates: [],
+    };
+  },
+};

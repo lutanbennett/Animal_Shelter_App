@@ -132,3 +132,12 @@ test("a filler word in a name is not a near match: 'The Quokka' does not answer 
   const p = parseRequest("Can you give me all the Gigi residents", c);
   assert.deepEqual(p.residentCandidates, ["g1", "g2", "g3"]);
 });
+
+test("the average-cost question is read for its food, size and period, and nothing else", () => {
+  const p = parseRequest("What is the average cost of a 20kg bag of Lucky Dog over the last 6 months?", ctx);
+  assert.equal(p?.intent, "cost");
+  assert.deepEqual(p?.draft, { kind: "cost", item: "lucky dog", packKg: 20, months: 6 });
+  const k = parseRequest("average price per kilo of Lucky Dog", ctx);
+  assert.deepEqual(k?.draft, { kind: "cost", item: "lucky dog", packKg: null, months: null });
+  assert.notEqual(parseRequest("where is Panda", ctx)?.intent, "cost");
+});

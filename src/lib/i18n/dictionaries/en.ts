@@ -7134,6 +7134,20 @@ const en = {
       dueVisits: "Clinic visits",
       dueJobs: "Maintenance",
       zoneNotFound: "I couldn't find that zone.",
+      costNoItem: "Which food do you mean? For example: average cost of a 20 kg bag of Lucky Dog.",
+      costNotFound: (name: string) => `I couldn't find a food called "${name}".`,
+      costWhich: (names: string[]) => `Which one: ${names.join(", ")}?`,
+      costNone: (item: string, months: number) =>
+        `No priced purchases of ${item} in the last ${months} months, so there is nothing to average.`,
+      costTitle: (item: string) => `Average paid for ${item}:`,
+      costPerPack: (size: string, average: number, purchases: number) =>
+        `${size} pack: ฿${average.toLocaleString("en", { maximumFractionDigits: 0 })} (${purchases} ${purchases === 1 ? "purchase" : "purchases"})`,
+      costPerKilo: (average: number) => `Per kilo: ฿${average.toLocaleString("en", { maximumFractionDigits: 2 })}`,
+      costNoSuchSize: (kg: number) => `No purchases with a ${kg} kg pack size were recorded.`,
+      costBasedOn: (n: number, from: string, to: string) =>
+        `Based on ${n} ${n === 1 ? "purchase" : "purchases"} from ${from} to ${to}, after discounts.`,
+      costLeftOut: (n: number) =>
+        `${n} of them had no pack size recorded, so they are in the per-kilo figure but not the per-pack one.`,
       freeTitle: (count: number) =>
         count === 1 ? "1 enclosure has room:" : `${count} enclosures have room:`,
       freeTitleInZone: (zone: string, count: number) =>

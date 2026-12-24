@@ -11,7 +11,9 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
 import { spacesFree } from "@/lib/enclosures/occupancy";
 import { SECTION_READS } from "@/lib/residents/section-reads";
+import { averageCost, type CostReceipt, type CostSummary } from "@/lib/assistant/cost";
 import type {
+  CostDraft,
   DueDraft,
   FindEnclosureDraft,
   SummaryDraft,
@@ -166,7 +168,23 @@ export type SummaryAnswer = {
   immunizations: { id: string; date: string; name: string | null; nameTh: string | null }[];
 };
 
-export type LookupAnswer = WhereAnswer | WhoAnswer | DueAnswer | FindEnclosureAnswer | SummaryAnswer;
+export type CostAnswer = {
+  kind: "cost";
+  item: string;
+  /** The product's own unit (g, kg, can ...). */
+  unit: string;
+  months: number;
+  /** Baht per kilo over every priced delivery; null when the unit is not a weight. */
+  perKilo: number | null;
+  /** The pack size asked for, in kilos, or null for every size. */
+  packKg: number | null;
+  /** Pack size in kilos per group; null in a group when the unit is not a weight. */
+  summary: CostSummary;
+  /** Base units in one kilo (1000 for g, 1 for kg), or null. */
+  unitsPerKilo: number | null;
+};
+
+export type LookupAnswer = WhereAnswer | WhoAnswer | DueAnswer | FindEnclosureAnswer | SummaryAnswer | CostAnswer;
 export type LookupResult = { error: string } | { answer: LookupAnswer };
 
 type ListRow = {
@@ -397,7 +415,94 @@ async function answerDue(
 }
 
 /**
- * The enclosures with room, roomiest first. Capacity and headcount are the
+ * "What is the average price of a 20 kg bag of X?" Computed here, in the
+ * user's own client, so row security and the shelter scope apply: the bill
+ * lines are what was paid (after any discount), the receipts say how many
+ * packs of what size. The sum itself is cost.ts. Nothing is compulsory: a
+ * delivery with no pack size is counted and said to be left out.
+ */
+async function answerCost(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  draft: CostDraft,
+  today: string,
+): Promise<LookupResult> {
+  const { t } = await getT();
+  const a = t.assistant.lookups;
+  const words = (draft.item ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return { error: a.costNoItem };
+  const diets = await supabase.from("diet_types").select("id, name, unit");
+  if (diets.error) return { error: diets.error.message };
+  const found = (diets.data ?? []).filter((d) => words.every((w) => d.name.toLowerCase().includes(w)));
+  const exact = found.filter((d) => d.name.toLowerCase() === words.join(" "));
+  const food = exact.length === 1 ? exact[0] : found.length === 1 ? found[0] : null;
+  if (!food) {
+    return { error: found.length === 0 ? a.costNotFound(draft.item ?? "") : a.costWhich(found.map((d) => d.name).slice(0, 6)) };
+  }
+
+  const months = Math.max(1, Math.round(draft.months ?? 12));
+  const start = new Date(today + "T00:00:00Z");
+  start.setUTCMonth(start.getUTCMonth() - months);
+  const from = start.toISOString().slice(0, 10);
+
+  const rec = await supabase
+    .from("stock_receipts")
+    .select("id, quantity, entered, received_at")
+    .eq("diet_type_id", food.id)
+    .gte("received_at", from)
+    .lt("received_at", addDaysIso(today, 1))
+    .limit(2000);
+  if (rec.error) return { error: rec.error.message };
+  const receipts = rec.data ?? [];
+
+  const lines: { stock_receipt_id: string; amount: number | string | null; bill_id: string }[] = [];
+  for (let i = 0; i < receipts.length; i += 150) {
+    const ids = receipts.slice(i, i + 150).map((r) => r.id);
+    const res = await supabase.from("bill_lines").select("stock_receipt_id, amount, bill_id").in("stock_receipt_id", ids);
+    if (res.error) return { error: res.error.message };
+    lines.push(...((res.data ?? []) as typeof lines));
+  }
+  // A voided bill, or one recorded as a duplicate of another, was not a purchase.
+  const out = new Set<string>();
+  const billIds = [...new Set(lines.map((l) => l.bill_id))];
+  for (let i = 0; i < billIds.length; i += 150) {
+    const res = await supabase.from("bills").select("id, voided_at, duplicate_of").in("id", billIds.slice(i, i + 150));
+    if (res.error) return { error: res.error.message };
+    for (const b of res.data ?? []) if (b.voided_at || b.duplicate_of) out.add(b.id);
+  }
+  const paid = new Map<string, number>();
+  for (const l of lines) {
+    if (l.amount === null || out.has(l.bill_id)) continue;
+    paid.set(l.stock_receipt_id, (paid.get(l.stock_receipt_id) ?? 0) + Number(l.amount));
+  }
+  const rows: CostReceipt[] = receipts
+    .filter((r) => paid.has(r.id))
+    .map((r) => ({
+      paid: paid.get(r.id) ?? 0,
+      quantity: Number(r.quantity),
+      entered: Array.isArray(r.entered) ? (r.entered as CostReceipt["entered"]) : null,
+      date: String(r.received_at).slice(0, 10),
+    }));
+
+  const unit = String(food.unit).toLowerCase();
+  const unitsPerKilo = unit === "g" ? 1000 : unit === "kg" ? 1 : null;
+  const packKg = draft.packKg && draft.packKg > 0 ? draft.packKg : null;
+  const summary = averageCost(rows, packKg !== null && unitsPerKilo !== null ? packKg * unitsPerKilo : null);
+  return {
+    answer: {
+      kind: "cost",
+      item: food.name,
+      unit: food.unit,
+      months,
+      perKilo: summary.perUnit !== null && unitsPerKilo !== null ? summary.perUnit * unitsPerKilo : null,
+      packKg,
+      summary,
+      unitsPerKilo,
+    },
+  };
+}
+
+/**
+ * The wrapper goes AROUND the answer Capacity and headcount are the
  * enclosure list's own (`loadEnclosureOptions`), so this answer and that
  * page can never disagree; `spacesFree` is the same arithmetic as its bar.
  * An enclosure with no capacity recorded is not guessed at — it is counted
@@ -598,7 +703,7 @@ async function answerSummary(
  */
 export async function assistantLookup(input: {
   request: string;
-  draft: WhereDraft | WhoDraft | DueDraft | FindEnclosureDraft | SummaryDraft;
+  draft: WhereDraft | WhoDraft | DueDraft | FindEnclosureDraft | SummaryDraft | CostDraft;
   /** The asker's own calendar date, YYYY-MM-DD; see `answerDue`. */
   today: string;
   /** Pi failover (D): the browser's own id for this attempt. */
@@ -609,6 +714,20 @@ export async function assistantLookup(input: {
 
   const perms = await loadPermissions();
   if (!perms || !can(perms, "assistant.ask")) return { error: t.assistant.notAuthorized };
+  // The activity the expense report asks (reports.expenses), plus what the tables this answer reads are readable
+  // to: bills.all for the bill lines (0526) and stock.delivery or stock.purchasing for the receipts (0143). The sum
+  // runs in the login's own client with no migration, so without all three the rows are empty; the ordinary
+  // refusal is better than a figure of "nothing bought".
+  if (
+    input.draft.kind === "cost" &&
+    !(
+      can(perms, "reports.expenses", "read") &&
+      can(perms, "bills.all") &&
+      (can(perms, "stock.delivery") || can(perms, "stock.purchasing"))
+    )
+  ) {
+    return { error: t.assistant.notAuthorized };
+  }
 
   const wrapped = await runWriteAction<{ lookup: LookupResult }>(
     "assistant.lookup",
@@ -630,7 +749,7 @@ async function answerAndRecord(
   perms: Permissions,
   input: {
     request: string;
-    draft: WhereDraft | WhoDraft | DueDraft | FindEnclosureDraft | SummaryDraft;
+    draft: WhereDraft | WhoDraft | DueDraft | FindEnclosureDraft | SummaryDraft | CostDraft;
     today: string;
   },
 ): Promise<LookupResult> {
@@ -644,7 +763,9 @@ async function answerAndRecord(
         ? draft.enclosureId
           ? await answerWho(supabase, draft.enclosureId)
           : { error: t.assistant.lookups.whichEnclosure }
-        : draft.kind === "find-enclosure"
+        : draft.kind === "cost"
+          ? await answerCost(supabase, draft, input.today)
+          : draft.kind === "find-enclosure"
           ? await answerFindEnclosure(supabase, draft.zoneId, Math.max(1, draft.places ?? 1))
           : draft.kind === "summary"
             ? draft.residentId

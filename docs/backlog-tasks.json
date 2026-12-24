@@ -3765,8 +3765,7 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-23",
+   "done": "2026-12-24",
    "text": "The assistant answers the average cost per pack size or per kilo over a period: the app does the sum, after discounts, and says how many purchases it used",
    "detail": "Show the before-discount price beside it: in the t1 example 35 a can before, 23.75 paid. A discount can also be its own bill line (0543), so decide how a whole-bill discount is shared across its lines. Leave out voided bills. Ask the same activity the cost figures already ask, read from the code, never a role. Where a line mixes products ('cat/dog food') answer for the mix and say so."
   },

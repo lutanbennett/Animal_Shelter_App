@@ -24,6 +24,7 @@ import type {
   ClinicVisitDraft,
   DeathDraft,
   Draft,
+  CostDraft,
   DueDraft,
   FindEnclosureDraft,
   HospitalDraft,
@@ -213,6 +214,16 @@ const SPECS: { [K in Draft["kind"]]: ToolSpec<Extract<Draft, { kind: K }>> } = {
       places: { type: "number", integer: true, min: 1, about: "How many residents need a place. Null means one." },
     },
   } satisfies ToolSpec<FindEnclosureDraft>,
+  cost: {
+    about:
+      "Answer: the average price paid for one food product, per pack and per kilo, over recent months. Read only; the app does the sum from the bills.",
+    fields: {
+      item: { type: "text", about: "The food as the person said it, e.g. Lucky Dog. Null if none was named." },
+      packKg: { type: "number", min: 0, about: "A pack size in kilos if one was named, e.g. 20. Null for every size." },
+      months: { type: "number", integer: true, min: 1, about: "How many months back. Null means twelve." },
+    },
+    needs: "reports.expenses",
+  } satisfies ToolSpec<CostDraft>,
   summary: {
     about:
       "Answer: how is this resident doing? Where they are, their weight, medicines, visits and vaccinations. Read only.",

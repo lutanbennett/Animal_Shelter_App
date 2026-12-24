@@ -6934,6 +6934,17 @@ const th: Dictionary = {
       dueVisits: "นัดหมอ",
       dueJobs: "งานซ่อมบำรุง",
       zoneNotFound: "ไม่พบโซนนี้",
+      costNoItem: "หมายถึงอาหารชนิดไหน? เช่น ราคาเฉลี่ยของ Lucky Dog ถุง 20 กก.",
+      costNotFound: (name: string) => `ไม่พบอาหารชื่อ "${name}"`,
+      costWhich: (names: string[]) => `ตัวไหน: ${names.join(", ")}?`,
+      costNone: (item: string, months: number) => `ไม่มีการซื้อ ${item} ที่มีราคาใน ${months} เดือนที่ผ่านมา จึงยังไม่มีค่าเฉลี่ย`,
+      costTitle: (item: string) => `ราคาเฉลี่ยที่จ่ายสำหรับ ${item}:`,
+      costPerPack: (size: string, average: number, purchases: number) =>
+        `แพ็ก ${size}: ฿${average.toLocaleString("en", { maximumFractionDigits: 0 })} (ซื้อ ${purchases} ครั้ง)`,
+      costPerKilo: (average: number) => `ต่อกิโลกรัม: ฿${average.toLocaleString("en", { maximumFractionDigits: 2 })}`,
+      costNoSuchSize: (kg: number) => `ไม่มีการซื้อแพ็กขนาด ${kg} กก. ที่บันทึกไว้`,
+      costBasedOn: (n: number, from: string, to: string) => `จากการซื้อ ${n} ครั้ง ตั้งแต่ ${from} ถึง ${to} หลังหักส่วนลด`,
+      costLeftOut: (n: number) => `${n} ครั้งไม่มีขนาดแพ็กที่บันทึกไว้ จึงรวมอยู่ในราคาต่อกิโลกรัมแต่ไม่อยู่ในราคาต่อแพ็ก`,
       freeTitle: (count: number) => `มี ${count} กรงที่มีที่ว่าง:`,
       freeTitleInZone: (zone: string, count: number) => `ใน ${zone} มี ${count} กรงที่มีที่ว่าง:`,
       freeNone: (places: number) =>

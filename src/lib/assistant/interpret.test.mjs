@@ -520,6 +520,7 @@ test("every write tool asks the activity its save asks", async () => {
     who: null,
     due: null,
     "find-enclosure": null,
+    cost: "reports.expenses",
     summary: null,
   };
   for (const [kind, activity] of Object.entries(saves)) assert.equal(toolNeeds(kind), activity, kind);

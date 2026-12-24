@@ -10,6 +10,7 @@ import { localLabel } from "@/lib/translations/labels";
 import type { AssistantResident } from "@/lib/assistant/data";
 import type {
   DueAnswer,
+  CostAnswer,
   FindEnclosureAnswer,
   LookupAnswer,
   SummaryAnswer,
@@ -242,6 +243,32 @@ function DueBody({
   );
 }
 
+/** "What does a pack cost on average?" — the sums are the server's; this only words them. */
+function CostBody({ answer }: { answer: CostAnswer }) {
+  const { t } = useI18n();
+  const a = t.assistant.lookups;
+  const s = answer.summary;
+  if (s.purchases === 0) return <p className="font-medium">{a.costNone(answer.item, answer.months)}</p>;
+  const kilos = (size: number) => (answer.unitsPerKilo ? size / answer.unitsPerKilo : null);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="font-medium">{a.costTitle(answer.item)}</p>
+      <ul className="flex flex-col gap-1">
+        {s.packs.map((g) => {
+          const kg = kilos(g.size);
+          return (
+            <li key={g.size}>{a.costPerPack(kg === null ? `${g.size} ${answer.unit}` : `${kg} kg`, g.average, g.purchases)}</li>
+          );
+        })}
+        {answer.perKilo !== null && <li>{a.costPerKilo(answer.perKilo)}</li>}
+      </ul>
+      {answer.packKg !== null && s.packs.length === 0 && <p className="text-muted">{a.costNoSuchSize(answer.packKg)}</p>}
+      <p className="text-muted">{a.costBasedOn(s.purchases, s.from ?? "", s.to ?? "")}</p>
+      {s.leftOutOfPacks > 0 && <p className="text-muted">{a.costLeftOut(s.leftOutOfPacks)}</p>}
+    </div>
+  );
+}
+
 /** "Where is there room?" — the enclosures with places free, roomiest first. */
 function FindEnclosureBody({ answer }: { answer: FindEnclosureAnswer }) {
   const { t, locale } = useI18n();
@@ -401,6 +428,8 @@ export function AssistantAnswer({
         <WhoBody answer={answer} />
       ) : answer.kind === "find-enclosure" ? (
         <FindEnclosureBody answer={answer} />
+      ) : answer.kind === "cost" ? (
+        <CostBody answer={answer} />
       ) : answer.kind === "summary" ? (
         <SummaryBody answer={answer} />
       ) : (
