@@ -6,10 +6,12 @@
 // production, unless the person asks for a branch on purpose with --allow-branch. Plain data, no imports.
 export const ALLOW_BRANCH_FLAG = "--allow-branch";
 
-export function testDeployProblems({ branch, dirty, allowBranch }) {
+// A detached HEAD is accepted only when it IS origin/main (#tstbd t2): the Pi test clone is detached by design.
+export function testDeployProblems({ branch, dirty, allowBranch, head, originMain }) {
   const problems = [];
   if (allowBranch) return problems;
-  if (branch !== "main") problems.push(`on branch ${branch}, not main`);
+  const detachedAtMain = branch === "HEAD" && !!head && head === originMain;
+  if (branch !== "main" && !detachedAtMain) problems.push(branch === "HEAD" ? `detached HEAD is not origin/main` : `on branch ${branch}, not main`);
   if (dirty) problems.push("working tree has uncommitted changes");
   return problems;
 }
