@@ -1433,10 +1433,10 @@
   },
   {
    "id": "t68",
-   "text": "Correct the amounts and dates the receipts show are wrong, after Lutan has checked the list",
-   "state": "lutan",
+   "text": "Apply the approved corrections from the receipts: 4 amounts and 70 dates, tested on UAT, then run on production",
+   "state": "buildable",
    "since": "2026-12-24",
-   "detail": "corrections-from-photos-FINANCIAL-DATA.csv in the same folder: 4 amounts (bills 807, 921, 932, 945; Lutan has already confirmed 932 as 9,304), 37 dates that differ and 37 missing or partial dates; about half are marked 'check' because the handwriting is unclear. His check comes first, then a stream applies them."
+   "detail": "APPROVED BY LUTAN 2026-12-24. The list is corrections-from-photos-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout: apply only rows whose decision starts APPROVED. 58 of the 74 are bills already on production (change the bill, in one transaction, with a dry run that prints before and after); 11 are held-back bills and 5 are electricity or water bills, so those go into the import file before THEIR load (t44, t46) and not through this job. Amounts: 807, 921, 932, 945; the line items have to add up to the new total. About half of the dates fill in a bill that had only a month, a year or nothing, so date_precision changes with the date; a few give only a month or a year. Four bills (21, 106, 165, 228) stay as they are on purpose. Bill 886 stays at 800 on Lutan's word although its receipt reads 300. A changed date can move a vet visit or a stock delivery the load made from that bill: check and move those with it."
   },
   {
    "id": "t69",
