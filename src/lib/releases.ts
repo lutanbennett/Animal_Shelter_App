@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Report explorer: Blood tests is now a subject. Count tests by month, by test type, by species or by the vet who saw the animal, and open the tests behind a bar. It shows only to a login that can see blood tests.",
   "Expenses page: the total now counts every bill line in the year. A year with more than 1,000 lines used to show a total that was too low.",
   "A page added in a release now appears in its hub in your menu, marked New, even if you have rearranged your layout. Press the x on the mark, or move the page yourself, and the mark goes.",
   "Report explorer: you can now save a chart as a view, rename it, open it again later exactly as you left it, and delete it. A login with the new Share explorer views card can also save a view for the whole shelter.",

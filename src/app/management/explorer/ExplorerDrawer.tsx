@@ -11,6 +11,7 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
   const target = (r: ExplorerRows["rows"][number]) => {
     if (state.subject === "expenses") return links.bills ? `/bills/list#bill-${r.link_id}` : null;
     if (state.subject === "clinic_visits") return links.visits ? `/clinic-visits/${r.row_id}` : null;
+    if (state.subject === "blood_tests") return links.residents ? `/residents/${r.link_id}/blood-tests` : null;
     return links.residents ? `/residents/${r.link_id}` : null;
   };
   const link = "text-primary underline";
