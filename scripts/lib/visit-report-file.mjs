@@ -41,7 +41,7 @@ export const alreadyAttachedSql = (residentId, hash) => `
 /** SQL listing the non-archived visits on that shelter-local day, for find-or-create. */
 export const visitsOnDaySql = (residentId, date, zone = SHELTER_TZ) => `
   select v.id, c.name as clinic, v.reason, to_char(v.appointment_date at time zone ${q(zone)}, 'HH24:MI') as at
-  from clinic_visits v left join clinics c on c.id = v.clinic_id
+  from clinic_visits v left join suppliers c on c.id = v.clinic_id
   where v.resident_id = ${q(residentId)} and v.archived_at is null
     and (v.appointment_date at time zone ${q(zone)})::date = ${q(date)}
   order by v.appointment_date`;
