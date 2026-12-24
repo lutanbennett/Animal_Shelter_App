@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function AwaitingDocumentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { supabase, perms } = await requireRoute("/awaiting-documents");
 
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const a = t.awaitingDocs;
   const f = readFilter(await searchParams);
 
@@ -68,7 +68,7 @@ export default async function AwaitingDocumentsPage({ searchParams }: { searchPa
                 <p className="font-medium text-foreground">{a.types[r.record_type]}{r.subject ? ` · ${r.subject}` : ""}</p>
                 <p className="text-muted">
                   {r.record_date ? formatDate(r.record_date, locale) : "—"}
-                  {r.amount != null && r.amount !== "" ? ` · ${formatBahtExact(Number(r.amount), locale)}` : ""}
+                  {r.amount != null && r.amount !== "" ? ` · ${formatBahtExact(Number(r.amount), locale, region.currencyCode)}` : ""}
                 </p>
               </div>
               {link && (

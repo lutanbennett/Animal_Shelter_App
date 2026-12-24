@@ -18,11 +18,14 @@ export function AppealCard({
   appeal,
   t,
   locale,
+  currency,
   today,
 }: {
   appeal: PublicAppeal;
   t: Dictionary;
   locale: Locale;
+  /** The shelter's currency code; baht when not given. */
+  currency?: string;
   today: string;
 }) {
   const text = appealText(locale, appeal);
@@ -70,6 +73,7 @@ export function AppealCard({
             raised={appeal.raised_amount}
             target={appeal.target_amount}
             locale={locale}
+            currency={currency}
             t={t}
           />
           {(phase === "goal-reached" || phase === "funded") && (

@@ -15,7 +15,7 @@ import { ChevronDown } from "lucide-react";
  */
 export default async function TaxPackPage(props: PageProps<"/management/tax-pack">) {
   await requirePermission("reports.finance", "read");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const c = t.management.taxPack;
   const e = t.management.expenses;
   const searchParams = await props.searchParams;
@@ -91,14 +91,14 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
 
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold text-foreground">
-              {c.expenses}: {formatBaht(sum(counted), locale)}
+              {c.expenses}: {formatBaht(sum(counted), locale, region.currencyCode)}
             </h2>
             <a href={exportHref("expenses")} className={button}>
               {c.downloadExpenses}
             </a>
             {outside.map((l, i) => (
               <p key={i} className={notice} role="status">
-                <span className="font-medium">{e.lessPreciseLead}</span> {e.lessPrecise(l.bills, formatBaht(l.notInTotal ?? 0, locale), l.datePrecision === "year" ? e.howYear : e.howNone)}
+                <span className="font-medium">{e.lessPreciseLead}</span> {e.lessPrecise(l.bills, formatBaht(l.notInTotal ?? 0, locale, region.currencyCode), l.datePrecision === "year" ? e.howYear : e.howNone)}
               </p>
             ))}
             {counted.length === 0 ? (
@@ -110,7 +110,7 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
                     <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-medium text-foreground hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
                       <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition-transform [details[open]>summary>&]:rotate-180" />
                       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
-                      <span className="shrink-0 tabular-nums">{formatBaht(sum(lines), locale)}</span>
+                      <span className="shrink-0 tabular-nums">{formatBaht(sum(lines), locale, region.currencyCode)}</span>
                     </summary>
                     <div className="overflow-x-auto pb-2 pl-4 sm:pl-6">
                       <table className="w-full text-sm">
@@ -127,7 +127,7 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
                           {[...lines].sort((a, b) => a.date.localeCompare(b.date)).map((l, i) => (
                             <tr key={i} className="border-b border-border align-top">
                               <td className="py-1 pr-3 whitespace-nowrap">{l.datePrecision === "day" ? formatDate(l.date, locale) : `${l.date} (${e.monthOnlyMark})`}</td>
-                              <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount ?? 0, locale)}</td>
+                              <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount ?? 0, locale, region.currencyCode)}</td>
                               <td className="py-1 pr-3">{l.supplier || e.noSupplier}</td>
                               <td className="py-1 pr-3">{l.note}</td>
                               <td className="py-1">{receipts(l)}</td>
@@ -144,7 +144,7 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
 
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold text-foreground">
-              {c.donations}: {formatBaht(given, locale)}
+              {c.donations}: {formatBaht(given, locale, region.currencyCode)}
             </h2>
             <a href={exportHref("donations")} className={button}>
               {c.downloadDonations}
@@ -175,7 +175,7 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
                           {r.donorName}
                           {r.voided && <span className="block text-xs">{c.voided(r.voidReason ?? "")}</span>}
                         </td>
-                        <td className={`py-1 text-right whitespace-nowrap tabular-nums ${r.voided ? "line-through" : ""}`}>{r.total > 0 ? formatBaht(r.total, locale) : c.inKind}</td>
+                        <td className={`py-1 text-right whitespace-nowrap tabular-nums ${r.voided ? "line-through" : ""}`}>{r.total > 0 ? formatBaht(r.total, locale, region.currencyCode) : c.inKind}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -45,7 +45,7 @@ type Visit = {
 export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[id]">) {
   await requirePermission("medical.visits", "read");
   const { id } = await props.params;
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const v = t.vetVisits.record;
   const supabase = await createClient();
 
@@ -215,7 +215,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         {field(v.doctor, visit.doctor_name)}
         {field(v.when, formatDateTime(visit.appointment_date, locale))}
         {field(v.status, <span className="capitalize">{appointmentStatusLabel(t, visit.status)}</span>)}
-        {field(v.cost, visit.cost == null ? null : formatBaht(Number(visit.cost), locale))}
+        {field(v.cost, visit.cost == null ? null : formatBaht(Number(visit.cost), locale, region.currencyCode))}
         <div className="sm:col-span-2">{field(v.notes, visit.notes ? <span className="whitespace-pre-wrap"><NoteText text={visit.notes} tags={await loadTagsForNote(supabase, "clinic_visits", "notes", visit.id)} /></span> : null)}</div>
       </dl>
 

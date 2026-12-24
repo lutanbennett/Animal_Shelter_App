@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
  */
 export async function generateMetadata(props: PageProps<"/campaigns/[id]">): Promise<Metadata> {
   const { id } = await props.params;
-  const [supabase, { t, locale }, origin] = await Promise.all([createClient(), getT(), getSiteOrigin()]);
+  const [supabase, { t, locale, region }, origin] = await Promise.all([createClient(), getT(), getSiteOrigin()]);
   const appeal = await loadPublicAppeal(supabase, id);
   if (!appeal) return { title: t.appeals.pageTitle };
 
@@ -45,7 +45,7 @@ export async function generateMetadata(props: PageProps<"/campaigns/[id]">): Pro
   const text = appealText(locale, appeal);
   const description =
     bodyLead(text.whatIsWrong, 200) ||
-    t.appeals.shareFallback(text.residentName, formatBahtExact(appeal.target_amount, locale));
+    t.appeals.shareFallback(text.residentName, formatBahtExact(appeal.target_amount, locale, region.currencyCode));
   const title = `${text.title} · ${t.header.appName}`;
   const plain = photos.find((p) => !p.is_graphic && !p.is_medical);
   const fileId = plain?.drive_file_id ?? resident?.profile_photo_drive_file_id ?? null;
@@ -77,7 +77,7 @@ export default async function AppealPage(props: PageProps<"/campaigns/[id]">) {
   await requirePageVisible("appeals");
   const { id } = await props.params;
   const supabase = await createClient();
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const appeal = await loadPublicAppeal(supabase, id);
   if (!appeal) notFound();
 
@@ -107,7 +107,7 @@ export default async function AppealPage(props: PageProps<"/campaigns/[id]">) {
         trail={[{ label: a.navLabel, href: "/campaigns" }, { label: text.title }]}
       />
 
-      <AppealView appeal={appeal} gallery={gallery} bio={bio} pageUrl={pageUrl} locale={locale} t={t} backHref="/campaigns" />
+      <AppealView appeal={appeal} gallery={gallery} bio={bio} pageUrl={pageUrl} locale={locale} currency={region.currencyCode} t={t} backHref="/campaigns" />
 
       <PublicFooter content={content} />
     </main>

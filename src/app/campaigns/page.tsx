@@ -20,7 +20,7 @@ import { localizedHref } from "@/lib/public-paths";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [supabase, { t, locale }, origin] = await Promise.all([createClient(), getT(), getSiteOrigin()]);
+  const [supabase, { t, locale, region }, origin] = await Promise.all([createClient(), getT(), getSiteOrigin()]);
   const content = await loadSiteContent(supabase);
   const title = `${t.appeals.pageTitle} · ${t.header.appName}`;
   const description = t.appeals.metaDescription;
@@ -54,7 +54,7 @@ const wrap = "mx-auto w-full max-w-[1440px] px-5 lg:px-8 xl:px-16";
 export default async function AppealsPage() {
   await requirePageVisible("appeals");
   const supabase = await createClient();
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const [appeals, content] = await Promise.all([loadPublicAppeals(supabase), loadSiteContent(supabase)]);
   const today = todayIso();
   const a = t.appeals;
@@ -84,7 +84,7 @@ export default async function AppealsPage() {
               {asking.map((appeal) => (
                 <li key={appeal.id} className="flex">
                   <div className="flex w-full flex-col">
-                    <AppealCard appeal={appeal} t={t} locale={locale} today={today} />
+                    <AppealCard appeal={appeal} t={t} locale={locale} currency={region.currencyCode} today={today} />
                   </div>
                 </li>
               ))}
@@ -117,7 +117,7 @@ export default async function AppealsPage() {
               {finished.map((appeal) => (
                 <li key={appeal.id} className="flex">
                   <div className="flex w-full flex-col">
-                    <AppealCard appeal={appeal} t={t} locale={locale} today={today} />
+                    <AppealCard appeal={appeal} t={t} locale={locale} currency={region.currencyCode} today={today} />
                   </div>
                 </li>
               ))}

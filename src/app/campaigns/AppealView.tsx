@@ -33,6 +33,7 @@ export function AppealView({
   pageUrl,
   locale,
   t,
+  currency,
   backHref,
 }: {
   appeal: PublicAppeal;
@@ -41,6 +42,8 @@ export function AppealView({
   pageUrl: string | null;
   locale: Locale;
   t: Dictionary;
+  /** The shelter's currency code; baht when not given. */
+  currency?: string;
   backHref: string;
 }) {
   const a = t.appeals;
@@ -48,7 +51,7 @@ export function AppealView({
   const progress = appealProgress(appeal);
   const phase = appealPhase(progress);
   const over = overBy(appeal.raised_amount, appeal.target_amount);
-  const money = (n: number) => formatBahtExact(n, locale);
+  const money = (n: number) => formatBahtExact(n, locale, currency);
   const left = phase === "open" ? daysLeft(appeal.deadline, todayIso()) : null;
   const links = appeal.social_links
     .map((url) => socialKind(url))
@@ -126,6 +129,7 @@ export function AppealView({
                 raised={appeal.raised_amount}
                 target={appeal.target_amount}
                 locale={locale}
+                currency={currency}
                 t={t}
               />
               {phase === "goal-reached" && (

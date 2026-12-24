@@ -24,6 +24,7 @@ export function AppealProgressDisplay({
   target,
   locale,
   t,
+  currency,
   compact = false,
 }: {
   style: ProgressStyle;
@@ -31,6 +32,8 @@ export function AppealProgressDisplay({
   target: number;
   locale: Locale;
   t: Dictionary;
+  /** The shelter's currency code; baht when not given. */
+  currency?: string;
   /** The list's version: a bar and one line of words, whatever the style. */
   compact?: boolean;
 }) {
@@ -38,7 +41,7 @@ export function AppealProgressDisplay({
   const fraction = fillFraction(raised, target);
   const percent = percentRaised(raised, target);
   const over = overBy(raised, target);
-  const money = (n: number) => formatBahtExact(n, locale);
+  const money = (n: number) => formatBahtExact(n, locale, currency);
 
   const sentence =
     raised <= 0 ? p.none : over > 0 ? p.over(money(raised), money(over)) : p.raisedOfGoal(money(raised), money(target));

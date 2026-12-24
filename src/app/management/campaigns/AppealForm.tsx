@@ -34,7 +34,7 @@ export function AppealForm({
   /** Baht raised so far; 0 on a new appeal. */
   raised: number;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, region } = useI18n();
   const f = t.appealsAdmin.form;
   const router = useRouter();
   const [fields, setFields] = useState<AppealFields>(initial);
@@ -137,7 +137,7 @@ export function AppealForm({
                   {f.styles[style]}
                 </span>
                 <div className="font-site rounded-xl border border-site-line bg-site-paper p-3 text-site-ink">
-                  <AppealProgressDisplay style={style} raised={shown} target={target} locale={locale} t={t} />
+                  <AppealProgressDisplay style={style} raised={shown} target={target} locale={locale} currency={region.currencyCode} t={t} />
                 </div>
               </label>
             );

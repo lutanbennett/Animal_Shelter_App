@@ -20,7 +20,7 @@ type Gift = {
 /** One donor: their details, and every gift linked to them (archived or not), newest first. */
 export default async function DonorPage(props: PageProps<"/management/donations/donors/[id]">) {
   await requirePermission("donation.receipt");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const d = t.donations.donors;
   const { id } = await props.params;
 
@@ -70,7 +70,7 @@ export default async function DonorPage(props: PageProps<"/management/donations/
         ) : (
           <>
             <p className="text-sm text-foreground">
-              {d.historyTotal(rows.length)} · {t.donations.totalBaht}: {formatBahtExact(total, locale)}
+              {d.historyTotal(rows.length)} · {t.donations.totalBaht}: {formatBahtExact(total, locale, region.currencyCode)}
             </p>
             <ul className="flex flex-col divide-y divide-border rounded border border-border">
               {rows.map((r) => (
@@ -78,7 +78,7 @@ export default async function DonorPage(props: PageProps<"/management/donations/
                   <Link href={`/management/donations/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-surface">
                     <span className="w-24 text-sm text-muted">{formatDate(r.received_on, locale)}</span>
                     <span className="flex-1 text-sm text-muted">{t.donations.methods[r.method]}</span>
-                    <span className="text-sm text-foreground">{r.inKind ? t.donations.inKind : formatBahtExact(r.amount, locale)}</span>
+                    <span className="text-sm text-foreground">{r.inKind ? t.donations.inKind : formatBahtExact(r.amount, locale, region.currencyCode)}</span>
                     {!r.live && <span className="rounded bg-danger/10 px-1.5 text-xs text-danger">{t.donations.status.void}</span>}
                   </Link>
                 </li>
