@@ -1828,6 +1828,11 @@
         "reason": "Gated by is_product_admin() and aal2; ends one queued or running uat_refresh_runs row as cancelled. PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-14-uat-refresh-schema.md."
       },
       {
+        "migration": "0621_uat_refresh_clear.sql",
+        "item": "function public.product_admin_clear_uat_refresh_history definer",
+        "reason": "Gated by is_product_admin() and aal2; deletes finished, failed and cancelled uat_refresh_runs rows (and their table rows) except the newest. PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-24-uat-refresh-clear.md."
+      },
+      {
         "migration": "0569_uat_refresh_continue.sql",
         "item": "function public.product_admin_continue_uat_refresh definer",
         "reason": "Gated by is_product_admin() and aal2, exactly as product_admin_start_uat_refresh; starts one uat_refresh_runs row seeded with the tables the newest FAILED run finished. PADMIN list (docs/decisions/2026-11-18-product-admin-list-schema.md): outside the card system, Lutan's decision of 2026-11-18. It grants nobody anything. Recorded under outsideTheCardSystem.productAdmin, not debt. docs/decisions/2026-12-18-uat-refresh-continue.md."

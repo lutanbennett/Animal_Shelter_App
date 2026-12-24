@@ -9,6 +9,10 @@
 // Survivors, by NAME, each with its reason in checkable terms (the shape check-thai-dictionary.mjs uses for its own
 // allow-lists). A name that no longer exists in the catalogue is reported STALE, so an entry cannot outlive its object.
 export const ALLOWED = {
+  "function:public.product_admin_clear_uat_refresh_history": {
+    reason:
+      "LEFT ON POSTGRES ON PURPOSE (0621, #uatch): the UAT refresh log is not tenant data (no shelter_id, one log for the whole deployment). Answers only when is_product_admin() and aal2; deletes finished runs except the newest, never touches UAT data.",
+  },
   "table:public.shelter_waiting_daily": {
     reason:
       "No policy and no right for anon or authenticated, on purpose (0588, #dhlth): no login reads or writes it directly. Only service_role (record_waiting_totals) and the three definer functions that read it reach it, each gated on is_product_admin() or is_admin(). A definer_all policy would be the only policy on it and buys nothing.",
