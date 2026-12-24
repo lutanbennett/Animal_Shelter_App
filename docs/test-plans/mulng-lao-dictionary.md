@@ -40,7 +40,16 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — origin/main merged: already up to date
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — see the gates line in the PR body
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — run on this branch, output below
+
+```
+=== gates: typecheck exited 0 after 174s
+=== gates: lint exited 0 after 165s
+=== gates: test exited 0 after 90s
+=== gates: build exited 0 after 212s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit tha — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
