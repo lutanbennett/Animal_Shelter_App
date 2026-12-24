@@ -542,9 +542,14 @@
   },
   {
    "id": "t13",
-   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts): only common, header, nav, hub titles and Log Weight are Lao, the rest falls back to English; a Lao speaker also has to read it. Needs a migration for the rest: detect_language() counts Thai against Latin only, so typed Lao reads as English; and nothing in the app lets a shelter list lo in shelters.languages, so the Translations page cannot offer Lao yet",
+   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts): only common, header, nav, hub titles and Log Weight are Lao, the rest falls back to English; a Lao speaker also has to read it. (The migration half is done: see t14.)",
    "state": "buildable",
    "since": "2026-12-24"
+  },
+  {
+   "id": "t14",
+   "text": "Migration 0630 and the Languages card on Website > Contact: detect_language() recognises Lao, and a shelter can tick lo in shelters.languages so the Translations page offers Lao drafts",
+   "done": "2026-12-25"
   }
  ],
  "acctm": [
