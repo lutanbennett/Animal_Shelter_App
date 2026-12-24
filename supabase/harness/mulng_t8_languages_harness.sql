@@ -16,6 +16,7 @@ begin
     exit when rid is not null;
   end loop;
   rep := rep || 'target=' || coalesce(tbl,'none') || '.' || coalesce(col,'') || E'\n';
+  rep := rep || 'afterinsert=' || coalesce((select labels::text || '/' || coalesce(text_th,'null') from label_drafts where table_name=t.tn and row_id=rid and column_name=t.cn),'none') || E'\n';
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
   perform set_config('request.headers', json_build_object('x-shelter-id', a)::text, true);
   set local role authenticated;
