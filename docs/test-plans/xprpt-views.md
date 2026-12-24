@@ -45,7 +45,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Existing rows still read correctly: personal view saved and listed after
 - [ ] Constraints exercised in a begin/rollback harness — n/a: the policy was proven end to end by driven logins instead (a shelter write by a login without the card is refused by RLS; see section 4)
 - [ ] Down-migration written — n/a: additive; leaving the card and policies in place is harmless
-- [ ] Production apply plan — deferred: release manager, apply 0622 to production before the deploy
+- [ ] Production apply plan — pending: release manager to apply 0622 to production before the deploy
 
 ## 4. Functional checks
 
