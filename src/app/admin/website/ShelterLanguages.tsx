@@ -4,6 +4,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useWriteForm } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { defaultLocale, locales } from "@/lib/i18n/locales";
 import { saveShelterLanguages } from "./actions";
 
 /** `canEdit` is website.content, the activity saveShelterLanguages asks. English is always kept, so it is shown ticked and fixed. */
@@ -12,11 +13,7 @@ export function ShelterLanguages({ languages, canEdit = false }: { languages: st
   const { t } = useI18n();
   const v = t.admin.website.languages;
   if (!canEdit) return null;
-  const options: { key: string; label: string }[] = [
-    { key: "en", label: v.en },
-    { key: "th", label: v.th },
-    { key: "lo", label: v.lo },
-  ];
+  const options = locales.map((key) => ({ key, label: v.names[key] }));
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded border border-border bg-surface p-4">
       <div>
@@ -30,7 +27,7 @@ export function ShelterLanguages({ languages, canEdit = false }: { languages: st
               type="checkbox"
               name={`lang_${o.key}`}
               defaultChecked={languages.includes(o.key)}
-              disabled={o.key === "en"}
+              disabled={o.key === defaultLocale}
             />
             {o.label}
           </label>

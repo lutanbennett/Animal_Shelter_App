@@ -23,6 +23,7 @@ import { WebsiteTabs, WEBSITE_TABS } from "./WebsiteTabs";
 import { PageCards, type PageEditorMeta } from "./PageCards";
 import { PublishedProjects, type PublishedProjectRow } from "./PublishedProjects";
 import Link from "next/link";
+import { defaultLocale } from "@/lib/i18n/locales";
 import { requirePermission, requireRoute } from "@/lib/permissions/require";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
@@ -104,7 +105,7 @@ export default async function WebsitePage({
   }
 
   const languagesRead = canContent ? await supabase.rpc("get_shelter_languages") : null;
-  const shelterLanguages = (languagesRead?.data as string[] | null | undefined) ?? ["en", "th"];
+  const shelterLanguages = (languagesRead?.data as string[] | null | undefined) ?? [defaultLocale];
   const [
     contentRead,
     clinicVisitEstimate,
