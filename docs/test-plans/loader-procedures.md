@@ -43,7 +43,7 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ran on the branch; its closing lines, exactly as printed:
 
 ```
-gates: pending: pasted after the run
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR (runs the same four gates, among its — n/a: not yet — the PR does not exist at this commit
