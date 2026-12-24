@@ -51,7 +51,7 @@ function dateParts(value: string | number | Date, locale: Locale, zone: string =
 }
 
 /** A bare year as the page's date words show it: 2026 in English, the Buddhist-era 2569 in Thai (the same era formatDate uses). */
-export const formatYear = (year: number, locale: Locale = "en") => (locale === "th" ? year + 543 : year);
+export const formatYear = (year: number, locale: Locale = "en") => dateParts(`${year}-01-01`, locale).year;
 
 /** "20 Sep 2026" / "20 ก.ย. 2569". */
 export function formatDate(value: string | null | undefined, locale: Locale = "en") {
