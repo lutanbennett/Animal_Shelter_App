@@ -29,8 +29,8 @@ export function ExplorerChart({ chart, buckets, label, empty, valueHeading, stat
         <thead><tr className="border-b border-border text-left text-muted"><th className="py-1 pr-4">&nbsp;</th><th className="py-1 text-right">{valueHeading}</th></tr></thead>
         <tbody>
           {buckets.map((b) => (
-            <tr key={b.bucket} className="border-b border-border">
-              <td className="py-1 pr-4">{b.bucket}</td>
+            <tr key={b.bucket} className={"border-b border-border " + (selected === b.bucket ? "bg-surface font-medium" : "")}>
+              <td className="py-1 pr-4">{onSelect ? <button type="button" className="min-h-11 text-left text-primary underline" aria-pressed={selected === b.bucket} onClick={() => onSelect(b.bucket)}>{b.bucket}</button> : b.bucket}</td>
               <td className="py-1 text-right tabular-nums">{b.value.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</td>
             </tr>
           ))}

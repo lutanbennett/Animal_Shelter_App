@@ -91,7 +91,26 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
             label={c.chartLabel}
             empty={c.empty}
             valueHeading={c.metrics[state.metric] ?? state.metric}
+            state={state}
+            selected={state.sel}
           />
+          {state.sel && (
+            <section aria-label={c.siblingsTitle(state.sel)} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-base font-medium text-foreground">{c.siblingsTitle(state.sel)}</h2>
+                <Link href={`${path}?${explorerQuery({ ...state, sel: "", page: 1 })}`} className="inline-flex min-h-11 items-center text-sm text-primary underline">{c.clearSelection}</Link>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                {sib.map((s) => (
+                  <div key={s.dim} className="min-w-0">
+                    <h3 className="text-sm text-muted">{c.dimensions[s.dim] ?? s.dim}</h3>
+                    <ExplorerChart chart={state.chart === "table" ? "table" : "bar"} buckets={s.buckets} label={c.dimensions[s.dim] ?? s.dim} empty={c.empty} valueHeading={c.metrics[state.metric] ?? state.metric} />
+                  </div>
+                ))}
+              </div>
+              {drawer && <ExplorerDrawer state={state} drawer={drawer} links={links} />}
+            </section>
+          )}
           <section className="rounded border border-border bg-surface px-4 py-3 text-sm text-muted" aria-label={c.leftOutTitle}>
             <h2 className="font-medium text-foreground">{c.leftOutTitle}</h2>
             {leftOut.length === 0 ? (
