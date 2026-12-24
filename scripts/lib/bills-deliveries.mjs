@@ -29,7 +29,10 @@ const UNIT = { g: ["weight", 1], kg: ["weight", 1000], ml: ["volume", 1], l: ["v
  */
 export function purchaseSizeConversions(rows) {
   const found = { weight: [], volume: [] };
+  const counts = {};
   for (const r of rows ?? []) {
+    const label = String(r.unit ?? "").trim().toLowerCase();
+    if (COUNT[label] && Number(r.base_units_per) > 0) { (counts[COUNT[label]] ??= []).push(Number(r.base_units_per)); continue; } // "Each = 1 portion"
     const m = /^\s*(\d+(?:\.\d+)?)?\s*(kg|g|ml|l|litre|liter)\s*$/i.exec(String(r.unit ?? ""));
     const per = Number(r.base_units_per);
     if (!m || !(per > 0)) continue;
@@ -41,6 +44,9 @@ export function purchaseSizeConversions(rows) {
   for (const family of ["weight", "volume"]) {
     const v = found[family];
     if (v.length && v.every((x) => Math.abs(x - v[0]) / v[0] <= 0.01)) out[family] = [family, v[0]];
+  }
+  for (const [word, v] of Object.entries(counts)) {
+    if (v.every((x) => Math.abs(x - v[0]) / v[0] <= 0.01)) (out.counts ??= {})[word] = v[0]; // counting-unit words: how many base units one of them is
   }
   return out;
 }
@@ -222,10 +228,14 @@ export function readSheetDelivery(line, map, ingredients) {
     return { status: "delivered", ingredient, ingredientId: held.id, quantity: Math.round(((amount * FAMILY[u][1]) / t[1]) * 1000) / 1000 };
   }
   const word = COUNT[u] ?? u;
-  if (!word || (COUNT[target] ?? target) !== word) return { status: "ambiguous", reason: "unitMismatch" };
+  let each = 1;
+  if (!word || (COUNT[target] ?? target) !== word) {
+    each = held.conv?.counts?.[word] ?? 0; // the ingredient's own purchase size for that word ("Each = 1 portion")
+    if (!each) return { status: "ambiguous", reason: "unitMismatch" };
+  }
   amount = qty ?? weight;
   if (!(amount > 0)) return { status: "ambiguous", reason: "nothingReceived" };
-  return { status: "delivered", ingredient, ingredientId: held.id, quantity: Math.round(amount * 1000) / 1000 };
+  return { status: "delivered", ingredient, ingredientId: held.id, quantity: Math.round(amount * each * 1000) / 1000 };
 }
 
 /**
