@@ -1,47 +1,36 @@
-// Production only: puts one visit document in the resident's own Drive folder, Photos/Medical/<yyyy>, where the app's report
-// route (src/app/api/clinic-visits/[id]/report/route.ts) puts it. Returns the Drive file id. The BWM account's OAuth client.
-import { readFileSync } from "node:fs";
-import { RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER } from "../../src/lib/google/drive-folders.ts";
+// Production only: where a loaded document goes in the resident's own Drive folder, on the account the APP uses for that shelter
+// (scripts/lib/shelter-drive.mjs). "report" is Photos/Medical/<yyyy>, where the app's report route puts it; "test" is Medical/<yyyy>/<MMDD>.
+import { MEDICAL_FOLDER, RESIDENTS_FOLDER, RESIDENT_PHOTOS_FOLDER } from "../../src/lib/google/drive-folders.ts";
+import { driveOn, shelterDriveAccount } from "./shelter-drive.mjs";
 
-const FOLDER = "application/vnd.google-apps.folder";
-let token;
-async function api(path, init = {}, base = "https://www.googleapis.com/drive/v3", env) {
-  if (!token) {
-    const r = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ client_id: env.GOOGLE_OAUTH_CLIENT_ID ?? "", client_secret: env.GOOGLE_OAUTH_CLIENT_SECRET ?? "", refresh_token: env.GOOGLE_OAUTH_REFRESH_TOKEN ?? "", grant_type: "refresh_token" }),
-    });
-    token = (await r.json()).access_token;
-    if (!token) throw new Error("Google sign-in for Drive failed.");
+const opened = new Map();
+async function open({ env, query, shelterId }) {
+  if (!opened.has(shelterId)) {
+    const account = await shelterDriveAccount({ env, query, shelterId });
+    opened.set(shelterId, { account, drive: driveOn(account) });
   }
-  const res = await fetch(`${base}${path}`, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`Drive ${path.split("?")[0]} failed: ${res.status} ${await res.text()}`);
-  return res.json();
+  return opened.get(shelterId);
 }
-async function folder(env, parent, name) {
-  const esc = name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  const s = new URLSearchParams({ q: `'${parent}' in parents and name = '${esc}' and mimeType = '${FOLDER}' and trashed = false`, fields: "files(id)", orderBy: "createdTime" });
-  const found = (await api(`/files?${s}`, {}, undefined, env)).files?.[0]?.id;
-  if (found) return found;
-  return (await api("/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, mimeType: FOLDER, parents: [parent] }) }, undefined, env)).id;
+
+/** For a dry run: names the account, and fails unless it can open the resident's folder (or the root, when they have none yet). */
+export async function checkResidentFolder({ env, query, resident }) {
+  const { account, drive } = await open({ env, query, shelterId: resident.shelter_id });
+  const meta = await drive.call(`/files/${encodeURIComponent(resident.drive_folder_id ?? account.root)}?fields=id,name,trashed`);
+  if (meta.trashed) throw new Error(`${resident.name}'s Drive folder is in the trash.`);
+  return { account: account.account, folder: resident.drive_folder_id ? meta.name : "none yet: one will be made" };
 }
-export async function driveUpload({ env, resident, date, fileName, path, mime }) {
-  let rf = resident.drive_folder_id;
-  if (!rf) {
-    if (!env.GOOGLE_DRIVE_ROOT_FOLDER_ID) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
-    const root = await folder(env, env.GOOGLE_DRIVE_ROOT_FOLDER_ID, RESIDENTS_FOLDER);
-    rf = await folder(env, root, `${resident.name.trim().replace(/\//g, "-")} (${resident.resident_code})`);
-    throw new Error(`${resident.name} has no Drive folder recorded; created ${rf} but not recorded. Stop and ask: the app's own upload records it.`);
+
+/** Uploads the bytes. Returns { id, folderUpdate, trash }: folderUpdate is the SQL recording a folder made here ("" when they had one). */
+export async function driveUpload({ env, query, resident, date, fileName, mime, bytes, kind = "report" }) {
+  const { account, drive } = await open({ env, query, shelterId: resident.shelter_id });
+  let home = resident.drive_folder_id;
+  let folderUpdate = "";
+  if (!home) {
+    home = await drive.folder(await drive.folder(account.root, RESIDENTS_FOLDER), `${resident.name.trim().replace(/\//g, "-")} (${resident.resident_code})`);
+    folderUpdate = `update residents set drive_folder_id = '${home}' where id = '${resident.id}' and drive_folder_id is null;`;
   }
-  const target = await folder(env, await folder(env, await folder(env, rf, RESIDENT_PHOTOS_FOLDER), "Medical"), date.slice(0, 4));
-  const boundary = "vdocl" + Date.now();
-  const meta = JSON.stringify({ name: fileName, parents: [target] });
-  const body = Buffer.concat([
-    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`),
-    readFileSync(path),
-    Buffer.from(`\r\n--${boundary}--`),
-  ]);
-  const r = await api("/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body }, "https://www.googleapis.com/upload/drive/v3", env);
-  return r.id;
+  let parent = home;
+  for (const part of kind === "test" ? [MEDICAL_FOLDER, date.slice(0, 4), date.slice(5, 7) + date.slice(8, 10)] : [RESIDENT_PHOTOS_FOLDER, "Medical", date.slice(0, 4)]) parent = await drive.folder(parent, part);
+  const id = await drive.upload({ parent, name: fileName, mime, bytes });
+  return { id, folderUpdate, trash: () => drive.trash(id) };
 }

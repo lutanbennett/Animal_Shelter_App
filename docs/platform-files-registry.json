@@ -48,7 +48,8 @@
     { "file": "scripts/report-staged-orphans.mjs", "reason": "Read-only report: Drive GETs only (a token refresh and list calls); deletes and writes nothing." },
     { "file": "scripts/pi/drive-mirror.mjs", "reason": "Pull-only: every Drive call is a GET." },
     { "file": "scripts/reset-test-data.mjs", "reason": "Trashes dev shelter files when dev data is reset; shelter data." },
-    { "file": "scripts/upload-blood-work.mjs", "reason": "Files lab reports in the served shelter's own Blood Work folders." },
-    { "file": "scripts/lib/visit-docs-drive.mjs", "reason": "Files a visit report in the resident's own Photos/Medical folder, as the app's report route does; shelter data." }
+    { "file": "scripts/upload-blood-work.mjs", "reason": "Moves a lab report between the Blood Work inbox folders on the old foundation account; the resident's copy goes through visit-docs-drive." },
+    { "file": "scripts/lib/shelter-drive.mjs", "reason": "The small Drive client the two document loaders use, on the account the app uses for the shelter; shelter data." },
+    { "file": "scripts/lib/visit-docs-drive.mjs", "reason": "Files a visit or lab report in the resident's own Photos/Medical or Medical folder, as the app does; shelter data." }
   ]
 }
