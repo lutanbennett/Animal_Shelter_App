@@ -171,6 +171,7 @@ export function proseGroup(table: string): string {
     case "shelter_friends":
       return "friends";
     // A room's description sits with its name, among the places (0175 registers the name there).
+    case "enclosures":
     case "map_rooms":
       return "places";
     // An appeal's prose (0210): the treatment needed, what the cost covers, the outcome.
