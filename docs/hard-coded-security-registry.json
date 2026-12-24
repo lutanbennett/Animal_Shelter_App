@@ -2331,6 +2331,31 @@
         "migration": "0526_one_bill_path.sql",
         "item": "grant to anon",
         "reason": "Not a grant: the restrictive tenant policies on bills and bill_lines name `to anon, authenticated` as 0392 did. anon holds no table rights on either and is given none."
+      },
+      {
+        "migration": "0618_report_explorer_schema.sql",
+        "item": "policy public.saved_dashboard_views.saved_dashboard_views_select",
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views, plus shelter-wide views, which exist only once t4 ships its card and a write path; today nobody may write one."
+      },
+      {
+        "migration": "0618_report_explorer_schema.sql",
+        "item": "policy public.saved_dashboard_views.saved_dashboard_views_insert",
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views only; shelter-wide inserts are refused to everyone until t4 adds the card."
+      },
+      {
+        "migration": "0618_report_explorer_schema.sql",
+        "item": "policy public.saved_dashboard_views.saved_dashboard_views_update",
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views only; shelter-wide edits are refused to everyone until t4 adds the card."
+      },
+      {
+        "migration": "0618_report_explorer_schema.sql",
+        "item": "policy public.saved_dashboard_views.saved_dashboard_views_delete",
+        "reason": "Owner-scoped saved chart settings (spec adjustment b: personal views need no card). It grants no ability over any record: every figure a view asks for is re-checked against the subject card by explorer_*(). Own personal views only; shelter-wide deletes are refused to everyone until t4 adds the card."
+      },
+      {
+        "migration": "0618_report_explorer_schema.sql",
+        "item": "policy public.saved_dashboard_views.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role, not a login, so it grants no person anything."
       }
     ],
     "stubs": [

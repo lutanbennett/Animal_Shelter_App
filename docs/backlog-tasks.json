@@ -3807,16 +3807,14 @@
  "xprpt": [
   {
    "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-23",
    "text": "Schema: the approved lists of groupings, measures and filters, the totals and detail-row functions, the saved views table, and tests that one shelter cannot see another's figures, rows or views",
-   "detail": "First subjects: expenses, residents (arrivals, adoptions, deaths) and clinic visits. SECURITY INVOKER, but each subject asks its card first and refuses in words instead of returning zero; money goes through expense_report(), which asks reports.expenses. An unapproved name is a validation error. The shelter-scoping harness must set request.jwt.claims or it proves nothing (CLAUDE.md, Database migrations). The new card for saving a view to the whole shelter ships with the screen that uses it, in t4, not before."
+   "detail": "First subjects: expenses, residents (arrivals, adoptions, deaths) and clinic visits. SECURITY INVOKER, but each subject asks its card first and refuses in words instead of returning zero; money goes through expense_report(), which asks reports.expenses. An unapproved name is a validation error. The shelter-scoping harness must set request.jwt.claims or it proves nothing (CLAUDE.md, Database migrations). The new card for saving a view to the whole shelter ships with the screen that uses it, in t4, not before.",
+   "done": "2026-12-24"
   },
   {
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "xprpt.t1",
    "text": "The page: choose subject, grouping, measure, time grain and chart type (bar, line, area, donut, table), all kept in the web address",
    "detail": "Offers only subjects the login's cards let it read. shadcn/ui Charts, which brings in Recharts: check what it adds to the page and to the Worker before settling. Every total says what it leaves out, such as bills waiting to be filed. English and Thai, and usable on a phone."
   },
