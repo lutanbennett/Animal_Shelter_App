@@ -2898,8 +2898,7 @@
   {
    "id": "t1",
    "text": "Bring the Pi's test clone up to main with deploy-pi.sh --env test, and read /api/version back",
-   "state": "buildable",
-   "since": "2026-12-19",
+   "done": "2026-12-24",
    "detail": "Test only, never production."
   },
   {
