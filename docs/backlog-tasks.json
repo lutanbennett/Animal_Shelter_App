@@ -1474,6 +1474,12 @@
    "state": "lutan",
    "since": "2026-12-23",
    "blockedBy": "blimp.t52"
+  },
+  {
+   "id": "t66",
+   "text": "Review the deposit invoices the bills upload loaded, once reporting is set up. Lutan, 2026-12-24: deposits go in as standalone rows unless they can be matched (the loader folds a deposit into its bill when it can, and otherwise leaves it as its own row). The sheet's LOOK AT? column flags the ones he wants to look at more closely (bills 380, 560, 590, 637, 704, 755 and 764 on the 2026-12-24 sheet), and the sheet's Notes, Prescription and LOOK AT? values are not loaded and need nothing from the loader.",
+   "state": "parked",
+   "since": "2026-12-24"
   }
  ],
  "mtred": [
