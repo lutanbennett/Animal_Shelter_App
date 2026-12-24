@@ -51,4 +51,15 @@ begin
   end if;
 end $$;
 
+grant select, insert, delete on public.login_nav_seen to authenticated;
+grant all on public.login_nav_seen to service_role;
+
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.login_nav_seen;
+    create policy definer_all on public.login_nav_seen for all to rls_definer using (true) with check (true);
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';
