@@ -11,7 +11,7 @@
 | PR | pending: not opened at this commit |
 | Tested by / date | Claude / 2026-12-24 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_PLACEHOLDER |
+| Tested at SHA | 741b3bce6 |
 
 ## 1. Scope and risk
 
