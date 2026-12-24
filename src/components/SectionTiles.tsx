@@ -18,6 +18,8 @@ export type SectionTile = {
    * shows, so filter the list first and a group with no tiles has no heading.
    */
   group?: string;
+  /** Marked new (#nvsix t8); the hub page passes the mark and its dismiss control as `newMark`. */
+  isNew?: boolean;
 };
 
 /**
@@ -28,29 +30,31 @@ export type SectionTile = {
  * Tiles that name a `group` are drawn under its heading, groups in the order
  * they first appear. With no groups it is one grid.
  */
-export function SectionTiles({ tiles }: { tiles: SectionTile[] }) {
+export type NewMark = { label: string; dismissLabel: string; dismiss: (formData: FormData) => Promise<void> };
+
+export function SectionTiles({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
   const groups = new Map<string | undefined, SectionTile[]>();
   for (const tile of tiles) {
     groups.set(tile.group, [...(groups.get(tile.group) ?? []), tile]);
   }
   return [...groups].map(([group, members]) =>
     group === undefined ? (
-      <TileGrid key="" tiles={members} />
+      <TileGrid key="" tiles={members} newMark={newMark} />
     ) : (
       <section key={group} className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{group}</h2>
-        <TileGrid tiles={members} />
+        <TileGrid tiles={members} newMark={newMark} />
       </section>
     ),
   );
 }
 
-function TileGrid({ tiles }: { tiles: SectionTile[] }) {
+function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {tiles.map(({ href, label, description, icon: Icon, phoneNote }) => (
+      {tiles.map(({ href, label, description, icon: Icon, phoneNote, isNew }) => (
+        <div key={href} className="relative">
         <Link
-          key={href}
           href={href}
           className="group flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition hover:bg-surface-hover"
         >
@@ -74,6 +78,16 @@ function TileGrid({ tiles }: { tiles: SectionTile[] }) {
           </span>
           {description && <p className="text-xs text-muted">{description}</p>}
         </Link>
+        {isNew && newMark && (
+          <div className="absolute right-2 top-2 flex items-center gap-1">
+            <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-white">{newMark.label}</span>
+            <form action={newMark.dismiss}>
+              <input type="hidden" name="route" value={href} />
+              <button type="submit" className="rounded px-1 text-xs text-muted hover:text-foreground" aria-label={newMark.dismissLabel} title={newMark.dismissLabel}>×</button>
+            </form>
+          </div>
+        )}
+        </div>
       ))}
     </div>
   );

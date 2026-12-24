@@ -386,6 +386,8 @@ const en = {
   /** The six subject hubs and their two sub-hubs (#nvsix t2): a page of tiles per subject. */
   hubs: {
     openHub: "Open the page for this subject",
+    newPage: "New",
+    dismissNew: "Dismiss the New mark",
     residents: { title: "Residents", subtitle: "The animals in your care: their records, feeding and health." },
     medical: { title: "Medical", subtitle: "Vet visits, medication, vaccines, procedures and blood tests." },
     money: { title: "Money", subtitle: "Bills, donations, suppliers, purchasing and what the shelter spends and earns." },
