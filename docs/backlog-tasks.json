@@ -2138,13 +2138,20 @@
    "id": "t10",
    "state": "buildable",
    "since": "2026-12-21",
-   "text": "Money still printed as baht outside bills and Expenses; save_bill() works untyped tax at 7/107 in SQL; no Australia browser pass",
-   "detail": "From docs/decisions/2026-12-21-tax-and-currency.md (not done list). (1) Pass region.currencyCode to the remaining money formatters (maintenance, cashflow, diets and medicine stock, clinics, deliveries, campaigns, donations screens, dashboard, tax pack) after deciding which are the shelter own money. (2) A migration so save_bill() (0527) reads shelter_region() for an untyped line tax, one migration stream only. (3) Drive bill form, list and Expenses on a disposable second shelter set to Australia, in English and Thai: the stream was refused editing test-shelter-2 region row, so only unit tests prove it."
+   "text": "save_bill() (0527) works an untyped line tax at 7/107 in SQL; it should read shelter_region()",
+   "detail": "One migration (uatch-schema holds the slot): make save_bill() read shelter_region() for an untyped line tax. Money formatters outside bills and Expenses were converted 2026-12-24 (docs/decisions/2026-12-24-money-follows-currency.md)."
   },
   {
    "id": "t11",
    "text": "A country's settings are entered once and assigned to every shelter in that country, instead of being typed again for each one",
    "done": "2026-12-23"
+  },
+  {
+   "id": "t12",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "text": "Drive bill form, bill list and Expenses on a shelter set to Australia, English and Thai",
+   "detail": "Never driven in a browser: editing another shelter's region row was refused twice (2026-12-22, 2026-12-24 not attempted), so only unit tests prove it. Needs a disposable shelter whose region may be set; dev-signin.mjs --shelter, then scripts/lib/driven-session.mjs."
   }
  ],
  "lblsh": [
