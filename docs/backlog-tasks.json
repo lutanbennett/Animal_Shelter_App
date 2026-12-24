@@ -156,17 +156,21 @@
  "9b0vq": [
   {
    "id": "t1",
-   "state": "event",
+   "done": "2026-12-24",
    "text": "Wait for the 1,133 categorised bills to be loaded - that is #blimp's import, not #bcats, which is ticked",
-   "detail": "The bills arrived 2026-12-09 and #bcats, which categorised them, is ticked - so this read as a wait on something finished. The load itself is #blimp, which is open and whose last task is Lutan reviewing the shape before any production load. Re-aim here if the forecast only needs the numbers in UAT rather than production.",
    "since": "2026-12-09"
   },
   {
    "id": "t2",
-   "state": "buildable",
+   "done": "2026-12-24",
    "text": "Then forecast against actuals, and a per-clinic visit average",
-   "blockedBy": "9b0vq.t1",
    "since": "2026-12-09"
+  },
+  {
+   "id": "t3",
+   "state": "event",
+   "text": "Read the forecast-against-actual table on production, where the real bills are loaded (878 bills, 128 visits), and judge the flat vet estimate and diet quantities. A per-clinic visit average was not built: on dev only 1 of 42 visits has both a clinic and a cost. Revisit when production shows several costed visits per clinic.",
+   "since": "2026-12-24"
   }
  ],
  "ainav": [

@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Cashflow: a new table compares each of the last six months’ forecast with what was actually billed, so you can see whether the estimates are close. It shows only to a login that can also see Expenses.",
   "Report explorer: Blood tests is now a subject. Count tests by month, by test type, by species or by the vet who saw the animal, and open the tests behind a bar. It shows only to a login that can see blood tests.",
   "Expenses page: the total now counts every bill line in the year. A year with more than 1,000 lines used to show a total that was too low.",
   "A page added in a release now appears in its hub in your menu, marked New, even if you have rearranged your layout. Press the x on the mark, or move the page yourself, and the mark goes.",
