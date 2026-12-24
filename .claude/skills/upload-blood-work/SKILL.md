@@ -49,6 +49,10 @@ is missing, use test and say so.
 `… upload-blood-work.mjs stage`. It copies each waiting report to this PC and
 prints its `localPath`. Nothing waiting: say so and stop.
 
+Reports already on this PC (the user gave you a folder) skip this step: read them
+where they are, and in the plan give `"file": { "path": "<full path>", "name": "<file name>" }`
+instead of an id. Nothing is moved afterwards.
+
 ## 2. Read every report before asking anything
 
 Open each `localPath` with Read, which shows a PDF or a photo as it is. A

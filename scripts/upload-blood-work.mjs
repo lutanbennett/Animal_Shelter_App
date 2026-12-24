@@ -33,7 +33,8 @@
 //
 // THE PLAN (load --plan):
 //   {
-//     "file":    { "id": "<drive id in the inbox>", "name": "<file name>" },
+//     "file":    { "id": "<drive id in the inbox>", "name": "<file name>" }
+//              or { "path": "<a report on this PC>", "name": "<file name>" }: no inbox, nothing to move afterwards
 //     "resident": "R-0062",
 //     "date":     "2026-09-29",               the collection date on the report
 //     "visit":    left out when no visit was recorded: none is made, the tests have none
@@ -56,11 +57,13 @@
 // lab_report_reads row keeping what was read beside what was saved. Every row
 // takes the resident's shelter. created_by and the audit actor are the --as person.
 //
-// DRIVE. Test and live share one Drive (the BWM account), so only --env
-// production touches it: it copies the report into the resident's
-// Residents/<Name> (<code>)/Blood Tests/<YYYYMMDD>/ folder — where the app's own
-// upload puts it — attaches the copy, and only after the database has committed
-// moves the original from the inbox to "Loaded into system". If the database
+// DRIVE. TWO accounts. The inbox is on the BWM account (the environment's own). The
+// resident's folder is on the account the APP uses for the shelter
+// (scripts/lib/shelter-drive.mjs), so only --env production touches it: it uploads
+// the report into Residents/<Name> (<code>)/Medical/<yyyy>/<MMDD>/, where the app's
+// own upload puts it, attaches that, and only after the database has committed
+// moves the original from the inbox to "Loaded into system". A dry run on live
+// proves the account can open the resident's folder. If the database
 // refuses, the copy goes to the Drive trash and the original stays in the inbox.
 // On test the original is attached where it is and nothing on Drive moves, so a
 // trial run leaves the inbox exactly as it was.
@@ -76,7 +79,7 @@
 //   - a plan with no "read": a report's words are not thrown away
 //   - a blood test of the same type already on that date for that resident:
 //     that is how a report loaded twice is caught
-//   - on production, a file that is no longer in the inbox
+//   - on production, a file that is no longer in the inbox (a "path" file has none)
 //
 // The database is reached through the Management API as the owner, like
 // load-residents.mjs and correct-resident.mjs, so row security does not apply.
@@ -85,13 +88,14 @@
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { nearMatchReason, normaliseName } from "../src/lib/residents/near-names.ts";
 import { wrongDatabase } from "./lib/target-db.mjs";
-import { MEDICAL_FOLDER, RESIDENTS_FOLDER } from "../src/lib/google/drive-folders.ts";
+import { checkResidentFolder, driveUpload } from "./lib/visit-docs-drive.mjs";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
 import { comparableRead, flattenFields, readProblems, visitChoice } from "./lib/lab-report-read.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { resolveShelterZone, zoneLine } from "./lib/shelter-zone.mjs";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { basename, extname, join } from "node:path";
 import { ORDERED_PREFIX, matchBillTests, reportTestsSql } from "./lib/bills-bloodtests.mjs";
 import { matchVisit } from "./lib/visit-match.mjs";
 import { fileURLToPath } from "node:url";
@@ -102,6 +106,7 @@ export const FOLDERS = {
   loaded: "1_1F3vebTZ6bp9u9GNvEpbmtD6J0pRzwD",
   noMatch: "1isyTC7XDIdf0s9xtaRKDUWLeFGitl-qw",
 };
+const LOCAL_MIME = { ".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".heic": "image/heic" };
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 // Gitignored (.local/): lab reports name residents and the repo is public.
 const STAGING = fileURLToPath(new URL("../.local/blood-work-inbox/", import.meta.url));
@@ -184,7 +189,7 @@ const readInsert = ({ read, file, actor, attachedId, residentId, saved, typeName
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ---------------------------------------------------------------------------
-// Drive: the app's own OAuth client (GOOGLE_OAUTH_*), the BWM account
+// Drive, the INBOX only: the environment's OAuth client (GOOGLE_OAUTH_*), the BWM account
 // ---------------------------------------------------------------------------
 
 let accessToken;
@@ -230,40 +235,6 @@ async function listChildren(parentId) {
     pageSize: "200",
   });
   return (await drive(`/files?${search}`)).files ?? [];
-}
-
-// Same lookup-by-name as findOrCreateFolder in src/lib/google/drive.ts: the
-// oldest folder of that name wins, so a race never compounds.
-async function findOrCreateFolder(parentId, name) {
-  const escaped = name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  const search = new URLSearchParams({
-    q: `'${parentId}' in parents and name = '${escaped}' and mimeType = '${FOLDER_MIME}' and trashed = false`,
-    fields: "files(id)",
-    orderBy: "createdTime",
-  });
-  const found = (await drive(`/files?${search}`)).files?.[0]?.id;
-  if (found) return found;
-  const created = await drive("/files?fields=id", {
-    method: "POST",
-    headers: { "Content-Type": "application/json; charset=UTF-8" },
-    body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parentId] }),
-  });
-  return created.id;
-}
-
-/** Residents/<Name> (<code>)/Medical/<yyyy>/<MMDD>/, as ensureResidentMedicalFolder builds it. */
-async function bloodTestFolder(resident, isoDate) {
-  let residentFolderId = resident.drive_folder_id;
-  const isNew = !residentFolderId;
-  if (isNew) {
-    if (!env.GOOGLE_DRIVE_ROOT_FOLDER_ID) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
-    const residentsRoot = await findOrCreateFolder(env.GOOGLE_DRIVE_ROOT_FOLDER_ID, RESIDENTS_FOLDER);
-    residentFolderId = await findOrCreateFolder(residentsRoot, `${resident.name.trim().replace(/\//g, "-")} (${resident.resident_code})`);
-  }
-  const medical = await findOrCreateFolder(residentFolderId, MEDICAL_FOLDER);
-  const year = await findOrCreateFolder(medical, isoDate.slice(0, 4));
-  const folderId = await findOrCreateFolder(year, isoDate.slice(5, 7) + isoDate.slice(8, 10));
-  return { folderId, residentFolderId, isNew };
 }
 
 const moveFile = (id, from, to) =>
@@ -395,7 +366,10 @@ async function load() {
   const { file, resident: code, date, visit, tests, read } = plan ?? {};
   problems.push(...readProblems(read));
 
-  if (!file?.id || !file?.name) problems.push("file.id and file.name are required.");
+  if (file?.path && file?.id) problems.push("give file.id (in the inbox) or file.path (on this PC), not both.");
+  if (file?.path && !existsSync(file.path)) problems.push(`there is no file at ${file.path}.`);
+  if (file?.path && !LOCAL_MIME[extname(file.path).toLowerCase()]) problems.push(`${basename(file.path)} is not a PDF or a photo.`);
+  if (!(file?.id || file?.path) || !file?.name) problems.push("file.name and one of file.id or file.path are required.");
   if (!isRealDate(date ?? "")) problems.push(`date "${date}" is not a real YYYY-MM-DD date.`);
   else if (date > shelterToday()) problems.push(`date ${date} is in the future.`);
   if (!Array.isArray(tests) || !tests.length) problems.push("tests must list at least one panel.");
@@ -493,9 +467,11 @@ async function load() {
   }
 
   // The file
-  const meta = await fileMeta(file.id);
+  const local = file.path ? readFileSync(file.path) : null;
+  if (local) file.id = `dev-local:${createHash("sha256").update(local).digest("hex")}`; // on live, replaced by the uploaded file's id
+  const meta = local ? { name: file.name, mimeType: LOCAL_MIME[extname(file.path).toLowerCase()] } : await fileMeta(file.id);
   if (meta.trashed) fail(`The file ${file.name} is in the Drive trash.`);
-  if (live && !(meta.parents ?? []).includes(FOLDERS.inbox)) fail(`The file ${file.name} is no longer in the Blood Work inbox.`);
+  if (live && !local && !(meta.parents ?? []).includes(FOLDERS.inbox)) fail(`The file ${file.name} is no longer in the Blood Work inbox.`);
 
   const summary = {
     resident: `${resident.name} (${resident.resident_code})`,
@@ -516,7 +492,7 @@ async function load() {
   // The name the copy gets, and the one recorded (drive-names.ts). Off production the original is attached where it is, unrenamed.
   const fileName = live ? uploadFileName({ type: resolved.map((r) => r.type.name).join(", "), originalName: meta.name, date }) : meta.name;
   const keep = (attachId) =>
-    readInsert({ read: comparableRead(read, choice), file: { id: file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
+    readInsert({ read: comparableRead(read, choice), file: { id: local ? attachId : file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
 
   // The Management API answers with the last statement's rows, so the counts stay last.
   const write = (attachId, folderUpdate) => `
@@ -542,6 +518,7 @@ async function load() {
     done({
       dryRun: true,
       wouldWrite: summary,
+      ...(live ? { drive: await checkResidentFolder({ env, query, resident }) } : {}),
       rehearsedAndRolledBack: { bloodTests: rows?.blood_test_ids?.length ?? 0, attachments: rows?.attachment_ids?.length ?? 0 },
     });
     return;
@@ -554,30 +531,21 @@ async function load() {
     return;
   }
 
-  // Live: copy into the resident's folder, write, then move the original.
-  const folder = await bloodTestFolder(resident, date);
-  const copy = await drive(`/files/${encodeURIComponent(file.id)}/copy?fields=id`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json; charset=UTF-8" },
-    body: JSON.stringify({ name: fileName, parents: [folder.folderId] }),
-  });
-  const folderUpdate = folder.isNew
-    ? `update residents set drive_folder_id = ${q(folder.residentFolderId)} where id = ${q(resident.id)} and drive_folder_id is null;`
-    : "";
+  // Live: into the resident's folder on the shelter's own account, write, then move the original out of the inbox.
+  const bytes = local ?? (await drive(`/files/${encodeURIComponent(file.id)}?alt=media`, { bytes: true }));
+  const put = await driveUpload({ env, query, resident, date, fileName, mime: meta.mimeType, bytes, kind: "test" });
   let rows;
   try {
-    [rows] = await query(`begin; ${write(copy.id, folderUpdate)} commit;`);
+    [rows] = await query(`begin; ${write(put.id, put.folderUpdate)} commit;`);
   } catch (e) {
-    await drive(`/files/${encodeURIComponent(copy.id)}?fields=id`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json; charset=UTF-8" },
-      body: JSON.stringify({ trashed: true }),
-    }).catch(() => {});
-    fail(`The database refused, so nothing was saved; the copy went to the Drive trash and the original is still in the inbox. ${e.message}`);
+    await put.trash().catch(() => {});
+    fail(`The database refused, so nothing was saved; the uploaded copy went to the Drive trash and the original is untouched. ${e.message}`);
   }
-  await moveFile(file.id, FOLDERS.inbox, FOLDERS.loaded);
-  unstage(file.id);
-  done({ wrote: summary, ...rows, drive: { copiedTo: `Residents/${resident.name} (${resident.resident_code})/Medical/${date.slice(0, 4)}/${date.slice(5, 7)}${date.slice(8, 10)}`, copyId: copy.id, originalMovedTo: "Loaded into system" } });
+  if (!local) {
+    await moveFile(file.id, FOLDERS.inbox, FOLDERS.loaded);
+    unstage(file.id);
+  }
+  done({ wrote: summary, ...rows, drive: { uploadedTo: `Residents/${resident.name} (${resident.resident_code})/Medical/${date.slice(0, 4)}/${date.slice(5, 7)}${date.slice(8, 10)}`, fileId: put.id, original: local ? "left where it is on this PC" : "moved to Loaded into system" } });
 }
 
 /** The shelter a parked report belongs to: no resident says, so configuration does, and it refuses rather than picks. */

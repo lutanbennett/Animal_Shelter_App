@@ -20,8 +20,9 @@
 // /upload-blood-work; both are listed, never filed here. Anything ambiguous comes back as a QUESTION, never a guess.
 // Idempotent: a file already attached (same sha256) is skipped, so a second run makes no second visit or attachment.
 //
-// DRIVE: only --env production touches it (test and live share one Drive): the file is uploaded to the resident's
-// Photos/Medical/<yymm> folder, as the app's own report upload does. On test the attachment references "dev-local:<sha>".
+// DRIVE: only --env production touches it: the file is uploaded to the resident's Photos/Medical/<yyyy> folder, as the app's own report
+// upload does, on the Google account the APP uses for the shelter (scripts/lib/shelter-drive.mjs), never the environment's own. A dry run
+// proves that account can open the folder. On test the attachment references "dev-local:<sha>".
 
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -132,10 +133,9 @@ async function lookup() {
 }
 
 async function putOnDrive(resident, date, fileName, path, hash) {
-  if (!live) return `dev-local:${hash}`;
-  // Production Drive upload mirrors the app's report route (resident folder / Photos / Medical / yyyy).
+  if (!live) return { id: `dev-local:${hash}`, folderUpdate: "", trash: async () => {} };
   const { driveUpload } = await import("./lib/visit-docs-drive.mjs");
-  return driveUpload({ env, resident, date, fileName, path, mime: MIME[extname(path).toLowerCase()] ?? "application/octet-stream" });
+  return driveUpload({ env, query, resident, date, fileName, bytes: readFileSync(path), mime: MIME[extname(path).toLowerCase()] ?? "application/octet-stream" });
 }
 
 async function load() {
@@ -181,14 +181,21 @@ async function load() {
     if (decision.action === "ask") { entry.result = "question"; entry.question = decision.question; continue; }
     if (decision.action === "create" && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(decision.create.at ?? "")) { entry.result = "question"; entry.question = "visit.create.at must be YYYY-MM-DDTHH:MM, shelter time."; continue; }
     const fileName = uploadFileName({ type: "Doctor report", originalName: f.file, date: f.date });
-    const driveId = apply ? await putOnDrive(resident, f.date, fileName, path, hash) : `dev-local:${hash}`;
-    const sql = `select set_config('app.actor', ${q(actor)}, true); ${inShelter(resident.shelter_id)}
-      ${reportWriteSql({ decision, resident, actor, date: f.date, source: "/load-visit-docs", fileName, driveFileId: driveId, hash, zone, note: `Loaded from "${f.file}".` })}`;
+    if (live && !apply) entry.drive = await (await import("./lib/visit-docs-drive.mjs")).checkResidentFolder({ env, query, resident });
+    const put = apply ? await putOnDrive(resident, f.date, fileName, path, hash) : { id: `dev-local:${hash}`, folderUpdate: "" };
+    const sql = `select set_config('app.actor', ${q(actor)}, true); ${inShelter(resident.shelter_id)} ${put.folderUpdate}
+      ${reportWriteSql({ decision, resident, actor, date: f.date, source: "/load-visit-docs", fileName, driveFileId: put.id, hash, zone, note: `Loaded from "${f.file}".` })}`;
     // A person's correction teaches the list (insert only; a name already held is left alone). The plan says "corrected": true only when a
     // person chose this animal for the printed name; the machine's own guess is never saved.
     const learn = shouldLearn(f.printed_name, resident.name, f.corrected === true);
     const learnSql = learn ? `insert into resident_names (shelter_id, printed_name, resident_id, source) values (${q(resident.shelter_id)}, ${q(String(f.printed_name).trim())}, ${q(resident.id)}, 'learned') on conflict do nothing;` : "";
-    const [row] = await query(`begin; ${sql} ${learnSql} ${apply ? "commit" : "rollback"};`);
+    let row;
+    try {
+      [row] = await query(`begin; ${sql} ${learnSql} ${apply ? "commit" : "rollback"};`);
+    } catch (e) {
+      if (apply) await put.trash().catch(() => {});
+      throw e;
+    }
     entry.result = apply ? "filed" : "would file (rehearsed and rolled back)";
     if (learn) entry.remembered = `"${String(f.printed_name).trim()}" remembered as ${resident.name}${apply ? "" : " (rehearsed, rolled back)"}`;
     entry.visit = decision.action === "create" ? "new visit" : decision.visitId;
