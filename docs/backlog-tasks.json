@@ -3073,37 +3073,6 @@
    "detail": "Counts only, no names or contact details. NOT YET TESTED ON PRODUCTION: the conclusion is from the code and from a failed insert on dev. A refused submission stores no row, so logs may be the only trace."
   }
  ],
- "rsslo": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "text": "Measure before changing anything: how many rows the list returns on production, how long the server spends, and how long the client spends. Start at the SERVER - Lutan reports it slow on the iPad and the PC as well, so this is not a phone problem [2026-12-19, dev: 21 residents, so the row count and timing say nothing about production; page now reads 50 rows plus one count. 2026-12-22, dev measurement: the first ~500 ms of the page was getT() and the layout awaiting four reads in a row; now parallel (docs/decisions/2026-12-22-residents-first-wait-parallel-reads.md). STILL OPEN: the production reading - planner to run the residents list query (resident_list_view, no filters, count exact) on production and time /residents server-side on a quiet machine] Also re-time it locally against next start (not next dev) on a quiet PC, with the machine load recorded beside each figure, as #2662 suggested; the dev-server timing it took is not a reading (added with Lutan's yes 2026-12-23).",
-   "since": "2026-12-19",
-   "detail": "The machine-load rule applies (CLAUDE.md, 'Measuring the public site'): never take a timing while a stream is building, and record the load beside every figure. A timing without its machine load is not a reading."
-  },
-  {
-   "id": "t2",
-   "text": "Fix what the measurement blames. LUTAN'S PREFERRED SHAPE, 2026-12-19: \"Maybe paginate at 50\" - take that as the starting design, not as a guess to be talked out of",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t3",
-   "text": "CONFIRMED BY LUTAN ON HIS PHONE, 2026-12-23: 'the residents page is much better now on the phone'. What he judged is the PAGINATION, which is live - PR #2559 (2026-12-19) is in 0.59.3, the release production, test and UAT all run. PR #2662 (2026-12-22, overlapping the reads) was merged AFTER the cut and is NOT live anywhere, so it is further improvement still to come rather than part of what he saw. The question this task asked - does it now feel like the other nav entries - is answered yes.",
-   "done": "2026-12-23"
-  },
-  {
-   "id": "t4",
-   "text": "Prove the export still returns every matching resident after pagination, with no filters set - an automated test, not a look at the file. It shares listQuery with the page, so this is the thing most likely to break quietly",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t5",
-   "since": "2026-12-20",
-   "text": "Settle whether ticking a resident in the list works at phone width, and fix it if it does not",
-   "detail": "PR #2559's follow-up look at 390 px, 2026-12-19: the test's tick never registered, so the ticks-cleared notice was not seen there. NOT ESTABLISHED whether that is the test or a real fault. Settle before the next release: ticking is how residents are chosen for export.",
-   "done": "2026-12-20"
-  }
- ],
  "slgap": [
   {
    "id": "t1",
