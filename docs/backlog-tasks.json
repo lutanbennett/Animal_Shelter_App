@@ -1518,34 +1518,6 @@
    "blockedBy": "bbase.t38"
   }
  ],
- "shcon": [
-  {
-   "id": "t1",
-   "done": "2026-12-11",
-   "text": "Read the bills, deliveries and stock paths first, where three seeds are already known, and write one line per constraint: file, what it demands, what it refuses, whether it looks necessary FOURTH SEED, from Lutan 2026-12-10: an event's advertising artwork cannot be attached while the event is being created, because the gallery hangs off the saved record - so he saves, goes back in and edits. Look for the same shape wherever a file or a child record can only be added after a parent is saved",
-   "since": "2026-12-10"
-  },
-  {
-   "id": "t2",
-   "text": "Widen to clinic visits, maintenance jobs, placements and the resident lifecycle: anything that will not save without a prior record, a reference or a parent",
-   "since": "2026-12-10",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t3",
-   "state": "lutan",
-   "text": "Go through the inventory in a guided session, one at a time, and rule on each",
-   "since": "2026-12-10",
-   "detail": "GUIDED SESSION STARTED 2026-12-24, the nine re-checked against the code that day. GONE ALREADY: 1 (artwork can be chosen while creating an event), 2 (\"Something else\" is on the first step of a delivery), the on-site half of 7 (#cvopt). NO CHANGE NEEDED: 8 and 9. RULED: 5 and 6, size and starting diet may be blank at intake; Lutan: \"ok they can be blank, if size is not set the calculation should be their diet based on medium size, that gives us the average\"; the animal still shows as size not set. 4, a maintenance job may have no enclosure or zone, with a short typed place instead (Lutan: \"Yes, allow it\"). STILL TO RULE: 3 (bill category capitals on import) and what is left of 7 (a visit to a vet who is not on the clinic list)."
-  },
-  {
-   "id": "t4",
-   "state": "buildable",
-   "text": "File each ruling that needs work as its own backlog item, as #bkind was; build no fixes under this item",
-   "since": "2026-12-10",
-   "blockedBy": "shcon.t3"
-  }
- ],
  "phorg": [
   {
    "id": "t1",
@@ -3514,6 +3486,52 @@
    "state": "buildable",
    "since": "2026-12-24",
    "detail": "bill_kinds.label is one free-text column not registered in translatable_labels (docs/decisions/2026-12-24-thai-year-one-calendar.md). Use the normal label path, not a dictionary lookup on the key, which would override what a shelter typed."
+  }
+ ],
+ "intkb": [
+  {
+   "id": "t1",
+   "text": "Migration: record_intake() accepts a blank diet and a blank size, and every database function that works out a meal or a forecast treats a missing size as medium",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "detail": "Find them all first: anything that reads residents.size or the portion by size. Old callers must keep working."
+  },
+  {
+   "id": "t2",
+   "text": "The intake form: size and diet optional, with a line saying a missing size is fed as medium; the resident page says size not set, or no diet set, with a way to fill it in",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "blockedBy": "intkb.t1"
+  },
+  {
+   "id": "t3",
+   "text": "The feeding list and the food forecast: use medium when size is missing, and show an animal with no diet at the top as no diet set",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "blockedBy": "intkb.t1"
+  }
+ ],
+ "jbplc": [
+  {
+   "id": "t1",
+   "text": "Establish what the database allows (a job row with neither enclosure nor zone, and its policies and views), and add a column for the typed place",
+   "state": "buildable",
+   "since": "2026-12-24"
+  },
+  {
+   "id": "t2",
+   "text": "The job form, the list, the board and the filters: the typed place, shown under Elsewhere, in English and Thai",
+   "state": "buildable",
+   "since": "2026-12-24",
+   "blockedBy": "jbplc.t1"
+  }
+ ],
+ "imcap": [
+  {
+   "id": "t1",
+   "text": "Match categories and place names without regard to capitals, asking when two stored names differ only by them, with a test for each case",
+   "state": "buildable",
+   "since": "2026-12-24"
   }
  ]
 }

@@ -275,7 +275,6 @@
   "blimp": "Importer for the 1,100 bills",
   "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
-  "shcon": "Constraints shelters cannot meet",
   "tnstl": "Shelter lookup cache TTL",
   "phorg": "Original-size photos never cached",
   "bbase": "Base data before the bills upload",
@@ -373,5 +372,8 @@
   "imone": "One-off vaccines cannot save",
   "exrcp": "Expenses page under-reports total",
   "cvcol": "Hide empty Covers column",
-  "thpol": "Thai pages mix calendars"
+  "thpol": "Thai pages mix calendars",
+  "intkb": "Admit without size or diet",
+  "jbplc": "Maintenance jobs without a place",
+  "imcap": "Bill import ignores capitals"
 }
