@@ -310,7 +310,8 @@
    "state": "buildable",
    "text": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE on",
    "blockedBy": "stgor.t1",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "detail": "Not before #crshd t8 (CR-20): past 1,000 upload rows the sweep would bin files that are still waiting."
   }
  ],
  "z04wr": [
@@ -3077,143 +3078,128 @@
  "crshd": [
   {
    "id": "t1",
-   "text": "Lutan reviews this list and decides which items to work on. Check each against the open backlog for a duplicate before it is started.",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Lutan reviewed this list on 2026-12-24 and approved all 19 to build, in the order below ('Approve all 19'). A finding that needs a real choice still comes back to him",
+   "done": "2026-12-24"
+  },
+  {
+   "id": "t18",
+   "text": "CR-49: When staff type the first name to publish with an adopter's news, every small letter 's' disappears",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t17",
+   "text": "CR-48: A temporary extra role cannot be given an end date, so every cover stays until someone remembers to remove it",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t16",
+   "text": "CR-42: Security page: doctor links must stay inside the shelter, and \"create a doctor\" must work (detail kept privately)",
+   "state": "buildable",
    "since": "2026-12-23"
   },
   {
    "id": "t2",
    "text": "CR-03: Upload centre: check which stored file was uploaded (security; detail kept privately)",
    "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t19",
+   "text": "CR-50: Shop product form: check the photo is one of the shop's own pictures (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t20",
+   "text": "CR-54: Website proposals: limit what a proposal may change (security; detail kept privately)",
+   "state": "buildable",
+   "since": "2026-12-23"
   },
   {
    "id": "t3",
    "text": "CR-04: The public \"send us news\" form can be fooled into treating a stranger as a known adopter",
    "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "since": "2026-12-23"
   },
   {
    "id": "t4",
    "text": "CR-05: \"Email me a sign-in link\" can be pressed without limit",
    "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "since": "2026-12-23"
   },
   {
    "id": "t5",
    "text": "CR-06: The public \"report an animal\" form has no protection against automated junk",
    "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t6",
-   "text": "CR-07: Staff are shown the database's technical error text in 194 places",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t7",
-   "text": "CR-08: Security screens load every sign-in on the whole platform each time",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t8",
-   "text": "CR-20: A daily clean-up job could bin uploads that are still waiting to be filed",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t9",
-   "text": "CR-25: Automatic tests do not cover the code that makes typed text safe (#wrtst is closed and did not add these; CR-01 adds the first one)",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "since": "2026-12-23"
   },
   {
    "id": "t10",
    "text": "CR-28: Several working lists would silently leave records out once a table passes 1,000 rows, starting with stock counts and the medication list",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "detail": "Same fault as #exrcp (Expenses, fixed 2026-12-24): copy its paging. Start with the medication and feeding lists and the stock counts."
+  },
+  {
+   "id": "t13",
+   "text": "CR-36: The \"database is in step\" health check will start raising a false alarm, probably around late February 2027",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t14",
+   "text": "CR-37: A vet visit change that fails to reach Google Calendar the first time is never sent again",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t12",
+   "text": "CR-35: A vet visit's time depends on which server happens to answer",
+   "state": "buildable",
+   "since": "2026-12-23"
+  },
+  {
+   "id": "t8",
+   "text": "CR-20: A daily clean-up job could bin uploads that are still waiting to be filed",
+   "state": "buildable",
+   "since": "2026-12-23",
+   "detail": "The remove switch is still off, so nothing is being binned; this has to land before #stgor t2 turns it on."
   },
   {
    "id": "t11",
    "text": "CR-34: Keep one shelter's website from acting on another shelter's app (security; detail kept privately)",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t12",
-   "text": "CR-35: A vet visit's time depends on which server happens to answer",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t13",
-   "text": "CR-36: The \"database is in step\" health check will start raising a false alarm, probably around late February 2027",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t14",
-   "text": "CR-37: A vet visit change that fails to reach Google Calendar the first time is never sent again",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "blockedBy": "crmst.t2",
+   "detail": "After CR-01, which removes the only known way to use it."
   },
   {
    "id": "t15",
    "text": "CR-39: A shelter's Admin sees activity totals for the whole platform on the System status page",
    "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "since": "2026-12-23"
   },
   {
-   "id": "t16",
-   "text": "CR-42: Security page: doctor links must stay inside the shelter, and \"create a doctor\" must work (detail kept privately)",
+   "id": "t7",
+   "text": "CR-08: Security screens load every sign-in on the whole platform each time",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "detail": "Do it with CR-02 (crmst t3): the same read."
   },
   {
-   "id": "t17",
-   "text": "CR-48: A temporary extra role cannot be given an end date, so every cover stays until someone remembers to remove it",
+   "id": "t6",
+   "text": "CR-07: Staff are shown the database's technical error text in 194 places",
    "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "since": "2026-12-23"
   },
   {
-   "id": "t18",
-   "text": "CR-49: When staff type the first name to publish with an adopter's news, every small letter 's' disappears",
+   "id": "t9",
+   "text": "CR-25: Automatic tests do not cover the code that makes typed text safe (#wrtst is closed and did not add these; CR-01 adds the first one)",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t19",
-   "text": "CR-50: Shop product form: check the photo is one of the shop's own pictures (security; detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
-  },
-  {
-   "id": "t20",
-   "text": "CR-54: Website proposals: limit what a proposal may change (security; detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "blockedBy": "crshd.t1"
+   "detail": "CR-01, CR-04 and CR-49 each bring their own test; this is the rest."
   }
  ],
  "crcld": [
