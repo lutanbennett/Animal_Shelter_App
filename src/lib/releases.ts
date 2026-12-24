@@ -76,6 +76,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Feed Special Diets shows its list again, instead of \"Couldn't load the special diets\".", cards: ["view_medical", "medical_records"] },
+  { text: "An animal's Edit page shows the enclosure it is in again. It had been blank; no animal was moved by it.", cards: ["residents"] },
 ];
 
 /** Newest first. */

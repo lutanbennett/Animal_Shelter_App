@@ -96,7 +96,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
     supabase
       .from("special_diet_list")
       .select(
-        "resident_diet_id, resident_id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour, diet_type_id, diet_name, diet_unit, meals_per_day, daily_quantity, notes, round_keys, ingredient_name, ",
+        "resident_diet_id, resident_id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour, diet_type_id, diet_name, diet_unit, meals_per_day, daily_quantity, notes, round_keys, ingredient_name",
       )
       .returns<Row[]>(),
     // The shelter's order of zones and enclosures (Settings), for the groups below.
