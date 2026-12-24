@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "More of the app is now in Lao: clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the resident list and hub, the hospital pages, the area hubs and What is waiting. It is still a machine draft that no Lao speaker has read, and every other screen stays in English.",
   { text: "Website → Contact: a new Languages card lets a shelter tick Lao beside English and Thai, so the Translations page offers Lao drafts. English is always kept. Typed Lao is now recognised as Lao.", cards: ["website"] },
   "Lao is now offered beside English and Thai in the language switch (ລາວ). The Lao is a machine draft that no Lao speaker has read: it covers the menu, the common buttons and the Log Weight page, and every other screen stays in English until it is translated.",
   "Donations: the list of receipts not yet saved to Drive can now be narrowed to a date range, or to a financial year (add fy=2026 to the address). The year starts in the month set for the shelter’s country: January for Thailand, July for Australia.",
