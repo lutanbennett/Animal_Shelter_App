@@ -9,7 +9,7 @@
 |---|---|
 | Feature | Resident page links to its origin story (#ostry t3) |
 | Backlog item | #ostry t3 |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
+| Branch / worktree | `claude/ostry-resident-story` @ `C:\Development\Animal_Shelter_ostry-resident-story` |
 | Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
 | PR | see PR |
 | Tested by / date | Claude, 2026-12-23 |

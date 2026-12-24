@@ -2,6 +2,10 @@
   "about": "since_commit is a COMMIT SHA (a git ref, never a date): plans added or changed after that commit are re-read at every cut, so reading it as a date silently hides older plans (#dnsin). check-deferred-notes.mjs refuses anything that is not a hex sha. Answers for deferred release notes from earlier releases (#dfnrg). settled: nothing is owed. waiting: a step is still open. Anything not here, from the commit 'since_commit' on, is listed at every cut.",
   "since_commit": "acc5fd5e46559f85f5105f36a2325405b0d13aac",
   "settled": {
+    "docs/test-plans/drop-th-columns.md": "Never owed (release manager, 2026-12-24, the 0.59.3 answer written down): 0600 went on production in 0.59.3 and nothing visible changed.",
+    "docs/test-plans/time-zone-step-4.md": "Never owed (release manager, 2026-12-24, the 0.59.3 answer written down): 0599 went on production in 0.59.3; every shelter is Asia/Bangkok and no screen edits it.",
+    "docs/test-plans/uat-drive-placeholder-unique.md": "Never owed (release manager, 2026-12-24, the 0.59.3 answer written down): an operator copy into UAT; no shelter user, Admin or product administrator sees a change on production.",
+    "docs/test-plans/pi-swap.md": "Never owed (release manager, 2026-12-24): a Pi set-up and deploy script; its own reason says nobody using the app would see it.",
     "docs/test-plans/slip-duplicates-doors.md": "Never owed (release manager, 2026-12-21): it fixes the still-unreleased slip transaction ID from #2598, whose own note ships in 0.59.1, so the fix is covered by that note and needs none of its own.",
     "docs/test-plans/emhld-timer.md": "Never owed (release manager, 2026-12-21, the same reading as the 0.59.0 cut): the first half settles it, nobody sees held files filing themselves sooner, and the Worker deploy that closed the second half shipped in 0.59.0 and changed nothing a user could notice.",
     "docs/test-plans/trial-host-actions.md": "Stale (release manager, 2026-12-07): a host-matching rule only, no page or wording changed; 0.54.0 already told Admin about the trial console presses.",
