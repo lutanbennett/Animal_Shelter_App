@@ -207,7 +207,7 @@ if (argv.includes("--visits")) {
       query(`select id, name from procedure_types where ${S}`),
       query(`select resident_id, procedure_type_id, date::text as date from procedures where ${S}`),
     ]);
-    procedurePlan = planProcedures({ good: r.good, entries, lines, types: ptypes, existing, deceased: new Set(diedOn.keys()) });
+    procedurePlan = planProcedures({ good: r.good, entries, lines, types: ptypes, existing, deceased: diedOn });
     if (procedurePlan.typeFailures.length) stop("the procedure column names no procedure type (use a type's exact name) at row(s): " + procedurePlan.typeFailures.join(", "));
   }
   if (visitPlan.codeFailures.length) stop("a resident code in the lines file matches no resident, at row(s): " + visitPlan.codeFailures.join(", "));
