@@ -3771,8 +3771,7 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-23",
+   "done": "2026-12-24",
    "text": "When a bill is typed by hand, offer the quantity read from the description as a one-tap suggestion that can be skipped",
    "detail": "'20kg x 7' offers '7 bags of 20 kg, 140 kg?'. Skipping it still saves the bill. Taking it makes the delivery and links the line, so check first that the goods were not already received on the delivery screen, or stock is counted twice."
   },

@@ -55,6 +55,10 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
     supabase.auth.getUser(),
   ]);
   const deposits = await loadOpenDeposits(supabase);
+  // #bagcs t3: the items an accepted quantity may be delivered to; the same read the Deliveries screen's action asks (stock.delivery).
+  const stockItems = can(perms, "stock.delivery")
+    ? ((await supabase.from("stock_diet_types").select("id, name, unit").order("name").returns<{ id: string; name: string; unit: string }[]>()).data ?? [])
+    : [];
   const declared = kindsBySupplier(declaredResult.data ?? []);
   const residents = (residentsResult.data ?? []) as { id: string; name: string; thai_name: string | null }[];
   return {
@@ -72,6 +76,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
         label: [formatDate(v.appointment_date, locale), v.clinic_name && labelOr(v.clinic_labels, "name", locale, v.clinic_name)].filter(Boolean).join(" · "),
       })),
       deposits,
+      stockItems,
       payees: payeesResult.payees,
       me: me.data.user?.id ?? "",
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),

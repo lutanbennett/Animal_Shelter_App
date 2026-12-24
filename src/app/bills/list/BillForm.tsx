@@ -19,6 +19,7 @@ import { useIPaid } from "@/lib/bills/paid-memory";
 import type { Payee } from "@/lib/bills/payer";
 import { LookalikeWarning } from "../LookalikeWarning";
 import { findLookalikeBills, findRepeatInvoice, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
+import { readPackText, UNIT } from "@/lib/bills/pack-reading.mjs";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 const inputClass =
@@ -39,6 +40,8 @@ export type FormOptions = {
   me: string;
   /** Open deposits a Deposit line may settle (any supplier). */
   deposits: { id: string; supplierId: string; date: string; balance: number }[];
+  /** #bagcs t3: stock items an accepted quantity can be delivered to; empty unless the login may record a delivery (stock.delivery). */
+  stockItems?: { id: string; name: string; unit: string }[];
 };
 
 const NO_READING = { opening: "", closing: "", units: "", label: "", rate: "" };
@@ -282,8 +285,23 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
                 </label>
                 <label className={labelClass}>
                   {b.description}
-                  <input name="line-description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} className={inputClass} />
+                  <input name="line-description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value, stockItemId: "" })} className={inputClass} />
                 </label>
+                {(() => {
+                  // #bagcs t3: the quantity read from the description, offered and never required. Left on "Not now" nothing is stored.
+                  const pack = (options.stockItems?.length ?? 0) > 0 ? readPackText(l.description) : null;
+                  const fits = pack ? (options.stockItems ?? []).filter((it) => { const a = (UNIT as Record<string, [string, number]>)[pack.unit]; const c = (UNIT as Record<string, [string, number]>)[it.unit.trim().toLowerCase()]; return a && c && a[0] === c[0]; }) : [];
+                  if (!pack || fits.length === 0) return null;
+                  return (
+                    <label className={labelClass}>
+                      {b.packSuggest.replace("{n}", String(pack.count)).replace("{size}", `${pack.size} ${pack.unit}`)}
+                      <select name="line-stock-item" value={l.stockItemId ?? ""} onChange={(e) => setLine(i, { stockItemId: e.target.value })} className={inputClass}>
+                        <option value="">{b.packNotNow}</option>
+                        {fits.map((it) => <option key={it.id} value={it.id}>{it.name}</option>)}
+                      </select>
+                    </label>
+                  );
+                })()}
                 {kindOf(l.kindId)?.key === "deposit" && (
                   <label className={labelClass}>
                     {b.settles}
