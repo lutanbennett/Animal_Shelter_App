@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { formatBaht, formatDate, formatMonth, todayIso } from "@/lib/format";
+import { formatBaht, formatDate, formatMonth, formatYear, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { expenseYear } from "@/lib/bills/expense-year";
@@ -235,7 +235,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
           {c.previousYear}
         </Link>
         <span className="font-medium text-foreground">
-          {c.year} {year}
+          {c.year} {formatYear(year, locale)}
         </span>
         {year < thisYear && (
           <Link href={href(year + 1, view)} className="text-primary underline">

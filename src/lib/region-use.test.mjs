@@ -29,7 +29,7 @@ test("Australia with GST at 10: the word and the rate follow, in both languages"
   assert.equal(e.page.vat, "GST on the invoice (AUD, blank if none)");
   assert.equal(e.page.vatCheck("9.09"), "10% GST would be 9.09. Type what the invoice says: it may differ (part-exempt goods).");
   const t = fillShelterNames(th, names, au).bills;
-  assert.equal(t.page.vat, "GSTในใบแจ้งหนี้ (AUD เว้นว่างถ้าไม่มี)");
+  assert.equal(t.page.vat, "GST ในใบแจ้งหนี้ (AUD เว้นว่างถ้าไม่มี)");
   assert.equal(t.entry.lineVat, "GST (AUD)");
 });
 

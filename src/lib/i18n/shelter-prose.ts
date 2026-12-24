@@ -34,7 +34,7 @@ export function fillRegionWords(s: string, r: ProseRegion): string {
   const name = r.taxName ?? "VAT";
   return s
     .split("{taxRate}").join(String(r.taxRate ?? 7))
-    .split("{taxTh}").join(name === "VAT" ? "ภาษีมูลค่าเพิ่ม" : name)
+    .split("{taxTh}").join(name === "VAT" ? "ภาษีมูลค่าเพิ่ม" : `${name} `)
     .split("{tax}").join(name)
     .split("{moneyTh}").join(r.currencyCode === "THB" ? "บาท" : r.currencyCode)
     .split("{money}").join(r.currencyCode === "THB" ? "baht" : r.currencyCode);
