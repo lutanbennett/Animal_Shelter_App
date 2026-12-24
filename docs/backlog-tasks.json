@@ -361,7 +361,7 @@
    "text": "Check the true answers for the 13 real documents against the papers themselves",
    "state": "lutan",
    "since": "2026-12-20",
-   "detail": "From PR #2568. The answers were read by Claude, not by a person, and nothing the shelter recorded matched the files. They are in .local/extraction-real-PERSONAL-DATA in the main checkout. One receipt shows two possible totals."
+   "detail": "From PR #2568. The answers were read by Claude, not by a person, and nothing the shelter recorded matched the files. They are in .local/extraction-real-PERSONAL-DATA in the main checkout. The receipt with two possible totals is SETTLED by Lutan 2026-12-24, and it is the rule for every receipt with a discount: the total is the amount paid after the discount, and the discount is its own negative line. The answer file is corrected, so the 2026-12-20 scores for that one total are reversed. The other 12 are still to check with him."
   },
   {
    "id": "t10",
@@ -2949,9 +2949,8 @@
   {
    "id": "t2",
    "text": "Fold the accumulated narrative on the small stories - prose piled on items with one or two open tasks",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "detail": "THE LARGER HALF OF THE WEIGHT, AND THE HALF LUTAN DID NOT GUESS. Worst first: bbase 65,384 chars with 3 open tasks of 39; mzu7v 27,245 with 1 of 2; qr3dp 22,162 with 2 of 6; drtre 21,074 with 2 of 14; dnsgp 19,544 with 1 of 3; fbrow 18,991 with 1 of 1; updct 18,758 with 2 of 2; pcost 14,614 with 2 of 2. These are not big stories, they are small stories under years of dated notes. THE FIX IS LUTAN'S OWN ANTI-BLOAT RULE (\"There was only one action on that backlog item when I checked it, why are there now more\"): fold the dated notes into ONE, cut superseded passages in place rather than appending a further one, and move long measurement write-ups into docs/decisions/ with the item pointing at them. DO NOT SPLIT THESE - several items each still dragging the same narrative is worse than one. Keep what a reader needs to act: what the outcome is, what was measured, what was ruled out. GROOMING WORK, BACKLOG MANAGER, NOT A STREAM. FOLDED 2026-12-24 (PR #2738, decision files docs/decisions/2026-12-24-fold-*.md): pl7aq, kxksr, y1dqu, updct, pcost. STILL TO FOLD (sizes 2026-12-24): bldat 8691, qr3dp 8222, drtre 8082, mzu7v 7682, intpl 7648, rcchn 7096, u2bo6 6939, mrmlt 6631, dnsgp 6607."
+   "done": "2026-12-24",
+   "detail": "THE LARGER HALF OF THE WEIGHT, AND THE HALF LUTAN DID NOT GUESS. Worst first: bbase 65,384 chars with 3 open tasks of 39; mzu7v 27,245 with 1 of 2; qr3dp 22,162 with 2 of 6; drtre 21,074 with 2 of 14; dnsgp 19,544 with 1 of 3; fbrow 18,991 with 1 of 1; updct 18,758 with 2 of 2; pcost 14,614 with 2 of 2. These are not big stories, they are small stories under years of dated notes. THE FIX IS LUTAN'S OWN ANTI-BLOAT RULE (\"There was only one action on that backlog item when I checked it, why are there now more\"): fold the dated notes into ONE, cut superseded passages in place rather than appending a further one, and move long measurement write-ups into docs/decisions/ with the item pointing at them. DO NOT SPLIT THESE - several items each still dragging the same narrative is worse than one. Keep what a reader needs to act: what the outcome is, what was measured, what was ruled out. GROOMING WORK, BACKLOG MANAGER, NOT A STREAM. FOLDED 2026-12-24 (PR #2738, decision files docs/decisions/2026-12-24-fold-*.md): pl7aq, kxksr, y1dqu, updct, pcost. STILL TO FOLD (sizes 2026-12-24): bldat 8691, qr3dp 8222, drtre 8082, mzu7v 7682, intpl 7648, rcchn 7096, u2bo6 6939, mrmlt 6631, dnsgp 6607. ALL FOLDED 2026-12-24: the nine remaining stories (PR #2740, docs/decisions/2026-12-24-fold-*.md)."
   },
   {
    "id": "t3",
@@ -3609,6 +3608,14 @@
    "state": "buildable",
    "since": "2026-12-24",
    "detail": "No database change. The heading and the cell in both the dated rows and the month-only rows go together, or the columns shift."
+  }
+ ],
+ "thpol": [
+  {
+   "id": "t1",
+   "text": "Make the year one calendar per page, add the missing space in the GST label, and translate the two type names; check each on screen in Thai on a Thai shelter and an Australian one",
+   "state": "buildable",
+   "since": "2026-12-24"
   }
  ]
 }

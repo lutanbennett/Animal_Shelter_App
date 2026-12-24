@@ -375,5 +375,6 @@
   "xprpt": "Self-service report explorer",
   "imone": "One-off vaccines cannot save",
   "exrcp": "Expenses page under-reports total",
-  "cvcol": "Hide empty Covers column"
+  "cvcol": "Hide empty Covers column",
+  "thpol": "Thai pages mix calendars"
 }
