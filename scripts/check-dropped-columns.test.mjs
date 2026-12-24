@@ -11,7 +11,8 @@
 // docs/decisions/2026-12-23-string-column-lists-are-unchecked.md
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scanQueryColumns } from "./lib/query-columns.mjs";
 
@@ -55,4 +56,29 @@ test("no query in src/ names a column a migration dropped", () => {
   assert.ok(lists > 500, `only ${lists} select lists were read from src/, so the scan is broken, not clean`);
   const hits = uses.filter((u) => dropped.has(`${u.table}.${u.column}`)).map((u) => `${u.where}: ${u.table}.${u.column} (${u.kind}) was dropped by ${dropped.get(`${u.table}.${u.column}`)}`);
   assert.deepEqual(hits, [], "a query names a dropped column; the read will fail with 42703 and the page will not load");
+});
+
+// 2026-12-24: 0.59.2 shipped two lists ending in ", " (Medical, Diets and a resident's Edit page). PostgREST answers
+// "failed to parse select parameter" and returns nothing, though every column named exists.
+test("scanQueryColumns: a stray comma is malformed wherever it sits; blank lists and empty embeds are not", () => {
+  const root = mkdtempSync(join(tmpdir(), "query-columns-"));
+  try {
+    mkdirSync(join(root, "src"));
+    writeFileSync(join(root, "src/a.ts"), [
+      'db.from("t").select("a, b, ");',
+      'db.from("t").select("a,, b");',
+      'db.from("t").select("a, rel(b, )");',
+      'db.rpc("f").select("a, ");',
+      'db.from("t").select("a, b, rel(c, d)");',
+      'db.from("t").select("a, rel()");',
+      'db.from("t").select("");',
+    ].join("\n"));
+    assert.deepEqual(scanQueryColumns(root).malformed, ["src/a.ts:1", "src/a.ts:2", "src/a.ts:3", "src/a.ts:4"]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("no select list in src/ has a stray comma", () => {
+  assert.deepEqual(scanQueryColumns(process.cwd()).malformed, [], "PostgREST refuses the whole read: remove the empty item");
 });

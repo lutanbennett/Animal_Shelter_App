@@ -7,7 +7,8 @@ import ts from "typescript";
 
 /**
  * Every column named in a `.from("<table>")` chain under <root>/src.
- * Returns { uses: [{ where, table, column, kind, embedded }], unread: [string], lists: number }.
+ * Returns { uses: [{ where, table, column, kind, embedded }], unread: [string], lists: number, malformed: [string] }.
+ * `malformed` names each select list with an empty item (a stray comma): PostgREST refuses the whole read.
  * `embedded` is true when `table` was read from an embedded relation's name (`rel(cols)`), which may be a
  * foreign-key hint and not a table: the caller decides, knowing the tables.
  */
@@ -15,6 +16,7 @@ export function scanQueryColumns(root) {
   const srcDir = join(root, "src");
   const uses = [];
   const unread = [];
+  const malformed = [];
   let lists = 0;
   function walk(dir, out = []) {
     for (const name of readdirSync(dir)) {
@@ -108,11 +110,17 @@ export function scanQueryColumns(root) {
       if (ch === "," && depth === 0) { out.push(cur); cur = ""; } else cur += ch;
     }
     out.push(cur);
-    return out.map((x) => x.trim()).filter(Boolean);
+    return out.map((x) => x.trim());
+  }
+
+  /** True when a list, or one nested in it, has an empty item. Wholly blank is legal: `select("")`, `rel()`. */
+  function hasEmptyItem(list) {
+    if (!list.trim()) return false;
+    return splitTop(list).some((item) => !item || (item.includes("(") && hasEmptyItem(item.slice(item.indexOf("(") + 1, item.lastIndexOf(")")))));
   }
   
   function readSelect(list, table, where, embedded) {
-    for (const item of splitTop(list)) {
+    for (const item of splitTop(list).filter(Boolean)) {
       const paren = item.indexOf("(");
       if (paren >= 0) {
         // an embedded relation: `alias:rel!hint(cols)`
@@ -158,6 +166,8 @@ export function scanQueryColumns(root) {
           const table = tableOfChain(node.expression.expression, file);
           const line = sf.getLineAndCharacterOfPosition(node.expression.name.getStart()).line + 1;
           const where = `${rel}:${line}`;
+          // every select, an rpc's rows included: the parser refuses the comma before it looks at any table
+          if (method === "select" && node.arguments.length > 0 && hasEmptyItem(stringOf(node.arguments[0], file) ?? "")) malformed.push(where);
           if (typeof table === "string") {
             if (method === "select") {
               if (node.arguments.length > 0) {
@@ -189,5 +199,5 @@ export function scanQueryColumns(root) {
     };
     visit(sf);
   }
-  return { uses, unread, lists };
+  return { uses, unread, lists, malformed };
 }
