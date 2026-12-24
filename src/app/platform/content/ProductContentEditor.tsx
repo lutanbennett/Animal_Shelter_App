@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { LabelInputs } from "@/components/LabelInputs";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -12,7 +13,7 @@ import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { PRODUCT_KEY_RE, PRODUCT_PAGE_RE } from "@/lib/site/product-content";
 import { deleteProductContent, removeProductPhoto, saveProductContent, uploadProductPhoto } from "./actions";
 
-export type ContentRow = { page: string; key: string; en: string; th: string; thStatus?: string | null; driveFileId: string | null; inert: boolean };
+export type ContentRow = { page: string; key: string; en: string; th: string; /** Approved text per listed language (#mulng t11). */ tr?: Record<string, string>; thStatus?: string | null; driveFileId: string | null; inert: boolean };
 
 const field = "min-h-9 w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground";
 const btn = "min-h-11 rounded border border-border bg-surface px-3 py-1 text-sm font-medium text-foreground hover:text-primary disabled:opacity-50 md:min-h-9";
@@ -277,11 +278,10 @@ function LineRow({
           {c.english}
           <textarea className={field} rows={rowsFor(draft.en)} value={draft.en} readOnly={!editable} onChange={(e) => onEdit("en", e.target.value)} name={`en:${row.page}:${row.key}`} />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-muted">
-          {c.thai}
-          <textarea className={field} rows={rowsFor(draft.th)} value={draft.th} readOnly onChange={() => {}} name={`th:${row.page}:${row.key}`} lang="th" />
+        <div className="flex flex-col gap-1 text-xs text-muted">
+          <LabelInputs column="en" label={c.translation} values={row.tr ?? { th: draft.th }} readOnly rows={rowsFor(draft.th)} idPrefix={`pc-${row.page}-${row.key}`} className={field} />
           {row.thStatus && <span data-th-status={row.thStatus}>{t.translations.status[row.thStatus as keyof typeof t.translations.status] ?? row.thStatus}</span>}
-        </label>
+        </div>
       </div>
       {photo && (
         <div className="flex flex-wrap items-center gap-3">
