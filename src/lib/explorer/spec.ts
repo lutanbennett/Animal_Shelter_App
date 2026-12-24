@@ -7,6 +7,7 @@ export const SUBJECTS = {
   expenses: { activity: "reports.expenses", metrics: ["total", "count", "vat"], dimensions: ["kind", "parent_kind", "supplier"] },
   residents: { activity: "resident.record", metrics: ["arrivals", "adoptions", "deaths"], dimensions: ["species", "sex", "size"] },
   clinic_visits: { activity: "medical.visits", metrics: ["visits"], dimensions: ["status", "doctor", "species"] },
+  deliveries: { activity: "stock.delivery", metrics: ["receipts"], dimensions: ["supplier", "line_type", "item"] },
   blood_tests: { activity: "medical.blood_tests", metrics: ["tests"], dimensions: ["panel", "species", "doctor"] },
 } as const;
 
