@@ -948,10 +948,8 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Compare dev with the seven files edited after they were applied there - 0567, 0571, 0573, 0574, 0583, 0586, 0588 - then re-record their checksums",
-   "detail": "Read 2026-12-20 with --status on dev: all seven differ from the checksum taken when applied. Production and UAT report that every checksum they recorded still matches; they hold the committed 0567 to 0574, and have not applied 0583, 0586 or 0588 yet, so they will get the committed files. THE RISK IS DEV: it may hold an earlier draft, so a proof made on dev may not prove the file that ships. Read each live object, bring dev into line if it differs, and only then use --rerecord-checksum. Do 0583, 0586 and 0588 before the next production release. 0589 was also edited after it was applied; its stream re-recorded the checksum after putting the change on dev itself (PR 2591)."
+   "done": "2026-12-24",
+   "text": "Compare dev with the seven files edited after they were applied there - 0567, 0571, 0573, 0574, 0583, 0586, 0588 - then re-record their checksums"
   }
  ],
  "pjdat": [
