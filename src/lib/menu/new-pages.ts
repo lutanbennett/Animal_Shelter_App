@@ -12,6 +12,11 @@ export function parseSeen(raw: string | undefined | null): string[] {
   return (raw ?? "").split(",").filter((p) => p.startsWith("/") && p.length <= 300).slice(0, 200);
 }
 
+/** A page is dismissed if the login's stored list OR the cookie says so (#nvdsm). */
+export function mergeSeen(stored: readonly string[], cookie: readonly string[]): string[] {
+  return [...new Set([...stored, ...cookie])];
+}
+
 export function isNewPage(route: { path: string; newSince?: string }, layout: NavLayout, seen: readonly string[], now: Date): boolean {
   if (!route.newSince) return false;
   const age = (now.getTime() - new Date(route.newSince).getTime()) / 86_400_000;

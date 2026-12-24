@@ -5,7 +5,8 @@ import { getT } from "@/lib/i18n/get-t";
 import { hubPageTiles, isHubPageKey, parentOf } from "@/lib/menu/hub-pages";
 import { loadNavLayout } from "@/lib/menu/nav-layout-load";
 import { cookies } from "next/headers";
-import { SEEN_COOKIE, parseSeen } from "@/lib/menu/new-pages";
+import { SEEN_COOKIE } from "@/lib/menu/new-pages";
+import { loadSeen } from "@/lib/menu/nav-seen-load";
 import { dismissNewPage } from "./actions";
 import { SectionTiles } from "@/components/SectionTiles";
 
@@ -21,7 +22,7 @@ export default async function HubPage(props: PageProps<"/hub/[hub]">) {
   if (!isHubPageKey(hub)) notFound();
   const { perms, supabase } = await requireAnyPageInHub(hub);
   const { t } = await getT();
-  const seen = parseSeen((await cookies()).get(SEEN_COOKIE)?.value);
+  const seen = await loadSeen((await cookies()).get(SEEN_COOKIE)?.value, supabase);
   const tiles = hubPageTiles(perms, hub, t, await loadNavLayout(supabase), seen);
   const parent = parentOf(hub);
 
