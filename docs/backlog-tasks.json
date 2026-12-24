@@ -1309,10 +1309,10 @@
   },
   {
    "id": "t44",
-   "text": "Use the supplier description rule, at its written location only, when the held-back bills are loaded: correct its pattern and its supplier name in the private rules file first, then pass --rules to the converter",
+   "text": "When the held-back bills are loaded, re-run the converter with --rules so the 24 bills the supplier rule covers get their supplier",
    "state": "buildable",
    "since": "2026-12-14",
-   "detail": "REWRITTEN 2026-12-24 on Lutan's yes; the scope question is settled as 'at its location'. MEASURED THAT DAY: the production load file was converted WITHOUT --rules, and no bill was mis-loaded by it, because every bill the rule covers is among the 128 held back. THE RULE FILE IS WRONG IN TWO WAYS. (1) Its pattern has lost its backslashes: JSON reads the single-backslash b as a backspace and the digit marker is a plain letter d, so the product-code half never matches. As written it finds 15 bills (237,924 THB); as intended it finds 24 (334,645 THB), which is the file's own figure and the map row's (t45). In JSON both backslashes must be doubled. (2) The supplier it names is not the one on the map row, and only the map row's name was in the production suppliers list read 2026-12-12. Fix both, re-run the converter and expect 24 at its location, before the held-back load (t19, t64). The names stay in .local/."
+   "detail": "The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. LEFT: pass --rules with the private rules file in .local/ when the held-back load (t19, t64) is converted. Confirm in its dry run that the supplier is found on production."
   },
   {
    "id": "t43",
@@ -1324,9 +1324,9 @@
   {
    "id": "t45",
    "text": "Delete or correct the named map row whose location is on no row of the file (24 bills by the map's own count): the converter now warns about it in report.txt",
-   "state": "buildable",
    "since": "2026-12-14",
-   "detail": "From bills-converter-rules, 2026-12-14. It names nothing, so the map's named total (772) and the converter's (now 763 with the rule's 15) disagree by it. Most likely the description rule's result written as a map row. Options: (a) delete the row from the private filled map (recommended: the rule now does that job); (b) correct its location text, if it was meant to match a real Location. Lutan's private file in .local/: a stream does it on his word."
+   "detail": "DONE 2026-12-24 on Lutan's yes. The row was a hand-written copy of the description rule (t44) and held the right supplier and count, so the rule was corrected from it first and the row then deleted. The converter now reports no named map row without a location. Dated copies of both private files were kept beside them.",
+   "done": "2026-12-24"
   },
   {
    "id": "t46",
