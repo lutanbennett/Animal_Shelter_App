@@ -11,7 +11,7 @@
 | PR | pending: number known when opened |
 | Tested by / date | Claude / 2026-12-24 |
 | Carries a migration? | yes — `0621_uat_refresh_clear.sql` |
-| Tested at SHA | `SHA_HERE` |
+| Tested at SHA | `7c9debe65` |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,9 @@
 - [x] `node scripts/gates.mjs` ends with all four exit codes 0:
 
 ```
-GATES_HERE
+=== gates: build exited 0 after 457s
+
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
