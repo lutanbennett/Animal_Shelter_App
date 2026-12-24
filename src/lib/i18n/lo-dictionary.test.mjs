@@ -17,3 +17,11 @@ test("Lao area text is Lao script, not Thai", () => {
     assert.ok(!/[\u0E01-\u0E3E\u0E40-\u0E7F]/.test(text), `${path} contains Thai script`);
   }
 });
+
+test("Lao text keeps every {placeholder} the English has", () => {
+  for (const [path, text] of Object.entries(loFlat)) {
+    const real = resolvePath(en, path);
+    const english = real.reduce((n, k) => n[k], en);
+    for (const m of english.match(/\{[A-Za-z0-9_]+\}/g) ?? []) assert.ok(text.includes(m), `${path} lost ${m}`);
+  }
+});
