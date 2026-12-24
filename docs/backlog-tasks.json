@@ -1440,10 +1440,10 @@
   },
   {
    "id": "t69",
-   "text": "Ask Novel (CMU animal hospital) for copies of the receipts with a missing page, then enter Ja Ja's bill of 22 September 2026 (977966) from its copy",
-   "state": "lutan",
+   "text": "Waiting on Novel (CMU animal hospital) for copies of the receipts with a missing page; when they arrive, enter Ja Ja's bill of 22 September 2026 (977966) from its copy",
+   "state": "person",
    "since": "2026-12-24",
-   "detail": "Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
+   "detail": "ASKED 2026-12-24: Lutan sent Novel the message. Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
   }
  ],
  "mtred": [
