@@ -6,6 +6,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { expenseYear } from "@/lib/bills/expense-year";
 import { groupExpenses, typeTotals, type ExpenseGroup, type ExpenseLine } from "@/lib/bills/expense-groups";
+import { showCoversColumn } from "@/lib/bills/covers-column";
 import { allRowsResult } from "@/lib/bills/export";
 import { labelPath } from "@/lib/bills/kind-tree";
 import { ChevronDown } from "lucide-react";
@@ -162,7 +163,9 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
     );
 
   // Newest day first; bills dated only to the month have no day and sit under them in italics.
-  const dayTable = (list: Line[]) => (
+  const dayTable = (list: Line[]) => {
+    const covers = showCoversColumn(list.filter((l) => !l.monthOnly).map((l) => l.value as DayRow));
+    return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
@@ -171,7 +174,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
             <th className="py-1 pr-3 text-right font-normal">{c.amount}</th>
             <th className="py-1 pr-3 font-normal">{c.note}</th>
             <th className="py-1 pr-3 font-normal">{c.source}</th>
-            <th className="py-1 pr-3 font-normal">{c.covers}</th>
+            {covers && <th className="py-1 pr-3 font-normal">{c.covers}</th>}
             <th className="py-1 font-normal">{c.receipt}</th>
           </tr>
         </thead>
@@ -186,7 +189,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
                 <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(r.amountNum, locale, region.currencyCode)}</td>
                 <td className="py-1 pr-3">{r.note ?? ""}</td>
                 <td className="py-1 pr-3">{c.sources[r.source] ?? r.source}</td>
-                <td className="py-1 pr-3 whitespace-nowrap">{r.covers_month ? formatMonth(r.covers_month, locale, true) : ""}</td>
+                {covers && <td className="py-1 pr-3 whitespace-nowrap">{r.covers_month ? formatMonth(r.covers_month, locale, true) : ""}</td>}
                 <td className="py-1">{receiptCell(r)}</td>
               </tr>
             ))}
@@ -200,7 +203,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
                   <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{formatBaht(l.amount, locale, region.currencyCode)}</td>
                   <td className="py-1 pr-3">{r.note ?? ""}</td>
                   <td className="py-1 pr-3" />
-                  <td className="py-1 pr-3" />
+                  {covers && <td className="py-1 pr-3" />}
                   <td className="py-1" />
                 </tr>
               );
@@ -208,7 +211,8 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
         </tbody>
       </table>
     </div>
-  );
+    );
+  };
 
   // The last level of every order: the lines on the type itself, then one fold per child type.
   const days = (g: ExpenseGroup<DayRow | MonthOnlyRow>): React.ReactNode => (
