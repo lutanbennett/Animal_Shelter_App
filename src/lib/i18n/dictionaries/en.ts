@@ -10920,7 +10920,7 @@ const en = {
       approved: "Approved",
       stale: "Out of date — the original has changed",
     },
-    language: { en: "English", th: "Thai" },
+    language: { en: "English", th: "Thai", lo: "Lao" },
     fields: {
       "residents.bio": "Bio",
       "residents.temperament_notes": "Temperament",

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Locale } from "@/lib/i18n/locales";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -54,7 +55,7 @@ export function VetVisitsView({
   zone: string;
   dayLabels: Record<string, string>;
   clinics: { id: string; name: string }[];
-  locale: "en" | "th";
+  locale: Locale;
   labels: Labels;
   overdueHiddenTemplate: string;
   /** Draws each row's Edit link. Defaults to false so a caller that forgets offers nothing; the edit page asks `medical.visits` at edit. */

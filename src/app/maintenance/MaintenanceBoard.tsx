@@ -1,6 +1,7 @@
 "use client";
 
 import { labelIn } from "@/lib/i18n/labels";
+import type { Locale } from "@/lib/i18n/locales";
 import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,7 +70,7 @@ export function MaintenanceBoard({
   /** For the "my jobs" filter: who is looking. */
   currentUserId: string | null;
   /** Approved title translations by job id (0057); a card shows the reader's language. */
-  titles: Record<string, { lang: "en" | "th"; text: string }>;
+  titles: Record<string, { lang: Locale; text: string }>;
   zones: ZoneOption[];
   enclosures: EnclosureOption[];
   canWrite: boolean;
@@ -470,10 +471,10 @@ function Column({
 }: {
   status: MaintenanceStatus;
   jobs: MaintenanceJob[];
-  titles: Record<string, { lang: "en" | "th"; text: string }>;
+  titles: Record<string, { lang: Locale; text: string }>;
   canDrop: boolean;
   onDrop: (jobId: string) => void;
-  locale: "en" | "th";
+  locale: Locale;
 }) {
   const { t, region } = useI18n();
   const [over, setOver] = useState(false);
@@ -533,8 +534,8 @@ function JobCard({
   showStatus = false,
 }: {
   job: MaintenanceJob;
-  title?: { lang: "en" | "th"; text: string };
-  locale: "en" | "th";
+  title?: { lang: Locale; text: string };
+  locale: Locale;
   draggable?: boolean;
   /** Phone list with every open status mixed: say which this one is. */
   showStatus?: boolean;
