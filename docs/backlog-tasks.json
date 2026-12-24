@@ -3809,16 +3809,14 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-23",
    "text": "The page: choose subject, grouping, measure, time grain and chart type (bar, line, area, donut, table), all kept in the web address",
-   "detail": "Offers only subjects the login's cards let it read. shadcn/ui Charts, which brings in Recharts: check what it adds to the page and to the Worker before settling. Every total says what it leaves out, such as bills waiting to be filed. English and Thai, and usable on a phone."
+   "detail": "Offers only subjects the login's cards let it read. shadcn/ui Charts, which brings in Recharts: check what it adds to the page and to the Worker before settling. Every total says what it leaves out, such as bills waiting to be filed. English and Thai, and usable on a phone.",
+   "done": "2026-12-24"
   },
   {
    "id": "t3",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "xprpt.t2",
    "text": "Clicking a bar, point or slice filters the other charts and opens a drawer of the records behind it, a page at a time",
    "detail": "The drawer follows the same card rule as the chart: it never shows a record the login could not open."
   },
@@ -3826,7 +3824,6 @@
    "id": "t4",
    "state": "buildable",
    "since": "2026-12-23",
-   "blockedBy": "xprpt.t2",
    "text": "Save, rename, load and delete views: personal ones for anyone, and shelter-wide ones for a login holding a new card",
    "detail": "Reloading restores chartType, dimension, metric, time_grain and filters exactly. A shelter view opened by someone whose cards do not cover its subject says so, and does not show an empty chart."
   },
