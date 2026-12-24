@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
-import { cancelUatRefresh, continueUatRefresh, startUatRefresh } from "./actions";
+import { cancelUatRefresh, clearUatRefreshHistory, continueUatRefresh, startUatRefresh } from "./actions";
 
 export type RefreshRun = {
   id: string;
@@ -53,6 +53,7 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
   const startCall = useWriteCall();
   const cancelCall = useWriteCall();
   const continueCall = useWriteCall();
+  const clearCall = useWriteCall();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [latest, ...earlier] = runs;
   const live = latest && (latest.state === "queued" || latest.state === "running") ? latest : null;
@@ -70,6 +71,16 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
     startTransition(async () => {
       const result = await continueCall((id) => continueUatRefresh(id));
       setMsg(result.ok ? { ok: true, text: u.started } : { ok: false, text: result.error ?? t.common.somethingWentWrong });
+      router.refresh();
+    });
+  }
+  // Same rule as the function: every finished run except the latest goes; queued and running ones stay. Nothing of that kind, no button.
+  const clearable = earlier.some((r) => r.state !== "queued" && r.state !== "running");
+  async function clear() {
+    if (!(await confirm({ body: u.clearConfirm }))) return;
+    startTransition(async () => {
+      const result = await clearCall((id) => clearUatRefreshHistory(id));
+      setMsg(result.ok ? { ok: true, text: fill(u.cleared, { n: result.removed }) } : { ok: false, text: result.error ?? t.common.somethingWentWrong });
       router.refresh();
     });
   }
@@ -164,7 +175,14 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
 
       {earlier.length > 0 && (
         <section data-section="earlier-runs">
-          <h2 className="text-lg font-semibold text-foreground">{u.earlier}</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-lg font-semibold text-foreground">{u.earlier}</h2>
+            {canWrite && clearable && (
+              <button type="button" className={btn} disabled={pending} onClick={clear} data-action="clear-history">
+                {u.clear}
+              </button>
+            )}
+          </div>
           <ul className="mt-2 flex flex-col gap-1 text-sm text-foreground">
             {earlier.map((r) => (
               <li key={r.id}>
