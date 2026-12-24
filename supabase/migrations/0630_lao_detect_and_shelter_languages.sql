@@ -81,3 +81,19 @@ end;
 $$;
 revoke all on function public.set_shelter_languages(text[]) from public, anon;
 grant execute on function public.set_shelter_languages(text[]) to authenticated, service_role;
+
+-- 3. The read: a login cannot select from shelters, so the list is read through this, asked of the same card.
+create or replace function public.get_shelter_languages()
+returns text[]
+language plpgsql stable security definer
+set search_path to 'public'
+as $$
+begin
+  if not coalesce((select has_permission('website.content')), false) then
+    raise exception 'languages.not_allowed' using errcode = '42501';
+  end if;
+  return coalesce((select s.languages from public.shelters s where s.id = public.current_shelter_id()), array['en','th']::text[]);
+end;
+$$;
+revoke all on function public.get_shelter_languages() from public, anon;
+grant execute on function public.get_shelter_languages() to authenticated, service_role;
