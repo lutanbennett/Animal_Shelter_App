@@ -8,6 +8,7 @@ import { DRAWER_PAGE, SUBJECT_KEYS, SUBJECTS, bucketRange, explorerQuery, parseE
 import { ExplorerDrawer } from "./ExplorerDrawer";
 import { ExplorerControls } from "./ExplorerControls";
 import { ExplorerChart } from "./ExplorerChart";
+import { ExplorerViews, type SavedView } from "./ExplorerViews";
 
 /**
  * Management → Report explorer (#xprpt t2). The subject picker offers only subjects whose card the login holds (the card
@@ -26,7 +27,29 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
     visits: can(perms, "medical.visits" as LevelKey, "read"),
   };
   const allowed = SUBJECT_KEYS.filter((s) => can(perms, SUBJECTS[s].activity as LevelKey, "read"));
-  const state = parseExplorer(sp, allowed, todayIso());
+  const canShare = can(perms, "reports.explorer_share" as LevelKey);
+  const { data: viewRows } = await supabase.from("saved_dashboard_views").select("id, scope, name, definition").order("name");
+  const rows = (viewRows ?? []) as { id: string; scope: "personal" | "shelter"; name: string; definition: Record<string, unknown> }[];
+  const views: SavedView[] = rows.map((r) => ({ id: r.id, scope: r.scope, name: r.name, own: r.scope === "personal" }));
+  // Opening a saved view: its settings replace the address's, exactly. A subject this login's cards do not cover is said, not drawn empty.
+  const opened = typeof sp.view === "string" ? rows.find((r) => r.id === sp.view) : undefined;
+  const od = opened?.definition;
+  const openedSubject = typeof od?.subject === "string" ? od.subject : "";
+  const blocked = !!opened && !(allowed as string[]).includes(openedSubject);
+  const str = (k: string) => (typeof od?.[k] === "string" ? (od[k] as string) : undefined);
+  const source = opened && !blocked ? { subject: str("subject"), metric: str("metric"), dimension: str("dimension"), grain: str("time_grain"), chart: str("chartType"), from: str("from"), to: str("to") } : sp;
+  const state = parseExplorer(source, allowed, todayIso());
+
+  if (blocked && opened) {
+    const cardKey = SUBJECTS[openedSubject as Subject]?.activity ?? openedSubject;
+    return (
+      <main className="flex flex-1 flex-col gap-4 p-6">
+        <h1 className="text-2xl font-semibold text-foreground">{c.title}</h1>
+        <ExplorerViews views={views} state={state} canShare={canShare} path={path} />
+        <p role="alert" className="text-sm text-danger">{c.views.blocked(opened.name, c.cardNames[cardKey] ?? cardKey)}</p>
+      </main>
+    );
+  }
 
   if (!state) {
     return (
@@ -75,6 +98,7 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
         <p className="text-sm text-muted">{c.subtitle}</p>
       </div>
       <ExplorerControls state={state} subjects={allowed} />
+      <ExplorerViews views={views} state={state} canShare={canShare} path={path} />
       {refused ? (
         <p role="alert" className="text-sm text-danger">{c.refused(c.cardNames[SUBJECTS[state.subject as Subject].activity] ?? SUBJECTS[state.subject as Subject].activity)}</p>
       ) : error || !totals ? (
