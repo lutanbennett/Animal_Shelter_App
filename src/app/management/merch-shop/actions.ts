@@ -1,6 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { driveRootFolderId } from "@/lib/shelter-settings";
+import { findOrCreateFolderPath, getDriveClient } from "@/lib/google/drive";
+import { MERCH_PATH } from "@/lib/google/drive-folders";
+import { fileIsInFolder } from "@/lib/google/file-in-folder";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
@@ -63,6 +67,22 @@ export async function saveProduct(formData: FormData) {
     updated_by: g.user.id,
   };
   const id = str(formData, "id");
+  // CR-50: the photo id is typed or pasted in the form. Accept it only if it is a picture in the shop's own Merch folder
+  // (or the picture this product already has, so an old product can still be edited).
+  if (row.photo_drive_file_id) {
+    let keep = false;
+    if (id) {
+      const { data: cur } = await g.supabase.from("merch_products").select("photo_drive_file_id").eq("id", id).maybeSingle();
+      keep = cur?.photo_drive_file_id === row.photo_drive_file_id;
+    }
+    if (!keep) {
+      const rootId = await driveRootFolderId();
+      if (!rootId) return done(CATALOGUE, "err", "failed");
+      const drive = getDriveClient();
+      const merchId = await findOrCreateFolderPath(drive, rootId, MERCH_PATH);
+      if (!(await fileIsInFolder(drive, row.photo_drive_file_id, merchId, { imageOnly: true }))) return done(CATALOGUE, "err", "invalid");
+    }
+  }
   // A product with no picture does not sell (Lutan, 2026-12-19). A NEW product needs a photo; an old one that never had
   // one may still be edited for price or stock (the planner's recommendation, not his answer); taking the last photo
   // off a product that is on sale is refused. The form asks too, but this is the rule.
