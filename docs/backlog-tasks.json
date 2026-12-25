@@ -3391,5 +3391,13 @@
    "text": "Migration: give all six kinds their record name (such as Enclosure 5 (Hallway)) and a link to open it, with a check that fails when a new kind has no name",
    "since": "2026-12-25"
   }
+ ],
+ "tndrp": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Make the pull request check fail when a migration drops and recreates a function without restating its owner",
+   "since": "2026-12-26"
+  }
  ]
 }
