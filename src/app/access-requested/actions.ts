@@ -26,7 +26,7 @@ export async function askToJoinShelter(): Promise<ActionResult> {
   const { data: held } = await supabase.rpc("my_shelters");
   const shelters = (held ?? []) as { shelter_id: string }[];
   const here = shelters.some((s) => s.shelter_id === shelterId);
-  if (here || shelters.length === 0) return { ok: false, error: t.accessRequested.cannotAsk };
+  if (here) return { ok: false, error: t.accessRequested.cannotAsk };
 
   const { error } = await createAdminClient()
     .from("shelter_access_requests")

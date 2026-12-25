@@ -1,3 +1,4 @@
+import { jsonLdScript } from "@/lib/site/json-ld";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -86,7 +87,7 @@ export default async function FeaturePage({ params }: Props) {
   const a = t.admin.productAdmin.about;
   const origin = await getSiteOrigin();
   const self = productFeaturePath(slug, locale === "th");
-  const jsonLd = JSON.stringify({
+  const jsonLd = jsonLdScript({
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: f.searchTitle,
@@ -94,7 +95,7 @@ export default async function FeaturePage({ params }: Props) {
     inLanguage: locale === "th" ? "th" : "en",
     isPartOf: { "@type": "SoftwareApplication", name: t.admin.productAdmin.platformName, applicationCategory: "BusinessApplication", operatingSystem: "Web" },
     ...(origin ? { url: new URL(self, origin).toString() } : {}),
-  }).replace(/</g, "\\u003c");
+  });
   const home = locale === "th" ? `/th${PRODUCT_HOME}` : PRODUCT_HOME;
   return (
     <main data-public-site data-product-site className="flex flex-1 flex-col">

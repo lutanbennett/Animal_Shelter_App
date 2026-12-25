@@ -126,8 +126,8 @@ async function userInActingShelter(userId: string): Promise<boolean> {
   if (!shelterId) return false;
   const { data, error } = await createAdminClient().from("user_roles").select("shelter_id").eq("user_id", userId);
   if (error) return false;
-  const rows = data ?? [];
-  return rows.length === 0 || rows.some((r) => r.shelter_id === shelterId);
+  // CR-02 (#crmst t3): no role anywhere is no shelter; a request to join is read by the join-request actions.
+  return (data ?? []).some((r) => r.shelter_id === shelterId);
 }
 
 /**

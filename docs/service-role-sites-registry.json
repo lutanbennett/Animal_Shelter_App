@@ -572,11 +572,6 @@
       "reason": "Cron that emails each supplier its pending orders across every shelter, run by the bearer-keyed route; cross-shelter by design."
     },
     {
-      "id": "src/lib/status/access-requests.ts#checkAccessRequests",
-      "classification": "cross-shelter",
-      "reason": "Counts logins that hold no role yet. An auth account with no user_roles row belongs to no shelter, so there is no shelter to filter by; the page showing the count is gated by a card. Revisit when access requests carry a shelter."
-    },
-    {
       "id": "src/lib/status/alerts.ts#shelterIdByKey",
       "classification": "cross-shelter",
       "reason": "Installation monitoring (#stspl): turns the shelters.key a Drive-mirror alert row names into that shelter's id, so the mail goes to that shelter's admins (adminEmailsOf). Reads shelters.id only, by key, from the Worker cron, which carries no shelter."

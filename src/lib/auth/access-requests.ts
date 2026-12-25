@@ -34,25 +34,36 @@ export async function listAllUsers(
 }
 
 /**
- * The logins of ONE shelter: a login holding a role there, plus one holding no role anywhere (an access request, which
- * belongs to no shelter yet). A login whose roles are all in another shelter is left out. The service role sees every
- * shelter, so this is the filter (an explicit shelter_id on user_roles), not RLS. A null shelter lists nobody.
+ * The logins of ONE shelter: those holding a role there (CR-02, #crmst t3). A login holding no role anywhere belongs to NO
+ * shelter: the service role sees every shelter, and treating it as everyone's let each shelter's Admin read and act on every
+ * roleless login in the project. A roleless login that asks to join has a shelter_access_requests row (join-requests.ts), and
+ * that is how a shelter sees it. Roles are read in pages so the 1,000-row cap cannot drop anyone. A null shelter lists nobody.
  */
 export async function listUsersOfShelter(
   admin: SupabaseClient,
   shelterId: string | null,
 ): Promise<{ users: User[]; error?: string }> {
   if (!shelterId) return { users: [] };
-  const [all, roles] = await Promise.all([listAllUsers(admin), admin.from("user_roles").select("user_id, shelter_id")]);
+  const [all, held] = await Promise.all([listAllUsers(admin), listRoleUserIdsAt(admin, shelterId)]);
   if (all.error) return all;
-  if (roles.error) return { users: [], error: roles.error.message };
-  const anywhere = new Set<string>();
-  const here = new Set<string>();
-  for (const r of roles.data ?? []) {
-    anywhere.add(r.user_id as string);
-    if (r.shelter_id === shelterId) here.add(r.user_id as string);
+  if (held.error) return { users: [], error: held.error };
+  return { users: all.users.filter((u) => held.ids.has(u.id)) };
+}
+
+async function listRoleUserIdsAt(admin: SupabaseClient, shelterId: string): Promise<{ ids: Set<string>; error?: string }> {
+  const ids = new Set<string>();
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await admin
+      .from("user_roles")
+      .select("user_id")
+      .eq("shelter_id", shelterId)
+      .order("user_id")
+      .range(from, from + size - 1);
+    if (error) return { ids, error: error.message };
+    for (const r of data ?? []) ids.add(r.user_id as string);
+    if ((data ?? []).length < size) return { ids };
   }
-  return { users: all.users.filter((u) => here.has(u.id) || !anywhere.has(u.id)) };
 }
 
 export function accessRequestsAmong<U extends Pick<User, "id">>(
@@ -76,20 +87,3 @@ export type WaitingAccessRequests = {
   oldestDays: number;
 };
 
-/** Needs the service-role client: listing logins is an admin API call. */
-export async function countWaitingAccessRequests(
-  admin: SupabaseClient,
-): Promise<{ data?: WaitingAccessRequests; error?: string }> {
-  const [authUsersResult, rolesResult] = await Promise.all([
-    listAllUsers(admin),
-    admin.from("user_roles").select("user_id"),
-  ]);
-  if (authUsersResult.error) return { error: authUsersResult.error };
-  if (rolesResult.error) return { error: rolesResult.error.message };
-
-  const roleUserIds = new Set((rolesResult.data ?? []).map((r) => r.user_id as string));
-  const waiting = accessRequestsAmong(authUsersResult.users, roleUserIds);
-  const oldestSince = waiting.map((u) => u.created_at).sort()[0] ?? null;
-  const oldestDays = oldestSince ? Math.floor((Date.now() - Date.parse(oldestSince)) / 86_400_000) : 0;
-  return { data: { count: waiting.length, oldestSince, oldestDays } };
-}
