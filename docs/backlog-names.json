@@ -376,5 +376,6 @@
   "vtmod": "Vets see patients across shelters",
   "trnam": "Translations page shows codes",
   "tndrp": "Recreated functions lose shelter restriction",
-  "hdfls": "Held-documents job false alarm"
+  "hdfls": "Held-documents job false alarm",
+  "pdunt": "Paid-until date for each shelter"
 }
