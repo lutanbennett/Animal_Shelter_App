@@ -1,0 +1,5 @@
+# Public forms: literal email match, sign-in limits, report-an-animal limit (CR-04/05/06)
+
+- CR-04: the anonymous update form escaped `%` and `_` with `"\$&"`, which JavaScript reads as the matched character itself, so nothing was escaped. It now calls `likeLiteral()` (`src/lib/adopter/scope.ts`), the one escape the sign-in landing already uses. No other copy of the broken replace exists.
+- CR-05: password sign-in, the emailed sign-in link and the password-reset request each get an in-memory `makeThrottle()` per address and per client (`src/lib/platform/caller-key.ts` reads the client). Over the limit the reply is the one a normal send or failure gives (link and reset say "sent" after the same wait and mail nothing; password says the ordinary sign-in failure), so a refusal never shows whether an address exists. In memory, like the other public forms: one server on the Pi, a restart only forgives.
+- CR-06: the report-an-animal form gets the enquiry form's honeypot (a hidden `website` field; a bot is thanked and nothing is stored) and a per-client throttle of 5 per 10 minutes. Both run before the photo is cleaned or stored.
