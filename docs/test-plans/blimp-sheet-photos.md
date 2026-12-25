@@ -8,14 +8,14 @@
 
 | | |
 |---|---|
-| Feature | |
-| Backlog item | `docs/backlog.md` → |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
-| PR | |
-| Tested by / date | |
-| Carries a migration? | yes / no |
-| Tested at SHA | |
+| Feature | Correct sheet bills 96 and 639 line items from photos |
+| Backlog item | #blimp t64 |
+| Branch / worktree | `claude/blimp-sheet-photos` @ `C:\Development\Animal_Shelter_blimp-sheet-photos` |
+| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:3002` |
+| PR | this PR |
+| Tested by / date | Claude 2026-12-25 |
+| Carries a migration? | no |
+| Tested at SHA | d25b45783 |
 
 ## 1. Scope and risk
 
@@ -41,7 +41,18 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — n/a: one-off data-correction script and a decision file, no UI surface, nothing deployed
-- [ ] gates — pending: filled when the run finishes
+- [x] `node scripts/gates.mjs` four gates, every one 0 or skipped (typecheck and build skipped: no TypeScript or build input changed)
+
+```
+=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 206s
+=== gates: test — npm test
+=== gates: test exited 0 after 164s
+=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
+gates: typecheck=skipped lint=0 test=0 build=skipped
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -212,32 +223,18 @@ driven rather than assumed. Signed by whoever ran them — Claude may sign this.
 - [x] Everything in this checklist that could be verified without human eyes was run, not assumed
 - [x] Nothing is ticked that was not actually executed
 
-Automated checks by: <name>  Date: <yyyy-mm-dd>
+Automated checks by: Claude  Date: 2026-12-25
 
 ### Manual verification
 
-<!-- guidance:start -->
-The items in **Left for manual verification** above. Signed by the person who
-looked. Claude never signs this line on someone else's behalf, unless that person
-has looked and explicitly asks in chat; the line then says so, e.g. `<name> —
-confirmed in chat; line written by Claude at their request  Date: <yyyy-mm-dd>`.
-Three valid states:
+- [ ] The manual list above is empty, or every item in it was checked by a person — n/a: the one row is a production step for the planner, recorded above
 
-- `<name>  Date: <yyyy-mm-dd>` — a person looked. The date is required here.
-- `n/a: <reason>` — there was nothing to look at.
-- `pending: <what is outstanding>` — the work is done and something genuinely
-  needs a person who has not got to it yet. **This does not fail the check**
-  (changed 2026-09-24): it is the normal state for most of a PR's life, and a
-  check that is permanently red is one people learn to filter. The checker prints
-  *awaiting manual verification: <what>* and exits 0, so the outstanding item is
-  on the record without drowning the signal. What still fails is a plan that is
-  missing, incomplete or self-contradictory. Use `pending:` rather than reaching
-  for `n/a` — green is no longer something you have to buy, and an `n/a` over a
-  real outstanding item is a false assurance about the one thing you could not
-  verify. **Nothing ships on a `pending:`** — the release manager's pre-deploy
-  pass is what holds that line, not CI.
+Manual verification by: pending: production apply of the corrections and a person to read bill 361
 
-`n/a:` and `pending:` take **no `Date:` segment** — there is no date to record, so
-write the line and stop. A trailing `Date: —` is accepted too, since existing
-plans use it. A bare *name* with no date is still rejected, which is what stops an
-empty signature quietly passing.
+### Result
+
+- [x] Open defects are either fixed or explicitly accepted above
+- [ ] Checklist pasted into the PR — n/a: not yet
+- [ ] Handed to the production release manager — n/a: not yet
+
+Result: pass
