@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { labelIn, type Labels, labelsAs } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
+import { allRowsResult } from "@/lib/bills/export";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { roundsFor, type RoundKey } from "@/lib/rounds/suggest";
 
@@ -185,22 +186,30 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
   // Animals with no current diet are on no meal list and in no forecast (no
   // diet row, so not even the medium-size average). Show them rather than
   // leave them out; a missing size needs no handling here (read as medium).
-  const [{ data: animals }, { data: running }] = await Promise.all([
-    supabase
-      .from("residents")
-      .select("id, name, thai_name, profile_photo_drive_file_id, current_status")
-      .not("current_status", "in", "(Deceased,Adopted)")
-      .returns<{ id: string; name: string; thai_name: string | null; profile_photo_drive_file_id: string | null; current_status: string | null }[]>(),
-    supabase
-      .from("resident_diets")
-      .select("resident_id")
-      .or(`end_date.is.null,end_date.gte.${today}`)
-      .returns<{ resident_id: string }[]>(),
+  const [{ data: animals, error: animalsError }, { data: running, error: runningError }] = await Promise.all([
+    // A page at a time: the API stops at 1000 rows and a short list looks complete.
+    allRowsResult<{ resident_id: string; name: string; thai_name: string | null; current_status: string | null }>((from, to) =>
+      supabase
+        .from("resident_list_view")
+        .select("resident_id, name, thai_name, current_status")
+        .not("current_status", "in", "(Deceased,Adopted)")
+        .order("resident_id")
+        .range(from, to),
+    ),
+    allRowsResult<{ resident_id: string }>((from, to) =>
+      supabase
+        .from("resident_diets")
+        .select("resident_id")
+        .or(`end_date.is.null,end_date.gte.${today}`)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
+  const noDietError = animalsError?.message ?? runningError?.message ?? null;
   const fed = new Set((running ?? []).map((r) => r.resident_id));
   const noDiet = (animals ?? [])
-    .filter((a) => !fed.has(a.id))
-    .map((a) => ({ id: a.id, name: a.name, thaiName: a.thai_name, photoFileId: a.profile_photo_drive_file_id, status: a.current_status }))
+    .filter((a) => !fed.has(a.resident_id))
+    .map((a) => ({ id: a.resident_id, name: a.name, thaiName: a.thai_name, photoFileId: null, status: a.current_status }))
     .sort((a, b) => natural.compare(a.name, b.name));
-  return { today, round, zones: zoneGroups, apart, noDiet, error: null };
+  return { today, round, zones: zoneGroups, apart, noDiet: noDietError ? [] : noDiet, error: noDietError };
 }
