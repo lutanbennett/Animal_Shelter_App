@@ -3435,5 +3435,45 @@
    "since": "2026-12-26",
    "detail": "Both halves in the same change, so nothing becomes hard to find. Draw the menu link only when the login's cards open at least one page on it, as the other subject links do; the page keeps showing only the cards each login may open. Keep it beside Residents at the top, not among the other subjects. Rename it in both languages, on the page heading and wherever else that hub is named, and check Admin's Home, which links to every hub. The manual's navigation topic changes with it."
   }
+ ],
+ "hmexm": [
+  {
+   "id": "t1",
+   "text": "Hide the example list on the home page. Done when the home page shows no examples and you can still ask a question there",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "The typing box, and the answers that appear after a question, stay as they are. The examples still show in the panel opened from the button at the top of the screen and on the assistant's own page."
+  }
+ ],
+ "wlcme": [
+  {
+   "id": "t1",
+   "text": "Add a Getting started panel to the admin home page: how many essential steps are done, the next one to do and a link to the full list. It goes away once the essential steps are finished; the list stays in Settings",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Reuse setupSteps() and nextStep() in src/lib/onboarding/steps.ts and loadSetupFacts(); progress is worked out on each load and stored nowhere."
+  },
+  {
+   "id": "t2",
+   "text": "Write the video script for Lutan to approve: about three minutes, a short welcome, the essential steps in order (who can do what, adding your people, Google Drive, zones, enclosures), and where to find help",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "English and Thai. Show it to Lutan and get his yes before anything is recorded."
+  },
+  {
+   "id": "t3",
+   "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "blockedBy": "wlcme.t2",
+   "detail": "After Lutan approves the script, and after #rslst and #hmexm are in. scripts/product-screenshots.mjs already captures screens from an invented shelter; make the recording repeatable by script, so it can be redone when a screen changes."
+  },
+  {
+   "id": "t4",
+   "text": "Put the video in the panel and at the top of the set-up list, so it can be watched again at any time",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "blockedBy": "wlcme.t3"
+  }
  ]
 }

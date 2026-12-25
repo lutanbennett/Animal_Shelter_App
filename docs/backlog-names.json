@@ -378,5 +378,7 @@
   "tndrp": "Recreated functions lose shelter restriction",
   "hdfls": "Held-documents job false alarm",
   "pdunt": "Paid-until date for each shelter",
-  "rslst": "Residents page is only the list"
+  "rslst": "Residents page is only the list",
+  "hmexm": "Remove home page example list",
+  "wlcme": "Welcome video and getting started"
 }
