@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Lao: the whole Management area (the landing page, recurring jobs, stock, purchasing, expenses, the report explorer, cashflow, the dashboard, clinics, diets, medications, contacts and suppliers) now reads in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
 ];
 
 /** Newest first. */
