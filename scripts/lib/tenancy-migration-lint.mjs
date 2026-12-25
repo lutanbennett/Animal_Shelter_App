@@ -88,7 +88,11 @@ function facts(sql) {
   const shelterCol = new Set();
   for (const m of code.matchAll(new RegExp(String.raw`alter table (?:if exists )?(?:only )?${IDENT} [^;]*?add column (?:if not exists )?"?shelter_id"?\b`, "gi")))
     shelterCol.add(keyOf("table", m[1]));
-  return { owned, rls, definerAll, apiReachable, shelterCol };
+  // A function the file DROPS and creates again is new to the database, whatever an earlier file did: `create or replace` keeps the owner,
+  // a drop does not (#tndrp; 0634 lost record_intake()'s rls_definer, 0638 repaired it).
+  const dropped = new Set();
+  for (const m of code.matchAll(new RegExp(String.raw`drop function (?:if exists )?${IDENT}`, "gi"))) dropped.add(keyOf("function", m[1]));
+  return { owned, rls, definerAll, apiReachable, shelterCol, dropped };
 }
 
 /**
@@ -97,12 +101,12 @@ function facts(sql) {
  *             nightly. A plain view is judged all the same (see the header), unless judgeReplacedViews is false.
  *   allowed:  the ALLOWED map from tenancy-catalogue.mjs.
  */
-export function lintMigration(sql, { existing = new Set(), allowed = {}, judgeReplacedViews = true, shared = null } = {}) {
+export function lintMigration(sql, { existing = new Set(), allowed = {}, judgeReplacedViews = true, judgeDroppedFunctions = true, shared = null } = {}) {
   const f = facts(sql);
   const findings = [];
   const allowedHit = [];
   for (const o of createdObjects(sql)) {
-    const replaced = existing.has(o.key);
+    const replaced = existing.has(o.key) && !(judgeDroppedFunctions && o.kind === "function" && f.dropped.has(o.key));
     if (replaced && !(judgeReplacedViews && o.plain)) continue;
     // Rule 4 (#shrec): a public table with no shelter_id column and no entry in docs/tenancy-shared-tables-registry.json.
     if (shared && o.kind === "table" && o.key.startsWith("table:public.") && !o.inline && !f.shelterCol.has(o.key) && !shared.has(o.key.slice(13)))
