@@ -374,5 +374,7 @@
   "imcap": "Bill import ignores capitals",
   "bfind": "Find any bill by searching",
   "vtmod": "Vets see patients across shelters",
-  "trnam": "Translations page shows codes"
+  "trnam": "Translations page shows codes",
+  "tndrp": "Recreated functions lose shelter restriction",
+  "hdfls": "Held-documents job false alarm"
 }
