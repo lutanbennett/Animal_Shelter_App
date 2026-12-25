@@ -27,6 +27,7 @@ export async function DriveStatus({ connectHref, onlyWhenBroken }: { connectHref
 
   const account = own?.driveAccountEmail ? <span className="text-muted"> ({own.driveAccountEmail})</span> : null;
   if (result.ok) {
+    if (onlyWhenBroken) return null;
     return (
       <div className="flex flex-col gap-1">
         <p className="text-sm text-success">
