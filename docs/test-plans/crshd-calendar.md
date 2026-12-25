@@ -11,7 +11,7 @@
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-25 |
 | Carries a migration? | no |
-| Tested at SHA | `HEADSHA` |
+| Tested at SHA | `c9b8fc31c` |
 
 ## 1. Scope and risk
 
