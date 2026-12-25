@@ -74,6 +74,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ENVIRONMENTS, SITE_ORIGINS, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { MIGRATION_NAME, MIGRATIONS_DIR, checksumReport, migrationChecksum, parseLsTree, planRerecord } from "./lib/migrations.mjs";
+import { gitHashes } from "./lib/git-hashes.mjs";
 import { consumerReport, liveRelease } from "./lib/migration-consumers.mjs";
 // Shared with Settings → System status, so the page and --drift agree.
 import { migrationDrift, renumberedRows } from "../src/lib/migration-drift.ts";
@@ -191,9 +192,11 @@ if (GUARDED && !readOnly) {
   // main doesn't have, or skipping schema it does.
   const problems = [];
   if (!fetched.ok) problems.push(`could not fetch origin/main (${fetched.err || "git fetch failed"}), so what main holds is unknown`);
-  const hashes = files.length
-    ? git(["hash-object", ...files.map((name) => `${MIGRATIONS_DIR}/${name}`)]).out.split("\n")
-    : [];
+  const { hashes, error: hashError } = gitHashes(files.map((name) => `${MIGRATIONS_DIR}/${name}`));
+  if (hashError) {
+    console.error(`apply-migrations: git could not hash the migration files here (${hashError}), so they cannot be compared with origin/main. Nothing was read from or sent to any database.`);
+    bail(2);
+  }
   files.forEach((name, i) => {
     if (!mainBlobs.has(name)) problems.push(`${name} is not on origin/main`);
     else if (mainBlobs.get(name) !== hashes[i]) problems.push(`${name} differs from origin/main's copy`);
