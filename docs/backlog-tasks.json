@@ -2824,11 +2824,10 @@
    "detail": "scripts/check-tenancy-shared-tables.mjs calls a registry record STALE when the table is missing, and on production that is normal between a merge and the next release. Judge production against the migrations it has applied; keep STALE a failure on dev."
   },
   {
-   "id": "t3",
-   "text": "Confirm a nightly run is green on dev and production, after t7",
-   "state": "event",
-   "since": "2026-12-19",
-   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
+   "id": "t8",
+   "text": "Re-own record_intake so the nightly tenancy-catalogue check goes green: red since 2026-12-25, its only flag is rule 2, function public.record_intake owner=postgres",
+   "state": "stream",
+   "since": "2026-12-26"
   },
   {
    "id": "t5",
@@ -2842,6 +2841,13 @@
    "text": "Confirm nightly-watch.yml fires after the first nightly run on main: a red advisories.yml should open a standing issue",
    "detail": "workflow_run only fires from the default branch, so this was proved locally with gh but not yet on GitHub. The issue then closes itself on a green run. CONFIRMED 2026-12-19: the red advisories run opened standing issue #2554 on GitHub. Its first two runs, both green nights, had crashed; fixed in PR #2553.",
    "done": "2026-12-19"
+  },
+  {
+   "id": "t3",
+   "text": "Confirm a nightly run is green on dev and production, after t7",
+   "state": "event",
+   "since": "2026-12-19",
+   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
   }
  ],
  "pubfm": [
