@@ -82,6 +82,7 @@ import { dueAtThisTick, isThailandMorning } from "./morning.mjs";
 import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
 import { isEdgeCachedPage, localePathRest, pathLocale } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
+import { logoCacheKey } from "./logo-key.mjs";
 
 // OpenNext's Durable Object classes must stay exported from the entry module.
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "../.open-next/worker.js";
@@ -142,11 +143,7 @@ async function serve(request, env, ctx) {
 
 async function serveLogo(request, url, env, ctx) {
   const cache = caches.default;
-  // ?w= answers in WebP to a browser that accepts it (serve-photo.ts) and the Cache API takes no notice of Vary, so the
-  // format is part of the key: a crawler that reads no WebP must not be handed a browser's copy.
-  const keyUrl = new URL(url);
-  if (url.searchParams.has("w") && (request.headers.get("accept") ?? "").toLowerCase().includes("image/webp")) keyUrl.searchParams.set("__fmt", "webp");
-  const key = new Request(keyUrl.toString(), { method: "GET" });
+  const key = logoCacheKey(request, url);
   const hit = await cache.match(key);
   if (hit) return withHeaders(hit, { "x-lanna-cache": "HIT" });
   const response = await serve(request, env, ctx);

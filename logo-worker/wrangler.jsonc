@@ -1,0 +1,35 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The shelter logo's own small Worker (#lgcch t6, docs/decisions/2026-12-26-logo-worker.md). One Worker per environment, each with a
+  // service binding to that environment's app Worker (a miss goes there). Deploy with `node scripts/deploy-logo.mjs --env test|uat|production`.
+  // A route on a host takes the path /api/shelter-logo ahead of the app Worker's custom domain on the same host; the app's own route
+  // stays as the fallback. A new shelter host needs its route added here (see the decision file).
+  "name": "lanna-logo",
+  "main": "index.mjs",
+  "compatibility_date": "2026-09-19",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "env": {
+    "test": {
+      "name": "lanna-logo-test",
+      "routes": [{ "pattern": "test.lannacare.org/api/shelter-logo*", "zone_name": "lannacare.org" }],
+      "services": [{ "binding": "APP", "service": "lanna-animal-care-test" }]
+    },
+    "uat": {
+      "name": "lanna-logo-uat",
+      "routes": [{ "pattern": "uat.lannacare.org/api/shelter-logo*", "zone_name": "lannacare.org" }],
+      "services": [{ "binding": "APP", "service": "lanna-animal-care-uat" }]
+    },
+    // Production is Lutan's deploy (t7). Hosts are the app Worker's routes in wrangler.jsonc.
+    "production": {
+      "name": "lanna-logo",
+      "routes": [
+        { "pattern": "lannacareforanimals.org/api/shelter-logo*", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "www.lannacareforanimals.org/api/shelter-logo*", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "cooperjaidee.org/api/shelter-logo*", "zone_name": "cooperjaidee.org" },
+        { "pattern": "www.cooperjaidee.org/api/shelter-logo*", "zone_name": "cooperjaidee.org" }
+      ],
+      "services": [{ "binding": "APP", "service": "lanna-animal-care" }]
+    }
+  }
+}
