@@ -14,6 +14,22 @@
       "name": "lanna-logo-test",
       "routes": [{ "pattern": "test.lannacare.org/api/shelter-logo", "zone_name": "lannacare.org" }],
       "services": [{ "binding": "APP", "service": "lanna-animal-care-test" }]
+    },
+    "uat": {
+      "name": "lanna-logo-uat",
+      "routes": [{ "pattern": "uat.lannacare.org/api/shelter-logo", "zone_name": "lannacare.org" }],
+      "services": [{ "binding": "APP", "service": "lanna-animal-care-uat" }]
+    },
+    // Production is Lutan's deploy (t7). Hosts are the app Worker's routes in wrangler.jsonc.
+    "production": {
+      "name": "lanna-logo",
+      "routes": [
+        { "pattern": "lannacareforanimals.org/api/shelter-logo", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "www.lannacareforanimals.org/api/shelter-logo", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "cooperjaidee.org/api/shelter-logo", "zone_name": "cooperjaidee.org" },
+        { "pattern": "www.cooperjaidee.org/api/shelter-logo", "zone_name": "cooperjaidee.org" }
+      ],
+      "services": [{ "binding": "APP", "service": "lanna-animal-care" }]
     }
   }
 }
