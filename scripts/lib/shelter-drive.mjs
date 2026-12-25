@@ -24,21 +24,39 @@ export async function shelterDriveAccount({ env, query, shelterId }) {
 
 /** A small Drive client on ONE account: call(path, init, base), folder(parent, name), upload({ parent, name, mime, bytes }), trash(id). */
 export function driveOn(account, fetchImpl = fetch) {
-  let token;
+  let token, tokenUntil = 0;
+  // A Google access token lasts about an hour: renewed a minute early, and once more if Drive still answers 401 (a long loader run).
+  async function getToken(force = false) {
+    if (!force && token && Date.now() < tokenUntil) return token;
+    const r = await fetchImpl("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: account.clientId ?? "", client_secret: account.clientSecret ?? "", refresh_token: account.refreshToken ?? "", grant_type: "refresh_token" }),
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error(`Google sign-in for Drive failed: ${j.error ?? r.status}`);
+    token = j.access_token;
+    tokenUntil = Date.now() + Math.max(0, (Number(j.expires_in) || 3600) - 60) * 1000;
+    return token;
+  }
   async function call(path, init = {}, base = "https://www.googleapis.com/drive/v3") {
-    if (!token) {
-      const r = await fetchImpl("https://oauth2.googleapis.com/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ client_id: account.clientId ?? "", client_secret: account.clientSecret ?? "", refresh_token: account.refreshToken ?? "", grant_type: "refresh_token" }),
-      });
-      const j = await r.json();
-      if (!j.access_token) throw new Error(`Google sign-in for Drive failed: ${j.error ?? r.status}`);
-      token = j.access_token;
+    let res;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      res = await fetchImpl(`${base}${path}`, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${await getToken(attempt > 0)}` } });
+      if (res.status !== 401) break;
     }
-    const res = await fetchImpl(`${base}${path}`, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error(`Drive ${init.method ?? "GET"} ${path.split("?")[0]} failed: ${res.status} ${await res.text()}`);
     return res.json();
+  }
+  /** The raw bytes of a file (alt=media), with the same renewal. Throws with the status on anything but 200. */
+  async function bytes(path) {
+    let res;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      res = await fetchImpl(`https://www.googleapis.com/drive/v3${path}`, { headers: { Authorization: `Bearer ${await getToken(attempt > 0)}` } });
+      if (res.status !== 401) break;
+    }
+    if (!res.ok) throw new Error(`Drive download failed: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
   }
   // Oldest folder of that name wins, as findOrCreateFolder in src/lib/google/drive.ts does.
   async function folder(parent, name) {
@@ -58,5 +76,5 @@ export function driveOn(account, fetchImpl = fetch) {
     return (await call("/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body }, "https://www.googleapis.com/upload/drive/v3")).id;
   }
   const trash = (id) => call(`/files/${encodeURIComponent(id)}?fields=id`, { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ trashed: true }) });
-  return { call, folder, upload, trash };
+  return { call, folder, upload, trash, bytes };
 }
