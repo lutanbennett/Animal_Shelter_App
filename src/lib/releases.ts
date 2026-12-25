@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Report explorer: Adoptions and fosters is now a subject. Count placements started or ended by month, by adopt or foster, by species or by whether they are still open, and open the animals behind a bar. Adopters and foster carers are never named. It appears only to a login that can view residents. The Thai wording has not been read by a Thai speaker.", cards: ["view_residents"] },
   "Admin: Home is now a page of its own, with your pinned cards, the five pages you opened last, what is waiting for review, a link to each subject and the assistant ready to type into. Settings goes back to being settings only. The Google Drive and calendar notices show on Home only when something needs fixing.",
   "Lao: the bills and Expenses pages and the new-resident intake form now read in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
   "Bills: when a bill you are entering has the same supplier, date and amount as one already recorded, the warning now has an Open this bill link beside each existing bill. You can still record it as a second bill. The bills loader also no longer doubles a bill that is already there: a row with the same supplier, date, amount and animal is skipped, and one with another or no animal is held back and counted for a person to look at.",
