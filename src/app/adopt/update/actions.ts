@@ -9,6 +9,7 @@
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { likeLiteral } from "@/lib/adopter/scope";
 import { makeThrottle } from "@/lib/platform/enquiry";
 import { cleanWebsiteUpdate, type WebsiteUpdateProblem } from "@/lib/website-updates/form";
 import { WEBSITE_UPDATE_SENDS_PER_WINDOW, WEBSITE_UPDATE_SEND_WINDOW_MS } from "@/lib/website-updates/limits";
@@ -109,7 +110,7 @@ export async function sendWebsiteUpdate(_prev: WebsiteUpdateState, form: FormDat
       .from("contacts")
       .select("id")
       .eq("shelter_id", shelterId)
-      .ilike("email", r.senderEmail.toLowerCase().replace(/[%_]/g, "\$&"))
+      .ilike("email", likeLiteral(r.senderEmail.toLowerCase()))
       .is("archived_at", null)
       .limit(1)
       .returns<{ id: string }[]>();

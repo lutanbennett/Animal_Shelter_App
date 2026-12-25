@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { REPORT_KINDS, REPORT_SPECIES, type ReportFields } from "@/lib/animal-reports/form";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -14,6 +14,7 @@ const labelClass = "flex flex-col gap-1 text-[15px] font-semibold text-site-ink"
 export function ReportForm() {
   const { t } = useI18n();
   const f = t.animalReport.form;
+  const honey = useRef<HTMLInputElement>(null);
   const [done, setDone] = useState(false);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +48,7 @@ export function ReportForm() {
       const result = await write((requestId) => {
         const body = new FormData();
         if (photo) body.set("photo", photo);
+        body.set("website", honey.current?.value ?? "");
         return reportAnAnimal(fields, requestId, body);
       });
       if (!result.ok) return setError(result.error);
@@ -87,6 +89,10 @@ export function ReportForm() {
       </label>
       <label className={labelClass}>
         {f.photo}
+        {/* Honeypot: hidden from people and the keyboard; a bot that fills it is silently thanked. */}
+        <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>
+          <input ref={honey} name="website" tabIndex={-1} autoComplete="off" />
+        </div>
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className={inputClass}
           onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
         <span className="text-sm font-normal text-site-ink-soft">{f.photoHint}</span>

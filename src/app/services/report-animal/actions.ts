@@ -7,11 +7,15 @@
 import { createPublicFormClient } from "@/lib/supabase/public-client";
 import { databaseFailure, runAction, type ActionRefusal, type ActionResult } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
+import { makeThrottle } from "@/lib/platform/enquiry";
+import { callerKey } from "@/lib/platform/caller-key";
 import { cleanPhoto } from "@/lib/animal-reports/photo";
 import { storeReportPhoto } from "@/lib/animal-reports/photo-store";
 import { checkReport, type ReportFields } from "@/lib/animal-reports/form";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// 5 reports per client per 10 minutes, in memory like the enquiry form.
+const allow = makeThrottle(5, 10 * 60 * 1000);
 const refuse = (error: string): ActionRefusal => ({ ok: false, error });
 
 /**
@@ -23,6 +27,10 @@ const refuse = (error: string): ActionRefusal => ({ ok: false, error });
 export async function reportAnAnimal(fields: ReportFields, requestId: string, photoForm?: FormData): Promise<ActionResult<{ photoNotice?: string }>> {
   const { t } = await getT();
   return runAction("animalReport.submit", t.common.somethingWentWrong, async () => {
+    // Honeypot: a person never sees this field; a bot is thanked and nothing is stored. Both checks run before anything,
+    // the photo included, is stored (CR-06).
+    if (String(photoForm?.get("website") ?? "") !== "") return { ok: true };
+    if (!allow(await callerKey())) return refuse(t.common.somethingWentWrong("animalReport.submit"));
     if (!UUID.test(requestId)) return refuse(t.common.somethingWentWrong("animalReport.submit"));
     const checked = checkReport(fields);
     if (!checked.ok) return refuse(t.animalReport.errors[checked.problem]);

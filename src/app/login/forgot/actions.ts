@@ -10,6 +10,11 @@ import { PROVIDER_COOKIE } from "@/lib/auth/sign-in-providers";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
+import { makeThrottle } from "@/lib/platform/enquiry";
+import { callerKey } from "@/lib/platform/caller-key";
+
+const byAddress = makeThrottle(3, 10 * 60 * 1000);
+const byClient = makeThrottle(10, 10 * 60 * 1000);
 
 export type ForgotPasswordState = { error: string } | { sent: true } | undefined;
 
@@ -30,6 +35,9 @@ export async function requestPasswordReset(
   if (typeof email !== "string" || !email.trim()) {
     return { error: t.login.forgot.errors.emailRequired };
   }
+
+  // Over the limit: the ordinary reply and nothing sent (CR-05).
+  if (!byClient(await callerKey()) || !byAddress(email.trim().toLowerCase())) return { sent: true };
 
   // No destination travels with the link: the callback learns it is a recovery from the exchange itself (#rstsk), and the
   // URL handed over stays bare (#nxtqs). A leftover "which provider" cookie from an earlier sign-in is dropped, so a reset

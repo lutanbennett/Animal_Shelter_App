@@ -3021,20 +3021,17 @@
   {
    "id": "t3",
    "text": "CR-04: The public \"send us news\" form can be fooled into treating a stranger as a known adopter",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t4",
    "text": "CR-05: \"Email me a sign-in link\" can be pressed without limit",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t5",
    "text": "CR-06: The public \"report an animal\" form has no protection against automated junk",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t10",
