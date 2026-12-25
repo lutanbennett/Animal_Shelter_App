@@ -592,8 +592,9 @@
   {
    "id": "t4",
    "state": "lutan",
-   "text": "Move the three Supabase projects and the Pi's Cloudflare tunnel",
-   "since": "2026-12-09"
+   "text": "Move the three Supabase projects (cooperjaidee09 was added to the Cloudflare account, which holds the Pi's tunnel, on 2026-12-26)",
+   "since": "2026-12-09",
+   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md."
   },
   {
    "id": "t5",
@@ -1766,17 +1767,22 @@
   },
   {
    "id": "t38",
-   "text": "Create the utility accounts in bill_accounts, each pointed at its property and carrying its real customer number",
-   "state": "buildable",
-   "since": "2026-12-11",
-   "detail": "FIVE ELECTRICITY ACCOUNTS, one per property (t37), confirmed 2026-12-25 from the electricity company's app. Customer and meter numbers stay out of this public repo: they are in accounts-PERSONAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/electricity-accounts/ of the main checkout. The sixth number in that file (marked UNKNOWN) gets NO account: Lutan wrote it off (blimp.t46). WATER: the Ban Nong Ha slips show three meters and the property of each waits on t36; the electricity accounts do not wait for that. premises_id must be right or a row naming both place and account is rejected as accountElsewhere."
+   "text": "Create the five electricity accounts in bill_accounts, each pointed at its property and carrying its real customer number",
+   "done": "2026-12-25"
   },
   {
    "id": "t36",
    "state": "director",
    "since": "2026-12-11",
-   "text": "ONE session with the Director: which property each of the three Ban Nong Ha water meters and the Ban Huai Kaeo water bills belong to, then the other questions and the months to look for",
-   "detail": "ELECTRICITY ANSWERED 2026-12-25, nothing left to ask about it: screenshots of the electricity company's app name every account, and Lutan ruled five separate properties (t37). WHAT IS STILL OPEN ON THE UTILITIES IS WATER ONLY: 1) Ban Nong Ha has three meters, all in Ed's name (Ed 1, 2 and 3 on the slips) - are all three at Ed's House, or does one serve the guesthouse next door? 2) the six Ban Huai Kaeo bills are in Happy Hill's village under another customer's name - are they Happy Hill's? The questions below on which property each electricity bill is for, and which house is which, are SUPERSEDED by this. || COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
+   "text": "ONE session with the Director: who the paint-and-hardware shop at Nong Khwai is, how many properties get a land-tax bill, and the missing months to look for",
+   "detail": "WATER ANSWERED BY LUTAN 2026-12-26 (see t40), so which property each utility bill is for is settled and no longer a question for her. ELECTRICITY ANSWERED 2026-12-25, nothing left to ask about it: screenshots of the electricity company's app name every account, and Lutan ruled five separate properties (t37). SUPERSEDED 2026-12-26, both answered, the water questions were: 1) Ban Nong Ha has three meters, all in Ed's name (Ed 1, 2 and 3 on the slips) - are all three at Ed's House, or does one serve the guesthouse next door? 2) the six Ban Huai Kaeo bills are in Happy Hill's village under another customer's name - are they Happy Hill's? The questions below on which property each electricity bill is for, and which house is which, are SUPERSEDED by this. || COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
+  },
+  {
+   "id": "t40",
+   "text": "Create the water accounts, each pointed at its property",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "detail": "DECIDED BY LUTAN 2026-12-26 from one bill of each meter; nothing left to decide. Five accounts: Ban Nong Ha 'Ed 1' = Guesthouse; 'Ed 2' = Ed's House (nobody has lived there since early 2026, which fits its low use); 'Ed 3' = Ed's House, labelled 'Ed's House - other' (its meter has not moved since August 2024); Ban Huai Kaeo = Happy Hill; the dog farm at Soi 7, Ban Thung Sala = Shelter. References and photo names are in the private file .local/receipt-photos-PERSONAL-DATA/water-accounts/accounts-PERSONAL-DATA.csv of the main checkout; the last two bills print no account number. Three water companies, so three supplier names. scripts/load-properties.mjs makes electricity accounts only (one PEA account per property), so it needs extending: Ed's House gets two water accounts. DO NOT PLACE BILLS BY ADDRESS: use the name or meter reading on the bill."
   }
  ],
  "bwmrt": [
@@ -1838,11 +1844,18 @@
    "done": "2026-12-22"
   },
   {
-   "id": "t3",
-   "text": "If it is still slow on a miss, cut the chain: stop the Google Drive fetch per request and collapse the three Supabase round trips",
-   "state": "event",
-   "since": "2026-12-13",
-   "detail": "The Drive fetch on a miss is gone on the Pi for a public logo (2026-12-13). The Supabase round trips are not collapsed. Measure a miss on production after the release; act only if it is felt. MOVED BELOW t4 ON 2026-12-17: it begins 'if it is still slow on a miss', so it is conditional on a measurement that has not been taken - and t4 is that measurement. A conditional task sitting first made the item read `event` with nothing actually being waited for."
+   "id": "t6",
+   "text": "Serve the logo from its own small Cloudflare program, so it never waits for the app to start. Try it on test first. Done when 20 loads spread over an hour, including straight after a deploy, all take under half a second",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Replaces t3 (cut the lookup chain on a miss), with Lutan's yes 2026-12-26: a miss with the Worker awake measured 0.6-1.0 s, so the chain is not the slow part. Shape to try: a separate Worker with none of the app in it, on the path /api/shelter-logo of each shelter host, answering from caches.default and passing a miss to the main Worker. NOT ESTABLISHED: that a route on that path takes precedence over the main Worker's custom_domain on the same host; check on test before building the rest. A new shelter's host must get it too. Keep the ?w= WebP key and the short lifetime for an address without the current ?v= exactly as serveLogo() has them."
+  },
+  {
+   "id": "t7",
+   "text": "After the release that carries it, open the release email and check that the logo appears at once",
+   "state": "lutan",
+   "since": "2026-12-26",
+   "blockedBy": "lgcch.t6"
   },
   {
    "id": "t5",
@@ -2989,14 +3002,12 @@
   {
    "id": "t17",
    "text": "CR-48: A temporary extra role cannot be given an end date, so every cover stays until someone remembers to remove it",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t16",
    "text": "CR-42: Security page: doctor links must stay inside the shelter, and \"create a doctor\" must work (detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t2",
@@ -3059,9 +3070,8 @@
   {
    "id": "t11",
    "text": "CR-34: Keep one shelter's website from acting on another shelter's app (security; detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "detail": "After CR-01, which removes the only known way to use it."
+   "detail": "After CR-01, which removes the only known way to use it.",
+   "done": "2026-12-26"
   },
   {
    "id": "t15",
@@ -3361,6 +3371,37 @@
    "by": "lutan",
    "since": "2026-12-25",
    "blockedBy": "vtmod.t1"
+  }
+ ],
+ "trnam": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Never show a code as a heading on the Translations page: with no record name, show the text to be translated",
+   "since": "2026-12-25"
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "text": "Migration: give all six kinds their record name (such as Enclosure 5 (Hallway)) and a link to open it, with a check that fails when a new kind has no name",
+   "since": "2026-12-25"
+  }
+ ],
+ "tndrp": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "text": "Make the pull request check fail when a migration drops and recreates a function without restating its owner",
+   "since": "2026-12-26"
+  }
+ ],
+ "hdfls": [
+  {
+   "id": "t1",
+   "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure."
   }
  ]
 }
