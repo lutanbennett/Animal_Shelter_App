@@ -2,7 +2,7 @@
 // Correct the line items of three sheet bills from their photographs (#blimp t64). Amounts and totals never change.
 //
 //   node scripts/correct-bill-lines.mjs --env production              dry run: finds each bill, runs the change in begin..rollback, prints before and after
-//   node scripts/correct-bill-lines.mjs --env production --apply --confirm 2     does it (2 = the number of bills the dry run printed)
+//   node scripts/correct-bill-lines.mjs --env production --apply --confirm 1     does it (2 = the number of bills the dry run printed)
 //
 // A bill is found by supplier name, total, and its current line shape; anything but exactly one match is a refusal.
 import { exitWith } from "./lib/exit.mjs";
@@ -34,11 +34,11 @@ const bill639 = { supplier: "Novel", total: 3530, amounts: [3530] };
 
 async function job() {
   const out = [];
-  for (const b of [bill96, bill639]) {
+  for (const b of [bill96]) { // bill 639 was applied on production 2026-12-25, so it is no longer a job
     const found = await q(`select b.id, b.shelter_id, (select json_agg(json_build_object('id',l.id,'position',l.position,'amount',l.amount,'description',l.description,'kind_id',l.kind_id) order by l.position, l.id) from bill_lines l where l.bill_id=b.id) lines
       from bills b join suppliers s on s.id=b.supplier_id where b.voided_at is null and b.amount=${b.total} and s.name ilike ${lit("%" + b.supplier + "%")}`);
     const key = (a) => JSON.stringify(a.map(Number).sort((x, y) => x - y));
-    const match = found.filter((x) => key((x.lines ?? []).map((l) => l.amount)) === key(b.amounts));
+    const match = found.filter((x) => { const k = key((x.lines ?? []).map((l) => l.amount)); return k === key(b.amounts) || k === key([b.total]); });
     console.log(`${b.supplier} ${b.total}: ${found.length} bills of that supplier and total, ${match.length} with the expected line shape`);
     if (match.length !== 1) { console.log("  refusing: not exactly one match. Lines on the bills found (position, amount, description, no names):"); for (const x of found) console.log("   ", JSON.stringify((x.lines ?? []).map((l) => [l.position, Number(l.amount), l.description]))); continue; }
     out.push({ b, bill: match[0] });
@@ -46,6 +46,12 @@ async function job() {
   return out;
 }
 function sqlFor({ b, bill }) {
+  if (b === bill96 && bill.lines.length === 1) {
+    const o = bill.lines[0].id, d = b.descriptions, a = b.amounts;
+    const ins = d.slice(1).map((x, i) => `insert into bill_lines (shelter_id, bill_id, position, kind_id, description, amount, resident_id, clinic_visit_id, vat_applicable) select shelter_id, bill_id, ${i + 2}, kind_id, ${lit(x)}, ${a[i + 1]}, resident_id, clinic_visit_id, vat_applicable from bill_lines where id=${lit(o)};`).join("\n");
+    // the brief: line 1 is Medicine, line 3 is Vet appointment; the rest keep the one line's own type
+    return `update bill_lines set amount=${a[0]}, position=1, description=${lit(d[0])}, kind_id=(select id from bill_kinds where shelter_id=${lit(bill.shelter_id)} and key='medicine') where id=${lit(o)};\n${ins}\nupdate bill_lines set kind_id=(select id from bill_kinds where shelter_id=${lit(bill.shelter_id)} and key='vet_appointment') where bill_id=${lit(bill.id)} and position=3;`;
+  }
   if (b === bill96) return b.descriptions.map((d, i) => `update bill_lines set description=${lit(d)} where id=${lit(bill.lines.find((l) => Number(l.amount) === b.amounts[i]).id)};`).join("\n");
   const l = bill.lines[0];
   const lab = `(select id from bill_kinds where shelter_id=${lit(bill.shelter_id)} and label ilike 'lab work' limit 1)`;
