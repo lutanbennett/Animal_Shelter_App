@@ -25,6 +25,10 @@ const TAG = "tenancy migrations";
 const REPLACED_VIEWS_FROM = 504;
 // Rule 4 (#shrec) is judged from 0392, where per-shelter policies began; older tables got their shelter_id from a later file, which text cannot join.
 const SHARED_FROM = 392;
+// A function dropped and created again is judged from here (#tndrp: `create or replace` keeps the owner, a drop loses it). 0634 lost
+// record_intake()'s owner (0638 repaired it); earlier files were applied under the old rule. A sweep of 0082-0634 also found
+// 0608 label_translations_for and 0621 product_admin_clear_uat_refresh_history: reported on the PR, not failed.
+const DROPPED_FUNCTIONS_FROM = 635;
 const args = process.argv.slice(2);
 const bi = args.indexOf("--base");
 const base = bi >= 0 ? args[bi + 1] : "origin/main";
@@ -62,6 +66,7 @@ for (const n of fresh) {
     allowed: ALLOWED,
     shared: Number(n.slice(0, 4)) >= SHARED_FROM ? shared : null,
     judgeReplacedViews: Number(n.slice(0, 4)) >= REPLACED_VIEWS_FROM,
+    judgeDroppedFunctions: Number(n.slice(0, 4)) >= DROPPED_FUNCTIONS_FROM,
   });
   for (const a of allowedHit) console.log(`${TAG}: allowed  ${n}: ${a.object}`);
   for (const f of findings) bad.push({ n, ...f });
