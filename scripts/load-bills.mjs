@@ -18,6 +18,8 @@
 // A shop's bill names its supplier on the header, so no account is made for it.
 // Reads <import.csv>.no-name.csv, <import.csv>.vat.csv and <import.csv>.lines.csv (the description split into lines, #blimp t27) beside the file (the converter writes both) and REFUSES to run without them or
 // when their row counts do not match the file: a load without them would join "the receipt has no name" to "nobody has looked yet".
+// A row that matches a bill already there (same supplier, day, amount) is compared on its animal: same animal too = skipped as already there; another or no animal = a
+// question, held out and counted (--load-questions loads them). Both counts show in the dry run. See scripts/lib/bills-already-there.mjs.
 // Suppliers and branches must already exist (scripts/load-suppliers.mjs). It refuses a shelter that already holds bills unless
 // --allow-existing, because a second run would add every bill again. Prints counts only: no supplier, amount or description.
 import { readFileSync } from "node:fs";
@@ -33,6 +35,7 @@ const { planBloodTests } = await import("./lib/bills-bloodtests.mjs");
 const { planProcedures } = await import("./lib/bills-procedures.mjs");
 const { readIngredientMap, planDeliveries, mergeConfirmedAliases, purchaseSizeConversions } = await import("./lib/bills-deliveries.mjs");
 const { readSidecar, readLinesSidecar, planAccounts, planMeterAccounts, billEntries, invoiceRepeats, linesToWrite, loadSql } = await import("./lib/bills-load.mjs");
+const { planAlreadyThere } = await import("./lib/bills-already-there.mjs");
 const { planFolds, applyFolds, foldRowsFromCsv } = await import("./lib/bills-fold.mjs");
 const { parseBillImport } = await import("../src/lib/bills/import.ts");
 const { parseCsv } = await import("../src/lib/csv-read.ts");
@@ -212,6 +215,15 @@ if (argv.includes("--visits")) {
   }
   if (visitPlan.codeFailures.length) stop("a resident code in the lines file matches no resident, at row(s): " + visitPlan.codeFailures.join(", "));
 }
+// #bfind t4: compare with the bills already there. Same supplier, day, amount AND animal = already there, skipped. Same supplier, day and amount
+// with another or no animal = a QUESTION: held out of the load and counted (--load-questions loads them after a person has looked), never decided silently.
+const thereRows = await query(`select b.supplier_id, b.bill_date::text as bill_date, b.amount, coalesce(array_agg(distinct l.resident_id) filter (where l.resident_id is not null), '{}') as animals from bills b left join bill_lines l on l.bill_id = b.id where b.${S} and b.voided_at is null and b.date_precision = 'day' group by b.id`);
+const there = planAlreadyThere(entries, thereRows);
+const loadQuestions = argv.includes("--load-questions");
+const held = new Set([...there.alreadyThere, ...(loadQuestions ? [] : there.questions)]);
+const keptIdx = entries.map((_, i) => i).filter((i) => !held.has(i));
+const keptRows = new Set(keptIdx.map((i) => entries[i].row));
+for (const i of keptIdx) for (const pl of entries[i].p_lines ?? []) if (pl.deposit_row && !keptRows.has(pl.deposit_row)) stop(`row ${entries[i].row} names row ${pl.deposit_row} as its deposit, and that row is already there or held as a question: load them together or fix the file`);
 const splitGood = r.good.filter((g) => lines.has(g.line));
 const utility = r.good.filter((g) => g.route === "utility");
 const counts = {
@@ -236,7 +248,7 @@ const counts = {
   splitLinesToWrite: splitGood.filter((g) => !g.remainder).reduce((n, g) => n + lines.get(g.line).length, 0),
   splitLinesWithAmount: splitGood.filter((g) => !g.remainder).reduce((n, g) => n + lines.get(g.line).filter((l) => l.amount != null).length, 0),
   // Every bill_lines row the load writes: split lines + the one line of each unsplit bill + each bill's Unallocated remainder (t47).
-  linesToWriteInAll: linesToWrite(r.good, entries),
+  linesToWriteInAll: linesToWrite(keptIdx.map((i) => r.good[i]), keptIdx.map((i) => entries[i])),
   splitKeptOneLineAsRemainderRow: splitGood.filter((g) => g.remainder).length,
   billsWithAnInvoiceNumber: entries.filter((e) => e.p_bill.invoice_number).length,
   billsToStampAsHistory: entries.filter((e) => e.p_bill.no_invoice_reason === "history").length,
@@ -244,6 +256,10 @@ const counts = {
   invoiceNumbersRepeatedBySameSupplier: invoiceRepeats(entries).groups,
   flaggedNoName: entries.filter((e) => e.p_bill.no_name_on_receipt).length,
   billsAlreadyInThisShelter: Number(existing),
+  rowsAlreadyThereSkipped: there.alreadyThere.length,
+  rowsThatMatchOneAlreadyThereButNotItsAnimal_question: there.questions.length,
+  questionsHeldOut: loadQuestions ? 0 : there.questions.length,
+  rowsToLoad: keptIdx.length,
   ...(visitPlan ? { visitsToCreate: visitPlan.creates, visitsToAttachTo: visitPlan.attaches, bloodTestsWithNoVisitToLink: visitPlan.testsToLink, bloodTestsNearButLeftAlone: visitPlan.testsNear, vetRowsConsidered: visitPlan.considered, noVisitBecause: visitPlan.notBecause, ...(vetLines ? { vetBillsGivenLines: visitPlan.splitBills, vetLinesWritten: visitPlan.splitLines, vetBillsWithLinesKeptAtOneLine: Object.values(visitPlan.splitStays).reduce((n, c) => n + c, 0), vetKeptAtOneLineBecause: visitPlan.splitStays } : {}) } : {}),
   ...(procedurePlan ? { billsWithProcedures: procedurePlan.billsMarked, proceduresToCreate: procedurePlan.creates, proceduresMatchedToAnExistingOne: procedurePlan.matched, procedureLeftAloneBecause: procedurePlan.leftAlone } : {}),
   ...(bloodPlan ? { billsWithLabLines: bloodPlan.billsMarked, bloodTestsToCreate: bloodPlan.creates, bloodTestsMatchedToAnExistingOne: bloodPlan.matched, bloodTestsNearButLeftAlone_lab: bloodPlan.near, labLinesLeftAloneBecause: bloodPlan.leftAlone } : {}),
@@ -258,7 +274,7 @@ if (apply) {
     // save_bill() asks who is saving, and stamps them on the bill.
     `select set_config('request.jwt.claims', json_build_object('sub', ${q(addedBy)}, 'role', 'authenticated')::text, true);`,
     ...meterAccounts.map((c) => `insert into bill_accounts (id, supplier, premises_id) values (${q(c.id)}, ${q(c.supplier)}, ${q(c.premisesId)});`),
-    loadSql(entries, addedBy, ZONE),
+    loadSql(keptIdx.map((i) => entries[i]), addedBy, ZONE),
     "commit;",
   ].join("\n"));
   const [back] = await query(`select count(*)::int as bills, sum(amount) as baht, (select count(*)::int from bill_lines where ${S}) as lines, (select count(*)::int from stock_receipts where ${S} and delivery_id is not null) as receipts, (select count(*)::int from meter_readings where ${S} and bill_line_id is not null) as readings from bills where ${S} and voided_at is null`);
