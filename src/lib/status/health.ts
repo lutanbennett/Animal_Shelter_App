@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getAppEnv } from "@/lib/app-env";
 import { checkDriveConnection, getDriveClient } from "@/lib/google/drive";
 import { migrationDrift } from "@/lib/migration-drift";
+import { readAllRows } from "@/lib/residents/paging";
 import { latestRelease, unreleased } from "@/lib/releases";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl, platformUrl } from "@/lib/site-hosts";
@@ -69,9 +70,14 @@ export async function checkMigrations(): Promise<CheckOutcome<MigrationFacts>> {
   if (!expected.length) {
     return { state: "fail", error: "This build carries no list of migration files (BUILD_MIGRATIONS is empty)." };
   }
-  const { data, error } = await createAdminClient().from("schema_migrations").select("filename");
-  if (error) return { state: "fail", error: error.message };
-  const applied = (data ?? []).map((row) => row.filename as string);
+  let applied: string[];
+  try {
+    const db = createAdminClient();
+    const rows = await readAllRows<{ filename: string }>((from, to) => db.from("schema_migrations").select("filename").order("filename").range(from, to));
+    applied = rows.map((row) => row.filename);
+  } catch (err) {
+    return { state: "fail", error: err instanceof Error ? err.message : String(err) };
+  }
   const drift = migrationDrift(applied, expected);
   const facts = { expected: expected.length, applied: applied.length, ...drift };
   if (drift.unapplied.length) {

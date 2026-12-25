@@ -184,6 +184,17 @@ export function shelterMidnight(isoDate: string, zone: string = SHELTER_TIME_ZON
   return zonedMoment(isoDate, 0, 0, zone);
 }
 
+/**
+ * A browser datetime-local value ("2026-12-20T09:30") read as the shelter's wall clock, not the server's (CR-35).
+ * Null when it is not that shape.
+ */
+export function shelterLocalDateTime(local: string, zone: string = SHELTER_TIME_ZONE): Date | null {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(local.trim());
+  if (!m) return null;
+  const d = zonedMoment(m[1], Number(m[2]), Number(m[3]), zone);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /** `day` at midday on the shelter's clock: the moment a "day only" value is stored at. */
 export function shelterNoon(isoDate: string, zone: string = SHELTER_TIME_ZONE): Date {
   return zonedMoment(isoDate, 12, 0, zone);

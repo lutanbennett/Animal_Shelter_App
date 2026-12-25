@@ -46,3 +46,11 @@ test("blank text is stored as null, trimmed", () => {
   assert.equal(trimOrNull("   "), null);
   assert.equal(trimOrNull(5), null);
 });
+
+// CR-35: typed times are the shelter's wall clock, whatever zone the server runs in (run with TZ=UTC to prove it).
+test("a booking time is read in the shelter's zone, not the server's", () => {
+  const r = checkNewVisit(ok);
+  assert.equal(r.appointmentDate.toISOString(), "2026-12-01T03:30:00.000Z");
+  const e = checkEditVisit(edit);
+  assert.equal(e.appointmentDate.toISOString(), "2026-12-01T03:30:00.000Z");
+});
