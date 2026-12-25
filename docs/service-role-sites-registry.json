@@ -477,6 +477,11 @@
       "reason": "Writes to the visit's own row, fenced by that row's shelter_id (the sweep syncs rows of every shelter, each as itself)."
     },
     {
+      "id": "src/lib/clinics/calendar-sync.ts#syncRowInner",
+      "classification": "filtered",
+      "reason": "Writes to the visit's own row, fenced by that row's shelter_id (the sweep syncs rows of every shelter, each as itself)."
+    },
+    {
       "id": "src/lib/clinics/calendar-sync.ts#syncVisitToCalendar",
       "classification": "filtered",
       "reason": "Request-scoped: reads the visit .eq(\"shelter_id\", acting shelter); no acting shelter, unchanged."
