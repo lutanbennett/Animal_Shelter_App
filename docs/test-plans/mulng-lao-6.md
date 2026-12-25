@@ -14,7 +14,7 @@
 | PR | pending: number assigned when opened |
 | Tested by / date | Claude / 2026-12-26 |
 | Carries a migration? | no |
-| Tested at SHA | `2f589c94a` |
+| Tested at SHA | `3b187938b` |
 
 ## 1. Scope and risk
 
@@ -39,13 +39,14 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [x] `node scripts/worktree.mjs sync` — origin/main merged: already up to date
+- [x] `node scripts/worktree.mjs sync` — origin/main merged (0.61.0 release; releases.ts conflict resolved)
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — run on this branch, output below
 
 ```
-=== gates: lint exited 0 after 483s
-=== gates: test exited 0 after 214s
-=== gates: build exited 0 after 529s
+=== gates: typecheck exited 0 after 223s
+=== gates: lint exited 0 after 302s
+=== gates: test exited 0 after 140s
+=== gates: build exited 0 after 396s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
