@@ -3423,11 +3423,11 @@
   },
   {
    "id": "t3",
-   "text": "Email the CooperJaidee admins when a shelter is due to pay, once for each date, the way the trial notice works. Nothing goes to the shelter",
+   "text": "Email the CooperJaidee admins 3 days before a shelter's paid-until date, once for each date, the way the trial notice works. Nothing goes to the shelter",
    "state": "parked",
    "since": "2026-12-26",
    "blockedBy": "pdunt.t2",
-   "detail": "On hold until Lutan asks for it. When he does, he chooses when it is sent; suggested: two weeks before the date, so there is time to contact the shelter."
+   "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ]
 }
