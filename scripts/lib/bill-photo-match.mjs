@@ -38,7 +38,7 @@ export const billKey = (precision, value, amount) => `${precision}|${value}|${Nu
 export function matchedPhotos(matchesCsv) {
   const [head, ...rest] = parseCsv(matchesCsv);
   const col = (n) => head.indexOf(n);
-  return rest.filter((r) => r.length > 3 && /^matched/i.test(r[col("folder")])).map((r) => ({ photo: r[col("photo")], billNo: r[col("bill no")].trim() }));
+  return rest.filter((r) => r.length > col("bill no") && /^matched/i.test(r[col("folder")])).map((r) => ({ photo: r[col("photo")], billNo: r[col("bill no")].trim() }));
 }
 
 /** sheet bill number (the part before any ".N") -> import row numbers; import row n is line n of import.csv (the header is line 1). */
