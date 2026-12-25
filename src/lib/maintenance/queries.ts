@@ -26,7 +26,9 @@ export type MaintenanceJob = {
   title: string;
   description: string | null;
   status: MaintenanceStatus;
-  zone_id: string;
+  zone_id: string | null;
+  /** The typed place of an Elsewhere job (0635): set only when there is no enclosure or zone. */
+  place_text: string | null;
   zone_name: string;
   /** Display only — Drive folders use zone_name (0058). */
   zone_labels: Labels;
@@ -57,7 +59,7 @@ type JobRow = Omit<
 };
 
 const JOB_COLUMNS =
-  "id, job_code, title, description, status, zone_id, enclosure_id, estimated_cost, actual_cost, due_date, date_created, date_completed, updated_at, drive_folder_id, zones(name, labels, colour), enclosures(name, labels), maintenance_assignees(user_id)";
+  "id, job_code, title, description, status, zone_id, place_text, enclosure_id, estimated_cost, actual_cost, due_date, date_created, date_completed, updated_at, drive_folder_id, zones(name, labels, colour), enclosures(name, labels), maintenance_assignees(user_id)";
 
 /**
  * Maintenance jobs with their files. `attachments` has no foreign key to

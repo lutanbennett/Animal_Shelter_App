@@ -189,10 +189,19 @@ export function MaintenanceJobView({
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
           <span className="flex items-center gap-1">
             <ENCLOSURE_ICONS.zone aria-hidden="true" className="h-4 w-4" />
-            <ZoneDot colour={job.zone_colour} />
-            {placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale))}
+            {job.zone_id ? (
+              <>
+                <ZoneDot colour={job.zone_colour} />
+                {placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale))}
+              </>
+            ) : (
+              <>
+                {t.maintenance.elsewhere}
+                {job.place_text ? ` › ${job.place_text}` : ""}
+              </>
+            )}
           </span>
-          {job.enclosure_id && canEnclosure ? (
+          {!job.zone_id ? null : job.enclosure_id && canEnclosure ? (
             <Link
               href={`/enclosures/${job.enclosure_id}`}
               className="flex items-center gap-1 hover:text-foreground hover:underline"

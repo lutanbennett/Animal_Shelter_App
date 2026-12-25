@@ -3406,20 +3406,5 @@
    "state": "buildable",
    "since": "2026-12-24"
   }
- ],
- "jbplc": [
-  {
-   "id": "t1",
-   "text": "Establish what the database allows (a job row with neither enclosure nor zone, and its policies and views), and add a column for the typed place",
-   "state": "buildable",
-   "since": "2026-12-24"
-  },
-  {
-   "id": "t2",
-   "text": "The job form, the list, the board and the filters: the typed place, shown under Elsewhere, in English and Thai",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "blockedBy": "jbplc.t1"
-  }
  ]
 }

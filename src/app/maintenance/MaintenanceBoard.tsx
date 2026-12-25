@@ -32,6 +32,8 @@ const inputClass =
 
 /** The Completed column only shows this many days back unless asked for all. */
 const RECENT_COMPLETED_DAYS = 30;
+/** Filter value for jobs with no enclosure or zone (0635). */
+const ELSEWHERE = "elsewhere";
 
 type Filters = {
   zoneId: string | null;
@@ -136,7 +138,9 @@ export function MaintenanceBoard({
     () =>
       rows.filter((job) => {
         if (filters.mine && !job.assignees.some((a) => a.user_id === currentUserId)) return false;
-        if (filters.zoneId && job.zone_id !== filters.zoneId) return false;
+        if (filters.zoneId === ELSEWHERE) {
+          if (job.zone_id) return false;
+        } else if (filters.zoneId && job.zone_id !== filters.zoneId) return false;
         if (filters.enclosureId && job.enclosure_id !== filters.enclosureId) return false;
         if (
           !filters.allCompleted &&
@@ -199,7 +203,7 @@ export function MaintenanceBoard({
   const newJobHref = filters.enclosureId
     ? `/maintenance/new?enclosureId=${filters.enclosureId}`
     : filters.zoneId
-      ? `/maintenance/new?zoneId=${filters.zoneId}`
+      ? filters.zoneId === ELSEWHERE ? "/maintenance/new" : `/maintenance/new?zoneId=${filters.zoneId}`
       : "/maintenance/new";
 
   const filtered = !!filters.zoneId || !!filters.enclosureId;
@@ -221,6 +225,7 @@ export function MaintenanceBoard({
             className={inputClass}
           >
             <option value="">{m.filters.allZones}</option>
+            <option value={ELSEWHERE}>{t.maintenance.elsewhere}</option>
             {zones.map((zone) => (
               <option key={zone.id} value={zone.id}>
                 {placeName(locale, zone.name, labelIn(zone.labels, "name", locale))}
@@ -564,12 +569,21 @@ function JobCard({
       </div>
       <span className="flex items-center gap-1 truncate text-xs text-muted">
         <ENCLOSURE_ICONS.zone aria-hidden="true" className="h-3 w-3 shrink-0" />
-        <ZoneDot colour={job.zone_colour} className="h-2 w-2" />
-        {placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale))}
-        {" › "}
-        {job.enclosure_name
-          ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
-          : t.maintenance.zoneWide}
+        {job.zone_id ? (
+          <>
+            <ZoneDot colour={job.zone_colour} className="h-2 w-2" />
+            {placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale))}
+            {" › "}
+            {job.enclosure_name
+              ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
+              : t.maintenance.zoneWide}
+          </>
+        ) : (
+          <>
+            {t.maintenance.elsewhere}
+            {job.place_text ? ` › ${job.place_text}` : ""}
+          </>
+        )}
       </span>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         {showStatus && (

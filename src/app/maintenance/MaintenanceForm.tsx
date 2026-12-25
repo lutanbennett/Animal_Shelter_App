@@ -98,6 +98,11 @@ export function MaintenanceForm({
   const [zoneWide, setZoneWide] = useState(
     mode === "edit" ? !initial?.enclosure_id : !!preselectedZoneId && !preselectedEnclosureId,
   );
+  // Elsewhere (0635): a typed place instead of an enclosure or zone.
+  const [elsewhere, setElsewhere] = useState(
+    mode === "edit" ? !initial?.enclosure_id && !initial?.zone_id && !!initial?.place_text : false,
+  );
+  const [placeText, setPlaceText] = useState(initial?.place_text ?? "");
   const [zoneId, setZoneId] = useState(
     () =>
       enclosures.find((e) => e.id === initialEnclosureId)?.zoneId ??
@@ -160,7 +165,7 @@ export function MaintenanceForm({
   function problemOn(from: number): string | null {
     const data = new FormData(formRef.current ?? undefined);
     if (from === 0 && !String(data.get("title") ?? "").trim()) return w.titleRequired;
-    if (from === 1 && !(zoneWide ? zoneId : enclosureId)) return w.locationRequired;
+    if (from === 1 && !(elsewhere ? placeText.trim() : zoneWide ? zoneId : enclosureId)) return w.locationRequired;
     return null;
   }
 
@@ -169,7 +174,9 @@ export function MaintenanceForm({
     const text = (key: string) => String(data.get(key) ?? "").trim() || null;
     const enclosure = enclosures.find((e) => e.id === enclosureId);
     const zone = zones.find((z) => z.id === zoneId);
-    const place = zoneWide
+    const place = elsewhere
+      ? `${t.maintenance.elsewhere} — ${placeText.trim()}`
+      : zoneWide
       ? zone
         ? `${placeName(locale, zone.name, labelIn(zone.labels, "name", locale))} — ${t.maintenance.zoneWide}`
         : null
@@ -370,7 +377,8 @@ export function MaintenanceForm({
             <select
               id="zoneId"
               name="zoneId"
-              required={!wizard}
+              required={!wizard && !elsewhere}
+              disabled={elsewhere}
               value={zoneId}
               onChange={(e) => {
                 setZoneId(e.target.value);
@@ -394,8 +402,8 @@ export function MaintenanceForm({
             <select
               id="enclosureId"
               name="enclosureId"
-              required={!wizard && !zoneWide}
-              disabled={zoneWide || !zoneId}
+              required={!wizard && !zoneWide && !elsewhere}
+              disabled={zoneWide || elsewhere || !zoneId}
               value={zoneWide ? "" : enclosureId}
               onChange={(e) => setEnclosureId(e.target.value)}
               className={inputClass}
@@ -415,6 +423,7 @@ export function MaintenanceForm({
           <input
             type="checkbox"
             checked={zoneWide}
+            disabled={elsewhere}
             onChange={(e) => {
               setZoneWide(e.target.checked);
               if (e.target.checked) setEnclosureId("");
@@ -426,6 +435,42 @@ export function MaintenanceForm({
             <span className="text-xs text-muted">{fm.zoneWideHint}</span>
           </span>
         </label>
+        <label className="flex items-start gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            checked={elsewhere}
+            onChange={(e) => {
+              setElsewhere(e.target.checked);
+              if (e.target.checked) {
+                setZoneWide(false);
+                setEnclosureId("");
+              }
+            }}
+            className="mt-1"
+          />
+          <span className="flex flex-col">
+            <span>{fm.elsewhereToggle}</span>
+            <span className="text-xs text-muted">{fm.elsewhereHint}</span>
+          </span>
+        </label>
+        {elsewhere && (
+          <div className="flex flex-col gap-1">
+            <label htmlFor="placeText" className="text-xs text-muted">
+              {fm.placeText}
+            </label>
+            <input
+              id="placeText"
+              name="placeText"
+              type="text"
+              required={!wizard}
+              maxLength={120}
+              value={placeText}
+              onChange={(e) => setPlaceText(e.target.value)}
+              placeholder={fm.placeTextPlaceholder}
+              className={inputClass}
+            />
+          </div>
+        )}
       </fieldset>
 
       </div>
