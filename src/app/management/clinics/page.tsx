@@ -1,4 +1,5 @@
 import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
+import { allRowsResult } from "@/lib/bills/export";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -15,11 +16,14 @@ export default async function ClinicsAdminPage() {
     supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).order("name").returns<ClinicOrgRow[]>(),
     // One row per visit is cheap at shelter scale and avoids a view just
     // for the count that gates the delete button.
-    supabase
-      .from("clinic_visits")
-      .select("clinic_id")
-      .not("clinic_id", "is", null)
-      .returns<{ clinic_id: string }[]>(),
+    allRowsResult<{ clinic_id: string }>((from, to) =>
+      supabase
+        .from("clinic_visits")
+        .select("clinic_id")
+        .not("clinic_id", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
     // A doctor counts at every clinic they work at (doctor_clinics, 0125; 0172 dropped the old single-clinic column).
     supabase.from("doctor_clinics").select("clinic_id").returns<{ clinic_id: string }[]>(),
   ]);

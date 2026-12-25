@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { allRowsResult } from "@/lib/bills/export";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { Truck } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
@@ -63,13 +64,15 @@ export default async function StocktakePage(props: PageProps<"/stocktake">) {
       : Promise.resolve({ data: [] as StockRow[], error: null }),
     supabase.from("item_unit_conversions").select(CONVERSION_COLUMNS).returns<ConversionRow[]>(),
     // The latest count of each item, for the sizes it was made in (Same as last time repeats them).
-    supabase
-      .from("stock_counts")
-      .select("medication_id, diet_type_id, entered")
-      .neq("source", "correction")
-      .order("counted_at", { ascending: false })
-      .limit(3000)
-      .returns<{ medication_id: string | null; diet_type_id: string | null; entered: EnteredLine[] | null }[]>(),
+    allRowsResult<{ medication_id: string | null; diet_type_id: string | null; entered: EnteredLine[] | null }>((from, to) =>
+      supabase
+        .from("stock_counts")
+        .select("medication_id, diet_type_id, entered")
+        .neq("source", "correction")
+        .order("counted_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
   ]);
   const conversions = groupConversions(conversionsResult.data ?? []);
   // First row per item is its latest count. A failed read only costs the repeat of the sizes, never the count.

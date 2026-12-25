@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { allRowsResult } from "@/lib/bills/export";
 import { labelIn, type Labels, labelsAs } from "@/lib/i18n/labels";
 import { loadPlaceOrder, natural } from "@/lib/enclosures/order";
 import { residentPlace } from "@/lib/residents/place";
@@ -78,7 +79,9 @@ export async function loadPickableResidents(
   opts: { includeInactive?: boolean } = {},
 ): Promise<{ residents: PickableResident[]; error: string | null }> {
   const [{ data, error }, order] = await Promise.all([
-    supabase.from("resident_who_and_where").select(COLUMNS).returns<WhoRow[]>(),
+    allRowsResult<WhoRow>((from, to) =>
+      supabase.from("resident_who_and_where").select(COLUMNS).order("id").range(from, to),
+    ),
     loadPlaceOrder(supabase),
   ]);
   if (error) return { residents: [], error: error.message };
@@ -106,14 +109,20 @@ export async function loadPickableResidents(
  */
 async function loadWhoRowsDirect(supabase: Supabase): Promise<WhoRow[]> {
   const [res, state, enc, zones] = await Promise.all([
-    supabase
-      .from("residents")
-      .select("id, resident_code, name, thai_name, profile_photo_drive_file_id")
-      .returns<{ id: string; resident_code: string | null; name: string; thai_name: string | null; profile_photo_drive_file_id: string | null }[]>(),
-    supabase
-      .from("resident_current_state")
-      .select("resident_id, current_status, current_enclosure_id")
-      .returns<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }[]>(),
+    allRowsResult<{ id: string; resident_code: string | null; name: string; thai_name: string | null; profile_photo_drive_file_id: string | null }>((from, to) =>
+      supabase
+        .from("residents")
+        .select("id, resident_code, name, thai_name, profile_photo_drive_file_id")
+        .order("id")
+        .range(from, to),
+    ),
+    allRowsResult<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }>((from, to) =>
+      supabase
+        .from("resident_current_state")
+        .select("resident_id, current_status, current_enclosure_id")
+        .order("resident_id")
+        .range(from, to),
+    ),
     supabase
       .from("enclosures")
       .select("id, name, labels, zone_id")

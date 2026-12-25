@@ -1,4 +1,5 @@
 import { labelOr, type Labels } from "@/lib/i18n/labels";
+import { allRowsResult } from "@/lib/bills/export";
 import { requirePermission } from "@/lib/permissions/require";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -44,10 +45,14 @@ export default async function NewResidentPage(
       .select("id, name, labels, is_standard")
       .order("name")
       .returns<(DietTypeOption & { labels: Labels })[]>(),
-    supabase
-      .from("resident_list_view")
-      .select("resident_code, name, thai_name, other_names, current_status")
-      .returns<{ resident_code: string | null; name: string; thai_name: string | null; other_names: string | null; current_status: string | null }[]>(),
+    allRowsResult<{ resident_code: string | null; name: string; thai_name: string | null; other_names: string | null; current_status: string | null }>((from, to) =>
+      supabase
+        .from("resident_list_view")
+        .select("resident_code, name, thai_name, other_names, current_status")
+        .order("resident_code")
+        .order("name")
+        .range(from, to),
+    ),
   ]);
 
   const origins = originsResult.data ?? [];

@@ -1,4 +1,5 @@
 import { CLINIC_COLUMNS, contactLine, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
+import { allRowsResult } from "@/lib/bills/export";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
@@ -23,12 +24,15 @@ export default async function ClinicsPage() {
   // the hub reads, so the numbers on the cards match the numbers inside.
   const [clinicsResult, visitsResult] = await Promise.all([
     supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).order("name").returns<ClinicOrgRow[]>(),
-    supabase
-      .from("clinic_visits")
-      .select("id, clinic_id, resident_id, appointment_date, status, reason")
-      .is("archived_at", null)
-      .not("clinic_id", "is", null)
-      .returns<VisitRow[]>(),
+    allRowsResult<VisitRow>((from, to) =>
+      supabase
+        .from("clinic_visits")
+        .select("id, clinic_id, resident_id, appointment_date, status, reason")
+        .is("archived_at", null)
+        .not("clinic_id", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
   ]);
 
   const now = new Date();
