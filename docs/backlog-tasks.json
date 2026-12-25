@@ -827,11 +827,9 @@
   },
   {
    "id": "t2",
-   "state": "decision",
-   "by": "lutan",
-   "text": "Then decide whether Thai shelters get the yearly option",
-   "blockedBy": "pcost.t1",
-   "since": "2026-12-09"
+   "text": "Decide whether Thai shelters get the yearly option: yes, any shelter may pay monthly or yearly",
+   "detail": "ANSWERED BY LUTAN 2026-12-26: 'yes yearly option is acceptable'.",
+   "done": "2026-12-26"
   }
  ],
  "uao7r": [
@@ -3405,6 +3403,31 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure."
+  }
+ ],
+ "pdunt": [
+  {
+   "id": "t1",
+   "text": "Add the date to the database, readable and changeable only by CooperJaidee admins",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "A migration. product_admin_shelters() returns the console's rows. Check that a shelter's own login cannot read the new column from the shelters table."
+  },
+  {
+   "id": "t2",
+   "text": "Show and edit 'Paid until' on each shelter in the console. Done when a date can be saved, changed and cleared, and a shelter admin cannot see it",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "blockedBy": "pdunt.t1",
+   "detail": "Blank means no date is set, which also suits a shelter let off paying."
+  },
+  {
+   "id": "t3",
+   "text": "Email the CooperJaidee admins when a shelter is due to pay, once for each date, the way the trial notice works. Nothing goes to the shelter",
+   "state": "parked",
+   "since": "2026-12-26",
+   "blockedBy": "pdunt.t2",
+   "detail": "On hold until Lutan asks for it. When he does, he chooses when it is sent; suggested: two weeks before the date, so there is time to contact the shelter."
   }
  ]
 }
