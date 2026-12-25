@@ -86,7 +86,7 @@ it. Everything outside those comments is judged.
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-25 |
 | Carries a migration? | no |
-| Tested at SHA | PENDING |
+| Tested at SHA | 55d0196b3 |
 
 ## 1. Scope and risk
 
