@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Security: a sign-in that holds no role at your shelter is no longer listed on Settings → Security, and an administrator can no longer act on it, until that person presses Ask to join on the access page. Logins that belong to your shelter are unchanged. A page address typed into a structured-data block can no longer end the block early.", admin: true },
   "Intake: an animal can now be admitted without a size or a starting diet. A missing size is fed as medium. An animal with no diet shows as \"No diet set\" at the top of the Feed Special Diets list and on its Diet page, and its page links to Edit so you can fill in the size. The Thai and Lao wording has not been read by a native speaker.",
   { text: "Report explorer: Adoptions and fosters is now a subject. Count placements started or ended by month, by adopt or foster, by species or by whether they are still open, and open the animals behind a bar. Adopters and foster carers are never named. It appears only to a login that can view residents. The Thai wording has not been read by a Thai speaker.", cards: ["view_residents"] },
   "Lao: the Maintenance pages (board, log a job, job page, bills on a job) now read in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",

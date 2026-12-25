@@ -1,7 +1,6 @@
 import type { WaitingAccessRequests } from "@/lib/auth/access-requests";
 import { countJoinRequests } from "@/lib/auth/join-requests";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { type CheckOutcome, type CheckResult, cached, forgetCachedPrefix, runCheck } from "./run";
 
 /**
@@ -20,18 +19,13 @@ import { type CheckOutcome, type CheckResult, cached, forgetCachedPrefix, runChe
  * is no mail for one (decided 2026-09-28, docs/decisions.md).
  */
 export async function checkAccessRequests(shelterId: string | null): Promise<CheckOutcome<WaitingAccessRequests>> {
-  const [roleless, joins] = await Promise.all([
-    countWaitingAccessRequests(createAdminClient()),
-    countJoinRequests(shelterId),
-  ]);
-  if (roleless.error || !roleless.data) return { state: "fail", error: roleless.error ?? "No answer." };
+  // CR-02 (#crmst t3): a login with no role anywhere belongs to no shelter, so it is not counted until it asks to join.
+  const joins = await countJoinRequests(shelterId);
   if (joins.error) return { state: "fail", error: joins.error };
-  const oldestSince =
-    [roleless.data.oldestSince, joins.oldestSince].filter((x): x is string => !!x).sort()[0] ?? null;
   const data: WaitingAccessRequests = {
-    count: roleless.data.count + joins.count,
-    oldestSince,
-    oldestDays: oldestSince ? Math.floor((Date.now() - Date.parse(oldestSince)) / 86_400_000) : 0,
+    count: joins.count,
+    oldestSince: joins.oldestSince,
+    oldestDays: joins.oldestSince ? Math.floor((Date.now() - Date.parse(joins.oldestSince)) / 86_400_000) : 0,
   };
   return { state: data.count > 0 ? "warn" : "ok", facts: data };
 }

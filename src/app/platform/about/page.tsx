@@ -1,3 +1,4 @@
+import { jsonLdScript } from "@/lib/site/json-ld";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
