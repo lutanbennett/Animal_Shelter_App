@@ -186,6 +186,7 @@ const en = {
     "role.eligibility_not_allowed": () => "Your access does not include checking what that role can do.",
     "website.propose_not_allowed": () => "Your access does not include proposing a website change.",
     "website.draft_table_invalid": () => "That part of the website cannot be proposed as a change. Reload the page and try again.",
+    "website.draft_key_not_allowed": () => "That change includes a setting the website form does not offer, so it was not proposed. Reload the page and try again.",
     "recurring_job.not_on_that_date": (p: Record<string, string>) => `This job does not fall on ${p.date}.`,
     "recurring_job.done_before_its_day": () => "A job cannot be marked done before its day. It can be skipped ahead.",
     "recurring_job.reassign_not_allowed": () => "Your access does not include handing recurring jobs to someone else.",
