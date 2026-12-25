@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Bills list: narrow the bills by supplier, date range, amount range, animal or words in a line description, and page through every match instead of seeing only the newest 100. A filtered list can be bookmarked. The Thai wording has not been read by a Thai speaker.",
   "Dismissing a page's New mark now follows your login, so dismissing it on the computer also hides it on your phone.",
   { text: "Report explorer: Donations is now a subject. Count gifts or add up the baht given by month, channel, designation or appeal, and open the gifts behind a bar. Donor names are not shown. It appears only to a login that can issue donation receipts. The Thai wording has not been read by a Thai speaker.", cards: ["donations_receipts"] },
   "More of the app is now in Lao: clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the resident list and hub, the hospital pages, the area hubs and What is waiting. It is still a machine draft that no Lao speaker has read, and every other screen stays in English.",

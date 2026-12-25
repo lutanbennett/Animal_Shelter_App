@@ -70,7 +70,7 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
   // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
@@ -80,14 +80,38 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const b = t.bills.entry;
   const canCorrect = can(perms, "bills.correct");
 
+  // #bfind: filters ride in the address and are applied in the query, so the count and the paging cover every match.
+  const isUuid = (v: string | undefined) => !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  const isDay = (v: string | undefined) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const isMoney = (v: string | undefined) => !!v && /^\d+(\.\d{1,2})?$/.test(v);
+  const fSupplier = isUuid(query.supplier) ? query.supplier! : "";
+  const fFrom = isDay(query.from) ? query.from! : "";
+  const fTo = isDay(query.to) ? query.to! : "";
+  const fMin = isMoney(query.min) ? query.min! : "";
+  const fMax = isMoney(query.max) ? query.max! : "";
+  const fAnimal = isUuid(query.animal) ? query.animal! : "";
+  const fWords = (query.words ?? "").trim().slice(0, 60);
+  const pageNo = Math.max(1, Math.min(10000, Number.parseInt(query.page ?? "1", 10) || 1));
+  const rangeFrom = (pageNo - 1) * SHOWN;
+  const filtered = !!(fSupplier || fFrom || fTo || fMin || fMax || fAnimal || fWords);
+  // A line filter needs its own inner embed of the lines (a bill with no matching line drops out), apart from the lines that are drawn.
+  const lineEmbeds = (fAnimal ? ", hit_animal:bill_lines!bill_lines_bill_fkey!inner(id)" : "") + (fWords ? ", hit_words:bill_lines!bill_lines_bill_fkey!inner(id)" : "");
   let billsQuery = supabase
     .from("bills")
     .select(
-      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, invoice_number, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, no_invoice_reason, no_invoice_declared_by, no_invoice_declared_at, no_invoice_note, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)",
+      "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, invoice_number, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, no_invoice_reason, no_invoice_declared_by, no_invoice_declared_at, no_invoice_note, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)" + lineEmbeds,
+      { count: "exact" },
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
-    .limit(SHOWN);
+    .range(rangeFrom, rangeFrom + SHOWN - 1);
+  if (fSupplier) billsQuery = billsQuery.eq("supplier_id", fSupplier);
+  if (fFrom) billsQuery = billsQuery.gte("bill_date", fFrom);
+  if (fTo) billsQuery = billsQuery.lte("bill_date", fTo);
+  if (fMin) billsQuery = billsQuery.gte("amount", fMin);
+  if (fMax) billsQuery = billsQuery.lte("amount", fMax);
+  if (fAnimal) billsQuery = billsQuery.eq("hit_animal.resident_id", fAnimal);
+  if (fWords) billsQuery = billsQuery.ilike("hit_words.description", `%${fWords.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
   // Find a bill by the number on the supplier's own paper: partial, either case, spaces trimmed. bills is already limited to what this login may read.
   const search = (query.q ?? "").trim().slice(0, 60);
   if (search) billsQuery = billsQuery.ilike("invoice_number", `%${search.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
@@ -98,6 +122,14 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
 
   const [billsResult, form] = await Promise.all([billsQuery.returns<Bill[]>(), loadBillFormOptions(supabase, perms, locale)]);
   const bills = billsResult.data ?? [];
+  const total = billsResult.count ?? bills.length;
+  const pageHref = (p: number) => {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, min: fMin, max: fMax, animal: fAnimal, words: fWords })) if (v) u.set(k, v);
+    if (p > 1) u.set("page", String(p));
+    const qs = u.toString();
+    return qs ? `/bills/list?${qs}` : "/bills/list";
+  };
   // A link from the missing-documents list names one bill (?bill=). An old bill is not among the newest ones listed, so read it alone and put it first: the button never lands on a page without its bill. Same policies, so a bill this login may not read stays absent.
   const wanted = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.bill ?? "") ? query.bill : undefined;
   if (wanted && !bills.some((x) => x.id === wanted)) {
@@ -251,8 +283,40 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           {b.findByInvoice}
           <input name="q" defaultValue={search} placeholder={b.invoiceNumberHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
         </label>
+        {why && <input type="hidden" name="why" value={why} />}
+        {queueOnly && <input type="hidden" name="queue" value="1" />}
+        {([["from", b.filterFrom, fFrom], ["to", b.filterTo, fTo]] as const).map(([n, label, v]) => (
+          <label key={n} className="flex flex-col gap-1 text-sm font-medium text-muted">
+            {label}
+            <input type="date" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+          </label>
+        ))}
+        {([["min", b.filterMin, fMin], ["max", b.filterMax, fMax]] as const).map(([n, label, v]) => (
+          <label key={n} className="flex w-36 flex-col gap-1 text-sm font-medium text-muted">
+            {label}
+            <input type="number" min="0" step="0.01" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+          </label>
+        ))}
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {b.filterSupplier}
+          <select name="supplier" defaultValue={fSupplier} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <option value="">{b.filterAnySupplier}</option>
+            {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          {b.filterAnimal}
+          <select name="animal" defaultValue={fAnimal} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <option value="">{b.filterAnyAnimal}</option>
+            {residents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </label>
+        <label className="flex min-w-0 basis-48 flex-col gap-1 text-sm font-medium text-muted">
+          {b.filterWords}
+          <input name="words" defaultValue={fWords} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+        </label>
         <button type="submit" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.findButton}</button>
-        {search && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
+        {(search || filtered) && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
       </form>
       <div className="flex flex-wrap gap-2" role="group">
         <Link href="/bills/list" aria-current={!queueOnly && !why} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly && !why ? "border-primary text-primary" : "border-border text-muted"}`}>
@@ -274,8 +338,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           {t.management.expenses.download}
         </a>
       </div>
+      {total > 0 && <p role="status" className="text-sm text-muted">{b.matchCount(total, rangeFrom + 1, Math.min(total, rangeFrom + SHOWN))}</p>}
       {bills.length === 0 ? (
-        <p className="text-sm text-muted">{search ? b.findNone : queueOnly ? t.bills.general.queueNone : why ? t.bills.general.whyNone : b.none}</p>
+        <p className="text-sm text-muted">{search ? b.findNone : filtered ? b.filterNone : queueOnly ? t.bills.general.queueNone : why ? t.bills.general.whyNone : b.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {bills.map((x) => (
@@ -324,6 +389,12 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
             </li>
           ))}
         </ul>
+      )}
+      {(pageNo > 1 || rangeFrom + SHOWN < total) && (
+        <nav className="flex gap-3" aria-label={b.pageNext}>
+          {pageNo > 1 && <Link href={pageHref(pageNo - 1)} className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.pagePrev}</Link>}
+          {rangeFrom + SHOWN < total && <Link href={pageHref(pageNo + 1)} className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.pageNext}</Link>}
+        </nav>
       )}
     </main>
   );
