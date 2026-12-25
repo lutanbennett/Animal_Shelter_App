@@ -1122,3 +1122,7 @@ done` — merges are serial, and the other streams `sync` after each one.
 Schema changes go first as their own small PR, applied to dev with
 `node scripts/apply-migrations.mjs` at merge time, so only one branch ever
 carries a migration.
+
+## Copyright
+
+Copyright © 2026 Lutan Bennett. All rights reserved. See [`LICENSE.md`](LICENSE.md).
