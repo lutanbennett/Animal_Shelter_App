@@ -11,7 +11,7 @@
 | PR | pending: number is given when the PR is opened |
 | Tested by / date | Claude / 2026-12-26 |
 | Carries a migration? | no |
-| Tested at SHA | `SHAHERE` |
+| Tested at SHA | `8a560306b` |
 
 ## 1. Scope and risk
 
@@ -23,14 +23,10 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — branch is at `origin/main` tip at start; re-synced before the PR
-- [x] `node scripts/gates.mjs` ran; all four gates skipped because only documents changed, as CI's check job does:
+- [x] `node scripts/gates.mjs` ran; typecheck and build skipped by the gate because only scripts and documents changed (CI skips them too), lint and test ran:
 
 ```
-=== gates: typecheck SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-=== gates: lint SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-=== gates: test SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-=== gates: build SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
-gates: typecheck=skipped lint=skipped test=skipped build=skipped
+gates: typecheck=skipped lint=0 test=0 build=skipped
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
