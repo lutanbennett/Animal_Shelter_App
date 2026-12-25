@@ -3352,5 +3352,22 @@
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
    "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5)."
   }
+ ],
+ "vtmod": [
+  {
+   "id": "t1",
+   "text": "Investigate and write up a recommended design for a vet and clinic module that works across shelters",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "detail": "Cover: how the same clinic and doctor are recognised across shelters; whether each shelter must agree before a clinic sees its animals; which parts of a resident's record a vet sees, and for how long after a visit; whether vets only look, or can also add reports, results and prescriptions; who creates a vet's login, and who removes it when they leave the clinic; how access works under the rule that only cards give permission, since cards belong to a shelter and this crosses shelters. If it cannot work with cards it would need another exception to that rule, which is Lutan's decision."
+  },
+  {
+   "id": "t2",
+   "text": "Go through the design with Lutan, then split the build into tasks; nothing is built before that",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-25",
+   "blockedBy": "vtmod.t1"
+  }
  ]
 }
