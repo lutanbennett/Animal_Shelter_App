@@ -33,6 +33,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/format";
+import { isIsoDate } from "@/lib/placements/dates";
 import { getT } from "@/lib/i18n/get-t";
 import { roleOptionLabel } from "./role-options";
 
@@ -411,9 +412,7 @@ export async function updateUserRole(userId: string, roleKey: string, requestId:
 function parseCoverEnd(raw: string | null): { ok: true; date: string | null } | { ok: false } {
   const value = (raw ?? "").trim();
   if (value === "") return { ok: true, date: null };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return { ok: false };
-  const parsed = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return { ok: false };
+  if (!isIsoDate(value)) return { ok: false };
   // The shelter's today, not UTC's: a cover that ends today is still good today (role_row_live, 0196).
   if (value < todayIso()) return { ok: false };
   return { ok: true, date: value };
@@ -502,14 +501,17 @@ export async function removeExtraRole(userId: string, roleKey: string, requestId
 async function loadDoctorLogin(userId: string, t: T) {
   // The login must belong to the acting shelter before it is linked to one of its doctors.
   if (!(await userInActingShelter(userId))) return { denied: refuse(t.admin.security.errors.userNotFound) };
-  const admin = createAdminClient();
+  // CR-42: the acting shelter rides on the client (so a default shelter_id is stamped) and on every filter below.
+  const shelterId = await actingShelterId();
+  if (!shelterId) return { denied: refuse(t.admin.security.errors.userNotFound) };
+  const admin = createAdminClient({ shelterId });
   // Any login may be linked to a doctor: what a role is called, or whether a shelter has a doctor role at all,
   // is the shelter's to choose (CLAUDE.md, no fallback to a role by name). The login only has to exist.
   const { data, error } = await admin.auth.admin.getUserById(userId);
   if (error || !data?.user) {
     return { denied: unexpectedFailure("security.loadDoctorLogin", error, t.common.somethingWentWrong) };
   }
-  return { denied: null, admin };
+  return { denied: null, admin, shelterId };
 }
 
 export async function linkDoctor(userId: string, doctorId: string, requestId: string | null): Promise<ActionResult> {
@@ -521,12 +523,13 @@ export async function linkDoctor(userId: string, doctorId: string, requestId: st
 
     const login = await loadDoctorLogin(userId, t);
     if (login.denied) return login.denied;
-    const { admin } = login;
+    const { admin, shelterId } = login;
 
     const { data: doctor, error: lookupError } = await admin
       .from("doctors")
       .select("id, user_id")
       .eq("id", doctorId)
+      .eq("shelter_id", shelterId)
       .maybeSingle<{ id: string; user_id: string | null }>();
     if (lookupError) {
       return unexpectedFailure("security.linkDoctor", lookupError, t.common.somethingWentWrong);
@@ -539,10 +542,11 @@ export async function linkDoctor(userId: string, doctorId: string, requestId: st
       .from("doctors")
       .update({ user_id: null })
       .eq("user_id", userId)
+      .eq("shelter_id", shelterId)
       .neq("id", doctorId);
     if (clearError) return unexpectedFailure("security.linkDoctor", clearError, t.common.somethingWentWrong);
 
-    const { error } = await admin.from("doctors").update({ user_id: userId }).eq("id", doctorId);
+    const { error } = await admin.from("doctors").update({ user_id: userId }).eq("id", doctorId).eq("shelter_id", shelterId);
     if (error) return unexpectedFailure("security.linkDoctor", error, t.common.somethingWentWrong);
 
     revalidateSecurity();
@@ -573,11 +577,11 @@ export async function createDoctorForLogin(
 
     const login = await loadDoctorLogin(userId, t);
     if (login.denied) return login.denied;
-    const { admin } = login;
+    const { admin, shelterId } = login;
 
     const clinics = [...new Set(clinicIds)];
     if (clinics.length === 0) return refuse(e.pickAClinic);
-    const { data: found, error: clinicError } = await admin.from("suppliers").select("id").eq("is_vet", true).in("id", clinics);
+    const { data: found, error: clinicError } = await admin.from("suppliers").select("id").eq("is_vet", true).eq("shelter_id", shelterId).in("id", clinics);
     if (clinicError) return unexpectedFailure("security.createDoctorForLogin", clinicError, t.common.somethingWentWrong);
     if ((found ?? []).length !== clinics.length) return refuse(e.clinicNotFound);
 
@@ -586,13 +590,14 @@ export async function createDoctorForLogin(
       .from("doctors")
       .select("id")
       .eq("user_id", userId)
+      .eq("shelter_id", shelterId)
       .maybeSingle<{ id: string }>();
     if (existing) return refuse(e.alreadyLinked);
 
     // A doctor has no clinic of its own (0172): the person first, then a link to each clinic.
     const { data: created, error } = await admin
       .from("doctors")
-      .insert({ name, user_id: userId })
+      .insert({ name, user_id: userId, shelter_id: shelterId })
       .select("id")
       .maybeSingle<{ id: string }>();
     if (error || !created) {
@@ -608,7 +613,7 @@ export async function createDoctorForLogin(
       );
     if (linkError) {
       // A name already taken at one of the clinics: nothing half-made.
-      await admin.from("doctors").delete().eq("id", created.id);
+      await admin.from("doctors").delete().eq("id", created.id).eq("shelter_id", shelterId);
       if (linkError.code === "23505") return refuse(e.doctorNameTaken(name));
       return unexpectedFailure("security.createDoctorForLogin", linkError, t.common.somethingWentWrong);
     }
@@ -627,8 +632,10 @@ export async function unlinkDoctor(userId: string, requestId: string | null): Pr
     if (denied) return denied;
     if (!(await userInActingShelter(userId))) return refuse(t.admin.security.errors.userNotFound);
 
-    const admin = createAdminClient();
-    const { error } = await admin.from("doctors").update({ user_id: null }).eq("user_id", userId);
+    const shelterId = await actingShelterId();
+    if (!shelterId) return refuse(t.admin.security.errors.userNotFound);
+    const admin = createAdminClient({ shelterId });
+    const { error } = await admin.from("doctors").update({ user_id: null }).eq("user_id", userId).eq("shelter_id", shelterId);
     if (error) return unexpectedFailure("security.unlinkDoctor", error, t.common.somethingWentWrong);
     revalidateSecurity();
     revalidatePath("/management/clinics", "layout");
