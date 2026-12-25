@@ -3435,15 +3435,13 @@
  "bfind": [
   {
    "id": "t1",
-   "text": "Search or filter the bills list by supplier, date range, amount, animal and words in the description",
-   "state": "buildable",
-   "since": "2026-12-24"
+   "done": "2026-12-25",
+   "text": "Search or filter the bills list by supplier, date range, amount, animal and words in the description"
   },
   {
    "id": "t2",
-   "text": "Search every bill, with a way to see more than the first 100",
-   "state": "buildable",
-   "since": "2026-12-24"
+   "done": "2026-12-25",
+   "text": "Search every bill, with a way to see more than the first 100"
   },
   {
    "id": "t3",
