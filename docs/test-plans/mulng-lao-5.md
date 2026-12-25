@@ -7,21 +7,21 @@
 
 | | |
 |---|---|
-| Feature | Lao dictionary: bills and Expenses, resident intake wizard and tags, function strings (machine draft) |
+| Feature | Lao dictionary: maintenance (machine draft) |
 | Backlog item | `docs/backlog.md` → #mulng t13 (second half: dictionary; text updated with what is left) |
 | Branch / worktree | `claude/mulng-lao-5` @ `C:\Development\Animal_Shelter_mulng-lao-5` |
 | Dev server | n/a, not driven |
 | PR | pending: number assigned when opened |
 | Tested by / date | Claude / 2026-12-25 |
 | Carries a migration? | no |
-| Tested at SHA | `TBD` |
+| Tested at SHA | `2f589c94a` |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for — bills and Expenses, the resident intake wizard and tags, and function-valued strings added to the Lao machine draft
-- [x] Files/areas touched listed — dictionaries/lo.ts, lo-areas/ (index, resolve, bills, intake), lo-dictionary.test.mjs, releases.ts, backlog-tasks.json, one decision file
+- [x] Change is described in one sentence, and it matches what the backlog item asked for — the Maintenance area added to the Lao machine draft
+- [x] Files/areas touched listed — lo-areas/maintenance.ts, lo-areas/index.ts, releases.ts, backlog-tasks.json, one decision file
 - [x] Cards affected identified — none: text only; no card, grant or role changed; admin and signed-out unaffected
-- [x] Anything explicitly out of scope written down — maintenance (jbplc-place still adding strings), management, admin, public website, a Lao speaker's read
+- [x] Anything explicitly out of scope written down — management, admin, public website, a Lao speaker's read
 
 ## 2. Automated gates
 
@@ -43,10 +43,9 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — run on this branch, output below
 
 ```
-=== gates: typecheck exited 0 after 134s
-=== gates: lint exited 0 after 231s
-=== gates: test exited 0 after 122s
-=== gates: build exited 0 after 486s
+=== gates: lint exited 0 after 483s
+=== gates: test exited 0 after 214s
+=== gates: build exited 0 after 529s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -118,10 +117,10 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 ## 7. Documentation
 
-- [x] Backlog item updated — #mulng t13 text now carries the new coverage figure and what is left (not ticked)
-- [x] Non-obvious design choices added as a new file in `docs/decisions/` — 2026-12-25-lao-bills-and-intake.md
+- [x] Backlog item updated — #mulng t13 text carries the new figure and what is left (not ticked)
+- [x] Non-obvious design choices added as a new file in `docs/decisions/` — 2026-12-25-lao-maintenance.md (coverage method)
 - [x] `README.md` still accurate — it does not list languages
-- [x] Release notes — a line was added to unreleased in src/lib/releases.ts (bills and intake in Lao, machine draft)
+- [x] Release notes — a line was added to unreleased in src/lib/releases.ts (Maintenance in Lao, machine draft)
 - [x] Commit messages say why, not just what — each says why
 - [x] Claims in commit messages and decisions were measured — key counts from the files, the test, and the gates
 
