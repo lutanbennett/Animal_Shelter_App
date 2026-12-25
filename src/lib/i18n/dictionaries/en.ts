@@ -4911,7 +4911,7 @@ const en = {
       stepTemplate: "1. Download the spreadsheet to fill in. It already has the right columns and one example of each kind of bill. Delete the examples.",
       templateLink: "Download the template",
       stepRules:
-        "2. Fill one bill on each row. Save it as CSV UTF-8. Dates look like 2026-11-11. If the receipt only gives a month write 2026-11, if only a year write 2026, and if you cannot read it at all write unreadable: nothing makes up a day. The month a utility bill covers looks like 2026-11. Kind, place and account must be written exactly as they are listed below. The photo filename is optional: it joins the row to a photo you have already added in Bills. The invoice number is optional too: it is the number printed on the supplier's receipt or invoice, so leave it blank for a handwritten receipt that has none. A file without that column still loads.",
+        "2. Fill one bill on each row. Save it as CSV UTF-8. Dates look like 2026-11-11. If the receipt only gives a month write 2026-11, if only a year write 2026, and if you cannot read it at all write unreadable: nothing makes up a day. The month a utility bill covers looks like 2026-11. Kind and place are matched whatever the capitals (if two have names that differ only by capitals the row is asked about); an account must be written exactly as it is listed below. The photo filename is optional: it joins the row to a photo you have already added in Bills. The invoice number is optional too: it is the number printed on the supplier's receipt or invoice, so leave it blank for a handwritten receipt that has none. A file without that column still loads.",
       stepChoose: "3. Choose the file. You will see what would happen before anything is saved.",
       chooseFile: "Choose the CSV file",
       check: "Check the file",
@@ -4974,6 +4974,7 @@ const en = {
         kindNoAccount: (d: string) => "'" + d + "' bills have no account. Leave the account empty.",
         notAllowed: (d: string) => "Your cards do not let you file " + d + " bills.",
         placeUnknown: (d: string) => "There is no place called '" + d + "'.",
+        kindMany: (d: string) => "Two kinds are called '" + d + "' apart from capitals. Rename one in Bills settings.",
         placeMany: (d: string) => "Two places are called '" + d + "'. Rename one in Bills settings.",
         accountUnknown: (d: string) => "There is no account called '" + d + "'.",
         accountMany: (d: string) => "Two accounts are called '" + d + "'. Rename one in Bills settings.",

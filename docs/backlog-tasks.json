@@ -3420,14 +3420,6 @@
    "blockedBy": "jbplc.t1"
   }
  ],
- "imcap": [
-  {
-   "id": "t1",
-   "text": "Match categories and place names without regard to capitals, asking when two stored names differ only by them, with a test for each case",
-   "state": "buildable",
-   "since": "2026-12-24"
-  }
- ],
  "bfind": [
   {
    "id": "t1",
