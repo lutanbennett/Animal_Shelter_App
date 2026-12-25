@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { readCurrentLabels, withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
 import { databaseFailure, runWriteAction, type ActionRefusal, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -179,7 +179,9 @@ export async function saveRoomDetails(
     const description = cleanRoomDescription(fields.description);
     if ((description?.length ?? 0) > ROOM_DESCRIPTION_MAX) return refuse(e.roomDescriptionTooLong);
     // Merge the listed languages into labels so other languages' keys survive (0506's trigger copies it to _th).
-    const { data: cur } = await supabase.from("map_rooms").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(supabase.from("map_rooms").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
+
+    if (cur.error) return refuse(cur.error);
     const labels = withLabelValues(cur?.labels, "name", names.nameLabels);
     const { data, error } = await supabase.from("map_rooms").update({ name: names.name, labels, description }).eq("id", id).select("id");
     if (error) return databaseFailure("facilityMap.saveRoomDetails", error, t.common);

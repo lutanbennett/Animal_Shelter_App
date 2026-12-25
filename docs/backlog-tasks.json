@@ -3108,8 +3108,7 @@
   {
    "id": "t25",
    "text": "CR-44: The 'vaccines needed' figures can undercount, because animals that have died or been adopted use up the row limit first",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t17",
@@ -3120,8 +3119,7 @@
   {
    "id": "t27",
    "text": "CR-46: Saving a Thai name can wipe a record's other-language text if the database hiccups at that moment",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t28",
@@ -3268,9 +3266,7 @@
   {
    "id": "t10",
    "text": "CR-17: Each page load checks the person's permissions twice",
-   "state": "parked",
-   "since": "2026-12-23",
-   "detail": "Left alone by Lutan 2026-12-24: nobody would notice it."
+   "done": "2026-12-25"
   },
   {
    "id": "t15",

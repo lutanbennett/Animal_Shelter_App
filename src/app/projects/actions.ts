@@ -13,7 +13,7 @@ import {
   syncProjectFolderMove,
   syncProjectFolderRename,
 } from "@/lib/projects/drive-sync";
-import { labelValuesFromForm, withLabelValues, type Labels } from "@/lib/i18n/labels";
+import { labelValuesFromForm, withLabelValues, type Labels, readCurrentLabels } from "@/lib/i18n/labels";
 
 type ProjectOutcome = {
   driveWarning?: string | null;
@@ -72,8 +72,10 @@ function readProjectDate(formData: FormData): string | null {
 
 /** The folder's stored labels, read first so saving the Thai name keeps every other language. */
 async function currentFolderLabels(supabase: Awaited<ReturnType<typeof createClient>>, folderId: string): Promise<Labels> {
-  const { data } = await supabase.from("project_folders").select("labels").eq("id", folderId).maybeSingle<{ labels: Labels }>();
-  return data?.labels ?? null;
+  const read = await readCurrentLabels(supabase.from("project_folders").select("labels").eq("id", folderId).maybeSingle<{ labels: Labels }>());
+  // A failed read must stop the save (CR-46): the write would otherwise replace every language with one.
+  if (read.error) throw new Error(read.error);
+  return read.labels;
 }
 
 export async function createProjectFolder(
@@ -162,11 +164,12 @@ export async function updateProjectFolderInfo(
 
     // projects.publish owns the website switch (0182): without it the form leaves is_public as it is.
     const canPublish = can(await loadPermissions(), "projects.publish");
-    const { data: before } = await supabase
+    const { data: before, error: readError } = await supabase
       .from("project_folders")
       .select("labels, project_date")
       .eq("id", folderId)
       .maybeSingle<{ labels: Labels; project_date: string | null }>();
+    if (readError) throw new Error(readError.message);
     const current = before?.labels ?? null;
     const { data, error } = await supabase
       .from("project_folders")

@@ -23,7 +23,7 @@ import { moveResidentToEnclosure } from "@/lib/placements/move";
 import { refreshDeceasedArchiveIfNeeded } from "@/lib/archive/refresh-deceased-archive";
 import { setResidentProfilePhoto } from "@/lib/residents/profile-photo";
 import { noteTagFailure, syncNoteTags, syncNoteTagsOrMessage } from "@/lib/note-tags/sync";
-import { type Labels } from "@/lib/i18n/labels";
+import { type Labels, readCurrentLabels } from "@/lib/i18n/labels";
 
 export type EditResidentState = ActionRefusal | undefined;
 
@@ -181,8 +181,9 @@ export async function updateResident(
       return { ok: false, error: t.residents.new.errors.microchipInvalid };
     }
 
-    const { data: labelRow } = await supabase.from("residents").select("labels").eq("id", residentId).maybeSingle<{ labels: Labels }>();
-    const currentLabels = labelRow?.labels ?? null;
+    const labelRow = await readCurrentLabels(supabase.from("residents").select("labels").eq("id", residentId).maybeSingle<{ labels: Labels }>());
+    if (labelRow.error) return { ok: false, error: labelRow.error };
+    const currentLabels = labelRow.labels;
     const { data: updated, error } = await supabase
       .from("residents")
       // resident_code is system-assigned at intake and deliberately not here.

@@ -1,0 +1,11 @@
+# CR-44, CR-17, CR-46: stock count, double permission read, translation saves
+
+**CR-44.** The vaccine stock section now reads overdue doses from `vaccination_due` (which already leaves out Deceased and Adopted animals), paged with `readAllRows`, ordered by resident and vaccine type. The separate read of departed animals and the JavaScript removal are gone. A failed page shows the section's existing error line. `vaccination_due` has a row for a never-given mandatory vaccine, but its `next_due_date` is null there, so `next_due_date < today` counts exactly what the old read counted.
+
+**CR-17: chosen, document why it stays.** Passing the proxy's `my_permissions()` answer forward would need either a request header, which a client can send itself unless it is signed, or a signing secret in the proxy and the page. A trusted-looking header is exactly how a permission check gets weakened, and the saving is one small RPC per page. The shelter has a handful of staff. Nothing was changed; the permission read stays live on every request as `src/lib/permissions/load.ts` says. Not measured here; if it is ever worth doing, the shape is a signed, short-lived value, never a bare header. The rest of CR-17 (sequential reads on named pages, per-row calls) is not in this stream.
+
+**CR-46.** `readCurrentLabels()` in `src/lib/i18n/labels.ts` is the one read half of every labels read-merge-write. It returns `error` when the read fails and the caller refuses the save. Used at all twelve admin saves, the clinic details, fixed outgoings, meme caption, project folder rename and details, resident edit, and the website settings (`foldThaiIntoLabels`, page photo alt; these two throw or refuse). `units` in `management/` already did this and is unchanged.
+
+**Found, not fixed (for the planner to file):**
+- A database function (`set_label(table, id, column, lang, text)`) would also close the lost-update window between the read and the write. The app helper only closes the failed-read case.
+- `proposeSiteContent` stores the whole labels object inside the waiting draft, so approval days later can overwrite newer translations (finding CR-46, `0432` lines 39-50). Needs a draft that carries only changed keys.

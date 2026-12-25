@@ -4,6 +4,7 @@ import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/locales";
 import { formatDate, todayIso } from "@/lib/format";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
+import { readAllRows } from "@/lib/residents/paging";
 import type { ForecastWindow } from "@/lib/management/forecast-window";
 
 type TypeRow = {
@@ -48,26 +49,30 @@ export async function VaccineStockSection({
   const v = t.management.vaccines;
   const today = todayIso();
 
-  const [typesResult, overdueResult, stateResult, ...dueResults] = await Promise.all([
+  const [typesResult, overdueResult, ...dueResults] = await Promise.all([
     supabase
       .from("immunization_types")
       .select("id, name, labels, stock_on_hand, stock_counted_at")
       .not("interval_months", "is", null)
       .order("name")
       .returns<TypeRow[]>(),
-    // A resident's latest dose of each vaccine whose next due date has passed.
-    supabase
-      .from("immunization_next_due")
-      .select("resident_id, immunization_type_id")
-      .lt("next_due_date", today)
-      .limit(LIMIT)
-      .returns<{ resident_id: string; immunization_type_id: string }[]>(),
-    supabase
-      .from("resident_current_state")
-      .select("resident_id, current_status")
-      .in("current_status", ["Deceased", "Adopted"])
-      .limit(LIMIT)
-      .returns<{ resident_id: string }[]>(),
+    // Overdue doses of animals still in care. vaccination_due already leaves out Deceased and Adopted,
+    // so nothing is removed after the read; it is paged so the API's 1,000-row cut never applies (CR-44).
+    readAllRows<{ immunization_type_id: string }>((from, to) =>
+      supabase
+        .from("vaccination_due")
+        .select("resident_id, immunization_type_id")
+        .lt("next_due_date", today)
+        .order("resident_id")
+        .order("immunization_type_id")
+        .range(from, to),
+    ).then(
+      (data) => ({ data, error: null as { message: string } | null }),
+      (e: unknown) => ({
+        data: [] as { immunization_type_id: string }[],
+        error: { message: e instanceof Error ? e.message : String(e) },
+      }),
+    ),
     ...windows.map(async (w) => {
       const { data, error } = await supabase
         .rpc("immunization_due_dates", { p_from: w.from, p_to: w.to })
@@ -79,14 +84,10 @@ export async function VaccineStockSection({
   const error =
     typesResult.error?.message ??
     overdueResult.error?.message ??
-    stateResult.error?.message ??
     dueResults.find((r) => r.error)?.error?.message;
 
-  // Same exclusion immunization_due_dates applies: Deceased and Adopted residents owe nothing.
-  const gone = new Set((stateResult.data ?? []).map((r) => r.resident_id));
   const overdueBy = new Map<string, number>();
-  for (const row of overdueResult.data ?? []) {
-    if (gone.has(row.resident_id)) continue;
+  for (const row of overdueResult.data) {
     overdueBy.set(row.immunization_type_id, (overdueBy.get(row.immunization_type_id) ?? 0) + 1);
   }
   const dueBy = dueResults.map((r) => {

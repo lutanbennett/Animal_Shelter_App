@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
+import { labelValuesFromForm, readCurrentLabels, withLabelValues, type Labels, type LabelValues } from "@/lib/i18n/labels";
 import {
   runWriteAction,
   type ActionRefusal,
@@ -84,7 +84,9 @@ export async function updateEnclosure(
     if (!fields.name.trim()) return refuse(t.admin.enclosures.errors.nameRequired);
     if (!fields.zoneId) return refuse(t.admin.enclosures.errors.selectZone);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
-    const { data: cur } = await supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
+
+    if (cur.error) return refuse(cur.error);
     const { error } = await supabase
       .from("enclosures")
       .update({
