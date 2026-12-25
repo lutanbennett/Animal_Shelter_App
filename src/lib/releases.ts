@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Bill import: a category or place typed with different capitals (food for Food) now matches. If two have names that differ only by capitals, that row is asked about instead of guessed. The Thai wording has not been read by a Thai speaker.",
   "Bills list: narrow the bills by supplier, date range, amount range, animal or words in a line description, and page through every match instead of seeing only the newest 100. A filtered list can be bookmarked. The Thai wording has not been read by a Thai speaker.",
   { text: "Report explorer: Prescriptions is now a subject. Count prescriptions started by month, by medication, by species or by whether they are still current, and open the prescriptions behind a bar. Doses and notes are not shown. It appears only to a login that can read prescriptions. The Thai wording has not been read by a Thai speaker.", cards: ["view_medical"] },
   "Dismissing a page's New mark now follows your login, so dismissing it on the computer also hides it on your phone.",

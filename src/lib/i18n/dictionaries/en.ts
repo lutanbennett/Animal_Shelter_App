@@ -4974,6 +4974,7 @@ const en = {
         kindNoAccount: (d: string) => "'" + d + "' bills have no account. Leave the account empty.",
         notAllowed: (d: string) => "Your cards do not let you file " + d + " bills.",
         placeUnknown: (d: string) => "There is no place called '" + d + "'.",
+        kindMany: (d: string) => "Two kinds are called '" + d + "' apart from capitals. Rename one in Bills settings.",
         placeMany: (d: string) => "Two places are called '" + d + "'. Rename one in Bills settings.",
         accountUnknown: (d: string) => "There is no account called '" + d + "'.",
         accountMany: (d: string) => "Two accounts are called '" + d + "'. Rename one in Bills settings.",
