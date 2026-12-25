@@ -1284,9 +1284,9 @@
   {
    "id": "t44",
    "text": "Load the held-back bills Lutan has answered, with the supplier rule switched on (the check sheet was answered 2026-12-25: 87 done, 20 need a search, 21 untouched)",
-   "state": "buildable",
    "since": "2026-12-14",
-   "detail": "REWORDED 2026-12-24: nothing covered this whole job. 127 of the 128 have their photo (Pending folder, .local/receipt-photos-PERSONAL-DATA/ in the main checkout; photo-matches lists which). Most only lack a shop or a full date; the vet ones lack an animal. held.txt gives each one's reason. One is explained already: bill 468 was 4,455 less 455 discount, 2,000 paid as a deposit and 2,000 on the receipt. || THE SUPPLIER RULE: The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. Pass --rules with the private rules file in .local/ when this load is converted. Confirm in its dry run that the supplier is found on production. || FILLING IN DONE 2026-12-25 (blimp-held-fill): the check sheet is on Lutan's Desktop waiting for his check, 128 rows: 20 sure, 96 likely, 11 cannot tell, none unread. Next: Lutan answers the sheet; then the load. || SHEET ANSWERED 2026-12-25 by Lutan: 87 rows done (an empty Shop, Date or Resident cell on a done row means use the proposal, or the bill's own value where the proposal was cannot tell), 20 marked needs search, 21 untouched. Load only the done rows; the other 41 stay held and are t70. The load is the planner's; the sheet is Lutan's Desktop file."
+   "detail": "REWORDED 2026-12-24: nothing covered this whole job. 127 of the 128 have their photo (Pending folder, .local/receipt-photos-PERSONAL-DATA/ in the main checkout; photo-matches lists which). Most only lack a shop or a full date; the vet ones lack an animal. held.txt gives each one's reason. One is explained already: bill 468 was 4,455 less 455 discount, 2,000 paid as a deposit and 2,000 on the receipt. || THE SUPPLIER RULE: The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. Pass --rules with the private rules file in .local/ when this load is converted. Confirm in its dry run that the supplier is found on production. || FILLING IN DONE 2026-12-25 (blimp-held-fill): the check sheet is on Lutan's Desktop waiting for his check, 128 rows: 20 sure, 96 likely, 11 cannot tell, none unread. Next: Lutan answers the sheet; then the load. || SHEET ANSWERED 2026-12-25 by Lutan: 87 rows done (an empty Shop, Date or Resident cell on a done row means use the proposal, or the bill's own value where the proposal was cannot tell), 20 marked needs search, 21 untouched. Load only the done rows; the other 41 stay held and are t70. The load is the planner's;  || LOAD BUILT 2026-12-25 (blimp-held-load): 85 bills (89 import rows with 4 split parts, 471,757.25 THB) from the 86 distinct done bills, minus one Lutan told us to remove (sheet row 104). Dry run on production: 0 rejected, 0 already there, 0 questions, the supplier rule's supplier found. Apply was REFUSED by auto mode, so APPLIED 2026-12-25 on Lutan's yes (auto mode first refused, then allowed): production read 889 -> 978 bills, +471,757.25 THB, 0 rejected. Files are in .local/bills-held-load-2026-12-25-FINANCIAL-DATA/ of the main checkout; the command is in the PR. Photos are NOT attached (t67's tool does not exist yet). The other 41 held (20 needs search, 21 untouched) are t70's input. Done.",
+   "done": "2026-12-25"
   },
   {
    "id": "t43",
@@ -1307,8 +1307,7 @@
    "state": "buildable",
    "since": "2026-12-14",
    "text": "Load the electricity and water bills once the properties exist, leaving out the one Lutan wrote off",
-   "detail": "WRITTEN OFF BY LUTAN 2026-12-25: bill 478 (82.64, November 2025, the account nobody can place) - 'let's just write this off, it's an old bill and a one off of small value'. Do NOT load it; that leaves 144 of the 145. BEFORE LOADING: three Water pump bills (288.90, 87.65 and 313.48, late 2024) were matched by address only and the written-off account is in the same village, so read the customer number on their photos first. AFTER LOADING: eight electricity bills already on production were loaded with no property (107.00, 476.41, 160.50, 145.45, 1,789.61, 979.89, 209.71, 4,364.55); their photos or descriptions name the account, so give them their property too. Water bills whose property waits on bbase.t36 can follow separately. || REWRITTEN 2026-12-24 on Lutan's yes: creating the properties was tracked twice, here and on bbase.t37, and bbase.t37 owns it. MEASURED 2026-12-24: production holds 0 premises, and the production load refused all 145 as placeUnknown; the other 11 utility rows loaded. The property names must be spelled as the import file spells them.",
-   "blockedBy": "bbase.t37"
+   "detail": "WRITTEN OFF BY LUTAN 2026-12-25: bill 478 (82.64, November 2025, the account nobody can place) - 'let's just write this off, it's an old bill and a one off of small value'. Do NOT load it; that leaves 144 of the 145. BEFORE LOADING: three Water pump bills (288.90, 87.65 and 313.48, late 2024) were matched by address only and the written-off account is in the same village, so read the customer number on their photos first. AFTER LOADING: eight electricity bills already on production were loaded with no property (107.00, 476.41, 160.50, 145.45, 1,789.61, 979.89, 209.71, 4,364.55); their photos or descriptions name the account, so give them their property too. Water bills whose property waits on bbase.t36 can follow separately. || REWRITTEN 2026-12-24 on Lutan's yes: creating the properties was tracked twice, here and on bbase.t37, and bbase.t37 owns it. MEASURED 2026-12-24: production holds 0 premises, and the production load refused all 145 as placeUnknown; the other 11 utility rows loaded. The property names must be spelled as the import file spells them."
   },
   {
    "id": "t53",
@@ -1475,7 +1474,6 @@
    "text": "Finish the residual held-back bills (the 20 marked needs search, the 21 untouched, and the blank cash sales): do this as batch 3, after the known payment slips have been aligned to the existing data and only a small number of slips remain",
    "state": "event",
    "since": "2026-12-25",
-   "blockedBy": "blimp.t44",
    "detail": "ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is not yet a task of its own. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo."
   }
  ],
@@ -1505,8 +1503,7 @@
    "state": "buildable",
    "since": "2026-12-11",
    "text": "Check that each meter reading hangs off the right account, using the numbers on the bill photographs",
-   "detail": "UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import.",
-   "blockedBy": "bbase.t38"
+   "detail": "UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import."
   }
  ],
  "phorg": [
@@ -1763,7 +1760,7 @@
   {
    "id": "t37",
    "text": "Create the five properties: Shelter, Guesthouse, Ed's House, Happy Hill and Water pump, spelled as the import will spell them",
-   "state": "buildable",
+   "done": "2026-12-25",
    "since": "2026-12-11",
    "detail": "DECIDED BY LUTAN 2026-12-25: 'keep them all separate (Water pump on its own)'. Nothing left to decide; buildable now. The import file still uses address names, so its place column has to be rewritten to these five. The mapping is accounts-PERSONAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/electricity-accounts/ of the main checkout. DO NOT MAP BY ADDRESS ALONE: the file's 'Don Pao, Mae Wang' group mixes the Water pump's electricity with two water bills made out to the dog farm, which look like the Shelter's. SUPERSEDED: the earlier four-or-six question, and the wait on the Director."
   },
@@ -1772,8 +1769,7 @@
    "text": "Create the utility accounts in bill_accounts, each pointed at its property and carrying its real customer number",
    "state": "buildable",
    "since": "2026-12-11",
-   "detail": "FIVE ELECTRICITY ACCOUNTS, one per property (t37), confirmed 2026-12-25 from the electricity company's app. Customer and meter numbers stay out of this public repo: they are in accounts-PERSONAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/electricity-accounts/ of the main checkout. The sixth number in that file (marked UNKNOWN) gets NO account: Lutan wrote it off (blimp.t46). WATER: the Ban Nong Ha slips show three meters and the property of each waits on t36; the electricity accounts do not wait for that. premises_id must be right or a row naming both place and account is rejected as accountElsewhere.",
-   "blockedBy": "bbase.t37"
+   "detail": "FIVE ELECTRICITY ACCOUNTS, one per property (t37), confirmed 2026-12-25 from the electricity company's app. Customer and meter numbers stay out of this public repo: they are in accounts-PERSONAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/electricity-accounts/ of the main checkout. The sixth number in that file (marked UNKNOWN) gets NO account: Lutan wrote it off (blimp.t46). WATER: the Ban Nong Ha slips show three meters and the property of each waits on t36; the electricity accounts do not wait for that. premises_id must be right or a row naming both place and account is rejected as accountElsewhere."
   },
   {
    "id": "t36",
@@ -3351,6 +3347,23 @@
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
    "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5)."
+  }
+ ],
+ "vtmod": [
+  {
+   "id": "t1",
+   "text": "Investigate and write up a recommended design for a vet and clinic module that works across shelters",
+   "state": "buildable",
+   "since": "2026-12-25",
+   "detail": "Cover: how the same clinic and doctor are recognised across shelters; whether each shelter must agree before a clinic sees its animals; which parts of a resident's record a vet sees, and for how long after a visit; whether vets only look, or can also add reports, results and prescriptions; who creates a vet's login, and who removes it when they leave the clinic; how access works under the rule that only cards give permission, since cards belong to a shelter and this crosses shelters. If it cannot work with cards it would need another exception to that rule, which is Lutan's decision."
+  },
+  {
+   "id": "t2",
+   "text": "Go through the design with Lutan, then split the build into tasks; nothing is built before that",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-25",
+   "blockedBy": "vtmod.t1"
   }
  ]
 }
