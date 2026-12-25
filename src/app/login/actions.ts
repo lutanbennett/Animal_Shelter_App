@@ -17,6 +17,8 @@ import { EMAIL_LINK_COOKIE_VALUE, PROVIDER_COOKIE, PROVIDER_ERROR_CODE, oauthOpt
 import { offeredSignInProviders } from "@/lib/auth/offered-providers";
 import { mayReceiveSignInLink } from "@/lib/auth/sign-in-link";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
+import { makeThrottle } from "@/lib/platform/enquiry";
+import { callerKey } from "@/lib/platform/caller-key";
 import { getT } from "@/lib/i18n/get-t";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
@@ -25,12 +27,24 @@ import { createClient } from "@/lib/supabase/server";
 /** `email` comes back with an error so the box is not emptied (a form action resets uncontrolled fields). */
 export type LoginState = { error: string; email?: string } | undefined;
 
+// Request limits of their own (CR-05), in memory like the public forms: one server on the Pi. Per address and per client.
+const passwordByAddress = makeThrottle(10, 10 * 60 * 1000);
+const passwordByClient = makeThrottle(30, 10 * 60 * 1000);
+const linkByAddress = makeThrottle(3, 10 * 60 * 1000);
+const linkByClient = makeThrottle(10, 10 * 60 * 1000);
+
 export async function login(
   _state: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
+
+  // Over the limit: the ordinary failure text, never a lockout notice that would say the address exists (CR-05).
+  if (!passwordByClient(await callerKey()) || !passwordByAddress(String(email ?? "").trim().toLowerCase())) {
+    const { t } = await getT();
+    return { error: t.login.errors.signInFailed, email };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -138,6 +152,13 @@ export async function requestSignInLink(_state: SignInLinkState, formData: FormD
   const email = String(formData.get("email") ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { error: t.login.signInLink.errors.emailRequired };
   if (!(await offeredSignInProviders()).email) return { error: t.login.signInLink.errors.unavailable };
+
+  // Over the limit: the same "sent" reply after the same wait, nothing mailed, so a refusal says nothing about the address.
+  if (!linkByClient(await callerKey()) || !linkByAddress(email.toLowerCase())) {
+    const left = ANSWER_FLOOR_MS - (Date.now() - started);
+    if (left > 0) await new Promise((r) => setTimeout(r, left));
+    return { sent: true };
+  }
 
   const origin = await requestOrigin();
   const next = safeNextPath(formData.get("next") as string);
