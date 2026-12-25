@@ -335,7 +335,7 @@ export async function checkShelterHost(host: string): Promise<ActionResult<HostA
   if (error) return { ok: false, error: e.badHost };
   const known = new Set(((data ?? []) as { hosts: string[] | null }[]).flatMap((s) => s.hosts ?? []));
   const h = host.trim().toLowerCase();
-  if (!known.has(h) || !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h)) return { ok: false, error: e.badHost };
+  if (!known.has(h) || !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h)) return { ok: false, error: e.badHost };
   try {
     const res = await fetch(`https://${h}/`, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(6_000), cache: "no-store" });
     return { ok: true, answers: true, status: res.status };
