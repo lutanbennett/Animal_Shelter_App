@@ -36,7 +36,7 @@
 - [x] The new call on the same 638 files returns 638 hashes
 - [x] A path git cannot read is an error, not a short list
 - [x] The guard itself, driven with one migration altered by a line: refused, naming that one file and no other
-- [ ] The production dry run passes the guard — deferred: release manager, from the main checkout after the merge, as this folder holds no production credentials
+- [ ] The production dry run passes the guard — n/a: this folder holds no production credentials; it is the section 8 line
 - [ ] Role access matrix — n/a: no app surface
 
 ## 5. Cross-cutting
