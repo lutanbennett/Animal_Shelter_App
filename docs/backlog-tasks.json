@@ -1845,16 +1845,14 @@
   {
    "id": "t6",
    "text": "Serve the logo from its own small Cloudflare program, so it never waits for the app to start. Try it on test first. Done when 20 loads spread over an hour, including straight after a deploy, all take under half a second",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Replaces t3 (cut the lookup chain on a miss), with Lutan's yes 2026-12-26: a miss with the Worker awake measured 0.6-1.0 s, so the chain is not the slow part. Shape to try: a separate Worker with none of the app in it, on the path /api/shelter-logo of each shelter host, answering from caches.default and passing a miss to the main Worker. NOT ESTABLISHED: that a route on that path takes precedence over the main Worker's custom_domain on the same host; check on test before building the rest. A new shelter's host must get it too. Keep the ?w= WebP key and the short lifetime for an address without the current ?v= exactly as serveLogo() has them."
+   "detail": "Replaces t3 (cut the lookup chain on a miss), with Lutan's yes 2026-12-26: a miss with the Worker awake measured 0.6-1.0 s, so the chain is not the slow part. Shape to try: a separate Worker with none of the app in it, on the path /api/shelter-logo of each shelter host, answering from caches.default and passing a miss to the main Worker. NOT ESTABLISHED: that a route on that path takes precedence over the main Worker's custom_domain on the same host; check on test before building the rest. A new shelter's host must get it too. Keep the ?w= WebP key and the short lifetime for an address without the current ?v= exactly as serveLogo() has them.",
+   "done": "2026-12-26"
   },
   {
    "id": "t7",
    "text": "After the release that carries it, open the release email and check that the logo appears at once",
    "state": "lutan",
-   "since": "2026-12-26",
-   "blockedBy": "lgcch.t6"
+   "since": "2026-12-26"
   },
   {
    "id": "t5",
