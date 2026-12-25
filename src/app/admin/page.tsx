@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { PinnedAndRecent } from "./PinnedAndRecent";
-import { WaitingOnHome } from "./WaitingOnHome";
 import { DriveStatus } from "./DriveStatus";
 import { CalendarStatus } from "./CalendarStatus";
 import { requireAnyPageIn } from "@/lib/permissions/require";
@@ -55,12 +53,6 @@ export default async function AdminPage() {
           <CalendarStatus />
         </Suspense>
       )}
-
-      {perms.isAdmin && <PinnedAndRecent perms={perms} />}
-
-      <Suspense fallback={null}>
-        <WaitingOnHome perms={perms} />
-      </Suspense>
 
       <SectionTiles tiles={tiles} />
     </main>

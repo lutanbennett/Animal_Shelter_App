@@ -185,6 +185,7 @@ const manual: Manual = {
           steps: [
             "Release notes, Change password and this manual are tiles on the home screen for a login with no menu. A login that has a menu finds them at the bottom of it too.",
             "Operations, Management and Settings, where your cards open pages in them, each open a front page of tiles, one for each page inside that you can open. Residents does the same for a resident's record.",
+            "An Admin\u0027s home screen is a page of its own: the assistant ready to type into, your pinned cards and the last five pages you opened, what is waiting for review, and a link to each subject. Settings, behind the sidebar, is only settings. A Google Drive or calendar problem shows on Home as well as in Settings.",
             "The LCA logo and your email are in the header, with the Assistant button, the language switch and Sign out. Tap the logo to see the public website as a visitor does — it opens in a new tab so you don't lose your place.",
             "Open a page your cards don't include — a link someone sent you, say — and you see You don't have access to this page, still inside the app, with a button back to a page you can use. If you need that page for your work, ask a manager or an admin to give you the card for it.",
           ],

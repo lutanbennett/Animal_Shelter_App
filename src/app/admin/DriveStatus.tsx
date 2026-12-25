@@ -20,7 +20,7 @@ import { getT } from "@/lib/i18n/get-t";
  *
  * Rendered inside <Suspense> so the tiles don't wait on Google.
  */
-export async function DriveStatus({ connectHref }: { connectHref?: string } = {}) {
+export async function DriveStatus({ connectHref, onlyWhenBroken }: { connectHref?: string; onlyWhenBroken?: boolean } = {}) {
   const { t } = await getT();
   const d = t.admin.landing.drive;
   const [result, own, held] = await Promise.all([checkDriveConnection(), getShelterDriveStatus(), getHeldSummary().catch(() => null)]);
