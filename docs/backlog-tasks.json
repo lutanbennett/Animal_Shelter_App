@@ -3389,24 +3389,21 @@
  "intkb": [
   {
    "id": "t1",
-   "text": "Migration: record_intake() accepts a blank diet and a blank size, and every database function that works out a meal or a forecast treats a missing size as medium",
-   "state": "buildable",
+   "text": "Migration: record_intake() accepts a blank diet and a blank size, and every database function that works out a meal or a forecast treats a missing size as medium (0634)",
    "since": "2026-12-24",
-   "detail": "Find them all first: anything that reads residents.size or the portion by size. Old callers must keep working."
+   "done": "2026-12-25"
   },
   {
    "id": "t2",
    "text": "The intake form: size and diet optional, with a line saying a missing size is fed as medium; the resident page says size not set, or no diet set, with a way to fill it in",
    "state": "buildable",
-   "since": "2026-12-24",
-   "blockedBy": "intkb.t1"
+   "since": "2026-12-24"
   },
   {
    "id": "t3",
    "text": "The feeding list and the food forecast: use medium when size is missing, and show an animal with no diet at the top as no diet set",
    "state": "buildable",
-   "since": "2026-12-24",
-   "blockedBy": "intkb.t1"
+   "since": "2026-12-24"
   }
  ],
  "jbplc": [
