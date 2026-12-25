@@ -373,5 +373,6 @@
   "jbplc": "Maintenance jobs without a place",
   "imcap": "Bill import ignores capitals",
   "bfind": "Find any bill by searching",
-  "vtmod": "Vets see patients across shelters"
+  "vtmod": "Vets see patients across shelters",
+  "trnam": "Translations page shows codes"
 }
