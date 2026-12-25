@@ -12,10 +12,10 @@ begin
   a := public.product_admin_create_shelter('zz-xp-a', 'ZZ xp A');
   reset role;
   delete from public.user_roles where user_id = u;
-  insert into public.medication (name) values ('ZZ xp med') returning id into med;
+  insert into public.medication (shelter_id, name) values (a, 'ZZ xp med') returning id into med;
   insert into public.residents (shelter_id, name, species) values (a, 'ZZ xp dog', 'dog') returning id into res;
-  insert into public.prescriptions (resident_id, medication_id, start_date) values (res, med, current_date - 3), (res, med, current_date - 2), (res, med, current_date - 400);
-  insert into public.prescriptions (resident_id, medication_id, start_date, archived_at) values (res, med, current_date - 1, now());
+  insert into public.prescriptions (shelter_id, resident_id, medication_id, start_date) values (a, res, med, current_date - 3), (a, res, med, current_date - 2), (a, res, med, current_date - 400);
+  insert into public.prescriptions (shelter_id, resident_id, medication_id, start_date, archived_at) values (a, res, med, current_date - 1, now());
   insert into public.roles (shelter_id, key, name, kind) values (a, 'zz_xp_res', 'ZZ res', 'custom') returning id into rid;
   insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'resident.record', 1, a);
   insert into public.user_roles (user_id, role_id, shelter_id) values (u, rid, a);
