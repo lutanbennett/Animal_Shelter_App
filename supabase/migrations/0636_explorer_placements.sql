@@ -1,7 +1,7 @@
 -- consumer: src/lib/explorer/spec.ts, src/app/management/explorer/page.tsx
 -- #xprpt t5: placements (adoptions and fosters) as the report explorer's eighth subject. Replaces explorer_base and explorer_rowset (bodies of 0633, one new branch each).
 -- Asks resident.record (read) FIRST, 42501 naming it: what placement_history_select_perm asks (0264). Metrics: started (by start_date), ended (by end_date). Only Adopt and Foster placements.
--- Dimensions/filters: kind (Adopt/Foster), species, status (Open/Ended). The carer (carer_id, contacts) is never joined or selected: no person's name or contact detail can appear. Anything else raises 22023. No new card.
+-- Dimensions/filters: placement_type (Adopt/Foster), species, status (Open/Ended). The carer (carer_id, contacts) is never joined or selected: no person's name or contact detail can appear. Anything else raises 22023. No new card.
 -- See docs/decisions/2026-12-25-explorer-placements.md. Down: re-run the explorer_base and explorer_rowset definitions from 0633.
 
 
@@ -144,7 +144,7 @@ begin
     when p_subject = 'deliveries' then case p_dimension when 'supplier' then 'a' when 'line_type' then 'b' when 'item' then 'c' end
     when p_subject = 'donations' then case p_dimension when 'channel' then 'a' when 'designation' then 'b' when 'appeal' then 'c' end
     when p_subject = 'prescriptions' then case p_dimension when 'medication' then 'a' when 'species' then 'b' when 'status' then 'c' end
-    when p_subject = 'placements' then case p_dimension when 'kind' then 'a' when 'species' then 'b' when 'status' then 'c' end
+    when p_subject = 'placements' then case p_dimension when 'placement_type' then 'a' when 'species' then 'b' when 'status' then 'c' end
     else case p_dimension when 'status' then 'a' when 'doctor' then 'b' when 'species' then 'c' end
   end;
   if v_dimcol is null then raise exception 'unknown dimension % for %', p_dimension, p_subject using errcode = '22023'; end if;
@@ -158,7 +158,7 @@ begin
       when p_subject = 'deliveries' then case f ->> 'field' when 'supplier' then 'a' when 'line_type' then 'b' when 'item' then 'c' end
       when p_subject = 'donations' then case f ->> 'field' when 'channel' then 'a' when 'designation' then 'b' when 'appeal' then 'c' end
       when p_subject = 'prescriptions' then case f ->> 'field' when 'medication' then 'a' when 'species' then 'b' when 'status' then 'c' end
-      when p_subject = 'placements' then case f ->> 'field' when 'kind' then 'a' when 'species' then 'b' when 'status' then 'c' end
+      when p_subject = 'placements' then case f ->> 'field' when 'placement_type' then 'a' when 'species' then 'b' when 'status' then 'c' end
       else case f ->> 'field' when 'status' then 'a' when 'doctor' then 'b' when 'species' then 'c' end
     end;
     if v_col is null then raise exception 'unknown filter field % for %', f ->> 'field', p_subject using errcode = '22023'; end if;

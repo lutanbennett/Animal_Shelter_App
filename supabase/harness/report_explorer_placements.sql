@@ -33,7 +33,7 @@ begin
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', u, 'aal', 'aal1')::text, true);
   perform set_config('request.headers', json_build_object('x-shelter-id', a)::text, true);
-  t := public.explorer_totals('placements', 'started', 'kind', 'month', '[]', current_date - 30, current_date);
+  t := public.explorer_totals('placements', 'started', 'placement_type', 'month', '[]', current_date - 30, current_date);
   select count(*) into n from public.placement_history where resident_id = res and placement_type in ('Adopt','Foster') and start_date::date between current_date - 30 and current_date;
   if (t ->> 'total')::int <> 2 or n <> 2 then raise exception 'total % vs plain count % (want 2: Foster and Adopt only)', t ->> 'total', n; end if;
   r := public.explorer_rows('placements', 'started', 'none', 'month', 'All', '[]', current_date - 30, current_date);

@@ -10,7 +10,7 @@ export const SUBJECTS = {
   deliveries: { activity: "stock.delivery", metrics: ["receipts"], dimensions: ["supplier", "line_type", "item"] },
   donations: { activity: "donation.receipt", metrics: ["gifts", "amount"], dimensions: ["channel", "designation", "appeal"] },
   prescriptions: { activity: "medical.prescriptions", metrics: ["prescriptions"], dimensions: ["medication", "species", "status"] },
-  placements: { activity: "resident.record", metrics: ["started", "ended"], dimensions: ["kind", "species", "status"] },
+  placements: { activity: "resident.record", metrics: ["started", "ended"], dimensions: ["placement_type", "species", "status"] },
   blood_tests: { activity: "medical.blood_tests", metrics: ["tests"], dimensions: ["panel", "species", "doctor"] },
 } as const;
 
