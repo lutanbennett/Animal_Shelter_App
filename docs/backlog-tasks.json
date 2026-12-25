@@ -1304,8 +1304,8 @@
    "id": "t46",
    "state": "buildable",
    "since": "2026-12-14",
-   "text": "Load the 145 electricity and water bills once the properties exist",
-   "detail": "REWRITTEN 2026-12-24 on Lutan's yes: creating the properties was tracked twice, here and on bbase.t37, and bbase.t37 owns it. MEASURED 2026-12-24: production holds 0 premises, and the production load refused all 145 as placeUnknown; the other 11 utility rows loaded. The property names must be spelled as the import file spells them.",
+   "text": "Load the electricity and water bills once the properties exist, leaving out the one Lutan wrote off",
+   "detail": "WRITTEN OFF BY LUTAN 2026-12-25: bill 478 (82.64, November 2025, the account nobody can place) - 'let's just write this off, it's an old bill and a one off of small value'. Do NOT load it; that leaves 144 of the 145. BEFORE LOADING: three Water pump bills (288.90, 87.65 and 313.48, late 2024) were matched by address only and the written-off account is in the same village, so read the customer number on their photos first. AFTER LOADING: eight electricity bills already on production were loaded with no property (107.00, 476.41, 160.50, 145.45, 1,789.61, 979.89, 209.71, 4,364.55); their photos or descriptions name the account, so give them their property too. Water bills whose property waits on bbase.t36 can follow separately. || REWRITTEN 2026-12-24 on Lutan's yes: creating the properties was tracked twice, here and on bbase.t37, and bbase.t37 owns it. MEASURED 2026-12-24: production holds 0 premises, and the production load refused all 145 as placeUnknown; the other 11 utility rows loaded. The property names must be spelled as the import file spells them.",
    "blockedBy": "bbase.t37"
   },
   {
@@ -1746,32 +1746,31 @@
    "done": "2026-12-11"
   },
   {
-   "id": "t36",
-   "state": "director",
-   "since": "2026-12-11",
-   "text": "ONE session with the Director: which property each electricity bill is really for, then the other questions and the months to look for",
-   "detail": "FIRST QUESTION MADE CONCRETE 2026-12-24: Lutan is giving her one bill for each of the six electricity accounts. Ask of each: which property is this meter actually at, and do we still pay for it? || COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
+   "id": "t39",
+   "text": "FOUR supplier names the import map uses do not exist on production and would reject rows: Namping (prod has 'Nam Ping'), PetMart (prod has 'Pet Mart' - the 2026-12-11 rename was made in the map and not on production), Wualai pet shop (two candidates, 'Wualai Agricultural' or 'Pet Shop Co' - Lutan's call), and Changnoi Vet Clinic (nothing close; a real clinic in the vet re-map set). Found 2026-12-12 when Lutan stopped the UAT stream inventing them to fill gaps - which would have made UAT pass and production fail -- FIXED BY LUTAN THE SAME DAY on production: Nam Ping -> Namping, Pet Mart -> PetMart, Wualai Agricultural -> Wualai pet shop, and Changnoi Vet Clinic now present. Re-measured after: 0 of the map's 60 names absent, 62 rows, 0 archived, no two names colliding. The UAT mirror and reload then ran 977/977",
+   "done": "2026-12-12"
   },
   {
    "id": "t37",
-   "text": "UPLOAD TWO: create the properties as premises rows - SIX address groups in the file, not four - spelled as the import will spell them",
+   "text": "Create the five properties: Shelter, Guesthouse, Ed's House, Happy Hill and Water pump, spelled as the import will spell them",
    "state": "buildable",
    "since": "2026-12-11",
-   "detail": "The Director named four: the shelter, Ed's house, the guesthouse and Happy Hill. A premises row needs only a name, so this does not wait on knowing which house is which - that decides which ACCOUNT hangs off which property, not whether the property exists. CORRECTED BY GROOMING 2026-12-11: the task said FOUR, which was an assumption; the converter's own places.csv derives SIX - Ban Nong Ha 66 bills, 125/30 Moo 12 Pa Daet 21, 40 Moo 5 Nam Bo Luang 19, 125/9 Moo 12 Pa Daet 18, Don Pao 11, Ban Huai Kaeo 10 - and the two Pa Daet house numbers may be one property with two meters. It is also UPLOAD TWO work now, blocked behind the director's determination, because no general bill names a property at all. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
-   "blockedBy": "bbase.t36"
+   "detail": "DECIDED BY LUTAN 2026-12-25: 'keep them all separate (Water pump on its own)'. Nothing left to decide; buildable now. The import file still uses address names, so its place column has to be rewritten to these five. The mapping is accounts-PERSONAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/electricity-accounts/ of the main checkout. DO NOT MAP BY ADDRESS ALONE: the file's 'Don Pao, Mae Wang' group mixes the Water pump's electricity with two water bills made out to the dog farm, which look like the Shelter's. SUPERSEDED: the earlier four-or-six question, and the wait on the Director."
   },
   {
    "id": "t38",
    "text": "Create the utility accounts in bill_accounts, each pointed at its property and carrying its real customer number",
    "state": "buildable",
    "since": "2026-12-11",
-   "detail": "THE ELECTRICITY NUMBERS ARE KNOWN SINCE 2026-12-24: six accounts at five addresses, read off the bill photographs. The numbers stay out of this public repo: they are in the readings under .local/receipt-photos-PERSONAL-DATA/_work/. Two of the addresses may be a company's registered address and not where the meter is, so wait for the Director's answer (t36). Water slips carry a customer name and no number || Two utilities, electricity and water, across four properties, and NOT one account per property: three water references were found at one village (no 2350/2351/2352). premises_id must be right or a row naming both place and account is rejected as accountElsewhere. RE-AIMED 2026-12-11: this pointed at a task that has been folded into the one Director session (the paint shop's identity, and which house is which). It now points at that session, which is the truthful dependency - neither the properties nor the accounts can be created until she has answered.",
-   "blockedBy": "bbase.t36"
+   "detail": "FIVE ELECTRICITY ACCOUNTS, one per property (t37), confirmed 2026-12-25 from the electricity company's app. Customer and meter numbers stay out of this public repo: they are in accounts-PERSONAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/electricity-accounts/ of the main checkout. The sixth number in that file (marked UNKNOWN) gets NO account: Lutan wrote it off (blimp.t46). WATER: the Ban Nong Ha slips show three meters and the property of each waits on t36; the electricity accounts do not wait for that. premises_id must be right or a row naming both place and account is rejected as accountElsewhere.",
+   "blockedBy": "bbase.t37"
   },
   {
-   "id": "t39",
-   "text": "FOUR supplier names the import map uses do not exist on production and would reject rows: Namping (prod has 'Nam Ping'), PetMart (prod has 'Pet Mart' - the 2026-12-11 rename was made in the map and not on production), Wualai pet shop (two candidates, 'Wualai Agricultural' or 'Pet Shop Co' - Lutan's call), and Changnoi Vet Clinic (nothing close; a real clinic in the vet re-map set). Found 2026-12-12 when Lutan stopped the UAT stream inventing them to fill gaps - which would have made UAT pass and production fail -- FIXED BY LUTAN THE SAME DAY on production: Nam Ping -> Namping, Pet Mart -> PetMart, Wualai Agricultural -> Wualai pet shop, and Changnoi Vet Clinic now present. Re-measured after: 0 of the map's 60 names absent, 62 rows, 0 archived, no two names colliding. The UAT mirror and reload then ran 977/977",
-   "done": "2026-12-12"
+   "id": "t36",
+   "state": "director",
+   "since": "2026-12-11",
+   "text": "ONE session with the Director: which property each of the three Ban Nong Ha water meters and the Ban Huai Kaeo water bills belong to, then the other questions and the months to look for",
+   "detail": "ELECTRICITY ANSWERED 2026-12-25, nothing left to ask about it: screenshots of the electricity company's app name every account, and Lutan ruled five separate properties (t37). WHAT IS STILL OPEN ON THE UTILITIES IS WATER ONLY: 1) Ban Nong Ha has three meters, all in Ed's name (Ed 1, 2 and 3 on the slips) - are all three at Ed's House, or does one serve the guesthouse next door? 2) the six Ban Huai Kaeo bills are in Happy Hill's village under another customer's name - are they Happy Hill's? The questions below on which property each electricity bill is for, and which house is which, are SUPERSEDED by this. || COLLAPSED FROM FIVE SEPARATE TASKS, FOUR OF WHICH SURVIVE AS QUESTIONS 2026-12-11, on his reading that this item holds 'tasks out of sequence and potentially tasks that don't belong'. HE NAMED ONE OF THEM AS THE EXAMPLE - 'things like determine which locations belong to which utility bill' - AND THE POINT GENERALISES: five tasks were scattered through this list that are all ONE VISIT TO THE PAPER FILES WITH THE DIRECTOR, and five open tasks made the item read as five separate waits on five different people. THE FIVE QUESTIONS, TO ASK IN ONE GO: 1) which property each utility bill belongs to; 2) which house is Ed's, which is the guesthouse, which is Happy Hill; 4) who the paint-and-hardware shop at 12 Moo 12, Nong Khwai, Hang Dong is; 5) how many properties get a land-tax bill, and whether 2568 and 2569 were paid. WHY ONE TASK IS RIGHT AND FIVE WAS WRONG: nobody makes five trips to the same filing cabinet, and nothing can be answered without the files in front of them, so splitting it only multiplied the apparent blockers. It is 'person' rather than his hands because it is the Director reading her own paper files, exactly as his own waiting:lutan rule says. IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE, since the utility paper files and the photograph Drive were always one ask. The detail each question carried is kept on the five ticked tasks below rather than repeated here. ONE OF THE FIVE WAS DROPPED RATHER THAN FOLDED IN, 2026-12-11, because he had already answered it: the account (meter) references are NOT a question for the Director. 'We will extract these from the actual invoices when we get them.' bill_accounts.account_ref IS the meter number - 0516's own header says so - so that fact was being tracked in two places at once, here and as #mtred's first task. IT LIVES ON #mtred NOW AND ONLY THERE. The accounts this item creates are made WITHOUT their meter numbers, which the column permits, and #mtred fills them in once the invoices can be read. A FIFTH THING TO DO IN THE SAME SESSION, ADDED 2026-12-11: LOOK FOR SPECIFIC MISSING MONTHS. He asked for a pattern check - 'look by suppliers for patterns that may be missing an invoice' - then refined it twice, first that a cadence may be weekly or quarterly rather than monthly, then that vet invoices must be treated as a whole 'as they may have moved between vets'. The second refinement generalises: the shelter's NEED is continuous and the supplier meeting it is not, so the question is whether a CATEGORY went quiet. THE UTILITIES ARE THE RELIABLE HALF, because a meter is billed whether or not anyone buys anything: 29 months are missing across 8 meters, and NINE MONTHS ARE MISSING ON TWO OR MORE METERS AT ONCE, which is a batch nobody filed rather than a lost envelope. 2025-12 IS THE WORST - four meters, water at Ban Nong Ha plus three electricity - and 125/9 Moo 12 Pa Daet and 40 Moo 5 Nam Bo Luang are missing EXACTLY THE SAME FOUR MONTHS (2025-07, 2025-12, 2026-03, 2026-07), so those envelopes were handled together. ON THE SHOP CATEGORIES, FOUR PLACES WORTH HER LOOKING: 2025-05 is empty in Building & hardware AND General supplies with Meds thin the same month, three categories at once in a well-kept stretch; 2025-06 and 2025-08 are also empty in Building & hardware, which otherwise runs two a month; 2025-03 is empty in Meds, which averages 5.5. AND THE THING THAT SAVES HER THE MOST TIME: the record does not start in January 2024, it starts about July 2024 - the first half of 2024 holds 15 bills against 70 to 90 a quarter afterwards - so every empty month in Feb to May 2024 is the record beginning and not paper to hunt for. Lists on his Desktop: 'Missing utility months', 'Months that went quiet' and 'Missing bills by cadence'. FOLDED IN 2026-12-11: the Drive/paper-files access task that used to sit above this one is now part of THIS task, because it said so itself ('IT IS ALSO THE SAME TRIP AS THE DRIVE ACCESS TASK ABOVE'). Two open tasks for one visit made the item read as two separate waits. The PHOTOGRAPHS half moved to #blimp, where the work that needs them lives. Lutan asked again for Drive access 2026-12-11, so the access is with whoever grants it, not with him."
   }
  ],
  "bwmrt": [
@@ -3389,24 +3388,21 @@
  "intkb": [
   {
    "id": "t1",
-   "text": "Migration: record_intake() accepts a blank diet and a blank size, and every database function that works out a meal or a forecast treats a missing size as medium",
-   "state": "buildable",
+   "text": "Migration: record_intake() accepts a blank diet and a blank size, and every database function that works out a meal or a forecast treats a missing size as medium (0634)",
    "since": "2026-12-24",
-   "detail": "Find them all first: anything that reads residents.size or the portion by size. Old callers must keep working."
+   "done": "2026-12-25"
   },
   {
    "id": "t2",
    "text": "The intake form: size and diet optional, with a line saying a missing size is fed as medium; the resident page says size not set, or no diet set, with a way to fill it in",
    "state": "buildable",
-   "since": "2026-12-24",
-   "blockedBy": "intkb.t1"
+   "since": "2026-12-24"
   },
   {
    "id": "t3",
    "text": "The feeding list and the food forecast: use medium when size is missing, and show an animal with no diet at the top as no diet set",
    "state": "buildable",
-   "since": "2026-12-24",
-   "blockedBy": "intkb.t1"
+   "since": "2026-12-24"
   }
  ],
  "jbplc": [
@@ -3422,14 +3418,6 @@
    "state": "buildable",
    "since": "2026-12-24",
    "blockedBy": "jbplc.t1"
-  }
- ],
- "imcap": [
-  {
-   "id": "t1",
-   "text": "Match categories and place names without regard to capitals, asking when two stored names differ only by them, with a test for each case",
-   "state": "buildable",
-   "since": "2026-12-24"
   }
  ]
 }

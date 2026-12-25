@@ -106,6 +106,7 @@ export type RejectCode =
   | "notAllowed"
   | "placeUnknown"
   | "placeMany"
+  | "kindMany"
   | "accountUnknown"
   | "accountMany"
   | "accountElsewhere"
@@ -173,7 +174,14 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     const i = header.indexOf(c);
     return i < 0 ? "" : (cells[i] ?? "").trim();
   };
-  const byName = <T,>(items: readonly T[], name: (t: T) => string, want: string) => items.filter((i) => name(i) === want);
+  // Capitals and surrounding spaces are ignored. An exact spelling wins outright; otherwise every
+  // name that differs only by capitals is returned, so the caller can ask when there are two.
+  const byName = <T,>(items: readonly T[], name: (t: T) => string, want: string) => {
+    const exact = items.filter((i) => name(i) === want);
+    if (exact.length) return exact;
+    const key = want.trim().toLowerCase();
+    return items.filter((i) => name(i).trim().toLowerCase() === key);
+  };
   const photoUsed = new Map<string, number>(); // photo id -> the file line that claimed it
 
   const good: GoodRow[] = [];
@@ -193,7 +201,9 @@ export function checkBillRows(rows: string[][], cat: ImportCatalogue): ImportPar
     if (!kindName) return reject("kindMissing");
     const kinds = byName(cat.kinds, (k) => k.label, kindName);
     if (kinds.length === 0) return reject("kindUnknown", kindName);
-    const kind = kinds.find((k) => !k.archived);
+    const live = kinds.filter((k) => !k.archived);
+    if (live.length > 1) return reject("kindMany", kindName);
+    const kind = live[0];
     if (!kind) return reject("kindArchived", kindName);
     const form = tailoringOf(kind);
     // A kind usually attached to a delivery, visit or job may still be filed on its own, as a general bill.

@@ -145,11 +145,17 @@ test("amounts: plain numbers only, never blank, negative, thousands separators o
 });
 
 test("kind, place and account are matched exactly, Thai included, and never guessed", () => {
-  assert.deepEqual(codes(["general,materials,,,5,2026-01-02,,"]), ["kindUnknown"], "case matters");
+  assert.deepEqual(codes(["general,Materials,,,5,2026-01-02,,"]), [], "exact match");
+  assert.deepEqual(codes(["general,materials,,,5,2026-01-02,,"]), [], "capitals ignored for a kind");
+  assert.deepEqual(codes(["general,Materials,main SHELTER,,5,2026-01-02,,"]), [], "capitals ignored for a place");
+  const twinKinds = [...kinds, { id: "k-mat2", key: "materials2", label: "materials", parentId: null, behaviour: "general", sort: 9, archived: false }];
+  assert.deepEqual(codes(["general,MATERIALS,,,5,2026-01-02,,"], { kinds: twinKinds }), ["kindMany"], "two kinds differing only by capitals are asked, not guessed");
+  assert.deepEqual(codes(["general,Materials,,,5,2026-01-02,,"], { kinds: twinKinds }), [], "an exact spelling still wins");
+  const twinPlaces = [...places, { id: "p-main2", name: "main shelter" }];
+  assert.deepEqual(codes(["general,Materials,MAIN shelter,,5,2026-01-02,,"], { places: twinPlaces }), ["placeMany"], "two places differing only by capitals are asked");
   assert.deepEqual(codes(["general,Material,,,5,2026-01-02,,"]), ["kindUnknown"], "no near-misses");
   assert.deepEqual(codes(["general,,,,5,2026-01-02,,"]), ["kindMissing"]);
   assert.deepEqual(codes(["general,Materials,Main  shelter,,5,2026-01-02,,"]), ["placeUnknown"]);
-  assert.deepEqual(codes(["general,Materials,main shelter,,5,2026-01-02,,"]), ["placeUnknown"]);
   assert.deepEqual(codes(["general,Materials,,mea 1234,5,2026-01-02,,"]), ["accountUnknown"]);
   assert.deepEqual(codes(["general,Materials,,Twin,5,2026-01-02,,"]), ["accountMany"], "two accounts with one name are reported, not picked");
   assert.deepEqual(codes(["general,Materials,ศูนย์,,5,2026-01-02,,"]), ["placeUnknown"]);
