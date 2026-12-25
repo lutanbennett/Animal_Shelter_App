@@ -11,6 +11,7 @@ import { loadBillPhotos } from "@/lib/bills/photos";
 import { heldPagesByBill } from "@/lib/bills/held-pages";
 import { photoStorage } from "@/lib/google/photo-storage";
 import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSection";
+import { DateInput } from "@/components/DateInput";
 import { BillForm } from "./BillForm";
 import { BillActions } from "./BillActions";
 import { DeclareNoInvoice, UndoNoInvoice } from "./NoInvoice";
@@ -288,7 +289,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         {([["from", b.filterFrom, fFrom], ["to", b.filterTo, fTo]] as const).map(([n, label, v]) => (
           <label key={n} className="flex flex-col gap-1 text-sm font-medium text-muted">
             {label}
-            <input type="date" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+            <DateInput name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
           </label>
         ))}
         {([["min", b.filterMin, fMin], ["max", b.filterMax, fMax]] as const).map(([n, label, v]) => (
