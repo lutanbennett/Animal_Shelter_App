@@ -1461,7 +1461,7 @@ const manual: Manual = {
           path: "Maintenance → Log maintenance (or from an enclosure page)",
           steps: [
             "Step 1, What is wrong: give the job a title, e.g. \"Gate latch broken\", describe what needs doing, and add photos of the problem as it is now. They upload when you save.",
-            "Step 2, Where: pick the zone and enclosure, or tick Zone-wide for something like a fence line or drainage.",
+            "Step 2, Where: pick the zone and enclosure, or tick Zone-wide for something like a fence line or drainage. For something that is not in an enclosure or a zone, like the truck, the front gate or the water pump, tick Somewhere else and type the place. Those jobs show as Elsewhere on the board.",
             "Step 3, Who and when: set the status, a due date and an estimated cost in baht if known, and tick everyone it's assigned to — any login that has not been archived is offered. A big job can go to a team.",
             "Step 4, Review: check everything, use Edit to change a step, then tap Save job. Back never loses what you typed, and nothing is saved until this last step.",
           ],
