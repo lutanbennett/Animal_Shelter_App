@@ -25,3 +25,15 @@ test("Lao text keeps every {placeholder} the English has", () => {
     for (const m of english.match(/\{[A-Za-z0-9_]+\}/g) ?? []) assert.ok(text.includes(m), `${path} lost ${m}`);
   }
 });
+
+test("every Lao function string names a function in en.ts with the same number of arguments, and has no key twice", async () => {
+  const { loFns } = await import("./dictionaries/lo-areas/index.ts");
+  for (const [path, fn] of Object.entries(loFns)) {
+    const real = resolvePath(en, path);
+    assert.ok(real, `${path} is not a key of en.ts`);
+    const english = real.reduce((n, k) => n[k], en);
+    assert.equal(typeof english, "function", `${path} is not a function in en.ts`);
+    assert.equal(fn.length, english.length, `${path} takes ${fn.length} arguments, English takes ${english.length}`);
+    assert.ok(!(path in loFlat), `${path} is both a string and a function`);
+  }
+});

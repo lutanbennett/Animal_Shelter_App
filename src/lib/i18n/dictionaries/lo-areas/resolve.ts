@@ -4,7 +4,7 @@
 export function resolvePath(en: unknown, flat: string): string[] | null {
   const parts = flat.split(".");
   function walk(node: unknown, i: number): string[] | null {
-    if (i === parts.length) return typeof node === "string" ? [] : null;
+    if (i === parts.length) return typeof node === "string" || typeof node === "function" ? [] : null;
     if (!node || typeof node !== "object") return null;
     for (let j = parts.length; j > i; j--) {
       const key = parts.slice(i, j).join(".");

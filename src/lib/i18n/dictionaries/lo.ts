@@ -1,5 +1,5 @@
 import en, { type Dictionary } from "./en";
-import { loFlat } from "./lo-areas";
+import { loFlat, loFns } from "./lo-areas";
 import { resolvePath } from "./lo-areas/resolve";
 
 // LAO (#mulng t10). A MACHINE DRAFT: no Lao speaker has read it. Covers the common controls, the header, the
@@ -163,7 +163,7 @@ const lo: DeepPartial<Dictionary> = {
   },
 };
 
-function unflatten(flat: Record<string, string>): Record<string, unknown> {
+function unflatten(flat: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [path, text] of Object.entries(flat)) {
     const parts = resolvePath(en, path);
@@ -175,4 +175,4 @@ function unflatten(flat: Record<string, string>): Record<string, unknown> {
   return out;
 }
 
-export default overlay(overlay(en, lo as DeepPartial<typeof en>), unflatten(loFlat) as DeepPartial<typeof en>) as Dictionary;
+export default overlay(overlay(en, lo as DeepPartial<typeof en>), unflatten({ ...loFlat, ...loFns }) as DeepPartial<typeof en>) as Dictionary;
