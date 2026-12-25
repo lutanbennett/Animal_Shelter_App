@@ -17,7 +17,7 @@ import { MAX_LOGO_BYTES, MAX_UPLOAD_BYTES, WEBSITE_IMAGE_MIME_TYPES } from "@/li
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
 import { dbRefusal } from "@/lib/db-refusal";
-import { labelValuesFromForm, withLabel, withLabelValues, type LabelValues, type Labels } from "@/lib/i18n/labels";
+import { labelValuesFromForm, withLabel, withLabelValues, type LabelValues, type Labels, readCurrentLabels } from "@/lib/i18n/labels";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { isContactChannel } from "@/lib/site/channels";
 import { PAGE_PHOTO_SLUGS, isSitePageSlug, type SitePageSlug } from "@/lib/site/pages";
@@ -167,8 +167,10 @@ async function foldThaiIntoLabels(
   supabase: Awaited<ReturnType<typeof createClient>>,
   patch: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const { data } = await supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Labels }>();
-  let labels: NonNullable<Labels> = data?.labels ?? {};
+  const read = await readCurrentLabels(supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Labels }>());
+  // A failed read must stop the save: merging into {} would drop every other language of the whole site.
+  if (read.error) throw new Error(read.error);
+  let labels: NonNullable<Labels> = read.labels ?? {};
   const rest: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(patch)) {
     if (key.startsWith("labels:")) labels = withLabelValues(labels, key.slice(7), value as LabelValues);
@@ -1297,7 +1299,8 @@ export async function savePagePhotoAlt(page: string, formData: FormData): Promis
     };
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const altKey = `${page}_photo_alt`;
-    const { data: cur } = await supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Labels }>());
+    if (cur.error) return refuse(cur.error);
     const { th: _oldTh, ...altRest } = cur?.labels?.[altKey] ?? {};
     const altTh = clean("alt_th");
     const { data, error } = await supabase

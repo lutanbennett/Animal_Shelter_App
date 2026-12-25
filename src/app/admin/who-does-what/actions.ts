@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { withLabelValues, type LabelValues } from "@/lib/i18n/labels";
+import { readCurrentLabels, withLabelValues, type Labels, type LabelValues } from "@/lib/i18n/labels";
 import { databaseFailure, runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { hasAdminRole } from "@/lib/auth/require-admin";
 import { hasTwoStep } from "@/lib/auth/two-step";
@@ -377,7 +377,9 @@ export async function renameFeature(id: string, name: string, nameLabels: LabelV
     if (!en) return { ok: false, error: c.namesNeeded };
     if (en.length > 80 || Object.values(nameLabels).some((v) => v.trim().length > 80)) return { ok: false, error: c.tooLong };
     // Merge the listed languages into labels so other languages' keys survive (0506's trigger copies it to _th).
-    const { data: cur } = await g.supabase.from("features").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(g.supabase.from("features").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
+
+    if (cur.error) return { ok: false, error: cur.error };
     const { data, error } = await g.supabase.from("features").update({ name: en, labels: withLabelValues(cur?.labels, "name", nameLabels) }).eq("id", id).select("id");
     if (error) return databaseFailure("whoDoesWhat.renameFeature", error, t.common);
     if (!data?.length) return { ok: false, error: c.notFound };

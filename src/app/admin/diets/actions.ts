@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
-import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
+import { labelValuesFromForm, readCurrentLabels, withLabelValues, type Labels, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -140,7 +140,9 @@ export async function updateDietDefinition(id: string, fields: DietDefinitionFie
     const parsed = await parseFields(fields, t);
     if (parsed.error !== undefined) return refuse(parsed.error);
     // Merge the listed languages into labels so unlisted languages' keys survive (0506's trigger copies it to _th).
-    const { data: cur } = await supabase.from("diet_types").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(supabase.from("diet_types").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
+
+    if (cur.error) return refuse(cur.error);
     const { error } = await supabase
       .from("diet_types")
       .update({ name: parsed.row.name, unit: parsed.row.unit, notes: parsed.row.notes, labels: withLabelValues(cur?.labels, "name", parsed.row.nameLabels) })

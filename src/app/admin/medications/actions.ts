@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
+import { labelValuesFromForm, readCurrentLabels, withLabelValues, type Labels, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { dbRefusal } from "@/lib/db-refusal";
@@ -123,7 +123,9 @@ export async function updateMedicationDefinition(
     const strength = parseStrength(fields.strengthValue, fields.strengthUnit);
     if (strength === "invalid") return refuse(t.prescriptions.strength.invalid);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
-    const { data: cur } = await supabase.from("medication").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(supabase.from("medication").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
+
+    if (cur.error) return refuse(cur.error);
     const { error } = await supabase.from("medication").update({ ...strength, name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), dose_unit: doseUnit }).eq("id", id);
     if (error) return refuse(error.message);
     revalidateMedicationPages();

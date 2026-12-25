@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
+import { labelValuesFromForm, withLabelValues, type LabelValues, readCurrentLabels } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -51,11 +51,11 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 /** A clinic is a supplier row with is_vet ticked (0564); the Thai name and notes are on its details row. */
 async function writeDetails(supabase: Supabase, id: string, nameLabels: LabelValues, notes: string | null) {
   // Merge the Thai into the row's own labels so any other language already there survives.
-  const current = await supabase.from("supplier_clinic_details").select("labels").eq("supplier_id", id).maybeSingle<{ labels: Labels }>();
-  if (current.error) return current.error.message;
+  const current = await readCurrentLabels(supabase.from("supplier_clinic_details").select("labels").eq("supplier_id", id).maybeSingle<{ labels: Labels }>());
+  if (current.error) return current.error;
   const { error } = await supabase
     .from("supplier_clinic_details")
-    .upsert({ supplier_id: id, labels: withLabelValues(current.data?.labels, "name", nameLabels), notes }, { onConflict: "supplier_id" });
+    .upsert({ supplier_id: id, labels: withLabelValues(current.labels, "name", nameLabels), notes }, { onConflict: "supplier_id" });
   return error?.message ?? null;
 }
 

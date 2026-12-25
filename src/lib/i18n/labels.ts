@@ -110,3 +110,17 @@ export function withLabelValues(labels: Labels, column: string, values: LabelVal
 export function labelDisplay(labels: Labels, column: string): string {
   return labelLocales.map((l) => labelIn(labels, column, l)).filter(Boolean).join(" / ");
 }
+
+/**
+ * The read half of every read-merge-write of a row's `labels` (CR-46, 2026-12-25). Hand it the
+ * `select("labels")…maybeSingle()` query. A failed read comes back as `error`, and the caller MUST
+ * refuse the save then: merging into an empty object would write back one language and erase every
+ * other one in the row. A row that is simply not there reads as `labels: null` with no error.
+ */
+export async function readCurrentLabels(
+  query: PromiseLike<{ data: { labels: Labels } | null; error: { message: string } | null }>,
+): Promise<{ labels: Labels; error: string | null }> {
+  const { data, error } = await query;
+  if (error) return { labels: null, error: error.message };
+  return { labels: data?.labels ?? null, error: null };
+}

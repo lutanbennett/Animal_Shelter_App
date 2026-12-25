@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
-import { labelValuesFromForm, withLabelValues, type LabelValues } from "@/lib/i18n/labels";
+import { labelValuesFromForm, readCurrentLabels, withLabelValues, type Labels, type LabelValues } from "@/lib/i18n/labels";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -102,7 +102,9 @@ export async function updateRecipe(id: string, fields: RecipeFields, requestId: 
     const name = optional(fields.name);
     if (!name) return refuse(e.nameRequired);
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
-    const { data: cur } = await supabase.from("diets").select("labels").eq("id", id).maybeSingle<{ labels: Record<string, Record<string, string>> | null }>();
+    const cur = await readCurrentLabels(supabase.from("diets").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
+
+    if (cur.error) return refuse(cur.error);
     const { error } = await supabase
       .from("diets")
       .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), notes: optional(fields.notes) })
