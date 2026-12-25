@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Bills: when a bill you are entering has the same supplier, date and amount as one already recorded, the warning now has an Open this bill link beside each existing bill. You can still record it as a second bill. The bills loader also no longer doubles a bill that is already there: a row with the same supplier, date, amount and animal is skipped, and one with another or no animal is held back and counted for a person to look at.",
   "Bill import: a category or place typed with different capitals (food for Food) now matches. If two have names that differ only by capitals, that row is asked about instead of guessed. The Thai wording has not been read by a Thai speaker.",
   "Bills list: narrow the bills by supplier, date range, amount range, animal or words in a line description, and page through every match instead of seeing only the newest 100. A filtered list can be bookmarked. The Thai wording has not been read by a Thai speaker.",
   { text: "Report explorer: Prescriptions is now a subject. Count prescriptions started by month, by medication, by species or by whether they are still current, and open the prescriptions behind a bar. Doses and notes are not shown. It appears only to a login that can read prescriptions. The Thai wording has not been read by a Thai speaker.", cards: ["view_medical"] },
