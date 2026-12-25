@@ -1440,6 +1440,12 @@
    "state": "event",
    "since": "2026-12-25",
    "detail": "ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is not yet a task of its own. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo."
+  },
+  {
+   "id": "t71",
+   "text": "Fix the placed water bills with the fix mode from #2808, dry run first and apply on Lutan's yes: the two placed doubles (222 and 10 THB, dated 2026-09-18) are August, not September (the 222 fills the Guesthouse meter gap 4376 to 4413); the 5,000 THB water-pumping line of 2025-01-06 goes on the Shelter, which has no meter; the 996 reading (Ed's House second meter, 2025-07) is 936. Lutan to look at the 800 THB August 2025 bill on Ed's House first meter (75 billed units against 59 by the readings; may be September plus a charge).",
+   "state": "buildable",
+   "since": "2026-12-26"
   }
  ],
  "mtred": [
