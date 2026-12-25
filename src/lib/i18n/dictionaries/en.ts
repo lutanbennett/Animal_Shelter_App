@@ -8496,6 +8496,8 @@ const en = {
       eatsAt: (rounds: string) => `Fed: ${rounds}`,
       noRoundHeading: "No meal time set",
       noRoundNote: "These have no meal time ticked, so they are shown in every meal. Someone who can edit them needs to set one.",
+      noDietHeading: "No diet set",
+      noDietNote: "These animals have no diet, so they are on no meal list and in no food forecast. Open one and add a diet.",
       amountMissing: "Amount not recorded",
       apartHeading: "Not in an enclosure today",
       apartNote:

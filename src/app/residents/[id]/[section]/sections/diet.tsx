@@ -118,6 +118,9 @@ export async function renderDietSection(ctx: SectionContext): Promise<React.Reac
       {!resident.size && !isDeceased && (
         <p className="text-sm text-warning">{t.residents.hub.sizeNotSet}</p>
       )}
+      {current.length === 0 && !isDeceased && (
+        <p className="text-sm font-medium text-warning">{t.medicalJobs.diets.noDietHeading}</p>
+      )}
       {rows.length === 0 ? (
         <Placeholder>{t.residents.sections.empty.diet}</Placeholder>
       ) : (

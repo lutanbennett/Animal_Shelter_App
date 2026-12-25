@@ -573,7 +573,15 @@ export function ResidentHub({
                 .join(" · ") || t.residents.hub.speciesUnknown}
             </p>
             {!resident.size && !isDeceased && (
-              <p className="text-xs text-warning">{t.residents.hub.sizeNotSet}</p>
+              <p className="text-xs text-warning">
+                {canEditResident ? (
+                  <Link href={`/residents/${resident.id}/edit`} className="underline">
+                    {t.residents.hub.sizeNotSet}
+                  </Link>
+                ) : (
+                  t.residents.hub.sizeNotSet
+                )}
+              </p>
             )}
             {/* A deceased record is closed (0026), so no pencil; the
                 function would refuse it anyway. */}

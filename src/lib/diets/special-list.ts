@@ -74,6 +74,8 @@ export type SpecialDietList = {
   zones: DietZone[];
   /** In hospital, fostered, outreach, or with no enclosure on record. */
   apart: DietResident[];
+  /** Current animals with no current diet at all: on no meal list, shown at the top (#intkb t3). */
+  noDiet: Omit<DietResident, "diets">[];
   error: string | null;
 };
 
@@ -102,7 +104,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
     // The shelter's order of zones and enclosures (Settings), for the groups below.
     loadPlaceOrder(supabase),
   ]);
-  if (error) return { today, round, zones: [], apart: [], error: error.message };
+  if (error) return { today, round, zones: [], apart: [], noDiet: [], error: error.message };
 
   const foodRounds = roundsFor("food");
   const byResident = new Map<string, { row: Row; resident: DietResident }>();
@@ -180,5 +182,25 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
     for (const e of zone.enclosures) e.residents.sort((a, b) => natural.compare(a.name, b.name));
   }
   apart.sort((a, b) => natural.compare(a.name, b.name));
-  return { today, round, zones: zoneGroups, apart, error: null };
+  // Animals with no current diet are on no meal list and in no forecast (no
+  // diet row, so not even the medium-size average). Show them rather than
+  // leave them out; a missing size needs no handling here (read as medium).
+  const [{ data: animals }, { data: running }] = await Promise.all([
+    supabase
+      .from("residents")
+      .select("id, name, thai_name, profile_photo_drive_file_id, current_status")
+      .not("current_status", "in", "(Deceased,Adopted)")
+      .returns<{ id: string; name: string; thai_name: string | null; profile_photo_drive_file_id: string | null; current_status: string | null }[]>(),
+    supabase
+      .from("resident_diets")
+      .select("resident_id")
+      .or(`end_date.is.null,end_date.gte.${today}`)
+      .returns<{ resident_id: string }[]>(),
+  ]);
+  const fed = new Set((running ?? []).map((r) => r.resident_id));
+  const noDiet = (animals ?? [])
+    .filter((a) => !fed.has(a.id))
+    .map((a) => ({ id: a.id, name: a.name, thaiName: a.thai_name, photoFileId: a.profile_photo_drive_file_id, status: a.current_status }))
+    .sort((a, b) => natural.compare(a.name, b.name));
+  return { today, round, zones: zoneGroups, apart, noDiet, error: null };
 }

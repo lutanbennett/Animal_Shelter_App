@@ -9,6 +9,8 @@ const intake: Record<string, string> = {
   "residents.tags.mentionedInHint": "ໝາຍເຫດຂອງສັດໂຕອື່ນທີ່ແທັກໂຕນີ້.",
   "residents.tags.couldntSave": "ບັນທຶກໝາຍເຫດແລ້ວ, ແຕ່ການເຊື່ອມໂຍງສັດບັນທຶກບໍ່ໄດ້.",
   "residents.tags.notAllowed": "ບັນທຶກໝາຍເຫດແລ້ວ, ແຕ່ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຊື່ອມໂຍງສັດໃນນັ້ນ.",
+  "medicalJobs.diets.noDietHeading": "ຍັງບໍ່ໄດ້ກຳນົດອາຫານ",
+  "medicalJobs.diets.noDietNote": "ສັດເຫຼົ່ານີ້ບໍ່ມີອາຫານ ຈຶ່ງບໍ່ຢູ່ໃນລາຍການມື້ອາຫານ ຫຼື ການຄາດການອາຫານ. ເປີດເບິ່ງແລ້ວເພີ່ມອາຫານ.",
   "residents.new.pageTitle": "ການຮັບສັດເຂົ້າ",
   "residents.new.pageSubtitle": "ລົງທະບຽນສັດໂຕໃໝ່ທີ່ມາຮອດສູນ. ນີ້ສ້າງບັນທຶກສັດ ແລະ ບັນທຶກການຈັດບ່ອນເບື້ອງຕົ້ນໃນຂັ້ນຕອນດຽວ.",
   "residents.new.couldntLoadEnclosures": "ໂຫລດຄອກບໍ່ໄດ້",
