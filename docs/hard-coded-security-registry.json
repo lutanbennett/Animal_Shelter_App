@@ -463,11 +463,6 @@
       "guard": "Callers: Admin-only preview pages and the logins' own home."
     },
     {
-      "file": "src/lib/status/access-requests.ts",
-      "for": "Counts logins waiting for a role.",
-      "guard": "Says nothing about who; readable by any signed-in login."
-    },
-    {
       "file": "src/lib/status/alerts.ts",
       "for": "Sends status alerts to the Admin logins.",
       "guard": "Cron and Settings → System status."
