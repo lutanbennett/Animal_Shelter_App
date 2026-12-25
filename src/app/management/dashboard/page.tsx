@@ -224,13 +224,15 @@ export default async function ManagementDashboardPage(
   // start number is everyone already there), read in pages past the 1000-row cap.
   const history: DailyPlacement[] = [];
   for (let from = 0; ; from += 1000) {
-    const { data } = await supabase
+    const { data, error: historyError } = await supabase
       .from("placement_history")
       .select("resident_id, placement_type, start_date, end_date")
       .in("placement_type", DAILY_COUNT_PLACEMENTS)
       .order("id")
       .range(from, from + 999)
       .returns<DailyPlacement[]>();
+    // A failed page would otherwise end the loop and draw the chart from a partial history (CR-30).
+    if (historyError) throw new Error(historyError.message);
     history.push(...(data ?? []));
     if (!data || data.length < 1000) break;
   }

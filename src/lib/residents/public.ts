@@ -38,12 +38,14 @@ export async function loadPublicResident(
   supabase: SupabaseClient,
   id: string,
 ): Promise<PublicResident | null> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("public_resident_profiles")
     .select(PUBLIC_RESIDENT_COLUMNS)
     .eq("id", id)
     .limit(1)
     .returns<PublicResident[]>();
+  // A failed read is not "no such animal" (CR-30).
+  if (error) throw new Error(error.message);
   return data?.[0] ?? null;
 }
 

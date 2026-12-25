@@ -7,7 +7,10 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { getT } from "@/lib/i18n/get-t";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
-import { ensureResidentAdoptionUpdateFolder, ensureWebsiteUpdatesFolder, getDriveClient } from "@/lib/google/drive";
+import {
+  ensureResidentAdoptionUpdateFolder,
+  getDriveClient,
+} from "@/lib/google/drive";
 import { dateToYyyymmdd } from "@/lib/google/drive-client";
 import { todayIso } from "@/lib/format";
 
@@ -60,22 +63,31 @@ export async function attachWebsiteUpdate(
   const supabase = await createClient();
   return runWriteAction<{ updateId: string }>(
     "websiteUpdates.attach",
-    { somethingWentWrong: t.common.somethingWentWrong, saveUnknown: t.common.saveUnknown, reloadToSave: t.common.reloadToSave },
+    {
+      somethingWentWrong: t.common.somethingWentWrong,
+      saveUnknown: t.common.saveUnknown,
+      reloadToSave: t.common.reloadToSave,
+    },
     { id: requestId, action: "websiteUpdates.attach", db: supabase },
     async () => {
       const perms = await loadPermissions();
-      if (!can(perms, "resident.adoption_news", "edit")) return { ok: false, error: e.notAuthorized };
+      if (!can(perms, "resident.adoption_news", "edit"))
+        return { ok: false, error: e.notAuthorized };
       if (!input.residentId) return { ok: false, error: e.residentRequired };
 
       const publicStory = input.publicStory?.trim() || null;
       const publicFirstName = input.publicFirstName?.trim() || null;
-      if (publicFirstName && (/\s/.test(publicFirstName) || publicFirstName.length > 40)) {
+      if (
+        publicFirstName &&
+        (/\s/.test(publicFirstName) || publicFirstName.length > 40)
+      ) {
         return { ok: false, error: t.adoptionUpdates.errors.firstNameOneWord };
       }
       const publishing = input.sharePublicly;
       // Naming a public state at all needs text.approve: the database refuses it otherwise (0346), and the page does
       // not draw the tick box without it. Asked here too so a stale page cannot get past the control.
-      if (publishing && !can(perms, "text.approve")) return { ok: false, error: e.notAuthorized };
+      if (publishing && !can(perms, "text.approve"))
+        return { ok: false, error: e.notAuthorized };
 
       const { data: subs, error: subError } = await supabase
         .from("adoption_update_submissions")
@@ -83,7 +95,15 @@ export async function attachWebsiteUpdate(
         .eq("id", submissionId)
         .in("state", ["new", "quarantined"])
         .limit(1)
-        .returns<{ id: string; created_at: string; note: string | null; matched_contact_id: string | null; state: string }[]>();
+        .returns<
+          {
+            id: string;
+            created_at: string;
+            note: string | null;
+            matched_contact_id: string | null;
+            state: string;
+          }[]
+        >();
       if (subError) throw subError;
       const submission = subs?.[0];
       if (!submission) return { ok: false, error: e.notFound };
@@ -103,7 +123,14 @@ export async function attachWebsiteUpdate(
         .select("id, name, resident_code, drive_folder_id")
         .eq("id", input.residentId)
         .limit(1)
-        .returns<{ id: string; name: string; resident_code: string; drive_folder_id: string | null }[]>();
+        .returns<
+          {
+            id: string;
+            name: string;
+            resident_code: string;
+            drive_folder_id: string | null;
+          }[]
+        >();
       if (residentError) throw residentError;
       const resident = residents?.[0];
       if (!resident) return { ok: false, error: e.notFound };
@@ -118,7 +145,8 @@ export async function attachWebsiteUpdate(
         .is("attachment_id", null);
       if (photoCountError) throw photoCountError;
       // Words, a picture, or both (Lutan, 2026-12-19): sharing needs the story or at least one picture to show.
-      if (publishing && !publicStory && (photoCount ?? 0) === 0) return { ok: false, error: e.storyRequired };
+      if (publishing && !publicStory && (photoCount ?? 0) === 0)
+        return { ok: false, error: e.storyRequired };
       if ((photoCount ?? 0) > 0 && !can(perms, "photos.resident_publish")) {
         return { ok: false, error: e.cannotFilePhotos };
       }
@@ -158,65 +186,140 @@ export async function attachWebsiteUpdate(
         .select("id, drive_file_id, file_name, uploaded_at")
         .eq("submission_id", submissionId)
         .is("attachment_id", null)
-        .returns<{ id: string; drive_file_id: string; file_name: string; uploaded_at: string }[]>();
+        .returns<
+          {
+            id: string;
+            drive_file_id: string;
+            file_name: string;
+            uploaded_at: string;
+          }[]
+        >();
       if (filesError) throw filesError;
 
       const attachmentIds: string[] = [];
-      if ((files ?? []).length > 0) {
-        const drive = getDriveClient();
-        // The folder name IS the sub_folder below, and record_attachment requires them to agree: an adoption-update
-        // photo is allowed by resident.adoption_news only when p_sub_folder equals the update’s own YYYYMMDD (0365).
-        const subFolder = dateToYyyymmdd(receivedOn);
-        const target = await ensureResidentAdoptionUpdateFolder(drive, resident, subFolder);
-        if (target.isNewResidentFolder) {
-          await supabase.from("residents").update({ drive_folder_id: target.residentFolderId }).eq("id", resident.id);
-        }
-        for (const file of files ?? []) {
-          const stagingId = await ensureWebsiteUpdatesFolder(drive, file.uploaded_at.slice(0, 7));
-          const fileName = uploadFileName({ type: "Adoption photo", originalName: file.file_name, date: receivedOn });
-          await drive.moveFile({ fileId: file.drive_file_id, addParents: target.uploadFolderId, removeParents: stagingId, name: fileName });
-          const { data: rec, error: recordError } = await supabase.rpc("record_attachment", {
-            p_owner_type: "resident",
-            p_owner_id: resident.id,
-            p_drive_file_id: file.drive_file_id,
-            p_file_name: fileName,
-            p_sub_folder: subFolder,
-            p_date_taken: receivedOn,
-            p_adoption_update_id: update.id,
-          });
-          const row = (rec as { attachment: { id: string } }[] | null)?.[0];
-          if (recordError || !row) {
-            try {
-              // Put it back where it was staged, so a refused record leaves the file findable and the row unlinked.
-              await drive.moveFile({ fileId: file.drive_file_id, addParents: stagingId, removeParents: target.uploadFolderId });
-            } catch {
-              // Best effort, as the upload centre does it.
-            }
-            if (recordError) throw recordError;
-            return { ok: false, error: t.uploads.errors.couldNotRecordFile };
+      // The words are already saved, so a failure in the photo step must not leave a published update beside a
+      // submission still waiting: a second press would make a duplicate (CR-23). Roll the words back when no photo
+      // was filed; otherwise settle the submission, because the update now exists with some of its photos.
+      try {
+        if ((files ?? []).length > 0) {
+          const drive = getDriveClient();
+          // The folder name IS the sub_folder below, and record_attachment requires them to agree: an adoption-update
+          // photo is allowed by resident.adoption_news only when p_sub_folder equals the update’s own YYYYMMDD (0365).
+          const subFolder = dateToYyyymmdd(receivedOn);
+          const target = await ensureResidentAdoptionUpdateFolder(
+            drive,
+            resident,
+            subFolder,
+          );
+          if (target.isNewResidentFolder) {
+            const { error: folderError } = await supabase
+              .from("residents")
+              .update({ drive_folder_id: target.residentFolderId })
+              .eq("id", resident.id);
+            if (folderError) throw folderError;
           }
-          await supabase
-            .from("adoption_update_submission_files")
-            .update({ attachment_id: row.attachment.id, attached_at: new Date().toISOString() })
-            .eq("id", file.id);
-          attachmentIds.push(row.attachment.id);
-        }
+          for (const file of files ?? []) {
+            // Where the file really is, asked of Drive. The staging month was chosen at upload from another moment, so
+            // recomputing it from uploaded_at can name a folder the file is not in (CR-51). The medical inbox does the same.
+            const here = (await drive.getFile(
+              file.drive_file_id,
+              "parents",
+            )) as { parents?: string[] };
+            const stagingId = here.parents?.join(",") || undefined;
+            const fileName = uploadFileName({
+              type: "Adoption photo",
+              originalName: file.file_name,
+              date: receivedOn,
+            });
+            await drive.moveFile({
+              fileId: file.drive_file_id,
+              addParents: target.uploadFolderId,
+              removeParents: stagingId,
+              name: fileName,
+            });
+            const { data: rec, error: recordError } = await supabase.rpc(
+              "record_attachment",
+              {
+                p_owner_type: "resident",
+                p_owner_id: resident.id,
+                p_drive_file_id: file.drive_file_id,
+                p_file_name: fileName,
+                p_sub_folder: subFolder,
+                p_date_taken: receivedOn,
+                p_adoption_update_id: update.id,
+              },
+            );
+            const row = (rec as { attachment: { id: string } }[] | null)?.[0];
+            if (recordError || !row) {
+              try {
+                // Put it back where it was staged, so a refused record leaves the file findable and the row unlinked.
+                await drive.moveFile({
+                  fileId: file.drive_file_id,
+                  addParents: stagingId ?? target.uploadFolderId,
+                  removeParents: stagingId ? target.uploadFolderId : undefined,
+                });
+              } catch {
+                // Best effort, as the upload centre does it.
+              }
+              if (recordError) throw recordError;
+              return { ok: false, error: t.uploads.errors.couldNotRecordFile };
+            }
+            const { error: linkError } = await supabase
+              .from("adoption_update_submission_files")
+              .update({
+                attachment_id: row.attachment.id,
+                attached_at: new Date().toISOString(),
+              })
+              .eq("id", file.id);
+            if (linkError) throw linkError;
+            attachmentIds.push(row.attachment.id);
+          }
 
-        // His spec is that this one review IS the approval step: "That would also constitute the approval step for
-        // publishing." For the WORDS that is one column, set above. For the PHOTOS the database insists on a second
-        // write, whoever files them: 0346 removed approve-on-save for every website photo, so record_attachment can
-        // only ever leave approved_at null. The same press therefore approves them -- which needs photos.approve, the
-        // activity the approval queue's own action asks, and which is what the page drew the tick box on.
-        // A login without it attaches the news and its photos wait in /photos/approve, and the page says so.
-        if (publishing && attachmentIds.length > 0 && can(perms, "photos.approve")) {
-          const { error: approveError } = await supabase
-            .from("attachments")
-            .update({ approved_at: new Date().toISOString() })
-            .in("id", attachmentIds)
-            .eq("owner_type", "resident")
-            .is("approved_at", null);
-          if (approveError) throw approveError;
+          // His spec is that this one review IS the approval step: "That would also constitute the approval step for
+          // publishing." For the WORDS that is one column, set above. For the PHOTOS the database insists on a second
+          // write, whoever files them: 0346 removed approve-on-save for every website photo, so record_attachment can
+          // only ever leave approved_at null. The same press therefore approves them -- which needs photos.approve, the
+          // activity the approval queue's own action asks, and which is what the page drew the tick box on.
+          // A login without it attaches the news and its photos wait in /photos/approve, and the page says so.
+          if (
+            publishing &&
+            attachmentIds.length > 0 &&
+            can(perms, "photos.approve")
+          ) {
+            const { error: approveError } = await supabase
+              .from("attachments")
+              .update({ approved_at: new Date().toISOString() })
+              .in("id", attachmentIds)
+              .eq("owner_type", "resident")
+              .is("approved_at", null);
+            if (approveError) throw approveError;
+          }
         }
+      } catch (err) {
+        if (attachmentIds.length === 0) {
+          const { error: undoError } = await supabase
+            .from("adoption_updates")
+            .delete()
+            .eq("id", update.id);
+          if (undoError)
+            console.warn(
+              `website-updates: could not undo update ${update.id}: ${undoError.message}`,
+            );
+        } else {
+          const { error: settleFail } = await supabase
+            .from("adoption_update_submissions")
+            .update({
+              state: "attached",
+              adoption_update_id: update.id,
+              reviewed_at: new Date().toISOString(),
+            })
+            .eq("id", submissionId);
+          if (settleFail)
+            console.warn(
+              `website-updates: could not settle ${submissionId}: ${settleFail.message}`,
+            );
+        }
+        throw err;
       }
 
       // Last, so a failure anywhere above leaves the submission still waiting rather than silently settled.
@@ -241,16 +344,24 @@ export async function attachWebsiteUpdate(
 }
 
 /** Sets a submission aside. It writes nothing to any animal's record; the row stays, so what was sent is not lost. */
-export async function declineWebsiteUpdate(submissionId: string, requestId: string): Promise<ActionResult> {
+export async function declineWebsiteUpdate(
+  submissionId: string,
+  requestId: string,
+): Promise<ActionResult> {
   const { t } = await getT();
   const e = t.websiteUpdate.inbox.errors;
   const supabase = await createClient();
   return runWriteAction(
     "websiteUpdates.decline",
-    { somethingWentWrong: t.common.somethingWentWrong, saveUnknown: t.common.saveUnknown, reloadToSave: t.common.reloadToSave },
+    {
+      somethingWentWrong: t.common.somethingWentWrong,
+      saveUnknown: t.common.saveUnknown,
+      reloadToSave: t.common.reloadToSave,
+    },
     { id: requestId, action: "websiteUpdates.decline", db: supabase },
     async () => {
-      if (!can(await loadPermissions(), "resident.adoption_news", "edit")) return { ok: false, error: e.notAuthorized };
+      if (!can(await loadPermissions(), "resident.adoption_news", "edit"))
+        return { ok: false, error: e.notAuthorized };
       const { data, error } = await supabase
         .from("adoption_update_submissions")
         .update({

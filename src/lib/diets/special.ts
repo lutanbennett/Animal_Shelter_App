@@ -34,10 +34,11 @@ export async function loadSpecialDiets(
   if (residentIds && residentIds.length === 0) return special;
 
   // Diets (recipes, 0239) are readable by whoever can see a resident's diet.
-  const { data: types } = await supabase
+  const { data: types, error: typesError } = await supabase
     .from("diets")
     .select("id, name, labels, is_standard")
     .returns<{ id: string; name: string; labels: Labels; is_standard: boolean }[]>();
+  if (typesError) throw new Error(typesError.message);
   if (!types?.some((t) => t.is_standard)) return special;
   const nameOf = new Map(
     types.filter((t) => !t.is_standard).map((t) => [t.id, labelOr(t.labels, "name", locale, t.name)]),
@@ -52,7 +53,8 @@ export async function loadSpecialDiets(
     .or(`end_date.is.null,end_date.gte.${today}`);
   if (residentIds) query = query.in("resident_id", residentIds);
 
-  const { data } = await query.returns<SpecialDietRow[]>();
+  const { data, error: dietsError } = await query.returns<SpecialDietRow[]>();
+  if (dietsError) throw new Error(dietsError.message);
   for (const row of data ?? []) {
     const name = nameOf.get(row.diet_id);
     if (!name) continue;

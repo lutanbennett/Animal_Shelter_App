@@ -3112,8 +3112,7 @@
   {
    "id": "t17",
    "text": "CR-30: Sixteen pages show \"nothing here\" when the database could not be read",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t27",
@@ -3123,14 +3122,12 @@
   {
    "id": "t28",
    "text": "CR-51: A photo sent in from the public website just before a month ends can never be filed, and each attempt publishes the news again",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t13",
    "text": "CR-23: Approving a visitor's update saves the words before the photos, so a failure can leave a duplicate",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t21",

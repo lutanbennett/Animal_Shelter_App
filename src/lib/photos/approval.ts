@@ -41,7 +41,7 @@ export const canApprovePhotos = (perms: Permissions | null | undefined): boolean
 
 /** Oldest first, so the photo that has waited longest is the one on top. */
 export async function loadWaitingPhotos(supabase: SupabaseClient): Promise<WaitingPhoto[]> {
-  const { data } = await supabase
+  const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, file_name, uploaded_at, date_taken, owner_id, uploaded_by, media_kind")
     .eq("owner_type", "resident")
@@ -49,6 +49,8 @@ export async function loadWaitingPhotos(supabase: SupabaseClient): Promise<Waiti
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
     .returns<Row[]>();
+  // A failed read is not an empty approval queue (CR-30).
+  if (readError) throw new Error(readError.message);
   const rows = data ?? [];
   if (rows.length === 0) return [];
 
@@ -101,7 +103,7 @@ export type WaitingEventPhoto = {
 };
 
 export async function loadWaitingEventPhotos(supabase: SupabaseClient): Promise<WaitingEventPhoto[]> {
-  const { data } = await supabase
+  const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, file_name, uploaded_at, owner_id, uploaded_by")
     .eq("owner_type", "event")
@@ -109,6 +111,8 @@ export async function loadWaitingEventPhotos(supabase: SupabaseClient): Promise<
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
     .returns<{ id: string; drive_file_id: string; file_name: string | null; uploaded_at: string; owner_id: string; uploaded_by: string | null }[]>();
+  // A failed read is not an empty approval queue (CR-30).
+  if (readError) throw new Error(readError.message);
   const rows = data ?? [];
   if (rows.length === 0) return [];
 
@@ -145,7 +149,7 @@ export type WaitingProjectPhoto = {
 };
 
 export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promise<WaitingProjectPhoto[]> {
-  const { data } = await supabase
+  const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, file_name, uploaded_at, owner_id, uploaded_by")
     .eq("owner_type", "project")
@@ -153,6 +157,8 @@ export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promis
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
     .returns<{ id: string; drive_file_id: string; file_name: string | null; uploaded_at: string; owner_id: string; uploaded_by: string | null }[]>();
+  // A failed read is not an empty approval queue (CR-30).
+  if (readError) throw new Error(readError.message);
   const rows = data ?? [];
   if (rows.length === 0) return [];
 

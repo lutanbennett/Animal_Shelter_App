@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDate } from "@/lib/format";
 import { RefusalList } from "./RefusalList";
+import { rows } from "@/lib/db/rows";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function MedicalTriagePage() {
   const { t, locale } = await getT();
   const s = t.medicalTriage;
   const supabase = await createClient();
-  const [{ data: rows }, { data: refusals }] = await Promise.all([
+  const [inboxResult, refusalsResult] = await Promise.all([
     supabase
       .from("medical_inbox")
       .select("id, received_at, file_name, email_from, email_subject")
@@ -30,7 +31,9 @@ export default async function MedicalTriagePage() {
       .limit(50)
       .returns<{ id: string; received_at: string; email_from: string | null; email_subject: string | null; reason: string; email_body: string | null }[]>(),
   ]);
-  const waiting = rows ?? [];
+  // A failed read must not look like "nothing waiting" (CR-30): rows() throws, so the error boundary shows.
+  const waiting = rows(inboxResult);
+  const refusals = rows(refusalsResult);
   // eslint-disable-next-line react-hooks/purity -- a server component renders once per request
   const now = Date.now();
   const days = (iso: string) => Math.max(0, Math.floor((now - Date.parse(iso)) / 86_400_000));

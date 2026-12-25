@@ -56,13 +56,14 @@ export default async function MerchOrderPage(props: PageProps<"/management/merch
   const sp = await props.searchParams;
   const canEdit = can(perms, "merch.manage", "edit");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: order } = await supabase
+  const { data: order, error: orderError } = await supabase
     .from("merch_orders")
     .select(
       "*, parts:merch_order_parts(id, fulfilment, status, carrier, tracking_number, note, sent_to_supplier_at, supplier:suppliers(name), items:merch_order_items(id, product_name, size, colour, quantity, unit_price_thb))",
     )
     .eq("id", id)
     .maybeSingle<Order>();
+  if (orderError) throw new Error(orderError.message);
   if (!order) notFound();
   const ok = typeof sp.ok === "string" ? sp.ok : "";
   const err = typeof sp.err === "string" ? sp.err : "";

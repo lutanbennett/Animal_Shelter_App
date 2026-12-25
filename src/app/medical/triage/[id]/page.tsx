@@ -1,5 +1,6 @@
 import { CLINIC_COLUMNS, toClinic, type ClinicOrgRow } from "@/lib/clinics/organisations";
 import { notFound } from "next/navigation";
+import { rows } from "@/lib/db/rows";
 import { createClient } from "@/lib/supabase/server";
 import { EmailBodyText } from "@/components/EmailBodyText";
 import { requirePermission } from "@/lib/permissions/require";
@@ -29,9 +30,9 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
     supabase.from("procedure_types").select("id, name, labels").order("name").returns<{ id: string; name: string; labels: Labels }[]>(),
     supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).is("archived_at", null).order("name").returns<ClinicOrgRow[]>(),
   ]);
-  const row = item.data?.[0];
+  const row = rows(item)[0];
   if (!row || row.filed_at || row.set_aside_at) notFound();
-  const dead = new Set((states.data ?? []).map((r) => r.resident_id));
+  const dead = new Set(rows(states).map((r) => r.resident_id));
   const named = (rows: { id: string; name: string; labels: Labels }[] | null) => (rows ?? []).map((r) => ({ id: r.id, label: labelOr(r.labels, "name", locale, r.name) || r.name }));
   const src = `/medical/triage/${row.id}/file`;
 
@@ -49,10 +50,10 @@ export default async function TriageItemPage({ params }: { params: Promise<{ id:
       <TriageForm
         id={row.id}
         s={words}
-        residents={(residents.data ?? []).filter((r) => !dead.has(r.id)).map((r) => ({ id: r.id, label: `${r.name} (${r.resident_code})` }))}
-        bloodTypes={named(bloodTypes.data)}
-        procedureTypes={named(procedureTypes.data)}
-        clinics={named(clinics.data?.map(toClinic) ?? null)}
+        residents={rows(residents).filter((r) => !dead.has(r.id)).map((r) => ({ id: r.id, label: `${r.name} (${r.resident_code})` }))}
+        bloodTypes={named(rows(bloodTypes))}
+        procedureTypes={named(rows(procedureTypes))}
+        clinics={named(rows(clinics).map(toClinic))}
       />
     </main>
   );
