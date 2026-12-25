@@ -559,7 +559,7 @@
   },
   {
    "id": "t13",
-   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Coverage now about 1,270 of 8,578 strings (about 15%; keys in lo.ts plus lo-areas). Maintenance not done (jbplc-place was still adding strings). Still English: management, admin, the public website and the rest (about 8,000 of 8,578 strings), and every string that is a function. A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
+   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Coverage now about 1,400 of 10,596 (9,078 strings + 1,518 functions in en.ts; keys in lo-areas plus lo.ts own, about 13%). Still English: management, admin (next), the public website and the rest (about 8,000 of 8,578 strings), and every string that is a function. A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
    "state": "buildable",
    "since": "2026-12-24"
   },
@@ -3384,7 +3384,7 @@
    "state": "buildable",
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
-   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time."
+   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5)."
   }
  ]
 }
