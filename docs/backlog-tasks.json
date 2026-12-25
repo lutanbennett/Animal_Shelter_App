@@ -3024,20 +3024,17 @@
   {
    "id": "t2",
    "text": "CR-03: Upload centre: check which stored file was uploaded (security; detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t19",
    "text": "CR-50: Shop product form: check the photo is one of the shop's own pictures (security; detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t20",
    "text": "CR-54: Website proposals: limit what a proposal may change (security; detail kept privately)",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t3",

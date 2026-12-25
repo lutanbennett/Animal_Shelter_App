@@ -1,6 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { driveRootFolderId } from "@/lib/shelter-settings";
+import { findOrCreateFolderPath, getDriveClient } from "@/lib/google/drive";
+import { UPLOADS_PATH } from "@/lib/google/drive-folders";
+import { fileIsInFolder } from "@/lib/google/file-in-folder";
 import { getT } from "@/lib/i18n/get-t";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { loadPermissions } from "@/lib/permissions/load";
@@ -113,6 +117,12 @@ export async function registerStagedUpload(
         return { ok: false, error: t.uploadCentre.errors.notAllowed };
       }
       if (input.residentId != null && !UUID.test(input.residentId)) return { ok: false, error: t.uploadCentre.errors.generic };
+      // CR-03: the id comes from the browser. Accept it only if it is a file inside Uploads/<yyyy-mm>, where /api/uploads/stage puts it.
+      const rootId = await driveRootFolderId();
+      if (!rootId) return { ok: false, error: t.uploadCentre.errors.generic };
+      const drive = getDriveClient();
+      const uploadsId = await findOrCreateFolderPath(drive, rootId, UPLOADS_PATH);
+      if (!(await fileIsInFolder(drive, input.driveFileId, uploadsId, { depth: 1 }))) return { ok: false, error: t.uploadCentre.errors.generic };
       const { data, error } = await supabase
         .from("document_uploads")
         .insert({
