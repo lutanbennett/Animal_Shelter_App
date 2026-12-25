@@ -389,12 +389,11 @@ export function IntakeForm({
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="size" className="text-sm font-medium text-muted">
-                {t.residents.new.fields.size} <span className="text-danger">*</span>
+                {t.residents.new.fields.size}
               </label>
               <select
                 id="size"
                 name="size"
-                required
                 defaultValue=""
                 className={inputClass}
               >
@@ -597,14 +596,11 @@ export function IntakeForm({
                 id="dietId"
                 name="dietId"
                 defaultValue={standardDietId ?? ""}
-                required
                 className={inputClass}
               >
-                {!standardDietId && (
-                  <option value="" disabled>
-                    {t.residents.new.fields.chooseStartingDiet}
-                  </option>
-                )}
+                <option value="">
+                  {t.residents.new.fields.chooseStartingDiet}
+                </option>
                 {dietTypes.map((type) => (
                   <option key={type.id} value={type.id}>
                     {type.name}
