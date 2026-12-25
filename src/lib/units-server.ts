@@ -13,11 +13,12 @@ export async function loadDeliveryCosts(
   kind: ItemKind,
 ): Promise<Record<string, { costPerBase: number; receivedAt: string }>> {
   const column = kind === "medication" ? "medication_id" : "diet_type_id";
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("item_latest_delivery_cost")
     .select(`${column}, cost_per_base_unit, received_at`)
     .not(column, "is", null)
     .returns<Record<string, string | number>[]>();
+  if (error) throw new Error(error.message);
   const out: Record<string, { costPerBase: number; receivedAt: string }> = {};
   for (const row of data ?? []) {
     out[String(row[column])] = { costPerBase: Number(row.cost_per_base_unit), receivedAt: String(row.received_at) };

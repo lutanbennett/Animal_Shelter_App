@@ -62,6 +62,8 @@ export default async function PlatformPage() {
     supabase.rpc("product_admin_shelter_regions"),
     supabase.rpc("product_admin_countries"),
   ]);
+  // A failed read must not draw an empty console (CR-30).
+  for (const r of [enquiries, shelters, mine, storage, regions, countries, people]) if (r.error) throw new Error(r.error.message);
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

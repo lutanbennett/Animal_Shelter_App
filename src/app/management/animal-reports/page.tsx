@@ -37,7 +37,9 @@ export default async function AnimalReportsPage(props: PageProps<"/management/an
     .order("created_at", { ascending: false })
     .limit(200);
   if (filter) q = q.eq("status", filter);
-  const { data } = await q;
+  const { data, error: readError } = await q;
+  // A failed read must not look like an empty list (CR-30).
+  if (readError) throw new Error(readError.message);
   const rows = (data ?? []) as Row[];
 
   const chip = (active: boolean) =>

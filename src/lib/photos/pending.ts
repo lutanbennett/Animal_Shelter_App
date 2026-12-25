@@ -53,11 +53,13 @@ type CandidateRow = { resident_id: string; resident_code: string | null; name: s
 
 /** The pending photos, oldest first, each with who was in its enclosure that day. Approvers only (RLS). */
 export async function loadPendingPhotos(supabase: SupabaseClient): Promise<PendingPhoto[]> {
-  const { data } = await supabase
+  const { data, error: readError } = await supabase
     .from("pending_photos")
     .select("id, drive_file_id, file_name, taken_at, uploaded_at, uploaded_by, enclosure_id, enclosures(name, labels)")
     .order("uploaded_at", { ascending: true })
     .returns<PendingRow[]>();
+  // An empty queue and an unreadable one are different things (CR-30).
+  if (readError) throw new Error(readError.message);
   const rows = data ?? [];
   if (rows.length === 0) return [];
 

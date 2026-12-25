@@ -24,13 +24,15 @@ export async function setResidentProfilePhoto(
   residentId: string,
   driveFileId: string,
 ): Promise<{ error: string } | undefined> {
-  const { data: rows } = await supabase
+  const { data: rows, error: readError } = await supabase
     .from("attachments")
     .select("sub_folder, approved_at")
     .eq("owner_type", "resident")
     .eq("owner_id", residentId)
     .eq("drive_file_id", driveFileId)
     .returns<{ sub_folder: string | null; approved_at: string | null }[]>();
+  // With no rows read, both refusals below would be skipped and the photo accepted (CR-30).
+  if (readError) return { error: dbRefusal("photos.profilePhotoRead", readError, t).error };
   if (rows?.some((row) => isMedicalFolder(row.sub_folder))) {
     return { error: t.photos.errors.medicalProfile };
   }
