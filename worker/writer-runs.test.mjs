@@ -45,3 +45,20 @@ test("reportStage keeps the string for the heartbeat and records only a stage th
   assert.deepEqual(stages, ["calendar-sweep: 500", "merch-supplier-emails: not due"]);
   assert.deepEqual(posts, [{ p_job: "calendar-sweep", p_outcome: "failed", p_detail: "answered 500" }]);
 });
+
+import { judgeShelterDrain } from "./writer-runs.mjs";
+
+test("#hdfls: the held-documents job is OK when nothing is waiting or all filed, failed only on a real failure", () => {
+  assert.equal(summariseStage("holding-drain: 200 nothing waiting").outcome, "ok");
+  assert.equal(summariseStage("holding-drain: 200 2 shelter(s) drained").outcome, "ok");
+  assert.equal(judgeShelterDrain(200, JSON.stringify({ shelterId: "a", filed: 3, failed: 0 })), null);
+  assert.equal(judgeShelterDrain(200, JSON.stringify({ shelterId: "a", skipped: "Drive not connected" })), null);
+  const refused = judgeShelterDrain(200, JSON.stringify({ shelterId: "a", filed: 1, failed: 2 }));
+  assert.match(refused, /2 file\(s\) failed/);
+  assert.match(judgeShelterDrain(500, "{}"), /500/);
+  const line = `holding-drain: failed, abc-123: ${refused}`;
+  assert.equal(summariseStage(line).outcome, "failed");
+  assert.equal(summariseStage("holding-drain: failed, waiting list 500").outcome, "failed");
+  assert.equal(summariseStage("holding-drain: 2 shelter(s)").outcome, "failed");
+  assert.equal(summariseStage("holding-drain: nothing waiting").outcome, "failed");
+});
