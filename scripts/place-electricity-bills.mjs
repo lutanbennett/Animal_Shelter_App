@@ -1,6 +1,7 @@
 // exit-ok: stop() exits only before any request is open
 // Give electricity bills that were loaded with no property their property and account (#blimp t46).
-//   node scripts/place-electricity-bills.mjs <map.json> [--env uat|production] [--apply]
+//   node scripts/place-electricity-bills.mjs <map.json> [--water] [--env uat|production] [--apply]
+// --water (#bbase t40): the accounts are the WATER accounts, and each entry names its own: { "amount", "date", "account_ref": "H0143" } (or "supplier" when the account has no reference).
 // <map.json> is PRIVATE (the main checkout's .local/): [{ "amount": 107, "date": "2024-09-16", "property": "Guesthouse" }, ...].
 // Each entry must match exactly ONE bill line that has no property and no account; the property's PEA account is the one on that property.
 // Without --apply it only reads. With --apply it writes in one transaction (bill line account and property, and any meter reading on that line).
@@ -28,12 +29,13 @@ async function query(s) {
   return t ? JSON.parse(t) : [];
 }
 const map = JSON.parse(readFileSync(file, "utf8"));
-const accounts = await query(`select a.id, a.premises_id, p.name from bill_accounts a join premises p on p.id = a.premises_id where a.shelter_id = ${q(shelter)} and a.supplier = 'PEA' and a.archived_at is null`);
+const water = argv.includes("--water");
+const accounts = await query(`select a.id, a.premises_id, p.name, a.supplier, a.account_ref from bill_accounts a join premises p on p.id = a.premises_id ${water ? "join bill_kinds k on k.id = a.kind_id and k.key = 'utility_water'" : ""} where a.shelter_id = ${q(shelter)} and ${water ? "true" : "a.supplier = 'PEA'"} and a.archived_at is null`);
 const plan = [], problems = [];
 for (const m of map) {
-  const acc = accounts.filter((a) => a.name.toLowerCase() === m.property.toLowerCase());
+  const acc = water ? accounts.filter((a) => (m.account_ref ? (a.account_ref ?? "").toLowerCase() === m.account_ref.toLowerCase() : a.supplier.toLowerCase() === String(m.supplier).toLowerCase())) : accounts.filter((a) => a.name.toLowerCase() === m.property.toLowerCase());
   const lines = await query(`select l.id from bill_lines l join bills b on b.id = l.bill_id where l.shelter_id = ${q(shelter)} and b.amount = ${Number(m.amount)} and b.bill_date = ${q(m.date)} and l.premises_id is null and l.account_id is null and b.voided_at is null`);
-  if (acc.length !== 1) problems.push("property without exactly one PEA account");
+  if (acc.length !== 1) problems.push("entry without exactly one matching account");
   else if (lines.length !== 1) problems.push(`${lines.length} unplaced lines match one entry (need exactly 1)`);
   else plan.push({ line: lines[0].id, account: acc[0] });
 }
