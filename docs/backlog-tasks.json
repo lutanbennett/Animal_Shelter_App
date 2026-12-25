@@ -827,11 +827,9 @@
   },
   {
    "id": "t2",
-   "state": "decision",
-   "by": "lutan",
-   "text": "Then decide whether Thai shelters get the yearly option",
-   "blockedBy": "pcost.t1",
-   "since": "2026-12-09"
+   "text": "Decide whether Thai shelters get the yearly option: yes, any shelter may pay monthly or yearly",
+   "detail": "ANSWERED BY LUTAN 2026-12-26: 'yes yearly option is acceptable'.",
+   "done": "2026-12-26"
   }
  ],
  "uao7r": [
