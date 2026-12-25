@@ -3041,20 +3041,17 @@
   {
    "id": "t13",
    "text": "CR-36: The \"database is in step\" health check will start raising a false alarm, probably around late February 2027",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t14",
    "text": "CR-37: A vet visit change that fails to reach Google Calendar the first time is never sent again",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t12",
    "text": "CR-35: A vet visit's time depends on which server happens to answer",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t8",

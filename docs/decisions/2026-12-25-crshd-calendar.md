@@ -1,0 +1,6 @@
+# CR-37, CR-35, CR-36: calendar retry, visit time zone, migrations paging (#crshd t14, t12, t13)
+
+- **CR-37, app-side, no migration.** PostgREST cannot compare two columns, so the sweep cannot ask "out of date after synced" in the database. Instead `syncRow` now clears `calendar_out_of_date_at` after any non-failed outcome, only `where calendar_out_of_date_at = <value this read saw>`, so an edit made while Google was answering stays out of date. Settled rows leave the 500-oldest window; only failures remain in it. The clear writes a calendar column only, which the 0207 trigger does not treat as a change. Readers (`isPending`, status tile, visit list) already treat null as "not out of date".
+- **CR-35.** `shelterLocalDateTime()` beside `shelterMidnight()` reads a datetime-local value as the shelter's wall clock. `checkNewVisit` / `checkEditVisit` use it. Test runs under `TZ=UTC`.
+- **CR-36.** `checkMigrations` reads `schema_migrations` through `readAllRows`, ordered by filename, so over 1,000 rows no longer look like missing files.
+- Proof limit: the sweep itself needs a database; tests prove the paging helper with 2,300 names, the zone conversion, and (by source) the conditional clear.

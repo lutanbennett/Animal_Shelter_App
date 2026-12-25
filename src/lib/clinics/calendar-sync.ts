@@ -133,7 +133,21 @@ async function stamp(res: Response): Promise<Record<string, string | null>> {
   }
 }
 
+/**
+ * CR-37: a successful sync clears calendar_out_of_date_at, but only if it still holds the value this read saw, so a change
+ * made while Google was answering stays out of date. Without it the sweep's 500-oldest window fills with settled rows and a
+ * failed visit beyond it is never retried.
+ */
 async function syncRow(row: Row, origin: string | null, creds: CalendarCreds): Promise<SyncOutcome> {
+  const outcome = await syncRowInner(row, origin, creds);
+  if (outcome !== "failed" && row.calendar_out_of_date_at) {
+    const q = createAdminClient().from("clinic_visits").update({ calendar_out_of_date_at: null }).eq("id", row.id).eq("calendar_out_of_date_at", row.calendar_out_of_date_at);
+    await (row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null)).then(undefined, () => undefined);
+  }
+  return outcome;
+}
+
+async function syncRowInner(row: Row, origin: string | null, creds: CalendarCreds): Promise<SyncOutcome> {
   const db = createAdminClient();
   // Always this shelter's own calendar: never the default, which is the fallback shelter's.
   const cal = (path: string, init: RequestInit = {}) => calendarFetch(path, init, creds);
