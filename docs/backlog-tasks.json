@@ -1283,10 +1283,10 @@
   },
   {
    "id": "t44",
-   "text": "Fill in the 128 held-back bills from their photos (shop, date or animal), have Lutan check them, then load them with the supplier rule switched on",
+   "text": "Load the held-back bills Lutan has answered, with the supplier rule switched on (the check sheet was answered 2026-12-25: 87 done, 20 need a search, 21 untouched)",
    "state": "buildable",
    "since": "2026-12-14",
-   "detail": "REWORDED 2026-12-24: nothing covered this whole job. 127 of the 128 have their photo (Pending folder, .local/receipt-photos-PERSONAL-DATA/ in the main checkout; photo-matches lists which). Most only lack a shop or a full date; the vet ones lack an animal. held.txt gives each one's reason. One is explained already: bill 468 was 4,455 less 455 discount, 2,000 paid as a deposit and 2,000 on the receipt. || THE SUPPLIER RULE: The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. Pass --rules with the private rules file in .local/ when this load is converted. Confirm in its dry run that the supplier is found on production. || FILLING IN DONE 2026-12-25 (blimp-held-fill): the check sheet is on Lutan's Desktop waiting for his check, 128 rows: 20 sure, 96 likely, 11 cannot tell, none unread. Next: Lutan answers the sheet; then the load."
+   "detail": "REWORDED 2026-12-24: nothing covered this whole job. 127 of the 128 have their photo (Pending folder, .local/receipt-photos-PERSONAL-DATA/ in the main checkout; photo-matches lists which). Most only lack a shop or a full date; the vet ones lack an animal. held.txt gives each one's reason. One is explained already: bill 468 was 4,455 less 455 discount, 2,000 paid as a deposit and 2,000 on the receipt. || THE SUPPLIER RULE: The production load file was converted WITHOUT --rules; nothing was mis-loaded, because all 24 bills the rule covers are among the 128 held back. RULE FIXED 2026-12-24 on Lutan's yes: its pattern had lost its backslashes and it named the wrong supplier (he confirmed the right one). Proved by running the converter: 24 bills, 334,645 THB at its location, matching the file's own figure, and only those 24 rows differ from the file used for the load. Scope settled as 'at its location'. Pass --rules with the private rules file in .local/ when this load is converted. Confirm in its dry run that the supplier is found on production. || FILLING IN DONE 2026-12-25 (blimp-held-fill): the check sheet is on Lutan's Desktop waiting for his check, 128 rows: 20 sure, 96 likely, 11 cannot tell, none unread. Next: Lutan answers the sheet; then the load. || SHEET ANSWERED 2026-12-25 by Lutan: 87 rows done (an empty Shop, Date or Resident cell on a done row means use the proposal, or the bill's own value where the proposal was cannot tell), 20 marked needs search, 21 untouched. Load only the done rows; the other 41 stay held and are t70. The load is the planner's; the sheet is Lutan's Desktop file."
   },
   {
    "id": "t43",
@@ -1469,6 +1469,14 @@
    "state": "person",
    "since": "2026-12-24",
    "detail": "ASKED 2026-12-24: Lutan sent Novel the message. Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
+  },
+  {
+   "id": "t70",
+   "text": "Finish the residual held-back bills (the 20 marked needs search, the 21 untouched, and the blank cash sales): do this as batch 3, after the known payment slips have been aligned to the existing data and only a small number of slips remain",
+   "state": "event",
+   "since": "2026-12-25",
+   "blockedBy": "blimp.t44",
+   "detail": "ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is not yet a task of its own. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo."
   }
  ],
  "mtred": [
