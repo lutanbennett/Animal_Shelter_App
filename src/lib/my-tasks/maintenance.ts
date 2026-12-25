@@ -53,12 +53,14 @@ export async function loadMyMaintenanceTasks(
     source: "maintenance",
     title: titleFor(job.id, job.title),
     code: job.job_code,
-    about: [
-      placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale)),
-      job.enclosure_name
-        ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
-        : t.maintenance.zoneWide,
-    ].join(" › "),
+    about: job.zone_id
+      ? [
+          placeName(locale, job.zone_name, labelIn(job.zone_labels, "name", locale)),
+          job.enclosure_name
+            ? placeName(locale, job.enclosure_name, labelIn(job.enclosure_labels, "name", locale))
+            : t.maintenance.zoneWide,
+        ].join(" › ")
+      : [t.maintenance.elsewhere, job.place_text].filter(Boolean).join(" › "),
     due: job.due_date,
     href: `/maintenance/${job.id}`,
     others: job.assignees.filter((a) => a.user_id !== userId).map((a) => a.name),

@@ -94,6 +94,7 @@ type ParsedFields = {
   status: MaintenanceStatus;
   enclosure_id: string | null;
   zone_id: string | null;
+  place_text: string | null;
   due_date: string | null;
   estimated_cost: number | null;
   actual_cost: number | null;
@@ -117,7 +118,9 @@ async function parseFields(
   // a zone alone means a zone-wide job.
   const enclosure_id = str(formData, "enclosureId");
   const zone_id = str(formData, "zoneId");
-  if (!enclosure_id && !zone_id) return { error: m.selectLocation };
+  const place_text = enclosure_id || zone_id ? null : str(formData, "placeText");
+  if (!enclosure_id && !zone_id && !place_text) return { error: m.selectLocation };
+  if (place_text && place_text.length > 120) return { error: m.placeTooLong };
 
   const due_date = str(formData, "dueDate");
   if (due_date && Number.isNaN(new Date(due_date).getTime())) {
@@ -137,6 +140,7 @@ async function parseFields(
       status,
       enclosure_id,
       zone_id: enclosure_id ? null : zone_id,
+      place_text,
       due_date,
       estimated_cost,
       actual_cost,
@@ -179,6 +183,7 @@ export async function createMaintenanceJob(formData: FormData): Promise<ActionRe
         status: fields.status,
         enclosure_id: fields.enclosure_id,
         zone_id: fields.zone_id,
+        place_text: fields.place_text,
         due_date: fields.due_date,
         estimated_cost: fields.estimated_cost,
         actual_cost: fields.actual_cost,
@@ -232,7 +237,8 @@ export async function updateMaintenanceJob(formData: FormData): Promise<ActionRe
         description: fields.description,
         status: fields.status,
         enclosure_id: fields.enclosure_id,
-        zone_id: fields.zone_id ?? undefined,
+        zone_id: fields.zone_id,
+        place_text: fields.place_text,
         due_date: fields.due_date,
         estimated_cost: fields.estimated_cost,
         actual_cost: fields.actual_cost,
