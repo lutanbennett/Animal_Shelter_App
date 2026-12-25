@@ -592,8 +592,9 @@
   {
    "id": "t4",
    "state": "lutan",
-   "text": "Move the three Supabase projects and the Pi's Cloudflare tunnel",
-   "since": "2026-12-09"
+   "text": "Move the three Supabase projects (cooperjaidee09 was added to the Cloudflare account, which holds the Pi's tunnel, on 2026-12-26)",
+   "since": "2026-12-09",
+   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md."
   },
   {
    "id": "t5",
