@@ -1,48 +1,52 @@
-# Release handover — after 0.60.1
+# Release handover — after 0.61.0
 
 > **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs
 
-This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-24-0-60-0.md` and `2026-12-24-0-60-1.md` are what happened. **This replaces the `0.59.3` edition.** Figures are dated readings from 24 December: re-run before quoting.
+This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-25-0-61-0.md` is what happened. **This replaces the `0.60.1` edition.** Figures are dated readings from 25 December: re-run before quoting.
 
-## 1. OPEN A PAGE BEFORE YOU SHIP. TWO RELEASES RUNNING BROKE SCREENS THAT EVERY CHECK PASSED
+## 1. OPEN EVERY PAGE BEFORE YOU SHIP
 
-- **`0.59.2`** broke Feed Special Diets and blanked the enclosure on an animal's Edit page (a stray comma in a select list).
-- **`0.59.3`** broke the animal page and its Edit page outright (a dropped column still selected). **It stayed broken on production for two days**, and the `0.59.3` record said the damage ended when the Pi build landed. It had not.
+`0.59.2` and `0.59.3` each broke screens that every gate, guard and lint had passed; `0.59.3`'s animal page stayed broken on production for two days. What finds them is headless Chrome signed in as Admin, on the release's own `next build`, against dev data, opening every page. 247 pages on `0.61.0`, none broken.
 
-Gates, CI, guards and lints were green each time, and each record said *nothing signed-in was checked*. **That line is where the faults were.** What found them on `0.60.0`: headless Chrome signed in as Admin, on the release's own `next build`, against dev data, opening every page and following links to one or two examples of each dynamic one. About eight minutes for 248 pages.
-
-- Use `signedInPage()` from `scripts/lib/driven-session.mjs` with `next start`, and add the `x-shelter-id` header (`DEV_SHELTER_ID`) to same-origin requests: `next start` does not send it, and without it every list is empty and proves nothing.
+- The script used is in the main checkout, `.local/r0600/sweep.mjs.txt` (gitignored). It uses `signedInPage()` from `scripts/lib/driven-session.mjs` with `next start`, and adds the `x-shelter-id` header (`DEV_SHELTER_ID`), without which every list is empty and proves nothing.
 - Look for *couldn't load* in the text, not just the status code: a failed read answers 200.
-- Timeouts while builds run are noise. Re-test those one at a time.
-- **It is not a script in the repo.** Whether to make it one is Lutan's to say.
+- Timeouts under load are noise. Re-test those one at a time.
+- **Never while CI is running.** Both use the dev database: on `0.61.0` the sweep pushed the cut's `public-views` job past its 8-minute limit.
+- Making it a permanent script has been put to Lutan twice. Do not ask again.
 
-## 2. NEW IN THE RUNBOOK: `check-query-columns.mjs --env production`, AFTER THE APPLY
+## 2. RUN THE STRICT TENANCY LINT AFTER THE APPLY, ON ALL THREE DATABASES
 
-Section 5. It would have stopped `0.59.3`. Before the apply it lists what the pending migrations will add (25 on `0.60.0`); after, it must say every column exists. The stray comma is now caught in the test gate.
+`0634` **dropped and recreated** `record_intake()`. A recreated function belongs to whoever applied the file, so it lost its `rls_definer` owner and could reach another shelter's enclosures. It was live on production for about 15 minutes; nobody admitted an animal in that time. `0638` repaired it.
 
-## 3. READ THE RANGE FOR PRs THAT SAY PRODUCTION IS BROKEN
+- **CI does not catch this.** `check-tenancy-migrations.mjs` cannot tell a dropped-and-recreated function from a replaced one. Put to Lutan, not filed unless the backlog says so.
+- **So read the range for `drop function` before the apply**, and check that each recreated function is given back its owner.
+- **Read the nightly tenancy lint's result too.** It had gone red on dev three hours earlier and nobody had looked.
 
-#2674 said in its body that production *very likely* showed the broken animal page. It merged on 23 December, and nobody told Lutan until this release read its title a day later. **Skim the PR titles first, and if one repairs something already live, say so at once and get the Pi build out first.**
+## 3. THE MIGRATION RUNNER WAS REFUSING EVERYTHING, AND IS FIXED
 
-## 4. ONE DEPLOY CAN CARRY TWO RELEASES
+It passed every file name on one command line, which outgrew Windows' limit at 638 files. It now uses stdin (#2795). If it ever again says *every* file differs from `main`, the comparison is broken, not the files. Do not override it.
 
-If a fix follows before he has run his command, withdraw the command. The later deploy still announces the earlier major release, because `deploy.mjs` compares with what the live Worker reports.
+## 4. CASHFLOW IS SLOW
+
+Its forecast hit the database's time limit twice under load, and takes 3.5 to 4.7 s signed in on dev. Production's forecast was the slower of the two with full access. **Not measured signed in on production.** If someone reports Cashflow failing, start there.
 
 ## 5. GAPS IN TEST — ASKED FOR AGAIN
 
-**22 of the 67 plans added in `0.60.0` are `pending:` on a person**, listed by name in that record. Several want only a look on a phone. `record-0-59-3` is one of them, so its five rows are still unpressed.
+**25 of the 63 plans in `0.61.0` are `pending:` on a person**, listed by name in the record. The 22 from `0.60.0` were not re-read. No Lao speaker has read any Lao, and it is in the language switch for everyone.
 
 ## 6. STILL OPEN
 
-- **Two merged plans had blank header fields** (`logo-proxy`, `ostry-resident-story`), filled in the cut. `check-test-plan.mjs --finished` finds them; run it before the cut, because after it every ticked release note reads as an error.
-- **Origins has a new card (`edit_origins`) that no role holds**, by the before-and-after card reading. Only an Admin sees the page until Lutan gives it to someone.
-- **The Pi:** 15 GB of swap; three builds, none killed. `#pimem` is unchanged, and the unexplained stop of 22 December has not recurred.
-- **The shelter's public website is still off**: signed out, `/adopt` and `/donate` redirect to `/login`. His setting, his call.
-- The two auth-mail Worker secrets, the System status tiles unseen on production, and `supplier-fk-flag` were not re-tested.
+- **Origins has a card (`edit_origins`) that no role held** on 24 December, so only an Admin saw the page.
+- **The shelter's public website is still off.** His setting, his call.
+- The two auth-mail Worker secrets, the System status tiles on production, and `supplier-fk-flag` were not re-tested.
 
 ## 7. SETTLED — DO NOT RE-DERIVE
 
 - `test-plan` is advisory, permanently; `audit` *skipped* is not a pass; merge on green on your own head commit.
-- Ask about the **email**; the version and `major` follow from the answer. *"Major, email to be sent"* was the middle-number bump again.
+- Ask about the **email**; the version and `major` follow from the answer.
+- A release mail skipped with `E_RECIPIENT_NOT_ALLOWED` is by decision: only Lutan's address is verified.
 - `check-deployed-hosts.mjs` printing production sign-ups OFF and exiting 0 is correct.
-- `release-prs.mjs` took over ten minutes this time. Start it early, in the background.
+- One deploy can carry two releases: `deploy.mjs` announces every major release the live Worker has not had.
+- `check-query-columns.mjs --env production` lists missing columns before the apply and must list none after.
+- **Before the cut:** run `check-test-plan.mjs --finished` (after it, every ticked release note reads as an error), skim the PR titles for one that repairs something already live, and start `release-prs.mjs` early.
+- Tell the Planner and Backlog sessions to hold merges before the Pi builds, and tell them when it is clear.
