@@ -175,7 +175,7 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
             {list.noDiet.map((r) => (
               <li key={r.id} className="rounded-lg border border-border bg-surface p-3">
                 <Link href={`/residents/${r.id}`} className="break-words text-lg font-semibold text-foreground underline">
-                  {residentName({ ...r, diets: [] })}
+                  {r.name}
                 </Link>
                 <p className="text-sm font-medium text-red-800">{d.noDietHeading}</p>
               </li>

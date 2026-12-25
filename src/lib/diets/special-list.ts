@@ -76,7 +76,7 @@ export type SpecialDietList = {
   /** In hospital, fostered, outreach, or with no enclosure on record. */
   apart: DietResident[];
   /** Current animals with no current diet at all: on no meal list, shown at the top (#intkb t3). */
-  noDiet: Omit<DietResident, "diets">[];
+  noDiet: Pick<DietResident, "id" | "name" | "photoFileId" | "status">[];
   error: string | null;
 };
 
@@ -188,10 +188,10 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
   // leave them out; a missing size needs no handling here (read as medium).
   const [{ data: animals, error: animalsError }, { data: running, error: runningError }] = await Promise.all([
     // A page at a time: the API stops at 1000 rows and a short list looks complete.
-    allRowsResult<{ resident_id: string; name: string; thai_name: string | null; current_status: string | null }>((from, to) =>
+    allRowsResult<{ resident_id: string; name: string; current_status: string | null }>((from, to) =>
       supabase
         .from("resident_list_view")
-        .select("resident_id, name, thai_name, current_status")
+        .select("resident_id, name, current_status")
         .not("current_status", "in", "(Deceased,Adopted)")
         .order("resident_id")
         .range(from, to),
@@ -209,7 +209,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
   const fed = new Set((running ?? []).map((r) => r.resident_id));
   const noDiet = (animals ?? [])
     .filter((a) => !fed.has(a.resident_id))
-    .map((a) => ({ id: a.resident_id, name: a.name, thaiName: a.thai_name, photoFileId: null, status: a.current_status }))
+    .map((a) => ({ id: a.resident_id, name: a.name, photoFileId: null, status: a.current_status }))
     .sort((a, b) => natural.compare(a.name, b.name));
   return { today, round, zones: zoneGroups, apart, noDiet: noDietError ? [] : noDiet, error: noDietError };
 }
