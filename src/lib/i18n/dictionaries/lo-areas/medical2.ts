@@ -133,6 +133,7 @@ const medical2: Record<string, string> = {
   "hubs.shelter.title": "ສູນພັກອາໄສ",
   "hubs.shelter.subtitle": "ຕົວສູນເອງ: ລາຍງານ, ເອກະສານ, ວຽກ, ໄຟລ໌ ແລະ ການເຊື່ອມຕໍ່.",
   "hubs.bills.title": "ໃບບິນ",
+  "bills.page.lookalikeOpen": "ເປີດໃບບິນນີ້",
   "hubs.bills.subtitle": "ທຸກໃບບິນ, ສິ່ງທີ່ຕ້ອງຈ່າຍ, ຄ່າສາທາລະນູປະໂພກ, ຄ່າສັດຕະວະແພດ, ການນຳເຂົ້າ ແລະ ການຕັ້ງຄ່າ.",
   "hubs.setup.title": "ຕັ້ງຄ່າ",
   "hubs.setup.subtitle": "ນຳເຂົ້າຄອກ, ສັດ, ລາຍຊື່ຕິດຕໍ່ ແລະ ການຮັບລ້ຽງຈາກຕາຕະລາງ.",

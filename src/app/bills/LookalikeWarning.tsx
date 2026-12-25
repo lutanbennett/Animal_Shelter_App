@@ -21,7 +21,8 @@ export function LookalikeWarning({ matches, pending, onYes, onNo, repeatOfInvoic
       <ul className="list-disc pl-5 text-foreground">
         {matches.map((m) => (
           <li key={m.id}>
-            {[m.date ? formatDate(m.date, locale) : "", String(m.amount), m.note].filter(Boolean).join(" · ")}
+            {[m.date ? formatDate(m.date, locale) : "", String(m.amount), m.note].filter(Boolean).join(" · ")}{" "}
+            <Link href={`/bills/list#bill-${m.id}`} target="_blank" className="font-medium text-primary hover:underline">{b.lookalikeOpen}</Link>
           </li>
         ))}
       </ul>

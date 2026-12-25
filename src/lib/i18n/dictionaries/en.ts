@@ -4897,6 +4897,7 @@ const en = {
       lookalikeHead: "This looks like a bill you already have",
       lookalikeBody: "Same supplier, amount and date as:",
       lookalikeSecond: "Yes, it is a second bill: record it",
+      lookalikeOpen: "Open this bill",
       lookalikeLook: "Look at the list (a repeat can be voided there)",
       lookalikeCancel: "No, go back",
       repeatInvoiceHead: (n: string) => `This supplier already has a bill numbered ${n}`,

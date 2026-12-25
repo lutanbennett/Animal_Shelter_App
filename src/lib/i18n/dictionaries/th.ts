@@ -4733,6 +4733,7 @@ const th: Dictionary = {
       lookalikeHead: "บิลนี้ดูเหมือนบิลที่มีอยู่แล้ว",
       lookalikeBody: "ผู้ขาย ยอด และวันที่ตรงกับ:",
       lookalikeSecond: "ใช่ เป็นบิลใบที่สอง: บันทึก",
+      lookalikeOpen: "เปิดบิลนี้",
       lookalikeLook: "ดูรายการ (บิลซ้ำสามารถยกเลิกได้ที่นั่น)",
       lookalikeCancel: "ไม่ กลับไป",
       repeatInvoiceHead: (n: string) => `ผู้ขายรายนี้มีบิลเลขที่ ${n} อยู่แล้ว`,

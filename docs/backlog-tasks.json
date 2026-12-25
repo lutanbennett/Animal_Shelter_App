@@ -3431,31 +3431,5 @@
    "state": "buildable",
    "since": "2026-12-24"
   }
- ],
- "bfind": [
-  {
-   "id": "t1",
-   "done": "2026-12-25",
-   "text": "Search or filter the bills list by supplier, date range, amount, animal and words in the description"
-  },
-  {
-   "id": "t2",
-   "done": "2026-12-25",
-   "text": "Search every bill, with a way to see more than the first 100"
-  },
-  {
-   "id": "t3",
-   "text": "When a bill is entered with the same supplier, date and amount as one already there, show the existing one",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "First check what src/app/bills/LookalikeWarning.tsx already catches; it may only need widening."
-  },
-  {
-   "id": "t4",
-   "text": "Make the bills loader compare its rows with the bills already there, so a load cannot double a bill",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "scripts/load-bills.mjs only counts existing bills. Same supplier, date and amount is a question and not proof: genuine pairs exist (three dogs at 2,100 each on one day). Same animal as well is what proved the three doubles."
-  }
  ]
 }
