@@ -12,6 +12,7 @@ export const SUBJECTS = {
   prescriptions: { activity: "medical.prescriptions", metrics: ["prescriptions"], dimensions: ["medication", "species", "status"] },
   placements: { activity: "resident.record", metrics: ["started", "ended"], dimensions: ["placement_type", "species", "status"] },
   suppliers: { activity: "bills.all", metrics: ["bills", "spend"], dimensions: ["supplier", "bill_type", "vat"] },
+  vaccinations: { activity: "medical.immunizations", metrics: ["vaccinations"], dimensions: ["vaccine", "species", "requirement"] },
   blood_tests: { activity: "medical.blood_tests", metrics: ["tests"], dimensions: ["panel", "species", "doctor"] },
 } as const;
 

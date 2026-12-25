@@ -15,6 +15,7 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
     if (state.subject === "donations") return `/management/donations/${r.link_id}`;
     if (state.subject === "suppliers") return links.bills ? `/bills/list#bill-${r.link_id}` : null;
     if (state.subject === "placements") return links.residents ? `/residents/${r.link_id}` : null;
+    if (state.subject === "vaccinations") return links.residents ? `/residents/${r.link_id}/immunizations` : null;
     if (state.subject === "prescriptions") return links.residents ? `/residents/${r.link_id}/prescriptions` : null;
     if (state.subject === "blood_tests") return links.residents ? `/residents/${r.link_id}/blood-tests` : null;
     return links.residents ? `/residents/${r.link_id}` : null;
