@@ -3360,7 +3360,7 @@
    "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
    "state": "buildable",
    "since": "2026-12-26",
-   "detail": "runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure."
+   "detail": "runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure. BUILT 2026-12-26 (claude/hdfls-ok): code and tests done; still open until production shows OK with nothing waiting after the next release (Lutan's deploy)."
   }
  ],
  "pdunt": [
