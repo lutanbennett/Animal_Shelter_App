@@ -15,7 +15,7 @@
 | PR | pending: number assigned on creation |
 | Tested by / date | Claude / 2026-12-25 |
 | Carries a migration? | yes / no |
-| Tested at SHA | `d50e77c09` |
+| Tested at SHA | `9fe5298d5` |
 
 ## 1. Scope and risk
 
