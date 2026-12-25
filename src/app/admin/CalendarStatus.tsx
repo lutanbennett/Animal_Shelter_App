@@ -7,12 +7,13 @@ import { getT } from "@/lib/i18n/get-t";
  * status only (no call to Google). A shelter with no row is the fallback case (environment variables), not an error, so it
  * draws nothing. A working connection shows the calendar's name (the id if none was stored); a broken one shows the id. Admin only by the database function; the caller also gates on Admin.
  */
-export async function CalendarStatus() {
+export async function CalendarStatus({ onlyWhenBroken }: { onlyWhenBroken?: boolean } = {}) {
   const { t } = await getT();
   const c = t.admin.landing.calendarConnection;
   const s = await getShelterCalendarStatus();
   if (!s) return null;
   const dead = s.tokenStatus === "dead" || !s.connected;
+  if (onlyWhenBroken && !dead) return null;
   // Broken: the id, to quote when asking for help. Healthy: the stored name, or the id for a connection made before names were kept.
   const shown = dead ? s.calendarId : (s.calendarName ?? s.calendarId);
   return (

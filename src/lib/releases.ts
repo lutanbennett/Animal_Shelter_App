@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Admin: Home is now a page of its own, with your pinned cards, the five pages you opened last, what is waiting for review, a link to each subject and the assistant ready to type into. Settings goes back to being settings only. The Google Drive and calendar notices show on Home only when something needs fixing.",
   "Lao: the bills and Expenses pages and the new-resident intake form now read in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
   "Bills: when a bill you are entering has the same supplier, date and amount as one already recorded, the warning now has an Open this bill link beside each existing bill. You can still record it as a second bill. The bills loader also no longer doubles a bill that is already there: a row with the same supplier, date, amount and animal is skipped, and one with another or no animal is held back and counted for a person to look at.",
   "Bill import: a category or place typed with different capitals (food for Food) now matches. If two have names that differ only by capitals, that row is asked about instead of guessed. The Thai wording has not been read by a Thai speaker.",

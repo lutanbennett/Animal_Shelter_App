@@ -15,12 +15,13 @@ import { HomeTiles } from "@/components/HomeTiles";
 import { HomeGroups } from "@/components/HomeGroups";
 import { loadHeldRoles } from "@/lib/auth/held-roles";
 import { formatDate, todayIso } from "@/lib/format";
+import { AdminHome } from "./AdminHome";
 import { labelOr } from "@/lib/i18n/labels";
 
 /**
  * /home — where a sign-in lands (§8). It decides, then either redirects or draws:
  *
- *  - Admin: /admin on every device. No role's home is chosen for it (#chadm, 2026-11-23).
+ *  - Admin: its own Home (AdminHome), not Settings (#ainav t10).
  *  - Every other role: its own home, its who-does-what tiles (src/lib/home/tiles.ts). Nothing
  *    redirects away from it any more: not `roles.home_path` (a landing page nothing sets, left
  *    unread) and not the clinic scope (the doctor's old hard-coded Appointments, which its own cells
@@ -39,8 +40,8 @@ export default async function HomePage() {
   const perms = await loadPermissions();
   if (!perms || !entersApp(perms)) refuseFor(perms);
 
-  // Admin lands on /admin on every device (#chadm, 2026-11-23): no role is picked by key, no role home entered.
-  if (perms.isAdmin) redirect("/admin");
+  // Admin has a Home of its own (#ainav t10, 2026-12-25): pins, recent, waiting counts, the hubs and the assistant. Gated on perms.isAdmin only, exactly as the old redirect was.
+  if (perms.isAdmin) return <AdminHome perms={perms} />;
 
   const { t, locale } = await getT();
   const urgent = await loadUrgentCounts(supabase, perms, user.id);
