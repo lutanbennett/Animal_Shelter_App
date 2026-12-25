@@ -447,7 +447,7 @@ export function AdoptionUpdateForm({
             type="text"
             maxLength={40}
             value={publicFirstName}
-            onChange={(e) => setPublicFirstName(e.target.value.replace(/s/g, ""))}
+            onChange={(e) => setPublicFirstName(e.target.value.replace(/\s/g, ""))}
             className={inputClass}
           />
           <p className="text-xs text-muted">{a.form.publish.firstNameHint}</p>

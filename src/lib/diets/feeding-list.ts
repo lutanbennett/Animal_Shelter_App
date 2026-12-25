@@ -2,6 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { labelIn, type Labels, labelOr, labelsAs } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
 import { todayIso } from "@/lib/format";
+import { allRowsResult } from "@/lib/bills/export";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { roundsFor, type RoundKey } from "@/lib/rounds/suggest";
 import type { DietServings } from "@/lib/diets/servings";
@@ -57,26 +58,37 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
         .from("picker_diet_types")
         .select("id, name, labels, unit")
         .returns<{ id: string; name: string; labels: Labels; unit: string }[]>(),
-      supabase
-        .from("resident_diets")
-        .select("id, resident_id, diet_id, meals_per_day, portion_factor, notes")
-        .lte("start_date", today)
-        .or(`end_date.is.null,end_date.gte.${today}`)
-        .returns<
-          { id: string; resident_id: string; diet_id: string; meals_per_day: number | null; portion_factor: Num; notes: string | null }[]
-        >(),
-      supabase
-        .from("resident_diet_rounds")
-        .select("resident_diet_id, rounds(key)")
-        .returns<{ resident_diet_id: string; rounds: { key: string } | { key: string }[] | null }[]>(),
-      supabase
-        .from("residents")
-        .select("id, name, thai_name, size, profile_photo_drive_file_id")
-        .returns<{ id: string; name: string; thai_name: string | null; size: string | null; profile_photo_drive_file_id: string | null }[]>(),
-      supabase
-        .from("resident_current_state")
-        .select("resident_id, current_status, current_enclosure_id")
-        .returns<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }[]>(),
+      allRowsResult<{ id: string; resident_id: string; diet_id: string; meals_per_day: number | null; portion_factor: Num; notes: string | null }>((from, to) =>
+        supabase
+          .from("resident_diets")
+          .select("id, resident_id, diet_id, meals_per_day, portion_factor, notes")
+          .lte("start_date", today)
+          .or(`end_date.is.null,end_date.gte.${today}`)
+          .order("id")
+          .range(from, to),
+      ),
+      allRowsResult<{ resident_diet_id: string; rounds: { key: string } | { key: string }[] | null }>((from, to) =>
+        supabase
+          .from("resident_diet_rounds")
+          .select("resident_diet_id, rounds(key)")
+          .order("resident_diet_id")
+          .order("round_id")
+          .range(from, to),
+      ),
+      allRowsResult<{ id: string; name: string; thai_name: string | null; size: string | null; profile_photo_drive_file_id: string | null }>((from, to) =>
+        supabase
+          .from("residents")
+          .select("id, name, thai_name, size, profile_photo_drive_file_id")
+          .order("id")
+          .range(from, to),
+      ),
+      allRowsResult<{ resident_id: string; current_status: string | null; current_enclosure_id: string | null }>((from, to) =>
+        supabase
+          .from("resident_current_state")
+          .select("resident_id, current_status, current_enclosure_id")
+          .order("resident_id")
+          .range(from, to),
+      ),
       supabase
         .from("enclosures")
         .select("id, name, labels, zone_id")
@@ -87,12 +99,13 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
         .returns<{ id: string; name: string; labels: Labels; colour: string | null }[]>(),
       // Where residents live, as the medication list reads it (0136). A login that cannot open resident
       // records (the Head of Medical) gets nothing from resident_current_state but everything from here.
-      supabase
-        .from("medication_list_residents")
-        .select("id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour")
-        .returns<
-          { id: string; current_status: string | null; enclosure_id: string | null; enclosure_name: string | null; zone_name: string | null; labels: Labels; zone_colour: string | null }[]
-        >(),
+      allRowsResult<{ id: string; current_status: string | null; enclosure_id: string | null; enclosure_name: string | null; zone_name: string | null; labels: Labels; zone_colour: string | null }>((from, to) =>
+        supabase
+          .from("medication_list_residents")
+          .select("id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour")
+          .order("id")
+          .range(from, to),
+      ),
       loadPlaceOrder(supabase),
     ]);
 

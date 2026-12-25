@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { allRowsResult } from "@/lib/bills/export";
 import { Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -116,13 +117,17 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
     firstReceiptResult,
     correctionsResult,
   ] = await Promise.all([
-    supabase
-      .from("stock_counts")
-      .select("id, stocktake_id, item_kind, medication_id, diet_type_id, counted_quantity, unit, counted_at")
-      // Typed corrections (0112) are history, not counts: they are not paired.
-      .neq("source", "correction")
-      .order("counted_at")
-      .returns<HistoryRow[]>(),
+    // Paged: past 1,000 rows an unpaged read cuts the NEWEST counts (oldest-first), and the usage goes stale (CR-28).
+    allRowsResult<HistoryRow>((from, to) =>
+      supabase
+        .from("stock_counts")
+        .select("id, stocktake_id, item_kind, medication_id, diet_type_id, counted_quantity, unit, counted_at")
+        // Typed corrections (0112) are history, not counts: they are not paired.
+        .neq("source", "correction")
+        .order("counted_at")
+        .order("id")
+        .range(from, to),
+    ),
     supabase
       .from("medication")
       .select("id, name, labels, unit:dose_unit, stock_counted_at")
@@ -242,15 +247,21 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
     Promise.all(
       windowList.map((w) => supabase.rpc("diet_forecast", { p_from: w.from, p_to: w.to })),
     ),
-    supabase
-      .from("prescriptions")
-      .select("item_id:medication_id, resident_id, start_date, end_date")
-      .is("archived_at", null)
-      .returns<Assignment[]>(),
-    supabase
-      .from("resident_diets")
-      .select("diet_id, resident_id, start_date, end_date")
-      .returns<{ diet_id: string; resident_id: string; start_date: string; end_date: string | null }[]>(),
+    allRowsResult<Assignment>((from, to) =>
+      supabase
+        .from("prescriptions")
+        .select("item_id:medication_id, resident_id, start_date, end_date")
+        .is("archived_at", null)
+        .order("id")
+        .range(from, to),
+    ),
+    allRowsResult<{ diet_id: string; resident_id: string; start_date: string; end_date: string | null }>((from, to) =>
+      supabase
+        .from("resident_diets")
+        .select("diet_id, resident_id, start_date, end_date")
+        .order("id")
+        .range(from, to),
+    ),
     // A diet is a recipe (0239): a resident on it is "on" every ingredient in it.
     supabase.from("diet_ingredients").select("diet_id, diet_type_id").returns<{ diet_id: string; diet_type_id: string }[]>(),
     // When each departed resident's current placement began — the day they

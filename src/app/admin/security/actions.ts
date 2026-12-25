@@ -411,7 +411,7 @@ export async function updateUserRole(userId: string, roleKey: string, requestId:
 function parseCoverEnd(raw: string | null): { ok: true; date: string | null } | { ok: false } {
   const value = (raw ?? "").trim();
   if (value === "") return { ok: true, date: null };
-  if (!/^d{4}-d{2}-d{2}$/.test(value)) return { ok: false };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return { ok: false };
   const parsed = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return { ok: false };
   // The shelter's today, not UTC's: a cover that ends today is still good today (role_row_live, 0196).

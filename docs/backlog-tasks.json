@@ -2988,8 +2988,7 @@
   {
    "id": "t18",
    "text": "CR-49: When staff type the first name to publish with an adopter's news, every small letter 's' disappears",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-25"
   },
   {
    "id": "t17",
@@ -3036,8 +3035,7 @@
   {
    "id": "t10",
    "text": "CR-28: Several working lists would silently leave records out once a table passes 1,000 rows, starting with stock counts and the medication list",
-   "state": "buildable",
-   "since": "2026-12-23",
+   "done": "2026-12-25",
    "detail": "Same fault as #exrcp (Expenses, fixed 2026-12-24): copy its paging. Start with the medication and feeding lists and the stock counts."
   },
   {

@@ -2,6 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { labelIn, labelOr, type Labels, labelsAs } from "@/lib/i18n/labels";
 import { todayIso } from "@/lib/format";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
+import { allRowsResult } from "@/lib/bills/export";
 import { doseDueState, type DueSchedule } from "./due";
 import { SCHEDULE_COLUMNS } from "@/lib/prescriptions/schedule";
 import { ROUND_KEYS, type RoundKey } from "@/lib/rounds/suggest";
@@ -126,34 +127,45 @@ export async function loadMedicationList(
   const today = todayIso();
 
   const [prescriptions, medications, placements, roundRows, order] = await Promise.all([
-    supabase
-      .from("prescriptions")
-      .select(`id, resident_id, medication_id, dose_quantity, start_date, end_date, notes, ${SCHEDULE_COLUMNS}`)
-      .is("archived_at", null)
-      .lte("start_date", today)
-      .or(`end_date.is.null,end_date.gte.${today}`)
-      .returns<PrescriptionRow[]>(),
-    supabase
-      .from("medication_list_medications")
-      .select("id, name, dose_unit, label_drive_file_id, labels")
-      .returns<MedicationRow[]>(),
-    supabase
-      .from("medication_list_residents")
-      .select(
-        "id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour",
-      )
-      .returns<PlacementRow[]>(),
+    allRowsResult<PrescriptionRow>((from, to) =>
+      supabase
+        .from("prescriptions")
+        .select(`id, resident_id, medication_id, dose_quantity, start_date, end_date, notes, ${SCHEDULE_COLUMNS}`)
+        .is("archived_at", null)
+        .lte("start_date", today)
+        .or(`end_date.is.null,end_date.gte.${today}`)
+        .order("id")
+        .range(from, to),
+    ),
+    allRowsResult<MedicationRow>((from, to) =>
+      supabase
+        .from("medication_list_medications")
+        .select("id, name, dose_unit, label_drive_file_id, labels")
+        .order("id")
+        .range(from, to),
+    ),
+    allRowsResult<PlacementRow>((from, to) =>
+      supabase
+        .from("medication_list_residents")
+        .select(
+          "id, name, thai_name, profile_photo_drive_file_id, current_status, enclosure_id, enclosure_name, labels, zone_name, zone_colour",
+        )
+        .order("id")
+        .range(from, to),
+    ),
     // Read as the rounds table and its join table (0137/0138): visible exactly when the prescription is.
-    supabase
-      .from("prescription_rounds")
-      .select("prescription_id, dose_quantity, rounds(key)")
-      .returns<
-        {
-          prescription_id: string;
-          dose_quantity: number | string | null;
-          rounds: { key: string } | { key: string }[] | null;
-        }[]
-      >(),
+    allRowsResult<{
+      prescription_id: string;
+      dose_quantity: number | string | null;
+      rounds: { key: string } | { key: string }[] | null;
+    }>((from, to) =>
+      supabase
+        .from("prescription_rounds")
+        .select("prescription_id, dose_quantity, rounds(key)")
+        .order("prescription_id")
+        .order("round_id")
+        .range(from, to),
+    ),
     // The shelter's order of zones and enclosures (Settings), for the groups below.
     loadPlaceOrder(supabase),
   ]);
