@@ -37,15 +37,16 @@ async function job() {
   for (const b of [bill96, bill639]) {
     const found = await q(`select b.id, b.shelter_id, (select json_agg(json_build_object('id',l.id,'position',l.position,'amount',l.amount,'description',l.description,'kind_id',l.kind_id) order by l.position, l.id) from bill_lines l where l.bill_id=b.id) lines
       from bills b join suppliers s on s.id=b.supplier_id where b.voided_at is null and b.amount=${b.total} and s.name ilike ${lit("%" + b.supplier + "%")}`);
-    const match = found.filter((x) => JSON.stringify((x.lines ?? []).map((l) => Number(l.amount))) === JSON.stringify(b.amounts));
+    const key = (a) => JSON.stringify(a.map(Number).sort((x, y) => x - y));
+    const match = found.filter((x) => key((x.lines ?? []).map((l) => l.amount)) === key(b.amounts));
     console.log(`${b.supplier} ${b.total}: ${found.length} bills of that supplier and total, ${match.length} with the expected line shape`);
-    if (match.length !== 1) { console.log("  refusing: not exactly one match"); continue; }
+    if (match.length !== 1) { console.log("  refusing: not exactly one match. Lines on the bills found (position, amount, description, no names):"); for (const x of found) console.log("   ", JSON.stringify((x.lines ?? []).map((l) => [l.position, Number(l.amount), l.description]))); continue; }
     out.push({ b, bill: match[0] });
   }
   return out;
 }
 function sqlFor({ b, bill }) {
-  if (b === bill96) return b.descriptions.map((d, i) => `update bill_lines set description=${lit(d)} where id=${lit(bill.lines[i].id)};`).join("\n");
+  if (b === bill96) return b.descriptions.map((d, i) => `update bill_lines set description=${lit(d)} where id=${lit(bill.lines.find((l) => Number(l.amount) === b.amounts[i]).id)};`).join("\n");
   const l = bill.lines[0];
   const lab = `(select id from bill_kinds where shelter_id=${lit(bill.shelter_id)} and label ilike 'lab work' limit 1)`;
   return `update bill_lines set amount=2430, description=${lit("Receipt 931855, page 1 (not photographed yet): items not known")} where id=${lit(l.id)};
@@ -59,7 +60,7 @@ if (!jobs.length) { console.log("nothing to do"); await exitWith(1); }
 else if (!apply) {
   console.log("before:", JSON.stringify(jobs.map((j) => j.bill.lines)));
   // The Management API runs one request in one transaction when sent as a single script, so raise at the end to roll back and read nothing back; verify sums by raising them.
-  try { await q(`begin;\n${body}\ndo $$ declare s numeric; begin select string_agg(x,';') into s from (select b.id::text||':'||b.amount||'='||coalesce(sum(l.amount),0) x from bills b join bill_lines l on l.bill_id=b.id where b.id in (${jobs.map((j) => lit(j.bill.id)).join(",")}) group by b.id) z; raise exception 'DRYRUN %', s; end $$;\nrollback;`); }
+  try { await q(`begin;\n${body}\ndo $$ declare s text; begin select string_agg(x,';') into s from (select b.id::text||':'||b.amount||'='||coalesce(sum(l.amount),0) x from bills b join bill_lines l on l.bill_id=b.id where b.id in (${jobs.map((j) => lit(j.bill.id)).join(",")}) group by b.id) z; raise exception 'DRYRUN %', s; end $$;\nrollback;`); }
   catch (e) { console.log("dry run result (rolled back):", String(e.message).match(/DRYRUN[^"]*/)?.[0] ?? e.message); }
   console.log("dry run only. To apply: add --apply --confirm " + jobs.length);
 } else {
