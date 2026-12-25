@@ -1,0 +1,195 @@
+-- consumer: src/lib/explorer/spec.ts, src/app/management/explorer/page.tsx
+-- #xprpt t5: bills by supplier as the report explorer's ninth subject. Replaces explorer_base and explorer_rowset (bodies of 0636, one new branch each).
+-- Asks bills.all (read) FIRST, 42501 naming it: what bills_select_perm asks (0526). Metrics: bills (count), spend (sum of the printed total, baht). Bucketed on bill_date; voided and duplicate bills and bills with no day stay out.
+-- Dimensions/filters: supplier, bill_type (the one type its lines share, else 'Several types'), vat (VAT printed or not). No new card. Down: re-run the definitions from 0636.
+
+create or replace function public.explorer_base(p_subject text, p_metric text, p_from date, p_to date)
+returns table (row_id uuid, link_id uuid, d date, a text, b text, c text, val numeric, label text)
+language plpgsql stable security invoker set search_path = public, pg_temp
+as $$
+begin
+  if p_subject = 'expenses' then
+    if not coalesce((select has_permission('reports.expenses', 'read')), false) then
+      raise exception 'reports.expenses is needed to explore expenses' using errcode = '42501';
+    end if;
+    if p_metric not in ('total', 'count', 'vat') then raise exception 'unknown metric % for expenses', p_metric using errcode = '22023'; end if;
+    return query
+      select e.row_id, e.bill_id, e.bill_date, coalesce(e.kind_label, '(no kind)'), coalesce(e.parent_label, e.kind_label, '(no kind)'),
+             coalesce(e.supplier_name, '(no supplier)'),
+             case p_metric when 'total' then e.amount when 'vat' then coalesce(e.vat_amount, 0) else 1::numeric end,
+             coalesce(e.note, e.kind_label, 'expense')
+        from public.expense_report(p_from, p_to) e;
+  elsif p_subject = 'residents' then
+    if not coalesce((select has_permission('resident.record', 'read')), false) then
+      raise exception 'resident.record is needed to explore residents' using errcode = '42501';
+    end if;
+    if p_metric = 'arrivals' then
+      return query
+        select r.id, r.id, r.intake_date, coalesce(r.species, 'unknown'), coalesce(r.sex, 'unknown'), coalesce(r.size::text, 'unknown'), 1::numeric, r.name
+          from public.residents r where r.intake_date >= p_from and r.intake_date <= p_to;
+    elsif p_metric in ('adoptions', 'deaths') then
+      return query
+        select ph.id, r.id, (ph.start_date at time zone 'Asia/Bangkok')::date, coalesce(r.species, 'unknown'), coalesce(r.sex, 'unknown'), coalesce(r.size::text, 'unknown'), 1::numeric, r.name
+          from public.placement_history ph join public.residents r on r.id = ph.resident_id
+         where ph.placement_type::text = case p_metric when 'adoptions' then 'Adopt' else 'Deceased' end
+           and (ph.start_date at time zone 'Asia/Bangkok')::date >= p_from and (ph.start_date at time zone 'Asia/Bangkok')::date <= p_to;
+    else
+      raise exception 'unknown metric % for residents', p_metric using errcode = '22023';
+    end if;
+  elsif p_subject = 'clinic_visits' then
+    if not coalesce((select has_permission('medical.visits', 'read')), false) then
+      raise exception 'medical.visits is needed to explore clinic visits' using errcode = '42501';
+    end if;
+    if p_metric <> 'visits' then raise exception 'unknown metric % for clinic_visits', p_metric using errcode = '22023'; end if;
+    return query
+      select v.id, v.resident_id, (v.appointment_date at time zone 'Asia/Bangkok')::date, v.status::text, coalesce(nullif(v.doctor_name, ''), '(none)'),
+             coalesce(r.species, 'unknown'), 1::numeric, coalesce(r.name || ' - ', '') || coalesce(v.reason, 'visit')
+        from public.clinic_visits v left join public.residents r on r.id = v.resident_id
+       where v.archived_at is null
+         and (v.appointment_date at time zone 'Asia/Bangkok')::date >= p_from and (v.appointment_date at time zone 'Asia/Bangkok')::date <= p_to;
+  elsif p_subject = 'blood_tests' then
+    if not coalesce((select has_permission('medical.blood_tests', 'read')), false) then
+      raise exception 'medical.blood_tests is needed to explore blood tests' using errcode = '42501';
+    end if;
+    if p_metric <> 'tests' then raise exception 'unknown metric % for blood_tests', p_metric using errcode = '22023'; end if;
+    return query
+      select bt.id, bt.resident_id, bt.date, coalesce(t.name, '(no panel)'), coalesce(r.species, 'unknown'),
+             coalesce(nullif(v.doctor_name, ''), '(none)'), 1::numeric, coalesce(r.name || ' - ', '') || coalesce(t.name, 'blood test')
+        from public.blood_tests bt
+        left join public.blood_test_types t on t.id = bt.blood_test_type_id
+        left join public.residents r on r.id = bt.resident_id
+        left join public.clinic_visits v on v.id = bt.clinic_visit_id
+       where bt.date >= p_from and bt.date <= p_to;
+  elsif p_subject = 'deliveries' then
+    if not coalesce((select has_permission('stock.delivery', 'read')), false) then
+      raise exception 'stock.delivery is needed to explore deliveries' using errcode = '42501';
+    end if;
+    if p_metric <> 'receipts' then raise exception 'unknown metric % for deliveries', p_metric using errcode = '22023'; end if;
+    return query
+      select sr.id, coalesce(sr.delivery_id, sr.id), (sr.received_at at time zone 'Asia/Bangkok')::date,
+             coalesce(c.name, '(no supplier)'),
+             case sr.item_kind when 'medication' then 'Medication' when 'diet_type' then 'Diet' else 'Typed line' end,
+             coalesce(m.name, dt.name, nullif(btrim(sr.description), ''), '(unnamed)'), 1::numeric,
+             coalesce(m.name, dt.name, nullif(btrim(sr.description), ''), 'delivery line')
+        from public.stock_receipts sr
+        left join public.suppliers c on c.id = sr.supplier_id
+        left join public.medication m on m.id = sr.medication_id
+        left join public.diet_types dt on dt.id = sr.diet_type_id
+       where (sr.received_at at time zone 'Asia/Bangkok')::date >= p_from and (sr.received_at at time zone 'Asia/Bangkok')::date <= p_to;
+  elsif p_subject = 'donations' then
+    if not coalesce((select has_permission('donation.receipt')), false) then
+      raise exception 'donation.receipt is needed to explore donations' using errcode = '42501';
+    end if;
+    if p_metric not in ('gifts', 'amount') then raise exception 'unknown metric % for donations', p_metric using errcode = '22023'; end if;
+    return query
+      select dn.id, dn.id, dn.received_on, dn.method, dn.designation, coalesce(ap.title, '(no appeal)'),
+             case p_metric when 'amount' then coalesce((select sum(l.amount) from public.donation_lines l where l.donation_id = dn.id), 0) else 1::numeric end,
+             replace(dn.method, '_', ' ') || ' - ' || dn.designation
+        from public.donations dn
+        left join public.appeals ap on ap.id = dn.designation_appeal_id
+       where dn.received_on >= p_from and dn.received_on <= p_to;
+  elsif p_subject = 'prescriptions' then
+    if not coalesce((select has_permission('medical.prescriptions', 'read')), false) then
+      raise exception 'medical.prescriptions is needed to explore prescriptions' using errcode = '42501';
+    end if;
+    if p_metric <> 'prescriptions' then raise exception 'unknown metric % for prescriptions', p_metric using errcode = '22023'; end if;
+    return query
+      select rx.id, rx.resident_id, rx.start_date, coalesce(m.name, '(no medication)'), coalesce(r.species, 'unknown'),
+             case when rx.end_date is null or rx.end_date >= current_date then 'Current' else 'Ended' end, 1::numeric,
+             coalesce(r.name || ' - ', '') || coalesce(m.name, 'prescription')
+        from public.prescriptions rx
+        left join public.medication m on m.id = rx.medication_id
+        left join public.residents r on r.id = rx.resident_id
+       where rx.archived_at is null and rx.start_date >= p_from and rx.start_date <= p_to;
+  elsif p_subject = 'placements' then
+    if not coalesce((select has_permission('resident.record', 'read')), false) then
+      raise exception 'resident.record is needed to explore adoptions and fosters' using errcode = '42501';
+    end if;
+    if p_metric not in ('started', 'ended') then raise exception 'unknown metric % for placements', p_metric using errcode = '22023'; end if;
+    return query
+      select ph.id, ph.resident_id,
+             (case p_metric when 'ended' then ph.end_date else ph.start_date end at time zone 'Asia/Bangkok')::date,
+             ph.placement_type::text, coalesce(r.species, 'unknown'),
+             case when ph.end_date is null then 'Open' else 'Ended' end, 1::numeric,
+             coalesce(r.name || ' - ', '') || ph.placement_type::text
+        from public.placement_history ph
+        join public.residents r on r.id = ph.resident_id
+       where ph.placement_type::text in ('Adopt', 'Foster')
+         and (p_metric = 'started' or ph.end_date is not null)
+         and (case p_metric when 'ended' then ph.end_date else ph.start_date end at time zone 'Asia/Bangkok')::date >= p_from
+         and (case p_metric when 'ended' then ph.end_date else ph.start_date end at time zone 'Asia/Bangkok')::date <= p_to;
+  elsif p_subject = 'suppliers' then
+    if not coalesce((select has_permission('bills.all')), false) then
+      raise exception 'bills.all is needed to explore bills by supplier' using errcode = '42501';
+    end if;
+    if p_metric not in ('bills', 'spend') then raise exception 'unknown metric % for suppliers', p_metric using errcode = '22023'; end if;
+    return query
+      select b.id, b.id, b.bill_date, coalesce(sp.name, '(no supplier)'),
+             coalesce((select case when count(distinct bl.kind_id) = 1 then max(bk.label) else 'Several types' end
+                         from public.bill_lines bl join public.bill_kinds bk on bk.id = bl.kind_id where bl.bill_id = b.id), '(no lines)'),
+             case when b.vat_amount is null then 'No VAT' else 'VAT' end,
+             case p_metric when 'spend' then b.amount else 1::numeric end,
+             coalesce(sp.name, '(no supplier)') || ' - ' || to_char(b.amount, 'FM999999990.00')
+        from public.bills b
+        left join public.suppliers sp on sp.id = b.supplier_id
+       where b.voided_at is null and b.duplicate_of is null and b.bill_date is not null
+         and b.bill_date >= p_from and b.bill_date <= p_to;
+  else
+    raise exception 'unknown subject %', p_subject using errcode = '22023';
+  end if;
+end $$;
+
+create or replace function public.explorer_rowset(p_subject text, p_metric text, p_dimension text, p_grain text, p_filters jsonb, p_from date, p_to date)
+returns table (row_id uuid, link_id uuid, d date, a text, b text, c text, val numeric, label text, bucket text)
+language plpgsql stable security invoker set search_path = public, pg_temp
+as $$
+declare
+  v_dimcol text; v_fl jsonb := '[]'::jsonb; f jsonb; v_col text; v_op text;
+begin
+  if p_subject not in ('expenses', 'residents', 'clinic_visits', 'blood_tests', 'deliveries', 'donations', 'prescriptions', 'placements', 'suppliers') then raise exception 'unknown subject %', p_subject using errcode = '22023'; end if;
+  if p_from is null or p_to is null or p_from > p_to then raise exception 'a date range is needed, from not after to' using errcode = '22023'; end if;
+  if p_grain not in ('day', 'week', 'month', 'year') then raise exception 'unknown time grain %', p_grain using errcode = '22023'; end if;
+  -- the approved groupings: the same three names for each subject, mapped to the common columns
+  v_dimcol := case
+    when p_dimension in ('none', 'time') then p_dimension
+    when p_subject = 'expenses' then case p_dimension when 'kind' then 'a' when 'parent_kind' then 'b' when 'supplier' then 'c' end
+    when p_subject = 'residents' then case p_dimension when 'species' then 'a' when 'sex' then 'b' when 'size' then 'c' end
+    when p_subject = 'blood_tests' then case p_dimension when 'panel' then 'a' when 'species' then 'b' when 'doctor' then 'c' end
+    when p_subject = 'deliveries' then case p_dimension when 'supplier' then 'a' when 'line_type' then 'b' when 'item' then 'c' end
+    when p_subject = 'donations' then case p_dimension when 'channel' then 'a' when 'designation' then 'b' when 'appeal' then 'c' end
+    when p_subject = 'prescriptions' then case p_dimension when 'medication' then 'a' when 'species' then 'b' when 'status' then 'c' end
+    when p_subject = 'placements' then case p_dimension when 'placement_type' then 'a' when 'species' then 'b' when 'status' then 'c' end
+    when p_subject = 'suppliers' then case p_dimension when 'supplier' then 'a' when 'bill_type' then 'b' when 'vat' then 'c' end
+    else case p_dimension when 'status' then 'a' when 'doctor' then 'b' when 'species' then 'c' end
+  end;
+  if v_dimcol is null then raise exception 'unknown dimension % for %', p_dimension, p_subject using errcode = '22023'; end if;
+  if p_filters is null or jsonb_typeof(p_filters) <> 'array' then raise exception 'filters must be a list' using errcode = '22023'; end if;
+  for f in select * from jsonb_array_elements(p_filters) loop
+    if jsonb_typeof(f) <> 'object' then raise exception 'a filter must be an object' using errcode = '22023'; end if;
+    v_col := case
+      when p_subject = 'expenses' then case f ->> 'field' when 'kind' then 'a' when 'parent_kind' then 'b' when 'supplier' then 'c' end
+      when p_subject = 'residents' then case f ->> 'field' when 'species' then 'a' when 'sex' then 'b' when 'size' then 'c' end
+      when p_subject = 'blood_tests' then case f ->> 'field' when 'panel' then 'a' when 'species' then 'b' when 'doctor' then 'c' end
+      when p_subject = 'deliveries' then case f ->> 'field' when 'supplier' then 'a' when 'line_type' then 'b' when 'item' then 'c' end
+      when p_subject = 'donations' then case f ->> 'field' when 'channel' then 'a' when 'designation' then 'b' when 'appeal' then 'c' end
+      when p_subject = 'prescriptions' then case f ->> 'field' when 'medication' then 'a' when 'species' then 'b' when 'status' then 'c' end
+      when p_subject = 'placements' then case f ->> 'field' when 'placement_type' then 'a' when 'species' then 'b' when 'status' then 'c' end
+      when p_subject = 'suppliers' then case f ->> 'field' when 'supplier' then 'a' when 'bill_type' then 'b' when 'vat' then 'c' end
+      else case f ->> 'field' when 'status' then 'a' when 'doctor' then 'b' when 'species' then 'c' end
+    end;
+    if v_col is null then raise exception 'unknown filter field % for %', f ->> 'field', p_subject using errcode = '22023'; end if;
+    v_op := case f ->> 'op' when 'eq' then 'eq' when 'neq' then 'neq' when 'in' then 'in' end;
+    if v_op is null then raise exception 'unknown filter operator %', f ->> 'op' using errcode = '22023'; end if;
+    if v_op = 'in' and jsonb_typeof(f -> 'value') <> 'array' then raise exception 'operator in needs a list' using errcode = '22023'; end if;
+    if v_op <> 'in' and jsonb_typeof(f -> 'value') <> 'string' then raise exception 'operator % needs one text value', v_op using errcode = '22023'; end if;
+    v_fl := v_fl || jsonb_build_array(jsonb_build_object('col', v_col, 'op', v_op,
+      'vals', case when v_op = 'in' then f -> 'value' else jsonb_build_array(f -> 'value') end));
+  end loop;
+
+  return query
+    select x.row_id, x.link_id, x.d, x.a, x.b, x.c, x.val, x.label,
+           case v_dimcol when 'a' then x.a when 'b' then x.b when 'c' then x.c
+             when 'time' then to_char(date_trunc(p_grain, x.d::timestamp), 'YYYY-MM-DD') else 'All' end
+      from public.explorer_base(p_subject, p_metric, p_from, p_to) x
+     where public.explorer_row_ok(x.a, x.b, x.c, v_fl);
+end $$;
