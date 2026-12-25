@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 import { originKeyRefuses } from "@/lib/origin-key";
 import { initialLocaleCookie, localeCookieName, localePathHeader } from "@/lib/i18n/locales";
+import { foreignActionOrigin } from "@/lib/auth/action-origin";
 import { hostRedirect, platformRedirect, requestHost } from "@/lib/site-hosts";
 import { isPublicPage, pathLocale } from "@/lib/public-paths";
 
@@ -45,6 +46,10 @@ export default async function proxy(request: NextRequest) {
     ORIGIN_KEY: process.env.ORIGIN_KEY,
     PHOTO_CACHE_DIR: process.env.PHOTO_CACHE_DIR,
   })) {
+    return new NextResponse("Forbidden", { status: 403, headers: { "cache-control": "no-store" } });
+  }
+  // CR-34: a Server Action is answered only for its own address, not for any sibling shelter subdomain.
+  if (foreignActionOrigin(request.method, (n) => request.headers.get(n))) {
     return new NextResponse("Forbidden", { status: 403, headers: { "cache-control": "no-store" } });
   }
   // Never trust a client-sent language header: the proxy alone says what the path names.
