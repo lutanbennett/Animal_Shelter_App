@@ -15,7 +15,7 @@
 | PR | this PR |
 | Tested by / date | Claude 2026-12-25 |
 | Carries a migration? | no |
-| Tested at SHA | pending |
+| Tested at SHA | d6ae44795 |
 
 ## 1. Scope and risk
 
@@ -46,9 +46,9 @@ indistinguishable from one that passed.
 ```
 === gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
 === gates: lint — npm run lint
-=== gates: lint exited 0 after 206s
+=== gates: lint exited 0 after 235s
 === gates: test — npm test
-=== gates: test exited 0 after 164s
+=== gates: test exited 0 after 122s
 === gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
 gates: typecheck=skipped lint=0 test=0 build=skipped
 ```
