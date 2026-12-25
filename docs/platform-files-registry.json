@@ -26,6 +26,7 @@
     }
   ],
   "otherDriveWriters": [
+    { "file": "scripts/load-slips.mjs", "reason": "Operator bulk load of a shelter payment-slip images as payment slips on its bills (#bphfl t10): copies each image into that shelter own Finances/Bills/<yyyy>/<yyyy-mm> folder, as the app does; shelter data, not platform files." },
     { "file": "scripts/read-slips.mjs", "reason": "Operator reading of a shelter payment-slip images (#slgap): makes TEMPORARY Google Doc copies in one temporary folder of its own, exports their text and deletes them in the same step; the slips are only read and nothing it writes remains. Shelter data, not platform files." },
     { "file": "scripts/bills-refile-by-bill-date.mjs", "reason": "Operator re-filing of a shelter's bill photos from Bills/<yyyy>/<mm> into Bills/<yyyy>/<yyyy-mm> (#bldat); shelter data under that shelter's own root, not platform files." },
     { "file": "scripts/drive-move-existing.mjs", "reason": "Operator move of a shelter's old folders into the agreed tree and rename of its existing files (#drtre); shelter data under that shelter's own root, moved and renamed only, not platform files." },
