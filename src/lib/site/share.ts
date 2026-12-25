@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { driveImageUrl } from "@/lib/google/drive-client";
+import { jsonLdScript } from "@/lib/site/json-ld";
 import type { Locale } from "@/lib/i18n/locales";
 import type { SiteContent } from "@/lib/site/content";
 import { lineLink, pairedText, socialLinks, visitingHoursLines } from "@/lib/site/content";
@@ -123,7 +124,7 @@ export function animalShelterJsonLd(
  * end the element. (Before 2026-10-14 this replaced "<" with "<", a no-op.)
  */
 export function jsonLdString(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "<");
+  return jsonLdScript(data);
 }
 
 /**

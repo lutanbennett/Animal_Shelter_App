@@ -1,4 +1,4 @@
-import { countWaitingAccessRequests, type WaitingAccessRequests } from "@/lib/auth/access-requests";
+import type { WaitingAccessRequests } from "@/lib/auth/access-requests";
 import { countJoinRequests } from "@/lib/auth/join-requests";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createAdminClient } from "@/lib/supabase/admin";

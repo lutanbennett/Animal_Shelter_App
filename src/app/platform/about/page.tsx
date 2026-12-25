@@ -53,7 +53,7 @@ export default async function AboutPage() {
   const heroPhoto = productPhotoId(content, "hero.photo");
   const heroAlt = productText(content, "hero.photo", locale);
   const origin = await getSiteOrigin();
-  const jsonLd = JSON.stringify({
+  const jsonLd = jsonLdScript({
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: t.admin.productAdmin.platformName,
@@ -63,7 +63,7 @@ export default async function AboutPage() {
     inLanguage: ["en", "th"],
     audience: { "@type": "Audience", audienceType: locale === "th" ? "ศูนย์พักพิงสัตว์" : "Animal shelters and rescues" },
     ...(origin ? { url: new URL(locale === "th" ? "/th/platform/about" : "/platform/about", origin).toString() } : {}),
-  }).replace(/</g, "\\u003c");
+  });
   return (
     <main data-public-site data-product-site className="flex flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />

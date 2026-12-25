@@ -36,6 +36,7 @@ import {
   type PublicNavLink,
   type PublicTalkLink,
 } from "./PublicNav";
+import { jsonLdScript } from "@/lib/site/json-ld";
 import { NavTrail } from "./BackLink";
 import { SpringMotion } from "./SpringMotion";
 
@@ -373,7 +374,7 @@ function Breadcrumb({
         // The current page has no href here; its address is the page's own.
         ...(crumb.href ? { item: new URL(crumb.href, origin).href } : {}),
       })),
-    }).replace(/</g, "\u003c");
+    });
   return (
     <nav
       aria-label={label}
