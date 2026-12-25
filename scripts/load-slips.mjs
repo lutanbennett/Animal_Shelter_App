@@ -13,7 +13,8 @@ import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { planSlipLoad, slipTag } from "./lib/slip-load.mjs";
+import { createHash } from "node:crypto";
+import { planSlipLoad, slipTag, refVerdict, holdersByRef } from "./lib/slip-load.mjs";
 import { classify, payeesFromBills } from "./lib/slip-review.mjs";
 import { shelterDriveAccount, driveOn } from "./lib/shelter-drive.mjs";
 import { uploadFileName } from "../src/lib/google/drive-names.ts";
@@ -64,7 +65,7 @@ const bills = (await query(`select b.id, b.bill_date::text as date, b.amount::fl
   where b.shelter_id = ${lit(shelterId)} and b.voided_at is null and b.date_precision = 'day' and b.bill_date is not null`))
   .map((b) => ({ id: b.id, date: b.date, amount: b.amount, supplierId: b.supplier, coversMonth: "", kind: "", place: "", desc: "" }));
 const held = await query(`select slip_ref, file_name from public.attachments where shelter_id = ${lit(shelterId)} and (slip_ref is not null or file_name like '%slip-%')`);
-const heldRefs = new Set(held.map((h) => h.slip_ref).filter(Boolean));
+const heldRefs = holdersByRef(held);
 const heldTags = new Set(held.flatMap((h) => [...String(h.file_name ?? "").matchAll(/slip-[0-9a-f]{10}/g)].map((m) => m[0])));
 // The authority on "already there" for a reference is the database function the app itself asks; the set above only saves a round trip, so confirm each one it did not know.
 const { loads, counts } = planSlipLoad({ slips, bills, heldRefs, heldTags });
@@ -95,37 +96,45 @@ if (live) {
 }
 const billDay = new Map(bills.map((b) => [b.id, b.date]));
 let written = 0, skipped = 0;
-const seen = new Set(heldRefs);
+const seen = new Set();
 for (const l of todo) {
   const day = billDay.get(l.billId);
   const tag = slipTag(l.slip.md5);
   // Asked again at write time, one slip at a time: a run that stopped half way, or the app filing the same slip, must not double it.
-  if (l.ref) { const [{ x }] = await query(`select public.slip_ref_exists(${lit(shelterId)}, ${lit(l.ref)}) as x`); if (x && !l.keepBoth) { skipped++; continue; } }
+  let both = l.keepBoth;
+  if (l.ref) {
+    const holders = await query(`select file_name from public.attachments where shelter_id = ${lit(shelterId)} and slip_ref = public.normalize_slip_ref(${lit(l.ref)}) and (purpose = 'payment_slip' or owner_type::text = 'bill_inbox')`);
+    const v = refVerdict(holders, tag); // the same rule as the plan; slip_ref_exists() answers only yes/no and cannot tell a second image from the same slip
+    if (v === 'there') { skipped++; continue; }
+    if (v === 'second') both = true;
+  }
   const [dup] = await query(`select 1 as x from public.attachments where shelter_id = ${lit(shelterId)} and file_name like ${lit("%" + tag + "%")} limit 1`);
   if (dup) { skipped++; continue; }
-  const both = l.keepBoth || (l.ref && seen.has(l.ref) && !heldRefs.has(l.ref));
+  if (l.ref && seen.has(l.ref)) both = true;
   const file = driveOf.get(l.slip.md5);
   const fileName = uploadFileName({ type: "Payment slip", originalName: `${tag}${/\.\w{2,4}$/.test(file.name) ? file.name.slice(file.name.lastIndexOf(".")) : ".jpg"}`, date: day, precision: "day" });
   let driveId = `dev-local:${l.slip.md5}`;
   if (live) {
-    const bytes = Buffer.from(await (await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, { headers: { Authorization: `Bearer ${await bwmToken(env)}` } })).arrayBuffer());
+    const bytes = await bwm.bytes(`/files/${file.id}?alt=media`); // throws with the status on a 401/403/404, never a body filed as the slip
+    if (createHash('md5').update(bytes).digest('hex') !== String(l.slip.md5).toLowerCase()) throw new Error('A downloaded slip does not match its checksum; nothing filed for it.');
     let parent = shelterDrive.account.root;
     for (const part of [...BILLS_PATH, day.slice(0, 4), day.slice(0, 7)]) parent = await shelterDrive.drive.folder(parent, part);
     driveId = await shelterDrive.drive.upload({ parent, name: fileName, mime: file.mimeType, bytes });
   }
-  await query(`insert into public.attachments (owner_type, owner_id, drive_file_id, file_name, date_taken, purpose, media_kind, shelter_id, slip_ref, slip_ref_both_reason)
-    values ('bill', ${lit(l.billId)}, ${lit(driveId)}, ${lit(fileName)}, ${lit(day)}, 'payment_slip', 'photo', ${lit(shelterId)}, ${lit(l.ref)}, ${both ? lit("Two images carry this reference; loaded together by the bulk slip load, to be confirmed by a person.") : "null"});`);
+  try {
+    await query(`insert into public.attachments (owner_type, owner_id, drive_file_id, file_name, date_taken, purpose, media_kind, shelter_id, slip_ref, slip_ref_both_reason)
+      values ('bill', ${lit(l.billId)}, ${lit(driveId)}, ${lit(fileName)}, ${lit(day)}, 'payment_slip', 'photo', ${lit(shelterId)}, ${lit(l.ref)}, ${both ? lit("Two images carry this reference; loaded together by the bulk slip load, to be confirmed by a person.") : "null"});`);
+  } catch (err) {
+    // The insert failed after the upload: never leave an orphan copy, but never trash an image a row already points at (the answer may have been lost, not the write).
+    if (live) {
+      const [row] = await query(`select 1 as x from public.attachments where shelter_id = ${lit(shelterId)} and drive_file_id = ${lit(driveId)} limit 1`).catch(() => [{ x: 1 }]);
+      if (!row) await shelterDrive.drive.trash(driveId);
+    }
+    throw err;
+  }
   if (l.ref) seen.add(l.ref);
   written++;
 }
 console.log(JSON.stringify({ written, skippedAtWrite: skipped }));
 }
 
-let tokenCache;
-async function bwmToken(e) {
-  if (tokenCache) return tokenCache;
-  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: e.GOOGLE_OAUTH_CLIENT_ID ?? "", client_secret: e.GOOGLE_OAUTH_CLIENT_SECRET ?? "", refresh_token: e.GOOGLE_OAUTH_REFRESH_TOKEN ?? "", grant_type: "refresh_token" }) });
-  tokenCache = (await r.json()).access_token;
-  if (!tokenCache) throw new Error("Google sign-in for the BWM Drive failed.");
-  return tokenCache;
-}

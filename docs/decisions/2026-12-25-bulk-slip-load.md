@@ -9,3 +9,9 @@
 - **Unmatched slips** are written, on `--apply`, to `.local/slip-match-PERSONAL-DATA/slips-unmatched-PERSONAL-DATA.csv` as `#slgap`'s input. The console prints counts only.
 - **Proof on dev**: invented slips and two invented bills; first run wrote 2, second run matched 0 and found 2 already there. Real slips were not matched on dev (dev bills are not the loaded ones).
 - **Production run is NOT done in this PR.** A worktree has no `.env.deploy.production`. The planner runs, bare: `node scripts/load-slips.mjs --env production` (counts), then `node scripts/load-slips.mjs --env production --apply`.
+
+## Review fixes (same day)
+- **A held reference is not "this slip is there".** `refVerdict` (`scripts/lib/slip-load.mjs`): own `slip-<md5>` tag held = there; reference held only by files with no loader tag (the app filed it) = there; held only by loader files with another tag = a second image, loaded with `slip_ref_both_reason`. The plan and the write-time check use the same function. Only the first image of a reference is matched (two photos of one payment would otherwise want the same bill and both be parked); the others take its bill.
+- **Download is checked**: status and the file's md5, so an error page is never filed as a slip.
+- **Insert failure after upload** trashes the Drive copy, unless a row already points at it (the outcome may be unknown).
+- **Tokens renew**: `driveOn` renews a minute before expiry and once on a 401; the BWM download uses the same client. Behaviour is otherwise unchanged (`shelter-drive-renew.test.mjs`).
