@@ -159,8 +159,29 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
           {d.noRoundHeading}: {noRoundCount}. {d.noRoundNote}
         </p>
       )}
-      {!list.error && list.zones.length === 0 && list.apart.length === 0 && (
+      {!list.error && list.zones.length === 0 && list.apart.length === 0 && list.noDiet.length === 0 && (
         <p className="rounded-lg border border-border bg-surface p-4 text-muted">{d.empty}</p>
+      )}
+
+      {list.noDiet.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="break-words border-b-2 border-red-400 pb-1 text-xl font-semibold text-red-800">
+              {d.noDietHeading} ({list.noDiet.length})
+            </h2>
+            <p className="mt-1 text-sm text-muted">{d.noDietNote}</p>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {list.noDiet.map((r) => (
+              <li key={r.id} className="rounded-lg border border-border bg-surface p-3">
+                <Link href={`/residents/${r.id}`} className="break-words text-lg font-semibold text-foreground underline">
+                  {r.name}
+                </Link>
+                <p className="text-sm font-medium text-red-800">{d.noDietHeading}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {list.zones.map((zone) => (

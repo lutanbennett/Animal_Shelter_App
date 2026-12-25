@@ -60,16 +60,16 @@ export async function recordIntake(
     // Size is mandatory (0051): it sets the default meal size for the
     // resident's diet, and weight may not be recorded at intake.
     const size = str(formData, "size");
-    if (!size || !RESIDENT_SIZES.includes(size as ResidentSize)) {
+    // Size is optional (0634, #intkb): a missing size is fed as medium.
+    if (size && !RESIDENT_SIZES.includes(size as ResidentSize)) {
       return { ok: false, error: t.residents.new.errors.sizeRequired };
     }
 
     // A diet is mandatory (the form preselects the standard); record_intake
     // refuses a missing one too (0242).
     const dietId = str(formData, "dietId");
-    if (!dietId) {
-      return { ok: false, error: t.residents.new.errors.dietRequired };
-    }
+    // A blank diet is allowed (0634): record_intake writes no diet row and the
+    // animal shows as "No diet set" until someone sets one.
 
     const weightKgRaw = str(formData, "weightKg");
     const weightKg = weightKgRaw !== null ? Number(weightKgRaw) : null;
@@ -126,8 +126,8 @@ export async function recordIntake(
       p_group_origin_id: str(formData, "originId"),
       p_new_origin_name: str(formData, "newOriginName"),
       p_weight_kg: weightKg,
-      p_size: size,
-      p_diet_id: dietId,
+      p_size: size || null,
+      p_diet_id: dietId || null,
       p_blood_test_interval_months: bloodTestIntervalMonths,
       ...prefixed(readAdoptionProfile(formData)),
     });

@@ -596,9 +596,9 @@ const manual: Manual = {
             "Intake creates the resident record and their first placement in one go. The questions come a few at a time over five short steps and a final review, so it fits on a phone at the gate — and the whole record is written when you tap Register resident, never before.",
           steps: [
             "On the Residents list tap New resident (intake).",
-            "Step 1, Who: name (required), Thai name, other names, species, breed, sex and size (required — small, medium or large, which sets their default meal size). Tap Next.",
+            "Step 1, Who: name (required), Thai name, other names, species, breed, sex and size (optional — small, medium or large, which sets their default meal size; left blank, they are fed as medium until someone sets it). Tap Next.",
             "Step 2, Arrival: the intake date (required), where they came from (pick an existing origin or add a new one), the zone and enclosure they're going into, intake notes, and the Ready for adoption tick. Each enclosure in the list shows how many residents it holds against its capacity, and the one you pick shows it again underneath — green for space, orange for nearly full or full, red for over. Leave the enclosure blank and they're recorded as Unassigned until you move them; tick Ready for adoption only if they should appear on the public adoption page straight away.",
-            "Step 3, Health: an estimated age in years, a weight at intake (it becomes their first weight reading) and how often they need routine blood work, all optional; and a starting diet, which is required. The diet list is the one kept on the Diets page by whoever holds the Set up diets card, and it starts on the shelter's standard diet — change it only if the resident needs something else. The diet is recorded from the intake date and can be adjusted on the hub's Diet page.",
+            "Step 3, Health: an estimated age in years, a weight at intake (it becomes their first weight reading) and how often they need routine blood work, all optional; and a starting diet, which is also optional (an animal with no diet shows as \"No diet set\" at the top of the Feed Special Diets list until someone adds one). The diet list is the one kept on the Diets page by whoever holds the Set up diets card, and it starts on the shelter's standard diet — change it only if the resident needs something else. The diet is recorded from the intake date and can be adjusted on the hub's Diet page.",
             "Step 4, For adopters — all optional: colour, sterilised, good with dogs / cats / children, and energy level. These fill the quick facts and \"Gets along with\" on the public profile.",
             "Step 5, Story — all optional: bio, temperament, past story and behaviour notes. These are the ones most often written later, from Edit resident.",
             "Step 6, Review: every answer on one page, with an Edit link beside each group to go back and change something. Tap Register resident and you're taken to their new hub. If the enclosure you chose is nearly full or full, you're shown its current and new occupancy first and asked to confirm — Register anyway still takes them in, because the animal at the gate has to go somewhere; Cancel lets you pick another.",
@@ -606,7 +606,7 @@ const manual: Manual = {
           screenshot: {
             src: "/manual/resident-intake.png",
             alt: "The first step of the resident intake form, with the step numbers along the top",
-            caption: "Step 1 of the intake form. Only the name, the size and the intake date are required — everything else can be added later.",
+            caption: "Step 1 of the intake form. Only the name and the intake date are required — everything else can be added later.",
           },
           callouts: [
             {
