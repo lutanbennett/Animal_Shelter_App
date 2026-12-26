@@ -381,5 +381,6 @@
   "wlcme": "Welcome video and getting started",
   "gotxt": "Assistant takes you to pages",
   "cfsiz": "App size within Cloudflare's limit",
-  "undef": "Catch names that do not exist"
+  "undef": "Catch names that do not exist",
+  "evpst": "Finished events stay on website"
 }
