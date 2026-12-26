@@ -1,9 +1,12 @@
 // Time every page a login holding EXACTLY ONE card can open, and each page's filters, worst first (#bslow t2). READ ONLY.
 //
-//   node scripts/time-pages.mjs [--base http://localhost:<port>] [--cards a,b] [--rounds 2] [--filters 3] [--out file.json]
+//   node scripts/time-pages.mjs [--base http://localhost:<port>] [--cards a,b] [--rounds 2] [--filters 6] [--cards-per-page N] [--out file.json]
 //   node scripts/time-pages.mjs --base https://test.lannacare.org           the test site (it shares dev's database and logins)
 //   node scripts/time-pages.mjs --base <url> --cookies <file.json>          any site, with ONE existing session instead of card logins
 //   node scripts/time-pages.mjs --from <file.json>                          print the tables again from a saved run
+//
+// --cards-per-page N stops loading a page once N one-card logins have timed it (a page many cards open is otherwise loaded
+// once per card); the default is every card. --top N shortens the tables.
 //
 // What it does, per card: asks scripts/check-menu-coverage.mjs --card=<key> which pages that card alone may open (the page
 // list is NOT rebuilt here), signs in through scripts/dev-signin.mjs --cards <key> (a throwaway login holding only that card,
@@ -54,11 +57,11 @@ function load() {
 }
 
 /** The tables. `samples` is the saved run; nothing here touches a site. */
-function report({ meta, samples, problems }) {
+function report({ meta, samples, problems, blockedKinds = {} }) {
   const local = /\/\/(localhost|127\.0\.0\.1)/.test(meta.base);
   const seen = new Set();
   const usable = samples.filter((s) => {
-    if (s.outcome !== "ok" || s.busy) return false;
+    if (s.outcome !== "ok" || (s.busy && !meta.keepBusy)) return false;
     if (!local) return true;
     const first = !seen.has(s.key); seen.add(s.key); return !first; // next dev: the first visit is the compile
   });
@@ -75,7 +78,7 @@ function report({ meta, samples, problems }) {
   }).sort((a, b) => b["usable ms"] - a["usable ms"]);
   const top = Number(opt("--top", "0")) || rows.length;
   console.log(`\n=== ${meta.base}  (${meta.started})  ${local ? "next dev or a local server; first visit of each page dropped" : "deployed site"}`);
-  console.log(`machine load: cpu ${meta.cpuMin}-${meta.cpuMax}% over ${meta.loadSamples} samples; build seen during run: ${meta.anyBuild ? "YES (those samples are left out)" : "no"}`);
+  console.log(`machine load: cpu ${meta.cpuMin}-${meta.cpuMax}% over ${meta.loadSamples} samples; build seen on this PC during run: ${meta.anyBuild ? (meta.keepBusy ? (local ? "YES, and --allow-busy kept those samples: NOT a clean reading" : "YES; the server is another machine, so first byte and server done stand, but usable includes this PC's browser and is inflated") : "YES (those samples are left out)") : "no"}`);
   console.log(`\n--- Pages, worst first (median of its samples) ---`);
   console.table(rows.filter((r) => r.kind === "page").slice(0, top).map(({ kind, ...r }) => r));
   console.log(`--- Filters and searches, worst first (page ?filter) ---`);
@@ -87,6 +90,7 @@ function report({ meta, samples, problems }) {
   for (const [k, cards] of [...tally].sort()) console.log(`  ${k}   [${cards.size} card(s): ${[...cards].slice(0, 4).join(", ")}${cards.size > 4 ? ", ..." : ""}]`);
   if (problems.length) { console.log(`--- Could not be run: ${problems.length} ---`); for (const p of problems) console.log("  " + p); }
   const blocked = samples.reduce((n, s) => n + (s.blocked ?? 0), 0);
+  for (const [k, n] of Object.entries(blockedKinds).sort((a, b) => b[1] - a[1]).slice(0, 15)) console.log(`  blocked ${String(n).padStart(5)} x  ${k}`);
   console.log(`\n${samples.length} loads, ${usable.length} ranked, ${samples.filter((s) => s.busy).length} taken while a build ran. Requests other than GET that pages tried to send and this tool blocked: ${blocked}.`);
 }
 
@@ -95,7 +99,7 @@ if (opt("--from")) { report(JSON.parse(readFileSync(opt("--from"), "utf8"))); aw
 const port = (() => { try { return readFileSync(join(root, ".port"), "utf8").trim(); } catch { return "3000"; } })();
 const base = (opt("--base") ?? `http://localhost:${port}`).replace(/\/$/, "");
 const rounds = Number(opt("--rounds", "2"));
-const maxFilters = Number(opt("--filters", "3"));
+const maxFilters = Number(opt("--filters", "6"));
 const timeout = Number(opt("--timeout", "60000"));
 const label = opt("--label", `tp${port}`);
 const cookieFile = opt("--cookies");
@@ -103,14 +107,20 @@ const out = opt("--out", join(tmpdir(), `time-pages-${new Date().toISOString().r
 
 const first = load();
 console.log(`machine load at start: cpu=${first.cpu}% builds/gates running=${first.builds}`);
-if (first.builds > 0 && !has("--allow-busy")) {
+const remote = !/\/\/(localhost|127\.0\.0\.1)/.test(base);
+const keepBusy = has("--allow-busy") || remote; // a remote server does not share this PC's load; its samples are kept and labelled
+if (first.builds > 0 && !keepBusy) {
   console.error("A build or gates run is going on this PC; a timing taken now is not a reading. Wait, or pass --allow-busy.");
   await exitWith(2);
 }
 
 /** The pages one card alone may open, from the coverage check's own answer. */
 function pagesOf(card) {
-  return [...node("scripts/check-menu-coverage.mjs", [`--card=${card}`]).matchAll(/^\s+(?:ok\s+|NOT REACHED\s+)(\/\S*)/gm)].map((m) => m[1]);
+  // The check prints the card's block and then carries on to its full report and that report's exit code (1 while any page
+  // is unaccepted), so a non-zero exit is not a failure here: read what it printed, up to the full report.
+  let text;
+  try { text = node("scripts/check-menu-coverage.mjs", [`--card=${card}`]); } catch (e) { text = String(e.stdout ?? ""); if (!text.includes("=== " + card)) throw e; }
+  return [...text.split("--- Per card")[0].matchAll(/^\s+(?:ok\s+|NOT REACHED\s+)(\/\S*)/gm)].map((m) => m[1]);
 }
 const { CARD_KEYS } = await (await import("./lib/load-cards.mjs")).loadCards(root);
 const cards = opt("--cards") ? opt("--cards").split(",").map((c) => c.trim()).filter(Boolean) : CARD_KEYS;
@@ -169,7 +179,7 @@ async function visit(page, cdp, net, card, key, url, filter) {
 /** Address-bar filters on the page now showing: GET forms' search boxes and drop-downs, and links to this page with a query. */
 const findFilters = (page) => page.evaluate(() => {
   const here = location.pathname, out = [];
-  const word = ([...document.querySelectorAll("main td, main li a, main h2, main h3")].map((e) => (e.textContent ?? "").match(/[A-Za-z\u0E00-\u0E7F]{4,}/)?.[0]).find(Boolean)) ?? "a";
+  const word = ([...document.querySelectorAll("td, li a, main a, h2, h3")].map((e) => (e.textContent ?? "").match(/[A-Za-z\u0E00-\u0E7F]{4,}/)?.[0]).find(Boolean)) ?? "a";
   for (const f of document.querySelectorAll("form")) {
     if ((f.getAttribute("method") ?? "get").toLowerCase() !== "get" || f.querySelector('input[name^="$ACTION"]')) continue;
     const action = new URL(f.getAttribute("action") || here, location.href);
@@ -195,13 +205,18 @@ const findFilters = (page) => page.evaluate(() => {
 function resolve(pattern) {
   if (!pattern.includes("[")) return pattern;
   const re = new RegExp("^" + pattern.split("/").map((seg) => (seg.startsWith("[") ? "[^/]+" : seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("/") + "$");
-  const fixed = new Set(pattern.split("/").filter((s) => !s.startsWith("[")));
   // "new" and the like are their own pages, not an id.
-  return [...linkPool].find((l) => re.test(l) && !l.split("/").some((seg, i) => pattern.split("/")[i]?.startsWith("[") && /^(new|import|edit)$/.test(seg)) && fixed.size >= 0) ?? null;
+  return [...linkPool].find((l) => re.test(l) && !l.split("/").some((seg, i) => pattern.split("/")[i]?.startsWith("[") && /^(new|import|edit)$/.test(seg))) ?? null;
 }
 
 const madeLogins = [];
-for (const { card, pages } of plan) {
+const blockedKinds = new Map();
+const cardsPerPage = Number(opt("--cards-per-page", "0")); // 0 = every card that opens the page
+const visitedBy = new Map(); // page -> how many logins have loaded it
+for (const { card, pages: allPages } of plan) {
+  const pages = cardsPerPage ? allPages.filter((p) => (visitedBy.get(p) ?? 0) < cardsPerPage) : allPages;
+  if (!pages.length) { console.log(`\n=== ${card}: skipped, every page it opens already has ${cardsPerPage} login(s) timing it`); continue; }
+  for (const p of pages) visitedBy.set(p, (visitedBy.get(p) ?? 0) + 1);
   let cookies;
   try {
     if (cookieFile) cookies = JSON.parse(readFileSync(cookieFile, "utf8")).map((c) => ({ name: c.name, value: c.value, url: base }));
@@ -215,7 +230,7 @@ for (const { card, pages } of plan) {
   // READ ONLY: nothing but GET/HEAD reaches the site under test.
   await context.route((u) => u.origin === origin, (route) => {
     if (["GET", "HEAD"].includes(route.request().method())) return route.continue();
-    net.blocked++; return route.abort();
+    net.blocked++; const r = route.request(); const p = new URL(r.url()).pathname; const k = /^\/cdn-cgi\/|^\/[\w-]{100,}$/.test(p) ? "Cloudflare bot-check beacon (not the app)" : r.method() + " " + p + (r.headers()["next-action"] ? " (server action)" : ""); blockedKinds.set(k, (blockedKinds.get(k) ?? 0) + 1); return route.abort();
   });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -247,7 +262,7 @@ if (!cookieFile && !has("--keep-logins")) {
 }
 loads.push(load());
 const cpus = loads.map((l) => l.cpu).filter(Number.isFinite);
-const result = { meta: { base, started: new Date().toISOString(), rounds, cpuMin: Math.min(...cpus), cpuMax: Math.max(...cpus), loadSamples: loads.length, anyBuild: loads.some((l) => l.builds > 0) }, samples, problems };
+const result = { meta: { base, started: new Date().toISOString(), rounds, cpuMin: Math.min(...cpus), cpuMax: Math.max(...cpus), loadSamples: loads.length, keepBusy, anyBuild: loads.some((l) => l.builds > 0) }, samples, problems, blockedKinds: Object.fromEntries(blockedKinds) };
 writeFileSync(out, JSON.stringify(result, null, 1));
 report(result);
 console.log(`\nsaved: ${out}   (print again with --from)`);
