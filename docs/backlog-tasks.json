@@ -1835,10 +1835,19 @@
    "done": "2026-12-26"
   },
   {
+   "id": "t8",
+   "text": "Give the small logo program its own permanent copy of each shelter's logo, so a first load never waits for the app. Done when 10 first loads on production, with no saved copy, all take under half a second",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26."
+  },
+  {
    "id": "t7",
    "text": "After the release that carries it, open the release email and check that the logo appears at once",
    "state": "lutan",
-   "since": "2026-12-26"
+   "since": "2026-12-26",
+   "detail": "LUTAN 2026-12-26: the shelter logo appeared instantly, but that was his mail program's saved copy: from a different machine it was still slow. The small Worker (t6) was not on production then. He deployed it to production the same day (UAT done too). Measured on production straight after: saved copy 0.24-0.46 s (10 loads, answered by logo-worker); first load with no saved copy 0.65-2.8 s (4 loads, answered by the app); CooperJaidee logo (/icon-192.png) 0.20-0.35 s, nothing to fix. Waits for t8, because a mail opened in a region with no recent copy still gets the slow first load.",
+   "blockedBy": "lgcch.t8"
   },
   {
    "id": "t5",
@@ -2824,6 +2833,13 @@
    "done": "2026-12-24"
   },
   {
+   "id": "t6",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "text": "Let someone holding only the Bills card, or only a card for vaccinations or prescriptions, open the Report explorer",
+   "detail": "Found at the 0.61.1 release: a login with only the bills card lands on /no-access, although Bills by supplier was built for it. The anyOf list for /management/explorer in src/lib/permissions/routes.ts lacks bills.all, medical.immunizations and medical.prescriptions. Add them, and add a test that every activity in SUBJECTS (src/lib/explorer/spec.ts) opens the page, so the next subject cannot be missed. Prove it with dev-signin --cards bills."
+  },
+  {
    "id": "t5",
    "state": "buildable",
    "since": "2026-12-23",
@@ -2863,11 +2879,19 @@
  ],
  "hdfls": [
   {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "text": "Show the held-documents job on System status and in the production check, so a real failure is seen",
+   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1."
+  },
+  {
    "id": "t1",
    "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
    "state": "event",
    "since": "2026-12-26",
-   "detail": "WAITS FOR THE NEXT RELEASE: merged in PR #2810. || runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure. BUILT 2026-12-26 (claude/hdfls-ok): code and tests done; still open until production shows OK with nothing waiting after the next release (Lutan's deploy)."
+   "detail": "LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure.",
+   "blockedBy": "hdfls.t2"
   }
  ],
  "pdunt": [
@@ -2997,6 +3021,15 @@
    "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
    "state": "buildable",
    "since": "2026-12-26"
+  }
+ ],
+ "undef": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "text": "Turn on the rule for worker/, logo-worker/ and scripts/, and repair the one script it finds",
+   "detail": "ESLint no-undef in eslint.config.mjs, for .mjs files, with Node and Worker globals. Repair SHELTER in scripts/check-donation-receipts-schema.mjs (lines 94 and 104). Done when putting back #2810's mistake makes lint fail."
   }
  ]
 }
