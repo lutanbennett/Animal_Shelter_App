@@ -86,7 +86,7 @@ it. Everything outside those comments is judged.
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-26 |
 | Carries a migration? | no |
-| Tested at SHA | `TESTED_SHA` |
+| Tested at SHA | `e2c2afc39` |
 
 ## 1. Scope and risk
 
@@ -115,7 +115,13 @@ indistinguishable from one that passed.
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit …
 
 ```
-GATES_OUTPUT
+=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 117s
+=== gates: test — npm test
+=== gates: test exited 0 after 84s
+=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
+gates: typecheck=skipped lint=0 test=0 build=skipped
 ```
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot be true in the commit that creates the PR**, so write it `n/a: not … — n/a: not yet — the PR does not exist at this commit
 
@@ -184,7 +190,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — n/a: #bslow t2 stays open until production is measured; its findings are added as tasks t3 onward in docs/backlog-tasks.json
+- [ ] Backlog item ticked in `docs/backlog.md` **on this branch** (follow-ups go on the `backlog` branch instead) — n/a: #bslow t2 stays open until production is measured; its findings are added as tasks t4 to t10 in docs/backlog-tasks.json
 - [x] Non-obvious design choices added as a new file in `docs/decisions/` (`<date>-<slug>.md`) `docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md`.
 - [x] `README.md` still accurate README does not list individual scripts.
 - [ ] **Release notes.** Would a shelter user notice this change, **or would an Admin or a product administrator notice something appear, move or disappear** (a … — n/a: no shelter user, Admin or product administrator sees any change; a script and documents only
