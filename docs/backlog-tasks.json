@@ -105,10 +105,10 @@
   },
   {
    "id": "t2",
-   "state": "person",
+   "state": "buildable",
    "text": "Then a session to compare their marks",
    "blockedBy": "u2bo6.t1",
-   "since": "2026-12-09"
+   "since": "2026-12-26"
   }
  ],
  "9b0vq": [
@@ -126,9 +126,10 @@
   },
   {
    "id": "t3",
-   "state": "event",
-   "text": "Read the forecast-against-actual table on production, where the real bills are loaded (878 bills, 128 visits), and judge the flat vet estimate and diet quantities. A per-clinic visit average was not built: on dev only 1 of 42 visits has both a clinic and a cost. Revisit when production shows several costed visits per clinic.",
-   "since": "2026-12-24"
+   "state": "buildable",
+   "text": "Read the forecast-against-actual table on production and judge the flat vet estimate and the diet quantities, then decide whether a per-clinic visit average is worth building",
+   "since": "2026-12-26",
+   "detail": "THE WAIT IS OVER, READ ON PRODUCTION 2026-12-26: about 1,120 bills and 719 visits, 165 of the visits with a bill and a clinic, across 9 clinics. Only 3 clinics have three or more, and one has 149, so an average means something for that one only. On dev only 1 of 42 visits had both, which is why it was not built."
   }
  ],
  "ainav": [
@@ -180,9 +181,8 @@
   {
    "id": "t5",
    "text": "The navigator routes over a written catalogue of jobs and queues; the model only picks, and it never reasons about the system",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "LUTAN'S DESIGN STANCE, 2026-12-21, and it is the reason this is not frontier AI work: \"the system is a limited surface area so once it 'knows' the system the reasoning should be more straight forward and already known in the majority of cases\", and then \"So claude like feature does not have to think about a lot of different things\". HE IS RIGHT, AND THE SURFACE IS COUNTABLE. Measured 2026-12-21 on this checkout (grep, not a parser, so close rather than exact): 224 `page.tsx` files across the app, the public website and the platform console; about 100 activities across about 99 cards in `src/lib/permissions/catalogue.ts`; and the assistant itself knows exactly 15 actions (`Intent` in `src/lib/assistant/types.ts`). A login sees far fewer, because its cards decide what exists for it at all. SO THE SHAPE IS: a catalogue written by hand, one entry per job or queue, each carrying the activity it acts under and where it goes; the model's whole job is deciding which entry a sentence meant, which is classification and not reasoning; the steps are scripted, so there is no many-step loop and no large prompt for the common cases; and the guard rails stay in code, because a small model in a closed world is confidently wrong rather than vaguely wrong (both models tried so far read 'Panda had rabies today' as a death). THE CATALOGUE IS ALREADY HALF-WRITTEN AND MUST NOT BE BUILT TWICE: `src/lib/review/queues.ts` (the review hub, built 2026-12-20) is exactly this table - each part has a count key, the activity it needs, and a destination URL with its query string. Read it before designing anything. WHAT THIS REPLACES: sizing the navigator against a conversational assistant that works things out, which is what made it look like it needed a bought machine. It does not. `#z04wr` stays the hardware question for document reading, not for this. NEAREST NEIGHBOUR, DO NOT DUPLICATE: `#fchat` t3 is the same shape on one surface (turn a sentence into a filter on the Files page); this is that, widened to every queue. HE CALLED IT \"the end state\", 2026-12-21 - so this is the destination to design towards, NOT the next stream. The route to it is the ordinary feature work in t6 (a date range on the queue, a financial year from the country), and nothing here should be taken into a batch ahead of the queues it would route to being filterable at all. Read it the way CLAUDE.md asks the document-first vision to be read: it changes what you consider in scope while you are already in a file, and blocks no PR."
+   "detail": "SHIPPED IN PR #2815, which said it ticked this; the tick never reached the file. The catalogue is src/lib/assistant/navigate-catalogue.ts: 4 written jobs and the review hub's queues, each with its activity. No model reads it yet, which is t4. || LUTAN'S DESIGN STANCE, 2026-12-21, and it is the reason this is not frontier AI work: \"the system is a limited surface area so once it 'knows' the system the reasoning should be more straight forward and already known in the majority of cases\", and then \"So claude like feature does not have to think about a lot of different things\". HE IS RIGHT, AND THE SURFACE IS COUNTABLE. Measured 2026-12-21 on this checkout (grep, not a parser, so close rather than exact): 224 `page.tsx` files across the app, the public website and the platform console; about 100 activities across about 99 cards in `src/lib/permissions/catalogue.ts`; and the assistant itself knows exactly 15 actions (`Intent` in `src/lib/assistant/types.ts`). A login sees far fewer, because its cards decide what exists for it at all. SO THE SHAPE IS: a catalogue written by hand, one entry per job or queue, each carrying the activity it acts under and where it goes; the model's whole job is deciding which entry a sentence meant, which is classification and not reasoning; the steps are scripted, so there is no many-step loop and no large prompt for the common cases; and the guard rails stay in code, because a small model in a closed world is confidently wrong rather than vaguely wrong (both models tried so far read 'Panda had rabies today' as a death). THE CATALOGUE IS ALREADY HALF-WRITTEN AND MUST NOT BE BUILT TWICE: `src/lib/review/queues.ts` (the review hub, built 2026-12-20) is exactly this table - each part has a count key, the activity it needs, and a destination URL with its query string. Read it before designing anything. WHAT THIS REPLACES: sizing the navigator against a conversational assistant that works things out, which is what made it look like it needed a bought machine. It does not. `#z04wr` stays the hardware question for document reading, not for this. NEAREST NEIGHBOUR, DO NOT DUPLICATE: `#fchat` t3 is the same shape on one surface (turn a sentence into a filter on the Files page); this is that, widened to every queue. HE CALLED IT \"the end state\", 2026-12-21 - so this is the destination to design towards, NOT the next stream. The route to it is the ordinary feature work in t6 (a date range on the queue, a financial year from the country), and nothing here should be taken into a batch ahead of the queues it would route to being filterable at all. Read it the way CLAUDE.md asks the document-first vision to be read: it changes what you consider in scope while you are already in a file, and blocks no PR.",
+   "done": "2026-12-26"
   },
   {
    "id": "t6",
@@ -208,10 +208,9 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
    "text": "The navigator's catalogue is generated from the nav registry, so nothing can be reachable only through the navigator",
-   "since": "2026-12-22",
-   "detail": "This item's own caveat says a navigator must not be the only way in; generating the catalogue from the same registry the menu draws from makes that structural instead of a promise, because the two cannot drift. It also depends on the registry existing, which is #nvsix t1. WAITS FOR #gotxt t1 (Lutan's yes, 2026-12-26), which builds the list of pages from the menu without AI: reuse that list here, do not build a second one."
+   "detail": "SHIPPED IN PRs #2813 AND #2815, which said it ticked this; the tick never reached the file. Pages come from the route registry and queues from the review hub's own table, with tests holding them together. || This item's own caveat says a navigator must not be the only way in; generating the catalogue from the same registry the menu draws from makes that structural instead of a promise, because the two cannot drift. It also depends on the registry existing, which is #nvsix t1. WAITS FOR #gotxt t1 (Lutan's yes, 2026-12-26), which builds the list of pages from the menu without AI: reuse that list here, do not build a second one.",
+   "done": "2026-12-26"
   }
  ],
  "slow5": [
@@ -711,9 +710,10 @@
  "s0jgi": [
   {
    "id": "t2",
-   "state": "lutan",
+   "state": "person",
    "text": "Arrange the day — that part is asking, not doing",
-   "since": "2026-12-09"
+   "since": "2026-12-26",
+   "detail": "Was tagged as Lutan's hands. It waits on a staff member and a volunteer having a day free, which is other people, by his rule of 2026-12-01."
   },
   {
    "id": "t1",
@@ -999,7 +999,7 @@
    "state": "buildable",
    "since": "2026-12-11",
    "text": "Re-run bills-refile-by-bill-date once the photos are attached: until then no bill has a file to move",
-   "detail": "GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something."
+   "detail": "DRY RUN ON PRODUCTION 2026-12-26: 0 to move, 1 in place. BUT THAT ZERO COVERS ONE FILE: the script looks only at bills that came through the inbox (OWNERS in scripts/bills-refile-by-bill-date.mjs), and 758 of the 759 bill photos were attached to loaded bills, which it never reads. Those were filed by the bill's date when they were attached. Up to 14 bills had their date corrected to another month afterwards, so their photos may sit in the old month's folder. || GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something."
   },
   {
    "id": "t5",
@@ -1397,9 +1397,10 @@
   },
   {
    "id": "t64",
-   "text": "Review the photographs of sheet bills 96, 361 and 639 and correct their line item descriptions, once the images are linked (t19). BILL 96 (Jaidee Animal Clinic, 2024-09-29, 4,080 THB): the upload file's text for it is cut off at the start and its descriptions have slipped against the amounts - the 800 and the 180 have no name of their own, the 5 x @20 = 100.00 text sits against the 800 as well as the 100, and 'puppy ...' is partly covered by fingers in the source. The six lines add up to the bill total, so only the labels need fixing, and re-check the line kinds, since line 1 is Medicine and line 3 is Vet appointment. BILL 639 (NOVEL CMU, 2026-04-10, 3,530 THB, resident R-0428; added by Lutan 2026-12-23): it is one line whose description only says that receipts 931855 and 931856 together total 3,530 (2,430 + 1,100, the 1,100 being lab work); read both receipt pages and split it into its real line items, with the lab work as its own line. BILL 361: added by Lutan 2026-12-23; no fault is recorded for it yet, so read its photograph and say what needs correcting. All three bills stay in the upload as they are until then. THE PHOTO OF BILL 639 IS PAGE 2 ONLY (seen 2026-12-24): page 1, receipt 931855, is not among the 1,107 photos, so its 2,430 cannot be split into lines until someone photographs it; the total is safe.",
+   "text": "Read the photograph of sheet bill 361 and say what, if anything, needs correcting. Lutan put it on the list on 2026-12-23 without saying what is wrong with it",
    "state": "buildable",
-   "since": "2026-12-22"
+   "since": "2026-12-22",
+   "detail": "BILLS 96 AND 639 ARE DONE, READ ON PRODUCTION 2026-12-26. Bill 96 has six lines; the names of the 800 and the 180 are hidden by fingers on the photo, so they cannot be improved from it. Bill 639 is split into 2,430 and 1,100; the 2,430 waits for receipt 931855, page 1, which was never photographed."
   },
   {
    "id": "t65",
@@ -1422,9 +1423,8 @@
   {
    "id": "t68",
    "text": "Apply the approved corrections: 4 amounts, 70 dates, 1 animal and 3 doubled bills to cancel, tested on UAT, then run on production",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "BUILT AND PROVEN ON UAT 2026-12-26 (scripts/correct-bills-from-photos.mjs; docs/decisions/2026-12-26-bill-corrections-from-photos.md): 54 bills corrected on UAT, a rerun changes nothing. PRODUCTION RUN REMAINS: the planner runs the dry run, shows Lutan the counts, applies on his yes (commands in the PR). APPROVED BY LUTAN 2026-12-24. The list is corrections-from-photos-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout: apply only rows whose decision starts APPROVED. 58 of the 74 are bills already on production (change the bill, in one transaction, with a dry run that prints before and after); 11 are held-back bills and 5 are electricity or water bills, so those go into the import file before THEIR load (t44, t46) and not through this job. Amounts: 807, 921, 932, 945; the line items have to add up to the new total. About half of the dates fill in a bill that had only a month, a year or nothing, so date_precision changes with the date; a few give only a month or a year. Four bills (21, 106, 165, 228) stay as they are on purpose. Bill 886 stays at 800 on Lutan's word although its receipt reads 300. A changed date can move a vet visit or a stock delivery the load made from that bill: check and move those with it. ADDED WITH LUTAN'S YES 2026-12-24: the row marked \"animal\". Receipt 957886 (17 September 2026, 1,200) was loaded against R-0183 and belongs to R-0178; move its lines, and the visit, medicines and lab test the load made from it, with it. ADDED WITH LUTAN'S YES 2026-12-24: the three rows marked \"doubled bill\" (Novel, 15 October 2026, 9,370 in all). They were typed by hand on 14 December and loaded again on 24 December, on the same animals and visits. VOID the loaded copy, with duplicate_of pointing at the typed bill, and put the receipt number on the typed bill, which holds the document. Void first if the number must be unique. No visit or procedure was doubled. The receipt photos for these (t67) go to the typed bills. CAUSE: load-bills.mjs does not compare its rows with the bills already there; it only counts them."
+   "detail": "DONE, READ ON PRODUCTION 2026-12-26: 59 bills carry a correction and the 3 doubled bills are cancelled. Bill 403 was refused (its resident has died and the record is locked) and stays as it is. || BUILT AND PROVEN ON UAT 2026-12-26 (scripts/correct-bills-from-photos.mjs; docs/decisions/2026-12-26-bill-corrections-from-photos.md): 54 bills corrected on UAT, a rerun changes nothing. PRODUCTION RUN REMAINS: the planner runs the dry run, shows Lutan the counts, applies on his yes (commands in the PR). APPROVED BY LUTAN 2026-12-24. The list is corrections-from-photos-FINANCIAL-DATA.csv in .local/receipt-photos-PERSONAL-DATA/ of the main checkout: apply only rows whose decision starts APPROVED. 58 of the 74 are bills already on production (change the bill, in one transaction, with a dry run that prints before and after); 11 are held-back bills and 5 are electricity or water bills, so those go into the import file before THEIR load (t44, t46) and not through this job. Amounts: 807, 921, 932, 945; the line items have to add up to the new total. About half of the dates fill in a bill that had only a month, a year or nothing, so date_precision changes with the date; a few give only a month or a year. Four bills (21, 106, 165, 228) stay as they are on purpose. Bill 886 stays at 800 on Lutan's word although its receipt reads 300. A changed date can move a vet visit or a stock delivery the load made from that bill: check and move those with it. ADDED WITH LUTAN'S YES 2026-12-24: the row marked \"animal\". Receipt 957886 (17 September 2026, 1,200) was loaded against R-0183 and belongs to R-0178; move its lines, and the visit, medicines and lab test the load made from it, with it. ADDED WITH LUTAN'S YES 2026-12-24: the three rows marked \"doubled bill\" (Novel, 15 October 2026, 9,370 in all). They were typed by hand on 14 December and loaded again on 24 December, on the same animals and visits. VOID the loaded copy, with duplicate_of pointing at the typed bill, and put the receipt number on the typed bill, which holds the document. Void first if the number must be unique. No visit or procedure was doubled. The receipt photos for these (t67) go to the typed bills. CAUSE: load-bills.mjs does not compare its rows with the bills already there; it only counts them.",
+   "done": "2026-12-26"
   },
   {
    "id": "t69",
@@ -1442,9 +1442,10 @@
   },
   {
    "id": "t71",
-   "text": "Fix the placed water bills with the fix mode from #2808, dry run first and apply on Lutan's yes: the two placed doubles (222 and 10 THB, dated 2026-09-18) are August, not September (the 222 fills the Guesthouse meter gap 4376 to 4413); the 5,000 THB water-pumping line of 2025-01-06 goes on the Shelter, which has no meter; the 996 reading (Ed's House second meter, 2025-07) is 936. Lutan to look at the 800 THB August 2025 bill on Ed's House first meter (75 billed units against 59 by the readings; may be September plus a charge).",
+   "text": "Settle what is left of the placed water bills: whether the 800 THB August 2025 bill on Ed's House first meter is right (75 billed units against 59 by the readings; it may be September plus a charge). Lutan looks at the bill",
    "state": "buildable",
-   "since": "2026-12-26"
+   "since": "2026-12-26",
+   "detail": "READ ON PRODUCTION 2026-12-26: the other fixes are in. The two doubles (222 and 10 THB) now cover August 2026, the 5,000 THB water-pumping line is on a property with no meter account, and no reading of 996 is left."
   },
   {
    "id": "t72",
@@ -1480,7 +1481,7 @@
    "state": "buildable",
    "since": "2026-12-11",
    "text": "Check that each meter reading hangs off the right account, using the numbers on the bill photographs",
-   "detail": "UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import. || CHECK BUILT 2026-12-25 (blimp-electricity): scripts/check-electricity-readings.mjs lists bill ids whose reading is on another account or property than its bill line, or whose opening figure does not continue the account's last closing. Clean on dev after the load. NOT YET RUN ON PRODUCTION (it needs the load applied first): run it after the apply, then tick this task."
+   "detail": "MEASURED ON PRODUCTION 2026-12-26: 124 readings, every one on the same account as its bill line. Still to look at: on two of the Ban Nong Ha water accounts 8 readings start below where the one before ended, which means a double, a misread or the wrong meter. || UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import. || CHECK BUILT 2026-12-25 (blimp-electricity): scripts/check-electricity-readings.mjs lists bill ids whose reading is on another account or property than its bill line, or whose opening figure does not continue the account's last closing. Clean on dev after the load. NOT YET RUN ON PRODUCTION (it needs the load applied first): run it after the apply, then tick this task."
   }
  ],
  "phorg": [
@@ -1756,9 +1757,8 @@
   {
    "id": "t40",
    "text": "Create the water accounts, each pointed at its property",
-   "state": "buildable",
-   "since": "2026-12-25",
-   "detail": "DECIDED BY LUTAN 2026-12-26 from one bill of each meter; nothing left to decide. Five accounts: Ban Nong Ha 'Ed 1' = Guesthouse; 'Ed 2' = Ed's House (nobody has lived there since early 2026, which fits its low use); 'Ed 3' = Ed's House, labelled 'Ed's House - other' (its meter has not moved since August 2024); Ban Huai Kaeo = Happy Hill; the dog farm at Soi 7, Ban Thung Sala = Shelter. References and photo names are in the private file .local/receipt-photos-PERSONAL-DATA/water-accounts/accounts-PERSONAL-DATA.csv of the main checkout; the last two bills print no account number. Three water companies, so three supplier names. scripts/load-properties.mjs makes electricity accounts only (one PEA account per property), so it needs extending: Ed's House gets two water accounts. DO NOT PLACE BILLS BY ADDRESS: use the name or meter reading on the bill. || BUILT 2026-12-26 (water-load): scripts/load-water-accounts.mjs, dry run and apply proven on dev (5 created, rerun 0). PRODUCTION: dry run and apply are the planner's (commands in the PR); tick this when the five exist on production."
+   "detail": "DONE, READ ON PRODUCTION 2026-12-26: all five water accounts exist (three at Ban Nong Ha, one at Ban Huai Kaeo, one at Ban Thung Sala) and hold 76 bill lines, each with its month. || DECIDED BY LUTAN 2026-12-26 from one bill of each meter; nothing left to decide. Five accounts: Ban Nong Ha 'Ed 1' = Guesthouse; 'Ed 2' = Ed's House (nobody has lived there since early 2026, which fits its low use); 'Ed 3' = Ed's House, labelled 'Ed's House - other' (its meter has not moved since August 2024); Ban Huai Kaeo = Happy Hill; the dog farm at Soi 7, Ban Thung Sala = Shelter. References and photo names are in the private file .local/receipt-photos-PERSONAL-DATA/water-accounts/accounts-PERSONAL-DATA.csv of the main checkout; the last two bills print no account number. Three water companies, so three supplier names. scripts/load-properties.mjs makes electricity accounts only (one PEA account per property), so it needs extending: Ed's House gets two water accounts. DO NOT PLACE BILLS BY ADDRESS: use the name or meter reading on the bill. || BUILT 2026-12-26 (water-load): scripts/load-water-accounts.mjs, dry run and apply proven on dev (5 created, rerun 0). PRODUCTION: dry run and apply are the planner's (commands in the PR); tick this when the five exist on production.",
+   "done": "2026-12-26"
   }
  ],
  "bwmrt": [
@@ -1971,384 +1971,6 @@
    "text": "Watch for the next on-site visit being recorded with the tick rather than an invented clinic - the fault is only really closed when somebody uses it that way",
    "state": "event",
    "since": "2026-12-12"
-  }
- ],
- "nodoc": [
-  {
-   "id": "t1",
-   "text": "Survey: for each record type that can carry a document, is one required today, and what happens when it is missing?",
-   "since": "2026-12-13",
-   "detail": "Read before deciding anything. #upbtn measured 37 files carrying an upload control; this asks the other question of the same surfaces - can the RECORD be saved without the file. Report per record type: bills, blood tests, procedures, clinic reports, resident photos, adoption updates, maintenance jobs, foundation papers, merch and reels, website images. Say which refuse, which accept silently, and which accept and then look broken later. Counts and names of types only - no file names, no people.",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t2",
-   "text": "Superseded: not decided as one blanket rule; Lutan asked to decide each function one by one (the tasks that follow)",
-   "since": "2026-12-13",
-   "detail": "Put it to him as a short list - one line per record type, with a recommendation - not as an essay. THE THREE ANSWERS PER TYPE: the document is required; the record may exist without it; or the record may exist and is MARKED as awaiting its evidence. The third is the one worth arguing for, and #bdate is the precedent: a bill may carry a date known only to the month rather than being refused, because the paper itself is sometimes illegible. WORTH PUTTING IN FRONT OF HIM WHEN ASKED: his own 1,133 historic bills carry no photo on a single row, so a required-photo rule would have refused the entire import.",
-   "done": "2026-12-16"
-  },
-  {
-   "id": "t4",
-   "text": "Agenda item for t37's session: Bill typed by hand: decide its document rule. Recommended: marked",
-   "since": "2026-12-16",
-   "detail": "Today: saves with no photo; a failed upload is reported once. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t5",
-   "text": "Agenda item for t37's session: Bill started from a photo or email (waiting card): decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t6",
-   "text": "Agenda item for t37's session: Bill card made from a delivery invoice amount: decide its document rule. Recommended: marked",
-   "since": "2026-12-16",
-   "detail": "Today: saves with no file and draws a blank page icon. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t7",
-   "text": "Agenda item for t37's session: Maintenance receipt: decide its document rule. Recommended: marked, both ways the same",
-   "since": "2026-12-16",
-   "detail": "Today: \"add receipt photo\" requires a photo on screen, \"type the amount\" saves the same receipt without one. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t8",
-   "text": "Agenda item for t37's session: Payment slip on a bill: decide its document rule. Recommended: optional (cash has none)",
-   "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t9",
-   "text": "Agenda item for t37's session: Stock delivery invoice photo: decide its document rule. Recommended: optional (the bill carries the evidence)",
-   "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t10",
-   "text": "Agenda item for t37's session: Blood test report: decide its document rule. Recommended: marked",
-   "since": "2026-12-16",
-   "detail": "Today: saves with no file; on a closed record none can be added at entry. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t11",
-   "text": "Agenda item for t37's session: Procedure files: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t12",
-   "text": "Agenda item for t37's session: Clinic visit report and bill: decide its document rule. Recommended: marked once the visit has happened",
-   "since": "2026-12-16",
-   "detail": "Today: saves with no file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t13",
-   "text": "Agenda item for t37's session: Maintenance job photos (before and after): decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with no photo. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t14",
-   "text": "Agenda item for t37's session: Emailed medical documents inbox: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: an email with no attachment is refused. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t15",
-   "text": "Agenda item for t37's session: Upload centre: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: a file is what it takes in. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t16",
-   "text": "Agenda item for t37's session: Resident photos and videos (the profile photo too): decide its document rule. Recommended: marked for a missing profile photo",
-   "since": "2026-12-16",
-   "detail": "Today: the photo is the record; a resident with no profile photo shows \"no photo\", on public adopt pages as well. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t17",
-   "text": "Agenda item for t37's session: Medication label photo: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t18",
-   "text": "Agenda item for t37's session: Diet label photo: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: optional. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t19",
-   "text": "Agenda item for t37's session: Adoption update, staff entry: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: words and photos both optional; a public share needs words. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t20",
-   "text": "Agenda item for t37's session: Adoption update from the website or an adopter account: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: anonymous form requires words; a signed-in adopter may send a photo alone. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t21",
-   "text": "Agenda item for t37's session: Community animal report photo: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: optional; a chosen photo that cannot be stored refuses the report. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t22",
-   "text": "Agenda item for t37's session: Outing photos: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t23",
-   "text": "Agenda item for t37's session: Appeal photos: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t24",
-   "text": "Agenda item for t37's session: Event photos: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t25",
-   "text": "Agenda item for t37's session: Project photos: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none; public card shows a placeholder. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t26",
-   "text": "Agenda item for t37's session: Merch product photo: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none; shop draws no picture. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t27",
-   "text": "Agenda item for t37's session: Shop link photo: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t28",
-   "text": "Agenda item for t37's session: Shelter friend logo: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: saves with none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t29",
-   "text": "Agenda item for t37's session: Donation PromptPay QR image: decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: the donation way shows with no QR. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t30",
-   "text": "Agenda item for t37's session: Donation receipt (generated by the system): decide its document rule. Recommended: keep as is",
-   "since": "2026-12-16",
-   "detail": "Today: already marked \"not on Drive\" until a retry files it. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t31",
-   "text": "Agenda item for t37's session: Foundation papers: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: refuses without a file. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t32",
-   "text": "Agenda item for t37's session: Website hero, logo, gallery and page photos: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: the image is the record. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t33",
-   "text": "Agenda item for t37's session: Reels: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: refuses without a clip. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t34",
-   "text": "Agenda item for t37's session: Memes: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t35",
-   "text": "Agenda item for t37's session: Facility map plan: decide its document rule. Recommended: keep required",
-   "since": "2026-12-16",
-   "detail": "Today: refuses without an image. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t36",
-   "text": "Agenda item for t37's session: Product content photo (product admin): decide its document rule. Recommended: optional",
-   "since": "2026-12-16",
-   "detail": "Today: the column allows none. TO DECIDE: (1) required, optional, or saved and MARKED as awaiting its document; (2) any rules; (3) any reporting.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t37",
-   "text": "ONE guided session with Lutan: rule on all 33 document rules, one at a time, in the order of the ticked agenda items below",
-   "since": "2026-12-17",
-   "detail": "FOLDED ON 2026-12-17 DURING A GROOM, AND THE FOLD IS THE POINT. The survey came back as 33 separate `decision by:lutan` tasks, one per record type, each asking a one-word question with a recommendation already written. Nothing was wrong with any one of them; what was wrong was 33 of them. They made this one item 33 of the 68 things his own list said he owed, so the genuine blockers - the deploys, the presses, the transfers nothing can proceed without - could not be picked out of it. Nobody makes 33 separate trips to the same filing cabinet, and that is the same fault #bbase's five paper-file questions had before they became ONE session with the Director. THE AGENDA IS THE 33 TICKED TASKS BELOW, IN ORDER, each still carrying its record type and its recommendation, so nothing is lost and the session has a script to read from. They are ticked as folded, NOT as decided: not one of the 33 has been answered. WHAT THE SESSION IS: his answers, one at a time, in his own words - required, optional, or the middle answer (the record saves and is MARKED as awaiting its evidence), which the survey found is the one that keeps a shelter working on a bad day. AND SAY THE CONSEQUENCE OUT LOUD PER TYPE, because t3 makes it sharper than it looks: marking a type 'document required' decides that a shelter with no photo storage CANNOT RECORD THAT THING AT ALL. Put that in those words for any type where the recommendation is 'keep required'. HIS ANSWERS, 2026-12-19, taken one at a time in a guided session, in the order of the agenda items: (1) BILL TYPED BY HAND = MARKED. (2) BILL STARTED FROM A PHOTO OR EMAIL: NOT A RULE AT ALL, AND HE SPOTTED IT - 'if a bill was started from a file how can it then require a file?'. The agenda item was wrong: src/app/api/bills/new/route.ts creates the card and then files the photo, DELETING the card again if the photo fails to store (lines 37 and 45), so a waiting card cannot exist without its file by construction, not by anybody's rule. RE-ASKED as the real question hiding in it and ANSWERED: when the photo fails to store, KEEP THE CARD AND MARK IT - it stays in the waiting list saying its photo did not store, so nothing is silently lost and the person can retry or type the bill in. A disconnected Drive is already handled by #emhld t6 (the file is held, no card), so this covers a plain upload failure. (3) BILL FROM A STOCK DELIVERY'S INVOICE AMOUNT = MARKED, which also replaces the blank page icon with something that explains itself. (4) MAINTENANCE RECEIPT = MARKED, AND BOTH ROUTES THE SAME: today 'add receipt photo' insists on a photo while 'type the amount' saves the same receipt without one, and the two must stop disagreeing. (5) PAYMENT SLIP ON A BILL = OPTIONAL, unchanged: cash payments have no slip at all, so requiring one would make every cash bill unpayable. (6) STOCK DELIVERY INVOICE PHOTO = OPTIONAL, unchanged: the bill already carries the evidence for that spend. (7) BLOOD TEST REPORT = MARKED, SHOWN AS WAITING - BUT HIS ANSWER WAS FIRST A CORRECTION, AND IT IS THE LARGER FINDING: 'Remove the lock, this is another constraint of the system which will stop operations.' Today a report CANNOT be added at entry once the record is closed, so a lab report that arrives a week later has nowhere to go. THAT LOCK IS A FAULT, NOT A RULE, AND IT COMES OUT: a report may be attached at any time, closed record or not. With the lock gone he chose that a test with no report yet SHOWS it is waiting, so the gap is visible and chaseable while the numbers stay usable immediately. NOTE THE GENERAL INSTRUCTION INSIDE IT, which applies to every remaining answer: he will not accept a rule whose effect is to stop the shelter operating. (8) PROCEDURE FILES = OPTIONAL, unchanged. (9) CLINIC VISIT REPORT AND BILL = MARKED ONCE THE VISIT HAS HAPPENED, so a visit booked for next week is not flagged for having nothing to attach. (10) MAINTENANCE JOB PHOTOS = OPTIONAL, unchanged: a job is real work whether or not anyone photographed it, and insisting would stop a job being closed from the yard with no signal. (11) EMAILED MEDICAL DOCUMENTS INBOX = KEEP REQUIRED - the attachment is the whole point of that mailbox - AND HE ADDED A NEW PIECE OF WORK IN THE SAME BREATH: 'we want to investigate optional ending of body text in an email to enrich the data, this could be things like the sender adds their phone number which we then add to the supplier details or they may add an explanation about the products'. Filed as its own task rather than buried here; it is document-first applied to the MESSAGE rather than the attachment. (12) UPLOAD CENTRE = KEEP REQUIRED: the screen exists to take a file in, and every record type that can exist without one is reached from its own form instead. (13) RESIDENT PHOTOS AND VIDEOS = MARKED FOR A MISSING PROFILE PHOTO: intake is never blocked, because an animal arrives before anyone has a camera out, but a resident with no profile photo is worth seeing on a list because the photo is what gets them adopted. (14) MEDICATION LABEL PHOTO = OPTIONAL, unchanged. (15) DIET LABEL PHOTO = OPTIONAL, unchanged. (16) ADOPTION UPDATE, STAFF ENTRY = NEITHER REQUIRED NOR PLAIN OPTIONAL, AND HIS WORDING IS THE RULE: 'It should be either, an update could just be a video or photo with no words or it could be just words or could be both.' So the rule is AT LEAST ONE OF words or a photo/video, and an empty update is refused - which is a THIRD shape the survey had not offered. AND THE PART THAT FOLLOWS, ANSWERED: a picture-only update MAY be shared publicly, so today's rule that a public share needs words comes out; staff approval before publishing is unchanged. (17) ADOPTION UPDATE FROM THE WEBSITE OR AN ADOPTER ACCOUNT = THE SAME RULE BOTH WAYS: today the anonymous form insists on words while a signed-in adopter may send a photo alone, and those two stop disagreeing. An adopter sending one photo from their phone is accepted either way; staff still approve before it is published. (18) COMMUNITY ANIMAL REPORT PHOTO = OPTIONAL, AND THE REPORT IS NEVER LOST: today a chosen photo that cannot be stored REFUSES THE WHOLE REPORT, which is the same fault as the bill card in (2) and comes out the same way - somebody reporting an injured dog gets through whether or not the photo attaches. (19-22) OUTING, APPEAL, EVENT AND PROJECT PHOTOS = OPTIONAL, all four, unchanged. ASKED AS ONE QUESTION, SAID SO AT THE TIME, and he took it: the four are the same question with the same answer and none of them changes anything. The placeholder on a public card is presentation, not a record rule. (23-24) MERCH PRODUCT PHOTO AND SHOP LINK PHOTO = REQUIRED, BOTH - HE OVERRULED THE RECOMMENDATION OF OPTIONAL, and the reasoning he applied is that a product with no picture does not sell, so the shop must not be able to list one. THIS IS THE ONLY 'REQUIRED' HE ADDED THAT THE SYSTEM DOES NOT ALREADY ENFORCE, so it is the only one of his answers that makes a form start refusing: it needs a release note and a check that no product is listed today with no photo, or the existing rows break the new rule. (25) SHELTER FRIEND LOGO = OPTIONAL, unchanged: some small supporters have no logo at all. (26) DONATION PROMPTPAY QR = OPTIONAL, unchanged, and he did NOT take the required answer the shop logic suggested - a donation method is not always QR-based, so bank details alone are a usable way to give. (27) DONATION RECEIPT = KEEP AS IT IS: it already does what he chose for the others - it exists, it works, and it says plainly that its file has not reached Drive yet. (28) FOUNDATION PAPERS = KEEP REQUIRED: the paper IS the record, and a row saying a certificate exists somewhere is worse than no row. (29) PRODUCT CONTENT PHOTO (PRODUCT ADMIN) = A DUPLICATE, NOT A QUESTION, and it was not put to him: the survey found only TWO product surfaces, the merch product and the shop link, and (23-24) ruled on both. Folded into that answer. (30-33) WEBSITE HERO, LOGO, GALLERY AND PAGE PHOTOS; REELS; MEMES; FACILITY MAP PLAN = KEEP REQUIRED, all four, unchanged: the image IS the record in every case. THE SESSION IS COMPLETE: all 33 ruled on, 2026-12-19. THE SHAPE OF HIS ANSWERS, read across the whole set, because it is the thing a builder needs and no single answer says it: he chose MARKED wherever a record is real without its document but the gap is worth chasing (bills, maintenance receipts, blood tests, clinic visits past their date, a resident with no profile photo); OPTIONAL wherever the document adds nothing the record does not already carry (payment slips, delivery invoices, labels, job photos, the public galleries); and REQUIRED only where the file IS the record. HE ADDED EXACTLY ONE NEW REFUSAL - the merch product and shop link photo - and he OVERRULED the recommendation to get it. HE REMOVED ONE CONSTRAINT AND NAMED THE PRINCIPLE WHILE DOING IT ('this is another constraint of the system which will stop operations'), and he INVENTED A THIRD SHAPE the survey had not offered: AT LEAST ONE OF, for the adoption update. QUESTION 1 RE-ASKED AT HIS REQUEST, 2026-12-19, AND THE ANSWER IS UNCHANGED: a hand-typed bill is MARKED. WHAT THE RE-ASK ACTUALLY TURNED UP IS THE PART THE SESSION HAD MISSED: each agenda item asked THREE things - the rule, any extra rules, and any reporting - and only the RULE was put to him on all 33. Asked the reporting question on the bill, he chose A LIST TO WORK THROUGH, and then chose that ONE list covers ALL SIX marked record types rather than the bills alone. So the reporting half of this item is now answered too, as t45, and it is a single screen rather than six.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t3",
-   "text": "Disable the record's own form too, wherever that record type requires a document",
-   "since": "2026-12-13",
-   "detail": "WAITS ON: any per-function task above being answered \"required\" for a record that can exist without its file. HIS INSTRUCTION, 2026-12-13, given before the survey was run and it decides the shape: 'We also need to think about what data we allow into the system without attachments as that should also be disabled.' SO THE DISABLING CASCADES. #upbtn turns off the upload CONTROL when photo storage is unusable; this turns off the RECORD'S OWN FORM as well, wherever that record type cannot exist without its document. The reasoning is the same one he applied to the upload button: do not offer something that cannot succeed. A form that saves a record which is invalid the moment it is saved is worse than a form that is not offered. WHAT THIS MAKES OF nodoc.t2, AND IT IS WHY THAT DECISION IS NOW CONSEQUENTIAL RATHER THAN TIDY: marking a record type 'document required' no longer only governs a validation message - it decides that a shelter with no photo storage CANNOT RECORD THAT THING AT ALL. Put that consequence in front of him per type when the survey comes back, in those words, because a type that looks obviously evidence-backed in the abstract may be one a shelter must still be able to capture on a bad day. AND IT STRENGTHENS THE MIDDLE ANSWER: a record allowed to exist while MARKED as awaiting its evidence keeps working with no Drive at all, which neither 'required' nor 'optional' manages. WHAT TO SAY ON A DISABLED FORM: the same sentence #upbtn's controls carry - photo storage is not set up, and where to set it up for someone who can reach it - not a validation error about a missing file, which would blame the person for something the shelter has not done. #upbtn disables every upload control while photo storage is not connected. If any record type ends up REQUIRING its document, that combination stops a shelter recording the thing at all - not a greyed-out button but a feature that cannot be used. Whoever closes this reads both items together and says plainly which record types a disconnected shelter can still create. If the answer is uncomfortable, that is a reason to revisit the rule, not to quietly weaken the disabling. THE WAIT IS OVER, 2026-12-19: his answers name exactly one record type that will require a document and can exist without one today - the merch product and shop link photo (t43) - so this task now has a known target instead of an open question. Everything else he made required is a record that IS its file, where the form and the upload are the same control and #upbtn already covers it.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t38",
-   "text": "The 'awaiting its document' marker itself, applied to the six record types he marked",
-   "since": "2026-12-19",
-   "detail": "ONE MECHANISM, NOT SIX: he chose MARKED for a hand-typed bill, a bill made from a delivery invoice amount, a maintenance receipt, a blood test, a clinic visit whose date has passed, and a resident with no profile photo. Each saves exactly as it does today; what is added is that the record SAYS its document has not arrived, and that the gap can be listed. THE PRECEDENT IS ALREADY IN THE SYSTEM AND SHOULD BE COPIED RATHER THAN INVENTED: a donation receipt already shows 'not on Drive' until a retry files it (management/donations/actions.ts, donations/page.tsx), which is this same state under another name - read it before designing anything. TWO RULES THAT COME FROM HIS ANSWERS: a clinic visit is NOT marked before its date, because a visit booked for next week has nothing to attach; and the marker never blocks anything, because he ruled out constraints whose effect is to stop the shelter operating. THE REPORTING IS THE POINT, not the badge: the value is a list of records awaiting their evidence that somebody can work through, which is the same chasing queue #bphfl t6 was asked to produce for missing receipts. THE REPORTING IS t45, ANSWERED 2026-12-19: one list covering every marked type, not a per-screen flag. Build the marker so that list can be read off it in one query - if each record type carries its own ad-hoc flag, the list becomes six queries and a union. DATABASE HALF DONE 2026-12-19 (0577, #nodoc-marker): view records_awaiting_document and records_awaiting_document_counts, derived from the absence of a file, card-scoped by security_invoker; the app half (list, badge) is t45. Spec in docs/decisions/2026-12-19-awaiting-document-marker.md. **TICKED 2026-12-19: BOTH HALVES ARE BUILT AND SHIPPED.** The database half is 0577 (`records_awaiting_document`, `records_awaiting_document_counts`), the app half is t45, and the release record `docs/releases/2026-12-19-0-59-0.md` lists the Awaiting a document page in 0.59.0's own notes. **The one thing that was left in this task's tail - whether the ~1,000 imported bills with no photograph get marked - was never part of the build and is now t49**, because a decision buried in the tail of a task titled *build the marker* is a decision nobody reads.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t39",
-   "text": "Stop throwing away a record when its photo fails to store - the bill card and the community animal report",
-   "since": "2026-12-19",
-   "detail": "THE SAME FAULT IN TWO PLACES, FOUND DURING THE SESSION ITSELF, and he ruled on both: (1) src/app/api/bills/new/route.ts creates the inbox card, then files the photo, and DELETES THE CARD AGAIN if the photo fails (lines 37 and 45) - so the bill vanishes and the person starts over. HIS RULING: keep the card and mark it, saying its photo did not store, so nothing is silently lost. (2) reportAnAnimal() (services/report-animal/actions.ts:30-38) REFUSES THE WHOLE REPORT if a chosen photo cannot be stored - somebody reporting an injured dog loses the report over a failed upload. HIS RULING: the report is never lost; the photo is optional and its failure is reported, not fatal. NOT THE SAME AS A DISCONNECTED DRIVE, which #emhld t6 already handles by holding the file; this is a plain upload failure with storage working.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t40",
-   "text": "Remove the lock that stops a blood test report being added once the record is closed",
-   "since": "2026-12-19",
-   "detail": "HIS WORDS, 2026-12-19, answering the blood-test question with a correction rather than a choice: 'Remove the lock, this is another constraint of the system which will stop operations.' Today a file cannot be added at entry on a closed record (blood-tests/new/actions.ts:57, BloodTestForm.tsx:228), so a lab report that arrives a week after the numbers were typed has nowhere to go. A REPORT MAY BE ATTACHED AT ANY TIME, closed or not. Pair it with t38, which marks a test whose report has not arrived - the mark is useless if the report cannot then be attached.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t41",
-   "text": "Make the two maintenance receipt routes agree: both save without a photo, both mark it",
-   "since": "2026-12-19",
-   "detail": "Today 'add receipt photo' insists on a photo while 'type the amount' saves the same receipt without one (maintenance/[id]/MaintenanceBills.tsx:100, save_bill()). HIS RULING: marked, and BOTH ROUTES THE SAME. The important half is the agreement - the same receipt should not have two different rules depending on which button was pressed.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t42",
-   "text": "An adoption update needs words or a picture, not nothing - and a picture alone may be shared publicly",
-   "since": "2026-12-19",
-   "detail": "HIS OWN WORDING, 2026-12-19, and it is a THIRD shape the survey had not offered: 'It should be either, an update could just be a video or photo with no words or it could be just words or could be both.' So: AT LEAST ONE OF words or a photo/video, and an empty update is refused. TWO THINGS FOLLOW, both answered: (1) today a public share requires WORDS, and that comes out - a picture-only update may be shared, with staff approval before publishing unchanged; (2) the website form and the signed-in adopter path stop disagreeing - today the anonymous form insists on words (lib/website-updates/form.ts:51-53) while a signed-in adopter may send a photo alone, and the same rule applies to both, so an adopter sending one photo from their phone is accepted either way.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t43",
-   "text": "Merch product and shop link photos become REQUIRED - the one new refusal in the whole session",
-   "since": "2026-12-19",
-   "detail": "HE OVERRULED THE RECOMMENDATION OF OPTIONAL, 2026-12-19, on the reasoning that a product with no picture does not sell. THIS IS THE ONLY ANSWER THAT MAKES A FORM START REFUSING, which is why it is its own task and not part of t38. THREE THINGS IT NEEDS, and the first is the one that will bite: COUNT THE EXISTING ROWS FIRST - a product listed today with no photo breaks the new rule the moment it is saved again, so decide whether they are fixed, hidden or grandfathered before the rule ships. It needs a RELEASE NOTE, because a form that starts refusing is something people notice. And it is the trigger for t3: with a photo required, the merch product FORM must also be disabled while photo storage is unusable, or the shelter meets a form it cannot complete.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t44",
-   "text": "Investigate reading an emailed document's BODY TEXT to enrich the record, not just the attachment",
-   "since": "2026-12-19",
-   "detail": "RAISED BY LUTAN 2026-12-19, unprompted, while answering the medical-inbox question: 'we want to investigate optional ending of body text in an email to enrich the data, this could be things like the sender adds their phone number which we then add to the supplier details or they may add an explanation about the products'. DOCUMENT-FIRST APPLIED TO THE MESSAGE RATHER THAN THE ATTACHMENT, and the CLAUDE.md rules for that vision apply in full: do what can be done, SHOW what was done, and ASK about what was ambiguous rather than guessing - a phone number read out of an email is proposed, never written silently over a supplier's existing number. KEEP THE ORIGINAL TEXT, not only the values read off it, so a better model can be re-run over mail we already hold. AN INVESTIGATION, NOT A BUILD: say what can be read reliably from the mail we actually receive at bills@ and medical@ before designing anything.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t45",
-   "text": "ONE list of everything awaiting its evidence, filterable and searchable, covering all six marked record types - not six separate flags",
-   "since": "2026-12-19",
-   "detail": "ASKED AND ANSWERED 2026-12-19, when question 1 was re-asked at his request and the REPORTING half of the agenda - never put to him during the session - came out with it. He chose 'a list to work through' over a flag alone or a count, and then chose that ONE list covers ALL SIX marked types - bills, maintenance receipts, blood tests, clinic visits past their date, and residents with no profile photo - rather than the bills alone. HIS REASONING, as the option put it and he took it: one place to look, and one thing to build rather than six. OLDEST FIRST, because the point is chasing. IT HAS A SECOND CUSTOMER ALREADY, which is why it should not be built as a bills-only screen and then widened: #bphfl t6 was asked to produce a chasing queue of bills with no receipt from the payment-slip matching, and that is this list with one filter applied. ONE THING TO GET RIGHT IN t38 BECAUSE OF THIS, and it is a design constraint rather than a preference: the marker must be readable in ONE query across types. If each record type grows its own ad-hoc flag column, this list becomes a six-way union that nobody will keep in step as a seventh type is marked. NOT A COUNT ON THE HOME PAGE: he was offered that and did not take it. Do not add one unasked - a number nobody can act on is the thing he has objected to elsewhere. FILTERABLE AND SEARCHABLE, ADDED BY LUTAN 2026-12-19 in the same breath: 'Also the list needs to be filterable and searchable.' THAT IS WHAT MAKES IT USABLE RATHER THAN JUST TRUE, because one list of everything in the shelter awaiting a document is long by construction - a person chasing receipts does not want blood tests in the way. SO: filter by record type at least, and by date, and a search that finds a row by what the person actually remembers about it - a supplier, an animal's name, an amount. THE PATTERN IS ALREADY IN THE SYSTEM: the bills list has filters (#bbase gave it a no-supplier filter), and the backlog page he reads has exactly this shape - state chips to filter and a search box - so neither needs inventing. IT IS ONE ROW OF #rvhub, FILED THE SAME DAY: he asked whether all of this should be a REVIEW HUB, and this missing-document list is one of the eleven queues that hub gathers. NOT BLOCKED BY IT - the list is wanted either way - but build it so the hub can read a count off it without a second query, and put the filters and the search where the hub can reuse them rather than inventing its own.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t46",
-   "done": "2026-12-19",
-   "since": "2026-12-19",
-   "text": "Say whether old imported bills with no photo belong on the awaiting-document list: (a) leave them off as history, RECOMMENDED, or (b) list them all",
-   "detail": "Raised by PR #2535 (docs/decisions/2026-12-19-awaiting-document-marker.md). The old bills are loaded without photos, so roughly 1,000 would be marked on day one and bury the live ones. (a) stamps an imported bill as history and the view skips it, which needs a small migration; settle before t45's list is built."
-  },
-  {
-   "id": "t47",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Give the missing-documents list a way in for someone who holds no bills card",
-   "detail": "PR #2551 built /awaiting-documents and its page opens for anyone who can read one of the six types, but the only link to it sits beside the All bills filters. A login holding a medical card alone can open the page and has no way to find it. The route registry names at most two activities and this page needs four, which is why it has no menu entry. Also left by that stream: Thai wording, the manual topic and the browser console were not looked at.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t48",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Count shop products and links with no photo on production, with the read-only query in docs/decisions/2026-12-19-merch-and-shop-photos-required.md",
-   "detail": "The new rule leaves old rows alone (the planner's recommendation, told to Lutan), so this says how many still ask for a photo. Dev had 4 products, 2 without one. The same PR did not drive a real photo upload on a new shop link, or a phone width."
-  },
-  {
-   "id": "t49",
-   "since": "2026-12-19",
-   "text": "Say whether the ~1,000 imported bills with no photograph are marked as awaiting a document, before stamping anything",
-   "detail": "**ANSWERED BY LUTAN THE SAME DAY IT WAS ASKED, 2026-12-19: option (a), stamp the imports as history, so they are never marked.** **NOTHING LEFT TO DECIDE. The build is `#blimp` t56**, not here, because the stamp has to be in place before the load runs and it is the import that has to apply it - a task sitting on `#nodoc` is not read by the stream doing the import. The question itself was lifted out of t38's tail earlier the same day, which is the only reason it survived t38 being ticked. **The options it carried, for the record:** (a) stamp the imports as history - chosen; (b) mark them all and live with a list of about a thousand; (c) mark only those after a date he picks. **The reason the recommendation was (a):** the Awaiting a document page shipped in 0.59.0 and the import has not run yet, so marking every imported bill would swamp the page on day one and stop it doing its real job - spotting the record whose document genuinely is coming.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t50",
-   "since": "2026-12-20",
-   "text": "Follow each add-file button on the missing-documents list to its page and show that the page opens",
-   "detail": "Left by PR #2566, 2026-12-20: the dev logins it drove had no rows with a button. Seed one row per record type and press each as a login holding exactly the card that shows the button (addLinkFor in src/lib/awaiting/access.ts).",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t51",
-   "since": "2026-12-20",
-   "text": "Widen the Search box beside the date filters on the missing-documents list at phone width",
-   "detail": "Seen by PR #2566 at 390 px; it comes from #2551.",
-   "done": "2026-12-20"
-  },
-  {
-   "id": "t52",
-   "text": "Show the waiting count on a bill that already has a photo and also has a further page being held",
-   "detail": "Left by PR #2580: the bill list asks only for bills with no photo.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t53",
-   "done": "2026-12-22",
-   "since": "2026-12-21",
-   "text": "When Google answers slowly, the app thinks Drive is fine for a minute, so the line saying a page is being kept can be missing",
-   "detail": "Found by PR #2602: the storage check counts an answer slower than 3 seconds as working and remembers it for a minute. See docs/decisions/2026-12-21-held-pages-on-bills.md, which also lists receipts and vet visits as lists nobody has checked for the same gap."
-  },
-  {
-   "id": "t54",
-   "text": "Keep the emailed body text on the card (option A): answer A, B or C",
-   "done": "2026-12-21"
   }
  ],
  "pigrw": [
@@ -2725,28 +2347,7 @@
    "text": "Confirm a nightly run is green on dev and production, after t7",
    "state": "event",
    "since": "2026-12-19",
-   "detail": "READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
-  }
- ],
- "pubfm": [
-  {
-   "id": "t1",
-   "text": "Send the acting shelter from both public forms, and refuse plainly when there is none",
-   "detail": "src/app/services/report-animal/actions.ts and src/app/services/sterilisation/actions.ts each build their own signed-out client with no x-shelter-id header. Use requestShelterHeaders / actingShelterId (src/lib/supabase/shelter-header.ts, acting-shelter.ts). Keep the signed-out role: it is deliberate. In the sterilisation form the same client also reads the site content before saving, so check that read too.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t2",
-   "text": "Prove both forms on dev by submitting each and reading the row back, then add a check that fails when a public form sends no shelter",
-   "detail": "scripts/check-public-views.mjs tests the animal_reports insert but sends the header itself, so it passes while the app's own form fails. The guard must look at the app's client, not the script's.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Establish on production whether reports or sign-ups were lost, from counts by date only",
-   "detail": "Counts only, no names or contact details. NOT YET TESTED ON PRODUCTION: the conclusion is from the code and from a failed insert on dev. A refused submission stores no row, so logs may be the only trace."
+   "detail": "READ 2026-12-26: green on 22, 23 and 24 December, red on 25 December for one function, record_intake(), which had lost its owner in 0634. 0638 repaired it and is on production, so the next run should be green. || READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
   }
  ],
  "slgap": [
@@ -2801,7 +2402,7 @@
    "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time IN PROGRESS: Lutan reported on 2026-12-23 that he is working through the spreadsheet. Do not chase it.",
    "state": "lutan",
    "since": "2026-12-20",
-   "detail": "THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine."
+   "detail": "SINCE 2026-12-26 HE IS MATCHING FIRST, in slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop: every slip and bill grouped by what was bought, his typed matches, and suggestions. The slips left with no bill after that are the ones this task sorts; v3 already groups the ones that look personal, are transfers or are regular pay. Salary slips stay out of the system. || THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine."
   },
   {
    "id": "t9",
@@ -3241,9 +2842,9 @@
   {
    "id": "t1",
    "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
-   "state": "buildable",
+   "state": "event",
    "since": "2026-12-26",
-   "detail": "runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure. BUILT 2026-12-26 (claude/hdfls-ok): code and tests done; still open until production shows OK with nothing waiting after the next release (Lutan's deploy)."
+   "detail": "WAITS FOR THE NEXT RELEASE: merged in PR #2810. || runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure. BUILT 2026-12-26 (claude/hdfls-ok): code and tests done; still open until production shows OK with nothing waiting after the next release (Lutan's deploy)."
   }
  ],
  "pdunt": [
