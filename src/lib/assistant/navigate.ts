@@ -11,6 +11,11 @@ import { defaultLocale } from "@/lib/i18n/locales";
 
 export type NavPage = {
   path: string;
+  /** Where it opens when that is more than the path (a queue carries its filter). */
+  href?: string;
+  /** A hand-written job or queue entry's stable id (#ainav t5); absent on a page. */
+  id?: string;
+  kind?: "page" | "job" | "queue";
   /** The page's own title in every language the app has, by locale, from the registry's label. */
   labels: Record<string, string>;
   /** Everyday words for it, in any language: phrases, lower case. */
@@ -110,7 +115,7 @@ export function navigateRequest(
     if (best === 0) continue;
     if (p.isForm) best += wantForm ? 15 : -1000;
     else if (wantForm) best -= 5;
-    if (best >= MIN_SCORE) scored.push({ option: { href: p.path, label: p.labels[locale] || p.labels[defaultLocale] || p.path }, score: best });
+    if (best >= MIN_SCORE) scored.push({ option: { href: p.href ?? p.path, label: p.labels[locale] || p.labels[defaultLocale] || p.path }, score: best });
   }
 
   scored.sort((a, b) => b.score - a.score || a.option.href.localeCompare(b.option.href));

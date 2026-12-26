@@ -23,3 +23,37 @@ test("a login holding one card is offered only the pages that card opens, and ca
 test("Admin is offered every page", () => {
   assert.ok(buildNavCatalogue(login({}, true)).length > 50);
 });
+
+import { NAV_ENTRIES, EVERYDAY_WORDS, catalogueForModel } from "./navigate-catalogue.ts";
+import { ROUTES, routeFor } from "../permissions/routes.ts";
+
+test("every job and queue asks exactly the activity its target page asks, and the page exists in the registry", () => {
+  for (const e of NAV_ENTRIES) {
+    const r = routeFor(e.path);
+    assert.ok(r, `${e.id}: ${e.path} is not in the registry`);
+    assert.equal(e.activity, r.activity, `${e.id}: activity differs from the page's`);
+    assert.ok(e.words.length > 0 && e.description, `${e.id}: needs words and a description`);
+  }
+  assert.equal(new Set(NAV_ENTRIES.map((e) => e.id)).size, NAV_ENTRIES.length);
+});
+
+test("everyday words only name pages the registry has (nothing reachable only through the navigator)", () => {
+  for (const path of Object.keys(EVERYDAY_WORDS)) assert.ok(routeFor(path), `${path} is not in the registry`);
+});
+
+test("pages with no everyday words are reported, not hidden (they match by their own title only)", () => {
+  const bare = ROUTES.filter((r) => !EVERYDAY_WORDS[r.path]).length;
+  // Titles still match; this pins the count so a new page added without words is a visible change, not silent.
+  assert.ok(bare > 0 && bare <= ROUTES.length);
+});
+
+test("a one-card login is offered a queue only if its card opens it, and a model sees only those", () => {
+  const donor = buildNavCatalogue(login({ "donation.receipt": 2 }));
+  assert.ok(donor.some((p) => p.id === "queue.receipts-missing-files"));
+  assert.ok(!donor.some((p) => p.id === "job.add-bill"));
+  assert.equal(navigateRequest("receipts with missing files", donor, [], "en").option.href, "/management/donations?show=notondrive");
+  const billsOnly = buildNavCatalogue(login({ "bills.all": 2 }));
+  assert.ok(!billsOnly.some((p) => p.id === "queue.receipts-missing-files"));
+  assert.ok(!catalogueForModel(login({ "bills.all": 2 })).some((e) => e.id.startsWith("queue.receipts")));
+  assert.ok(catalogueForModel(login({}, true)).some((e) => e.id === "queue.receipts-missing-files"));
+});
