@@ -14,6 +14,10 @@
   "compatibility_date": "2026-09-19",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  // Off since 0.61.1: Cloudflare refuses a source map over 60 MiB and ours reached 60.4, which refused the whole deploy (code 10021).
+  // Wrangler has sent them by default since 4.150. Almost all of it is a copy of OpenNext's already-minified handler, so little is
+  // lost: Cloudflare's logs name less exact lines (docs/decisions/2026-12-26-worker-source-maps-off.md).
+  "upload_source_maps": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
