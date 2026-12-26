@@ -402,6 +402,8 @@ const th: Dictionary = {
   },
 
   appHome: {
+    gettingStarted: "เริ่มต้นใช้งาน",
+    seeAllSteps: "ดูขั้นตอนการตั้งค่าทั้งหมด",
     groupsLabel: "เลือกงาน",
     myJob: "งานของฉัน",
     coveringUntil: (date: string) => `ทำหน้าที่แทนถึง ${date}`,

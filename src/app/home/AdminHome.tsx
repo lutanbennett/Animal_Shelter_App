@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { emptyAssistantContext, loadAssistantContext } from "@/lib/assistant/data";
 import { can, type Permissions } from "@/lib/permissions/can";
+import { loadSetupFacts } from "@/lib/onboarding/facts";
+import { nextStep, setupSteps } from "@/lib/onboarding/steps";
 import { HUBS } from "@/lib/permissions/routes";
 
 /**
@@ -20,9 +22,32 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
   const { t } = await getT();
   const supabase = await createClient();
   const context = can(perms, "assistant.ask") ? await loadAssistantContext(supabase, perms) : emptyAssistantContext();
+  // Getting started (#wlcme t1): worked out on each load from the same steps as Settings → Set up your shelter, stored nowhere.
+  const steps = setupSteps(await loadSetupFacts(), perms);
+  const essential = steps.filter((x) => x.required);
+  const doneCount = essential.filter((x) => x.state === "done").length;
+  const next = nextStep(steps);
+  const nextDef = next ? steps.find((x) => x.key === next) : null;
+  const setupWords = t.admin.setup;
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-2xl font-semibold text-foreground">{t.appHome.pageTitle}</h1>
+
+      {essential.length > 0 && doneCount < essential.length ? (
+        <section aria-label={t.appHome.gettingStarted} data-testid="getting-started" className="flex max-w-2xl flex-col gap-2 rounded-lg border-2 border-primary bg-surface p-4">
+          <h2 className="font-semibold text-foreground">{t.appHome.gettingStarted}</h2>
+          <p className="text-sm font-medium text-foreground">{setupWords.progress(doneCount, essential.length)}</p>
+          {nextDef ? (
+            <p className="text-sm text-foreground">
+              {setupWords.next}:{" "}
+              <Link href={nextDef.key === "drive" || nextDef.key === "calendar" ? "/admin" : nextDef.href} className="font-medium text-primary underline">
+                {setupWords.steps[nextDef.key].title}
+              </Link>
+            </p>
+          ) : null}
+          <Link href="/admin/setup" className="self-start text-sm font-medium text-primary underline">{t.appHome.seeAllSteps}</Link>
+        </section>
+      ) : null}
 
       <Suspense fallback={null}>
         <DriveStatus connectHref="/admin/google-connection" onlyWhenBroken />
