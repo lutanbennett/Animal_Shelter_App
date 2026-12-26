@@ -78,3 +78,39 @@ export function indexBills(bills) {
   }
   return ix;
 }
+
+// ---- Direct mode (#blimp t72): the photos in the Pending folder (electricity, water, held bills) carry their own bill date and amount in
+// the matches file, and their loads have no "rows" file, so the bill is found by that date and amount alone. ----
+
+/** A matches-file date as the database holds it: dd/mm/yyyy (day), mm/yyyy (month) or yyyy (year). */
+export function sheetDateKey(text) {
+  const t = String(text ?? "").trim();
+  let m;
+  if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t))) return { precision: "day", value: `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` };
+  if ((m = /^(\d{1,2})\/(\d{4})$/.exec(t))) return { precision: "month", value: `${m[2]}-${m[1].padStart(2, "0")}-01` };
+  if (/^\d{4}$/.test(t)) return { precision: "year", value: `${t}-01-01` };
+  return null;
+}
+
+/** Photos of the matches file whose folder is exactly `folder` and that carry a date and an amount: [{ photo, date, amount, status, shop }]. */
+export function directPhotos(matchesCsv, folder = "Pending") {
+  const [head, ...rest] = parseCsv(matchesCsv);
+  const col = (n) => head.indexOf(n);
+  return rest.filter((r) => r.length > col("why") && r[col("folder")] === folder).map((r) => ({ photo: r[col("photo")], date: r[col("bill date")], amount: r[col("bill amount")], status: r[col("bill status")], shop: r[col("shop")] }));
+}
+
+/** One photo -> one bill by its own date and amount: [{ bill }] or [{ reason: "noBill"|"ambiguous", candidates }]. Never guesses. */
+export function resolveDirect({ date, amount }, billIndex) {
+  const d = sheetDateKey(date);
+  if (!d || amount === "" || !Number.isFinite(Number(amount))) return [{ reason: "noBill", candidates: 0 }];
+  const found = billIndex.get(billKey(d.precision, d.value, amount)) ?? [];
+  if (found.length === 1) return [{ bill: found[0] }];
+  return [{ reason: found.length ? "ambiguous" : "noBill", candidates: found.length }];
+}
+
+/** CSV text for the photos that could not be placed on exactly one bill. rows: [{ photo, folder, date, amount, reason, candidates, shop }]. */
+export function unmatchedCsv(rows) {
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const head = ["photo", "folder", "bill date on the receipt", "amount on the receipt", "why not placed", "bills that fit", "shop"];
+  return "\uFEFF" + [head, ...rows.map((r) => [r.photo, r.folder, r.date, r.amount, r.reason === "ambiguous" ? "several bills fit" : r.reason === "noRow" ? "no import row" : "no bill fits (not loaded yet, or date/amount differ)", r.candidates ?? 0, r.shop])].map((r) => r.map(q).join(",")).join("\r\n") + "\r\n";
+}

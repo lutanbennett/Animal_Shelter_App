@@ -733,7 +733,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Opens for a login holding any one subject's card; the page and the database function ask the subject's own card again.
     activity: "reports.expenses",
     level: "read",
-    anyOf: [{ activity: "resident.record", level: "read" }, { activity: "medical.visits", level: "read" }, { activity: "medical.blood_tests", level: "read" }, { activity: "stock.delivery" }, { activity: "donation.receipt" }],
+    anyOf: [{ activity: "resident.record", level: "read" }, { activity: "medical.visits", level: "read" }, { activity: "medical.blood_tests", level: "read" }, { activity: "stock.delivery" }, { activity: "donation.receipt" }, { activity: "bills.all" }],
     icon: LayoutDashboard,
     label: (t) => t.nav.explorer,
     device: "any",

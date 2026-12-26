@@ -15,6 +15,7 @@ import { exitWith } from "./lib/exit.mjs";
 import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { checkEnvironment } from "./lib/drive-move-guards.mjs";
+import { planLoadedBillPhoto } from "./lib/bill-refile-plan.mjs";
 // Copies of billFolderPath() and billAttachmentDate() in src/lib/bills/date-precision.ts (that file imports through the @ alias, which plain node cannot load). Keep in step.
 const billFolderPath = (c) => c.date_precision === "day" && c.bill_date ? [c.bill_date.slice(0, 4), c.bill_date.slice(0, 7)] : c.date_precision === "month" && c.bill_period ? [c.bill_period.slice(0, 4), c.bill_period.slice(0, 7)] : c.date_precision === "year" && c.bill_period ? [c.bill_period.slice(0, 4)] : ["Undated"];
 const billAttachmentDate = (c) => (c.date_precision === "day" ? c.bill_date : null);
@@ -97,6 +98,29 @@ async function main() {
       await q(`update attachments set date_taken = ${day ? lit(day) : "null"} where id = ${lit(r.id)}`);
     }
   }
+  // LOADED BILLS (#bldat t7): owner_type bill, filed under Finances/Bills/<path>. Any current folder is compared with the one the date now asks for.
+  const loaded = await q(`select a.id, a.drive_file_id, o.bill_date::text, o.bill_period::text, o.date_precision from attachments a join bills o on o.id = a.owner_id where a.owner_type = 'bill' and a.drive_file_id is not null and o.voided_at is null`);
+  const tally = { move: 0, right: 0, skip: 0, unreadable: 0 };
+  for (const r of loaded) {
+    let f;
+    try { f = await drive(`/files/${r.drive_file_id}?fields=id,name,parents`); } catch (e) { console.log(`  bill ${r.id}: cannot read file (${e.message.slice(0, 80)})`); tally.unreadable++; continue; }
+    const parent = f.parents?.[0];
+    const chain = [];
+    let cur = parent;
+    for (let i = 0; cur && i < 6; i++) { const d = await drive(`/files/${cur}?fields=id,name,parents`); if (d.name === "Bills") break; chain.unshift(d.name); cur = d.parents?.[0]; if (!cur) { chain.length = 0; chain.push("?outside Bills"); } }
+    if (chain[0]?.startsWith("?")) { console.log(`  bill ${r.id}: not under a Bills folder: left alone`); tally.unreadable++; continue; }
+    const plan = planLoadedBillPhoto(r, chain);
+    tally[plan.action]++;
+    if (plan.action === "right") { continue; }
+    console.log(`  bill ${r.id}: Bills/${chain.join("/")} -> Bills/${plan.target.join("/")}  [${plan.action}: ${plan.why}]`);
+    if (plan.action !== "move" || !APPLY) continue;
+    let dest = await findOrCreate(await findOrCreate(root, "Finances"), "Bills");
+    for (const seg of plan.target) dest = await findOrCreate(dest, seg);
+    await drive(`/files/${f.id}?addParents=${dest}&removeParents=${parent}&fields=id`, { method: "PATCH", body: "{}" });
+    const day = r.date_precision === "day" ? r.bill_date : null;
+    await q(`update attachments set date_taken = ${day ? lit(day) : "null"} where id = ${lit(r.id)}`);
+  }
+  console.log(`Loaded bills: ${APPLY ? "moved" : "would move"} ${tally.move}; right already ${tally.right}; undated, left ${tally.skip}; unreadable ${tally.unreadable}.`);
   console.log(`${APPLY ? "Moved" : "Would move"} ${moved}; already in place ${ok}; unreadable/skipped ${skipped}.`);
   return 0;
 }

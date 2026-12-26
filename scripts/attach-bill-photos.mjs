@@ -3,6 +3,10 @@
 //
 //   node scripts/attach-bill-photos.mjs --env uat|production --as <email> --matches <photo-matches csv> --import <import.csv> --rows <import.csv.rows.csv>
 //        --photos <folder of the photos> [--limit N] [--apply]
+//   DIRECT mode, for the electricity, water and held-back photos (#blimp t72), which carry their own date and amount in the matches file:
+//   node scripts/attach-bill-photos.mjs --env production --as <email> --direct [--folder Pending] --matches <photo-matches csv> --photos <the Pending folder>
+//        [--unmatched-list <path with PERSONAL-DATA in it>] [--apply]
+//   --unmatched-list writes the photos that fit no bill, or several, for a person to check. A voided bill never receives a photo.
 //
 // Without --apply nothing is written and nothing is uploaded: it reads the database and prints, per photo, would-attach / already attached /
 // no bill found / ambiguous / photo missing (counts only; names stay on this PC). With --apply, per photo and per bill:
@@ -12,25 +16,27 @@
 //   3. an attachments row (owner_type bill, purpose bill) is inserted, as record_attachment() would, date_taken the bill's day only when known.
 // A failed insert trashes the uploaded file. A photo is moved into a "Done" folder beside its own folder only when EVERY bill it belongs to has it.
 // Safe to run again: a bill that already holds a photo of that original name is "already attached" and gets nothing.
-import { readFileSync, existsSync, mkdirSync, renameSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { shelterDriveAccount, driveOn } from "./lib/shelter-drive.mjs";
-import { parseCsv, matchedPhotos, importRowsBySheetBill, resolvePhoto, indexBills } from "./lib/bill-photo-match.mjs";
+import { parseCsv, matchedPhotos, importRowsBySheetBill, resolvePhoto, indexBills, directPhotos, resolveDirect, unmatchedCsv } from "./lib/bill-photo-match.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const val = (f) => argv.flatMap((a, i) => (a === f && argv[i + 1] !== undefined ? [argv[i + 1]] : []))[0];
 const apply = argv.includes("--apply");
+const direct = argv.includes("--direct");
 const limit = val("--limit") ? Number(val("--limit")) : Infinity;
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const say = (o) => console.log(JSON.stringify(o, null, 2));
 const die = (m, c = 2) => { say({ ok: false, error: m }); return exitWith(c); };
 
 if (!["uat", "production"].includes(envName)) await die("--env uat or --env production is required.");
-for (const f of ["--as", "--matches", "--import", "--rows", "--photos"]) if (!val(f)) await die(`${f} is required.`);
+for (const f of direct ? ["--as", "--matches", "--photos"] : ["--as", "--matches", "--import", "--rows", "--photos"]) if (!val(f)) await die(`${f} is required.`);
+if (val("--unmatched-list") && !/PERSONAL-DATA/.test(val("--unmatched-list"))) await die("--unmatched-list must have PERSONAL-DATA in its path (the list names receipts; it never goes in git).");
 const env = loadEnv(envName);
 const wrong = wrongDatabase(envName, env.NEXT_PUBLIC_SUPABASE_URL);
 if (wrong) await die(wrong);
@@ -49,11 +55,16 @@ try {
   const [actor] = await query(`select id from auth.users where lower(email) = lower(${q(val("--as"))})`);
   if (!actor) throw new Error("No user with the email given to --as in this database.");
 
-  const photos = matchedPhotos(readFileSync(val("--matches"), "utf8")).slice(0, limit);
-  const rowsBySheet = importRowsBySheetBill(readFileSync(val("--rows"), "utf8"));
-  const imp = parseCsv(readFileSync(val("--import"), "utf8"));
-  const head = imp[0].map((h) => h.trim());
-  const importRows = imp.slice(1).map((r) => ({ date: r[head.indexOf("date")], amount: r[head.indexOf("amount")] }));
+  // Direct mode (--direct [--folder Pending]): the photos carry their own date and amount, so no import/rows files are needed.
+  const photos = (direct ? directPhotos(readFileSync(val("--matches"), "utf8"), val("--folder") ?? "Pending") : matchedPhotos(readFileSync(val("--matches"), "utf8"))).slice(0, limit);
+  let rowsBySheet = null, importRows = null;
+  if (!direct) {
+    rowsBySheet = importRowsBySheetBill(readFileSync(val("--rows"), "utf8"));
+    const imp = parseCsv(readFileSync(val("--import"), "utf8"));
+    const head = imp[0].map((h) => h.trim());
+    importRows = imp.slice(1).map((r) => ({ date: r[head.indexOf("date")], amount: r[head.indexOf("amount")] }));
+  }
+  const unmatched = [];
 
   const bills = await query(`select id, date_precision as precision, bill_date::text, bill_period::text, amount::float as amount from bills where shelter_id = ${q(shelter)} and voided_at is null`);
   const billById = new Map(bills.map((b) => [b.id, b]));
@@ -81,9 +92,11 @@ try {
   }
 
   const count = { photos: photos.length, photoMissing: 0, wouldAttach: 0, attached: 0, alreadyAttached: 0, noBillFound: 0, ambiguous: 0, noImportRow: 0, photosFullyDone: 0, photosLeft: 0, movedToDone: 0, failed: 0 };
-  for (const { photo, billNo } of photos) {
+  for (const p of photos) {
+    const { photo } = p;
     const path = join(val("--photos"), photo);
-    const results = resolvePhoto(billNo, rowsBySheet, importRows, billIndex);
+    const results = direct ? resolveDirect(p, billIndex) : resolvePhoto(p.billNo, rowsBySheet, importRows, billIndex);
+    for (const r of results) if (r.reason) unmatched.push({ photo, folder: direct ? (val("--folder") ?? "Pending") : "Matched", date: p.date ?? "", amount: p.amount ?? "", reason: r.reason, candidates: r.candidates, shop: p.shop ?? (p.billNo ? `sheet bill ${p.billNo}` : "") });
     const present = existsSync(path);
     if (!present) count.photoMissing++;
     let complete = present;
@@ -121,7 +134,8 @@ try {
       }
     } else count.photosLeft++;
   }
-  say({ ok: true, env: envName, applied: apply, account: account?.account ?? "not opened on a dry run", ...count,
+  if (val("--unmatched-list")) writeFileSync(val("--unmatched-list"), unmatchedCsv(unmatched));
+  say({ ok: true, env: envName, mode: direct ? "direct" : "matched", unmatchedListed: val("--unmatched-list") ? unmatched.length : "not asked for (--unmatched-list <file with PERSONAL-DATA in its path>)", applied: apply, account: account?.account ?? "not opened on a dry run", ...count,
     note: apply ? "A photo moves to a Done folder beside its own folder only when every bill it belongs to holds it." : "Dry run: nothing uploaded, nothing written, no file moved. photosFullyDone is what a real run would move to Done only if it also attached the wouldAttach ones." });
   await exitWith(0);
 } catch (e) {
