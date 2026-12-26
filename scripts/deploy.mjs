@@ -605,7 +605,16 @@ if (pushSecrets) {
   wrangler(["secret", "bulk", "--env", envName], { input: JSON.stringify(secrets) });
 }
 
-wrangler(deployArgs);
+// #cfsiz t1: let Wrangler bundle (dry run), re-print that bundle in utf8 without spare spacing, then
+// upload the re-printed file as it is. Same config and bindings; only the bundle's text differs.
+const shrunkDir = join(process.cwd(), ".open-next", "worker-shrunk");
+wrangler([...deployArgs, "--dry-run", "--outdir", shrunkDir]);
+{
+  const { shrinkWorker } = await import("./lib/shrink-worker.mjs");
+  const r = await shrinkWorker(join(shrunkDir, "index.js"));
+  console.log(`deploy: worker bundle re-printed: ${(r.before / 1024).toFixed(0)} KiB -> ${(r.after / 1024).toFixed(0)} KiB`);
+}
+wrangler(["deploy", join(shrunkDir, "index.js"), "--no-bundle", ...deployArgs.slice(1)]);
 
 await announce();
 
