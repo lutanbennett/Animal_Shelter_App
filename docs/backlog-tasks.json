@@ -2993,8 +2993,7 @@
   {
    "id": "t3",
    "text": "Show the size and what grew at every deploy; warn at 48 MB, stop to review at 56 MB. A new library states its size first",
-   "state": "buildable",
-   "since": "2026-12-26"
+   "done": "2026-12-26"
   },
   {
    "id": "t4",
