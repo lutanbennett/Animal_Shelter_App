@@ -1014,6 +1014,13 @@
    "since": "2026-12-10",
    "done": "2026-12-12",
    "detail": "TICKED 2026-12-12: both halves are concluded. The measurement was taken on 2026-12-10, and the conversion it asked for is in the converter - scripts/bills-import-convert.mjs line 61, 'dd/mm/yyyy -> yyyy-mm-dd when it is a real day; month-only, year-only, not legible and dd/mm pass as the importer reads them'. Nothing was left to do and it had been reading as outstanding work."
+  },
+  {
+   "id": "t7",
+   "text": "Check the bill photos after a date correction: up to 14 may still be filed under the old month in Drive. Make the re-file tool look at photos on loaded bills too, dry run first",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. scripts/bills-refile-by-bill-date.mjs reads only bills that came through the inbox (its OWNERS map), so it sees 1 of the 759 bill photos. MEASURED on production the same day: 14 corrected bills have a photo whose recorded month differs from the bill's month now, or has none recorded. Some of those may be bills with only a month or a year, whose folder is right, so the dry run settles the real number. Moving the files needs Lutan's yes on its counts."
   }
  ],
  "blimp": [
@@ -1438,7 +1445,8 @@
    "text": "Finish the residual held-back bills (the 20 marked needs search, the 21 untouched, and the blank cash sales): do this as batch 3, after the known payment slips have been aligned to the existing data and only a small number of slips remain",
    "state": "event",
    "since": "2026-12-25",
-   "detail": "ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is not yet a task of its own. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo."
+   "detail": "ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
+   "blockedBy": "slgap.t11"
   },
   {
    "id": "t71",
@@ -2414,6 +2422,20 @@
    "text": "Use the slip reading in the match: docs/decisions/2026-12-20-slip-reader.md reports that Kbank's three-letter code in the transaction id (last two letters QR, PM, PP, OR, TF) sorts the slips by kind, and that 6 slips have no payee, 2 no date and 3 no transaction id; the match should treat those as questions, not guesses",
    "since": "2026-12-20",
    "done": "2026-12-20"
+  },
+  {
+   "id": "t11",
+   "text": "Load Lutan's matches from the v3 sheet: one slip can go on several bills and several slips on one bill. Dry run first, and load only on his yes to the counts",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. THE SHEET: slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop, tab 'Slips and bills'. Only the MATCH column counts; the suggested column is ours and is never loaded. He types '192 & 200' for one slip on two bills, and '793 (Part)' on each slip that pays part of one bill. The two hidden columns at the far right hold the slip's md5 and the bill's id: use those, never the bill number alone. scripts/load-slips.mjs puts a slip on one bill only and treats a slip already on any bill as done, so it needs changing. The database already allows it: one attachment row per bill, the same slip_ref, with slip_ref_both_reason filled in (0590). Check that each group adds up and list the ones that do not. Skip salary slips, and leave slips already filed as they are. The files that built the sheet are in .local/slip-match-PERSONAL-DATA/v3-builder/ of the main checkout."
+  },
+  {
+   "id": "t12",
+   "text": "Move the 100 THB bike fuel slip of 30 September 2026 from bill 858 to bill 841 on production, as Lutan matched it. Dry run first",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. The numbers are the sheet's bill numbers, not the system's: the hidden columns of the v3 sheet hold the real ids. The slip's note says 'LCA fuel-bike 23/9/26' and bill 841 is dated 23 September 2026; bill 858 is dated 30 September and reads only 'Items x 5'."
   }
  ],
  "pimem": [
