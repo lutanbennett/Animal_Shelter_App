@@ -211,8 +211,7 @@
    "state": "buildable",
    "text": "The navigator's catalogue is generated from the nav registry, so nothing can be reachable only through the navigator",
    "since": "2026-12-22",
-   "detail": "This item's own caveat says a navigator must not be the only way in; generating the catalogue from the same registry the menu draws from makes that structural instead of a promise, because the two cannot drift. It also depends on the registry existing, which is #nvsix t1. WAITS FOR #gotxt t1 (Lutan's yes, 2026-12-26), which builds the list of pages from the menu without AI: reuse that list here, do not build a second one.",
-   "blockedBy": "gotxt.t1"
+   "detail": "This item's own caveat says a navigator must not be the only way in; generating the catalogue from the same registry the menu draws from makes that structural instead of a promise, because the two cannot drift. It also depends on the registry existing, which is #nvsix t1. WAITS FOR #gotxt t1 (Lutan's yes, 2026-12-26), which builds the list of pages from the menu without AI: reuse that list here, do not build a second one."
   }
  ],
  "slow5": [
@@ -3441,23 +3440,19 @@
   {
    "id": "t1",
    "text": "Teach the text assistant to recognise pages and jobs, in English and Thai, from the menu's own list plus the everyday words people use for each page",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "For example 'invoice' for bills. A new page is picked up from the menu's list automatically by its name; add a check that lists pages with no everyday words. Read src/lib/review/queues.ts first: it already holds queues with an address and the activity each needs. A sentence today's parser understands must win over a page match."
+   "detail": "For example 'invoice' for bills. A new page is picked up from the menu's list automatically by its name; add a check that lists pages with no everyday words. Read src/lib/review/queues.ts first: it already holds queues with an address and the activity each needs. A sentence today's parser understands must win over a page match.",
+   "done": "2026-12-26"
   },
   {
    "id": "t2",
    "text": "Take the person there: one clear match opens; several show up to three to choose from; none says so and points to the menu",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "blockedBy": "gotxt.t1"
+   "done": "2026-12-26"
   },
   {
    "id": "t3",
    "text": "Check it with 40 real sentences in both languages and record how many go to the right place",
    "state": "buildable",
    "since": "2026-12-26",
-   "blockedBy": "gotxt.t2",
    "detail": "Keep the sentences, so the AI can be measured on the same ones later."
   }
  ]

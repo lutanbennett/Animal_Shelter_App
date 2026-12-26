@@ -1,3 +1,4 @@
+  "Assistant: on the home page, type where you want to go and it takes you there, like \"show me the bills\", \"add a bill\" or \"Panda's page\" (Thai works too). It only offers pages your cards open, and it opens a page without saving anything. The Thai wording has not been read by a Thai speaker.",
 /**
  * The release notes register, rendered at /releases and mailed to admins on
  * a major release (scripts/deploy.mjs → worker/release-mail.mjs).
