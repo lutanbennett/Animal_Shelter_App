@@ -8,6 +8,7 @@ import { can, type Permissions } from "@/lib/permissions/can";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { locales } from "@/lib/i18n/locales";
 import type { NavPage } from "./navigate";
+import { REVIEW_TILES, partOpens, type CountKey } from "@/lib/review/queues";
 
 /** Everyday words by path, English and Thai. Titles come from the registry; these are only what people say instead. */
 export const EVERYDAY_WORDS: Record<string, string[]> = {
@@ -36,7 +37,7 @@ export const EVERYDAY_WORDS: Record<string, string[]> = {
  */
 export type NavEntry = {
   id: string;
-  kind: "job" | "queue";
+  kind: "job";
   /** The page (registry path) it lands on. */
   path: string;
   /** Where it opens: the path plus any filter. */
@@ -55,9 +56,38 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   { id: "job.import-bills", kind: "job", path: "/bills/import", href: "/bills/import", activity: "bills.all", description: "Import bills from a file", labels: { en: "Import bills", th: "นำเข้าบิล" }, words: ["import bills", "upload bills", "นำเข้าบิล"], isForm: false },
   { id: "job.add-delivery", kind: "job", path: "/deliveries/new", href: "/deliveries/new", activity: "stock.delivery", description: "Record a delivery of stock that arrived", labels: { en: "Record a delivery", th: "บันทึกการส่งของ" }, words: ["record a delivery", "stock arrived", "food arrived", "ของมาส่ง"], isForm: true },
   { id: "job.weigh-animal", kind: "job", path: "/medical/weight", href: "/medical/weight", activity: "medical.weight", description: "Record an animal's weight", labels: { en: "Weigh an animal", th: "ชั่งน้ำหนักสัตว์" }, words: ["weigh an animal", "record a weight", "ชั่งน้ำหนัก"], isForm: false },
-  { id: "queue.receipts-missing-files", kind: "queue", path: "/management/donations", href: "/management/donations?show=notondrive", activity: "donation.receipt", description: "Donation receipts whose file is not on Drive; takes a financial year or date range", labels: { en: "Receipts with missing files", th: "ใบเสร็จที่ไม่มีไฟล์" }, words: ["receipts with missing files", "missing receipts", "receipts not on drive", "ใบเสร็จไม่มีไฟล์"], isForm: false },
-  { id: "queue.waiting-approval", kind: "queue", path: "/review", href: "/review", activity: "hub.waiting", description: "Everything waiting for someone to approve", labels: { en: "Waiting for approval", th: "รออนุมัติ" }, words: ["waiting for approval", "needs approving", "to approve", "รออนุมัติ"], isForm: false },
 ];
+
+/**
+ * Queues are NOT written here: they are the review hub's own table (`REVIEW_TILES`, with its `partOpens` rule), so the hub and the navigator
+ * cannot disagree on what a queue is or who may open it. Only the words for each are added, by count key. A test fails on a queue with none.
+ */
+export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[]; th?: string }> = {
+  "photos.residents": { en: "Resident photos to approve", words: ["resident photos to approve", "photos waiting", "approve photos"] },
+  "photos.who": { en: "People photos to approve", words: ["people photos to approve", "who photos"] },
+  "photos.events": { en: "Event photos to approve", words: ["event photos to approve"] },
+  "photos.projects": { en: "Project photos to approve", words: ["project photos to approve"] },
+  "website.drafts": { en: "Website drafts to approve", words: ["website drafts", "website to approve"] },
+  "text.review": { en: "Text to approve", words: ["text to approve", "wording to approve"] },
+  "medical.triage": { en: "Medical triage", words: ["triage", "medical triage", "sick animals"] },
+  "bills.review": { en: "Bills to review", words: ["bills to review", "bills waiting"] },
+  "bills.slips": { en: "Payment slips to match", words: ["payment slips", "slips to match"] },
+  "bills.no_supplier": { en: "Bills with no supplier", words: ["bills with no supplier", "bills missing a supplier"] },
+  "files.held": { en: "Files held back", words: ["held files", "files held back"] },
+  "uploads.staged": { en: "Uploads waiting", words: ["uploads waiting", "staged uploads"] },
+  "receipts.not_on_drive": { en: "Receipts with missing files", words: ["receipts with missing files", "missing receipts", "receipts not on drive"], th: "ใบเสร็จที่ไม่มีไฟล์" },
+  "adoption.news": { en: "Adoption news to approve", words: ["adoption news", "adopter updates"] },
+  "documents.awaiting": { en: "Documents awaiting", words: ["documents awaiting", "awaiting documents"] },
+  "translations.missing": { en: "Missing translations", words: ["missing translations"] },
+  "translations.proposed": { en: "Proposed translations", words: ["proposed translations", "translations to approve"] },
+  "translations.stale": { en: "Out-of-date translations", words: ["stale translations", "out of date translations"] },
+};
+
+/** Every queue the review hub defines that has a screen, as catalogue rows (before any card filtering). */
+export function queueEntries(): (NavEntryLike)[] {
+  return REVIEW_TILES.flatMap((t) => t.parts.filter((p) => p.href).map((p) => ({ part: p, ...QUEUE_WORDS[p.key] })));
+}
+type NavEntryLike = { part: (typeof REVIEW_TILES)[number]["parts"][number]; en: string; words: string[]; th?: string };
 
 const entryOpen = (perms: Permissions, e: NavEntry) => can(perms, e.activity as never, e.level as never);
 
@@ -82,6 +112,10 @@ export function buildNavCatalogue(perms: Permissions): NavPage[] {
     if (same) { same.id = e.id; same.kind = e.kind; same.words = [...same.words, ...e.words]; continue; }
     out.push({ path: e.path, href: e.href, id: e.id, kind: e.kind, labels: e.labels, words: e.words, isForm: e.isForm });
   }
+  for (const q of queueEntries()) {
+    if (!partOpens(perms, q.part)) continue;
+    out.push({ path: q.part.href!.split("?")[0].split("#")[0], href: q.part.href!, id: "queue." + q.part.key, kind: "queue", labels: { en: q.en, ...(q.th ? { th: q.th } : {}) }, words: [...q.words, ...(q.th ? [q.th] : [])], isForm: false });
+  }
   return out;
 }
 
@@ -90,6 +124,6 @@ export function catalogueForModel(perms: Permissions): { id: string; description
   const pages = buildNavCatalogue(perms);
   return pages.map((p) => {
     const e = NAV_ENTRIES.find((x) => x.id === p.id);
-    return { id: p.id ?? p.path, description: e?.description ?? p.labels.en ?? p.path };
+    return { id: p.id ?? p.path, description: e?.description ?? (p.kind === "queue" ? "Queue: " : "") + (p.labels.en ?? p.path) };
   });
 }

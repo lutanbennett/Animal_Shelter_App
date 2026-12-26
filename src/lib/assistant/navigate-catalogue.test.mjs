@@ -49,11 +49,21 @@ test("pages with no everyday words are reported, not hidden (they match by their
 
 test("a one-card login is offered a queue only if its card opens it, and a model sees only those", () => {
   const donor = buildNavCatalogue(login({ "donation.receipt": 2 }));
-  assert.ok(donor.some((p) => p.id === "queue.receipts-missing-files"));
+  assert.ok(donor.some((p) => p.id === "queue.receipts.not_on_drive"));
   assert.ok(!donor.some((p) => p.id === "job.add-bill"));
   assert.equal(navigateRequest("receipts with missing files", donor, [], "en").option.href, "/management/donations?show=notondrive");
   const billsOnly = buildNavCatalogue(login({ "bills.all": 2 }));
-  assert.ok(!billsOnly.some((p) => p.id === "queue.receipts-missing-files"));
+  assert.ok(!billsOnly.some((p) => p.id === "queue.receipts.not_on_drive"));
   assert.ok(!catalogueForModel(login({ "bills.all": 2 })).some((e) => e.id.startsWith("queue.receipts")));
-  assert.ok(catalogueForModel(login({}, true)).some((e) => e.id === "queue.receipts-missing-files"));
+  assert.ok(catalogueForModel(login({}, true)).some((e) => e.id === "queue.receipts.not_on_drive"));
+});
+
+import { queueEntries } from "./navigate-catalogue.ts";
+import { REVIEW_TILES } from "../review/queues.ts";
+
+test("every review-hub queue with a screen has everyday words, and the catalogue takes queues from the hub's own table", () => {
+  const withScreen = REVIEW_TILES.flatMap((t) => t.parts).filter((p) => p.href);
+  const entries = queueEntries();
+  assert.equal(entries.length, withScreen.length);
+  for (const e of entries) assert.ok(e.en && e.words.length > 0, `${e.part.key} has no words`);
 });
