@@ -4,7 +4,7 @@ import { labelIn } from "@/lib/i18n/labels";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { navigateRequest, type NavOption } from "@/lib/assistant/navigate";
+import { navigateRequest, answerChoice, type NavOption } from "@/lib/assistant/navigate";
 import { useI18n, useShelterZone } from "@/lib/i18n/I18nProvider";
 import { parseRequest, type ParsedRequest } from "@/lib/assistant/parse";
 import { isoLocal } from "@/lib/assistant/text";
@@ -92,7 +92,7 @@ type TurnState =
   /** No parser recognised the sentence. */
   | { kind: "unmatched" }
   /** Text navigation: one page opened, or up to three to choose from. Saves nothing. */
-  | { kind: "nav"; options: NavOption[]; opened: boolean }
+  | { kind: "nav"; options: NavOption[]; opened: boolean; all?: boolean }
   /** A write, asked by someone who may only ask questions. */
   /** A write whose own activity this login does not hold — a prescription without `medical.prescriptions`. */
   | { kind: "noCard" }
@@ -202,6 +202,18 @@ export function AssistantConversation({
 
     const id = nextTurnId.current++;
     setText("");
+
+    // Answering the navigator's own question (#ainav t7): the last turn offered a choice; this sentence may pick, or widen. Anything else falls through.
+    const last = turns[turns.length - 1];
+    if (last && last.state.kind === "nav" && !last.state.opened && !last.state.all) {
+      const ans = answerChoice(trimmed, last.state.options);
+      if (ans.kind !== "none") {
+        const options = ans.kind === "open" ? [ans.option] : ans.options;
+        setTurns((prev) => [...prev, { id, request: trimmed, parsed: null, state: { kind: "nav", options, opened: ans.kind === "open", all: ans.kind === "all" } }]);
+        if (ans.kind === "open") router.push(ans.option.href);
+        return;
+      }
+    }
 
     // Text navigation (#gotxt): only for a sentence no parser claims, so every existing request works as before.
     if (!parseRequest(trimmed, parserData)) {
@@ -543,7 +555,7 @@ function TurnReply({
     case "nav":
       return (
         <ReplyBubble>
-          <p>{turn.state.opened ? a.navOpening : a.navChoose}</p>
+          <p>{turn.state.opened ? a.navOpening : turn.state.all ? a.navAll : a.navChoose}</p>
           <ul className="mt-1 flex flex-col gap-1">
             {turn.state.options.map((o) => (
               <li key={o.href}>
