@@ -559,7 +559,7 @@
   },
   {
    "id": "t13",
-   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Added 2026-12-26 (mulng-lao-6): the whole Management area (1,038 strings + 218 functions; lo-areas/management.ts). Added 2026-12-26 (mulng-lao-7): most of the admin area (901 of its 2,767 leaves: Settings landing and Google connection, intake date, sign-in buttons, medications, diets, held files, assistant log, stocktaking, zones, enclosures, place order, the reference lists, origins, units, recent changes, facility map and the Set up your shelter wizard; lo-areas/admin1-4.ts). Coverage now about 3,550 of 10,139 (lo-areas plus lo.ts own, about 35%, counted the same way). Still English: the rest of admin (product admin 718, who does what 396, website settings 312, system status 237, security 203; all under admin in en.ts), the public website and the rest (about 8,000 of 8,578 strings), and every string that is a function. A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
+   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Added 2026-12-26 (mulng-lao-6): the whole Management area (1,038 strings + 218 functions; lo-areas/management.ts). Added 2026-12-26 (mulng-lao-7): the whole admin area (2,765 of its 2,767 leaves; the other two are empty strings in en.ts): Settings landing and Google connection, intake date, sign-in buttons, medications, diets, held files, assistant log, stocktaking, zones, enclosures, place order, the reference lists, origins, units, recent changes, facility map, Set up your shelter, Security, System status, Website settings, Who does what, and Product admin with the product site's public pages (lo-areas/admin1-10.ts). Coverage now about 5,415 of 10,139 (lo-areas plus lo.ts own, about 53%, counted the same way). Still English: the public website and the rest of en.ts outside the areas done (about 4,700 of the 10,139 leaves, strings and functions together). A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
    "state": "buildable",
    "since": "2026-12-24"
   },
@@ -3251,17 +3251,14 @@
   {
    "id": "t1",
    "text": "Add the date to the database, readable and changeable only by CooperJaidee admins",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "A migration. product_admin_shelters() returns the console's rows. Check that a shelter's own login cannot read the new column from the shelters table."
+   "done": "2026-12-26"
   },
   {
    "id": "t2",
    "text": "Show and edit 'Paid until' on each shelter in the console. Done when a date can be saved, changed and cleared, and a shelter admin cannot see it",
    "state": "buildable",
    "since": "2026-12-26",
-   "blockedBy": "pdunt.t1",
-   "detail": "Blank means no date is set, which also suits a shelter let off paying."
+   "detail": "Blank means no date is set, which also suits a shelter let off paying. Built by 0641: read with rpc product_admin_shelter_paid_until() -> (shelter_id, paid_until), write with rpc product_admin_set_shelter_paid_until(p_shelter uuid, p_paid_until date) (null clears; aal2). Table public.shelter_paid_until, not a shelters column; product_admin_shelters() unchanged."
   },
   {
    "id": "t3",
