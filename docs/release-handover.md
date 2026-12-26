@@ -1,52 +1,55 @@
-# Release handover — after 0.61.0
+# Release handover — after 0.61.1
 
 > **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs
 
-This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-25-0-61-0.md` is what happened. **This replaces the `0.60.1` edition.** Figures are dated readings from 25 December: re-run before quoting.
+This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-26-0-61-1.md` is what happened. **This replaces the `0.61.0` edition.** Figures are dated readings from 26 December: re-run before quoting.
 
-## 1. OPEN EVERY PAGE BEFORE YOU SHIP
+## 1. READ THE WORKER'S SIZE FIRST
 
-`0.59.2` and `0.59.3` each broke screens that every gate, guard and lint had passed; `0.59.3`'s animal page stayed broken on production for two days. What finds them is headless Chrome signed in as Admin, on the release's own `next build`, against dev data, opening every page. 247 pages on `0.61.0`, none broken.
+`0.61.1` was refused by Cloudflare mid-release because its source map passed 60 MiB. That is switched off now. **The Worker itself has a hard 64 MiB limit and is at 48.0**, up from 44.0 at `0.60.0`. Each release's log prints it as `Total Upload` (KiB; the limit is 65,536). Before a cut that adds a language or many screens, bundle without uploading, in about 15 seconds, once a build exists:
 
-- The script used is in the main checkout, `.local/r0600/sweep.mjs.txt` (gitignored). It uses `signedInPage()` from `scripts/lib/driven-session.mjs` with `next start`, and adds the `x-shelter-id` header (`DEV_SHELTER_ID`), without which every list is empty and proves nothing.
+`node node_modules/wrangler/bin/wrangler.js deploy --env test --dry-run --outdir .local/bundle --autoconfig false`
+
+**Deploy the test Worker before starting the Pi builds if the size has jumped.** Here the Pi was already live on the new release when the Worker was refused. That did no harm, but it left the two a version apart for about an hour and a half.
+
+## 2. READ THE WORKER'S DIFF
+
+`git diff <last> HEAD -- worker/` took a minute and found a job that would have failed on every real run (#2810, fixed in #2823). Four green gates had missed it: **the repo's lint does not check for undefined names**, and `worker/index.mjs` cannot be imported by a test. Until that changes, read the diff.
+
+## 3. OPEN EVERY PAGE BEFORE YOU SHIP
+
+Headless Chrome signed in as Admin, on the release's own build, against dev data. 262 pages on `0.61.1`, none broken.
+
+- The script is in the main checkout, `.local/r0600/sweep.mjs.txt` (gitignored); a retest of only the failures is `.local/r0611/retest.mjs.txt`. It sends the `x-shelter-id` header, without which every list is empty and proves nothing.
 - Look for *couldn't load* in the text, not just the status code: a failed read answers 200.
-- Timeouts under load are noise. Re-test those one at a time.
-- **Never while CI is running.** Both use the dev database: on `0.61.0` the sweep pushed the cut's `public-views` job past its 8-minute limit.
+- **Run nothing else beside it.** Starting the gates mid-sweep gave 19 false failures. Never while CI is running either: both use the dev database.
+- Also drive each new thing with a login holding only its card: that is how the Bills-only gap in section 5 was found.
 - Making it a permanent script has been put to Lutan twice. Do not ask again.
 
-## 2. RUN THE STRICT TENANCY LINT AFTER THE APPLY, ON ALL THREE DATABASES
+## 4. AFTER THE APPLY, ON ALL THREE DATABASES
 
-`0634` **dropped and recreated** `record_intake()`. A recreated function belongs to whoever applied the file, so it lost its `rls_definer` owner and could reach another shelter's enclosures. It was live on production for about 15 minutes; nobody admitted an animal in that time. `0638` repaired it.
+Run the strict tenancy lint, and read the range for `drop function` before the apply: a dropped and recreated function loses its owner, and CI does not catch it (`0634`, last release). Clean this time.
 
-- **CI does not catch this.** `check-tenancy-migrations.mjs` cannot tell a dropped-and-recreated function from a replaced one. Put to Lutan, not filed unless the backlog says so.
-- **So read the range for `drop function` before the apply**, and check that each recreated function is given back its owner.
-- **Read the nightly tenancy lint's result too.** It had gone red on dev three hours earlier and nobody had looked.
+## 5. STILL OPEN
 
-## 3. THE MIGRATION RUNNER WAS REFUSING EVERYTHING, AND IS FIXED
-
-It passed every file name on one command line, which outgrew Windows' limit at 638 files. It now uses stdin (#2795). If it ever again says *every* file differs from `main`, the comparison is broken, not the files. Do not override it.
-
-## 4. CASHFLOW IS SLOW
-
-Its forecast hit the database's time limit twice under load, and takes 3.5 to 4.7 s signed in on dev. Production's forecast was the slower of the two with full access. **Not measured signed in on production.** If someone reports Cashflow failing, start there.
-
-## 5. GAPS IN TEST — ASKED FOR AGAIN
-
-**25 of the 63 plans in `0.61.0` are `pending:` on a person**, listed by name in the record. The 22 from `0.60.0` were not re-read. No Lao speaker has read any Lao, and it is in the language switch for everyone.
-
-## 6. STILL OPEN
-
-- **Origins has a card (`edit_origins`) that no role held** on 24 December, so only an Admin saw the page.
+- **A Bills-only login cannot open the Report explorer** (`routes.ts`, `/management/explorer`), nor can one holding only immunizations or prescriptions.
+- **`holding-drain` is recorded but watched by nothing**; `drive-links` has never reported itself on production.
+- **The small logo Worker (`#lgcch`) is on test only.** If the next release sends an email and it is not on production, the logo will be slow again. Production's is Lutan's.
+- **Cashflow is slow** and still not measured signed in on production. If someone reports it failing, start with its forecast.
+- **Origins has a card (`edit_origins`) that no role held** on 24 December. Not re-read.
 - **The shelter's public website is still off.** His setting, his call.
-- The two auth-mail Worker secrets, the System status tiles on production, and `supplier-fk-flag` were not re-tested.
+
+## 6. GAPS IN TEST — ASKED FOR AGAIN
+
+Eleven plans in `0.61.1` are pending on a person or a later step, listed in the record; the 25 from `0.61.0` and 22 from `0.60.0` were not re-read. **No Lao speaker has read any Lao**, and it now covers all of Management and Admin.
 
 ## 7. SETTLED — DO NOT RE-DERIVE
 
 - `test-plan` is advisory, permanently; `audit` *skipped* is not a pass; merge on green on your own head commit.
-- Ask about the **email**; the version and `major` follow from the answer.
+- Ask about the **email**; the version and `major` follow from the answer. "Minor, no email" is the last number.
 - A release mail skipped with `E_RECIPIENT_NOT_ALLOWED` is by decision: only Lutan's address is verified.
 - `check-deployed-hosts.mjs` printing production sign-ups OFF and exiting 0 is correct.
 - One deploy can carry two releases: `deploy.mjs` announces every major release the live Worker has not had.
-- `check-query-columns.mjs --env production` lists missing columns before the apply and must list none after.
-- **Before the cut:** run `check-test-plan.mjs --finished` (after it, every ticked release note reads as an error), skim the PR titles for one that repairs something already live, and start `release-prs.mjs` early.
-- Tell the Planner and Backlog sessions to hold merges before the Pi builds, and tell them when it is clear.
+- Deferred notes: write each answer in `docs/deferred-notes-settled.json` at the cut, or the next cut asks again.
+- After a refused upload, `--skip-build` on that environment's own build takes a minute instead of twelve.
+- Tell the Planner and Backlog sessions to hold merges before the cut, and tell them when it is clear.
