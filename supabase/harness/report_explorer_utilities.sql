@@ -13,7 +13,7 @@ begin
   reset role;
   delete from public.user_roles where user_id = u;
   insert into public.premises (shelter_id, name) values (a, 'ZZ shed') returning id into pr;
-  insert into public.bill_kinds (shelter_id, key, label, sort) values (a, 'zz_elec', 'ZZ Electricity', 1) returning id into ty;
+  insert into public.bill_kinds (shelter_id, key, label, sort, vat_rule) values (a, 'zz_elec', 'ZZ Electricity', 1, 'none') returning id into ty;
   insert into public.bill_accounts (shelter_id, premises_id, kind_id, supplier, account_ref) values (a, pr, ty, 'ZZ Power', 'M1') returning id into ac;
   insert into public.meter_readings (shelter_id, account_id, period_end, units_used, added_by) values (a, ac, current_date - 3, 10, u), (a, ac, current_date - 2, 5, u);
   insert into public.meter_readings (shelter_id, account_id, period_end, opening_reading, closing_reading, added_by) values (a, ac, current_date - 1, 100, 107, u);
@@ -30,7 +30,7 @@ begin
 
   -- an unrelated card does not open it
   reset role;
-  insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'maintenance.job_picker', 1, a);
+  insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'maintenance.job_picker', 2, a);
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'sub', u, 'aal', 'aal1')::text, true);
   perform set_config('request.headers', json_build_object('x-shelter-id', a)::text, true);
