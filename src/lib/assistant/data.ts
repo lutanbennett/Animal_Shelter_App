@@ -1,4 +1,6 @@
 import "server-only";
+import { buildNavCatalogue } from "./navigate-catalogue";
+import type { NavPage } from "./navigate";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadEnclosureOptions, type EnclosureOption, type ZoneOption } from "@/lib/enclosures/options";
@@ -57,6 +59,8 @@ export type AssistantContext = {
   rounds: AssistantRound[];
   /** assistant.ask: the assistant opens at all (the doctor's role is external, 0070). */
   canAsk: boolean;
+  /** The pages this login's cards open, for text navigation (#gotxt). */
+  navPages: NavPage[];
   /** assistant.record: may confirm a write; without it, lookups only. */
   canWrite: boolean;
   /**
@@ -101,7 +105,7 @@ type ListRow = {
 export function emptyAssistantContext(
   error: string | null = null,
 ): AssistantContext {
-  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, toolCards: {}, error };
+  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, navPages: [], toolCards: {}, error };
 }
 
 /**
@@ -235,6 +239,7 @@ export async function loadAssistantContext(
     rounds: (roundResult.data ?? []).map((r) => ({ id: r.id, key: r.key, name: r.name, nameTh: labelIn(r.labels, "name", "th") })),
     canAsk: true,
     canWrite: can(perms, "assistant.record"),
+    navPages: buildNavCatalogue(perms),
     toolCards,
     error:
       listResult.error?.message ??

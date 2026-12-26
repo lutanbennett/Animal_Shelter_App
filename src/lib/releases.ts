@@ -79,6 +79,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Report explorer: Vaccinations is now a subject. Count vaccinations by month, by vaccine, by species or by whether the vaccine is mandatory, and open the animals behind a bar. It appears only to a login that can read vaccinations. The Thai wording has not been read by a Thai speaker.", cards: ["view_medical"] },
   { text: "Report explorer: Bills by supplier is now a subject. Count bills or add up their totals by month, by supplier, by bill type or by whether VAT is printed, and open the bills behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
   "Lao: the whole Management area (the landing page, recurring jobs, stock, purchasing, expenses, the report explorer, cashflow, the dashboard, clinics, diets, medications, contacts and suppliers) now reads in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
+  "Assistant: on the home page, type where you want to go and it takes you there, like \"show me the bills\", \"add a bill\" or \"Panda's page\" (Thai works too). It only offers pages your cards open, and it opens a page without saving anything. The Thai wording has not been read by a Thai speaker.",
 ];
 
 /** Newest first. */

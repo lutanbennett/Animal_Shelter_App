@@ -7075,6 +7075,9 @@ const en = {
     ],
     placeholder: "What should happen?",
     send: "Send",
+    navOpening: "Opening",
+    navChoose: "Which of these do you want?",
+    navNone: "I am not sure where that is. Try the menu, or say the page's name, like \"bills\" or \"add a bill\".",
     looking: "Looking...",
     cantHelp:
       "I didn't understand that one. I can send a resident to hospital and back, log a weight, record a vaccination, prescribe a medicine, record a death, place a resident with a foster or adopting carer, move a resident, book a clinic visit, and answer \"where is …\", \"who is in …\", \"what is due this week\", \"which enclosure has space\" and \"tell me about …\". The user manual has the exact sentences.",

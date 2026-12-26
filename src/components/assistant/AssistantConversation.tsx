@@ -3,6 +3,8 @@
 import { labelIn } from "@/lib/i18n/labels";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { navigateRequest, type NavOption } from "@/lib/assistant/navigate";
 import { useI18n, useShelterZone } from "@/lib/i18n/I18nProvider";
 import { parseRequest, type ParsedRequest } from "@/lib/assistant/parse";
 import { isoLocal } from "@/lib/assistant/text";
@@ -89,6 +91,8 @@ type TurnState =
   | { kind: "cancelled" }
   /** No parser recognised the sentence. */
   | { kind: "unmatched" }
+  /** Text navigation: one page opened, or up to three to choose from. Saves nothing. */
+  | { kind: "nav"; options: NavOption[]; opened: boolean }
   /** A write, asked by someone who may only ask questions. */
   /** A write whose own activity this login does not hold — a prescription without `medical.prescriptions`. */
   | { kind: "noCard" }
@@ -156,6 +160,7 @@ export function AssistantConversation({
 }) {
   const { t, locale } = useI18n();
   const a = t.assistant;
+  const router = useRouter();
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   // Turn ids are also field ids inside the cards, so they have to be
@@ -197,6 +202,17 @@ export function AssistantConversation({
 
     const id = nextTurnId.current++;
     setText("");
+
+    // Text navigation (#gotxt): only for a sentence no parser claims, so every existing request works as before.
+    if (!parseRequest(trimmed, parserData)) {
+      const nav = navigateRequest(trimmed, context.navPages ?? [], context.residents.map((r) => ({ id: r.id, name: r.name, altNames: r.thaiName ? [r.thaiName] : [] })), locale);
+      if (nav.kind !== "none") {
+        const options = nav.kind === "open" ? [nav.option] : nav.options;
+        setTurns((prev) => [...prev, { id, request: trimmed, parsed: null, state: { kind: "nav", options, opened: nav.kind === "open" } }]);
+        if (nav.kind === "open") router.push(nav.option.href);
+        return;
+      }
+    }
 
     if (!context.canAsk || !mayAskModel(modelWait.current)) {
       const parsed = parseRequest(trimmed, parserData);
@@ -523,7 +539,20 @@ function TurnReply({
         </ReplyBubble>
       );
     case "unmatched":
-      return <ReplyBubble>{a.cantHelp}</ReplyBubble>;
+      return <ReplyBubble>{a.cantHelp} {a.navNone}</ReplyBubble>;
+    case "nav":
+      return (
+        <ReplyBubble>
+          <p>{turn.state.opened ? a.navOpening : a.navChoose}</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {turn.state.options.map((o) => (
+              <li key={o.href}>
+                <Link href={o.href} className="text-primary hover:underline">{o.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </ReplyBubble>
+      );
     case "noCard":
       return <ReplyBubble tone="muted">{a.notYourCard}</ReplyBubble>;
     case "pending":
