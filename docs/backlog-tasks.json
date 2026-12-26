@@ -3227,9 +3227,8 @@
  "trnam": [
   {
    "id": "t1",
-   "state": "buildable",
    "text": "Never show a code as a heading on the Translations page: with no record name, show the text to be translated",
-   "since": "2026-12-25"
+   "done": "2026-12-26"
   },
   {
    "id": "t2",

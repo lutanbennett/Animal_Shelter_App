@@ -20,6 +20,7 @@ import {
 import { isPageBodyField } from "@/lib/site/body";
 import { fieldKey, type TranslationQueueRow, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
 import { formatDate } from "@/lib/format";
+import { recordHeading } from "@/lib/translations/heading";
 import {
   approveLabelTranslation,
   discardLabelDraft,
@@ -200,7 +201,7 @@ export function TranslationQueue({
               {g.prose.map((row) => (
                 <li key={row.id} className="rounded-lg border border-border bg-surface p-4">
                   <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-sm font-semibold text-foreground">{row.record_label ?? row.row_id}</span>
+                    <span className="text-sm font-semibold text-foreground">{recordHeading(row)}</span>
                     <span className="text-xs text-muted">
                       {tr.fields[fieldKey(row.table_name, row.column_name)] ?? row.column_name}
                     </span>
