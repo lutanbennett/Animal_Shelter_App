@@ -3072,6 +3072,13 @@
    "state": "stream",
    "since": "2026-12-26",
    "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production."
+  },
+  {
+   "id": "t3",
+   "text": "Bills list date filter: show bills with only a month or year when that period falls in the range, and give undated bills a way to be found (they never appear once a date is set)",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26: searched Petrol Stations with June to August 2026 and the July 2026 month-only bill did not show; \"I'm concerned that it's too hard to find things\". Cause: src/app/bills/list/page.tsx filters from/to on bill_date only (lines 110-111), and a month or year bill has bill_date null with bill_period set (date_precision, 0526)."
   }
  ]
 }
