@@ -3294,7 +3294,7 @@
   {
    "id": "t1",
    "text": "Add a Getting started panel to the admin home page: how many essential steps are done, the next one to do and a link to the full list. It goes away once the essential steps are finished; the list stays in Settings",
-   "state": "buildable",
+   "done": "2026-12-26",
    "since": "2026-12-26",
    "detail": "Reuse setupSteps() and nextStep() in src/lib/onboarding/steps.ts and loadSetupFacts(); progress is worked out on each load and stored nowhere."
   },
