@@ -558,9 +558,10 @@
   },
   {
    "id": "t13",
-   "text": "Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Added 2026-12-26 (mulng-lao-6): the whole Management area (1,038 strings + 218 functions; lo-areas/management.ts). Added 2026-12-26 (mulng-lao-7): the whole admin area (2,765 of its 2,767 leaves; the other two are empty strings in en.ts): Settings landing and Google connection, intake date, sign-in buttons, medications, diets, held files, assistant log, stocktaking, zones, enclosures, place order, the reference lists, origins, units, recent changes, facility map, Set up your shelter, Security, System status, Website settings, Who does what, and Product admin with the product site's public pages (lo-areas/admin1-10.ts). Coverage now about 5,415 of 10,139 (lo-areas plus lo.ts own, about 53%, counted the same way). Still English: the public website and the rest of en.ts outside the areas done (about 4,700 of the 10,139 leaves, strings and functions together). A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
+   "text": "WAITS for #cfsiz t1 AND t2 (Lutan, 2026-12-26: each batch of Lao costs about five times the space it should until both are done). Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Added 2026-12-26 (mulng-lao-6): the whole Management area (1,038 strings + 218 functions; lo-areas/management.ts). Added 2026-12-26 (mulng-lao-7): the whole admin area (2,765 of its 2,767 leaves; the other two are empty strings in en.ts): Settings landing and Google connection, intake date, sign-in buttons, medications, diets, held files, assistant log, stocktaking, zones, enclosures, place order, the reference lists, origins, units, recent changes, facility map, Set up your shelter, Security, System status, Website settings, Who does what, and Product admin with the product site's public pages (lo-areas/admin1-10.ts). Coverage now about 5,415 of 10,139 (lo-areas plus lo.ts own, about 53%, counted the same way). Still English: the public website and the rest of en.ts outside the areas done (about 4,700 of the 10,139 leaves, strings and functions together). A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
    "state": "buildable",
-   "since": "2026-12-24"
+   "since": "2026-12-24",
+   "blockedBy": "cfsiz.t2"
   },
   {
    "id": "t14",
@@ -2958,6 +2959,44 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Keep the sentences, so the AI can be measured on the same ones later."
+  }
+ ],
+ "cfsiz": [
+  {
+   "id": "t1",
+   "text": "Store Thai and Lao letters at normal size (utf8 instead of escapes) and remove spare spacing from the code: about 12 MB. Then check every area still works on test",
+   "state": "buildable",
+   "since": "2026-12-26"
+  },
+  {
+   "id": "t2",
+   "text": "Keep one copy of each language in the program instead of three: about 4 MB",
+   "state": "buildable",
+   "since": "2026-12-26"
+  },
+  {
+   "id": "t3",
+   "text": "Show the size and what grew at every deploy; warn at 48 MB, stop to review at 56 MB. A new library states its size first",
+   "state": "buildable",
+   "since": "2026-12-26"
+  },
+  {
+   "id": "t4",
+   "text": "Move the wording out of the main program and load it when needed, before any fourth language. About 1,500 phrases per language are small functions, not plain text, and need a data form first",
+   "state": "buildable",
+   "since": "2026-12-26"
+  },
+  {
+   "id": "t5",
+   "text": "Move the manual, release notes and fonts out of the main program, and remove library parts the app does not use",
+   "state": "buildable",
+   "since": "2026-12-26"
+  },
+  {
+   "id": "t6",
+   "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
+   "state": "buildable",
+   "since": "2026-12-26"
   }
  ]
 }

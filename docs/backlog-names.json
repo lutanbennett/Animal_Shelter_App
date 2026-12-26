@@ -379,5 +379,6 @@
   "rslst": "Residents page is only the list",
   "hmexm": "Remove home page example list",
   "wlcme": "Welcome video and getting started",
-  "gotxt": "Assistant takes you to pages"
+  "gotxt": "Assistant takes you to pages",
+  "cfsiz": "App size within Cloudflare's limit"
 }
