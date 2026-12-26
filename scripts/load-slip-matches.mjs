@@ -66,7 +66,17 @@ for (const s of sheet.slips) { const r = normalizeSlipRef(s.ref); if (r && refVe
 
 const driveOf = new Map();
 for (const list of Object.values(JSON.parse(fs.readFileSync(ROOT + "payments-tree-PERSONAL-DATA.json", "utf8")))) for (const f of list) if (!driveOf.has(f.md5Checksum)) driveOf.set(f.md5Checksum, f);
-const { loads, counts } = planMatchLoad({ slips: sheet.slips, billState, heldByTag, heldRefOnly });
+const skipNoDay = argv.includes("--skip-no-day");
+const planned = planMatchLoad({ slips: sheet.slips, billState, heldByTag, heldRefOnly });
+const counts = planned.counts;
+const noDayLoads = planned.loads.filter((l) => !billState.get(l.billId).date);
+if (noDayLoads.length) {
+  const nd = await query(`select b.id, b.invoice_number, b.amount::float8 as amount, b.date_precision, b.bill_period::text as period, s.name as supplier from public.bills b left join public.suppliers s on s.id = b.supplier_id where b.id in (${[...new Set(noDayLoads.map((l) => l.billId))].map(lit).join(",")})`).catch((e) => [{ id: "(could not read: " + String(e.message).slice(0, 120) + ")" }]);
+  console.log("bills with no day (printed on this PC only):");
+  for (const b of nd) console.log("  ", JSON.stringify(b));
+}
+const loads = skipNoDay ? planned.loads.filter((l) => billState.get(l.billId).date) : planned.loads;
+if (skipNoDay) console.log(`--skip-no-day: leaving out ${noDayLoads.length} row(s) on bills with no day`);
 const noDay = loads.filter((l) => !billState.get(l.billId).date).length;
 const noImage = loads.filter((l) => !driveOf.has(l.slip.md5)).length;
 
