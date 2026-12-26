@@ -11,7 +11,7 @@
 | PR | see the PR itself |
 | Tested by / date | Claude, 2026-12-26 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 265b3eb8c |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,7 @@
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>`:
 
 ```
-GATES_HERE
+gates: typecheck=skipped lint=skipped test=skipped build=skipped  (docs-only diff; the gates script skips it, as CI does)
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
