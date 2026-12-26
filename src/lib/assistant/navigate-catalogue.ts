@@ -5,8 +5,8 @@
  */
 import { ROUTES, canOpen } from "@/lib/permissions/routes";
 import type { Permissions } from "@/lib/permissions/can";
-import en from "@/lib/i18n/dictionaries/en";
-import th from "@/lib/i18n/dictionaries/th";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { locales } from "@/lib/i18n/locales";
 import type { NavPage } from "./navigate";
 
 /** Everyday words by path, English and Thai. Titles come from the registry; these are only what people say instead. */
@@ -33,14 +33,12 @@ export function buildNavCatalogue(perms: Permissions): NavPage[] {
   const out: NavPage[] = [];
   for (const r of ROUTES) {
     if (!canOpen(perms, r)) continue;
-    const title = r.label(en);
-    const titleTh = r.label(th);
+    const labels = Object.fromEntries(locales.map((l) => [l, r.label(getDictionary(l))]));
     out.push({
       path: r.path,
-      title,
-      titleTh,
+      labels,
       words: EVERYDAY_WORDS[r.path] ?? [],
-      isForm: r.path.endsWith("/new") || /^add\b/i.test(title),
+      isForm: r.path.endsWith("/new") || /^add\b/i.test(labels.en ?? ""),
     });
   }
   return out;

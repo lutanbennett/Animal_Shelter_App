@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { navigateRequest } from "./navigate.ts";
 
-const P = (path, title, titleTh, words = [], isForm = false) => ({ path, title, titleTh, words, isForm });
+const P = (path, title, titleTh, words = [], isForm = false) => ({ path, labels: { en: title, th: titleTh }, words, isForm });
 const pages = [
   P("/bills/list", "Bills", "บิล", ["invoices", "receipts", "ใบเสร็จ"]),
   P("/bills/new", "Add a bill", "เพิ่มบิล", ["new bill", "บิลใหม่"], true),
@@ -15,8 +15,8 @@ const pages = [
   P("/deliveries/new", "Add a delivery", "เพิ่มการส่งของ", ["new delivery"], true),
 ];
 const residents = [
-  { id: "r1", name: "Panda", thaiName: "แพนด้า" },
-  { id: "r2", name: "Mochi", thaiName: null },
+  { id: "r1", name: "Panda", altNames: ["แพนด้า"] },
+  { id: "r2", name: "Mochi", altNames: [] },
 ];
 const go = (s, l = "en") => navigateRequest(s, pages, residents, l);
 const opens = (s, href, l) => {

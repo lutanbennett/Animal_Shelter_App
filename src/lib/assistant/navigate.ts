@@ -7,18 +7,20 @@
  * same catalogue (#ainav t9). It opens a page or a form and saves nothing.
  */
 
+import { defaultLocale } from "@/lib/i18n/locales";
+
 export type NavPage = {
   path: string;
-  /** The page's own title in English and Thai, from the registry's label. */
-  title: string;
-  titleTh: string;
-  /** Everyday words for it, English and Thai: phrases, lower case. */
+  /** The page's own title in every language the app has, by locale, from the registry's label. */
+  labels: Record<string, string>;
+  /** Everyday words for it, in any language: phrases, lower case. */
   words: string[];
   /** A form that adds something (path ends /new, or "add" in the title): offered only when the sentence asks to add. */
   isForm: boolean;
 };
 
-export type NavResident = { id: string; name: string; thaiName: string | null };
+/** A resident the login may read: the name, and any other names they are known by (another language). */
+export type NavResident = { id: string; name: string; altNames: string[] };
 
 export type NavOption = { href: string; label: string };
 
@@ -43,7 +45,7 @@ function norm(s: string): string {
     .toLowerCase()
     .replace(/['’]s\b/g, "")
     .replace(/['’`]/g, "")
-    .replace(/[^a-z0-9\u0E00-\u0E7F]+/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
 }
 
@@ -51,18 +53,19 @@ function stem(w: string): string {
   return w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w;
 }
 
-const hasThai = (s: string) => /[\u0E00-\u0E7F]/.test(s);
+/** A word in a script that does not put spaces between words (Thai, Lao): matched as text, not as tokens. */
+const unspaced = (s: string) => /[^\x00-\x7f]/.test(s);
 
 /** Tokens of a normalised English phrase, stemmed, stop words dropped (the add cues are kept: they separate a form from its list). */
 function tokens(s: string): string[] {
   return norm(s)
     .split(" ")
-    .filter((w) => w && !hasThai(w) && !STOP.has(w))
+    .filter((w) => w && !unspaced(w) && !STOP.has(w))
     .map(stem);
 }
 
 function phraseScore(phrase: string, sentenceTokens: Set<string>, compact: string): number {
-  if (hasThai(phrase)) {
+  if (unspaced(phrase)) {
     const p = norm(phrase).replace(/ /g, "");
     return p && compact.includes(p) ? 10 + p.length : 0;
   }
@@ -73,14 +76,14 @@ function phraseScore(phrase: string, sentenceTokens: Set<string>, compact: strin
 }
 
 function wantsForm(sentenceTokens: Set<string>, compact: string): boolean {
-  return ADD_CUES.some((c) => (hasThai(c) ? compact.includes(c) : sentenceTokens.has(c)));
+  return ADD_CUES.some((c) => (unspaced(c) ? compact.includes(c) : sentenceTokens.has(c)));
 }
 
 export function navigateRequest(
   sentence: string,
   pages: readonly NavPage[],
   residents: readonly NavResident[],
-  locale: "en" | "th" | "lo" = "en",
+  locale: string = defaultLocale,
 ): NavResult {
   const text = norm(sentence);
   if (!text) return { kind: "none" };
@@ -91,23 +94,23 @@ export function navigateRequest(
   const scored: { option: NavOption; score: number }[] = [];
 
   // A resident, by name, with a word that says "their page" (so "Panda has eaten" is not a navigation).
-  const pageCue = PAGE_CUES.some((c) => (hasThai(c) ? compact.includes(c) : text.split(" ").includes(c)));
+  const pageCue = PAGE_CUES.some((c) => (unspaced(c) ? compact.includes(c) : text.split(" ").includes(c)));
   if (pageCue) {
     for (const r of residents) {
       const n = norm(r.name);
-      const th = r.thaiName ? norm(r.thaiName).replace(/ /g, "") : "";
-      const hit = (n && ` ${text} `.includes(` ${n} `)) || (th && compact.includes(th));
-      if (hit) scored.push({ option: { href: `/residents/${r.id}`, label: locale === "th" && r.thaiName ? r.thaiName : r.name }, score: 60 + n.length });
+      const alts = r.altNames.map((a) => norm(a).replace(/ /g, "")).filter(Boolean);
+      const hit = (n && ` ${text} `.includes(` ${n} `)) || alts.some((a) => compact.includes(a));
+      if (hit) scored.push({ option: { href: `/residents/${r.id}`, label: r.name }, score: 60 + n.length });
     }
   }
 
   for (const p of pages) {
     let best = 0;
-    for (const phrase of [p.title, p.titleTh, ...p.words]) best = Math.max(best, phraseScore(phrase, sTokens, compact));
+    for (const phrase of [...Object.values(p.labels), ...p.words]) best = Math.max(best, phraseScore(phrase, sTokens, compact));
     if (best === 0) continue;
     if (p.isForm) best += wantForm ? 15 : -1000;
     else if (wantForm) best -= 5;
-    if (best >= MIN_SCORE) scored.push({ option: { href: p.path, label: locale === "th" && p.titleTh ? p.titleTh : p.title }, score: best });
+    if (best >= MIN_SCORE) scored.push({ option: { href: p.path, label: p.labels[locale] || p.labels[defaultLocale] || p.path }, score: best });
   }
 
   scored.sort((a, b) => b.score - a.score || a.option.href.localeCompare(b.option.href));

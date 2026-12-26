@@ -205,7 +205,7 @@ export function AssistantConversation({
 
     // Text navigation (#gotxt): only for a sentence no parser claims, so every existing request works as before.
     if (!parseRequest(trimmed, parserData)) {
-      const nav = navigateRequest(trimmed, context.navPages ?? [], context.residents, locale);
+      const nav = navigateRequest(trimmed, context.navPages ?? [], context.residents.map((r) => ({ id: r.id, name: r.name, altNames: r.thaiName ? [r.thaiName] : [] })), locale);
       if (nav.kind !== "none") {
         const options = nav.kind === "open" ? [nav.option] : nav.options;
         setTurns((prev) => [...prev, { id, request: trimmed, parsed: null, state: { kind: "nav", options, opened: nav.kind === "open" } }]);
