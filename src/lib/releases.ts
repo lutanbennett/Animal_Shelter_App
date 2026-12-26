@@ -76,19 +76,27 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  "Translations: a card whose record has no name now shows the text to be translated as its heading, instead of a long code.",
-  "Assistant: when a typed sentence could mean two things, it now asks which you mean. Name one, say \"the first\", or say \"either\" to see them all together (Thai works too). The Thai wording has not been read by a Thai speaker.",
-  "Assistant: typing where you want to go now also finds jobs and queues, like \"receipts with missing files\", \"record a delivery\" or \"weigh an animal\". It only offers what your cards allow.",
-  { text: "Report explorer: Vaccinations is now a subject. Count vaccinations by month, by vaccine, by species or by whether the vaccine is mandatory, and open the animals behind a bar. It appears only to a login that can read vaccinations. The Thai wording has not been read by a Thai speaker.", cards: ["view_medical"] },
-  { text: "Report explorer: Bills by supplier is now a subject. Count bills or add up their totals by month, by supplier, by bill type or by whether VAT is printed, and open the bills behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
-  "Lao: the whole Management area (the landing page, recurring jobs, stock, purchasing, expenses, the report explorer, cashflow, the dashboard, clinics, diets, medications, contacts and suppliers) now reads in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
-  "Lao: the whole Admin area (Settings, Security, System status, Website settings, Who does what, the reference lists, the facility map and Set up your shelter) now reads in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
-  "Assistant: on the home page, type where you want to go and it takes you there, like \"show me the bills\", \"add a bill\" or \"Panda's page\" (Thai works too). It only offers pages your cards open, and it opens a page without saving anything. The Thai wording has not been read by a Thai speaker.",
-  "Home (Admin): a Getting started box shows how many essential set-up steps are done, the next one to do and a link to the full list. It goes away once the essential steps are finished. The Thai wording has not been read by a Thai speaker.",
 ];
 
 /** Newest first. */
 export const releases: Release[] = [
+  {
+    version: "0.61.1",
+    date: "2026-12-26",
+    title: "Type where you want to go, two more report subjects, and Lao across Management and Admin",
+    major: false,
+    notes: [
+      "Translations: a card whose record has no name now shows the text to be translated as its heading, instead of a long code.",
+      "Assistant: when a typed sentence could mean two things, it now asks which you mean. Name one, say \"the first\", or say \"either\" to see them all together (Thai works too). The Thai wording has not been read by a Thai speaker.",
+      "Assistant: typing where you want to go now also finds jobs and queues, like \"receipts with missing files\", \"record a delivery\" or \"weigh an animal\". It only offers what your cards allow.",
+      { text: "Report explorer: Vaccinations is now a subject. Count vaccinations by month, by vaccine, by species or by whether the vaccine is mandatory, and open the animals behind a bar. It appears only to a login that can read vaccinations. The Thai wording has not been read by a Thai speaker.", cards: ["view_medical"] },
+      { text: "Report explorer: Bills by supplier is now a subject. Count bills or add up their totals by month, by supplier, by bill type or by whether VAT is printed, and open the bills behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
+      "Lao: the whole Management area (the landing page, recurring jobs, stock, purchasing, expenses, the report explorer, cashflow, the dashboard, clinics, diets, medications, contacts and suppliers) now reads in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
+      "Lao: the whole Admin area (Settings, Security, System status, Website settings, Who does what, the reference lists, the facility map and Set up your shelter) now reads in Lao for a shelter set to Lao. It is a machine draft that no Lao speaker has read yet.",
+      "Assistant: on the home page, type where you want to go and it takes you there, like \"show me the bills\", \"add a bill\" or \"Panda's page\" (Thai works too). It only offers pages your cards open, and it opens a page without saving anything. The Thai wording has not been read by a Thai speaker.",
+      "Home (Admin): a Getting started box shows how many essential set-up steps are done, the next one to do and a link to the full list. It goes away once the essential steps are finished. The Thai wording has not been read by a Thai speaker.",
+    ],
+  },
   {
     version: "0.61.0",
     date: "2026-12-25",
