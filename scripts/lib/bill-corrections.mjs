@@ -107,3 +107,10 @@ export function datedFollowers({ visits, deliveries, oldDate, newDate }) {
   }
   return { move, questions };
 }
+
+const lit = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
+/** The doubled bill, as SQL: void the loaded copy FIRST (pointing at the typed bill), then give the typed bill the receipt number. */
+export function doubledSql({ loaded, typed, receipt, reason }) {
+  return `update bills set voided_at = now(), void_reason = ${lit("Loaded twice: the same receipt was typed by hand on 14 December (#blimp t68)")}, duplicate_of = ${lit(typed)} where id = ${lit(loaded)} and voided_at is null;
+update bills set invoice_number = ${lit(receipt)}, correction_reason = ${lit(reason)} where id = ${lit(typed)};`;
+}

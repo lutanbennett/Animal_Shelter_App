@@ -20,7 +20,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { parseCsv, importRowsBySheetBill, dateKey } from "./lib/bill-photo-match.mjs";
-import { parseCorrections, sheetDate, sameDate, showDate, voidPairing, animalMove, respread, datedFollowers } from "./lib/bill-corrections.mjs";
+import { doubledSql, parseCorrections, sheetDate, sameDate, showDate, voidPairing, animalMove, respread, datedFollowers } from "./lib/bill-corrections.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const val = (f) => argv.flatMap((a, i) => (a === f && argv[i + 1] !== undefined ? [argv[i + 1]] : []))[0];
@@ -39,7 +39,10 @@ if (wrong) { console.error(wrong); await exitWith(2); }
 await requireShelter(env, envName);
 const shelter = scriptShelterId(env, envName);
 const ref = projectRef(env);
-async function query(sql) {
+async function query(sql, tries = 2) {
+  try { return await query1(sql); } catch (e) { if (tries > 1 && /fetch failed/.test(e.message)) return query(sql, tries - 1); throw e; } // a network blip, never an SQL error, is tried once more
+}
+async function query1(sql) {
   const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, { method: "POST", headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify({ query: sql }) });
   const t = await r.text();
   if (!r.ok) throw new Error((() => { try { return JSON.parse(t).message; } catch { return t; } })());
@@ -55,8 +58,8 @@ const imp = parseCsv(readFileSync(files.import, "utf8"));
 const ih = imp[0].map((x) => x.trim());
 const importRow = (n) => { const r = imp[n - 1]; return r && { amount: Number(r[ih.indexOf("amount")]), date: r[ih.indexOf("date")] }; };
 
-const bills = await query(`select b.id, b.amount::float amount, b.date_precision precision, b.bill_date::text bill_date, b.bill_period::text bill_period, b.voided_at, b.duplicate_of, b.invoice_number,
-  (select json_agg(json_build_object('id', l.id, 'amount', l.amount::float, 'resident', r.code, 'visit', l.clinic_visit_id, 'receipt', l.stock_receipt_id) order by l.position, l.id) from bill_lines l left join residents r on r.id = l.resident_id where l.bill_id = b.id) lines
+const bills = await query(`select b.id, b.amount::float amount, b.date_precision as precision, b.bill_date::text bill_date, b.bill_period::text bill_period, b.voided_at, b.duplicate_of, b.invoice_number,
+  (select json_agg(json_build_object('id', l.id, 'amount', l.amount::float, 'resident', r.resident_code, 'visit', l.clinic_visit_id, 'receipt', l.stock_receipt_id) order by l.position, l.id) from bill_lines l left join residents r on r.id = l.resident_id where l.bill_id = b.id) lines
   from bills b where b.shelter_id = ${q(shelter)}`);
 const byId = new Map(bills.map((b) => [b.id, b]));
 const live = bills.filter((b) => !b.voided_at);
@@ -87,6 +90,7 @@ for (const row of rows) {
       if (!f.bill) {
         const a = findBill(row, { date: after });
         if (a.bill) { already.push(`${tag}: already ${showDate(after)}`); continue; }
+        if (/question/.test(a.reason ?? "")) { questions.push(`${tag}: no bill holds ${showDate(before)}, and ${a.reason.replace(": question", "")} hold ${showDate(after)} (most likely already applied): look before acting`); continue; }
         skipped.push(`${tag} [${row.status}]: ${f.reason} with ${showDate(before)} on this database`); continue;
       }
       plan.push({ tag, kind: "date", bill: f.bill, before, after });
@@ -153,32 +157,33 @@ function sqlFor(p) {
     const a = p.after, old = p.before.bill_date;
     const s = [`update bills set date_precision = ${q(a.precision)}, bill_date = ${q(a.bill_date)}::date, bill_period = ${q(a.bill_period)}::date, correction_reason = ${q(REASON)} where id = ${id};`];
     for (const v of p.move.visits) {
-      s.push(`update clinic_visits set appointment_date = appointment_date + (${q(a.bill_date)}::date - ${q(old)}::date) where id = ${q(v)};`);
+      s.push(`update clinic_visits set appointment_date = appointment_date + (${q(a.bill_date)}::date - ${q(old)}::date) * interval '1 day' where id = ${q(v)};`);
       for (const t of ["blood_tests", "procedures", "weight"]) s.push(`update ${t} set date = ${q(a.bill_date)}::date where clinic_visit_id = ${q(v)} and date = ${q(old)}::date;`);
       s.push(`update prescriptions set start_date = ${q(a.bill_date)}::date, end_date = case when end_date is null then null else end_date + (${q(a.bill_date)}::date - ${q(old)}::date) end where clinic_visit_id = ${q(v)} and start_date = ${q(old)}::date;`);
     }
     for (const d of p.move.deliveries) {
-      s.push(`update stock_deliveries set bill_date = ${q(a.bill_date)}::date, received_at = received_at + (${q(a.bill_date)}::date - ${q(old)}::date) where id = ${q(d)};`);
-      s.push(`update stock_receipts set received_at = received_at + (${q(a.bill_date)}::date - ${q(old)}::date) where delivery_id = ${q(d)} and (received_at at time zone 'Asia/Bangkok')::date = ${q(old)}::date;`);
+      s.push(`update stock_deliveries set bill_date = ${q(a.bill_date)}::date where id = ${q(d)};`);
+      // The delivery's received_at and its stock_receipts rows are fixed by the database on purpose (stock_deliveries_stamp, stock_receipts_cost_only): only its bill date follows the bill.
     }
     return s.join("\n");
   }
   if (p.kind === "amount") return [`update bills set amount = ${p.to}, correction_reason = ${q(REASON)} where id = ${id};`, ...p.lines.map((l) => `update bill_lines set amount = ${l.to} where id = ${q(l.id)};`)].join("\n");
   if (p.kind === "animal") {
-    const res = (c) => `(select id from residents where code = ${q(c)} and shelter_id = ${q(shelter)})`;
-    const s = [`update bill_lines set resident_id = ${res(p.to)} where bill_id = ${id} and resident_id = ${res(p.from)};`, `update bills set correction_reason = ${q(REASON)} where id = ${id};`];
+    const res = (c) => `(select id from residents where resident_code = ${q(c)} and shelter_id = ${q(shelter)})`;
+    // The visit moves first: a bill line may only point at a visit of its own animal (bill.visit_other_resident).
+    const s = [];
     for (const v of p.visits) {
       s.push(`update clinic_visits set resident_id = ${res(p.to)} where id = ${q(v)} and resident_id = ${res(p.from)};`);
       for (const t of ["blood_tests", "procedures", "prescriptions", "weight"]) s.push(`update ${t} set resident_id = ${res(p.to)} where clinic_visit_id = ${q(v)} and resident_id = ${res(p.from)};`);
     }
+    s.push(`update bill_lines set resident_id = ${res(p.to)} where bill_id = ${id} and resident_id = ${res(p.from)};`, `update bills set correction_reason = ${q(REASON)} where id = ${id};`);
     return s.join("\n");
   }
   // doubled: void the loaded copy FIRST, then give the typed bill the receipt number
-  return `update bills set voided_at = now(), void_reason = ${q("Loaded twice: the same receipt was typed by hand on 14 December (#blimp t68)")}, duplicate_of = ${q(p.typed.id)} where id = ${id} and voided_at is null;
-update bills set invoice_number = ${q(p.receipt)}, correction_reason = ${q(REASON)} where id = ${q(p.typed.id)};`;
+  return doubledSql({ loaded: p.bill.id, typed: p.typed.id, receipt: p.receipt, reason: REASON });
 }
 function describe(p) {
-  if (p.kind === "date") return `${showDate(p.before)} -> ${showDate(p.after)}${p.move.visits.length ? `; moves visit(s) ${p.move.visits.join(", ")}` : ""}${p.move.deliveries.length ? `; moves deliver(ies) ${p.move.deliveries.join(", ")}` : ""}`;
+  if (p.kind === "date") return `${showDate(p.before)} -> ${showDate(p.after)}${p.move.visits.length ? `; moves visit(s) ${p.move.visits.join(", ")}` : ""}${p.move.deliveries.length ? `; moves the date of deliver(ies) ${p.move.deliveries.join(", ")} (its bill date; when the stock arrived is fixed by the database and stays)` : ""}`;
   if (p.kind === "amount") return `total ${p.bill.amount} -> ${p.to}; ${p.lines.map((l) => `line ${l.id.slice(0, 8)} ${l.from} -> ${l.to}`).join(", ")} (lines now ${(p.bill.lines ?? []).length})`;
   if (p.kind === "animal") return `lines on ${p.from} -> ${p.to}; visit(s) ${p.visits.join(", ") || "none"} and their medicines, lab tests, procedures, weights with them`;
   return `void ${p.bill.id} (duplicate_of ${p.typed.id}); typed bill gets receipt ${p.receipt}`;
