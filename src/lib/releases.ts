@@ -76,6 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Assistant: when a typed sentence could mean two things, it now asks which you mean. Name one, say \"the first\", or say \"either\" to see them all together (Thai works too). The Thai wording has not been read by a Thai speaker.",
   "Assistant: typing where you want to go now also finds jobs and queues, like \"receipts with missing files\", \"record a delivery\" or \"weigh an animal\". It only offers what your cards allow.",
   { text: "Report explorer: Vaccinations is now a subject. Count vaccinations by month, by vaccine, by species or by whether the vaccine is mandatory, and open the animals behind a bar. It appears only to a login that can read vaccinations. The Thai wording has not been read by a Thai speaker.", cards: ["view_medical"] },
   { text: "Report explorer: Bills by supplier is now a subject. Count bills or add up their totals by month, by supplier, by bill type or by whether VAT is printed, and open the bills behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker.", cards: ["bills"] },
