@@ -361,6 +361,7 @@ const th: Dictionary = {
     openMenu: "เปิดเมนู",
     closeMenu: "ปิดเมนู",
     home: "หน้าหลัก",
+    residentCare: "การดูแลสัตว์",
     subjects: { residents: "สัตว์ในศูนย์", money: "การเงิน", place: "สถานที่และสิ่งของ", people: "ผู้คน", publicFace: "ภาพลักษณ์สาธารณะ", shelter: "ตัวศูนย์" },
   },
 

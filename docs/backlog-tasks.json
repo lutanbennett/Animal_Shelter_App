@@ -2327,52 +2327,6 @@
    "detail": "PARKED, IN HIS OWN WORDS, 2026-12-19: \"Let's not keep pushing this one, my pc and my iPad both work, it's just a nuisance and not worth extra effort.\" SO NOBODY IS TO PUSH IT - no further probes, no doc or hosted-page experiment, no phone view of the backlog, and do not ask him to try anything else on that iPhone. He reads the backlog page on the PC and the iPad, where it works. THE DIAGNOSIS IS FINISHED AND NEEDS NO REPEATING: (1) the app's stated minimum is iOS 18.0 and the phone is on 18.7.12, a supported version; (2) the viewer refuses in Safari and Chrome as well as in the app - one engine on iOS, so it is the viewer's gate, not the app build; (3) github.com renders on that same phone perfectly, so the browser is demonstrably capable and the check is over-strict, most likely on the version string; (4) the refusal lands before any page runs, and every artifact fails identically. Also ruled out: the page, its size (972,671 characters to 191,975), the runtime contract (0.2.96 and 0.2.111) and a fresh reinstall of the app. THE EVIDENCE FOR THE REPORT, ALL MEASURED 2026-12-19. (1) The app's stated minimum is iOS 18.0 (App Store listing and the install article) and the phone is on 18.7.12, so it is a supported version. (2) The viewer refuses in SAFARI and in CHROME as well as in the app - one engine on iOS, so that is the viewer's own gate, not the app build. (3) AND THE PHONE'S BROWSER IS DEMONSTRABLY CAPABLE: github.com renders on it perfectly, a heavy modern site, screenshot 2026-12-19. So \"This browser isn't supported\" is an over-strict check - most likely on the browser's version string - and NOT a real incapability. That third point is the one that makes this worth sending: it turns \"artifacts don't work on my old phone\" into \"the viewer refuses a browser that can plainly run it\". (4) The refusal happens before any page runs: the artifact's title bar draws, the body never starts, and every artifact fails identically."
   }
  ],
- "shrec": [
-  {
-   "id": "t1",
-   "text": "For each of clinic_id_map, uat_refresh_runs and uat_refresh_tables, establish who can read it, then record it in docs/tenancy-shared-tables-registry.json with the reason, or give it a shelter_id",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t2",
-   "text": "Make a PR that adds a table with no shelter_id fail in CI unless it is in the registry, so this is caught before the nightly run",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t4",
-   "done": "2026-12-19",
-   "text": "Drop the leftover clinic_id_map table, with its loader load-clinic-pairing.mjs, its UAT refresh plan entry and its registry record",
-   "detail": "Found by PR #2532: a one-off mapping table that holds contact details. Needs its own migration; confirm nothing still reads it first."
-  },
-  {
-   "id": "t7",
-   "done": "2026-12-24",
-   "text": "Stop the nightly production check failing on a shared table whose migration has not been released yet",
-   "state": "buildable",
-   "since": "2026-12-24",
-   "detail": "scripts/check-tenancy-shared-tables.mjs calls a registry record STALE when the table is missing, and on production that is normal between a merge and the next release. Judge production against the migrations it has applied; keep STALE a failure on dev."
-  },
-  {
-   "id": "t5",
-   "text": "Tell someone when the nightly shelter-separation check goes red",
-   "detail": "Found by PR #2532: nothing tells anyone today. First establish which alert path already exists and reuse it.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t6",
-   "since": "2026-12-19",
-   "text": "Confirm nightly-watch.yml fires after the first nightly run on main: a red advisories.yml should open a standing issue",
-   "detail": "workflow_run only fires from the default branch, so this was proved locally with gh but not yet on GitHub. The issue then closes itself on a green run. CONFIRMED 2026-12-19: the red advisories run opened standing issue #2554 on GitHub. Its first two runs, both green nights, had crashed; fixed in PR #2553.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t3",
-   "text": "Confirm a nightly run is green on dev and production, after t7",
-   "state": "event",
-   "since": "2026-12-19",
-   "detail": "READ 2026-12-26: green on 22, 23 and 24 December, red on 25 December for one function, record_intake(), which had lost its owner in 0634. 0638 repaired it and is on production, so the next run should be green. || READ 2026-12-24: green on both on 21 and 22 December; production went red on 20 and 23 December. The 23rd was a false alarm: the check expected `countries` (0607), which reached production only with 0.60.0 on the 24th || Dev read clean on 2026-12-19; production was not readable from the stream (no .env.deploy.production). Tick when the run is green on both. t7 shipped in the PR on claude/shrec-prod-stale: production now judges a missing table against schema_migrations."
-  }
- ],
  "slgap": [
   {
    "id": "t1",
@@ -2451,6 +2405,13 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Added with Lutan's yes 2026-12-26. The numbers are the sheet's bill numbers, not the system's: the hidden columns of the v3 sheet hold the real ids. The slip's note says 'LCA fuel-bike 23/9/26' and bill 841 is dated 23 September 2026; bill 858 is dated 30 September and reads only 'Items x 5'."
+  },
+  {
+   "id": "t13",
+   "text": "Give a day to two petrol bills with no date (CHM Petrol Station 100 THB; Petrol Stations 1,000 THB), then load their matched slips from the v3 sheet",
+   "state": "lutan",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26: \"take note of them and we will come back to them\". Bill ids c67beb12-4508-4e13-800a-d1f41e689bc1 and 30864bb1-1392-4dab-99fa-2304ceaf24fc. The slip loader refuses a bill with no day; the rest of the v3 load went in with --skip-no-day. The third (Petrol Stations 500 THB) he dated himself the same day."
   }
  ],
  "pimem": [
@@ -2552,9 +2513,8 @@
   {
    "id": "t8",
    "text": "CR-20: A daily clean-up job could bin uploads that are still waiting to be filed",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "detail": "The remove switch is still off, so nothing is being binned; this has to land before #stgor t2 turns it on."
+   "detail": "The remove switch is still off, so nothing is being binned; this has to land before #stgor t2 turns it on.",
+   "done": "2026-12-26"
   },
   {
    "id": "t11",
@@ -2565,8 +2525,7 @@
   {
    "id": "t15",
    "text": "CR-39: A shelter's Admin sees activity totals for the whole platform on the System status page",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t7",
@@ -2921,15 +2880,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "rslst": [
-  {
-   "id": "t1",
-   "text": "Take the cards off the Residents page and give their page its own menu link, Resident care, directly under Residents. Done when the Residents page shows only the list, its search, filters and chip scan box, on phone and computer, and every page the cards led to can still be reached from the menu",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Both halves in the same change, so nothing becomes hard to find. Draw the menu link only when the login's cards open at least one page on it, as the other subject links do; the page keeps showing only the cards each login may open. Keep it beside Residents at the top, not among the other subjects. Rename it in both languages, on the page heading and wherever else that hub is named, and check Admin's Home, which links to every hub. The manual's navigation topic changes with it."
-  }
- ],
  "hmexm": [
   {
    "id": "t1",
@@ -3024,6 +2974,13 @@
    "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
    "state": "buildable",
    "since": "2026-12-26"
+  },
+  {
+   "id": "t7",
+   "text": "Make the deploy size meter read the size AFTER the shrink step: since #2832 it reads wrangler's first dry run, which is the old, larger figure, so every deploy warns wrongly",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. #2831 (cfsiz-meter) reads Total Upload from the wrangler dry run in scripts/deploy.mjs; #2832 (cfsiz-letters) then shrinks that bundle with scripts/lib/shrink-worker.mjs and uploads with --no-bundle, so the real figure is the second wrangler call's (about 36,949 KiB against 49,170 before). Read it from there, or measure the shrunk file. Prove it on a test deploy."
   }
  ],
  "undef": [
@@ -3042,6 +2999,29 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Files: src/app/management/events/EventWebsitePanel.tsx (the button), src/app/management/events/page.tsx (the list). An event has ended when its end date, or its date if it has none, is before the shelter's today, the same test src/app/events/page.tsx uses. No database change. Added with Lutan's yes."
+  }
+ ],
+ "bslow": [
+  {
+   "id": "t1",
+   "text": "Measure why the bills list and its words search are slow on production, and make both answer well inside the Worker timeout",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26, editing a bill: the pen (edit) button did nothing until the page had finished loading, then worked but was really slow; his words: \"the page is loading too much information\". So the list loads too much at once, not only the words search. He timed it: well over 30 seconds before the page responded."
+  },
+  {
+   "id": "t2",
+   "text": "Time every page of the app on production for a login holding one card at a time, and list the slow pages worst first, each with what makes it slow (too many rows loaded, a slow query, too much sent to the browser). Read only: measure and report, fix nothing. Run on Fable",
+   "state": "stream",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production."
+  },
+  {
+   "id": "t3",
+   "text": "Bills list date filter: show bills with only a month or year when that period falls in the range, and give undated bills a way to be found (they never appear once a date is set)",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26: searched Petrol Stations with June to August 2026 and the July 2026 month-only bill did not show; \"I'm concerned that it's too hard to find things\". Cause: src/app/bills/list/page.tsx filters from/to on bill_date only (lines 110-111), and a month or year bill has bill_date null with bill_period set (date_precision, 0526)."
   }
  ]
 }

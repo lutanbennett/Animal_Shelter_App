@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { getDriveClient } from "@/lib/google/drive";
 import { subrequestsLeft } from "@/lib/subrequest-budget";
+import { readAllPaged } from "./paged-read";
 import { classifyStaged, MIN_AGE_DAYS } from "../../../scripts/lib/staged-orphans.mjs";
 
 /**
@@ -47,8 +48,10 @@ export async function runStagedSweep(remove: boolean, now: number = Date.now()):
     }
   }
   // Every row counts as a reference, discarded ones included; across all shelters, which can only keep more files, never fewer.
-  const { data, error } = await createAdminClient().from("document_uploads").select("drive_file_id").limit(100000);
-  if (error) throw new Error(`document_uploads read failed: ${error.message}`);
+  // Paged: the API returns at most 1,000 rows a request, so one read would hide the rest and bin files still waiting (CR-20).
+  // A failed page throws, so a short list can never reach the classifier.
+  const data = await readAllPaged<{ drive_file_id: string }>((from, to) =>
+    createAdminClient().from("document_uploads").select("drive_file_id").order("id", { ascending: true }).range(from, to));
   const r = classifyStaged(files, (data ?? []).map((x) => x.drive_file_id as string), now, MIN_AGE_DAYS);
   out.scanned = files.length;
   out.referenced = r.referenced;

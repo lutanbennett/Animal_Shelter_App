@@ -112,6 +112,7 @@ const lo: DeepPartial<Dictionary> = {
     openMenu: "ເປີດເມນູ",
     closeMenu: "ປິດເມນູ",
     home: "ໜ້າຫຼັກ",
+    residentCare: "ການດູແລສັດ",
     subjects: {
       residents: "ສັດທີ່ພັກອາໄສ",
       money: "ເງິນ",
