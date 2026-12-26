@@ -1,6 +1,7 @@
 import { getAppEnv } from "@/lib/app-env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { countShelterSignIns } from "./signin-count";
 import { type Runtime, renderedBy } from "./runtime";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 
@@ -25,6 +26,7 @@ async function countSince(shelterId: string, table: string, column: string, sinc
   let q = createAdminClient()
     .from(table)
     .select("id", { count: "exact", head: true })
+    .eq("shelter_id", shelterId)
     .gte(column, since);
   if (status) q = q.eq("status", status);
   const { count, error } = await q;
@@ -44,15 +46,18 @@ export type SignInFacts = { signedIn: number; accounts: number };
 export async function countSignIns(shelterId: string, days: number): Promise<CheckOutcome<SignInFacts>> {
   const since = Date.now() - days * 86_400_000;
   const admin = createAdminClient();
+  // Only people holding a role in this shelter: the platform's other accounts are not this shelter's to see.
+  const { data: roles, error: rolesError } = await admin.from("user_roles").select("user_id").eq("shelter_id", shelterId);
+  if (rolesError) throw new Error(`user_roles: ${rolesError.message}`);
+  const mine = new Set((roles ?? []).map((r) => r.user_id as string));
   let signedIn = 0;
   let accounts = 0;
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw new Error(error.message);
-    for (const user of data.users) {
-      accounts++;
-      if (user.last_sign_in_at && Date.parse(user.last_sign_in_at) >= since) signedIn++;
-    }
+    const c = countShelterSignIns(data.users, mine, since);
+    signedIn += c.signedIn;
+    accounts += c.accounts;
     if (data.users.length < 1000) break;
   }
   return { state: "ok", facts: { signedIn, accounts } };
@@ -202,11 +207,11 @@ export type UsageReport = {
   visitors: CheckResult<VisitorFacts>;
 };
 
-export function getUsageReport(days: UsagePeriod): Promise<UsageReport> {
-  return cached(`usage:${days}`, async () => {
-    // Never cached across shelters: the key below carries the shelter, and no shelter means no counts.
-    const shelterId = await actingShelterId();
-    if (!shelterId) throw new Error("no shelter for this request");
+export async function getUsageReport(days: UsagePeriod): Promise<UsageReport> {
+  // The shelter is in the cache key: one shelter's figures are never served to another. No shelter means no counts.
+  const shelterId = await actingShelterId();
+  if (!shelterId) throw new Error("no shelter for this request");
+  return cached(`usage:${shelterId}:${days}`, async () => {
     const [signIns, records, uploads, assistant, visitors] = await Promise.all([
       runCheck(() => countSignIns(shelterId, days)),
       runCheck(() => countRecords(shelterId, days)),
