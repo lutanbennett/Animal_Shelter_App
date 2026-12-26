@@ -126,3 +126,48 @@ export function navigateRequest(
   const options = scored.filter((s) => top.score - s.score < CLEAR_GAP).slice(0, MAX_OPTIONS).map((s) => s.option);
   return options.length === 1 ? { kind: "open", option: options[0] } : { kind: "choose", options };
 }
+
+/**
+ * The answer to a "which of these?" question (#ainav t7). The question is the `choose` result above; this reads the NEXT typed
+ * sentence against the options that were offered, and only them (so only what the login may open is ever in play).
+ * - names one (a word of its label, or "the first/second/third", "1/2/3") -> open that one;
+ * - "either", "both", "all", "doesn't matter" -> the union, every offered option, labelled, each openable (not a second question);
+ * - anything else -> none, so the caller falls back to ordinary handling and never asks again.
+ * A model can later fill the same turn by returning one of these three results.
+ */
+export type NavAnswer =
+  | { kind: "open"; option: NavOption }
+  | { kind: "all"; options: NavOption[] }
+  | { kind: "none" };
+
+const ALL_WORDS = ["either", "both", "all", "any", "whichever", "doesnt matter", "does not matter", "dont mind", "ได้หมด", "ทั้งสอง", "ทั้งหมด", "อะไรก็ได้", "ก็ได้", "แล้วแต่", "ไม่เป็นไร"];
+const ORDINALS: string[][] = [
+  ["first", "1", "แรก", "อันแรก", "ที่หนึ่ง", "ที่ 1"],
+  ["second", "2", "สอง", "อันที่สอง", "ที่สอง", "ที่ 2"],
+  ["third", "3", "สาม", "อันที่สาม", "ที่สาม", "ที่ 3"],
+];
+
+export function answerChoice(answer: string, options: readonly NavOption[]): NavAnswer {
+  const text = norm(answer);
+  if (!text || options.length < 2) return { kind: "none" };
+  const compact = text.replace(/ /g, "");
+  const words = new Set(text.split(" "));
+  const has = (c: string) => (unspaced(c) ? compact.includes(norm(c).replace(/ /g, "")) : ` ${text} `.includes(` ${norm(c)} `));
+
+  // A label word beats the ordinals and "either": naming a thing is the strongest answer.
+  const named = options.filter((o) => {
+    const lt = tokens(o.label);
+    const ln = norm(o.label).replace(/ /g, "");
+    const hit = lt.filter((w) => w.length > 2 && new Set(tokens(answer)).has(w));
+    return (lt.length > 0 && hit.length > 0) || (unspaced(o.label) && ln && compact.includes(ln));
+  });
+  // Words shared by every option (e.g. "receipt") name none of them in particular.
+  const distinct = named.length === 1 || (named.length > 1 && named.length < options.length) ? named : [];
+  if (distinct.length === 1) return { kind: "open", option: distinct[0] };
+
+  if (ALL_WORDS.some(has)) return { kind: "all", options: [...options] };
+  for (let i = 0; i < Math.min(options.length, ORDINALS.length); i++) {
+    if (ORDINALS[i].some((c) => (unspaced(c) ? compact.includes(norm(c).replace(/ /g, "")) : words.has(norm(c))))) return { kind: "open", option: options[i] };
+  }
+  return { kind: "none" };
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { navigateRequest } from "./navigate.ts";
+import { navigateRequest, answerChoice } from "./navigate.ts";
 
 const P = (path, title, titleTh, words = [], isForm = false) => ({ path, labels: { en: title, th: titleTh }, words, isForm });
 const pages = [
@@ -81,4 +81,45 @@ test("several close matches: up to three to choose from", () => {
   const r = navigateRequest("photos", amb, [], "en");
   assert.equal(r.kind, "choose");
   assert.ok(r.options.length >= 2 && r.options.length <= 3);
+});
+
+// #ainav t7: the answer to the navigator's own question.
+const QP = [
+  { path: "/management/donations", href: "/management/donations?show=notondrive", id: "queue.receipts.not_on_drive", kind: "queue", labels: { en: "Receipts with missing files", th: "ใบเสร็จที่ไม่มีไฟล์" }, words: ["receipt attachments"], isForm: false },
+  { path: "/bills", href: "/bills#slips", id: "queue.bills.slips", kind: "queue", labels: { en: "Payment slips to match", th: "สลิปที่ต้องจับคู่" }, words: ["receipt attachments"], isForm: false },
+];
+const asked = () => {
+  const r = navigateRequest("receipt attachments", QP, [], "en");
+  assert.equal(r.kind, "choose");
+  return r.options;
+};
+
+test("ask: a sentence matching two entries is asked about", () => {
+  assert.equal(asked().length, 2);
+});
+test("pick one by label word or by position", () => {
+  const o = asked();
+  assert.equal(answerChoice("the payment slips", o).option.href, "/bills#slips");
+  assert.equal(answerChoice("the first", o).option.href, o[0].href);
+  assert.equal(answerChoice("second one", o).option.href, o[1].href);
+  const th = navigateRequest("receipt attachments", QP, [], "th").options;
+  assert.equal(answerChoice("ใบเสร็จที่ไม่มีไฟล์", th).option.href, "/management/donations?show=notondrive");
+});
+test("either / both / doesn't matter widen to the union, in English and Thai", () => {
+  const o = asked();
+  for (const a of ["either", "Both", "it doesn't matter", "ได้หมด", "ทั้งสอง"]) {
+    const r = answerChoice(a, o);
+    assert.equal(r.kind, "all", a);
+    assert.equal(r.options.length, 2);
+  }
+});
+test("an unrelated answer falls back, and one option is never a question", () => {
+  const o = asked();
+  assert.equal(answerChoice("what is the weather", o).kind, "none");
+  assert.equal(answerChoice("สวัสดี", o).kind, "none");
+  assert.equal(answerChoice("either", [o[0]]).kind, "none");
+});
+test("only the offered options can ever come back (card filtering)", () => {
+  const only = navigateRequest("receipt attachments", [QP[1]], [], "en");
+  assert.notEqual(only.kind, "choose");
 });
