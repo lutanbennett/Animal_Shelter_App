@@ -117,6 +117,11 @@ export function NavLinks({
           : []),
       // The fixed links the registry marks `sidebar: "lead"` (Residents), drawn for whoever opens them.
       ...fixedLinks("lead"),
+      // Resident care: the cards that used to sit on the Residents page, directly under Residents. Drawn only when this login
+      // opens the list and at least one page under the Residents subject (hubs); otherwise the subject link below carries it.
+      ...(openSet.has("/residents") && hubs.includes("residents")
+        ? [{ href: "/hub/residents", label: t.nav.residentCare, icon: NAV_ICONS.residents }]
+        : []),
     ],
     // No Assistant entry: the header button opens it on every screen, and
     // its slide-over links through to the full /assistant page

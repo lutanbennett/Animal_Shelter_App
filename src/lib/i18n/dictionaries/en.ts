@@ -382,6 +382,7 @@ const en = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     home: "Home",
+    residentCare: "Resident care",
     subjects: { residents: "Residents", money: "Money", place: "Place and things", people: "People", publicFace: "Public face", shelter: "The shelter" },
   },
 
