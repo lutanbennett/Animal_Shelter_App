@@ -2248,6 +2248,13 @@
    "since": "2026-12-16",
    "blockedBy": "ostry.t6",
    "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
+  },
+  {
+   "id": "t8",
+   "text": "Show the Origins page as cards, where pressing anywhere on a card opens that origin, and remove the Open link. Done when every origin opens by pressing its card on a computer and on a phone, and nothing runs off the side of the screen",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Lutan, 26 December 2026: the Open button was off the page to the right, and \"there is no need for a button way off on the right as there is only one action\". Use the same style of card as the Settings home: several across on a computer, one across on a phone. Each card shows the origin's name, its date, how many residents came from it, whether it has a story yet, and \"Archived on\" where that applies. It must also open from the keyboard. Only the list changes; the origin's own page stays as it is. Files: src/app/admin/origins/page.tsx; the card style is in src/app/home/AdminHome.tsx. Added with Lutan's yes."
   }
  ],
  "dhlth": [
