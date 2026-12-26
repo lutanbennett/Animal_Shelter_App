@@ -60,7 +60,7 @@ test("deploy.mjs asks AFTER the build and BEFORE the upload, and sets approvedHe
   const src = readFileSync(new URL("./deploy.mjs", import.meta.url), "utf8");
   const build = src.indexOf('run("npm run opennext:build"');
   const recheck = src.indexOf("checkoutChangedProblems({");
-  const upload = src.indexOf("wrangler(deployArgs);");
+  const upload = src.indexOf('wrangler(["deploy", join(shrunkDir'); // the real upload (since #cfsiz t1; the dry run before it uploads nothing)
   const secrets = src.indexOf('wrangler(["secret", "bulk"');
   assert.ok(build > 0 && recheck > 0 && upload > 0 && secrets > 0, "all four landmarks still exist");
   assert.ok(recheck > build, "the re-check must come after the build, or it re-asserts nothing");

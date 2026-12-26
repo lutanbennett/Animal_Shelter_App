@@ -2994,8 +2994,7 @@
   {
    "id": "t1",
    "text": "Store Thai and Lao letters at normal size (utf8 instead of escapes) and remove spare spacing from the code: about 12 MB. Then check every area still works on test",
-   "state": "buildable",
-   "since": "2026-12-26"
+   "done": "2026-12-26"
   },
   {
    "id": "t2",
