@@ -1838,7 +1838,8 @@
    "id": "t7",
    "text": "After the release that carries it, open the release email and check that the logo appears at once",
    "state": "lutan",
-   "since": "2026-12-26"
+   "since": "2026-12-26",
+   "detail": "LUTAN 2026-12-26: the shelter logo now appears instantly; a very small delay remains for the CooperJaidee logo. NOT TICKED: t6's small Worker is on test only, not production (docs/releases/2026-12-26-0-61-1.md), so what he saw is not the fix. Measured on production the same hour: shelter logo 0.24 s to 2.1 s, answered by the app's Worker; CooperJaidee logo (/icon-192.png, never starts the app) 0.19-0.26 s every time. Check again after a release email that follows the small Worker's production deploy, which is Lutan's."
   },
   {
    "id": "t5",
