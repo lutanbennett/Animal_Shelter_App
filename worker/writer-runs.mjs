@@ -64,3 +64,12 @@ export function judgeShelterDrain(status, text) {
   }
   return null;
 }
+
+// The drain job's one line for the heartbeat, from every shelter's answer ({ id, status, text }). Judged on each answer, not the count:
+// a refused or errored filing is a failure naming the shelter. Here, not in worker/index.mjs, so a test can call it: that file cannot be
+// imported outside a build, and #2810 shipped there reading a list nothing created, which failed every run that had a file to file.
+export function drainLine(answers) {
+  const failures = answers.map(({ id, status, text }) => [id, judgeShelterDrain(status, text)]).filter(([, why]) => why);
+  if (failures.length) return `holding-drain: failed, ${failures.map(([id, why]) => `${id}: ${why}`).join("; ")}`;
+  return `holding-drain: 200 ${answers.length} shelter(s) drained`;
+}
