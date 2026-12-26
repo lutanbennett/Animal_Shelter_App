@@ -76,7 +76,7 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Report explorer: Utility readings is now a subject. Count meter readings, or add up the units used, by month, by property, by utility (electricity, water) or by account, and open the readings behind a bar. It appears only to a login that can open Bills. The Thai wording has been checked; Lao is not yet written." },
+  { text: "Report explorer: Utility readings is now a subject. Count meter readings, or add up the units used, by month, by property, by utility (electricity, water) or by account, and open the readings behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker; Lao is not yet written.", cards: ["bills"] },
 ];
 
 /** Newest first. */

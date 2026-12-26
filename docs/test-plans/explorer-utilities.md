@@ -15,10 +15,10 @@
 
 ## 1. Scope and risk
 
-- [x] Change adds one subject (vaccinations, from `immunization_records`): one migration branch, spec, drawer link, strings, manual, release note
-- [x] Files touched: migration 0642, `report_explorer_utilities.sql`, spec.ts, ExplorerDrawer.tsx, en/th dictionaries, manual, releases.ts, decision file, this plan, backlog-tasks note
+- [x] Change adds one subject (utility readings, from `meter_readings`): one migration branch, spec, drawer link, strings, manual, release note
+- [x] Files touched: migration 0642, `report_explorer_utilities.sql`, spec.ts, ExplorerDrawer.tsx, routes.ts (explorer anyOf gains bills.all), en/th dictionaries, manual, releases.ts, decision file, this plan, backlog-tasks note
 - [x] Cards: `bills.all` (read) is asked; no new card; Admin untouched
-- [x] Out of scope: other subjects; medications (already the prescriptions subject)
+- [x] Out of scope: other subjects; Lao wording (explorer names are not in the Lao dictionaries)
 
 ## 2. Automated gates
 
@@ -40,11 +40,11 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Migration number is one above the highest on `main` (0642 over 0639)
 - [x] `apply-migrations --status` reviewed: one pending, 0642
 - [x] `--dry-run` reviewed: ok
-- [x] Applied to dev (re-applied after fixing the vaccine-name read, using --forget on my own file)
+- [x] Applied to dev
 - [x] File is re-runnable (create or replace)
 - [ ] Existing rows still read correctly — n/a: no table or column changed
-- [x] Constraints exercised in a rolled-back harness: 42501 naming `bills.all` with no card and with an unrelated card, count 2 matching a plain count (archived row excluded), mandatory filter 2, 22023 for off-list dimension, metric and filter
-- [ ] Down-migration — n/a: header says re-run the 0639 definitions
+- [x] Constraints exercised in a rolled-back harness: 42501 naming `bills.all` with no card and with an unrelated card, units total 22 over 3 readings matching a plain count, utility filter 22, drill rows 3, 22023 for off-list dimension, metric and filter
+- [ ] Down-migration — n/a: header says re-run the 0640 definitions
 - [ ] Production apply plan — n/a: release manager applies pending migrations
 
 ## 4. Functional checks
@@ -58,17 +58,17 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | Login (card(s) held) | Can reach | Expected | Result |
 |---|---|---|---|
-| exactly `view_medical` (driven headless, dev) | explorer subject Vaccinations | offered and opens | as expected |
-| exactly `view_residents` (driven headless, dev) | explorer subject Vaccinations | not offered | as expected |
+| exactly `bills` (driven headless, dev) | explorer subject Utility readings | offered; 128 readings grouped by property; drawer for one property opened, rows link to /bills/utilities | as expected |
+| exactly an unrelated card (harness only, not driven) | explorer subject Utility readings | refused 42501 naming bills.all | proven by the harness, not driven |
 
-- [x] Every login above tested, headless Chrome through `signedInPage`, page text read back
+- [x] The driven login above tested, headless Chrome through `signedInPage`, page text read back
 - [ ] Blocked server-side — n/a: the 42501 assertion in the harness is the server-side refusal
 
 ## 5. Cross-cutting
 
 - [ ] Nav entry — n/a: no new page
 - [x] Manual topic updated (Report explorer)
-- [x] English and Thai strings added; Thai unread by a Thai speaker
+- [x] English and Thai strings added; Thai unread by a Thai speaker; Lao not added
 - [ ] Mobile viewport — n/a: no layout change
 - [ ] Console clean — n/a: no layout change
 - [ ] Network clean — n/a: no layout change
@@ -83,11 +83,11 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 7. Documentation
 
 - [ ] Backlog item ticked — n/a: #xprpt t5 stays open by design (note added to its detail)
-- [x] Decision file `docs/decisions/2026-12-26-explorer-vaccinations.md`
+- [x] Decision file `docs/decisions/2026-12-26-explorer-meter-readings.md`
 - [ ] README — n/a: nothing user-facing changed there
-- [x] **Release notes.** `unreleased` gained a line for Vaccinations
+- [x] **Release notes.** `unreleased` gained a line for Utility readings
 - [x] Commit messages say why
-- [x] Claims were measured: harness printed HARNESS OK; all four gates exit 0; picker driven headless
+- [x] Claims were measured: harness printed HARNESS OK; all four gates exit 0; explorer driven headless
 
 ## 8. Pre-production gate
 
@@ -100,7 +100,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [ ] Deployed to test — deferred: release manager
 - [ ] Smoke-tested — deferred: release manager
-- [ ] Timezone-sensitive behaviour — n/a: date_administered is a plain date, no conversion
+- [ ] Timezone-sensitive behaviour — n/a: period_end is a plain date, no conversion
 - [ ] Boundary/banding assertions — n/a: no boundary change
 - [ ] Evidence is the tool's actual output — n/a: only the gates block above
 - [ ] Public pages re-checked — n/a: no public change
@@ -120,19 +120,19 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ### Rollback
 
-- [ ] Rollback position — n/a: re-run the 0639 definitions to revert
+- [ ] Rollback position — n/a: re-run the 0640 definitions to revert
 
 ## Defects found
 
 | # | Severity | What | Status |
 |---|---|---|---|
-| 1 | low | First harness run put every vaccine under "Optional": the base types table is not readable by this card alone | fixed: names read through `picker_immunization_types` |
+| 1 | medium | A login holding only the Bills card could not open the explorer page (route list lacked bills.all); also hid Bills by supplier | fixed: bills.all added to the route anyOf |
 
 ## Left for manual verification
 
 | # | What to check | Where |
 |---|---|---|
-| 1 | Vaccinations looks right in the picker, in English and Thai | Management → Report explorer |
+| 1 | Utility readings looks right in the picker, in English and Thai | Management → Report explorer |
 
 ## Sign-off
 
