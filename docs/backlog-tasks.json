@@ -2451,6 +2451,13 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Added with Lutan's yes 2026-12-26. The numbers are the sheet's bill numbers, not the system's: the hidden columns of the v3 sheet hold the real ids. The slip's note says 'LCA fuel-bike 23/9/26' and bill 841 is dated 23 September 2026; bill 858 is dated 30 September and reads only 'Items x 5'."
+  },
+  {
+   "id": "t13",
+   "text": "Give a day to two petrol bills with no date (CHM Petrol Station 100 THB; Petrol Stations 1,000 THB), then load their matched slips from the v3 sheet",
+   "state": "lutan",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26: \"take note of them and we will come back to them\". Bill ids c67beb12-4508-4e13-800a-d1f41e689bc1 and 30864bb1-1392-4dab-99fa-2304ceaf24fc. The slip loader refuses a bill with no day; the rest of the v3 load went in with --skip-no-day. The third (Petrol Stations 500 THB) he dated himself the same day."
   }
  ],
  "pimem": [
