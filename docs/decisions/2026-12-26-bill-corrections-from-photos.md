@@ -20,3 +20,7 @@ On **UAT** (2026-12-26): 78 approved rows of 82. **54 changed** (49 dates, 4 amo
 ## Not fixed here (for the planner to file)
 
 `load-bills.mjs` does not compare its rows with bills typed by hand on the app, which is how the three doubled bills happened.
+
+## Follow-up the same day: a reserved-word alias, and a probe that reaches the follower queries
+
+Production's first dry run stopped at the visit-follower query: `... ::date::text day` is a syntax error (`day` needs `as`). UAT never ran that query, because no date it corrected had a visit. Every alias in the script now has `as`, and `--probe-followers` (read only) runs both follower queries on ten real bills with visits and ten with deliveries, on any database. With the old line it fails with the production error; with the fix it reads 10 visits and 10 deliveries on UAT.

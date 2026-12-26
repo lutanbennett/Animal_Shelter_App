@@ -3,7 +3,7 @@
 // that one hard-codes two line splits by supplier and total; this one is driven by the corrections file, row by row.
 //
 //   node scripts/correct-bills-from-photos.mjs --env uat|production --corrections <corrections csv> [--import <import.csv>] [--rows <import.csv.rows.csv>]
-//        [--apply --confirm <N>]
+//        [--apply --confirm <N>] [--probe-followers]
 //
 // Dry run by default: per bill it prints before -> after, the visits and deliveries that move with a date, and every row it skips and why.
 // Each planned bill is also run in its own transaction that is rolled back on purpose, so a trigger or check that would refuse it shows now.
@@ -58,7 +58,7 @@ const imp = parseCsv(readFileSync(files.import, "utf8"));
 const ih = imp[0].map((x) => x.trim());
 const importRow = (n) => { const r = imp[n - 1]; return r && { amount: Number(r[ih.indexOf("amount")]), date: r[ih.indexOf("date")] }; };
 
-const bills = await query(`select b.id, b.amount::float amount, b.date_precision as precision, b.bill_date::text bill_date, b.bill_period::text bill_period, b.voided_at, b.duplicate_of, b.invoice_number,
+const bills = await query(`select b.id, b.amount::float as amount, b.date_precision as precision, b.bill_date::text as bill_date, b.bill_period::text as bill_period, b.voided_at, b.duplicate_of, b.invoice_number,
   (select json_agg(json_build_object('id', l.id, 'amount', l.amount::float, 'resident', r.resident_code, 'visit', l.clinic_visit_id, 'receipt', l.stock_receipt_id) order by l.position, l.id) from bill_lines l left join residents r on r.id = l.resident_id where l.bill_id = b.id) lines
   from bills b where b.shelter_id = ${q(shelter)}`);
 const byId = new Map(bills.map((b) => [b.id, b]));
@@ -136,15 +136,29 @@ for (const row of rows) {
 }
 
 // Dates: what the load made from the bill on its old day moves with it, unless another bill shares it (a question, and the bill is skipped).
-for (const p of plan.filter((x) => x.kind === "date")) {
-  const visitIds = [...new Set((p.bill.lines ?? []).map((l) => l.visit).filter(Boolean))];
-  const receiptIds = [...new Set((p.bill.lines ?? []).map((l) => l.receipt).filter(Boolean))];
-  const visits = visitIds.length ? await query(`select v.id, (v.appointment_date at time zone 'Asia/Bangkok')::date::text day,
-      (select count(distinct l.bill_id) from bill_lines l join bills b on b.id = l.bill_id where l.clinic_visit_id = v.id and b.voided_at is null and l.bill_id <> ${q(p.bill.id)})::int "otherBills"
+async function followersOf(bill) {
+  const visitIds = [...new Set((bill.lines ?? []).map((l) => l.visit).filter(Boolean))];
+  const receiptIds = [...new Set((bill.lines ?? []).map((l) => l.receipt).filter(Boolean))];
+  const visits = visitIds.length ? await query(`select v.id, (v.appointment_date at time zone 'Asia/Bangkok')::date::text as day,
+      (select count(distinct l.bill_id) from bill_lines l join bills b on b.id = l.bill_id where l.clinic_visit_id = v.id and b.voided_at is null and l.bill_id <> ${q(bill.id)})::int as "otherBills"
       from clinic_visits v where v.id in (${visitIds.map(q).join(",")})`) : [];
-  const deliveries = receiptIds.length ? await query(`select d.id, d.bill_date::text bill_date,
-      (select count(distinct l.bill_id) from bill_lines l join bills b on b.id = l.bill_id join stock_receipts r2 on r2.id = l.stock_receipt_id where r2.delivery_id = d.id and b.voided_at is null and l.bill_id <> ${q(p.bill.id)})::int "otherBills"
+  const deliveries = receiptIds.length ? await query(`select d.id, d.bill_date::text as bill_date,
+      (select count(distinct l.bill_id) from bill_lines l join bills b on b.id = l.bill_id join stock_receipts r2 on r2.id = l.stock_receipt_id where r2.delivery_id = d.id and b.voided_at is null and l.bill_id <> ${q(bill.id)})::int as "otherBills"
       from stock_deliveries d where d.id in (select delivery_id from stock_receipts where id in (${receiptIds.map(q).join(",")}))`) : [];
+  return { visits, deliveries };
+}
+// --probe-followers: read only. Runs the follower queries above on real bills that HAVE visits and deliveries, so they are exercised on any
+// database, whether or not a correction in the file reaches them (on UAT none did, and a syntax fault reached production's dry run).
+if (argv.includes("--probe-followers")) {
+  const withVisit = live.filter((b) => (b.lines ?? []).some((l) => l.visit)).slice(0, 10);
+  const withReceipt = live.filter((b) => (b.lines ?? []).some((l) => l.receipt)).slice(0, 10);
+  let v = 0, d = 0;
+  for (const b of [...withVisit, ...withReceipt]) { const f = await followersOf(b); v += f.visits.length; d += f.deliveries.length; if (f.visits.some((x) => !x.day || typeof x.otherBills !== "number") || f.deliveries.some((x) => !x.bill_date || typeof x.otherBills !== "number")) throw new Error("follower query returned an unexpected shape"); }
+  console.log(`probe-followers: ${withVisit.length} bills with visits -> ${v} visits read; ${withReceipt.length} bills with deliveries -> ${d} deliveries read; every row had its day and otherBills. Nothing written.`);
+  await exitWith(withVisit.length && withReceipt.length ? 0 : 1);
+}
+for (const p of plan.filter((x) => x.kind === "date")) {
+  const { visits, deliveries } = await followersOf(p.bill);
   const f = datedFollowers({ visits, deliveries, oldDate: p.before, newDate: p.after });
   p.move = f.move;
   if (f.questions.length) { p.skip = true; questions.push(`${p.tag}: ${f.questions.join("; ")}`); }
@@ -212,7 +226,7 @@ if (!apply) {
     try { await query(`begin;\n${inShelter}\n${sqlFor(j)}\ncommit;`); done++; }
     catch (e) { failed++; console.log(`  FAILED ${j.tag}: ${e.message.slice(0, 200)} (that bill rolled back; the others stand)`); }
   }
-  const back = jobs.length ? await query(`select b.id, b.amount::float amount, b.date_precision, coalesce(b.bill_date, b.bill_period)::text d, b.voided_at is not null voided, b.duplicate_of, b.invoice_number,
+  const back = jobs.length ? await query(`select b.id, b.amount::float as amount, b.date_precision, coalesce(b.bill_date, b.bill_period)::text as d, b.voided_at is not null voided, b.duplicate_of, b.invoice_number,
       (select sum(l.amount)::float from bill_lines l where l.bill_id = b.id) lines_sum from bills b where b.id in (${[...jobs.map((j) => j.bill.id), ...jobs.filter((j) => j.typed).map((j) => j.typed.id)].map(q).join(",")})`) : [];
   console.log(`applied ${done}, failed ${failed}. Read back:`);
   for (const b of back) console.log(`  ${b.id} amount ${b.amount} lines ${b.lines_sum} ${b.date_precision} ${b.d ?? ""}${b.voided ? ` VOIDED dup_of ${b.duplicate_of}` : ""}${b.invoice_number ? ` receipt ${b.invoice_number}` : ""}`);
