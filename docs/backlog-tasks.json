@@ -3034,5 +3034,14 @@
    "text": "Turn on the rule for worker/, logo-worker/ and scripts/, and repair the one script it finds",
    "detail": "ESLint no-undef in eslint.config.mjs, for .mjs files, with Node and Worker globals. Repair SHELTER in scripts/check-donation-receipts-schema.mjs (lines 94 and 104). Done when putting back #2810's mistake makes lint fail."
   }
+ ],
+ "evpst": [
+  {
+   "id": "t1",
+   "text": "On an event's staff page, say that a finished event moves to Past events by itself and should stay on the website, beside Take off the website, and ask \"Are you sure?\" before taking a finished event off. Once an event has ended, also show how many of its photos are waiting for approval in the events list. Done when all three show, in English and Thai",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Files: src/app/management/events/EventWebsitePanel.tsx (the button), src/app/management/events/page.tsx (the list). An event has ended when its end date, or its date if it has none, is before the shelter's today, the same test src/app/events/page.tsx uses. No database change. Added with Lutan's yes."
+  }
  ]
 }
