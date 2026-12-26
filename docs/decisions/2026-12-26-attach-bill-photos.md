@@ -9,3 +9,10 @@
 - **Production dry run, 2026-12-26 (counts):** 835 photos; would attach 735 (per bill); no bill found 98; ambiguous 21; photo missing 0. The 98 are mostly bills not in production yet (the held-back load); the 21 are bills identical in date and amount.
 - **UAT:** its shelter's recorded Drive root was production's (the refresh carries it, "found, not fixed" in `2026-12-18-uat-refresh-blank-drive-ids.md`) and neither it nor UAT's env root opens with UAT's Drive account. For the proof, UAT's `lanna` root was set to the account's own `UAT` folder. A UAT refresh will overwrite it again.
 - **Novel receipts for bills 984843-984847:** not in the matching file, so not covered; left.
+
+## Direct mode: the electricity, water and held-back photos (#blimp t72, 2026-12-26)
+
+- **Why a mode, not a new script.** Those loads have no "rows" file. But their photos sit in the matches file's `Pending` folder with their own **bill date and amount**, so `--direct` finds the bill by that date and amount alone (same index, same "exactly one or leave it" rule as before). Matching, upload, attachments row and Done-folder move are the same code.
+- **Held bills not loaded yet** have no bill to fit, so they come out as "no bill fits" and are left; a later run picks them up once loaded. **Voided bills** are never in the index (`voided_at is null`), so a voided copy cannot receive a photo.
+- **`--unmatched-list <file>`** writes the photos placed on no bill or several, with the receipt's date, amount, shop and the reason. The path must contain `PERSONAL-DATA`; it goes under the main checkout's `.local/`, never git. It works in both modes (so the 91 matched photos that could not be placed can be listed).
+- **Novel files (Receipt.pdf, expenses-SUA1GIGI1TIA.pdf): not built.** Bills carry no invoice-number column to find "984843 to 984847" by, and the tool uploads JPEGs only. Needs Lutan to name the bills, then a small explicit attach. Left on t72.
