@@ -74,7 +74,7 @@ import { siteIsOpenForCache } from "./cache-guard.mjs";
 import { handleCspReport } from "./csp-report.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
 import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
-import { reportWriterRun, reportStage } from "./writer-runs.mjs";
+import { reportWriterRun, reportStage, judgeShelterDrain } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
@@ -484,9 +484,9 @@ async function runHoldingDrain(env, ctx) {
   const auth = { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}` };
   try {
     const list = await openNext.fetch(new Request(`${env.STATUS_ALERT_SITE}/api/holding/waiting`, { method: "POST", headers: auth }), env, ctx);
-    if (!list.ok) return `holding-drain: waiting list ${list.status}`;
+    if (!list.ok) return `holding-drain: failed, waiting list ${list.status}`;
     const { shelters = [] } = await list.json();
-    if (!shelters.length) return "holding-drain: nothing waiting";
+    if (!shelters.length) return "holding-drain: 200 nothing waiting";
     const notes = [];
     // Each shelter in turn, on a request that carries its id, so the Drive client acts as that shelter (as the email intake does).
     for (const id of shelters.slice(0, 20)) {
@@ -494,7 +494,9 @@ async function runHoldingDrain(env, ctx) {
       notes.push(`${id.slice(0, 8)}=${res.status} ${(await res.text()).slice(0, 160)}`);
     }
     console.log(`holding-drain: ${notes.join(" | ")}`);
-    return `holding-drain: ${shelters.length} shelter(s)`;
+    // Judged on each shelter's own answer, not the count: a refused or errored filing is a failure naming the shelter.
+    if (failures.length) return `holding-drain: failed, ${failures.join("; ")}`;
+    return `holding-drain: 200 ${shelters.length} shelter(s) drained`;
   } catch (err) {
     console.error(`holding-drain: ${err?.message ?? err}`);
     return `holding-drain: failed, ${err?.message ?? err}`;
