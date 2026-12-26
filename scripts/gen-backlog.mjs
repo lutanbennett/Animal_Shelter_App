@@ -24,11 +24,15 @@ const md = readFileSync(`${REPO}/docs/backlog.md`, "utf8");
 // rendered body: this page escapes HTML, so a left-in comment would print as clutter.
 import { stripTag } from "./lib/backlog-waiting.mjs";
 import { parseTasks, openTasks, derivedState, stateLabel, refLabel, isBlocked } from "./lib/backlog-tasks.mjs";
+import { tallyHtml } from "./lib/bills-tally.mjs";
 let NAMES = {};
 try { NAMES = JSON.parse(readFileSync(`${REPO}/docs/backlog-names.json`, "utf8")); } catch { /* page still renders without names */ }
 // Stories and tasks (2026-12-09): an item's state is the state of its first open task, never typed.
 let TASKS = {};
 try { TASKS = parseTasks(readFileSync(`${REPO}/docs/backlog-tasks.json`, "utf8")); } catch { /* page still renders without tasks */ }
+// The bills tally (Lutan, 2026-12-26): counts written by scripts/bills-tally.mjs. No file, no panel.
+let TALLY = null;
+try { TALLY = JSON.parse(readFileSync(`${REPO}/.local/bills-tally.json`, "utf8")); } catch { /* not counted here, or finished */ }
 const sha = execSync("git rev-parse --short HEAD", { cwd: REPO }).toString().trim();
 const stamp = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Bangkok" }).slice(0, 16);
 
@@ -315,6 +319,7 @@ const html =
   `<div><b>${pct}%</b> <span>of ${total}</span></div></div>\n` +
   `  <div class="bar"><i style="width:${pct}%"></i></div>\n` +
   `  <nav><a href="#epics">Priorities</a>${nav}</nav>\n</header>\n` +
+  tallyHtml(TALLY) +
   epicList +
   filterBar +
   sections +
