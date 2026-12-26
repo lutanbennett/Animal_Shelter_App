@@ -52,17 +52,17 @@ export type NavEntry = {
 };
 
 export const NAV_ENTRIES: readonly NavEntry[] = [
-  { id: "job.add-bill", kind: "job", path: "/bills/new", href: "/bills/new", activity: "bills.all", description: "Enter a new bill or invoice", labels: { en: "Add a bill", th: "เพิ่มบิล" }, words: ["add a bill", "enter a bill", "new invoice", "เพิ่มบิล"], isForm: true },
-  { id: "job.import-bills", kind: "job", path: "/bills/import", href: "/bills/import", activity: "bills.all", description: "Import bills from a file", labels: { en: "Import bills", th: "นำเข้าบิล" }, words: ["import bills", "upload bills", "นำเข้าบิล"], isForm: false },
-  { id: "job.add-delivery", kind: "job", path: "/deliveries/new", href: "/deliveries/new", activity: "stock.delivery", description: "Record a delivery of stock that arrived", labels: { en: "Record a delivery", th: "บันทึกการส่งของ" }, words: ["record a delivery", "stock arrived", "food arrived", "ของมาส่ง"], isForm: true },
-  { id: "job.weigh-animal", kind: "job", path: "/medical/weight", href: "/medical/weight", activity: "medical.weight", description: "Record an animal's weight", labels: { en: "Weigh an animal", th: "ชั่งน้ำหนักสัตว์" }, words: ["weigh an animal", "record a weight", "ชั่งน้ำหนัก"], isForm: false },
+  { id: "job.add-bill", kind: "job", path: "/bills/new", href: "/bills/new", activity: "bills.all", description: "Enter a new bill or invoice", labels: { en: "Add a bill" }, words: ["add a bill", "enter a bill", "new invoice", "เพิ่มบิล"], isForm: true },
+  { id: "job.import-bills", kind: "job", path: "/bills/import", href: "/bills/import", activity: "bills.all", description: "Import bills from a file", labels: { en: "Import bills" }, words: ["import bills", "upload bills", "นำเข้าบิล"], isForm: false },
+  { id: "job.add-delivery", kind: "job", path: "/deliveries/new", href: "/deliveries/new", activity: "stock.delivery", description: "Record a delivery of stock that arrived", labels: { en: "Record a delivery" }, words: ["record a delivery", "stock arrived", "food arrived", "ของมาส่ง"], isForm: true },
+  { id: "job.weigh-animal", kind: "job", path: "/medical/weight", href: "/medical/weight", activity: "medical.weight", description: "Record an animal's weight", labels: { en: "Weigh an animal" }, words: ["weigh an animal", "record a weight", "ชั่งน้ำหนัก"], isForm: false },
 ];
 
 /**
  * Queues are NOT written here: they are the review hub's own table (`REVIEW_TILES`, with its `partOpens` rule), so the hub and the navigator
  * cannot disagree on what a queue is or who may open it. Only the words for each are added, by count key. A test fails on a queue with none.
  */
-export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[]; th?: string }> = {
+export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[] }> = {
   "photos.residents": { en: "Resident photos to approve", words: ["resident photos to approve", "photos waiting", "approve photos"] },
   "photos.who": { en: "People photos to approve", words: ["people photos to approve", "who photos"] },
   "photos.events": { en: "Event photos to approve", words: ["event photos to approve"] },
@@ -75,7 +75,7 @@ export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[]; th?: s
   "bills.no_supplier": { en: "Bills with no supplier", words: ["bills with no supplier", "bills missing a supplier"] },
   "files.held": { en: "Files held back", words: ["held files", "files held back"] },
   "uploads.staged": { en: "Uploads waiting", words: ["uploads waiting", "staged uploads"] },
-  "receipts.not_on_drive": { en: "Receipts with missing files", words: ["receipts with missing files", "missing receipts", "receipts not on drive"], th: "ใบเสร็จที่ไม่มีไฟล์" },
+  "receipts.not_on_drive": { en: "Receipts with missing files", words: ["receipts with missing files", "missing receipts", "receipts not on drive", "ใบเสร็จที่ไม่มีไฟล์"] },
   "adoption.news": { en: "Adoption news to approve", words: ["adoption news", "adopter updates"] },
   "documents.awaiting": { en: "Documents awaiting", words: ["documents awaiting", "awaiting documents"] },
   "translations.missing": { en: "Missing translations", words: ["missing translations"] },
@@ -87,7 +87,7 @@ export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[]; th?: s
 export function queueEntries(): (NavEntryLike)[] {
   return REVIEW_TILES.flatMap((t) => t.parts.filter((p) => p.href).map((p) => ({ part: p, ...QUEUE_WORDS[p.key] })));
 }
-type NavEntryLike = { part: (typeof REVIEW_TILES)[number]["parts"][number]; en: string; words: string[]; th?: string };
+type NavEntryLike = { part: (typeof REVIEW_TILES)[number]["parts"][number]; en: string; words: string[] };
 
 const entryOpen = (perms: Permissions, e: NavEntry) => can(perms, e.activity as never, e.level as never);
 
@@ -114,7 +114,7 @@ export function buildNavCatalogue(perms: Permissions): NavPage[] {
   }
   for (const q of queueEntries()) {
     if (!partOpens(perms, q.part)) continue;
-    out.push({ path: q.part.href!.split("?")[0].split("#")[0], href: q.part.href!, id: "queue." + q.part.key, kind: "queue", labels: { en: q.en, ...(q.th ? { th: q.th } : {}) }, words: [...q.words, ...(q.th ? [q.th] : [])], isForm: false });
+    out.push({ path: q.part.href!.split("?")[0].split("#")[0], href: q.part.href!, id: "queue." + q.part.key, kind: "queue", labels: { en: q.en }, words: q.words, isForm: false });
   }
   return out;
 }
