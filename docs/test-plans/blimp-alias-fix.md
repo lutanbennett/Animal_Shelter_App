@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-26 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | f7e66694e |
 
 ## 1. Scope and risk
 
@@ -20,7 +20,7 @@
 - [x] Cards affected identified (the cards whose behaviour changes; who holds them today is labelled context only), plus whether admin and the signed-out public are affected
 - [x] Anything explicitly **out of scope** written down, so the release manager is not surprised
 
-Files: `scripts/correct-bills-from-photos.mjs`, `scripts/lib/bill-corrections.mjs`, `scripts/bill-corrections.test.mjs`, the decision file, `docs/backlog-tasks.json` (t68 detail). No card changes: a service-side script run by a person, no page. Out of scope: the production run (the planner's, on Lutan's yes), `load-bills.mjs`'s duplicate guard, the held and utility rows whose bills are not loaded.
+Files: `scripts/correct-bills-from-photos.mjs` (aliases get `as`; follower queries moved into `followersOf`; new read-only `--probe-followers`), a note in the decision file. No card changes, no page. Out of scope: the production run (the planner re-runs the dry run).
 
 ## 2. Automated gates
 
@@ -28,11 +28,12 @@ Files: `scripts/correct-bills-from-photos.mjs`, `scripts/lib/bill-corrections.mj
 - [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the per-gate exited line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
 
 ```
-=== gates: typecheck exited 0 after 264s
-=== gates: lint exited 0 after 306s
-=== gates: test exited 0 after 126s
-=== gates: build exited 0 after 380s
-gates: typecheck=0 lint=0 test=0 build=0
+=== gates: typecheck SKIPPED — no changed path is TypeScript (--all forces it)
+=== gates: lint exited 0 after 144s
+✔ due on an environment with no mail at all (test): SKIPPED, nothing sent or recorded (2.3053ms)
+=== gates: test exited 0 after 91s
+=== gates: build SKIPPED — no changed path is read by next build (only documents, CI config or top-level scripts changed) (--all forces it)
+gates: typecheck=skipped lint=0 test=0 build=skipped
 ```
 
 - [ ] CI green on the PR (runs the same four gates, among its other checks). — n/a: not yet — the PR does not exist at this commit
@@ -58,7 +59,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Invalid input is rejected with a readable message, not a crash
 - [x] Boundary cases checked (long text, zero, negative, missing optional fields, dates)
 
-UAT: dry run 54 planned, `--apply --confirm 54` applied 54 failed 0, read back each total equal to its lines; a rerun found 53 already applied and 1 question (1124, two bills now share its new value), changing nothing. Animal move read back: the visit is on R-0178. Deliveries for bills 122 and 144 read back with the new bill date. Boundaries in tests: impossible dates, month 13, negative line, cents.
+UAT: `--probe-followers` read 10 visits and 10 deliveries with day and otherBills; with the old `::text day` line restored it failed with the exact production error (42601 at "day"), so it reaches the fault. The ordinary dry run still reads 53 already applied, 0 to change.
 
 ### Role access matrix
 
@@ -83,7 +84,7 @@ UAT: dry run 54 planned, `--apply --confirm 54` applied 54 failed 0, read back e
 
 - [x] The pages nearest the change still work (list the ones checked)
 - [ ] Any shared file touched checked from a second, unrelated page — n/a: no shared app file touched; `scripts/lib/bill-photo-match.mjs` is imported, not changed
-- [x] **Every fault leaves a test.** `scripts/bill-corrections.test.mjs` (6 tests) covers the parsing, precision, re-split, void pairing and date followers
+- [x] **Every fault leaves a test.** `--probe-followers` is the check that fails without the fix (shown on UAT); an SQL syntax fault cannot be caught by `scripts/bill-corrections.test.mjs`, which has no database
 - [x] Nothing merged from `main` during `sync` was broken by this branch
 
 Nearest checked: the bills the run touched on UAT were read back through the database; no page was changed.
@@ -134,7 +135,7 @@ Nearest checked: the bills the run touched on UAT were read back through the dat
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
-| 1 | low | Delivery `received_at` and receipt rows cannot follow a date change (database rule) | accepted: only the delivery's bill date moves; recorded in the decision file |
+| 1 | high | Production dry run stopped on `::text day` (reserved word) | fixed in this PR |
 
 ## Left for manual verification
 
