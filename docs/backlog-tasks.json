@@ -3251,17 +3251,14 @@
   {
    "id": "t1",
    "text": "Add the date to the database, readable and changeable only by CooperJaidee admins",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "A migration. product_admin_shelters() returns the console's rows. Check that a shelter's own login cannot read the new column from the shelters table."
+   "done": "2026-12-26"
   },
   {
    "id": "t2",
    "text": "Show and edit 'Paid until' on each shelter in the console. Done when a date can be saved, changed and cleared, and a shelter admin cannot see it",
    "state": "buildable",
    "since": "2026-12-26",
-   "blockedBy": "pdunt.t1",
-   "detail": "Blank means no date is set, which also suits a shelter let off paying."
+   "detail": "Blank means no date is set, which also suits a shelter let off paying. Built by 0641: read with rpc product_admin_shelter_paid_until() -> (shelter_id, paid_until), write with rpc product_admin_set_shelter_paid_until(p_shelter uuid, p_paid_until date) (null clears; aal2). Table public.shelter_paid_until, not a shelters column; product_admin_shelters() unchanged."
   },
   {
    "id": "t3",
