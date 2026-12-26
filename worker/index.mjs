@@ -74,7 +74,7 @@ import { siteIsOpenForCache } from "./cache-guard.mjs";
 import { handleCspReport } from "./csp-report.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
 import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
-import { reportWriterRun, reportStage, judgeShelterDrain } from "./writer-runs.mjs";
+import { reportWriterRun, reportStage, drainLine } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
@@ -487,16 +487,14 @@ async function runHoldingDrain(env, ctx) {
     if (!list.ok) return `holding-drain: failed, waiting list ${list.status}`;
     const { shelters = [] } = await list.json();
     if (!shelters.length) return "holding-drain: 200 nothing waiting";
-    const notes = [];
+    const answers = [];
     // Each shelter in turn, on a request that carries its id, so the Drive client acts as that shelter (as the email intake does).
     for (const id of shelters.slice(0, 20)) {
       const res = await openNext.fetch(new Request(`${env.STATUS_ALERT_SITE}/api/holding/drain`, { method: "POST", headers: { ...auth, "x-shelter-id": id } }), env, ctx);
-      notes.push(`${id.slice(0, 8)}=${res.status} ${(await res.text()).slice(0, 160)}`);
+      answers.push({ id, status: res.status, text: await res.text() });
     }
-    console.log(`holding-drain: ${notes.join(" | ")}`);
-    // Judged on each shelter's own answer, not the count: a refused or errored filing is a failure naming the shelter.
-    if (failures.length) return `holding-drain: failed, ${failures.join("; ")}`;
-    return `holding-drain: 200 ${shelters.length} shelter(s) drained`;
+    console.log(`holding-drain: ${answers.map((a) => `${a.id.slice(0, 8)}=${a.status} ${a.text.slice(0, 160)}`).join(" | ")}`);
+    return drainLine(answers);
   } catch (err) {
     console.error(`holding-drain: ${err?.message ?? err}`);
     return `holding-drain: failed, ${err?.message ?? err}`;
