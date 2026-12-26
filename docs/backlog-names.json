@@ -382,5 +382,6 @@
   "gotxt": "Assistant takes you to pages",
   "cfsiz": "App size within Cloudflare's limit",
   "undef": "Catch names that do not exist",
-  "evpst": "Finished events stay on website"
+  "evpst": "Finished events stay on website",
+  "bslow": "Bills list search times out"
 }

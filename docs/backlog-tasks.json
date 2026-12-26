@@ -2451,6 +2451,13 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Added with Lutan's yes 2026-12-26. The numbers are the sheet's bill numbers, not the system's: the hidden columns of the v3 sheet hold the real ids. The slip's note says 'LCA fuel-bike 23/9/26' and bill 841 is dated 23 September 2026; bill 858 is dated 30 September and reads only 'Items x 5'."
+  },
+  {
+   "id": "t13",
+   "text": "Give a day to two petrol bills with no date (CHM Petrol Station 100 THB; Petrol Stations 1,000 THB), then load their matched slips from the v3 sheet",
+   "state": "lutan",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26: \"take note of them and we will come back to them\". Bill ids c67beb12-4508-4e13-800a-d1f41e689bc1 and 30864bb1-1392-4dab-99fa-2304ceaf24fc. The slip loader refuses a bill with no day; the rest of the v3 load went in with --skip-no-day. The third (Petrol Stations 500 THB) he dated himself the same day."
   }
  ],
  "pimem": [
@@ -3022,6 +3029,13 @@
    "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
    "state": "buildable",
    "since": "2026-12-26"
+  },
+  {
+   "id": "t7",
+   "text": "Make the deploy size meter read the size AFTER the shrink step: since #2832 it reads wrangler's first dry run, which is the old, larger figure, so every deploy warns wrongly",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. #2831 (cfsiz-meter) reads Total Upload from the wrangler dry run in scripts/deploy.mjs; #2832 (cfsiz-letters) then shrinks that bundle with scripts/lib/shrink-worker.mjs and uploads with --no-bundle, so the real figure is the second wrangler call's (about 36,949 KiB against 49,170 before). Read it from there, or measure the shrunk file. Prove it on a test deploy."
   }
  ],
  "undef": [
@@ -3040,6 +3054,29 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Files: src/app/management/events/EventWebsitePanel.tsx (the button), src/app/management/events/page.tsx (the list). An event has ended when its end date, or its date if it has none, is before the shelter's today, the same test src/app/events/page.tsx uses. No database change. Added with Lutan's yes."
+  }
+ ],
+ "bslow": [
+  {
+   "id": "t1",
+   "text": "Measure why the bills list and its words search are slow on production, and make both answer well inside the Worker timeout",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26, editing a bill: the pen (edit) button did nothing until the page had finished loading, then worked but was really slow; his words: \"the page is loading too much information\". So the list loads too much at once, not only the words search. He timed it: well over 30 seconds before the page responded."
+  },
+  {
+   "id": "t2",
+   "text": "Time every page of the app on production for a login holding one card at a time, and list the slow pages worst first, each with what makes it slow (too many rows loaded, a slow query, too much sent to the browser). Read only: measure and report, fix nothing. Run on Fable",
+   "state": "stream",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production."
+  },
+  {
+   "id": "t3",
+   "text": "Bills list date filter: show bills with only a month or year when that period falls in the range, and give undated bills a way to be found (they never appear once a date is set)",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26: searched Petrol Stations with June to August 2026 and the July 2026 month-only bill did not show; \"I'm concerned that it's too hard to find things\". Cause: src/app/bills/list/page.tsx filters from/to on bill_date only (lines 110-111), and a month or year bill has bill_date null with bill_period set (date_precision, 0526)."
   }
  ]
 }
