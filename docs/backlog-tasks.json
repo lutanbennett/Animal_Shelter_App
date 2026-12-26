@@ -2552,9 +2552,8 @@
   {
    "id": "t8",
    "text": "CR-20: A daily clean-up job could bin uploads that are still waiting to be filed",
-   "state": "buildable",
-   "since": "2026-12-23",
-   "detail": "The remove switch is still off, so nothing is being binned; this has to land before #stgor t2 turns it on."
+   "detail": "The remove switch is still off, so nothing is being binned; this has to land before #stgor t2 turns it on.",
+   "done": "2026-12-26"
   },
   {
    "id": "t11",
@@ -2565,8 +2564,7 @@
   {
    "id": "t15",
    "text": "CR-39: A shelter's Admin sees activity totals for the whole platform on the System status page",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "done": "2026-12-26"
   },
   {
    "id": "t7",
