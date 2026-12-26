@@ -19,7 +19,9 @@
 // Figures, each in milliseconds from the moment the address is asked for:
 //   first byte   the server started answering          server done   the whole page had arrived (streaming finished)
 //   usable       loaded and the network went quiet (browser cache off, so a first visit, the slow case)
-// and: HTML KB (the page itself, unpacked), all KB (everything sent over the wire), DOM nodes and table rows drawn.
+//   settled NO = the network never went quiet within 15 s of loading (usually pictures still arriving); "usable" is then a floor.
+// and: pictures on the page and how many had not finished, the three slowest things each page fetched (in the saved file),
+// HTML KB (the page itself, unpacked), all KB (everything sent over the wire), DOM nodes and table rows drawn.
 // Database rows read by the server are NOT measured: nothing reports them to a browser, and adding that would change the app.
 //
 // READ ONLY: it only asks for addresses (GET). Any other request the page itself tries to send to the site is BLOCKED and
@@ -73,6 +75,7 @@ function report({ meta, samples, problems, blockedKinds = {} }) {
       page: key, "usable ms": median(list.map((s) => s.usable)), "server done ms": median(list.map((s) => s.serverDone)),
       "first byte ms": median(list.map((s) => s.ttfb)), "worst ms": worst.usable, "HTML KB": kb(median(list.map((s) => s.htmlBytes))),
       "all KB": kb(median(list.map((s) => s.wireBytes))), "DOM nodes": median(list.map((s) => s.domNodes)), rows: median(list.map((s) => s.tableRows)),
+      "pictures (unfinished)": `${median(list.map((s) => s.images ?? 0))} (${median(list.map((s) => s.imagesUnfinished ?? 0))})`, settled: list.every((s) => s.settled) ? "yes" : "NO",
       samples: list.length, cards: new Set(list.map((s) => s.card)).size, "worst card": worst.card, kind: list[0].filter ? "filter" : "page",
     };
   }).sort((a, b) => b["usable ms"] - a["usable ms"]);
@@ -157,6 +160,8 @@ async function visit(page, cdp, net, card, key, url, filter) {
       return {
         ttfb: Math.round(n.responseStart), serverDone: Math.round(n.responseEnd), htmlBytes: n.decodedBodySize,
         domNodes: document.getElementsByTagName("*").length, tableRows: document.querySelectorAll("tr").length,
+        images: document.images.length, imagesUnfinished: [...document.images].filter((i) => !i.complete).length,
+        slowest: performance.getEntriesByType("resource").sort((a, b) => b.duration - a.duration).slice(0, 3).map((e) => Math.round(e.duration) + " ms " + new URL(e.name).pathname.replace(/[0-9A-Za-z_-]{20,}/g, "<id>")),
         offline: /offline for a moment/i.test(document.body?.innerText ?? ""), path: location.pathname,
         links: [...document.querySelectorAll("a[href]")].map((a) => { try { const u = new URL(a.href); return u.origin === location.origin ? u.pathname : null; } catch { return null; } }).filter(Boolean),
       };
