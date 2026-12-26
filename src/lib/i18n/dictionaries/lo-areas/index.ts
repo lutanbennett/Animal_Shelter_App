@@ -1,3 +1,4 @@
+import admin9, { admin9Fns } from "./admin9";
 import admin8, { admin8Fns } from "./admin8";
 import admin7, { admin7Fns } from "./admin7";
 import admin6, { admin6Fns } from "./admin6";
@@ -15,6 +16,6 @@ import medical2 from "./medical2";
 import residents from "./residents";
 
 // Every area file is a flat map of dotted en.ts paths to Lao text. A machine draft; no Lao speaker has read it.
-export const loFlat: Record<string, string> = { ...medical, ...medical2, ...residents, ...bills, ...intake, ...maintenance, ...management, ...admin1, ...admin2, ...admin3, ...admin4, ...admin5, ...admin6, ...admin7, ...admin8 };
+export const loFlat: Record<string, string> = { ...medical, ...medical2, ...residents, ...bills, ...intake, ...maintenance, ...management, ...admin1, ...admin2, ...admin3, ...admin4, ...admin5, ...admin6, ...admin7, ...admin8, ...admin9 };
 // Strings that are functions in en.ts (they take a name or a count). Same dotted paths; same arguments as the English.
-export const loFns: Record<string, (...a: never[]) => string> = { ...billsFns, ...intakeFns, ...maintenanceFns, ...managementFns, ...admin1Fns, ...admin2Fns, ...admin3Fns, ...admin4Fns, ...admin5Fns, ...admin6Fns, ...admin7Fns, ...admin8Fns };
+export const loFns: Record<string, (...a: never[]) => string> = { ...billsFns, ...intakeFns, ...maintenanceFns, ...managementFns, ...admin1Fns, ...admin2Fns, ...admin3Fns, ...admin4Fns, ...admin5Fns, ...admin6Fns, ...admin7Fns, ...admin8Fns, ...admin9Fns };
