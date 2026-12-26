@@ -3056,7 +3056,8 @@
    "id": "t1",
    "text": "Measure why the bills list and its words search are slow on production, and make both answer well inside the Worker timeout",
    "state": "buildable",
-   "since": "2026-12-26"
+   "since": "2026-12-26",
+   "detail": "Lutan, 2026-12-26, editing a bill: the pen (edit) button did nothing until the page had finished loading, then worked but was really slow; his words: \"the page is loading too much information\". So the list loads too much at once, not only the words search."
   }
  ]
 }
