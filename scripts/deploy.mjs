@@ -13,6 +13,7 @@
 //                      # Worker serves everything and the Pi is not consulted. Nothing
 //                      # in wrangler.jsonc changes; the next deploy without the flag
 //                      # puts the Pi back (docs/pi-hosting.md, "The Pi is sick").
+//   ... --allow-large-worker  # go on although the Worker is past 56 MiB (Cloudflare refuses 64); read the size report first
 //   ... --plan         # print the wrangler command this would run, then stop
 //                      # (before any build or upload)
 //
@@ -87,6 +88,7 @@ import { withShelterLogos } from "./lib/release-mail-logo.mjs";
 import { PRODUCT_NAMES, namesFromRow } from "../src/lib/shelter-names-default.ts";
 import { SITE_HOST_VARS } from "../src/lib/site-hosts.ts";
 import { bail, runMain } from "./lib/exit.mjs";
+import { ALLOW_LARGE_FLAG, biggestFiles, lastFor, parseTotalUpload, readHistory, record, sizeReport } from "./lib/worker-size.mjs";
 import { DNS_RETRY_MAX, dnsRetryDecision, dnsRetryDelayMs } from "./lib/dns-retry.mjs";
 
 async function main() {
@@ -104,6 +106,7 @@ const mailOptIn = rest.includes("--mail");
 const uatWillNotMail = envName === "uat" && !mailOptIn;
 const noPi = rest.includes("--no-pi");
 const planOnly = rest.includes("--plan");
+const allowLarge = rest.includes(ALLOW_LARGE_FLAG);
 
 // SITE_ORIGINS — where each environment answers — is imported from
 // ./lib/env.mjs above. It used to be declared here as well; #290 moved it into
