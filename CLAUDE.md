@@ -1008,6 +1008,10 @@ has two generators on this machine, one of them stale, and nothing in the repo s
 node scripts/gen-backlog.mjs . .local/backlog.html
 ```
 
+**While the bills are still being loaded, run `node scripts/bills-tally.mjs` first**, in the main checkout: it
+counts bills, receipts and slips on production (read only) for the panel Lutan asked for at the top of the page.
+Skipped, the panel keeps the old count and its old time (`docs/decisions/2026-12-26-bills-tally-on-the-backlog-page.md`).
+
 Then publish `.local/backlog.html` to the **existing** artifact's URL with the Artifact tool
 (`action: "list"` finds it — **Lanna Care Backlog**, pinned in his sidebar; never create a second
 one, and read the live version first, as the tool requires).

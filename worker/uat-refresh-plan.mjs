@@ -186,6 +186,7 @@ export const NOT_COPIED = {
   front_door_handoffs: { why: "short-lived sign-in hand-off tokens (hashes), per login", repoint: ["shelter_id"] },
   product_admin_login_grants: { why: "production's product-administrator grants, by login" },
   product_admin_lookups: { why: "production's product-administrator lookups, by email" },
+  shelter_paid_until: { why: "CooperJaidee's own billing record of when a production shelter has paid to; UAT is not a customer and has no date (#pdunt t1)", repoint: ["shelter_id"] },
   product_admins: { why: "production's product administrators, by login; UAT has its own" },
   retention_runs: { why: "production's own retention job record", repoint: ["shelter_id"] },
   scheduled_writer_runs: { why: "production's own job health" },

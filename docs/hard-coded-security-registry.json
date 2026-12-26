@@ -1063,6 +1063,16 @@
         "reason": "PADMIN list: gated by is_product_admin() and aal2, outside the card system by Lutan's 2026-11-18 decision, same shape as product_admin_set_shelter_names. Writes only country, tax and currency; the zone is not a parameter. It grants nobody anything. docs/decisions/2026-12-20-regional-settings.md"
       },
       {
+        "migration": "0641_shelter_paid_until.sql",
+        "item": "function public.product_admin_shelter_paid_until definer",
+        "reason": "Gated on is_product_admin() (0411), the platform console question, outside the card system. Reads a date that grants nobody anything. docs/decisions/2026-12-26-paid-until-schema.md"
+      },
+      {
+        "migration": "0641_shelter_paid_until.sql",
+        "item": "function public.product_admin_set_shelter_paid_until definer",
+        "reason": "PADMIN list: is_product_admin() and aal2, outside the card system, same shape as product_admin_set_shelter_region. Writes one date that nothing reads to grant or deny. docs/decisions/2026-12-26-paid-until-schema.md"
+      },
+      {
         "migration": "0607_countries.sql",
         "item": "policy public.countries.countries_write",
         "reason": "Gated on is_product_admin() (0411), the platform console question, outside the card system. docs/decisions/2026-12-23-country-settings.md"
@@ -1391,6 +1401,11 @@
         "migration": "0397_shelter_id_not_null.sql",
         "item": "function public.purge_donation_tax_ids definer",
         "reason": "Same cron-only retention job as 0385 (execute revoked from public, anon and authenticated), redefined only so each retention_runs row is stamped with the shelter it ran for, taken from the shelters table, now that shelter_id is NOT NULL. It decides no one access."
+      },
+      {
+        "migration": "0641_shelter_paid_until.sql",
+        "item": "policy public.shelter_paid_until.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; no login holds a policy on this table, so a shelter login reads nothing. docs/decisions/2026-12-26-paid-until-schema.md"
       },
       {
         "migration": "0545_medical_inbox.sql",

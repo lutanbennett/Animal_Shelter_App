@@ -7078,7 +7078,8 @@ const en = {
     placeholder: "What should happen?",
     send: "Send",
     navOpening: "Opening",
-    navChoose: "Which of these do you want?",
+    navChoose: "Which of these do you mean? Name one, or say \"either\" to see them all.",
+    navAll: "Here they all are, each separate:",
     navNone: "I am not sure where that is. Try the menu, or say the page's name, like \"bills\" or \"add a bill\".",
     looking: "Looking...",
     cantHelp:
