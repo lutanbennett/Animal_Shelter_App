@@ -17,6 +17,7 @@ create table if not exists public.shelter_paid_until (
 );
 alter table public.shelter_paid_until enable row level security;
 revoke all on table public.shelter_paid_until from public, anon, authenticated;
+grant select, insert, update, delete on public.shelter_paid_until to service_role;
 
 create or replace function public.product_admin_shelter_paid_until()
 returns table (shelter_id uuid, paid_until date)
@@ -45,6 +46,9 @@ $$;
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    grant select, insert, update, delete on public.shelter_paid_until to rls_definer;
+    drop policy if exists definer_all on public.shelter_paid_until;
+    create policy definer_all on public.shelter_paid_until for all to rls_definer using (true) with check (true);
     alter function public.product_admin_shelter_paid_until() owner to rls_definer;
     alter function public.product_admin_set_shelter_paid_until(uuid, date) owner to rls_definer;
   end if;
