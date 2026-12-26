@@ -51,3 +51,16 @@ export async function reportStage(env, job, line, stages, fetchImpl = fetch) {
   const summary = summariseStage(line);
   if (summary) await reportWriterRun(env, job, summary, fetchImpl);
 }
+
+// One shelter's answer from /api/holding/drain: returns why it failed, or null when it did not. A non-2xx answer, or a pass that
+// reports failed > 0, is a failure; "skipped" (Drive not connected) is not a filing failure and the files stay held (#hdfls).
+export function judgeShelterDrain(status, text) {
+  if (status >= 300) return `answered ${status}`;
+  try {
+    const body = JSON.parse(text);
+    if (Number(body?.failed) > 0) return `${body.failed} file(s) failed to file`;
+  } catch {
+    // Truncated or non-JSON body on a 2xx: the status is all there is to judge.
+  }
+  return null;
+}
