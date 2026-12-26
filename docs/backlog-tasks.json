@@ -3058,6 +3058,13 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Lutan, 2026-12-26, editing a bill: the pen (edit) button did nothing until the page had finished loading, then worked but was really slow; his words: \"the page is loading too much information\". So the list loads too much at once, not only the words search. He timed it: well over 30 seconds before the page responded."
+  },
+  {
+   "id": "t2",
+   "text": "Time every page of the app on production for a login holding one card at a time, and list the slow pages worst first, each with what makes it slow (too many rows loaded, a slow query, too much sent to the browser). Read only: measure and report, fix nothing. Run on Fable",
+   "state": "stream",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production."
   }
  ]
 }
