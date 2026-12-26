@@ -14,7 +14,7 @@
 | PR | see the PR for branch `claude/gotxt-nav` |
 | Tested by / date | Claude / 2026-12-26 |
 | Carries a migration? | no |
-| Tested at SHA | `f5f65cadb` |
+| Tested at SHA | `c1057ae81` |
 
 ## 1. Scope and risk
 
@@ -39,14 +39,14 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — n/a: not synced: the branch is 5 commits behind origin/main and touches none of the same files; the PR's CI merges against main
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (run before the final gates)
 - [x] `node scripts/gates.mjs` ends with the gates line — run in the background to a file; its own closing lines:
 
 ```
-=== gates: typecheck exited 0 after 187s
-=== gates: lint exited 0 after 248s
-=== gates: test exited 0 after 119s
-=== gates: build exited 0 after 241s
+=== gates: typecheck exited 0 after 19s
+=== gates: lint exited 0 after 143s
+=== gates: test exited 0 after 83s
+=== gates: build exited 0 after 159s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
