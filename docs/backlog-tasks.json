@@ -2921,15 +2921,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "rslst": [
-  {
-   "id": "t1",
-   "text": "Take the cards off the Residents page and give their page its own menu link, Resident care, directly under Residents. Done when the Residents page shows only the list, its search, filters and chip scan box, on phone and computer, and every page the cards led to can still be reached from the menu",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Both halves in the same change, so nothing becomes hard to find. Draw the menu link only when the login's cards open at least one page on it, as the other subject links do; the page keeps showing only the cards each login may open. Keep it beside Residents at the top, not among the other subjects. Rename it in both languages, on the page heading and wherever else that hub is named, and check Admin's Home, which links to every hub. The manual's navigation topic changes with it."
-  }
- ],
  "hmexm": [
   {
    "id": "t1",
