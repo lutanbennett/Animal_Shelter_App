@@ -380,5 +380,6 @@
   "hmexm": "Remove home page example list",
   "wlcme": "Welcome video and getting started",
   "gotxt": "Assistant takes you to pages",
-  "cfsiz": "App size within Cloudflare's limit"
+  "cfsiz": "App size within Cloudflare's limit",
+  "undef": "Catch names that do not exist"
 }

@@ -2824,6 +2824,13 @@
    "done": "2026-12-24"
   },
   {
+   "id": "t6",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "text": "Let someone holding only the Bills card, or only a card for vaccinations or prescriptions, open the Report explorer",
+   "detail": "Found at the 0.61.1 release: a login with only the bills card lands on /no-access, although Bills by supplier was built for it. The anyOf list for /management/explorer in src/lib/permissions/routes.ts lacks bills.all, medical.immunizations and medical.prescriptions. Add them, and add a test that every activity in SUBJECTS (src/lib/explorer/spec.ts) opens the page, so the next subject cannot be missed. Prove it with dev-signin --cards bills."
+  },
+  {
    "id": "t5",
    "state": "buildable",
    "since": "2026-12-23",
@@ -2863,11 +2870,19 @@
  ],
  "hdfls": [
   {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "text": "Show the held-documents job on System status and in the production check, so a real failure is seen",
+   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1."
+  },
+  {
    "id": "t1",
    "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
    "state": "event",
    "since": "2026-12-26",
-   "detail": "WAITS FOR THE NEXT RELEASE: merged in PR #2810. || runHoldingDrain() in worker/index.mjs and summariseStage() in worker/writer-runs.mjs. Judge each shelter's own answer, not only the count. Keep an unrecognised line counting as a failure. BUILT 2026-12-26 (claude/hdfls-ok): code and tests done; still open until production shows OK with nothing waiting after the next release (Lutan's deploy)."
+   "detail": "LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure.",
+   "blockedBy": "hdfls.t2"
   }
  ],
  "pdunt": [
@@ -2997,6 +3012,15 @@
    "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
    "state": "buildable",
    "since": "2026-12-26"
+  }
+ ],
+ "undef": [
+  {
+   "id": "t1",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "text": "Turn on the rule for worker/, logo-worker/ and scripts/, and repair the one script it finds",
+   "detail": "ESLint no-undef in eslint.config.mjs, for .mjs files, with Node and Worker globals. Repair SHELTER in scripts/check-donation-receipts-schema.mjs (lines 94 and 104). Done when putting back #2810's mistake makes lint fail."
   }
  ]
 }
