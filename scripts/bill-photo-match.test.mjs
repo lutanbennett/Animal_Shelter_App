@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCsv, dateKey, matchedPhotos, importRowsBySheetBill, resolvePhoto, indexBills } from "./lib/bill-photo-match.mjs";
+import { parseCsv, dateKey, matchedPhotos, importRowsBySheetBill, resolvePhoto, indexBills, sheetDateKey, directPhotos, resolveDirect, unmatchedCsv } from "./lib/bill-photo-match.mjs";
 
 test("dates the importer writes", () => {
   assert.deepEqual(dateKey("2024-09-07"), { precision: "day", value: "2024-09-07" });
@@ -26,4 +26,27 @@ test("a split page reaches every bill; ties and missing are reported, never gues
   assert.equal(resolvePhoto("6", rows, importRows, ix)[0].reason, "ambiguous");
   assert.equal(resolvePhoto("7", rows, importRows, ix)[0].reason, "noBill");
   assert.equal(resolvePhoto("99", rows, importRows, ix)[0].reason, "noRow");
+});
+
+test("direct mode: a Pending photo is placed by its own date and amount, never guessed", () => {
+  assert.deepEqual(sheetDateKey("07/09/2024"), { precision: "day", value: "2024-09-07" });
+  assert.deepEqual(sheetDateKey("9/2024"), { precision: "month", value: "2024-09-01" });
+  assert.equal(sheetDateKey("24 Nov"), null);
+  const csv = '"photo","folder","bill no","bill date","bill amount","bill status","shop","why"\r\n"a.jpg","Pending","1","07/09/2024","288.9","electricity or water","S","date and amount"\r\n"b.jpg","Matched - x","2","","","","",""\r\n"c.jpg","Pending","3","24 Nov","50","held back","S","rice"\r\n';
+  const ph = directPhotos(csv);
+  assert.deepEqual(ph.map((p) => p.photo), ["a.jpg", "c.jpg"]);
+  const ix = indexBills([
+    { id: "A", precision: "day", bill_date: "2024-09-07", amount: 288.9 },
+    { id: "B", precision: "day", bill_date: "2024-09-08", amount: 5 },
+    { id: "C", precision: "day", bill_date: "2024-09-08", amount: 5 },
+  ]);
+  assert.deepEqual(resolveDirect(ph[0], ix), [{ bill: "A" }]);
+  assert.equal(resolveDirect(ph[1], ix)[0].reason, "noBill");
+  assert.deepEqual(resolveDirect({ date: "08/09/2024", amount: "5" }, ix), [{ reason: "ambiguous", candidates: 2 }]);
+  assert.deepEqual(resolveDirect({ date: "01/01/2024", amount: "1" }, ix), [{ reason: "noBill", candidates: 0 }]);
+});
+test("the unmatched list names each photo with a reason a person can check", () => {
+  const t = unmatchedCsv([{ photo: "a.jpg", folder: "Pending", date: "08/09/2024", amount: "5", reason: "ambiguous", candidates: 2, shop: 'S "x"' }]);
+  assert.match(t, /several bills fit/);
+  assert.match(t, /"S ""x"""/);
 });
