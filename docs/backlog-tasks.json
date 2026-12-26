@@ -1446,6 +1446,13 @@
    "text": "Fix the placed water bills with the fix mode from #2808, dry run first and apply on Lutan's yes: the two placed doubles (222 and 10 THB, dated 2026-09-18) are August, not September (the 222 fills the Guesthouse meter gap 4376 to 4413); the 5,000 THB water-pumping line of 2025-01-06 goes on the Shelter, which has no meter; the 996 reading (Ed's House second meter, 2025-07) is 936. Lutan to look at the 800 THB August 2025 bill on Ed's House first meter (75 billed units against 59 by the readings; may be September plus a charge).",
    "state": "buildable",
    "since": "2026-12-26"
+  },
+  {
+   "id": "t72",
+   "text": "Attach the 363 receipts still not on a bill: electricity and water, the held bills now loaded, and the two Novel files; list the 91 that could not be matched for Lutan to check",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26; what t67 left. MEASURED on production that morning by file name: 144 electricity and water photos and 126 held-bill photos (both in the Pending folder), 91 matched photos the tool could not place on one bill, and 2 Novel files of 15 December 2026 in .local/vet-visits-PERSONAL-DATA/ (Receipt.pdf and expenses-SUA1GIGI1TIA.pdf, for bills 984843 to 984847). Tool: scripts/attach-bill-photos.mjs; it reads only the matched photos, with the import and rows files of the general load, so the electricity, water and held loads need their own. About 40 held bills are not loaded yet (t70): leave their photos. Attach only, dry run first, and the production run needs Lutan's yes on its counts. scripts/bills-tally.mjs shows what is left."
   }
  ],
  "mtred": [
