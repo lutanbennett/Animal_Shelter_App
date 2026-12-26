@@ -181,6 +181,8 @@ const findFilters = (page) => page.evaluate(() => {
   const here = location.pathname, out = [];
   const word = ([...document.querySelectorAll("td, li a, main a, h2, h3")].map((e) => (e.textContent ?? "").match(/[A-Za-z\u0E00-\u0E7F]{4,}/)?.[0]).find(Boolean)) ?? "a";
   for (const f of document.querySelectorAll("form")) {
+    // A filter form says so: an explicit GET, or an address to go to. A bare <form> is a client-side edit form, not a filter.
+    if (!f.hasAttribute("method") && !f.getAttribute("action")) continue;
     if ((f.getAttribute("method") ?? "get").toLowerCase() !== "get" || f.querySelector('input[name^="$ACTION"]')) continue;
     const action = new URL(f.getAttribute("action") || here, location.href);
     if (action.origin !== location.origin) continue;
@@ -206,7 +208,7 @@ function resolve(pattern) {
   if (!pattern.includes("[")) return pattern;
   const re = new RegExp("^" + pattern.split("/").map((seg) => (seg.startsWith("[") ? "[^/]+" : seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("/") + "$");
   // "new" and the like are their own pages, not an id.
-  return [...linkPool].find((l) => re.test(l) && !l.split("/").some((seg, i) => pattern.split("/")[i]?.startsWith("[") && /^(new|import|edit)$/.test(seg))) ?? null;
+  return [...linkPool].find((l) => re.test(l) && !l.split("/").some((seg, i) => pattern.split("/")[i]?.startsWith("[") && /^(new|import|edit|export|print)$/.test(seg))) ?? null;
 }
 
 const madeLogins = [];
