@@ -3022,6 +3022,55 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Lutan, 2026-12-26: searched Petrol Stations with June to August 2026 and the July 2026 month-only bill did not show; \"I'm concerned that it's too hard to find things\". Cause: src/app/bills/list/page.tsx filters from/to on bill_date only (lines 110-111), and a month or year bill has bill_date null with bill_period set (date_precision, 0526)."
+  },
+  {
+   "id": "t4",
+   "text": "Make the Review hub (/review) answer quickly: it took 9 to 11 seconds on every visit, because its one count works out the awaiting-a-document list three times",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. Server 9,014-11,486 ms on 4 of 4 loads; waiting_counts_for() timed in the dev database directly: 10.0 s. File: private.waiting_counts_for in supabase/migrations/0591_label_translations_by_shelter.sql (needs a migration)."
+  },
+  {
+   "id": "t5",
+   "text": "Make the awaiting-a-document list quick to count: the page shows 25 rows but the database works out the whole list, calling a function once per bill line",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /awaiting-documents server 4.5-8.6 s on 5 of 19 loads and its filters 4.7-5.3 s; count timed directly 3.08 s, of which 3.02 s is record_file_is_held() per bill line (1,241 lines). File: view records_awaiting_document, last defined in supabase/migrations/0605_save_bill_shelter_tax_rate.sql (needs a migration); read by src/app/awaiting-documents/page.tsx."
+  },
+  {
+   "id": "t6",
+   "text": "Stop the Bills inbox and the photo approval page pulling full-size pictures: ask for a small size in lists",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /bills: 9 pictures took 124 s of fetch time between them, slowest 17 s, and the page was not usable for 19-35 s; /photos/approve: 17 pictures at 7-10 s each, usable after 12-17 s. Files: src/app/bills/BillsInbox.tsx, src/app/photos/approve/, src/lib/google/drive-client.ts (driveImageUrl called with no width)."
+  },
+  {
+   "id": "t7",
+   "text": "Stop every page view fetching 15 to 23 other pages in the background; from the Bills inbox that includes three heavy pages at 7 to 9 seconds each",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. Watched on test: /operations 15 of 47 requests, /bills/vet-costs 17 of 52, /bills 23 of 65 were fetches of other pages (links fetched ahead of a click). From /bills: /bills/list 9.1 s, /bills/utilities 8.7 s, /bills/new 7.4 s. A page loaded straight after the inbox showed the offline page 3 times out of 3. No link in src sets prefetch. Files: src/app/NavLinks.tsx (the menu), src/app/bills/page.tsx."
+  },
+  {
+   "id": "t8",
+   "text": "Stop the vet costs page starting its CSV download in the background on every view",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /bills/vet-costs: server 1.2-1.7 s but the network never went quiet (usable 16-17 s on every load); the export address was fetched twice per view and both were still running 25 s later. File: src/app/bills/vet-costs/page.tsx line 40 (the Download link is a <Link>, so it is fetched ahead of a click)."
+  },
+  {
+   "id": "t9",
+   "text": "Stop every bills page reloading every supplier, every vet visit and every animal for the bill form",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /bills/new server 2.3-2.7 s at best and 18-21 s on 2 of 5 loads (offline page once); the same options load runs on /bills/list and /bills. File: src/lib/bills/form-options.ts (loadBillFormOptions: allRows over suppliers and bill_visit_picker)."
+  },
+  {
+   "id": "t10",
+   "text": "Stop Tax pack, Translations and Expenses drawing everything at once: each sends 1.2 to 2.4 MB of page",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /management/tax-pack server 4.4-4.7 s, 1,254 KB, 10,056 nodes (src/app/management/tax-pack/page.tsx, src/lib/bills/tax-pack.ts); /management/translations 3.0-5.5 s, 1.8-2.4 MB, up to 12,749 nodes (src/app/management/translations/page.tsx); /management/expenses 2.2-3.0 s, 1,637 KB, 12,152 nodes (src/app/management/expenses/page.tsx, a whole year read with no limit)."
   }
  ]
 }

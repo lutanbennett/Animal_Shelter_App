@@ -100,7 +100,26 @@ with no limit (`src/app/contacts/page.tsx`). Both are worth a look on production
 
 ## Dev (`next dev`, this PC)
 
-DEV_FIGURES
+One pass, all 83 cards, 2 rounds, 1 card per page, 2 filters per page; the first visit of each page dropped (it is the
+compile), so each figure is ONE sample. Machine load: cpu 3-54% over 54 samples, no build seen. 94 pages and 37 filters
+timed; the median page finished on the server in 2.1 s. **These are `next dev` figures on the same database as test: the
+server is unminified and this PC is not the Pi, so they are directional only.**
+
+| page | server done ms | usable ms | page size | nodes |
+|---|---|---|---|---|
+| `/management/expenses` | 14083 | 17441 | 1,935 KB | 13,409 |
+| `/bills` | 13348 | 24770 | 249 KB | 587 |
+| `/management/tax-pack` | 11708 | 12438 | 1,433 KB | 10,048 |
+| `/medical/photos` | 10429 | 13863 | 690 KB | 2,909 |
+| `/review` | 10220 | 10669 | 79 KB | 340 |
+| `/operations/feeding-list` | 7121 | 10074 | 143 KB | 163 |
+| `/bills/list` | 5023 | 24905 | 635 KB | 4,311 |
+| `/management/translations` | 4124 | 5264 | 2,290 KB | 12,061 |
+
+The same pages lead on dev as on test (Expenses, Bills, Tax pack, Review, bills list, Translations), which is the use of
+the dev pass: the ranking is not an accident of the Pi. `/medical/photos` and `/operations/feeding-list` were slow here
+on their single sample and were 1.3-1.4 s on test, so they are not filed. Slowest filter: `/management/expenses
+?year=&by=` 10.0 s, its page's own cost.
 
 ## Production: not measured, and what it needs
 
@@ -114,4 +133,5 @@ The command, on a quiet PC:
     node scripts/time-pages.mjs --base https://lannacareforanimals.org --cookies <file.json> --rounds 2 --out <file>
 
 With an Admin session every page opens, so that run answers "which pages are slow on production's data" but not "for
-which card"; on test, the same page took the same time whichever card opened it, so little is lost.
+which card". Nothing in the test readings showed a page's time depending on
+which card opened it (it moved with the data and with what the Pi was already doing), so little is lost.
