@@ -3024,6 +3024,13 @@
    "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
    "state": "buildable",
    "since": "2026-12-26"
+  },
+  {
+   "id": "t7",
+   "text": "Make the deploy size meter read the size AFTER the shrink step: since #2832 it reads wrangler's first dry run, which is the old, larger figure, so every deploy warns wrongly",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. #2831 (cfsiz-meter) reads Total Upload from the wrangler dry run in scripts/deploy.mjs; #2832 (cfsiz-letters) then shrinks that bundle with scripts/lib/shrink-worker.mjs and uploads with --no-bundle, so the real figure is the second wrangler call's (about 36,949 KiB against 49,170 before). Read it from there, or measure the shrunk file. Prove it on a test deploy."
   }
  ],
  "undef": [
