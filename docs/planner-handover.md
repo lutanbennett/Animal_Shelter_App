@@ -1,91 +1,65 @@
-# Planner handover — edition `810`, 2026-12-26
+# Planner handover — edition `811`, 2026-12-26
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `809`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged. Everything in `809` and earlier stands unless this edition says otherwise.
+**A delta against `810`.** The epic rule, the bring-forward exception and the one-migration-per-batch rule are unchanged. Everything in `810` and earlier stands unless this edition says otherwise.
 
-**Written late, on Lutan's request.** `810` fell due after the fourteenth plan's nine streams. He said "Not now" to it several times, then asked for it on 2026-12-26. So this edition covers plans fourteen to twenty-one: PRs from #2727 to #2806. It is a summary, not a stream-by-stream record. The PR bodies hold the detail.
+## Streams covered (eleven planned streams since `810`)
 
----
+| Stream | PR | tokens | band |
+|---|---|---|---|
+| bills-fix-tool | #2808 | unmeasured | 180–230k@sonnet/low |
+| xprpt-subject-8 | #2809 | unmeasured (rescoped) | 190–265k@sonnet/low |
+| hdfls-ok | #2810 | 155,675 (under) | 180–230k@sonnet/low |
+| blimp-corrections | #2812 (+#2814) | 231,889 | 170–290k@opus/low |
+| gotxt-nav | #2813 | 237,650 | 200–270k@sonnet/low |
+| ainav-catalogue | #2815 | 188,652 (rescoped) | 200–270k@sonnet/low |
+| wlcme-panel | #2816 | 171,582 (under) | 200–270k@sonnet/low |
+| mulng-lao-7 | #2817 (+#2821) | 265,793 | 250–300k@sonnet/low |
+| ainav-ask | #2818 | 191,283 (under) | 200–270k@sonnet/low |
+| pdunt-date | #2819 | 184,775 (under) | 190–265k@sonnet/low |
+| trnam-codes | #2820 | 168,377 (under) | 180–230k@sonnet/low |
+
+- Figures are each PR's `stream-usage:` comment, read 2026-12-26. All eleven have one. **Seven landed under their band**: the "new surface" row (200–270k) looks high for these small surfaces; re-measure before lowering it.
+- The counter for `812` starts at **0**.
 
 ## Where things stand
 
-- **Plans 14–20 are finished.** All nine streams of each were merged. Plan 20 ended with #2799–#2801. Mode throughout: **he starts each batch** ("start the streams").
-- **Plan 21 (2026-12-26) is running.** Mode: he starts each batch.
-  - Batch 1 merged: water-load #2802, xprpt-subject-7 #2803 (`0639`, "Bills by supplier"), bill-photos #2804.
-  - Batch 2:
-    - tndrp-check #2805 and lgcch-logo #2806 merged.
-    - bills-tidy stopped with no PR: its work needed production reads, so the planner did them (see below).
-    - Briefing fault: never send a stream a job that is mostly production reads.
-  - **Batch 3 is in flight:** bills-fix-tool (port 3012), xprpt-subject-8 (3013, the batch's migration), pjdat-backfill (3008).
-- **Release 0.61.0 is deployed to production** (e9ea12e7e, release session). Batch 1 of plan 21 and later are not in it.
-- **Remote Control blocks session starts.** When he is on Remote Control, `start_session` for a worktree is refused. It is accepted when he says "start the streams" again from the desktop app. Say so in one line, and never report a refused start as started.
+- **Plan 21 finished** (batch 3: bills-fix-tool, xprpt-subject-8, pjdat-backfill; pjdat needed no production write, #pjdat ticked).
+- **Plan 22 (2026-12-26) finished, three batches, all merged.** Mode: **he starts each batch**.
+  - Batch 1: hdfls-ok, blimp-corrections, gotxt-nav (swap agreed: the tenancy fix was dropped because `0638` was already applied on production).
+  - Batch 2: ainav-catalogue, wlcme-panel, mulng-lao-7.
+  - Batch 3: ainav-ask (the navigator asks "which of these?"), pdunt-date, trnam-codes.
+- **`.plan-day.md` does not yet record plan 22.** Overwrite it at the next `/plan-day`.
+- **Auto mode blocks script-written test plans.** ainav-ask and trnam-codes opened `[unfinished]` PRs for it; telling them to write the plan with the Write tool fixed both. Put that line in briefs.
 
-## Production writes done by the planner, 2026-12-25/26 (each with his yes after a dry run)
+## Waiting on his yes (production, planner's to run)
 
-- **Base data and electricity:**
-  - Properties and electricity accounts: 5 + 5 (#2783).
-  - Electricity bills: 70, worth 115,344.85 THB, and the 8 unplaced bills placed (#2788).
-  - The held bills went 889 → 978, loaded by their stream (#2784).
-- **Slips and corrections:**
-  - 117 payment slips filed on bills (#2791/#2792).
-  - Bills 639 and 96 corrected (#2790/#2794).
-- **Water:**
-  - 5 water accounts (#2802).
-  - **74 water bills** (bills 1,048 → 1,122; 124 meter readings in all). 3 doubles were held back.
-  - **Never re-run that water load:** a dry run after the apply wanted to load the 3 doubles and hold the 74 as questions.
-  - Then 2 of the doubles (222 and 10 THB, dated 2026-09-18) were placed on their accounts with `place-electricity-bills.mjs --water`.
-- **Bill photos (#2804, `attach-bill-photos.mjs`):**
-  - 756 attachments; 739 photos moved to `.local/receipt-photos-PERSONAL-DATA/Done`.
-  - 96 photos left: 73 have no bill yet, and 25 match two or more bills of the same date and amount.
-  - Uploaded to the shelter's own Drive.
-  - **Nobody has yet opened a bill page to see an image.**
+- **Bill corrections** (`scripts/correct-bills-from-photos.mjs`, dry run done): 60 bills would change, 59 rehearsed clean. **Bill 403 is refused** (its resident is deceased; the record is locked) and stays as it is. 17 skipped on purpose (his leave-alone list, and bills with no or several matches). Apply = the dry-run command plus `--apply --confirm 60`.
+- **Migrations:** production has `0639` and `0640` pending, plus `0641` (pdunt-date, applied to dev only). The runner applies every pending file, so one apply is three files. Nothing reads `0641` yet.
 
-## Owed on those, and what bills-fix-tool is building
+## Backlog changes made this session (each with his yes)
 
-- **The two placed doubles still say September; both are August.** The 222 fills the Guesthouse meter's gap from 4376 to 4413.
-- **The 5,000 THB water-pumping line of 2025-01-06** belongs on the Shelter, which has no meter. The placing tool can't set a property without an account.
-- **The 996 reading** (Ed's House second meter, 2025-07) should be 936.
-- **His eyes:**
-  - The 800 THB water bill of Aug 2025, on Ed's House first meter: 75 billed units against 59 by the meter readings. It may be September plus a charge.
-  - Bill 361 is handwritten Thai (`IMG_4106.jpg`). It needs a Thai reader.
-  - Receipt 931855 is missing.
-- **Meter-chain oddities:**
-  - Ed's House first meter jumps 360 → 476 in 2025-07, so a bill may be missing.
-  - An account with no reference jumps 265 → 687 in 2026-08, so a bill may be on the wrong meter.
-  - The rest are small slips of a few units.
-- **#bldat t4:** the dry run of re-filing photos by bill date is now possible; he has not asked for it.
-- **Lutan's own steps:**
-  - **Production deploy of the logo Worker (#lgcch t7):** after the app's next production deploy, from `logo-worker/`; the command is in #2806.
-  - **0639** goes with the next release.
+- #pjdat ticked. #blimp t46 and t67 ticked, #bphfl closed, #bldat t4 unblocked.
+- **#blimp t71 added**: the water fixes (two placed doubles to August; the 5,000 THB pumping line to the Shelter; 996 → 936; his look at the 800 THB Aug 2025 bill).
+- A #shrec t8 was filed in error and **deleted** (0638 had already fixed it).
 
 ## Asked or offered, and not answered
 
-- **Five findings, not filed:**
-  - A doctor link limited to one shelter by `doctors.user_id` being unique (#2799).
-  - The CR-30 pages left showing empty on a read failure (#2801).
-  - The upload centre's Drive-parent flaw (#2801).
-  - The older migrations matching the owner rule: 0608, 0621 and others (#2805).
-  - A new shelter host needs a route line in `logo-worker/wrangler.jsonc` (#2806).
-- From earlier plans, still unfiled:
-  - The dash in the Elsewhere Drive folder name.
-  - The remaining unpaged lists (#2782).
-  - A `set_label` DB function.
-  - Late draft approval overwriting translations.
-  - A clinic/reason dimension for the clinic-visits subject.
-- **Offer each to him; file nothing without his yes** (`CLAUDE.md`, 2026-12-21).
-- **#vtmod t1** (vet module design): he delayed it on 2026-12-26 as non-urgent.
-
-## Usage
-
-- **Not read for this edition.** Many plan 20/21 streams wrote `tokens=unmeasured` (their session lookup returned no token figures). mulng-lao-6 read 291,774 against a band of 150–195k.
-- Read the `stream-usage:` comments on #2727–#2806 at the next morning's measurement, and say which are unmeasured.
+- **New findings from plan 22, not filed:**
+  - `load-bills.mjs` does not compare against bills typed by hand.
+  - No check lists pages with no everyday words (partly covered by #2815's tests).
+  - Should a shelter with no Drive count as failed in the holding-drain job?
+  - The navigator does not turn a financial year into the queue's filter.
+  - Which copy of a doubled bill holds the photo (needs a production read).
+- Everything under the same heading in `810` is still unfiled.
+- **Offer each to him; file nothing without his yes.**
+- People: a Thai speaker's read (gotxt-nav, wlcme-panel, bill 361); a Lao speaker's read (all Lao).
 
 ## Owed by the planner
 
-- **`/clean-streams`:** every merged plan-20 and plan-21 worktree is a leftover. Check each PR's usage comment first.
-  - Also `tstbd-detached`: free, nothing beyond main.
-  - And this edition's own worktree.
-- **`.plan-day.md` records plans 20 and 21 as appended notes; overwrite it at the next `/plan-day`.**
+- **`/clean-streams`:** all plan-22 worktrees plus bills-fix-tool, xprpt-subject-8, pjdat-backfill and this edition's own. Usage comments are all present.
 - **Republish the backlog page** after the next sync.
-- **The counter for the next edition starts at 0.** Plan 21's batch 3 is the first three streams toward `811`.
+- **Planner production work, when he asks:** #blimp t71, #mtred t5, #bldat t4 dry run, #obvst t3, #nodoc t48, #pubfm t3.
+- **Next batches to consider:** #pdunt t2 (console screen), #trnam t2 (migration), #hmexm, #gotxt t3.
+- Lutan's own steps from `810` stand (logo Worker deploy, #lgcch t7).
