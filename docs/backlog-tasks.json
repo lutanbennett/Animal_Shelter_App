@@ -3050,5 +3050,13 @@
    "since": "2026-12-26",
    "detail": "Files: src/app/management/events/EventWebsitePanel.tsx (the button), src/app/management/events/page.tsx (the list). An event has ended when its end date, or its date if it has none, is before the shelter's today, the same test src/app/events/page.tsx uses. No database change. Added with Lutan's yes."
   }
+ ],
+ "bslow": [
+  {
+   "id": "t1",
+   "text": "Measure why the bills list and its words search are slow on production, and make both answer well inside the Worker timeout",
+   "state": "buildable",
+   "since": "2026-12-26"
+  }
  ]
 }
