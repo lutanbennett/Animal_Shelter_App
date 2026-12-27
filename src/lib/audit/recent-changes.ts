@@ -108,6 +108,7 @@ export type AuditedTable = (typeof AUDITED_TABLES)[number];
  * nobody can label is worse than a longer filter. The check reads this object's keys.
  */
 export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {
+  attachment_texts: "0649, written only by the loader script; no screen shows or edits it yet, so the screen that does lists it with en/th labels",
   supplier_locations: "0510 schema half, no screen writes it yet and the app half (#slocn) lists it with en/th labels when it adds the branches screen",
   resident_names: "0602 schema half; no screen writes it yet and the animals half (#lrnnm t4) lists it with en/th labels when it adds the animals tab",
   stock_item_names: "0602 schema half; no screen writes it yet and the stock half (#lrnnm t6) lists it with en/th labels when it lands",
