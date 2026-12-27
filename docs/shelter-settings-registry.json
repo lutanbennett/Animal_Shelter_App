@@ -7,6 +7,8 @@
     }
   ],
   "lannaLiteralFiles": [
+    { "file": "src/lib/pi-status.ts", "reason": "names the x-lanna-served-by response header worker/origin.mjs sets, not a shelter" },
+    { "file": "src/lib/pi-status.test.mjs", "reason": "names the x-lanna-served-by response header worker/origin.mjs sets, not a shelter" },
     {
       "file": "src/lib/status/pi-jobs.ts",
       "reason": "Two Pi filesystem paths, the default mount point of the Drive mirror and spare-clone.sh STATE_DIR, which must match what scripts/pi/drive-mirror.mjs and scripts/pi/spare-clone.sh write. Infrastructure names on the one Pi, read only by the System status tiles; not a shelter name and never shown as one."
