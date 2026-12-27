@@ -2923,5 +2923,21 @@
    "blockedBy": "stpie.t1",
    "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
   }
+ ],
+ "phfst": [
+  {
+   "id": "t1",
+   "text": "Ask for small copies where a small picture is shown: enclosure, contact, project and event pages, and the CooperJaidee main picture. Done when none of them loads a full-size original just to show a small picture",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "driveImageUrl() without a width sends the original: EnclosureHub.tsx, ContactHub.tsx, FolderGrid.tsx, EventPhotos.tsx, and productImageUrl() for the product site; grep for the rest (AppealPhotosEditor, ShelterFriendCard, MemeView and the admin website cards also call it). Measured on production 2026-12-27: enclosure photos 150 to 230 KB against 8 to 11 KB at w=160; the product picture 741 KB against 65 KB at w=800."
+  },
+  {
+   "id": "t2",
+   "text": "Serve public photos through the small program, saved near the visitor for up to a day. It never saves a private photo, and never shows saved photos while a shelter's website is locked. Done when repeat loads on production mostly take under 0.6 seconds, and tests prove both rules",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "logo-worker/ is the program; add routes for /api/photos/* and /platform/photo/*. Use the per-region copy only, NOT the permanent KV store the logo has: a photo can be taken off the website. Save only an answer marked public, with the host, the size and the WebP choice in the key. The program does not know today whether a site is locked: siteIsOpenForCache() in worker/cache-guard.mjs is how the app's Worker decides. An Admin previewing a locked site gets photos marked public, so those must not be saved for strangers. The product site has a lock of its own since 2026-12-27 (PLATFORM_SITE, docs/decisions/2026-12-27-product-site-lock.md). The production deploy of the program is Lutan's, as #lgcch t8."
+  }
  ]
 }
