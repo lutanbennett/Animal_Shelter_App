@@ -169,6 +169,7 @@ export const COPY_TABLES = [
 
 /** @type {Record<string, { why: string, repoint?: string[], roles?: string }>} */
 export const NOT_COPIED = {
+  attachment_texts: { why: "what each receipt prints, phone numbers and names included, in free text and lists the scrub cannot clean; UAT has no use for it and the loader can write its own (0649)", repoint: ["shelter_id"] },
   assistant_actions: { why: "a production login's own assistant history, keyed by that login", repoint: ["shelter_id"] },
   audit_log: { why: "every audited row's before and after, emails and phones included: copying it would carry everything the scrub removed", repoint: ["shelter_id"] },
   bills_email_refusals: { why: "production's own record of emails that could not be filed: sender addresses and subjects of outsiders, which UAT has no use for", repoint: ["shelter_id"] },
