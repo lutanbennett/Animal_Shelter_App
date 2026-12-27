@@ -2408,9 +2408,10 @@
   },
   {
    "id": "t13",
-   "text": "Give a day to two petrol bills with no date (CHM Petrol Station 100 THB; Petrol Stations 1,000 THB), then load their matched slips from the v3 sheet",
-   "done": "2026-12-27",
-   "detail": "Lutan, 2026-12-26: \"take note of them and we will come back to them\". Bill ids c67beb12-4508-4e13-800a-d1f41e689bc1 and 30864bb1-1392-4dab-99fa-2304ceaf24fc. The slip loader refuses a bill with no day; the rest of the v3 load went in with --skip-no-day. The third (Petrol Stations 500 THB) he dated himself the same day. || DONE 2026-12-27: Lutan chose the payment dates (100 THB = 2026-11-20, 1,000 THB = 2026-11-21); both bills dated on production with a note saying the date came from the slip, and both slips attached. The receipts themselves show no date."
+   "text": "Match three petrol bills to payment slips again: 100 THB and 1,000 THB with no date, and 500 THB from July 2026. Their November 2026 slips were wrong",
+   "state": "lutan",
+   "since": "2026-12-27",
+   "detail": "REOPENED 2026-12-27. The two undated bills were dated from their matched slips, then Lutan looked at the receipts: \"we need to void these and start again the receipts are not from last month, they have aged\". UNDONE on production the same day, bills kept and not voided: the 100 THB (c67beb12-4508-4e13-800a-d1f41e689bc1) and 1,000 THB (30864bb1-1392-4dab-99fa-2304ceaf24fc) have no date again, the 500 THB (fa02ef8c-c4e5-418f-a14d-2c8a1b95765e) is back to July 2026 as its receipt prints 07/2569, and the three slips of 20, 21 and 26 November 2026 are off and unmatched. CLUES: the 100 was photographed among November 2025 receipts, the 1,000 among receipts of late 2024 to mid 2025. The v3 sheet still carries the wrong matches (961, 1024, 999): do not load those three from it."
   }
  ],
  "pimem": [
