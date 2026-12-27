@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatBahtExact, formatDate } from "@/lib/format";
 import type { JobBill, JobCard, JobCost } from "@/lib/maintenance/bills";
 import { addJobBill } from "../bills-actions";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { recordPhotolessCard, saveCard } from "@/app/bills/actions";
 import { LookalikeWarning } from "@/app/bills/LookalikeWarning";
 import { findLookalikeBills, type Lookalike } from "@/app/bills/list/actions";

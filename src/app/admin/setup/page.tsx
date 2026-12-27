@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { hasTwoStep, stepUpHref } from "@/lib/auth/two-step";
 import { getT } from "@/lib/i18n/get-t";
 import { requireAdminUser } from "@/lib/auth/require-admin";

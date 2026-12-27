@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Camera, X } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";

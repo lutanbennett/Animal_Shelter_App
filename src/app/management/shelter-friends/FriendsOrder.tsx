@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState, useTransition } from "react";
 import { FriendBadge } from "@/components/FriendBadge";
 import { driveImageUrl } from "@/lib/google/drive-client";

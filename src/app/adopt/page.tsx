@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PUBLIC_FRAME } from "@/lib/site/frame";
 import Image from "next/image";
 import { PawPrint } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";

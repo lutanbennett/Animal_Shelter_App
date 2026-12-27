@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AvailableBadge } from "@/components/AvailableBadge";
 import { EmptyPhoto } from "@/components/EmptyPhoto";
 import { GalleryTile } from "./GalleryTile";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { hiddenPagesOf, isPageHidden, pageHref, type PublicSection } from "@/lib/public-pages";
 import { createClient } from "@/lib/supabase/server";
 import { driveImageUrl } from "@/lib/google/drive-client";

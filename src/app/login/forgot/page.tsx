@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { loginLogo } from "@/lib/login-identity";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowLeft } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
 import { LanguageSwitcher } from "../../LanguageSwitcher";

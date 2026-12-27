@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ConnectionSince } from "./ConnectionSince";
 import { checkDriveConnection } from "@/lib/google/drive";
 import { getShelterDriveStatus } from "@/lib/google/shelter-drive-status";

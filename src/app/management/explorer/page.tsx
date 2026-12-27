@@ -3,7 +3,7 @@ import { todayIso } from "@/lib/format";
 import { requireRoute } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import type { LevelKey } from "@/lib/permissions/catalogue";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { DRAWER_PAGE, SUBJECT_KEYS, SUBJECTS, bucketRange, explorerQuery, parseExplorer, type ExplorerRows, type ExplorerTotals, type Subject } from "@/lib/explorer/spec";
 import { ExplorerDrawer } from "./ExplorerDrawer";
 import { ExplorerControls } from "./ExplorerControls";

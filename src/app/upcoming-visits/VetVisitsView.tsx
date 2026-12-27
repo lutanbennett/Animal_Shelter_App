@@ -2,7 +2,7 @@
 
 import type { Locale } from "@/lib/i18n/locales";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useState } from "react";
 import { addDaysIso, formatDate } from "@/lib/format";
 import { groupVisits, isOverdue } from "@/lib/clinics/shelter-visits";

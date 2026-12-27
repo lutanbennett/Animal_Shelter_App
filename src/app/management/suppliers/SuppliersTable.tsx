@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ContactActions } from "@/components/ContactActions";
 import { ActionButton } from "@/components/ActionButton";
 import { ArchiveSupplierControl } from "@/components/ArchiveSupplierControl";

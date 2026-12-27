@@ -1,7 +1,7 @@
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { actingShelterKey } from "@/lib/shelter-settings";
 import { Suspense, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { getT } from "@/lib/i18n/get-t";
 import { getWaitingAccessRequests } from "@/lib/status/access-requests";

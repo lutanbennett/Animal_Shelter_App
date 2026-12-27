@@ -118,6 +118,10 @@ const eslintConfig = defineConfig([
         {
           paths: [
             {
+              name: "next/link",
+              message: "Import Link from @/components/Link (background prefetch is off by default there).",
+            },
+            {
               name: "@/lib/supabase/admin",
               message:
                 "The service-role client bypasses RLS. Add this file to the allow-list in eslint.config.mjs only if it guards its own callers.",

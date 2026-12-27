@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
 import en from "@/lib/i18n/dictionaries/en";
 import th from "@/lib/i18n/dictionaries/th";

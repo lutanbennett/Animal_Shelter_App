@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Mail, Menu, MessageCircle, Phone, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import {
   useCallback,

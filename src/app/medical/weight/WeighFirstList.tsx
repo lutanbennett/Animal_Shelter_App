@@ -1,6 +1,6 @@
 import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PawPrint, Stethoscope } from "lucide-react";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { placeName } from "@/lib/enclosures/names";

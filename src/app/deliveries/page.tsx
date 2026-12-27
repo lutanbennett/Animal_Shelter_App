@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { Receipt, Scale } from "lucide-react";

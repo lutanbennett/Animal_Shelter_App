@@ -3,7 +3,7 @@
 import type { Locale } from "@/lib/i18n/locales";
 import { labelOr } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Folder, FolderPlus, Globe, Image as ImageIcon, X } from "lucide-react";
