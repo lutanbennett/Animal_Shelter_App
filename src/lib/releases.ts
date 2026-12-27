@@ -84,6 +84,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "System status: the Usage figures (sign-ins, records added, uploads, assistant questions) now count your own shelter only, not every shelter on the platform.", admin: true },
   { text: "Report explorer: Repayments to people is now a subject. Count the repayments made to people who paid bills from their own money, or add up the baht repaid, by month, by who was repaid, by whether it still stands or was undone, or by how many bills it covered, and open the repayments behind a bar. It appears only to a login that can open Owed. Lao is not yet written.", cards: ["repay_people"] },
   { text: "Report explorer: Utility readings is now a subject. Count meter readings, or add up the units used, by month, by property, by utility (electricity, water) or by account, and open the readings behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker; Lao is not yet written.", cards: ["bills"] },
+  { text: "Report explorer: a login that holds only the vaccinations or the prescriptions card can now open it (it showed No access before) and sees only the subjects its cards allow.", cards: ["view_medical", "medical_records"] },
 ];
 
 /** Newest first. */
