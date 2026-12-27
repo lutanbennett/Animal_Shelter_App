@@ -979,49 +979,6 @@
    "text": "Compare dev with the seven files edited after they were applied there - 0567, 0571, 0573, 0574, 0583, 0586, 0588 - then re-record their checksums"
   }
  ],
- "bldat": [
-  {
-   "id": "t1",
-   "text": "File by the bill's date in upload.ts and attach-older.ts, and write that date on the attachment row",
-   "done": "2026-12-10"
-  },
-  {
-   "id": "t2",
-   "text": "The three imprecise cases: month to <year>/<yyyy-mm>, year only to <year>, unreadable to Undated/",
-   "done": "2026-12-10"
-  },
-  {
-   "id": "t3",
-   "text": "Move the seven bills already filed under their upload month",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t4",
-   "state": "buildable",
-   "since": "2026-12-11",
-   "text": "Planner: run the dry run on production (node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna). The loaded-bills pass shipped in t7, so the old 0-to-move reading no longer applies",
-   "detail": "DRY RUN ON PRODUCTION 2026-12-26: 0 to move, 1 in place. BUT THAT ZERO COVERS ONE FILE: the script looks only at bills that came through the inbox (OWNERS in scripts/bills-refile-by-bill-date.mjs), and 758 of the 759 bill photos were attached to loaded bills, which it never reads. Those were filed by the bill's date when they were attached. Up to 14 bills had their date corrected to another month afterwards, so their photos may sit in the old month's folder. || GROOMED 2026-12-11, AND BOTH HALVES OF THE OLD TASK WERE WRONG. It read 'PLANNER: run ... it needs the shelter Drive credentials this folder lacks' and was tagged as a stream job needing a keyboard. MEASURED INSTEAD OF ASSUMED: 'node scripts/bills-refile-by-bill-date.mjs --env production --shelter lanna' RAN FROM THE MAIN CHECKOUT and reported 'Environment: production (production), shelter lanna. DRY RUN: nothing is changed. Would move 0; already in place 0; unreadable/skipped 0.' SO THE CREDENTIALS CLAIM IS FALSE - the script reads them from shelter_drive_credentials through decryptSecret, not from the environment, which is why it worked - AND THERE IS NOTHING TO RE-FILE: zero files in the old upload-month shape. Read the zeros honestly: 0 moved AND 0 already in place most likely means production holds no bill photographs yet, since the 1,133 are not imported. So this is 'nothing to do today', not 'proven clean for ever'. WHAT IT ACTUALLY NEEDS: re-run the dry run after the import has loaded the bills and their photographs, and only then does --apply matter. Its own header says --apply on production needs a person at the keyboard (it asks through readline), so THAT half is genuinely his - but only once the dry run finds something."
-  },
-  {
-   "id": "t5",
-   "since": "2026-12-11",
-   "text": "FOLDED INTO #blimp.t18, which owns the photo Drive and the join that needs it: Whether the image Drive actually follows YYMMDD-Supplier Name-bill number - nobody has been able to look",
-   "detail": "CORRECTED 2026-12-11, AND THE CORRECTION MATTERS. Lutan said 'The image Drive: YYMMDD-Supplier Name-bill number' and this was ticked as though he had looked and reported. HE HAD NOT: 'no that's how I want them stored' - it is the convention he WANTS, not a reading of the folder. And he cannot read it: he has said twice today that he does not have Drive access and is chasing it, so asking him to look again an hour later was re-asking a question he had already answered. WHAT IS TRUE EITHER WAY, because the convention alone makes the join designable: the DATE matches either date column, both fully populated with the same day, and the converter can tell Gregorian from Thai BE by the value (24-26 against 67-69); the SUPPLIER matches the map's 270 spellings or the 63 names; the BILL NUMBER is the tiebreak and is needed, because 117 date-and-location pairs occur more than once; and for the 118 rows with no full date the filename supplies one the spreadsheet lost. WHAT IS NOT TRUE UNTIL SOMEBODY LOOKS: that the files on the Drive actually carry it. Two years of photographs named before the convention existed may not. THIS WAITS ON DRIVE ACCESS, which is #bbase's own person task - NOT on Lutan, who has asked for it.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t6",
-   "text": "MEASURED 2026-12-10 on the real file: of 1,133 bills, 1,016 carry a full dd/mm/yyyy date and 117 do not - 77 say 'not legible', 33 give a month only, 6 a year only, 1 is blank and 1 is a day and month with no year. The dates are dd/mm/yyyy, NOT ISO, so the importer must convert",
-   "since": "2026-12-10",
-   "done": "2026-12-12",
-   "detail": "TICKED 2026-12-12: both halves are concluded. The measurement was taken on 2026-12-10, and the conversion it asked for is in the converter - scripts/bills-import-convert.mjs line 61, 'dd/mm/yyyy -> yyyy-mm-dd when it is a real day; month-only, year-only, not legible and dd/mm pass as the importer reads them'. Nothing was left to do and it had been reading as outstanding work."
-  },
-  {
-   "id": "t7",
-   "text": "Check the bill photos after a date correction: up to 14 may still be filed under the old month in Drive. Make the re-file tool look at photos on loaded bills too, dry run first",
-   "done": "2026-12-26"
-  }
- ],
  "blimp": [
   {
    "id": "t1",
