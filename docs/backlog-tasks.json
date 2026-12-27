@@ -3014,7 +3014,7 @@
    "text": "Time every page of the app on production for a login holding one card at a time, and list the slow pages worst first, each with what makes it slow (too many rows loaded, a slow query, too much sent to the browser). Read only: measure and report, fix nothing. Run on Fable",
    "state": "stream",
    "since": "2026-12-26",
-   "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production. Production reading 2026-12-27 (planner, Lutan's own session in his Chrome, one round, GET only, Saturday morning; the cookie export route failed because the sign-in cookie is httpOnly): see t4."
+   "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production."
   },
   {
    "id": "t3",
@@ -3022,13 +3022,6 @@
    "state": "buildable",
    "since": "2026-12-26",
    "detail": "Lutan, 2026-12-26: searched Petrol Stations with June to August 2026 and the July 2026 month-only bill did not show; \"I'm concerned that it's too hard to find things\". Cause: src/app/bills/list/page.tsx filters from/to on bill_date only (lines 110-111), and a month or year bill has bill_date null with bill_period set (date_precision, 0526)."
-  },
-  {
-   "id": "t4",
-   "text": "Find why six production pages failed to load at all (offline page or no answer), and whether it was one stall or six slow pages: Record a weight, Website updates, Upcoming visits, Approve text, Suppliers, Waiting uploads",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "Planner timing on production 2026-12-27, one round, read only, from Lutan's Chrome. /weight/new and /website-updates gave no answer in 60 s; /upcoming-visits offline page at 40 s; /text/approve, /suppliers, /uploads/waiting offline page at 20 s (the Worker timeout). They were the LAST six in the run, in a row, so may be one stall. The Pi was idle throughout (load 0.00) and answered locally at once; cloudflared logged context canceled; the site recovered on its own within minutes. So the hold-up sits between Cloudflare and the Pi, as in t1. Slow but loaded, same run: /management/cashflow 13 s; /bills/list 9 s, 2.1 MB; /management/clinics 8 s; /management/diets 5 s; /management/tax-pack 5 s, 2 MB; /admin/status 4.4 s; /bills/import 3.9 s; /home 3.5 s; /management/expenses 3.3 s, 2.5 MB; /management/files 3.4 s; most other pages under 2 s. Rough figures: one round, full table not kept (the tab froze on read-back). First step: re-time those six alone, at a quiet hour."
   }
  ]
 }
