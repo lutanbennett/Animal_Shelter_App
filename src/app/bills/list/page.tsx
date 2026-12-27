@@ -65,7 +65,7 @@ type Bill = {
 type Reading = { bill_line_id: string; opening_reading: number | null; closing_reading: number | null; units_used: number | null; unit_label: string | null; unit_rate: number | null };
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
-const SHOWN = 100;
+const SHOWN = 50;
 const text = (v: number | string | null | undefined) => (v == null ? "" : String(v));
 
 /**
@@ -75,7 +75,7 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
 export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
-  // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
+  // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 50-row limit applies to the matches.
   const why = query.why === "any" || query.why === "history" || query.why === "declared" ? query.why : null;
   const { supabase, perms } = await requirePermission("bills.all");
   const { t, locale, region } = await getT();
