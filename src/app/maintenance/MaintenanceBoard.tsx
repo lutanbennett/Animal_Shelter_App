@@ -3,7 +3,7 @@
 import { labelIn } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
 import { useEffect, useMemo, useOptimistic, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CalendarClock, Camera, Plus, UserRound } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";

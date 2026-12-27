@@ -1,5 +1,5 @@
 import { labelDisplay } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Boxes } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
 import { getT } from "@/lib/i18n/get-t";

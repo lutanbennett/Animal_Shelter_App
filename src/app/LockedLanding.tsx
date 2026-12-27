@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LogIn } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
 import { isShelterClosed } from "@/lib/public-site-request";

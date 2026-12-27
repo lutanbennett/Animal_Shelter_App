@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact } from "@/lib/format";

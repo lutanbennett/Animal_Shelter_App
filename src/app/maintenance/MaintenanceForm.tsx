@@ -4,7 +4,7 @@ import { labelIn } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { createMaintenanceJob, updateMaintenanceJob } from "./actions";
 import {

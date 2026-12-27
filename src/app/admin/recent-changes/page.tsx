@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionLink } from "@/components/ActionLink";
 import { listUsersOfShelter } from "@/lib/auth/access-requests";

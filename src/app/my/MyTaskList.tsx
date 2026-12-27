@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { CalendarClock, Check, Clock, Hourglass, MessageSquarePlus, SkipForward, Undo2, UserPlus, Users } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";

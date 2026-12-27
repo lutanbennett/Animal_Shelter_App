@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { LabelInputs } from "@/components/LabelInputs";
 import type { LabelValues } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";

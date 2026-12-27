@@ -6,7 +6,7 @@ import { LabelInputs } from "@/components/LabelInputs";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { removeClinic, updateClinic } from "./actions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";

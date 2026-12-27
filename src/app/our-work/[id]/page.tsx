@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PUBLIC_FRAME } from "@/lib/site/frame";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { CalendarDays, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";

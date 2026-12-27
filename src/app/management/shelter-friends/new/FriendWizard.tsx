@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { FriendCard } from "@/components/FriendCard";
 import { PendingPuppy } from "@/components/PuppyLoader";

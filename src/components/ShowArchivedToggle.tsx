@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 /**
  * "Show archived" under a record list, as on contacts: a link to the same

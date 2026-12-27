@@ -2,7 +2,7 @@
 
 import { labelOr } from "@/lib/i18n/labels";
 import { useEffect, useRef, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowLeft, ArrowRight, Check, House, Pill, Plus, Truck, Wheat } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatBahtPrice, formatDate, parseBahtAmount } from "@/lib/format";

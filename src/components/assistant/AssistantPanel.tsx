@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { Maximize2, MessagesSquare, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";

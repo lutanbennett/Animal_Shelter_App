@@ -1,7 +1,7 @@
 "use client";
 
 import { labelIn } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronRight, Folder, Search, X } from "lucide-react";

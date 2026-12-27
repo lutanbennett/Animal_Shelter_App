@@ -5,7 +5,7 @@ import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { RowActionButton } from "@/components/RowAction";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
 import { createPrescription, updatePrescription } from "./actions";

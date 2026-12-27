@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Image from "next/image";
 import { loginLogo } from "@/lib/login-identity";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowLeft } from "lucide-react";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import { offeredSignInProviders } from "@/lib/auth/offered-providers";

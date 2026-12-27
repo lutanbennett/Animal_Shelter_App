@@ -1,6 +1,6 @@
 import { labelOr } from "@/lib/i18n/labels";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getT } from "@/lib/i18n/get-t";
 import { shelterNames } from "@/lib/shelter-settings";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { ChevronDown } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";

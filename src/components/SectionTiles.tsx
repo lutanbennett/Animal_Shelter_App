@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
 export type SectionTile = {

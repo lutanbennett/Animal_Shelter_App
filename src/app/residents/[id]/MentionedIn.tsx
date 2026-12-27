@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDate } from "@/lib/format";
 import type { Mention } from "@/lib/note-tags/load";

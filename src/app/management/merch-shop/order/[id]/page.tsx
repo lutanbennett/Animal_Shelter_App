@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";

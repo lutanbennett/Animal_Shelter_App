@@ -22,7 +22,7 @@ import { CHANNEL_COLUMNS, type DonationChannelRow } from "@/lib/site/donation-ch
 import { WebsiteTabs, WEBSITE_TABS } from "./WebsiteTabs";
 import { PageCards, type PageEditorMeta } from "./PageCards";
 import { PublishedProjects, type PublishedProjectRow } from "./PublishedProjects";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { defaultLocale } from "@/lib/i18n/locales";
 import { requirePermission, requireRoute } from "@/lib/permissions/require";
 import { loadPermissions } from "@/lib/permissions/load";
