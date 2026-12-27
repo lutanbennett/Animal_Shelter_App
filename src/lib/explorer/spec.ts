@@ -17,6 +17,7 @@ export const SUBJECTS = {
   repayments: { activity: "bills.reimburse", metrics: ["repayments", "repaid"], dimensions: ["payee_type", "status", "bills_covered"] },
   procedures: { activity: "medical.procedures", metrics: ["procedures"], dimensions: ["procedure", "species", "visit"] },
   hospital_stays: { activity: "resident.record", metrics: ["stays", "days"], dimensions: ["species", "sex", "status"] },
+  weighings: { activity: "medical.weight", metrics: ["weighings"], dimensions: ["species", "sex", "size"] },
   blood_tests: { activity: "medical.blood_tests", metrics: ["tests"], dimensions: ["panel", "species", "doctor"] },
 } as const;
 
