@@ -108,7 +108,7 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
           return (
             <li key={photo.id} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3">
               <img
-                src={driveImageUrl(photo.driveFileId, 800)}
+                src={driveImageUrl(photo.driveFileId, 400)}
                 alt={p.photoAlt(place)}
                 className="max-h-[70vh] w-full rounded bg-background object-contain"
                 loading="lazy"
