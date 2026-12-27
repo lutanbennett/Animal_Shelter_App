@@ -65,7 +65,7 @@ export function FeaturedResident({
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded bg-surface">
             {featured.profile_photo_drive_file_id ? (
               <Image
-                src={driveImageUrl(featured.profile_photo_drive_file_id)}
+                src={driveImageUrl(featured.profile_photo_drive_file_id, 160)}
                 alt={featured.name}
                 fill
                 className="object-cover"

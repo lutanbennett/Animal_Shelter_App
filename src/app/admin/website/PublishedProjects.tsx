@@ -66,7 +66,7 @@ export function PublishedProjects({ projects, canOpenProject = false, canEdit = 
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded bg-surface">
                   {project.thumbnail_drive_file_id ? (
                     <Image
-                      src={driveImageUrl(project.thumbnail_drive_file_id)}
+                      src={driveImageUrl(project.thumbnail_drive_file_id, 160)}
                       alt=""
                       fill
                       className="object-cover"

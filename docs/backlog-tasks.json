@@ -2943,8 +2943,7 @@
   {
    "id": "t1",
    "text": "Ask for small copies where a small picture is shown: enclosure, contact, project and event pages, and the CooperJaidee main picture. Done when none of them loads a full-size original just to show a small picture",
-   "state": "buildable",
-   "since": "2026-12-27",
+   "done": "2026-12-27",
    "detail": "driveImageUrl() without a width sends the original: EnclosureHub.tsx, ContactHub.tsx, FolderGrid.tsx, EventPhotos.tsx, and productImageUrl() for the product site; grep for the rest (AppealPhotosEditor, ShelterFriendCard, MemeView and the admin website cards also call it). Measured on production 2026-12-27: enclosure photos 150 to 230 KB against 8 to 11 KB at w=160; the product picture 741 KB against 65 KB at w=800."
   },
   {

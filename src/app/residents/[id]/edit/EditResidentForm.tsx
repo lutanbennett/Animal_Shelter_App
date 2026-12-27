@@ -203,7 +203,7 @@ export function EditResidentForm({
                     }`}
                   >
                     <img
-                      src={driveImageUrl(photo.drive_file_id)}
+                      src={driveImageUrl(photo.drive_file_id, 400)}
                       alt={label}
                       className="h-full w-full object-cover transition group-hover:brightness-90"
                     />

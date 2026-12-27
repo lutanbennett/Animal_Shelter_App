@@ -42,7 +42,7 @@ function Thumbnail({
   }
   return (
     <img
-      src={driveImageUrl(photoFileId)}
+      src={driveImageUrl(photoFileId, 400)}
       alt={name}
       className="aspect-square w-full rounded-md object-cover"
     />

@@ -77,7 +77,7 @@ export function HeroPhoto({
       <div className="relative aspect-[16/9] w-full max-w-md overflow-hidden rounded border border-border bg-background">
         {heroDriveFileId ? (
           <Image
-            src={driveImageUrl(heroDriveFileId)}
+            src={driveImageUrl(heroDriveFileId, 800)}
             alt={t.admin.website.hero.heading}
             fill
             className="object-cover"

@@ -185,7 +185,7 @@ export function BloodTestList({
                       <a href={url} target="_blank" rel="noreferrer">
                         {kind === "image" ? (
                           <img
-                            src={url}
+                            src={driveImageUrl(attachment.drive_file_id, 400)}
                             alt={attachment.file_name ?? t.bloodTests.fileFallback}
                             className="h-24 w-24 object-cover"
                           />
