@@ -3040,7 +3040,7 @@
   {
    "id": "t6",
    "text": "Stop the Bills inbox and the photo approval page pulling full-size pictures: ask for a small size in lists",
-   "state": "buildable",
+   "done": "2026-12-27",
    "since": "2026-12-26",
    "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /bills: 9 pictures took 124 s of fetch time between them, slowest 17 s, and the page was not usable for 19-35 s; /photos/approve: 17 pictures at 7-10 s each, usable after 12-17 s. Files: src/app/bills/BillsInbox.tsx, src/app/photos/approve/, src/lib/google/drive-client.ts (driveImageUrl called with no width)."
   },
@@ -3054,7 +3054,7 @@
   {
    "id": "t8",
    "text": "Stop the vet costs page starting its CSV download in the background on every view",
-   "state": "buildable",
+   "done": "2026-12-27",
    "since": "2026-12-26",
    "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /bills/vet-costs: server 1.2-1.7 s but the network never went quiet (usable 16-17 s on every load); the export address was fetched twice per view and both were still running 25 s later. File: src/app/bills/vet-costs/page.tsx line 40 (the Download link is a <Link>, so it is fetched ahead of a click)."
   },

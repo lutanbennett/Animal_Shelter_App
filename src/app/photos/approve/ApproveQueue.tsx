@@ -184,7 +184,7 @@ export function ApproveQueue({
             {photo.isVideo ? (
               <video
                 src={videoUrl(photo.driveFileId)}
-                poster={driveImageUrl(photo.driveFileId, 800)}
+                poster={driveImageUrl(photo.driveFileId, 400)}
                 controls
                 playsInline
                 preload="metadata"
@@ -193,7 +193,7 @@ export function ApproveQueue({
               />
             ) : (
               <img
-                src={driveImageUrl(photo.driveFileId, 800)}
+                src={driveImageUrl(photo.driveFileId, 400)}
                 alt={q.photoAlt(photo.residentName)}
                 className="max-h-[70vh] w-full rounded bg-background object-contain"
                 loading="lazy"
