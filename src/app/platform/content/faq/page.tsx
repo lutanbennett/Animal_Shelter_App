@@ -23,7 +23,7 @@ export default async function FaqEditorPage() {
   const { t } = await getT();
   const f = t.admin.productAdmin.content.faqEditor;
   const [content, twoStep] = await Promise.all([loadProductPage(supabase, FAQ_PAGE), hasTwoStep()]);
-  const { live, removed } = faqItems(content, getDictionary("en").admin.productAdmin.faq.items, getDictionary("th").admin.productAdmin.faq.items, FAQ_SEED_SOURCES);
+  const { live, removed } = faqItems(content, (await getDictionary("en")).admin.productAdmin.faq.items, (await getDictionary("th")).admin.productAdmin.faq.items, FAQ_SEED_SOURCES);
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <div>

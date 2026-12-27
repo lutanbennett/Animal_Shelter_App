@@ -38,7 +38,7 @@ export async function ProductNav({
 }) {
   const prefix = th ? "/th" : "";
   const cooper = await loadProductPage(await createClient(), PRODUCT_COOPER_PAGE);
-  const cooperLabel = cooperHasContent(cooper) ? cooperText(cooper, th ? "th" : "en").heading : null;
+  const cooperLabel = cooperHasContent(cooper) ? (await cooperText(cooper, th ? "th" : "en")).heading : null;
   const features = PRODUCT_FEATURE_SLUGS.map((slug) => {
     const band = bands.find((b) => b.slug === slug);
     return { key: slug as string, href: productFeaturePath(slug, th), label: band?.name ?? slug, text: band?.text ?? "" };

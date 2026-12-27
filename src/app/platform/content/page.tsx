@@ -50,8 +50,8 @@ export default async function ProductContentPage() {
     m.set(r.key, { en: r.en, th: r.th, tr: r.tr, thStatus: r.thStatus, driveFileId: r.drive_file_id });
     byPage.set(r.page, m);
   }
-  const en = getDictionary("en").admin.productAdmin;
-  const th = getDictionary("th").admin.productAdmin;
+  const en = (await getDictionary("en")).admin.productAdmin;
+  const th = (await getDictionary("th")).admin.productAdmin;
   const mirror = buildMirror({ about: en.about as never, cooper: en.cooper as never, spending: en.spending as never }, { about: th.about as never, cooper: th.cooper as never, spending: th.spending as never }, byPage);
   const placed = new Set(mirror.flatMap((p) => p.slots.map((s) => p.id + "\u0000" + s.key)));
   const rows: ContentRow[] = data

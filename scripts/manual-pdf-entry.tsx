@@ -7,7 +7,9 @@ import { renderManualPdf, screenshotSrcs, type ManualCard, type ManualImages } f
 import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { PREBUILT_DIR, prebuiltName } from "@/lib/manual/prebuilt";
 import { CARDS, CARD_KEYS } from "@/lib/permissions/cards";
-import { getDictionary } from "@/lib/i18n/get-dictionary";
+import en from "@/lib/i18n/dictionaries/en";
+import th from "@/lib/i18n/dictionaries/th";
+import lo from "@/lib/i18n/dictionaries/lo";
 import { locales } from "@/lib/i18n/locales";
 
 const outDir = path.resolve(process.cwd(), PREBUILT_DIR);
@@ -22,7 +24,7 @@ for (const src of new Set(screenshotSrcs(manual, true, null))) {
 }
 
 for (const locale of locales) {
-  const t = getDictionary(locale);
+  const t = { en, th, lo }[locale];
   const cards: ManualCard[] = CARD_KEYS.map((key) => ({
     key,
     label: CARDS[key].label(t),

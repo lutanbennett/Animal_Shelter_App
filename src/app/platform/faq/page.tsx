@@ -42,7 +42,7 @@ export default async function FaqPage() {
   const f = t.admin.productAdmin.faq;
   const supabase = await createClient();
   const [home, stored] = await Promise.all([loadProductPage(supabase, "home"), loadProductPage(supabase, FAQ_PAGE)]);
-  const items = faqForReader(stored, locale, getDictionary("en").admin.productAdmin.faq.items, getDictionary("th").admin.productAdmin.faq.items);
+  const items = faqForReader(stored, locale, (await getDictionary("en")).admin.productAdmin.faq.items, (await getDictionary("th")).admin.productAdmin.faq.items);
   const a = overlayProductText(home, locale, t.admin.productAdmin.about, ["features", "slug"]);
   const homeHref = locale === "th" ? `/th${PRODUCT_HOME}` : PRODUCT_HOME;
   return (

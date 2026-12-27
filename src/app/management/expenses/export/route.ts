@@ -18,9 +18,9 @@ import { labelPath } from "@/lib/bills/kind-tree";
  */
 export const dynamic = "force-dynamic";
 
-const c = getDictionary("en").management.expenses;
 
 export async function GET(request: Request) {
+  const c = (await getDictionary("en")).management.expenses;
   const { t } = await getT();
   const supabase = await createClient();
   const {

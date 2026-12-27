@@ -3,6 +3,7 @@
 import { createContext, use, useContext, useMemo, type ReactNode } from "react";
 import type { Dictionary } from "./dictionaries/en";
 import type { Locale } from "./locales";
+import { getDictionary } from "./get-dictionary";
 import { unitNameMap, type UnitRow } from "@/lib/unit-list";
 import { fillShelterNames, THAI_PROSE, type ProseRegion } from "./shelter-prose";
 import { SHELTER_TIME_ZONE } from "@/lib/format";
@@ -17,20 +18,27 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 // interpolation), and functions can't cross the Server->Client Component
 // prop boundary. Only the plain `locale` string crosses that boundary.
 //
-// Only the active locale is loaded: each dictionary is its own chunk, fetched
-// with a dynamic import() and read with `use()`, so the tree suspends until
-// it arrives (server-rendered HTML is already complete; no keys ever paint).
-const loaders: Record<Locale, () => Promise<{ default: Dictionary }>> = {
-  en: () => import("./dictionaries/en"),
-  th: () => import("./dictionaries/th"),
-  lo: () => import("./dictionaries/lo"),
-};
+// Only the active locale is loaded: in the browser each dictionary is its own
+// chunk, fetched with a dynamic import() and read with `use()`, so the tree
+// suspends until it arrives (server-rendered HTML is already complete; no keys
+// ever paint). While rendering on the server it comes from the built data
+// instead (get-dictionary.ts): `typeof window` is fixed at build time, so the
+// server build carries none of these chunks (#cfsiz t4).
+/** The browser's own chunk for one language. Each import() sits inside the block the server build drops. */
+function importInBrowser(locale: Locale): Promise<Dictionary> {
+  if (typeof window !== "undefined") {
+    if (locale === "th") return import("./dictionaries/th").then((m) => m.default);
+    if (locale === "lo") return import("./dictionaries/lo").then((m) => m.default);
+    return import("./dictionaries/en").then((m) => m.default);
+  }
+  return getDictionary(locale);
+}
 const cache = new Map<Locale, Promise<Dictionary>>();
 
-function loadDictionary(locale: Locale) {
+export function loadDictionary(locale: Locale): Promise<Dictionary> {
   let p = cache.get(locale);
   if (!p) {
-    p = loaders[locale]().then((m) => m.default);
+    p = importInBrowser(locale);
     cache.set(locale, p);
   }
   return p;

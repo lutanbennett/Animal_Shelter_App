@@ -4,8 +4,8 @@ import { shelterNames, shelterNamesOf, shelterMailLogoUrl } from "@/lib/shelter-
 import type { ShelterNames } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH, type MailBlock, type MailRow } from "@/lib/mail-layout";
-import en from "@/lib/i18n/dictionaries/en";
-import th from "@/lib/i18n/dictionaries/th";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { type HealthCheckKey, type HealthReport, runHealthChecks } from "./health";
 import { type CheckOutcome, redactSecrets } from "./run";
@@ -102,30 +102,6 @@ function workerEnv(): AlertEnv | null {
 export const PI_NO_MAIL_REASON = "alert mail is off here: not running on the Worker, which holds the mail binding";
 
 /** Plain English names for the mail, from the page's own tile titles. */
-const TITLES: Record<HealthCheckKey, string> = {
-  database: en.admin.status.tiles.database.title,
-  drive: en.admin.status.tiles.drive.title,
-  migrations: en.admin.status.tiles.migrations.title,
-  release: en.admin.status.tiles.release.title,
-  releaseMail: en.admin.status.tiles.releaseMail.title,
-  backup: en.admin.status.tiles.backup.title,
-  origin: en.admin.status.tiles.origin.title,
-  cronJobs: en.admin.status.tiles.cronJobs.title,
-  // The run is on the Worker, which cannot reach NUT; checkUps() there asks the
-  // Pi's own health feed (docs/decisions/2026-11-29-ups-alert-mail.md).
-  ups: en.admin.status.tiles.ups.title,
-  // The same is true of the Pi's own two jobs (src/lib/status/pi-jobs.ts): their
-  // status files are on the Pi, so on the Worker these are always `off` and the
-  // mail never sees them. Home Assistant's feed does (2026-11-29-pi-jobs-status.md).
-  driveMirror: en.admin.status.tiles.driveMirror.title,
-  spareClone: en.admin.status.tiles.spareClone.title,
-  // Unlike the two above, this one runs on the Worker and so does reach the mail
-  // (docs/decisions/2026-11-29-credential-expiry-warning.md).
-  credentials: en.admin.status.tiles.credentials.title,
-};
-
-const CHECK_KEYS = Object.keys(TITLES) as HealthCheckKey[];
-
 /**
  * What counts as red for an alert. Normally only `fail`; the exception is the
  * Pi. Its tile is amber when the Pi is down because every public page still
@@ -144,9 +120,10 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
  * rotted the first time: a check with no entry printed nothing at all. Every word is read by someone with no login on
  * the Pi, no Cloudflare account and no deploy, so it names only screens in the app, never a command, and never a role.
  */
-type MailWords = typeof en.admin.status.alertMail;
-const MEANING: Record<HealthCheckKey, { meaning: string }> = en.admin.status.alertMail.checks;
-const MEANING_TH: Record<HealthCheckKey, { meaning: string }> = th.admin.status.alertMail.checks;
+type MailWords = Dictionary["admin"]["status"]["alertMail"];
+/** Both languages' words, loaded when a mail is built. */
+const MAIL_LANGS = ["en", "th"] as const;
+type Dicts = Record<(typeof MAIL_LANGS)[number], Dictionary>;
 
 /**
  * The fixed set of calls to action a SHELTER reader is given. `wait` is for a fault that may clear by itself, and says
@@ -175,6 +152,9 @@ function actionText(words: MailWords, action: MailAction): string {
   if (action === "wait") return words.actions.wait({ minutes: ALERT_INTERVAL_MINUTES });
   return words.actions[action];
 }
+
+/** Every check, in the order MAIL_ACTION lists them. */
+const CHECK_KEYS = Object.keys(MAIL_ACTION) as HealthCheckKey[];
 
 /** What the PRODUCT ADMINISTRATOR can do about a red platform check, appended to its line in the mail. */
 const ADVICE: Partial<Record<HealthCheckKey, string>> = {
@@ -330,8 +310,8 @@ export type Audience = AlertAudience;
 type MailLine = { key: HealthCheckKey; shelterHalf: boolean; why: string | null; failRuns?: number };
 
 /** The tile title, and for one shelter's half of a `both` check, which half. */
-const lineTitle = (l: Pick<MailLine, "key" | "shelterHalf">, lang: "en" | "th") => {
-  const dict = lang === "en" ? en : th;
+const lineTitle = (dicts: Dicts, l: Pick<MailLine, "key" | "shelterHalf">, lang: "en" | "th") => {
+  const dict = dicts[lang];
   const title = dict.admin.status.tiles[l.key].title;
   return l.shelterHalf ? `${title} (${dict.admin.status.alertMail.yourShelterCopy})` : title;
 };
@@ -364,8 +344,8 @@ function statusLink(audience: Audience, origin: string): { url: string; label: s
  * administrator gets ADVICE, verbatim and in English, which is technical on purpose and is for him; the Thai section
  * points back to it rather than translating commands.
  */
-function whatToDo(key: HealthCheckKey, audience: Audience, lang: "en" | "th"): string {
-  const words = lang === "en" ? en.admin.status.alertMail : th.admin.status.alertMail;
+function whatToDo(dicts: Dicts, key: HealthCheckKey, audience: Audience, lang: "en" | "th"): string {
+  const words = dicts[lang].admin.status.alertMail;
   if (audience.kind === "shelter") return actionText(words, MAIL_ACTION[key]);
   const advice = ADVICE[key];
   if (!advice) return words.platformNoAdvice;
@@ -377,17 +357,18 @@ function whatToDo(key: HealthCheckKey, audience: Audience, lang: "en" | "th"): s
  * same plain words in Thai. A mail goes to an address, not a session, so there is no reader's language to look up;
  * both languages in one mail remove the question. The subject stays in English.
  */
-export function buildMail(failed: MailLine[], recovered: MailLine[], audience: Audience, origin: string): Mail {
+export async function buildMail(failed: MailLine[], recovered: MailLine[], audience: Audience, origin: string): Promise<Mail> {
+  const dicts = Object.fromEntries(await Promise.all(MAIL_LANGS.map(async (l) => [l, await getDictionary(l)]))) as Dicts;
   const parts: string[] = [];
-  if (failed.length) parts.push(`Not working: ${failed.map((l) => lineTitle(l, "en")).join(", ")}`);
-  if (recovered.length) parts.push(`Working again: ${recovered.map((l) => lineTitle(l, "en")).join(", ")}`);
+  if (failed.length) parts.push(`Not working: ${failed.map((l) => lineTitle(dicts, l, "en")).join(", ")}`);
+  if (recovered.length) parts.push(`Working again: ${recovered.map((l) => lineTitle(dicts, l, "en")).join(", ")}`);
   const link = statusLink(audience, origin);
 
   const blocks: MailBlock[] = [];
 
-  for (const lang of ["en", "th"] as const) {
-    const w = lang === "en" ? en.admin.status.alertMail : th.admin.status.alertMail;
-    const meanings = lang === "en" ? MEANING : MEANING_TH;
+  for (const lang of MAIL_LANGS) {
+    const w = dicts[lang].admin.status.alertMail;
+    const meanings: Record<HealthCheckKey, { meaning: string }> = w.checks;
     blocks.push({ kind: "heading", text: w.sectionHeading });
     if (failed.length) {
       const head = lang === "en" ? `${w.notWorking} (red on ${FAIL_RUNS_BEFORE_MAIL} checks in a row)` : w.notWorking;
@@ -397,11 +378,11 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
         items: failed.map((l) => {
           const rows: MailRow[] = [
             { label: w.whatItMeans, value: meanings[l.key].meaning },
-            { label: w.whatToDo, value: whatToDo(l.key, audience, lang) },
+            { label: w.whatToDo, value: whatToDo(dicts, l.key, audience, lang) },
           ];
           // The detail is the check's own English text; it is shown once, below the English plain words.
           if (lang === "en") rows.push({ label: w.detail, value: redDetail(redactSecrets(l.why ?? "No reason given."), l.failRuns, ALERT_INTERVAL_MINUTES), small: true });
-          return { title: lineTitle(l, lang), rows };
+          return { title: lineTitle(dicts, l, lang), rows };
         }),
       });
     }
@@ -412,7 +393,7 @@ export function buildMail(failed: MailLine[], recovered: MailLine[], audience: A
         items: recovered.map((l) => {
           const rows: MailRow[] = [{ label: w.whatToDo, value: w.recovered }];
           if (lang === "en" && l.why) rows.push({ label: w.detail, value: `last error: ${redactSecrets(l.why)}`, small: true });
-          return { title: lineTitle(l, lang), rows };
+          return { title: lineTitle(dicts, l, lang), rows };
         }),
       });
     }
@@ -555,7 +536,7 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
         share([], [], null);
         continue;
       }
-      const mail = buildMail(
+      const mail = await buildMail(
         g.failed.map((x) => ({ ...lineFor(x.key, report, null), failRuns: x.failRuns })),
         g.recovered.map((x) => lineOf(x.key, x.prevError)),
         g.audience,

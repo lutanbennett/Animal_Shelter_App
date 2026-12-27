@@ -13,7 +13,6 @@ import { labelPath } from "@/lib/bills/kind-tree";
  */
 export const dynamic = "force-dynamic";
 
-const sources = getDictionary("en").management.expenses.sources;
 
 type Row = {
   id: string;
@@ -52,7 +51,8 @@ export async function GET(request: Request) {
     ]);
     const kind = new Map(kinds.map((k) => [k.id, k]));
     const tree = kinds.map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }));
-    const lines = rows.map((r): BillLine => {
+    const sources = (await getDictionary("en")).management.expenses.sources;
+  const lines = rows.map((r): BillLine => {
       const k = kind.get(r.kind_id);
       const b = r.bills;
       const precision = b.bill_date ? "day" : b.date_precision === "month" || b.date_precision === "year" ? b.date_precision : "unreadable";

@@ -239,7 +239,7 @@ export async function loadAssistantContext(
     rounds: (roundResult.data ?? []).map((r) => ({ id: r.id, key: r.key, name: r.name, nameTh: labelIn(r.labels, "name", "th") })),
     canAsk: true,
     canWrite: can(perms, "assistant.record"),
-    navPages: buildNavCatalogue(perms),
+    navPages: await buildNavCatalogue(perms),
     toolCards,
     error:
       listResult.error?.message ??

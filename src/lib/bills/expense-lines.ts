@@ -7,7 +7,6 @@ import { labelPath } from "@/lib/bills/kind-tree";
  * The expense lines of a period, one per bill line, for the Expenses download and the tax pack. The bill tables are
  * unreadable to these cards, so everything comes from the three expense functions, which each ask reports.expenses.
  */
-const c = getDictionary("en").management.expenses;
 
 export type ExpenseBillLine = BillLine & {
   /** The bill the line is on, for its attached receipts. Absent on a totals row. */
@@ -53,6 +52,7 @@ export async function expenseBillLines(
     allRows<{ date_precision: string; bills: number; total: number | string }>((from, to) => supabase.rpc("expense_less_precise", { p_from: lessFrom, p_to: end }).range(from, to)),
     allRows<{ id: string; label: string; parent_id: string | null }>((from, to) => supabase.rpc("expense_kinds").range(from, to)),
   ]);
+  const c = (await getDictionary("en")).management.expenses;
   const kinds = tree.map((k) => ({ id: k.id, label: k.label, parentId: k.parent_id }));
   // Every group above the type, top first.
   const groupOf = (id: string) => labelPath(kinds, id).slice(0, -1).join(" › ");
