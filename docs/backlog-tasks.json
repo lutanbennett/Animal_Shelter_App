@@ -2745,15 +2745,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "hmexm": [
-  {
-   "id": "t1",
-   "text": "Hide the example list on the home page. Done when the home page shows no examples and you can still ask a question there",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "The typing box, and the answers that appear after a question, stay as they are. The examples still show in the panel opened from the button at the top of the screen and on the assistant's own page."
-  }
- ],
  "wlcme": [
   {
    "id": "t1",

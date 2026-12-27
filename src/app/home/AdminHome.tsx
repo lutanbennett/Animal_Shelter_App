@@ -64,7 +64,7 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
           </p>
         ) : null}
         {context.canAsk ? (
-          <AssistantConversation context={context} />
+          <AssistantConversation context={context} showExamples={false} />
         ) : (
           <p className="rounded-lg border border-border bg-surface p-4 text-sm text-muted">{t.assistant.notAuthorized}</p>
         )}

@@ -154,9 +154,12 @@ function withAnswers(parsed: ParsedRequest | null, answers: Turn["answers"]): Pa
 export function AssistantConversation({
   context,
   autoFocus = false,
+  showExamples = true,
 }: {
   context: AssistantContext;
   autoFocus?: boolean;
+  /** False on Home, which shows the typing box and answers only (#hmexm). */
+  showExamples?: boolean;
 }) {
   const { t, locale } = useI18n();
   const a = t.assistant;
@@ -460,7 +463,7 @@ export function AssistantConversation({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {turns.length === 0 && (
+      {showExamples && turns.length === 0 && (
         <div className="rounded-lg border border-border bg-surface p-4 text-sm">
           <p className="mb-2 font-medium text-muted">{a.tryTitle}</p>
           <ul className="flex flex-col gap-1">
