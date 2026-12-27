@@ -105,9 +105,10 @@ export function mergeLayers(base, overlay, shell) {
 }
 
 /** The merged variables for an environment: shell > .env.deploy.<env> > .env.local (see ACCOUNT_KEYS). */
-export function loadEnv(name) {
+export function loadEnv(name, overlayDir = "") {
   const base = readDotEnv(".env.local");
-  const overlay = readDotEnv(envFile(name));
+  // overlayDir: a worktree has no .env.deploy.<env>; a script may name the main checkout, which does.
+  const overlay = readDotEnv(overlayDir + envFile(name));
   if (!OPTIONAL_OVERLAY.has(name) && !Object.keys(overlay).length) {
     console.error(`${envFile(name)} is missing or empty — see README, "Environments".`);
     process.exit(2);
