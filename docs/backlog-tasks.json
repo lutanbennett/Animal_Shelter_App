@@ -1397,11 +1397,10 @@
   },
   {
    "id": "t70",
-   "text": "Finish the last 7 held-back bills (sheet bills 179, 187, 384, 482, 900, 943 and 1076), after the known payment slips have been aligned to the existing data and only a small number of slips remain",
-   "state": "event",
-   "since": "2026-12-25",
-   "detail": "2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
-   "blockedBy": "slgap.t11"
+   "text": "Enter the last held-back bill, 482 (Siri, 7,000 THB, 13 November 2025), once the Director says which dog it was for",
+   "state": "director",
+   "since": "2026-12-27",
+   "detail": "2026-12-27, SECOND ROUND: sheet bills 179, 384, 900, 943 and 1076 loaded on production with their photos, and the bank slips for 900 and 943. LEFT: 482 (13 Nov 2025, 7,000 THB, Siri by its bank slip of 14 Nov): the receipt says Som(Dang), clinic number 251110002, and includes a euthanasia. Lutan holds no deceased Som, so he will ask the Director; Dang 1 (R-0043) and Dang 2 (R-0074) both have completed visits on 8 Dec 2025, so it is neither. 187 loaded the same day under Siri, confirmed by Lutan. || 2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo."
   },
   {
    "id": "t71",
@@ -1413,9 +1412,8 @@
   {
    "id": "t72",
    "text": "Finish the receipts still not on a bill: the two Novel files of 15 December, and the Pending photos that fit no bill or several",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "2026-12-27: THE 25 DECEMBER RUN HAD PUT 756 RECEIPTS ONE BILL DOWN. Moved to their right bills on production with Lutan's yes and read back (687 amount mismatches before, 5 after, all explained); script fixed in PR #2842; docs/decisions/2026-12-27-receipts-one-bill-off.md. THE 91 FROM THE GENERAL LOAD ARE NOW WORKED OUT: 94 receipts each have one right bill (81 agree by amount, 9 more by eye, 4 too faded to read), and one page of three receipts also belongs on two 1,000 THB Novel bills of 8 April 2026. ATTACHED on production the same day with Lutan's yes (96 attachments, read back on the agreed bills); list was .local/receipts-to-add-2026-12-27-FINANCIAL-DATA.json. The script alone finds only 25, because bills corrected since the load no longer carry their old amounts. || PROGRESS 2026-12-26: 202 electricity, water and held-bill photos attached on production (scripts/attach-bill-photos.mjs --direct, PR #2827); 70 not placed (61 no bill, 9 several bills), listed in .local/unmatched-receipts-PERSONAL-DATA.csv. Still to do: the 91 from the general load (old mode, its own dry run) and the two Novel PDFs (Lutan names their bills). BUILT 2026-12-26 (#blimp-receipts, not ticked: the production run is owed): attach-bill-photos.mjs --direct places the Pending photos (electricity, water, held) by their own date and amount, skips voided bills, leaves not-yet-loaded held bills, and --unmatched-list writes the photos that fit no bill or several to a PERSONAL-DATA file. NOT DONE: the two Novel PDFs (no invoice-number column to find bills 984843-984847, and the tool uploads JPEGs only). Production dry run is the planner's, Lutan says yes to the counts. Added with Lutan's yes 2026-12-26; what t67 left. MEASURED on production that morning by file name: 144 electricity and water photos and 126 held-bill photos (both in the Pending folder), 91 matched photos the tool could not place on one bill, and 2 Novel files of 15 December 2026 in .local/vet-visits-PERSONAL-DATA/ (Receipt.pdf and expenses-SUA1GIGI1TIA.pdf, for bills 984843 to 984847). Tool: scripts/attach-bill-photos.mjs; it reads only the matched photos, with the import and rows files of the general load, so the electricity, water and held loads need their own. About 40 held bills are not loaded yet (t70): leave their photos. Attach only, dry run first, and the production run needs Lutan's yes on its counts. scripts/bills-tally.mjs shows what is left."
+   "detail": "FINISHED 2026-12-27. BOTH RECEIPTS WITH NO BILL WERE ALREADY WRITTEN OFF BY LUTAN, DO NOT ASK AGAIN: electricity 82.64 THB (sheet bill 478, his words of 25 December) and Footprints 270 THB (sheet bill 1108, his answer on the held-bills sheet). || DONE 2026-12-27 ON PRODUCTION, SECOND ROUND: 28 photos and the two Novel PDFs (split into pages) attached to 38 bills, 43 attachments, read back, none wrong. Seven bill dates or covered months corrected from the receipts with Lutan's yes. 25 bills still have no receipt and no photo was found for them. The only other photo left is bill 482's, which is t70. || 2026-12-27: THE 25 DECEMBER RUN HAD PUT 756 RECEIPTS ONE BILL DOWN. Moved to their right bills on production with Lutan's yes and read back (687 amount mismatches before, 5 after, all explained); script fixed in PR #2842; docs/decisions/2026-12-27-receipts-one-bill-off.md. THE 91 FROM THE GENERAL LOAD ARE NOW WORKED OUT: 94 receipts each have one right bill (81 agree by amount, 9 more by eye, 4 too faded to read), and one page of three receipts also belongs on two 1,000 THB Novel bills of 8 April 2026. ATTACHED on production the same day with Lutan's yes (96 attachments, read back on the agreed bills); list was .local/receipts-to-add-2026-12-27-FINANCIAL-DATA.json. The script alone finds only 25, because bills corrected since the load no longer carry their old amounts. || PROGRESS 2026-12-26: 202 electricity, water and held-bill photos attached on production (scripts/attach-bill-photos.mjs --direct, PR #2827); 70 not placed (61 no bill, 9 several bills), listed in .local/unmatched-receipts-PERSONAL-DATA.csv. Still to do: the 91 from the general load (old mode, its own dry run) and the two Novel PDFs (Lutan names their bills). BUILT 2026-12-26 (#blimp-receipts, not ticked: the production run is owed): attach-bill-photos.mjs --direct places the Pending photos (electricity, water, held) by their own date and amount, skips voided bills, leaves not-yet-loaded held bills, and --unmatched-list writes the photos that fit no bill or several to a PERSONAL-DATA file. NOT DONE: the two Novel PDFs (no invoice-number column to find bills 984843-984847, and the tool uploads JPEGs only). Production dry run is the planner's, Lutan says yes to the counts. Added with Lutan's yes 2026-12-26; what t67 left. MEASURED on production that morning by file name: 144 electricity and water photos and 126 held-bill photos (both in the Pending folder), 91 matched photos the tool could not place on one bill, and 2 Novel files of 15 December 2026 in .local/vet-visits-PERSONAL-DATA/ (Receipt.pdf and expenses-SUA1GIGI1TIA.pdf, for bills 984843 to 984847). Tool: scripts/attach-bill-photos.mjs; it reads only the matched photos, with the import and rows files of the general load, so the electricity, water and held loads need their own. About 40 held bills are not loaded yet (t70): leave their photos. Attach only, dry run first, and the production run needs Lutan's yes on its counts. scripts/bills-tally.mjs shows what is left.",
+   "done": "2026-12-27"
   }
  ],
  "mtred": [
@@ -1441,10 +1439,16 @@
   },
   {
    "id": "t5",
-   "state": "buildable",
-   "since": "2026-12-11",
    "text": "Check that each meter reading hangs off the right account, using the numbers on the bill photographs",
-   "detail": "MEASURED ON PRODUCTION 2026-12-26: 124 readings, every one on the same account as its bill line. Still to look at: on two of the Ban Nong Ha water accounts 8 readings start below where the one before ended, which means a double, a misread or the wrong meter. || UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import. || CHECK BUILT 2026-12-25 (blimp-electricity): scripts/check-electricity-readings.mjs lists bill ids whose reading is on another account or property than its bill line, or whose opening figure does not continue the account's last closing. Clean on dev after the load. NOT YET RUN ON PRODUCTION (it needs the load applied first): run it after the apply, then tick this task."
+   "detail": "DONE 2026-12-27 ON PRODUCTION: every reading is on its bill line's account; the odd water readings match the paper; 29 missing electricity months added, three misreads corrected, and all electricity readings moved to the month they cover. || MEASURED ON PRODUCTION 2026-12-26: 124 readings, every one on the same account as its bill line. Still to look at: on two of the Ban Nong Ha water accounts 8 readings start below where the one before ended, which means a double, a misread or the wrong meter. || UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import. || CHECK BUILT 2026-12-25 (blimp-electricity): scripts/check-electricity-readings.mjs lists bill ids whose reading is on another account or property than its bill line, or whose opening figure does not continue the account's last closing. Clean on dev after the load. NOT YET RUN ON PRODUCTION (it needs the load applied first): run it after the apply, then tick this task.",
+   "done": "2026-12-27"
+  },
+  {
+   "id": "t6",
+   "text": "Save and show a meter reading under the month the bill covers, not the date it was paid",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "Added with Lutan's yes 2026-12-27. MEASURED THAT DAY: 45 of 52 electricity readings sat in the wrong month on /bills/utilities, and six were hidden, because the page shows one reading per meter per month and two bills were paid in the same month. The electricity data is corrected on production (reading date = last day of the month covered). The cause is still in the code, which dates a reading by the bill: periodEnd in src/lib/bills/save.ts, period_end in src/app/bills/import/actions.ts, and readingDay in scripts/lib/bills-load.mjs. Use the line's covers_month when it has one. meter_readings is unique on (account_id, period_end) and save.ts upserts on it, so two bills for one meter and month must not silently overwrite each other. STILL IN THE DATA: six water readings whose date and covered month differ; on the two dated 30 September 2024 it is the covered month (August) that looks wrong."
   }
  ],
  "phorg": [
@@ -2798,18 +2802,16 @@
  "hdfls": [
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-26",
    "text": "Show the held-documents job on System status and in the production check, so a real failure is seen",
-   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1."
+   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1.",
+   "done": "2026-12-27"
   },
   {
    "id": "t1",
    "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
    "state": "event",
    "since": "2026-12-26",
-   "detail": "LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure.",
-   "blockedBy": "hdfls.t2"
+   "detail": "Readable once the release carrying t2 is on production: run `node scripts/check-production.mjs scheduled-writers` and close t1 if holding-drain shows ok. || LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure."
   }
  ],
  "pdunt": [
@@ -2990,6 +2992,42 @@
    "text": "When the app loses its connection to the Pi, show signed-in users an offline, read-only notice and turn every save off with that same message, instead of a timeout or error 1102",
    "state": "buildable",
    "since": "2026-12-27"
+  }
+ ],
+ "lngav": [
+  {
+   "id": "t1",
+   "text": "Migration: keep two language lists per shelter, one for the app and one for the website, both starting from the list the shelter has now; let the console set them, and let the login page and public website read them",
+   "state": "buildable",
+   "since": "2026-12-27"
+  },
+  {
+   "id": "t2",
+   "text": "Console: a Languages setting in each shelter's settings with an App column and a Website column, listing every language the system has, English always on in both. Remove the Languages card from the shelter's own Website page",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "lngav.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Language buttons: the app and login page show the app list, the public website shows the website list. Anyone using a language that is switched off goes back to English",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "lngav.t1"
+  },
+  {
+   "id": "t4",
+   "text": "Translation: text shown on the website goes into the website languages, text only staff see into the app languages. Work already translated is kept",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "lngav.t1"
+  },
+  {
+   "id": "t5",
+   "text": "Set Lanna to English and Thai in both lists on production, and check the Lao button has gone from the app, the login page and the website",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "lngav.t3"
   }
  ]
 }
