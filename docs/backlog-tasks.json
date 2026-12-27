@@ -2798,18 +2798,16 @@
  "hdfls": [
   {
    "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-26",
    "text": "Show the held-documents job on System status and in the production check, so a real failure is seen",
-   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1."
+   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1.",
+   "done": "2026-12-27"
   },
   {
    "id": "t1",
    "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
    "state": "event",
    "since": "2026-12-26",
-   "detail": "LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure.",
-   "blockedBy": "hdfls.t2"
+   "detail": "Readable once the release carrying t2 is on production: run `node scripts/check-production.mjs scheduled-writers` and close t1 if holding-drain shows ok. || LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure."
   }
  ],
  "pdunt": [
