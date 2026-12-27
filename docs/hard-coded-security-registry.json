@@ -827,6 +827,10 @@
       "gates": "Whether the public website is open to strangers or locked behind sign-in on this Worker. Not a role or card rule."
     },
     {
+      "name": "PLATFORM_HOST",
+      "gates": "The product front door's hostname. Read by the product site's lock only to know it is on a deployed environment, where an unset PLATFORM_SITE means closed (#cjlck). Not a role or card rule."
+    },
+    {
       "name": "PLATFORM_SITE",
       "gates": "Whether the product site's pages are open to strangers or kept for product administrators (is_product_admin(), the console's own list of people), closed unless exactly 'open' (#cjlck). Not a role or card rule."
     },
