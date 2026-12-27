@@ -72,7 +72,7 @@ const text = (v: number | string | null | undefined) => (v == null ? "" : String
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
   // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 50-row limit applies to the matches.
@@ -89,6 +89,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const fSupplier = isUuid(query.supplier) ? query.supplier! : "";
   const fFrom = isDay(query.from) ? query.from! : "";
   const fTo = isDay(query.to) ? query.to! : "";
+  const fUndated = query.undated === "1";
   const fMin = isMoney(query.min) ? query.min! : "";
   const fMax = isMoney(query.max) ? query.max! : "";
   const fAnimal = isUuid(query.animal) ? query.animal! : "";
@@ -131,7 +132,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const total = billsResult.count ?? bills.length;
   const pageHref = (p: number) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, min: fMin, max: fMax, animal: fAnimal, words: fWords })) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords })) if (v) u.set(k, v);
     if (p > 1) u.set("page", String(p));
     const qs = u.toString();
     return qs ? `/bills/list?${qs}` : "/bills/list";
@@ -299,6 +300,10 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
             <DateInput name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
           </label>
         ))}
+        <label className="flex min-h-11 items-center gap-2 self-end text-sm font-medium text-muted">
+          <input type="checkbox" name="undated" value="1" defaultChecked={fUndated} />
+          {b.filterUndated}
+        </label>
         {([["min", b.filterMin, fMin], ["max", b.filterMax, fMax]] as const).map(([n, label, v]) => (
           <label key={n} className="flex w-36 flex-col gap-1 text-sm font-medium text-muted">
             {label}
