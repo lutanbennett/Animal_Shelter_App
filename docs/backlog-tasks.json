@@ -83,17 +83,58 @@
  ],
  "y1dqu": [
   {
-   "id": "t1",
+   "id": "t3",
+   "text": "Add platform cards: a card given to a person in the CooperJaidee console, starting with one translation card for each language, such as Platform translations: Thai. Done when someone holding only that card sees that language's queue in the console and nothing else, and no shelter's records",
    "state": "buildable",
-   "text": "Make this a recurring routine rather than an open item, which by its own words can never be ticked",
-   "since": "2026-12-09"
+   "since": "2026-12-27",
+   "detail": "Chosen by Lutan 2026-12-27. Today the console is all or nothing: public.product_admins is a list of people (is_product_admin()), outside the card system by his decision of 2026-11-18, and that list is unchanged. A platform card is held by a person because the console has no roles. Needs a migration; t4 needs one too, so put both in one schema PR. The database checks the card, not only the page. scripts/check-hard-coded-security.mjs must pass."
+  },
+  {
+   "id": "t4",
+   "text": "Add a place to hold platform wording for review, in any language: the English, the translation, where it appears, and whether it is waiting, approved or corrected",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "The app's wording lives in src/lib/i18n/dictionaries/; the website's in platform_content (0441). The rows belong to the platform, not to a shelter, so they carry no shelter."
+  },
+  {
+   "id": "t5",
+   "text": "Fill the queue by itself at each release with new or changed phrases, starting with the Thai waiting now: what website visitors see first, then what staff see most. The console's own wording is left out",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t4",
+   "detail": "scripts/list-thai-added.mjs already works out new and changed phrases and which ranges were read. Lao joins when #mulng t13 is done."
+  },
+  {
+   "id": "t6",
+   "text": "Build the queue in the console: approve or correct phrases, singly or a group at a time, with a count left for each language",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t3",
+   "detail": "Buttons are drawn only for the card that allows them. The names, numbers and blanks inside a phrase must survive a correction: refuse one that drops them."
+  },
+  {
+   "id": "t7",
+   "text": "Move the CooperJaidee website's wording into this queue from the shelter's Translations page, and retire the approve product translations card",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t6",
+   "detail": "src/app/management/translations/ProductSiteTranslations.tsx and the card approve_product_translations (0477). Read first who holds that card on production, and tell Lutan before it goes."
+  },
+  {
+   "id": "t8",
+   "text": "Put approved corrections into the next release automatically. Done when a correction made in the queue shows in the app after a release",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t6",
+   "detail": "A script writes them into the dictionary files as a release step. Not looked up on each page: that would slow every page."
   },
   {
    "id": "t2",
+   "text": "A Thai speaker works through the first batch in the queue",
    "state": "person",
-   "text": "A Thai speaker does the week's read",
-   "detail": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "blockedBy": "y1dqu.t6",
+   "detail": "Was the weekly read of a printed list. Old position and rulings: docs/thai-read-progress.md."
   }
  ],
  "u2bo6": [
