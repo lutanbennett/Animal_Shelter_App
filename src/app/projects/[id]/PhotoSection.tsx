@@ -114,7 +114,7 @@ export function PhotoSection({
                   <a href={url} target="_blank" rel="noreferrer">
                     {kind === "image" ? (
                       <img
-                        src={url}
+                        src={driveImageUrl(photo.drive_file_id, 400)}
                         alt={caption ?? photo.file_name ?? p.fileFallback}
                         loading="lazy"
                         className="aspect-square w-full object-cover"

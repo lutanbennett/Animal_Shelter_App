@@ -52,7 +52,7 @@ export function EventPhotos({ eventId, photos }: { eventId: string; photos: Staf
         <ul className="grid gap-3 sm:grid-cols-2">
           {photos.map((photo) => (
             <li key={photo.id} className="flex flex-col gap-2 rounded-lg border border-border p-2">
-              <img src={driveImageUrl(photo.driveFileId)} alt={photo.fileName ?? p.fileFallback} loading="lazy" className="h-40 w-full rounded object-cover" />
+              <img src={driveImageUrl(photo.driveFileId, 400)} alt={photo.fileName ?? p.fileFallback} loading="lazy" className="h-40 w-full rounded object-cover" />
               <p className="flex flex-wrap gap-2 text-xs">
                 <span className={`rounded-full px-2 py-0.5 font-semibold ${photo.approved ? "bg-success/10 text-success" : "bg-primary/10 text-foreground"}`}>
                   {photo.approved ? p.approved : p.waiting}

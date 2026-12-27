@@ -466,7 +466,7 @@ function PhotoSection({
                 <a href={url} target="_blank" rel="noreferrer">
                   {kind === "image" ? (
                     <img
-                      src={url}
+                      src={driveImageUrl(attachment.drive_file_id, 400)}
                       alt={attachment.file_name ?? t.maintenance.detail.fileFallback}
                       className="aspect-square w-full object-cover"
                     />

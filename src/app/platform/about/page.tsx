@@ -99,7 +99,7 @@ export default async function AboutPage() {
         </div>
         {heroPhoto ? (
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={productImageUrl(heroPhoto)} alt={heroAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={productImageUrl(heroPhoto, 800)} alt={heroAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </div>
         ) : (
           <ProductMockup mock={a.bands[0].mock} />

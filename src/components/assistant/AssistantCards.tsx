@@ -993,7 +993,7 @@ function ResidentIdentity({
     <div className="flex items-center gap-3 rounded-md border border-border bg-background p-2">
       {resident.photoFileId ? (
         <img
-          src={driveImageUrl(resident.photoFileId)}
+          src={driveImageUrl(resident.photoFileId, 160)}
           alt=""
           className="size-14 rounded-md object-cover"
         />

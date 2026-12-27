@@ -32,7 +32,7 @@ export function ResidentCandidates({
             >
               {r.photoFileId ? (
                 <img
-                  src={driveImageUrl(r.photoFileId)}
+                  src={driveImageUrl(r.photoFileId, 400)}
                   alt=""
                   className="aspect-square w-full rounded-md object-cover"
                 />

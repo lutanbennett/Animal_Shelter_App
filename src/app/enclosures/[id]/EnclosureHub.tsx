@@ -69,7 +69,7 @@ function ResidentThumbnail({ resident }: { resident: EnclosureResident }) {
     <>
       {resident.profile_photo_drive_file_id ? (
         <img
-          src={driveImageUrl(resident.profile_photo_drive_file_id)}
+          src={driveImageUrl(resident.profile_photo_drive_file_id, 400)}
           alt={displayName}
           className="aspect-square w-full rounded-md object-cover"
         />

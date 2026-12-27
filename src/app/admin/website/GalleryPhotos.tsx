@@ -97,7 +97,7 @@ export function GalleryPhotos({ photos, canEdit }: { photos: GalleryPhotoRow[]; 
             >
               <div className="relative aspect-square w-full overflow-hidden rounded bg-background">
                 <Image
-                  src={driveImageUrl(photo.drive_file_id)}
+                  src={driveImageUrl(photo.drive_file_id, 400)}
                   alt={photo.alt}
                   fill
                   className="object-cover"

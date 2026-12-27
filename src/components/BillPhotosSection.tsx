@@ -6,6 +6,7 @@ import { FileText } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { uploadAttachmentFile } from "@/components/AttachmentUploader";
+import { smallPhotoUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { SlipRefField } from "@/app/bills/SlipRefField";
 import { setSlipRef } from "@/app/bills/actions";
@@ -79,7 +80,7 @@ export function BillPhotosSection({
                     <FileText aria-hidden="true" className="h-6 w-6" />
                   </span>
                 ) : (
-                  <img src={ph.url} alt={p.alt} className="h-full w-full object-cover" />
+                  <img src={smallPhotoUrl(ph.url, 160)} alt={p.alt} className="h-full w-full object-cover" />
                 )}
               </a>
             </li>
@@ -118,7 +119,7 @@ export function BillPhotosSection({
                         <FileText aria-hidden="true" className="h-6 w-6" />
                       </span>
                     ) : (
-                      <img src={ph.url} alt={p.slipAlt} className="h-full w-full object-cover" />
+                      <img src={smallPhotoUrl(ph.url, 160)} alt={p.slipAlt} className="h-full w-full object-cover" />
                     )}
                   </a>
                 </li>

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { PhotoWidth } from "@/lib/google/drive-client";
 import type { Locale } from "@/lib/i18n/locales";
 import type { PublicTranslations } from "@/lib/translations/types";
 import { labelLocales } from "@/lib/i18n/labels";
@@ -143,6 +144,6 @@ export function isRenderedKey(rendered: Map<string, Set<string>>, page: string, 
 }
 
 /** A product page's picture: the product's own doorway, readable signed out even while the shelter's site is locked (#hrosb). Never /api/photos/. */
-export function productImageUrl(fileId: string): string {
-  return `/platform/photo/${fileId}`;
+export function productImageUrl(fileId: string, width: PhotoWidth): string {
+  return `/platform/photo/${fileId}?w=${width}`;
 }

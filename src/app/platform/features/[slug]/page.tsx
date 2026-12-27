@@ -114,7 +114,7 @@ export default async function FeaturePage({ params }: Props) {
       {photo && (
         <section className="mx-auto w-full max-w-3xl px-6 pb-10">
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={productImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
+            <Image src={productImageUrl(photo, 800)} alt={photoAlt} fill sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
           </div>
         </section>
       )}
