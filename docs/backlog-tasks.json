@@ -3026,16 +3026,14 @@
   {
    "id": "t4",
    "text": "Make the Review hub (/review) answer quickly: it took 9 to 11 seconds on every visit, because its one count works out the awaiting-a-document list three times",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. Server 9,014-11,486 ms on 4 of 4 loads; waiting_counts_for() timed in the dev database directly: 10.0 s. File: private.waiting_counts_for in supabase/migrations/0591_label_translations_by_shelter.sql (needs a migration)."
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. Server 9,014-11,486 ms on 4 of 4 loads; waiting_counts_for() timed in the dev database directly: 10.0 s. File: private.waiting_counts_for in supabase/migrations/0591_label_translations_by_shelter.sql (needs a migration).",
+   "done": "2026-12-27"
   },
   {
    "id": "t5",
    "text": "Make the awaiting-a-document list quick to count: the page shows 25 rows but the database works out the whole list, calling a function once per bill line",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /awaiting-documents server 4.5-8.6 s on 5 of 19 loads and its filters 4.7-5.3 s; count timed directly 3.08 s, of which 3.02 s is record_file_is_held() per bill line (1,241 lines). File: view records_awaiting_document, last defined in supabase/migrations/0605_save_bill_shelter_tax_rate.sql (needs a migration); read by src/app/awaiting-documents/page.tsx."
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /awaiting-documents server 4.5-8.6 s on 5 of 19 loads and its filters 4.7-5.3 s; count timed directly 3.08 s, of which 3.02 s is record_file_is_held() per bill line (1,241 lines). File: view records_awaiting_document, last defined in supabase/migrations/0605_save_bill_shelter_tax_rate.sql (needs a migration); read by src/app/awaiting-documents/page.tsx.",
+   "done": "2026-12-27"
   },
   {
    "id": "t6",
