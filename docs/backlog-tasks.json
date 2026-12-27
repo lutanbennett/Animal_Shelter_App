@@ -2375,8 +2375,7 @@
   {
    "id": "t7",
    "text": "CR-08: Security screens load every sign-in on the whole platform each time",
-   "state": "buildable",
-   "since": "2026-12-23",
+   "done": "2026-12-27",
    "detail": "CR-02, the same read, is done (#crmst is closed)."
   },
   {
