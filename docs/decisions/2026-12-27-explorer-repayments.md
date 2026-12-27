@@ -11,6 +11,6 @@
 - Payee names, notes and undo reasons are never selected. A repayment is a reconciliation, not an expense, so it is a subject of its own and is never added into `expenses`.
 - Drawer rows link to `/bills/owed#repayment-<id>` only for a login holding `bills.reimburse` (new `links.reimburse`).
 
-**For the card list, not edited here (explorer-cards owns routes.ts).** `/management/explorer`'s `anyOf` in `src/lib/permissions/routes.ts` does not include `bills.reimburse`, so a login holding only that card cannot open the page and will not see this subject. One entry `{ activity: "bills.reimburse" }` is needed.
-
 Proof: `supabase/harness/report_explorer_repayments.sql` (rolled back; proves nothing about anon). Dev figures below in the PR. #xprpt t5 stays open.
+
+**Update, same day:** explorer-cards had merged by the time this was finished, and its `spec-opens-page` test fails for any subject whose card is missing from the anyOf. So `{ activity: "bills.reimburse" }` was added to it in this PR (the one-entry change described above).

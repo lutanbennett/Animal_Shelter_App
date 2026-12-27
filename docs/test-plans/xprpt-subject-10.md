@@ -11,19 +11,24 @@
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-27 |
 | Carries a migration? | yes, 0644 |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 5026a293e |
 
 ## 1. Scope and risk
 
 - [x] Change adds one subject (repayments, from `bill_remittances`): one migration branch, spec, drawer link, strings, manual, release note
 - [x] Files touched: migration 0644, `report_explorer_repayments.sql`, spec.ts, ExplorerDrawer.tsx, explorer page.tsx (links.reimburse), en/th dictionaries, manual, releases.ts, decision file, this plan, backlog-tasks note
-- [x] Cards: `bills.reimburse` (read) is asked; no new card; Admin untouched. routes.ts not edited (explorer-cards owns it): its explorer anyOf lacks bills.reimburse, said in the PR
+- [x] Cards: `bills.reimburse` (read) is asked; no new card; Admin untouched. routes.ts: one entry, bills.reimburse, added to the explorer anyOf (explorer-cards had already merged; spec-opens-page test requires it)
 - [x] Out of scope: other subjects; Lao wording
 
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — branch cut from current origin/main
-- [x] `node scripts/gates.mjs` ends with the four exit codes: GATES_LINE
+- [x] `node scripts/gates.mjs` ends with the four exit codes: 
+
+```
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -51,7 +56,7 @@
 | exactly `bills.reimburse` (harness, not driven) | explorer subject Repayments | returns rows, total 175 | proven by harness |
 | unrelated card (harness) | same | refused 42501 naming bills.reimburse | proven by harness |
 
-- [ ] The driven login above tested — n/a: not driven in a browser; harness only (and the page gate lacks bills.reimburse until explorer-cards lands)
+- [ ] The driven login above tested — n/a: not driven in a browser; harness and the spec-opens-page test only
 - [ ] Blocked server-side — n/a: the 42501 assertion in the harness is the server-side refusal
 
 ## 5. Cross-cutting
@@ -69,3 +74,13 @@
 - [ ] Shared files — n/a: dictionaries and releases.ts gained one entry each
 - [ ] Every fault leaves a test — n/a: fixes no fault; the harness is the proof
 - [x] Nothing merged from main during sync was broken by this branch
+
+## 7. Release notes
+
+- [x] A shelter user would notice: `unreleased` gained a line in `src/lib/releases.ts`, tagged with the `repay_people` card
+
+## 8. Sign-off
+
+Automated checks by: Claude  Date: 2026-12-27
+Manual verification by: pending: nobody has looked at the subject in a browser
+Result: pass
