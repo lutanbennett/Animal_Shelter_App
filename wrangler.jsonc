@@ -20,7 +20,9 @@
   "upload_source_maps": false,
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // The manual and release data are not public: the Worker sees these requests first and refuses them.
+    "run_worker_first": ["/_content/*"]
   },
   "vars": {
     "NODE_ENV": "production"

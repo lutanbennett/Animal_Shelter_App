@@ -1,7 +1,8 @@
 import { isCardKey } from "@/lib/permissions/cards";
 import type { Permissions } from "@/lib/permissions/can";
 import { holdsCard } from "@/lib/manual/for-topic";
-import { noteAdmin, noteCards, notePlatform, type ReleaseNote } from "@/lib/releases";
+import { noteAdmin, noteCards, notePlatform } from "@/lib/release-note";
+import type { ReleaseNote } from "@/lib/releases";
 
 /**
  * Whether a note may be listed to this reader at all, under any view. Only an `admin: true` note can be refused: it is for

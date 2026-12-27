@@ -21,6 +21,13 @@ function buildTsconfig(distDir: string | undefined): string {
   throw new Error(`NEXT_DIST_DIR=${distDir} has no tsconfig that checks its types; see tsconfig.next-new.json`);
 }
 
+// The manual and release notes are written out as data for the build to read, so they are not in the
+// program (scripts/build-content.mjs). The id names the folder this build reads.
+function buildContent(): string {
+  const command = "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-support/register.mjs scripts/build-content.mjs";
+  return execSync(command, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
+}
+
 const nextConfig: NextConfig = {
   // The Pi deploy builds into .next.new and renames it into place (scripts/pi/deploy-pi.sh), so the
   // folder the service serves is never rewritten under live requests. Unset everywhere else: .next.
@@ -31,6 +38,7 @@ const nextConfig: NextConfig = {
     // it runs instead of assuming. Empty sha when git is not there to ask.
     BUILD_VERSION: JSON.parse(readFileSync("package.json", "utf8")).version,
     BUILD_SHA: gitSha(),
+    BUILD_CONTENT_ID: buildContent(),
     // The migration files this build was made from, for Settings → System
     // status to compare with the database's schema_migrations
     // (src/lib/status/health.ts). A Worker has no folder to read at
@@ -161,6 +169,8 @@ const nextConfig: NextConfig = {
       // Paths, not package subpaths: pdfkit's exports map does not expose
       // its build files, so "pdfkit/js/…" would fail to resolve and the alias
       // would silently not apply.
+      // fontkit's WOFF2 reader and its 450 KiB dictionary: every font the app reads is TTF (#cfsiz t5).
+      "brotli/decompress.js": "./src/lib/archive/brotli-stub.ts",
       pdfkit: "./node_modules/pdfkit/js/pdfkit.browser.mjs",
       "@react-pdf/font": "./node_modules/@react-pdf/font/lib/index.browser.js",
       // yoga-layout instantiates its WebAssembly from embedded bytes, which

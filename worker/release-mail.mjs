@@ -31,7 +31,6 @@
 // skipped with the provider's error code; the rest still get the mail, one
 // message each so no admin sees the others' addresses.
 
-import { latestRelease } from "../src/lib/releases.ts";
 
 const SEND_ENVIRONMENTS = new Set(["UAT", "Production"]);
 const MAX_RECIPIENTS = 50;
@@ -145,7 +144,10 @@ async function relay(request, env) {
 export async function handleReleaseRequest(request, env) {
   const { pathname } = new URL(request.url);
   if (pathname === "/api/releases/current" && request.method === "GET") {
-    return json({ version: latestRelease.version });
+    // Read from the built assets, so the notes are not in this program (scripts/build-content.mjs).
+    const res = await env.ASSETS.fetch(new URL("/_content/latest-release.json", "https://assets.local"));
+    if (!res.ok) return json({ error: "release version not built" }, 500);
+    return json({ version: (await res.json()).version });
   }
   if (pathname === "/api/releases/mail-status" && request.method === "GET") {
     return json({

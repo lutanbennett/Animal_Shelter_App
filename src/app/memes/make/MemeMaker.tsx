@@ -24,10 +24,11 @@ const labelClass = "text-sm font-medium text-muted";
 let fontReady: Promise<void> | null = null;
 /** Noto Sans Thai Bold (the font the PDFs embed), loaded once. The browser shapes the text, so ำ and tone marks land right. */
 function loadFont(): Promise<void> {
-  fontReady ??= import("@/lib/archive/fonts/noto-sans-thai-bold").then(async ({ NOTO_SANS_THAI_BOLD }) => {
-    const face = new FontFace("MemeThai", `url(${NOTO_SANS_THAI_BOLD})`, { weight: "700" });
+  fontReady ??= (async () => {
+    const face = new FontFace("MemeThai", "url(/fonts/pdf/NotoSansThai-Bold.ttf)", { weight: "700" });
     document.fonts.add(await face.load());
-  });
+  })();
+  fontReady.catch(() => (fontReady = null));
   return fontReady;
 }
 

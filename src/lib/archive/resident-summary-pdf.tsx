@@ -10,8 +10,7 @@ import {
   renderToBuffer,
 } from "@react-pdf/renderer";
 import type { ComponentProps, ReactNode } from "react";
-import { NOTO_SANS_THAI_REGULAR } from "./fonts/noto-sans-thai-regular";
-import { NOTO_SANS_THAI_BOLD } from "./fonts/noto-sans-thai-bold";
+import { pdfFont } from "@/lib/content/pdf-fonts";
 import { thaiPdfChildren } from "./fonts/thai-pdf-children";
 import type { ResidentArchiveRecord } from "./resident-record";
 import { getAppEnv, type AppEnv } from "@/lib/app-env";
@@ -30,13 +29,21 @@ import { getAppEnv, type AppEnv } from "@/lib/app-env";
  * scripts, so Thai notes and names render properly either way.
  */
 
-Font.register({
-  family: "NotoSansThai",
-  fonts: [
-    { src: NOTO_SANS_THAI_REGULAR, fontWeight: 400 },
-    { src: NOTO_SANS_THAI_BOLD, fontWeight: 700 },
-  ],
-});
+let fontsRegistered: Promise<void> | undefined;
+function registerFonts(): Promise<void> {
+  fontsRegistered ??= (async () => {
+    const [regular, bold] = await Promise.all([pdfFont("notoRegular"), pdfFont("notoBold")]);
+    Font.register({
+      family: "NotoSansThai",
+      fonts: [
+        { src: regular, fontWeight: 400 },
+        { src: bold, fontWeight: 700 },
+      ],
+    });
+  })();
+  fontsRegistered.catch(() => (fontsRegistered = undefined));
+  return fontsRegistered;
+}
 
 // @react-pdf hyphenates aggressively by default, breaking words (and Thai,
 // which has no spaces) mid-glyph-cluster. Keep words whole.
@@ -595,6 +602,7 @@ export async function renderResidentSummaryPdf(
   record: ResidentArchiveRecord,
   options: SummaryPdfOptions,
 ): Promise<Uint8Array> {
+  await registerFonts();
   const buffer = await renderToBuffer(
     <ResidentSummaryDocument record={record} options={options} />,
   );

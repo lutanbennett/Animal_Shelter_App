@@ -1,8 +1,7 @@
 import "server-only";
 import { Document, Font, Image, Page, StyleSheet, Text as PdfText, View, renderToBuffer } from "@react-pdf/renderer";
 import type { ComponentProps, ReactNode } from "react";
-import { NOTO_SANS_THAI_REGULAR } from "@/lib/archive/fonts/noto-sans-thai-regular";
-import { NOTO_SANS_THAI_BOLD } from "@/lib/archive/fonts/noto-sans-thai-bold";
+import { pdfFont } from "@/lib/content/pdf-fonts";
 import { thaiPdfChildren } from "@/lib/archive/fonts/thai-pdf-children";
 import screenshotSizes from "./screenshot-sizes.json";
 import { cardsOfTopic, isForTopic } from "./for-topic";
@@ -18,13 +17,21 @@ import type { Manual, ManualCallout, ManualTopic } from "./types";
  * Thai embedded for both scripts, hyphenation off.
  */
 
-Font.register({
-  family: "NotoSansThai",
-  fonts: [
-    { src: NOTO_SANS_THAI_REGULAR, fontWeight: 400 },
-    { src: NOTO_SANS_THAI_BOLD, fontWeight: 700 },
-  ],
-});
+let fontsRegistered: Promise<void> | undefined;
+function registerFonts(): Promise<void> {
+  fontsRegistered ??= (async () => {
+    const [regular, bold] = await Promise.all([pdfFont("notoRegular"), pdfFont("notoBold")]);
+    Font.register({
+      family: "NotoSansThai",
+      fonts: [
+        { src: regular, fontWeight: 400 },
+        { src: bold, fontWeight: 700 },
+      ],
+    });
+  })();
+  fontsRegistered.catch(() => (fontsRegistered = undefined));
+  return fontsRegistered;
+}
 Font.registerHyphenationCallback((word) => [word]);
 
 // See the resident summary: no breaks at script changes, lines break at spaces,
@@ -198,6 +205,7 @@ export async function renderManualPdf(
   manual: Manual,
   options: { shelterName: string; cards: readonly ManualCard[]; cardLabels?: ReadonlyMap<CardKey, string>; cardsHeading: string; all: boolean; images: ManualImages; perms?: Permissions | null; hasMenu?: boolean },
 ): Promise<Uint8Array> {
+  await registerFonts();
   const buffer = await renderToBuffer(<ManualDocument manual={manual} {...options} />);
   return new Uint8Array(buffer);
 }

@@ -7,12 +7,9 @@ import { zipStore } from "@/lib/tags/zip";
 
 /** The font and fontkit are a few hundred KB, so they load when a download is first asked for. */
 async function loadFont(): Promise<NameFont> {
-  const [fontkit, { NOTO_SANS_THAI_REGULAR }] = await Promise.all([
-    import("fontkit"),
-    import("@/lib/archive/fonts/noto-sans-thai-regular"),
-  ]);
-  const binary = atob(NOTO_SANS_THAI_REGULAR.split(",")[1]);
-  return fontkit.create(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+  const [fontkit, res] = await Promise.all([import("fontkit"), fetch("/fonts/pdf/NotoSansThai-Regular.ttf")]);
+  if (!res.ok) throw new Error(`tag font: ${res.status}`);
+  return fontkit.create(new Uint8Array(await res.arrayBuffer()));
 }
 
 function save(name: string, data: BlobPart, type: string) {

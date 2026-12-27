@@ -20,6 +20,9 @@
  *    (0.1.0 → 0.2.0), anything else the last (0.1.0 → 0.1.1). Go-live is
  *    1.0.0, and from there major bumps the first number.
  *
+ * The app reads these from built JSON, not from this file (src/lib/content/releases.ts, #cfsiz t5); the
+ * tag helpers are in release-note.ts.
+ *
  * Plain data with no imports: scripts/deploy.mjs loads this file directly
  * under Node's type stripping, and the Worker bundles it to answer
  * /api/releases/current.
@@ -61,18 +64,6 @@ export type ReleaseNote =
   | { text: string; cards: CardKey[] }
   | { text: string; admin: true }
   | { text: string; platform: true };
-
-export const noteText = (note: ReleaseNote): string =>
-  typeof note === "string" ? note : note.text;
-
-export const noteAdmin = (note: ReleaseNote): boolean =>
-  typeof note !== "string" && "admin" in note && note.admin === true;
-
-export const notePlatform = (note: ReleaseNote): boolean =>
-  typeof note !== "string" && "platform" in note && note.platform === true;
-
-export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
-  typeof note === "string" || !("cards" in note) ? undefined : note.cards;
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [

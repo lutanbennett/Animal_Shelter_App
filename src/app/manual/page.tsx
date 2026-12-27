@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { AlertTriangle, Info, Lightbulb } from "lucide-react";
-import manual from "@/lib/manual/en";
+import { loadManual } from "@/lib/content/manual";
+import { manualFilter } from "@/lib/manual/filter";
 import { getT } from "@/lib/i18n/get-t";
 import { cardsForTable, cardsOfTopic, holdsCard, mayViewAll, topicView, type TopicView } from "@/lib/manual/for-topic";
 import { CARDS, CARD_KEYS, type CardKey } from "@/lib/permissions/cards";
@@ -65,6 +66,7 @@ const CALLOUT_STYLES: Record<
  * greyed answer rather than none (backlog, "A role-based manual").
  */
 export default async function ManualPage({ searchParams }: PageProps<"/manual">) {
+  const manual = await loadManual();
   const [{ view }, perms, { t }, hasMenu] = await Promise.all([searchParams, loadPermissions(), getT(), showMenuForLogin()]);
   const c = t.manualPage;
   const showAll = mayViewAll(perms, view);
@@ -280,7 +282,7 @@ function CardsTable({
                 <tr key={k} className="border-b border-border last:border-b-0">
                   <th scope="row" className="w-44 bg-surface px-3 py-2 text-left align-top font-medium text-foreground">
                     <CardBadge text={label(k)} />
-                    {held && <span className="mt-1 block text-xs font-normal text-muted">{manual.filter.you}</span>}
+                    {held && <span className="mt-1 block text-xs font-normal text-muted">{manualFilter.you}</span>}
                   </th>
                   <td className={`px-3 py-2 ${held ? "text-foreground" : "text-muted"}`}>{describe(k)}</td>
                 </tr>
@@ -336,8 +338,8 @@ function Topic({
           <p className="font-mono text-xs text-muted">{topic.path}</p>
         )}
         <TopicCards topic={topic} label={label} c={c} />
-        {view === "notMine" && <p className="text-xs font-medium text-muted">{manual.filter.notYours}</p>}
-        {view === "unassigned" && <p className="text-xs font-medium text-muted">{manual.filter.unassigned}</p>}
+        {view === "notMine" && <p className="text-xs font-medium text-muted">{manualFilter.notYours}</p>}
+        {view === "unassigned" && <p className="text-xs font-medium text-muted">{manualFilter.unassigned}</p>}
       </div>
 
       {topic.intro && <p className="text-sm text-foreground">{topic.intro}</p>}

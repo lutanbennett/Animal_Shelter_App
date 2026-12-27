@@ -157,6 +157,9 @@ async function serveLogo(request, url, env, ctx) {
 }
 
 async function route(request, env, ctx) {
+  // The built manual and release data (scripts/build-content.mjs) are read through the ASSETS binding only.
+  if (new URL(request.url).pathname.startsWith("/_content/")) return new Response("Not found", { status: 404 });
+
   const release = await handleReleaseRequest(request, env);
   if (release) return withHeaders(release, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });
 
