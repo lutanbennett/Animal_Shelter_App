@@ -4914,6 +4914,7 @@ const th: Dictionary = {
       filterAnySupplier: "ผู้ขายทุกราย",
       filterFrom: "ลงวันที่ตั้งแต่",
       filterTo: "ลงวันที่ถึง",
+      filterUndated: "แสดงบิลที่ไม่มีวันที่ด้วย",
       filterMin: "ยอดเงินตั้งแต่",
       filterMax: "ยอดเงินไม่เกิน",
       filterAnimal: "สัตว์",
