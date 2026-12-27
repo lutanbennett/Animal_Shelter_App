@@ -2968,8 +2968,7 @@
   {
    "id": "t1",
    "text": "Give each bill its own page, holding everything the card shows now: all the details and lines, the receipts and bank slips, adding files, Change, Void and \"no invoice\". Links elsewhere in the app that point to a bill open this page. Done when everything you can do to a bill on the list today can be done on its page",
-   "state": "buildable",
-   "since": "2026-12-27",
+   "done": "2026-12-27",
    "detail": "The page asks bills.all, as the list does, and each control asks what it asks today (bills.correct for Change, Void and no invoice). Links to repoint: LookalikeWarning.tsx (#bill-<id>), src/app/bills/actions.ts (?bill=<id>), SlipRefField.tsx; grep bills/list for the rest."
   },
   {
@@ -2977,7 +2976,6 @@
    "text": "Make the list one row per bill: date, supplier, what it was for (the first line and how many more, such as Vet fee + 3 more) and amount. Small marks show if the receipt is missing, a bank slip is attached, or the bill is voided. Press a row to open the bill; going back returns to the same place with the filters kept. Done when attachments no longer show on the list, and it reads well on a computer and a phone",
    "state": "buildable",
    "since": "2026-12-27",
-   "blockedBy": "blrow.t1",
    "detail": "Search, filters, paging and download stay as they are. The list then needs far less from the database and sends the browser less (no form options, readings or photo details): measure before and after, #bslow has the earlier figures. The filters are already in the address, so going back keeps them if the row is a plain link."
   }
  ],
