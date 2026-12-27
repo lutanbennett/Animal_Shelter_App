@@ -10849,6 +10849,7 @@ const en = {
     subtitle:
       "Everything a Thai or English reader sees that someone typed in the other language, in one place. Long text — a resident's bio, a project's story, a job's description — lands here whenever it is written or changed. Short labels — a diet's name, a vaccine, a zone, a website caption — show here until they have Thai. Until something is translated, readers see it as it was typed.",
     filters: { missing: "Missing", proposed: "Waiting", stale: "Out of date", all: "All" },
+    showAllInSection: (n: number, section: string) => `Show ${n} more in ${section}`,
     filterLabel: "Show",
     summaryTitle: "What's left, by kind",
     groupCounts: (missing: number, stale: number) =>
@@ -10998,7 +10999,6 @@ const en = {
       title: "Product site",
       hint: "The words on the CooperJaidee product pages, which every shelter's public site shows. They are the same for every shelter. A machine draft is made when the English changes; the Thai goes live only when it is approved here.",
       readOnlyHint: "You can read these but not approve them.",
-      showAllInSection: (n: number, section: string) => `Show ${n} more in ${section}`,
       filterLabel: "Product site lines to show",
       needsReview: (n: number) => `Not yet approved (${n})`,
       everything: (n: number) => `All, including approved (${n})`,
