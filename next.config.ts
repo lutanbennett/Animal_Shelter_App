@@ -140,6 +140,10 @@ const nextConfig: NextConfig = {
     // Workers, the edge Cache API (see docs/decisions.md).
     unoptimized: true,
   },
+  // Nothing draws social images (next/og), but Next traces its library for every page, so OpenNext put
+  // about 2 MiB of it in the Worker (#cfsiz t5). Left out of the trace, OpenNext swaps in a stub that
+  // throws. scripts/check-next-og.mjs fails if someone starts using next/og while this line is here.
+  outputFileTracingExcludes: { "/*": ["node_modules/next/dist/compiled/@vercel/og/**"] },
   // The deceased-resident archive renders its summary PDF with
   // @react-pdf/renderer, which Next keeps out of its server bundle by
   // default (it is on the built-in serverExternalPackages list), so on a
