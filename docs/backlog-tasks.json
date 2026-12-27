@@ -1360,9 +1360,8 @@
   {
    "id": "t64",
    "text": "Read the photograph of sheet bill 361 and say what, if anything, needs correcting. Lutan put it on the list on 2026-12-23 without saying what is wrong with it",
-   "state": "buildable",
-   "since": "2026-12-22",
-   "detail": "BILLS 96 AND 639 ARE DONE, READ ON PRODUCTION 2026-12-26. Bill 96 has six lines; the names of the 800 and the 180 are hidden by fingers on the photo, so they cannot be improved from it. Bill 639 is split into 2,430 and 1,100; the 2,430 waits for receipt 931855, page 1, which was never photographed."
+   "detail": "READ 2026-12-27: bill 361 (motorbike parts, 25 June 2025) is right. Its seven lines add to 770 and the slip says seven hundred and seventy in words; only the figure in the total box looks like 970. Nothing to correct. || BILLS 96 AND 639 ARE DONE, READ ON PRODUCTION 2026-12-26. Bill 96 has six lines; the names of the 800 and the 180 are hidden by fingers on the photo, so they cannot be improved from it. Bill 639 is split into 2,430 and 1,100; the 2,430 waits for receipt 931855, page 1, which was never photographed.",
+   "done": "2026-12-27"
   },
   {
    "id": "t65",
@@ -1370,12 +1369,6 @@
    "since": "2026-12-23",
    "detail": "DONE 2026-12-24, closed on Lutan's yes: the list is in place on production. The load wrote 216 deliveries across six ingredient names, none skipped. The 128 held-back bills name five of the same six; their quantities and units have not been tested, and the dry run before that load does it.",
    "done": "2026-12-24"
-  },
-  {
-   "id": "t66",
-   "text": "Review the deposit invoices the bills upload loaded, once reporting is set up. Lutan, 2026-12-24: deposits go in as standalone rows unless they can be matched (the loader folds a deposit into its bill when it can, and otherwise leaves it as its own row). The sheet's LOOK AT? column flags the ones he wants to look at more closely (bills 380, 560, 590, 637, 704, 755 and 764 on the 2026-12-24 sheet), and the sheet's Notes, Prescription and LOOK AT? values are not loaded and need nothing from the loader.",
-   "state": "parked",
-   "since": "2026-12-24"
   },
   {
    "id": "t67",
@@ -1389,6 +1382,25 @@
    "done": "2026-12-26"
   },
   {
+   "id": "t70",
+   "text": "Enter the last held-back bill, 482 (Siri, 7,000 THB, 13 November 2025), once the Director says which dog it was for",
+   "detail": "FINISHED 2026-12-27: Lutan sent the clinic's records, and the dog was Som (also Dang), never in the system. She is added as R-0458 with her visit, tests, ultrasound and death, and bill 482 is loaded and linked to her. || 2026-12-27, SECOND ROUND: sheet bills 179, 384, 900, 943 and 1076 loaded on production with their photos, and the bank slips for 900 and 943. LEFT: 482 (13 Nov 2025, 7,000 THB, Siri by its bank slip of 14 Nov): the receipt says Som(Dang), clinic number 251110002, and includes a euthanasia. Lutan holds no deceased Som, so he will ask the Director; Dang 1 (R-0043) and Dang 2 (R-0074) both have completed visits on 8 Dec 2025, so it is neither. 187 loaded the same day under Siri, confirmed by Lutan. || 2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
+   "done": "2026-12-27"
+  },
+  {
+   "id": "t72",
+   "text": "Finish the receipts still not on a bill: the two Novel files of 15 December, and the Pending photos that fit no bill or several",
+   "detail": "FINISHED 2026-12-27. BOTH RECEIPTS WITH NO BILL WERE ALREADY WRITTEN OFF BY LUTAN, DO NOT ASK AGAIN: electricity 82.64 THB (sheet bill 478, his words of 25 December) and Footprints 270 THB (sheet bill 1108, his answer on the held-bills sheet). || DONE 2026-12-27 ON PRODUCTION, SECOND ROUND: 28 photos and the two Novel PDFs (split into pages) attached to 38 bills, 43 attachments, read back, none wrong. Seven bill dates or covered months corrected from the receipts with Lutan's yes. 25 bills still have no receipt and no photo was found for them. The only other photo left is bill 482's, which is t70. || 2026-12-27: THE 25 DECEMBER RUN HAD PUT 756 RECEIPTS ONE BILL DOWN. Moved to their right bills on production with Lutan's yes and read back (687 amount mismatches before, 5 after, all explained); script fixed in PR #2842; docs/decisions/2026-12-27-receipts-one-bill-off.md. THE 91 FROM THE GENERAL LOAD ARE NOW WORKED OUT: 94 receipts each have one right bill (81 agree by amount, 9 more by eye, 4 too faded to read), and one page of three receipts also belongs on two 1,000 THB Novel bills of 8 April 2026. ATTACHED on production the same day with Lutan's yes (96 attachments, read back on the agreed bills); list was .local/receipts-to-add-2026-12-27-FINANCIAL-DATA.json. The script alone finds only 25, because bills corrected since the load no longer carry their old amounts. || PROGRESS 2026-12-26: 202 electricity, water and held-bill photos attached on production (scripts/attach-bill-photos.mjs --direct, PR #2827); 70 not placed (61 no bill, 9 several bills), listed in .local/unmatched-receipts-PERSONAL-DATA.csv. Still to do: the 91 from the general load (old mode, its own dry run) and the two Novel PDFs (Lutan names their bills). BUILT 2026-12-26 (#blimp-receipts, not ticked: the production run is owed): attach-bill-photos.mjs --direct places the Pending photos (electricity, water, held) by their own date and amount, skips voided bills, leaves not-yet-loaded held bills, and --unmatched-list writes the photos that fit no bill or several to a PERSONAL-DATA file. NOT DONE: the two Novel PDFs (no invoice-number column to find bills 984843-984847, and the tool uploads JPEGs only). Production dry run is the planner's, Lutan says yes to the counts. Added with Lutan's yes 2026-12-26; what t67 left. MEASURED on production that morning by file name: 144 electricity and water photos and 126 held-bill photos (both in the Pending folder), 91 matched photos the tool could not place on one bill, and 2 Novel files of 15 December 2026 in .local/vet-visits-PERSONAL-DATA/ (Receipt.pdf and expenses-SUA1GIGI1TIA.pdf, for bills 984843 to 984847). Tool: scripts/attach-bill-photos.mjs; it reads only the matched photos, with the import and rows files of the general load, so the electricity, water and held loads need their own. About 40 held bills are not loaded yet (t70): leave their photos. Attach only, dry run first, and the production run needs Lutan's yes on its counts. scripts/bills-tally.mjs shows what is left.",
+   "done": "2026-12-27"
+  },
+  {
+   "id": "t71",
+   "text": "Correct the reading on the 800 THB water bill of August 2025 (Ed's House, first meter) to what its slip says: 478 to 553, 75 units, where the system says 50. The amount is right as billed. Lutan's yes needed: it is a production change",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "SETTLED FROM THE SLIP 2026-12-27 (no. 3792): the waterworks charged 50 units at 6 and 25 at 20, 800 in all, for 0478 to 0553. July's bill had already ended at 0494, so 16 of those units were billed twice, about 320 THB at the higher rate. || READ ON PRODUCTION 2026-12-26: the other fixes are in. The two doubles (222 and 10 THB) now cover August 2026, the 5,000 THB water-pumping line is on a property with no meter account, and no reading of 996 is left."
+  },
+  {
    "id": "t69",
    "text": "Waiting on Novel (CMU animal hospital) for copies of the receipts with a missing page; when they arrive, enter Ja Ja's bill of 22 September 2026 (977966) from its copy",
    "state": "person",
@@ -1396,23 +1408,11 @@
    "detail": "ASKED 2026-12-24: Lutan sent Novel the message. Lutan 2026-12-24: 'I can request copies of the bills from Novel for these so we can get better copies'. NEEDED: 977966 and its page 2 (22 Sep 2026, Ja Ja: no bill exists; page 1 adds to 1,435); 931855 (10 Apr 2026, Mui, bill 639, see t64); 966454 (31 Aug 2026, Peter, bill 899: 1,650 of his 1,950 has no lines); page 1 before 950136 (12 Jun 2026, Sua, bill 756: 3,485 of 4,735 has no lines); page 2 after 947413 (14 May 2026, Fu Fu, bill 689). NICE TO HAVE, for a complete picture only, the lines are already recorded: page 1 before 744328 (13 Jan 2026), 916609 (12 Mar), before 936067 (23 Apr) and before 949740 (2 Jun)."
   },
   {
-   "id": "t70",
-   "text": "Enter the last held-back bill, 482 (Siri, 7,000 THB, 13 November 2025), once the Director says which dog it was for",
-   "detail": "FINISHED 2026-12-27: Lutan sent the clinic's records, and the dog was Som (also Dang), never in the system. She is added as R-0458 with her visit, tests, ultrasound and death, and bill 482 is loaded and linked to her. || 2026-12-27, SECOND ROUND: sheet bills 179, 384, 900, 943 and 1076 loaded on production with their photos, and the bank slips for 900 and 943. LEFT: 482 (13 Nov 2025, 7,000 THB, Siri by its bank slip of 14 Nov): the receipt says Som(Dang), clinic number 251110002, and includes a euthanasia. Lutan holds no deceased Som, so he will ask the Director; Dang 1 (R-0043) and Dang 2 (R-0074) both have completed visits on 8 Dec 2025, so it is neither. 187 loaded the same day under Siri, confirmed by Lutan. || 2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
-   "done": "2026-12-27"
-  },
-  {
-   "id": "t71",
-   "text": "Settle what is left of the placed water bills: whether the 800 THB August 2025 bill on Ed's House first meter is right (75 billed units against 59 by the readings; it may be September plus a charge). Lutan looks at the bill",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "READ ON PRODUCTION 2026-12-26: the other fixes are in. The two doubles (222 and 10 THB) now cover August 2026, the 5,000 THB water-pumping line is on a property with no meter account, and no reading of 996 is left."
-  },
-  {
-   "id": "t72",
-   "text": "Finish the receipts still not on a bill: the two Novel files of 15 December, and the Pending photos that fit no bill or several",
-   "detail": "FINISHED 2026-12-27. BOTH RECEIPTS WITH NO BILL WERE ALREADY WRITTEN OFF BY LUTAN, DO NOT ASK AGAIN: electricity 82.64 THB (sheet bill 478, his words of 25 December) and Footprints 270 THB (sheet bill 1108, his answer on the held-bills sheet). || DONE 2026-12-27 ON PRODUCTION, SECOND ROUND: 28 photos and the two Novel PDFs (split into pages) attached to 38 bills, 43 attachments, read back, none wrong. Seven bill dates or covered months corrected from the receipts with Lutan's yes. 25 bills still have no receipt and no photo was found for them. The only other photo left is bill 482's, which is t70. || 2026-12-27: THE 25 DECEMBER RUN HAD PUT 756 RECEIPTS ONE BILL DOWN. Moved to their right bills on production with Lutan's yes and read back (687 amount mismatches before, 5 after, all explained); script fixed in PR #2842; docs/decisions/2026-12-27-receipts-one-bill-off.md. THE 91 FROM THE GENERAL LOAD ARE NOW WORKED OUT: 94 receipts each have one right bill (81 agree by amount, 9 more by eye, 4 too faded to read), and one page of three receipts also belongs on two 1,000 THB Novel bills of 8 April 2026. ATTACHED on production the same day with Lutan's yes (96 attachments, read back on the agreed bills); list was .local/receipts-to-add-2026-12-27-FINANCIAL-DATA.json. The script alone finds only 25, because bills corrected since the load no longer carry their old amounts. || PROGRESS 2026-12-26: 202 electricity, water and held-bill photos attached on production (scripts/attach-bill-photos.mjs --direct, PR #2827); 70 not placed (61 no bill, 9 several bills), listed in .local/unmatched-receipts-PERSONAL-DATA.csv. Still to do: the 91 from the general load (old mode, its own dry run) and the two Novel PDFs (Lutan names their bills). BUILT 2026-12-26 (#blimp-receipts, not ticked: the production run is owed): attach-bill-photos.mjs --direct places the Pending photos (electricity, water, held) by their own date and amount, skips voided bills, leaves not-yet-loaded held bills, and --unmatched-list writes the photos that fit no bill or several to a PERSONAL-DATA file. NOT DONE: the two Novel PDFs (no invoice-number column to find bills 984843-984847, and the tool uploads JPEGs only). Production dry run is the planner's, Lutan says yes to the counts. Added with Lutan's yes 2026-12-26; what t67 left. MEASURED on production that morning by file name: 144 electricity and water photos and 126 held-bill photos (both in the Pending folder), 91 matched photos the tool could not place on one bill, and 2 Novel files of 15 December 2026 in .local/vet-visits-PERSONAL-DATA/ (Receipt.pdf and expenses-SUA1GIGI1TIA.pdf, for bills 984843 to 984847). Tool: scripts/attach-bill-photos.mjs; it reads only the matched photos, with the import and rows files of the general load, so the electricity, water and held loads need their own. About 40 held bills are not loaded yet (t70): leave their photos. Attach only, dry run first, and the production run needs Lutan's yes on its counts. scripts/bills-tally.mjs shows what is left.",
-   "done": "2026-12-27"
+   "id": "t66",
+   "text": "Review the deposits the load left as their own bills, once reporting is set up: whether each is counted twice against a later invoice (sheet bills 380, 560, 590, 637, 704, 755 and 764)",
+   "state": "parked",
+   "since": "2026-12-24",
+   "detail": "Lutan, 2026-12-24: deposits go in as standalone rows unless they can be matched. READ ON PRODUCTION 2026-12-27: none of the deposit bills is linked to a final bill (deposit_bill_id is empty on every line)."
   }
  ],
  "mtred": [
@@ -2852,16 +2852,13 @@
   {
    "id": "t2",
    "text": "Write the video script for Lutan to approve: about three minutes, a short welcome, the essential steps in order (who can do what, adding your people, Google Drive, zones, enclosures), and where to find help",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "English and Thai. Show it to Lutan and get his yes before anything is recorded. Script written 2026-12-27, waiting for his yes: docs/onboarding/welcome-video-script.md"
+   "done": "2026-12-27"
   },
   {
    "id": "t3",
    "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
    "state": "buildable",
    "since": "2026-12-26",
-   "blockedBy": "wlcme.t2",
    "detail": "After Lutan approves the script, and after #rslst and #hmexm are in. scripts/product-screenshots.mjs already captures screens from an invented shelter; make the recording repeatable by script, so it can be redone when a screen changes."
   },
   {
