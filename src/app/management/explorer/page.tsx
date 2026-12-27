@@ -23,6 +23,7 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
   const path = "/management/explorer";
   const links = {
     bills: can(perms, "bills.all" as LevelKey, "read"),
+    reimburse: can(perms, "bills.reimburse" as LevelKey, "read"),
     residents: can(perms, "resident.record" as LevelKey, "read"),
     visits: can(perms, "medical.visits" as LevelKey, "read"),
   };

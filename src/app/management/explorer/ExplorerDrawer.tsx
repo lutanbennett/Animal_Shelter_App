@@ -3,7 +3,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { DRAWER_PAGE, explorerQuery, type ExplorerRows, type ExplorerState } from "@/lib/explorer/spec";
 
 /** The records behind the clicked bucket, one database page at a time (explorer_rows' own limit/offset). A record links out only where the login can open that page. */
-export async function ExplorerDrawer({ state, drawer, links }: { state: ExplorerState; drawer: ExplorerRows; links: { bills: boolean; residents: boolean; visits: boolean } }) {
+export async function ExplorerDrawer({ state, drawer, links }: { state: ExplorerState; drawer: ExplorerRows; links: { bills: boolean; residents: boolean; visits: boolean; reimburse: boolean } }) {
   const { t } = await getT();
   const c = t.management.explorer;
   const pages = Math.max(1, Math.ceil(drawer.total_count / DRAWER_PAGE));
@@ -15,6 +15,7 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
     if (state.subject === "donations") return `/management/donations/${r.link_id}`;
     if (state.subject === "suppliers") return links.bills ? `/bills/list#bill-${r.link_id}` : null;
     if (state.subject === "placements") return links.residents ? `/residents/${r.link_id}` : null;
+    if (state.subject === "repayments") return links.reimburse ? `/bills/owed#repayment-${r.link_id}` : null;
     if (state.subject === "utilities") return links.bills ? "/bills/utilities" : null;
     if (state.subject === "vaccinations") return links.residents ? `/residents/${r.link_id}/immunizations` : null;
     if (state.subject === "prescriptions") return links.residents ? `/residents/${r.link_id}/prescriptions` : null;
