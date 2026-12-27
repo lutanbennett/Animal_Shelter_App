@@ -83,17 +83,58 @@
  ],
  "y1dqu": [
   {
-   "id": "t1",
+   "id": "t3",
+   "text": "Add platform cards: a card given to a person in the CooperJaidee console, starting with one translation card for each language, such as Platform translations: Thai. Done when someone holding only that card sees that language's queue in the console and nothing else, and no shelter's records",
    "state": "buildable",
-   "text": "Make this a recurring routine rather than an open item, which by its own words can never be ticked",
-   "since": "2026-12-09"
+   "since": "2026-12-27",
+   "detail": "Chosen by Lutan 2026-12-27. Today the console is all or nothing: public.product_admins is a list of people (is_product_admin()), outside the card system by his decision of 2026-11-18, and that list is unchanged. A platform card is held by a person because the console has no roles. Needs a migration; t4 needs one too, so put both in one schema PR. The database checks the card, not only the page. scripts/check-hard-coded-security.mjs must pass."
+  },
+  {
+   "id": "t4",
+   "text": "Add a place to hold platform wording for review, in any language: the English, the translation, where it appears, and whether it is waiting, approved or corrected",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "The app's wording lives in src/lib/i18n/dictionaries/; the website's in platform_content (0441). The rows belong to the platform, not to a shelter, so they carry no shelter."
+  },
+  {
+   "id": "t5",
+   "text": "Fill the queue by itself at each release with new or changed phrases, starting with the Thai waiting now: what website visitors see first, then what staff see most. The console's own wording is left out",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t4",
+   "detail": "scripts/list-thai-added.mjs already works out new and changed phrases and which ranges were read. Lao joins when #mulng t13 is done."
+  },
+  {
+   "id": "t6",
+   "text": "Build the queue in the console: approve or correct phrases, singly or a group at a time, with a count left for each language",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t3",
+   "detail": "Buttons are drawn only for the card that allows them. The names, numbers and blanks inside a phrase must survive a correction: refuse one that drops them."
+  },
+  {
+   "id": "t7",
+   "text": "Move the CooperJaidee website's wording into this queue from the shelter's Translations page, and retire the approve product translations card",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t6",
+   "detail": "src/app/management/translations/ProductSiteTranslations.tsx and the card approve_product_translations (0477). Read first who holds that card on production, and tell Lutan before it goes."
+  },
+  {
+   "id": "t8",
+   "text": "Put approved corrections into the next release automatically. Done when a correction made in the queue shows in the app after a release",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "y1dqu.t6",
+   "detail": "A script writes them into the dictionary files as a release step. Not looked up on each page: that would slow every page."
   },
   {
    "id": "t2",
+   "text": "A Thai speaker works through the first batch in the queue",
    "state": "person",
-   "text": "A Thai speaker does the week's read",
-   "detail": "A Thai speaker does the week's read; docs/thai-read-progress.md holds the position and the exact command",
-   "since": "2026-12-09"
+   "since": "2026-12-09",
+   "blockedBy": "y1dqu.t6",
+   "detail": "Was the weekly read of a printed list. Old position and rulings: docs/thai-read-progress.md."
   }
  ],
  "u2bo6": [
@@ -2375,8 +2416,7 @@
   {
    "id": "t7",
    "text": "CR-08: Security screens load every sign-in on the whole platform each time",
-   "state": "buildable",
-   "since": "2026-12-23",
+   "done": "2026-12-27",
    "detail": "CR-02, the same read, is done (#crmst is closed)."
   },
   {
@@ -2650,9 +2690,9 @@
   {
    "id": "t5",
    "state": "buildable",
-   "since": "2026-12-23",
-   "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
-   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5). Vaccinations (immunization_records; 2026-12-26, migration 0640, branch claude/xprpt-subject-8; taken because medications were already the prescriptions subject). Utility readings (meter_readings; 2026-12-26, migration 0642, branch claude/xprpt-subject-9; asks bills.all). Repayments to people (bill_remittances; 2026-12-27, migration 0644, branch claude/xprpt-subject-10; asks bills.reimburse, added to the /management/explorer anyOf by PR #2847). Procedures (procedures; 2026-12-27, migration 0645, branch claude/xprpt-subject-11; asks medical.procedures). Hospital stays (placement_history SendToHospital; 2026-12-27, migration 0646, branch claude/xprpt-subject-12; asks resident.record). Weighings (weight; 2026-12-27, migration 0647, branch claude/xprpt-subject-13; asks medical.weight)."
+   "since": "2026-12-27",
+   "text": "Add the last three subjects, each with its own approved list and the card it asks: maintenance jobs, shop orders, and animal reports from the public. Then this item closes; any other subject is asked for when someone needs it",
+   "detail": "LUTAN, 2026-12-27, chose all three, then close. Fifteen subjects exist already (SUBJECTS in src/lib/explorer/spec.ts). Each new one needs a migration, so they go one stream at a time or together in one. Animal reports come from the public and can name a person or a place: count them, and show no names or contact details. || Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5). Vaccinations (immunization_records; 2026-12-26, migration 0640, branch claude/xprpt-subject-8; taken because medications were already the prescriptions subject). Utility readings (meter_readings; 2026-12-26, migration 0642, branch claude/xprpt-subject-9; asks bills.all). Repayments to people (bill_remittances; 2026-12-27, migration 0644, branch claude/xprpt-subject-10; asks bills.reimburse, added to the /management/explorer anyOf by PR #2847). Procedures (procedures; 2026-12-27, migration 0645, branch claude/xprpt-subject-11; asks medical.procedures). Hospital stays (placement_history SendToHospital; 2026-12-27, migration 0646, branch claude/xprpt-subject-12; asks resident.record). Weighings (weight; 2026-12-27, migration 0647, branch claude/xprpt-subject-13; asks medical.weight)."
   }
  ],
  "vtmod": [
@@ -2702,15 +2742,6 @@
    "state": "parked",
    "since": "2026-12-26",
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
-  }
- ],
- "hmexm": [
-  {
-   "id": "t1",
-   "text": "Hide the example list on the home page. Done when the home page shows no examples and you can still ask a question there",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "The typing box, and the answers that appear after a question, stay as they are. The examples still show in the panel opened from the button at the top of the screen and on the assistant's own page."
   }
  ],
  "wlcme": [
@@ -2948,6 +2979,47 @@
    "since": "2026-12-27",
    "blockedBy": "blrow.t1",
    "detail": "Search, filters, paging and download stay as they are. The list then needs far less from the database and sends the browser less (no form options, readings or photo details): measure before and after, #bslow has the earlier figures. The filters are already in the address, so going back keeps them if the row is a plain link."
+  }
+ ],
+ "rcsim": [
+  {
+   "id": "t1",
+   "text": "Save what we learned: read the loaded receipts once more in a Claude session, and store each one's text, phone numbers and shop names so they can be searched. Add the clues that identify each supplier",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "Needs a place to store it, so a migration first: per shelter, read only by whoever may read the bill. The reading suits spare Claude usage and uses no Cloudflare allowance. The text goes into production's database and never into the repository, which is public. Leave bank slips and salary slips out. supplier_payees (0573) holds the names on bank slips and is empty (#slgap t2); suppliers and supplier_locations already hold phones. Mark each value as read by a model, so a re-run cannot overwrite what a person typed."
+  },
+  {
+   "id": "t2",
+   "text": "Build the search: given a new receipt's text, find the most similar ones and suggest up to three suppliers, the bill type and the usual split",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "rcsim.t1",
+   "detail": "An exact phone number is the strongest clue, then the shop's names, then the words on it. No model is needed for this step. Likeness by picture alone, for receipts with no name or number, can come with the machine (#z04wr). A shelter only ever searches its own receipts."
+  },
+  {
+   "id": "t3",
+   "text": "Test it on loaded bills with the answers hidden, in two steps, and record how often the first suggestion is right: (1) the search on its own, on 200 bills, using the text saved by Claude; (2) the whole thing, with qwen2.5vl:7b reading 60 of the same receipts from their photos overnight on a quiet PC, and the other 140 only if the result is close to 90%",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "rcsim.t2",
+   "detail": "AGREED WITH LUTAN 2026-12-27. WHY THAT MODEL: it is one of the candidates for the Mac mini and already on this PC, and it was best on supplier names in this month's test on 7 real receipts (6 right; qwen3-vl:8b 4, qwen3-vl:30b 3; #z04wr t15). No model is chosen for the Mac mini yet, and this result helps choose. The gap between the two steps is what misreading costs. TIME: about 4 minutes a receipt here, so 60 take about 4 hours and 200 about 13. Nothing may build at the same time, one model loaded at a time, and the PC's load is written beside the figures (CLAUDE.md, A local model and a build cannot share this PC). In step 1 leave each test bill's own saved text out of the search, or it finds itself. || Pick them across suppliers, not only the most common ones, and say separately how the receipts with no name do."
+  },
+  {
+   "id": "t4",
+   "text": "Show the suggestions on the bill form with the matching receipts beside them. Nothing is saved until the person confirms. Done when a new receipt photo brings up its supplier and the receipts like it",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "z04wr.t11",
+   "detail": "Waits for a model that can read photos. The model fills the same form a person uses, and has no way of saving of its own. The manual way stays."
+  },
+  {
+   "id": "t5",
+   "text": "Let it fill in the supplier by itself only once it is more than 90% right",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "rcsim.t4",
+   "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he agreed for this too. Measured on real new receipts, not only on t3's test."
   }
  ]
 }

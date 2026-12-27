@@ -68,7 +68,7 @@
   "dupnm": "Warn on a duplicate name",
   "mzu7v": "Home Assistant Pi monitoring",
   "pacon": "Platform console redesign session",
-  "y1dqu": "Weekly Thai read of strings",
+  "y1dqu": "Platform translations queue and cards",
   "u2bo6": "Machine translation model comparison",
   "9b0vq": "Cashflow forecast versus actuals",
   "z04wr": "Run our own AI model",
@@ -374,7 +374,6 @@
   "hdfls": "Held-documents job false alarm",
   "pdunt": "Paid-until date for each shelter",
   "rslst": "Residents page is only the list",
-  "hmexm": "Remove home page example list",
   "wlcme": "Welcome video and getting started",
   "gotxt": "Assistant takes you to pages",
   "undef": "Catch names that do not exist",
@@ -386,5 +385,6 @@
   "stpie": "Storage pie chart per shelter",
   "phfst": "Website photos as fast as logo",
   "shrnk": "Shrink photos before upload",
-  "blrow": "Plain bills list, bill pages"
+  "blrow": "Plain bills list, bill pages",
+  "rcsim": "Suggest supplier from similar receipts"
 }
