@@ -80,8 +80,23 @@ export function isPublicSiteOff(state: PublicSiteState): boolean {
  * so unset, empty and a typo all mean closed. Only the product page is ever for search engines; the rest of /platform
  * stays noindex by its own metadata whichever way this sits.
  */
-export function isPlatformSearchOpen(value: string | undefined = process.env.PLATFORM_SEARCH): boolean {
-  return value === "open";
+export function isPlatformSearchOpen(value: string | undefined = process.env.PLATFORM_SEARCH, siteLocked: boolean = isPlatformSiteLocked()): boolean {
+  // A locked product site (#cjlck) is never for search engines, whatever this switch says.
+  return value === "open" && !siteLocked;
+}
+
+/**
+ * Whether the PRODUCT site's pages (cooperjaidee.org) are closed to everyone but a product administrator (#cjlck,
+ * docs/decisions/2026-12-27-product-site-lock.md). Its own Worker var, PLATFORM_SITE, because a shelter's lock says
+ * nothing about the product site in either direction. Where the platform host is set (every deployed environment)
+ * **anything but the exact word "open" is locked**, so unset, empty and a typo all mean closed. Under `next dev`, which
+ * has no platform host, only the word "locked" closes it.
+ */
+export function isPlatformSiteLocked(
+  value: string | undefined = process.env.PLATFORM_SITE,
+  hasPlatformHost: boolean = !!process.env.PLATFORM_HOST,
+): boolean {
+  return hasPlatformHost ? value !== "open" : value === "locked";
 }
 
 /**

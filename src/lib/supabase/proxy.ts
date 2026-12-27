@@ -11,9 +11,10 @@ import { loadSessionRole, signedInLandingPath } from "@/lib/auth/app-access";
 import { ACCESS_REQUESTED_PATH, DEFAULT_SIGNED_IN_PATH, NO_ACCESS_PATH, safeNextPath } from "@/lib/auth/next-path";
 import { CHOOSER_PATH } from "@/lib/auth/chooser-path";
 import { frontDoorKeeps } from "@/lib/auth/front-door-paths";
-import { isPublicPage, isPublicPath as isPublicPathname, isWebsitePageWhenOff } from "@/lib/public-paths";
+import { isPublicPage, isPublicPath as isPublicPathname, isWebsitePageWhenOff, localePathRest } from "@/lib/public-paths";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
-import { PUBLIC_SITE_HEADER, isPublicSiteLocked, isPublicSiteOff, isSearchClosed, publicSiteStateFor } from "@/lib/public-site";
+import { PUBLIC_SITE_HEADER, isPlatformSiteLocked, isPublicSiteLocked, isPublicSiteOff, isSearchClosed, publicSiteStateFor } from "@/lib/public-site";
+import { PRODUCT_HOME, isLockableProductPath } from "@/lib/platform-features";
 import { isPlatformHostname, requestHost } from "@/lib/site-hosts";
 
 /**
@@ -65,6 +66,27 @@ export async function updateSession(request: NextRequest) {
   // What search engines are told. On the platform host that is the product site's own switch, not the shelter's lock (#cjseo).
   const searchClosed = isSearchClosed(isPlatformHostname(requestHost((n) => request.headers.get(n)) ?? ""), locked);
   const isPublicPath = isPublicPathname(request.nextUrl.pathname, locked);
+
+  // The product site's own lock (#cjlck, PLATFORM_SITE): its pages are for a product administrator only. The database says
+  // who that is (is_product_admin(), the list of people behind the console), and anything but a plain yes is a no. The
+  // product home stays an address that answers: it draws the "not open yet" page itself (src/app/platform/about/page.tsx),
+  // as "/" does for a locked shelter. Everything else asks a stranger to sign in, and sends a login that is not on the
+  // list to that same page, never to /login, which would send it straight back.
+  const bare = localePathRest(request.nextUrl.pathname) ?? request.nextUrl.pathname;
+  if (isPlatformSiteLocked() && isLockableProductPath(bare) && bare !== PRODUCT_HOME) {
+    const { data: productAdmin } = user ? await supabase.rpc("is_product_admin") : { data: false };
+    if (productAdmin !== true) {
+      const url = request.nextUrl.clone();
+      url.search = "";
+      if (user) {
+        url.pathname = PRODUCT_HOME;
+      } else {
+        url.pathname = "/login";
+        url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+      }
+      return noindex(withCookies(NextResponse.redirect(url), response), true);
+    }
+  }
 
   // Signed out: to /login, remembering where they were going so the
   // sign-in lands them back there, not on the residents list.

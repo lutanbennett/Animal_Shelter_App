@@ -73,6 +73,9 @@
         // environment for the product as well"), shaped as production's PLATFORM_HOST. Maps to no shelter;
         // copied to the Pi by scripts/pi/write-env.mjs and into the build by scripts/deploy.mjs (SITE_HOST_VARS).
         "PLATFORM_HOST": "cooperjaidee-test.lannacare.org",
+        // The product site's lock (#cjlck, src/lib/public-site.ts isPlatformSiteLocked): only the exact word "open" lets strangers read
+        // its pages; anything else, or nothing, keeps them for product administrators. Locked until Lutan calls it 1.0.0 (2026-12-27).
+        "PLATFORM_SITE": "locked",
         "ORIGIN_TIMEOUT_MS": "20000",
         "RELEASE_MAIL_ENV": "",
         "PUBLIC_SITE": "off",
@@ -130,6 +133,9 @@
         // environment for the product as well"), shaped as production's PLATFORM_HOST. Maps to no shelter;
         // copied to the Pi by scripts/pi/write-env.mjs and into the build by scripts/deploy.mjs (SITE_HOST_VARS).
         "PLATFORM_HOST": "cooperjaidee-uat.lannacare.org",
+        // The product site's lock (#cjlck, src/lib/public-site.ts isPlatformSiteLocked): only the exact word "open" lets strangers read
+        // its pages; anything else, or nothing, keeps them for product administrators. Locked until Lutan calls it 1.0.0 (2026-12-27).
+        "PLATFORM_SITE": "locked",
         "ORIGIN_TIMEOUT_MS": "20000",
         "RELEASE_MAIL_ENV": "UAT",
         "RELEASE_MAIL_FROM": "releases@lannacare.org",
@@ -185,6 +191,9 @@
         // The platform front door (src/lib/site-hosts.ts): maps to NO shelter, serves sign-in and the
         // product-administrator console only. The deploy creates its two routes and certificates.
         "PLATFORM_HOST": "cooperjaidee.org",
+        // The product site's lock (#cjlck, src/lib/public-site.ts isPlatformSiteLocked): only the exact word "open" lets strangers read
+        // its pages; anything else, or nothing, keeps them for product administrators. Locked until Lutan calls it 1.0.0 (2026-12-27).
+        "PLATFORM_SITE": "locked",
         // The product site's search switch (#psreg): only the exact word "open" admits search engines. Closed until Lutan decides (2026-11-22).
         "PLATFORM_SEARCH": "closed",
         "ORIGIN_TIMEOUT_MS": "20000",
