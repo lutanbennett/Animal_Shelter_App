@@ -11,7 +11,7 @@
 | PR | see PR |
 | Tested by / date | Claude / 2026-12-27 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | b5fb3fdc7 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,7 @@
 - [x] `node scripts/gates.mjs` ends with the four exit codes, all 0:
 
 ```
-GATES_HERE
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
