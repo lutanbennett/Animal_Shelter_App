@@ -22,7 +22,7 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — merged in cleanly, twice; the second merge (the translation queue names, no file of this change) came after the gates run below, so CI is the run that covers it
+- [x] `node scripts/worktree.mjs sync` — the first merge was clean and the gates below ran on it; a second merge (the translation queue names) then conflicted in `src/lib/releases.ts` only, where both release notes were kept, so CI is the run that covers that
 - [x] `node scripts/gates.mjs` ends with one line:
 
 ```
