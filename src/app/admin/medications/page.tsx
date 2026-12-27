@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ActionLink } from "@/components/ActionLink";
 import { Boxes } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";

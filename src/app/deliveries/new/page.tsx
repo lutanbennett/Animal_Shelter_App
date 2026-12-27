@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { labelOr } from "@/lib/i18n/labels";
 import { billCostParam } from "@/lib/bills/cost-param";
 import { requirePermission } from "@/lib/permissions/require";

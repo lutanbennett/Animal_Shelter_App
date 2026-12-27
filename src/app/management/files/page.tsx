@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { ArrowUp, ChevronRight, Folder } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { getT } from "@/lib/i18n/get-t";
@@ -14,6 +14,7 @@ import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSectio
 import { DateInput } from "@/components/DateInput";
 import { BillForm } from "./BillForm";
 import { BillActions } from "./BillActions";
+import { BillOptionsProvider } from "./BillOptions";
 import { DeclareNoInvoice, UndoNoInvoice } from "./NoInvoice";
 import type { BillInput } from "./actions";
 
@@ -64,17 +65,17 @@ type Bill = {
 type Reading = { bill_line_id: string; opening_reading: number | null; closing_reading: number | null; units_used: number | null; unit_label: string | null; unit_rate: number | null };
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
-const SHOWN = 100;
+const SHOWN = 50;
 const text = (v: number | string | null | undefined) => (v == null ? "" : String(v));
 
 /**
  * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
  * The whole page asks bills.all, the activity the bills policies and save_bill() ask; Change and Void also ask bills.correct.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
   const query = await searchParams;
   const queueOnly = query.queue === "1";
-  // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 100-row limit applies to the matches.
+  // Bills with a reason for having no invoice (migration 0580): "any", the imported ones, or the declared ones. Filtered in the query, so the 50-row limit applies to the matches.
   const why = query.why === "any" || query.why === "history" || query.why === "declared" ? query.why : null;
   const { supabase, perms } = await requirePermission("bills.all");
   const { t, locale, region } = await getT();
@@ -88,6 +89,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const fSupplier = isUuid(query.supplier) ? query.supplier! : "";
   const fFrom = isDay(query.from) ? query.from! : "";
   const fTo = isDay(query.to) ? query.to! : "";
+  const fUndated = query.undated === "1";
   const fMin = isMoney(query.min) ? query.min! : "";
   const fMax = isMoney(query.max) ? query.max! : "";
   const fAnimal = isUuid(query.animal) ? query.animal! : "";
@@ -96,7 +98,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const rangeFrom = (pageNo - 1) * SHOWN;
   const filtered = !!(fSupplier || fFrom || fTo || fMin || fMax || fAnimal || fWords);
   // A line filter needs its own inner embed of the lines (a bill with no matching line drops out), apart from the lines that are drawn.
-  const lineEmbeds = (fAnimal ? ", hit_animal:bill_lines!bill_lines_bill_fkey!inner(id)" : "") + (fWords ? ", hit_words:bill_lines!bill_lines_bill_fkey!inner(id)" : "");
+  const lineEmbeds = (fAnimal ? ", hit_animal:bill_lines!bill_lines_bill_fkey!inner(id)" : "") + "";
   let billsQuery = supabase
     .from("bills")
     .select(
@@ -112,7 +114,11 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   if (fMin) billsQuery = billsQuery.gte("amount", fMin);
   if (fMax) billsQuery = billsQuery.lte("amount", fMax);
   if (fAnimal) billsQuery = billsQuery.eq("hit_animal.resident_id", fAnimal);
-  if (fWords) billsQuery = billsQuery.ilike("hit_words.description", `%${fWords.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
+  if (fWords) {
+    // Words: find the matching lines first (bounded), then the bills they belong to, so the bills query never joins every line (#bslow t1).
+    const { data: hits } = await supabase.from("bill_lines").select("bill_id").ilike("description", `%${fWords.replace(/[\\%_]/g, (c) => "\\" + c)}%`).limit(2000).returns<{ bill_id: string }[]>();
+    billsQuery = billsQuery.in("id", [...new Set((hits ?? []).map((h) => h.bill_id))]);
+  }
   // Find a bill by the number on the supplier's own paper: partial, either case, spaces trimmed. bills is already limited to what this login may read.
   const search = (query.q ?? "").trim().slice(0, 60);
   if (search) billsQuery = billsQuery.ilike("invoice_number", `%${search.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
@@ -121,12 +127,12 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   if (why === "declared") billsQuery = billsQuery.in("no_invoice_reason", ["lost", "damaged", "never_issued"]);
   if (queueOnly) billsQuery = billsQuery.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
 
-  const [billsResult, form] = await Promise.all([billsQuery.returns<Bill[]>(), loadBillFormOptions(supabase, perms, locale)]);
+  const billsResult = await billsQuery.returns<Bill[]>();
   const bills = billsResult.data ?? [];
   const total = billsResult.count ?? bills.length;
   const pageHref = (p: number) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, min: fMin, max: fMax, animal: fAnimal, words: fWords })) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords })) if (v) u.set(k, v);
     if (p > 1) u.set("page", String(p));
     const qs = u.toString();
     return qs ? `/bills/list?${qs}` : "/bills/list";
@@ -137,6 +143,8 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     const { data: one } = await supabase.from("bills").select("*, bill_lines!bill_lines_bill_fkey(*)").eq("id", wanted).returns<Bill[]>();
     if (one?.[0]) bills.unshift(one[0]);
   }
+  // Visits: the newest few hundred plus those the listed bills name (#bslow t9).
+  const form = await loadBillFormOptions(supabase, perms, locale, bills.flatMap((x) => x.bill_lines.map((l) => l.clinic_visit_id).filter((v): v is string => !!v)));
   const options = form.options;
   const suppliers = options.suppliers;
   const residents = options.residents;
@@ -292,6 +300,10 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
             <DateInput name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
           </label>
         ))}
+        <label className="flex min-h-11 items-center gap-2 self-end text-sm font-medium text-muted">
+          <input type="checkbox" name="undated" value="1" defaultChecked={fUndated} />
+          {b.filterUndated}
+        </label>
         {([["min", b.filterMin, fMin], ["max", b.filterMax, fMax]] as const).map(([n, label, v]) => (
           <label key={n} className="flex w-36 flex-col gap-1 text-sm font-medium text-muted">
             {label}
@@ -340,6 +352,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         </a>
       </div>
       {total > 0 && <p role="status" className="text-sm text-muted">{b.matchCount(total, rangeFrom + 1, Math.min(total, rangeFrom + SHOWN))}</p>}
+      <BillOptionsProvider options={options} others={bills.filter((o) => !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))}>
       {bills.length === 0 ? (
         <p className="text-sm text-muted">{search ? b.findNone : filtered ? b.filterNone : queueOnly ? t.bills.general.queueNone : why ? t.bills.general.whyNone : b.none}</p>
       ) : (
@@ -383,7 +396,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
               )}
               {canCorrect && !x.voided_at && !x.no_invoice_reason && !photos.has(x.id) && (slips.get(x.id)?.length ?? 0) > 0 && <DeclareNoInvoice billId={x.id} />}
               {canCorrect && !x.voided_at && (
-                <BillActions options={options} bill={inputOf(x)} others={bills.filter((o) => o.id !== x.id && !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))} />
+                <BillActions bill={inputOf(x)} />
               )}
               {heldOn.has(x.id) && <span role="status" className="text-xs text-muted">{t.bills.photo.heldWaiting(heldOn.get(x.id)!)}</span>}
               <BillPhotosSection kind="bill" ownerId={x.id} photos={photos.get(x.id) ?? visitPhotos.get(x.id) ?? []} canAdd={can(perms, "bills.all")} slips={slips.get(x.id) ?? []} canAddSlip={can(perms, "bills.all")} />
@@ -391,6 +404,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       )}
+      </BillOptionsProvider>
       {(pageNo > 1 || rangeFrom + SHOWN < total) && (
         <nav className="flex gap-3" aria-label={b.pageNext}>
           {pageNo > 1 && <Link href={pageHref(pageNo - 1)} className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.pagePrev}</Link>}

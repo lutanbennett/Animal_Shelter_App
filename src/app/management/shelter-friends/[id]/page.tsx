@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { contactMapSource, CONTACT_COLUMNS, type Contact } from "@/lib/contacts/contacts";
 import { addressMap } from "@/lib/contacts/map-preview";

@@ -1,6 +1,6 @@
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";

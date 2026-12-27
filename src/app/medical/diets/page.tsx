@@ -1,6 +1,6 @@
 import { labelIn, labelOr } from "@/lib/i18n/labels";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PawPrint, Utensils } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";

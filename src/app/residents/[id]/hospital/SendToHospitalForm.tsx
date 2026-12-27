@@ -5,7 +5,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { placeLine } from "@/components/ZoneName";
 import { ActionButton } from "@/components/ActionButton";
 import { useWriteForm } from "@/lib/use-write-form";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { sendToHospital } from "./actions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatDate } from "@/lib/format";

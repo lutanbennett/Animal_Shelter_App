@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PUBLIC_FRAME } from "@/lib/site/frame";
 import { formatBahtExact, formatDate, todayIso } from "@/lib/format";
 import { bodyLead } from "@/lib/site/body";

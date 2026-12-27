@@ -4,7 +4,7 @@ import { ContactActions } from "@/components/ContactActions";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { Fragment, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { deleteContact, updateContact } from "./actions";
 import { ArchiveContactControl } from "@/components/ArchiveContactControl";
 import { ACTION_ICONS } from "@/components/hub-icons";

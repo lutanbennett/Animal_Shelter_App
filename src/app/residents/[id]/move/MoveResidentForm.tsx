@@ -6,7 +6,7 @@ import { placeLine } from "@/components/ZoneName";
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { moveResident } from "./actions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatDate, todayIso } from "@/lib/format";

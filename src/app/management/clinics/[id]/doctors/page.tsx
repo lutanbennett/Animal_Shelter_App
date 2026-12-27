@@ -1,6 +1,6 @@
 import { labelOr } from "@/lib/i18n/labels";
 import { clinicLabels, type EmbeddedClinic } from "@/lib/clinics/organisations";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";

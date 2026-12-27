@@ -1,6 +1,6 @@
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import { canTagNote } from "@/lib/note-tags/can";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { notFound } from "next/navigation";

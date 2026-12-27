@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { labelValuesOf, type Labels } from "@/lib/i18n/labels";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";

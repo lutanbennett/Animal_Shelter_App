@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
 import { DateInput } from "@/components/DateInput";
 import { requirePermission } from "@/lib/permissions/require";
@@ -37,9 +36,9 @@ export default async function VetCostsPage(props: PageProps<"/bills/vet-costs">)
         <button type="submit" className="min-h-11 rounded bg-primary px-4 text-sm font-medium text-primary-foreground">
           {c.show}
         </button>
-        <Link href={csv} className="inline-flex min-h-11 items-center text-sm text-primary underline">
+        <a href={csv} className="inline-flex min-h-11 items-center text-sm text-primary underline">
           {c.download}
-        </Link>
+        </a>
       </form>
       {report.animals.length === 0 ? (
         <p className="text-sm text-muted">{c.none}</p>

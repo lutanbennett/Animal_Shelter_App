@@ -2,7 +2,7 @@ import { PhotoUploader } from "@/components/PhotoUploader";
 import { photoCategoriesFor } from "@/lib/google/drive-client";
 import { PhotoGallery, type PhotoRow } from "@/components/PhotoGallery";
 import { isMedicalFolder } from "@/lib/google/drive-client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { can } from "@/lib/permissions/can";
 import { photoApprovalState } from "@/lib/photos/approval-state";
 import { loadPhotoShares } from "@/lib/social-shares";

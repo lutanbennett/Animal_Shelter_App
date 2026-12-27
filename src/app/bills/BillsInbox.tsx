@@ -265,7 +265,7 @@ function Thumb({ photo, alt }: { photo: BillCard["photos"][number] | undefined; 
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={photo.url} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />;
+  return <img src={`${photo.url}?w=400`} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />;
 }
 
 type SlipBill = { id: string; label: string; supplierId: string; supplierName: string; date: string; amount: number };

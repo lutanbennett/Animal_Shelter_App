@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { LucideIcon } from "lucide-react";
 
 const VARIANT_CLASSES = {

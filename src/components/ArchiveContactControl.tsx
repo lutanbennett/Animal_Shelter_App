@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { X } from "lucide-react";
 import { archiveContact, restoreContact } from "@/app/management/contacts/actions";
 import type { ActionResult } from "@/lib/action-result";

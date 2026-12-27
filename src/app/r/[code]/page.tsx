@@ -2,7 +2,7 @@ import { stripTagMarkup } from "@/lib/note-tags/text";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { residentText } from "@/lib/residents/labels";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { CARD_WAIT_COOKIE } from "@/lib/residents/card-wait";

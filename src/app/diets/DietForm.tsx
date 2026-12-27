@@ -4,7 +4,7 @@ import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
 import { createDiet, updateDiet } from "./actions";

@@ -1,7 +1,7 @@
 import { shelterRegionOfRequest } from "@/lib/shelter-settings";
 import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/organisations";
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatBaht, formatDate, todayIso } from "@/lib/format";
 import { localLabel } from "@/lib/translations/labels";
 import { appointmentStatusLabel } from "@/lib/i18n/enum-labels";

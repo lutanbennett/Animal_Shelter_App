@@ -218,6 +218,7 @@ const bills: Record<string, string> = {
   "bills.entry.filterAnySupplier": "ຜູ້ສະໜອງໃດກໍໄດ້",
   "bills.entry.filterFrom": "ລົງວັນທີຕັ້ງແຕ່",
   "bills.entry.filterTo": "ລົງວັນທີເຖິງ",
+  "bills.entry.filterUndated": "ສະແດງບິນທີ່ບໍ່ມີວັນທີນຳ",
   "bills.entry.filterMin": "ຈຳນວນເງິນຕັ້ງແຕ່",
   "bills.entry.filterMax": "ຈຳນວນເງິນບໍ່ເກີນ",
   "bills.entry.filterAnimal": "ສັດ",

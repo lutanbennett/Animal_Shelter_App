@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PublicPhoto } from "@/components/PublicPhoto";
 import { PublicVideo } from "@/components/PublicVideo";
 import type { PublicMediaItem } from "@/lib/adoption-updates/public-media";

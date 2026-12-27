@@ -1,7 +1,7 @@
 "use client";
 
 import { useWriteForm } from "@/lib/use-write-form";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { FileText, FolderOpen, Globe, HeartCrack } from "lucide-react";
 import { retryDeceasedArchive, retryDeceasedRestore } from "./actions";
 import { ACTION_ICONS, PLACEMENT_ICONS } from "@/components/hub-icons";

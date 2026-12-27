@@ -52,8 +52,17 @@ export function importRowsBySheetBill(rowsCsv) {
   return out;
 }
 
+/** The import file as resolvePhoto wants it: one { date, amount } per line of the file, the header kept as line 1. */
+export function importLines(importCsv) {
+  const all = parseCsv(importCsv);
+  const head = all[0].map((h) => h.trim());
+  return all.map((r) => ({ date: r[head.indexOf("date")], amount: r[head.indexOf("amount")] }));
+}
+
 /**
  * For one photo: each of its import rows resolved to one bill, or a reason it cannot be.
+ * importRows is the import file as importLines() gives it: one entry per LINE, HEADER INCLUDED, so line n is importRows[n - 1]. Dropping the
+ * header puts every photo on the next bill down: on 2026-12-25 that filed 756 receipts on the wrong bill (docs/decisions/2026-12-27-receipts-one-bill-off.md).
  * bills: [{ id, precision, value, amount }]. Returns [{ importRow, bill?: id, reason?: "noBill"|"ambiguous"|"noRow" }].
  */
 export function resolvePhoto(billNo, rowsBySheet, importRows, billIndex) {
