@@ -6163,6 +6163,8 @@ const en = {
       show: "Show",
       expenses: "Expenses",
       downloadExpenses: "Download expenses (CSV)",
+      showEveryLine: "Show every line (to print)",
+      collapseAll: "Show totals only",
       noExpenses: "No expenses filed in this period.",
       supplier: "Supplier",
       donations: "Donation receipts issued",
@@ -10848,6 +10850,7 @@ const en = {
     subtitle:
       "Everything a Thai or English reader sees that someone typed in the other language, in one place. Long text — a resident's bio, a project's story, a job's description — lands here whenever it is written or changed. Short labels — a diet's name, a vaccine, a zone, a website caption — show here until they have Thai. Until something is translated, readers see it as it was typed.",
     filters: { missing: "Missing", proposed: "Waiting", stale: "Out of date", all: "All" },
+    showAllInSection: (n: number, section: string) => `Show ${n} more in ${section}`,
     filterLabel: "Show",
     summaryTitle: "What's left, by kind",
     groupCounts: (missing: number, stale: number) =>

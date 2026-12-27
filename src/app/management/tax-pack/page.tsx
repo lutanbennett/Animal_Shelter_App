@@ -5,6 +5,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadTaxPack, type TaxLine, type TaxPack } from "@/lib/bills/tax-pack";
 import { taxPeriod } from "@/lib/bills/tax-period";
+import Link from "@/components/Link";
 import { ChevronDown } from "lucide-react";
 
 /**
@@ -20,6 +21,8 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
   const e = t.management.expenses;
   const searchParams = await props.searchParams;
   const period = taxPeriod(searchParams.from, searchParams.to);
+  const openType = typeof searchParams.open === "string" ? searchParams.open : null;
+  const showAll = searchParams.all === "1";
   const supabase = await createClient();
 
   let pack: TaxPack | null = null;
@@ -41,6 +44,8 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
   const sum = (lines: TaxLine[]) => lines.reduce((n, l) => n + Math.round((l.amount ?? 0) * 100), 0) / 100;
   const given = (pack?.receipts ?? []).filter((r) => !r.voided).reduce((n, r) => n + Math.round(r.total * 100), 0) / 100;
   const exportHref = (what: "expenses" | "donations") => `/management/tax-pack/export?from=${period.fromMonth}&to=${period.toMonth}&what=${what}`;
+  // Detail lines are drawn only for the type asked for (or all of them, for printing): a year of lines is over a megabyte of page.
+  const packHref = (extra: string) => `/management/tax-pack?from=${period.fromMonth}&to=${period.toMonth}${extra}`;
   const button = "inline-flex min-h-11 items-center self-start rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover";
   const notice = "rounded border border-border bg-surface px-4 py-3 text-sm text-foreground";
 
@@ -105,8 +110,19 @@ export default async function TaxPackPage(props: PageProps<"/management/tax-pack
               <p className="text-sm text-muted">{c.noExpenses}</p>
             ) : (
               <div className="flex flex-col border-t border-border">
-                {[...types].sort(([a], [b]) => a.localeCompare(b)).map(([label, lines]) => (
-                  <details key={label} className="border-b border-border">
+                <div className="flex flex-wrap gap-3 py-2 text-sm">
+                  <Link href={packHref(showAll ? "" : "&all=1")} className="text-primary underline">
+                    {showAll ? c.collapseAll : c.showEveryLine}
+                  </Link>
+                </div>
+                {[...types].sort(([a], [b]) => a.localeCompare(b)).map(([label, lines]) => !(showAll || label === openType) ? (
+                  <Link key={label} href={`${packHref(`&open=${encodeURIComponent(label)}`)}#type-${encodeURIComponent(label)}`} scroll={false} className="flex min-h-11 items-center gap-2 border-b border-border py-2 text-sm font-medium text-foreground hover:bg-surface-hover">
+                    <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 -rotate-90 text-muted" />
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
+                    <span className="shrink-0 tabular-nums">{formatBaht(sum(lines), locale, region.currencyCode)}</span>
+                  </Link>
+                ) : (
+                  <details key={label} id={`type-${encodeURIComponent(label)}`} open className="border-b border-border">
                     <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-medium text-foreground hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
                       <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition-transform [details[open]>summary>&]:rotate-180" />
                       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>

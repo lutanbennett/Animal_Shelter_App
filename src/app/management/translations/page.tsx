@@ -1,8 +1,9 @@
 import { getT } from "@/lib/i18n/get-t";
 import { loadLoginNames, loadTranslationQueue } from "@/lib/translations/queries";
-import { labelPath, loadLabelTranslations, SHOWS, type LabelItem, type LabelRow, type Show } from "@/lib/translations/labels";
+import { labelPath, loadLabelTranslations, proseGroup, SHOWS, type LabelItem, type LabelRow, type Show } from "@/lib/translations/labels";
 import { placeName } from "@/lib/enclosures/names";
 import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
+import { countByGroup, labelShown, proseShown } from "@/lib/translations/shown";
 import { TranslationQueue } from "./TranslationQueue";
 import { ProductSiteTranslations, type ProductSiteRow } from "./ProductSiteTranslations";
 import { ROW_COLUMNS, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
@@ -10,6 +11,9 @@ import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
+
+/** Rows sent per section before "show all of this section"; the page was 2.5 MB with every missing row drawn. */
+const PER_SECTION = 40;
 
 /**
  * Management → Translations: one place for everything a reader of the
@@ -42,7 +46,23 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
   }));
   // The product site's words belong to no shelter and have their own section (their approve press is a different activity). translation_queue
   // is the shelters' record-by-record view; a platform row is read from `translations` and named from the public view.
-  const prose = queue.rows.filter((r) => r.table_name !== "platform_content");
+  const allProse = queue.rows.filter((r) => r.table_name !== "platform_content");
+  // Only the rows the filter shows are sent to the browser; the section counts are worked out here over every row.
+  const counts = countByGroup(allProse, labels);
+  // A section sends its first 40 rows; ?group=<section> opens that one whole. The rest are counted, not drawn.
+  const openGroup = typeof searchParams.group === "string" ? searchParams.group : null;
+  const taken = new Map<string, number>();
+  const hidden: Record<string, number> = {};
+  const within = (group: string) => {
+    if (group === openGroup) return true;
+    const n = (taken.get(group) ?? 0) + 1;
+    taken.set(group, n);
+    if (n <= PER_SECTION) return true;
+    hidden[group] = (hidden[group] ?? 0) + 1;
+    return false;
+  };
+  const shownLabels = labels.filter((l) => labelShown(l, show) && within(l.label_group));
+  const prose = allProse.filter((r) => proseShown(r.status, show) && within(proseGroup(r.table_name)));
   const productRows = await loadProductSiteRows(supabase);
   const reviewerNames = await loadLoginNames(supabase, [...prose.map((r) => r.reviewed_by), ...productRows.map((r) => r.reviewed_by)]);
   const error = queue.error ?? labelResult.error;
@@ -63,8 +83,10 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
       <TranslationQueue
         key={show}
         prose={prose}
-        labels={labels}
+        labels={shownLabels}
         show={show}
+        counts={counts}
+        hidden={hidden}
         canManage={can(perms, "translations.manage")}
         canPropose={can(perms, "translations.propose")}
         viewerId={user.id}
