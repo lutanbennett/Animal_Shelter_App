@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Home (Admin): the list of example sentences under Assistant is gone. The typing box and the answers are unchanged, and the examples still show in the assistant panel and on the Assistant page.", admin: true },
   "If the shelter's own server can't be reached, the app now says \"Offline, read only\" and stops anything being pressed until it is back, instead of failing with an error. The red \"You're offline\" bar that could flash up when nothing was wrong has been removed.",
   { text: "The CooperJaidee product pages are closed to visitors for now. CooperJaidee administrators still see them after signing in; everyone else sees an under-construction page. Signing in to a shelter is unchanged.", admin: true },
   "Translations: cards for enclosures, appeals, ways to give, events, shop products and shop links are now headed with the record's name and can open it. The open link shows only if your cards open that record.",
