@@ -4,6 +4,7 @@
     { "name": "BUILD_VERSION", "ruled": "2026-11-22", "reason": "Inlined at build time by next.config.ts (env block), from package.json. Never set at run time." },
     { "name": "BUILD_SHA", "ruled": "2026-11-22", "reason": "Inlined at build time by next.config.ts, from git. Never set at run time." },
     { "name": "BUILD_MIGRATIONS", "ruled": "2026-11-22", "reason": "Inlined at build time by next.config.ts, from supabase/migrations." },
+    { "name": "BUILD_CONTENT_ID", "ruled": "2026-12-27", "reason": "Inlined at build time by next.config.ts: the .content/ folder this build reads (scripts/build-content.mjs). Never set at run time." },
     { "name": "NEXT_PUBLIC_SITE_URL", "ruled": "2026-11-22", "reason": "Optional fallback for the request's own host. deploy.mjs deliberately keeps it out of env files so it cannot leak a host (scripts/deploy.mjs, check-env-leak.mjs); unset, the app uses the host the Worker sends." },
     { "name": "PHOTO_CACHE_DIR", "ruled": "2026-11-22", "reason": "Pi-local: written into the Pi's own env by scripts/pi/write-env.mjs (a per-environment path computed there, not a copied value). Unset on the Worker means the cache is off, by design." },
     { "name": "BACKUP_STATUS", "ruled": "2026-12-01", "reason": "Pi-local, read by the Daily backup tile (checkBackup, #bkloc) only on a production page drawn by the Pi; unset, it is $HOME/backups/status.json, where scripts/backup.mjs writes beside its --local-copy folder. Nothing sets it today. Unset off the Pi is harmless: the tile uses the Drive look there." },

@@ -15,7 +15,7 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { manualFilter } from "./filter";
+import { manualFilter } from "./filter.ts";
 import type { Manual } from "./types";
 
 /**
