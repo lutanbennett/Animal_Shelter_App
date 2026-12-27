@@ -142,3 +142,20 @@ test("tapvw-text-mask tells a masked view from a plain one, with or without the 
   assert.match(textMaskState("select 1").bio, /UNRECOGNISED/);
   assert.equal(CHECKS["tapvw-text-mask"].failed({ definition: plain }), true);
 });
+
+test("scheduled-writers watches the held-documents job: red on a real filing failure, stale after its 15-minute ticks stop", async () => {
+  const { scheduledWriterLines, CHECKS } = await import("./lib/readonly-checks.mjs");
+  const { drainLine, summariseStage } = await import("../worker/writer-runs.mjs");
+  const now = "2026-12-27T12:00:00Z";
+  const report = (line, fail_runs, last_ran_at = now) => {
+    const { outcome, note } = summariseStage(line);
+    return { now, cron: [], writers: [{ job: "holding-drain", last_outcome: outcome, last_detail: note, last_ran_at, last_ok_at: null, fail_runs }] };
+  };
+  const lineFor = (r) => scheduledWriterLines(r).find((x) => x.line.startsWith("holding-drain (worker)"));
+  const idle = lineFor(report("holding-drain: 200 nothing waiting", 0));
+  assert.ok(!idle.red && /last outcome ok, ran 0h ago.*nothing waiting/.test(idle.line), idle.line);
+  const failed = report(drainLine([{ id: "s1", status: 200, text: '{"failed":1}' }]), 2);
+  assert.ok(CHECKS["scheduled-writers"].failed(failed));
+  assert.match(lineFor(failed).line, /RED.*s1: 1 file\(s\) failed to file/);
+  assert.match(lineFor(report("holding-drain: 200 nothing waiting", 0, "2026-12-27T08:00:00Z")).line, /stale, /);
+});
