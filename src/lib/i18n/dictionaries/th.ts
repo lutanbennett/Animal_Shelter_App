@@ -5982,6 +5982,8 @@ const th: Dictionary = {
       show: "แสดง",
       expenses: "ค่าใช้จ่าย",
       downloadExpenses: "ดาวน์โหลดค่าใช้จ่าย (CSV)",
+      showEveryLine: "แสดงทุกรายการ (เพื่อพิมพ์)",
+      collapseAll: "แสดงเฉพาะยอดรวม",
       noExpenses: "ไม่มีค่าใช้จ่ายที่จัดเก็บไว้ในช่วงนี้",
       supplier: "ผู้ขาย",
       donations: "ใบเสร็จรับบริจาคที่ออก",

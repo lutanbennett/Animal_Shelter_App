@@ -17,8 +17,9 @@ import {
   type Show,
   SHOWS,
 } from "@/lib/translations/labels";
+import { proseShown, labelShown, type Counts } from "@/lib/translations/shown";
 import { isPageBodyField } from "@/lib/site/body";
-import { fieldKey, type TranslationQueueRow, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
+import { fieldKey, type TranslationQueueRow, type TranslationRow } from "@/lib/translations/types";
 import { formatDate } from "@/lib/format";
 import { recordHeading } from "@/lib/translations/heading";
 import {
@@ -29,35 +30,6 @@ import {
 } from "./actions";
 
 
-/** Missing = nobody has written it yet. A machine draft is a proposal a person can approve, so it counts as proposed (#rvhub t4). */
-const PROSE_MISSING: TranslationStatus[] = ["pending"];
-
-function proseShown(status: TranslationStatus, show: Show) {
-  if (show === "all") return true;
-  if (show === "stale") return status === "stale";
-  // Prose "draft" = a machine wrote it and nobody has read it: it waits for approval, so it is proposed.
-  if (show === "proposed") return status === "draft";
-  return PROSE_MISSING.includes(status);
-}
-
-/** A proposal is waiting on this label, whatever its live Thai says (0293). */
-function hasDraft(item: Pick<LabelItem, "draft_text_th">) {
-  return !!item.draft_text_th;
-}
-
-/**
- * "Shown as typed" is a deliberate answer: it is only listed under All, and
- * never counted as missing. Waiting lists every label carrying a proposal,
- * including one that already has Thai and a proposed change to it — `status`
- * describes the live value a reader sees, not the proposal beside it.
- */
-function labelShown(item: LabelItem, show: Show) {
-  if (show === "all") return true;
-  if (show === "proposed") return hasDraft(item);
-  return item.status === show;
-}
-
-type Counts = { missing: number; stale: number; asTyped: number; proposed: number };
 
 /**
  * Management → Translations: the prose queue and every label, one section
@@ -74,6 +46,7 @@ export function TranslationQueue({
   prose: initialProse,
   labels: initialLabels,
   show,
+  counts,
   canManage,
   canPropose,
   viewerId,
@@ -84,6 +57,8 @@ export function TranslationQueue({
   prose: TranslationQueueRow[];
   labels: LabelItem[];
   show: Show;
+  /** Per-section counts over every row, worked out on the server: only the rows being shown are sent. */
+  counts: Record<string, Counts>;
   /**
    * The activity every action on this page asks: translations.manage. The
    * prose panel, the label's Save, and Propose / Save & approve / Reject all
@@ -106,28 +81,16 @@ export function TranslationQueue({
     const entry = (key: string) => {
       let g = byGroup.get(key);
       if (!g) {
-        g = { prose: [], labels: [], counts: { missing: 0, stale: 0, asTyped: 0, proposed: 0 } };
+        g = { prose: [], labels: [], counts: counts[key] ?? { missing: 0, stale: 0, asTyped: 0, proposed: 0 } };
         byGroup.set(key, g);
       }
       return g;
     };
-    for (const row of prose) {
-      const g = entry(proseGroup(row.table_name));
-      if (PROSE_MISSING.includes(row.status)) g.counts.missing++;
-      if (row.status === "stale") g.counts.stale++;
-      if (row.status === "draft") g.counts.proposed++;
-      if (proseShown(row.status, show)) g.prose.push(row);
-    }
-    for (const item of labels) {
-      const g = entry(item.label_group);
-      if (item.status === "missing") g.counts.missing++;
-      if (item.status === "stale") g.counts.stale++;
-      if (item.status === "as_typed") g.counts.asTyped++;
-      if (hasDraft(item)) g.counts.proposed++;
-      if (labelShown(item, show)) g.labels.push(item);
-    }
+    for (const key of Object.keys(counts)) entry(key);
+    for (const row of prose) if (proseShown(row.status, show)) entry(proseGroup(row.table_name)).prose.push(row);
+    for (const item of labels) if (labelShown(item, show)) entry(item.label_group).labels.push(item);
     return sortGroups(byGroup.keys()).map((key) => ({ key, ...byGroup.get(key)! }));
-  }, [prose, labels, show]);
+  }, [prose, labels, show, counts]);
 
   function onProseChange(saved: TranslationRow) {
     setProse((current) => current.map((r) => (r.id === saved.id ? { ...r, ...saved } : r)));

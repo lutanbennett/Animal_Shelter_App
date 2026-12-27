@@ -46,9 +46,9 @@ type MonthOnlyRow = {
 type Line = ExpenseLine<DayRow | MonthOnlyRow>;
 
 /** One level of the accordion: a native <details>, closed on every visit, with its own total on the closed line. */
-function Fold({ label, total, marked, children }: { label: string; total: string; marked: boolean; children: React.ReactNode }) {
+function Fold({ label, total, marked, children, open }: { label: string; total: string; marked: boolean; children: React.ReactNode; open?: boolean }) {
   return (
-    <details className="border-b border-border">
+    <details className="border-b border-border" open={open}>
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 py-2 text-sm font-medium text-foreground hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted transition-transform [details[open]>summary>&]:rotate-180" />
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{label}</span>
@@ -79,6 +79,8 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
   const year = expenseYear(searchParams.year);
   const view = searchParams.by === "type" ? "type" : searchParams.by === "supplier" ? "supplier" : "month";
   const href = (y: number, by: "month" | "type" | "supplier") => `/management/expenses?year=${y}${by === "month" ? "" : `&by=${by}`}`;
+  // The lines of one top group are drawn at a time (the whole year is over 1.5 MB of page); every total below is still over the whole year.
+  const openKey = typeof searchParams.open === "string" ? searchParams.open : null;
 
   const supabase = await createClient();
   const [report, waiting, lessPrecise, monthOnly, kindTree] = await Promise.all([
@@ -324,8 +326,17 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
             </nav>
             {/* Keyed, so a change of year or order starts closed rather than keeping what was open. */}
             <div key={`${year}-${view}`} className="flex flex-col border-t border-border">
-              {groups.map((outer) => (
-                <Fold key={outer.key} label={view === "month" ? monthLabel(outer.key) : outer.key} total={formatBaht(outer.total, locale, region.currencyCode)} marked={outer.monthOnlyBills > 0}>
+              {groups.map((outer) => outer.key !== openKey ? (
+                <Link key={outer.key} href={`${href(year, view)}&open=${encodeURIComponent(outer.key)}`} scroll={false} className="flex min-h-11 items-center gap-2 border-b border-border py-2 text-sm font-medium text-foreground hover:bg-surface-hover">
+                  <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 -rotate-90 text-muted" />
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{view === "month" ? monthLabel(outer.key) : outer.key}</span>
+                  <span className="shrink-0 tabular-nums">
+                    {formatBaht(outer.total, locale, region.currencyCode)}
+                    {outer.monthOnlyBills > 0 && <span aria-hidden="true"> *</span>}
+                  </span>
+                </Link>
+              ) : (
+                <Fold key={outer.key} open label={view === "month" ? monthLabel(outer.key) : outer.key} total={formatBaht(outer.total, locale, region.currencyCode)} marked={outer.monthOnlyBills > 0}>
                   {outer.monthOnlyBills > 0 && <p className="py-1 text-sm text-muted">* {c.monthOnlyIncluded(outer.monthOnlyBills, formatBaht(outer.monthOnlySum, locale, region.currencyCode))}</p>}
                   {outer.children.map((inner) => (
                     <Fold key={inner.key} label={view === "type" ? monthLabel(inner.key) : inner.label} total={formatBaht(inner.total, locale, region.currencyCode)} marked={inner.monthOnlyBills > 0}>

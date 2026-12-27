@@ -3,6 +3,7 @@ import { loadLoginNames, loadTranslationQueue } from "@/lib/translations/queries
 import { labelPath, loadLabelTranslations, SHOWS, type LabelItem, type LabelRow, type Show } from "@/lib/translations/labels";
 import { placeName } from "@/lib/enclosures/names";
 import { labelIn, labelOr, type Labels } from "@/lib/i18n/labels";
+import { countByGroup, labelShown, proseShown } from "@/lib/translations/shown";
 import { TranslationQueue } from "./TranslationQueue";
 import { ProductSiteTranslations, type ProductSiteRow } from "./ProductSiteTranslations";
 import { ROW_COLUMNS, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
@@ -42,7 +43,11 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
   }));
   // The product site's words belong to no shelter and have their own section (their approve press is a different activity). translation_queue
   // is the shelters' record-by-record view; a platform row is read from `translations` and named from the public view.
-  const prose = queue.rows.filter((r) => r.table_name !== "platform_content");
+  const allProse = queue.rows.filter((r) => r.table_name !== "platform_content");
+  // Only the rows the filter shows are sent to the browser; the section counts are worked out here over every row.
+  const counts = countByGroup(allProse, labels);
+  const prose = allProse.filter((r) => proseShown(r.status, show));
+  const shownLabels = labels.filter((l) => labelShown(l, show));
   const productRows = await loadProductSiteRows(supabase);
   const reviewerNames = await loadLoginNames(supabase, [...prose.map((r) => r.reviewed_by), ...productRows.map((r) => r.reviewed_by)]);
   const error = queue.error ?? labelResult.error;
@@ -63,8 +68,9 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
       <TranslationQueue
         key={show}
         prose={prose}
-        labels={labels}
+        labels={shownLabels}
         show={show}
+        counts={counts}
         canManage={can(perms, "translations.manage")}
         canPropose={can(perms, "translations.propose")}
         viewerId={user.id}

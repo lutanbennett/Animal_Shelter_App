@@ -6162,6 +6162,8 @@ const en = {
       show: "Show",
       expenses: "Expenses",
       downloadExpenses: "Download expenses (CSV)",
+      showEveryLine: "Show every line (to print)",
+      collapseAll: "Show totals only",
       noExpenses: "No expenses filed in this period.",
       supplier: "Supplier",
       donations: "Donation receipts issued",
