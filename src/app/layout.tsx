@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { THEME_METADATA_KEY, parseTheme, themeAttribute } from "@/lib/theme/themes";
 import { loadSiteTheme } from "@/lib/site/load-theme";
 import { ConfirmProvider } from "@/components/ConfirmProvider";
-import { OfflineBanner } from "@/components/OfflineBanner";
+import { PiLostNotice } from "@/components/PiLostNotice";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { HydrationMark } from "./HydrationMark";
 import { loadUnitList } from "@/lib/unit-list-server";
@@ -128,7 +128,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider locale={locale} units={units} shelterNames={names} region={region}>
           <ConfirmProvider>
           <PhotoStorageProvider usable={storageUsable} holding={storageHolding} canConnect={canConnectStorage}>
-          <OfflineBanner />
+          {/* Signed-in pages only, never the public website (#pirdo). */}
+          {user ? <PublicPathGate><PiLostNotice /></PublicPathGate> : null}
           {isAdminLogin ? <RecentVisitRecorder /> : null}
           {user && storageHolding ? <HoldingBanner /> : null}
           <MobileNavProvider>

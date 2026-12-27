@@ -105,6 +105,12 @@ const noMail = rest.includes("--no-mail");
 const mailOptIn = rest.includes("--mail");
 const uatWillNotMail = envName === "uat" && !mailOptIn;
 const noPi = rest.includes("--no-pi");
+// Test only: point this one deploy at a host that is not there, to watch the app lose the Pi without touching the Pi (#pirdo).
+const lostPiHost = rest.find((a) => a.startsWith("--pi-host="))?.slice("--pi-host=".length);
+if (lostPiHost !== undefined && envName !== "test") {
+  console.error("deploy: --pi-host is for --env test only.");
+  process.exit(1);
+}
 const planOnly = rest.includes("--plan");
 const allowLarge = rest.includes(ALLOW_LARGE_FLAG);
 
@@ -482,6 +488,7 @@ const deployArgs = [
   "--autoconfig",
   "false",
   ...(noPi ? ["--var", "ORIGIN_HOST:"] : []),
+  ...(lostPiHost ? ["--var", `ORIGIN_HOST:${lostPiHost}`] : []),
   ...extraDomains.flatMap((h) => ["--domain", h]),
 ];
 console.log(

@@ -49,7 +49,8 @@
 // sent to the Pi — only this Worker has the mail binding (release-mail.mjs).
 // So is /api/csp-report, where browsers send CSP violation reports: it must
 // work with the Pi down, and a report is logged here, not on the Pi's disk
-// (csp-report.mjs).
+// (csp-report.mjs). /api/pi-status (pi-status.mjs) too: it is the Worker's
+// word on whether the Pi can be reached.
 //
 // /api/version is the opposite case and must stay that way: the app answers it
 // (src/app/api/version/route.ts), so it reports what the Pi runs. It is not on
@@ -72,6 +73,7 @@ import { withShelter } from "./shelter.mjs";
 import { handleTagHost } from "./tag-host.mjs";
 import { siteIsOpenForCache } from "./cache-guard.mjs";
 import { handleCspReport } from "./csp-report.mjs";
+import { handlePiStatus } from "./pi-status.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
 import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
 import { reportWriterRun, reportStage, drainLine } from "./writer-runs.mjs";
@@ -165,6 +167,9 @@ async function route(request, env, ctx) {
 
   const report = await handleCspReport(request);
   if (report) return withHeaders(report, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });
+
+  const piStatus = await handlePiStatus(request, env);
+  if (piStatus) return withHeaders(piStatus, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });
 
   // Which shelter this host belongs to, as x-shelter-id (worker/shelter.mjs). Edge-cache keys are per URL, so per host.
   // The tag host (tg.<platform domain>, worker/tag-host.mjs) carries its shelter in the path, so it sets x-shelter-id itself and must not
