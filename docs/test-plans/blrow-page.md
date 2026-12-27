@@ -16,14 +16,23 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for: each bill gets its own page holding what the list card shows.
-- [x] Files/areas touched listed: `src/app/bills/` (new `[id]`, `list/bill-card.tsx`), bill links in deposits, explorer, awaiting documents, look-alike and slip warnings, en/th dictionaries, release note
+- [x] Files/areas touched listed: `scripts/check-permission-catalogue.mjs` (one line declaring the page), `src/app/bills/` (new `[id]`, `list/bill-card.tsx`), bill links in deposits, explorer, awaiting documents, look-alike and slip warnings, en/th dictionaries, release note
 - [x] Cards affected identified: any card carrying `bills.all` can open the page; Change, Void and no invoice need `bills.correct`; admin as before; signed-out public unaffected
 - [x] Anything explicitly out of scope written down: the list's layout and speed (#blrow t2, #bslow), meter period logic, scripts
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run before the gates
-- [ ] `node scripts/gates.mjs` — pending: not run yet
+- [x] `node scripts/worktree.mjs sync` — `origin/main` already up to date
+- [ ] `node scripts/gates.mjs` — pending: CI runs the four on the head commit. The one local run failed lint (the new page was not declared in `check-permission-catalogue.mjs`); after adding it, `npm run lint` alone exited 0. The other three were not re-run, since only that script changed.
+
+```
+=== gates: typecheck exited 0 after 28s
+=== gates: lint exited 1 after 287s
+=== gates: test exited 0 after 183s
+=== gates: build exited 0 after 395s
+gates: FAILED — lint
+gates: typecheck=0 lint=1 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
