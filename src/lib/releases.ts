@@ -83,6 +83,7 @@ export const unreleased: ReleaseNote[] = [
   "The Residents page is now just the list of residents, with its search and filters, so you no longer scroll past cards to reach the animals. The cards have moved to a new menu link, Resident care, directly under Residents. It appears only if your cards open at least one of its pages.",
   { text: "System status: the Usage figures (sign-ins, records added, uploads, assistant questions) now count your own shelter only, not every shelter on the platform.", admin: true },
   { text: "Report explorer: Utility readings is now a subject. Count meter readings, or add up the units used, by month, by property, by utility (electricity, water) or by account, and open the readings behind a bar. It appears only to a login that can open Bills. The Thai wording has not been read by a Thai speaker; Lao is not yet written.", cards: ["bills"] },
+  { text: "Report explorer: a login that holds only the vaccinations or the prescriptions card can now open it (it showed No access before) and sees only the subjects its cards allow.", cards: ["view_medical", "medical_records"] },
 ];
 
 /** Newest first. */
