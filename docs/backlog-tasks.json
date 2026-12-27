@@ -2777,11 +2777,10 @@
   },
   {
    "id": "t2",
-   "text": "Answer the six questions in the vet module design (first: may the vet card mean only animals that visited the vet's clinic?), then split the build into tasks; nothing is built before that",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Split the build into tasks from Lutan's six answers (all given 2026-12-27, in this task's detail), and write the answers into the design file",
+   "state": "buildable",
    "since": "2026-12-27",
-   "detail": "docs/decisions/2026-12-27-vet-module-design.md. Recommended answers: A, 90 days, staff approve vet prescriptions, look only first, no required two-step, cancelled visits do not count."
+   "detail": "ANSWERED BY LUTAN 2026-12-27, these outrank the recommendations in docs/decisions/2026-12-27-vet-module-design.md. (1) The vet card shows only animals that have visited that vet's clinic. (2) The vet keeps seeing the animal until it is deceased, adopted or not; no 90 days. (3) A vet's prescription goes straight into the medicine rounds, no approval. (4) Look only first; adding comes later. (5) No required two-step sign-in, same as ordinary staff; look at it again before vets can add records. (6) An animal whose only visit was cancelled is not shown."
   }
  ],
  "hdfls": [
