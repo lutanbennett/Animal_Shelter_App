@@ -1,11 +1,8 @@
 import "server-only";
 import { Document, Font, Image, Page, StyleSheet, Text as PdfText, View, renderToBuffer } from "@react-pdf/renderer";
 import type { ComponentProps, ReactNode } from "react";
-import { NOTO_SANS_THAI_REGULAR } from "@/lib/archive/fonts/noto-sans-thai-regular";
-import { NOTO_SANS_THAI_BOLD } from "@/lib/archive/fonts/noto-sans-thai-bold";
+import { pdfFont } from "@/lib/content/pdf-fonts";
 import { thaiPdfText } from "@/lib/archive/fonts/thai-pdf-text";
-import { BEBAS_NEUE } from "./assets/bebas-neue";
-import { YELLOWTAIL } from "./assets/yellowtail";
 import { LCA_SEAL_PNG } from "./assets/seal";
 import { RECEIPT_LABELS_EN, formatBaht, formatReceiptDate, type ReceiptDocument, type ReceiptLabels } from "./receipt";
 
@@ -25,15 +22,23 @@ import { RECEIPT_LABELS_EN, formatBaht, formatReceiptDate, type ReceiptDocument,
  * already been sent. Bebas and Yellowtail carry fixed English labels only.
  */
 
-Font.register({
-  family: "NotoSansThai",
-  fonts: [
-    { src: NOTO_SANS_THAI_REGULAR, fontWeight: 400 },
-    { src: NOTO_SANS_THAI_BOLD, fontWeight: 700 },
-  ],
-});
-Font.register({ family: "BebasNeue", src: BEBAS_NEUE });
-Font.register({ family: "Yellowtail", src: YELLOWTAIL });
+let fontsRegistered: Promise<void> | undefined;
+function registerFonts(): Promise<void> {
+  fontsRegistered ??= (async () => {
+    const [regular, bold, bebas, yellowtail] = await Promise.all([pdfFont("notoRegular"), pdfFont("notoBold"), pdfFont("bebas"), pdfFont("yellowtail")]);
+    Font.register({
+      family: "NotoSansThai",
+      fonts: [
+        { src: regular, fontWeight: 400 },
+        { src: bold, fontWeight: 700 },
+      ],
+    });
+    Font.register({ family: "BebasNeue", src: bebas });
+    Font.register({ family: "Yellowtail", src: yellowtail });
+  })();
+  fontsRegistered.catch(() => (fontsRegistered = undefined));
+  return fontsRegistered;
+}
 Font.registerHyphenationCallback((word) => [word]);
 
 // See the resident summary: no breaks at script changes, lines break at spaces.
@@ -169,6 +174,7 @@ function ReceiptPage({ doc, labels }: { doc: ReceiptDocument; labels: ReceiptLab
 
 /** Renders one receipt to PDF bytes. */
 export async function renderReceiptPdf(doc: ReceiptDocument, labels: ReceiptLabels = RECEIPT_LABELS_EN): Promise<Uint8Array> {
+  await registerFonts();
   const buffer = await renderToBuffer(
     <Document title={`${labels.title} ${doc.number}`} author={doc.issuer.name} subject={doc.content.donorName}>
       <ReceiptPage doc={doc} labels={labels} />

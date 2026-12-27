@@ -8,13 +8,14 @@
 // re-run here, not an edit. Widths are shared out by how many roles there are.
 //
 // Thai: the font and the ำ fix are the app's own, imported, not copied —
-// src/lib/archive/fonts/ (Noto Sans Thai, embedded) and thaiPdfChildren(), the
+// public/fonts/pdf/ (Noto Sans Thai, embedded) and thaiPdfChildren(), the
 // path PR #486 fixed for the manual and archive PDFs. Every string goes through
 // the Text wrapper below, which applies it; see
 // docs/decisions/2026-10-09-thai-sara-am-in-pdfs.md for why a ำ otherwise drops
 // letters from the end of its text. Plain React.createElement, not JSX, because
 // this runs under plain node (type stripping only), not Next's compiler.
 
+import { readFileSync } from "node:fs";
 import { createRequire, register } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -316,9 +317,10 @@ function SignOffPage({ doc }) {
 
 /** The whole PDF, as bytes. `repo` is the repository root, for the font and the ำ fix. */
 export async function renderAcceptancePdf(doc, repo) {
-  const [{ NOTO_SANS_THAI_REGULAR }, { NOTO_SANS_THAI_BOLD }, { thaiPdfChildren }] = await Promise.all([
-    importSrc(repo, "src/lib/archive/fonts/noto-sans-thai-regular.ts"),
-    importSrc(repo, "src/lib/archive/fonts/noto-sans-thai-bold.ts"),
+  const ttf = (name) => `data:font/ttf;base64,${readFileSync(new URL(`../../public/fonts/pdf/${name}`, import.meta.url)).toString("base64")}`;
+  const NOTO_SANS_THAI_REGULAR = ttf("NotoSansThai-Regular.ttf");
+  const NOTO_SANS_THAI_BOLD = ttf("NotoSansThai-Bold.ttf");
+  const [{ thaiPdfChildren }] = await Promise.all([
     importSrc(repo, "src/lib/archive/fonts/thai-pdf-children.ts"),
   ]);
   checkGlyphs(doc, [NOTO_SANS_THAI_REGULAR, NOTO_SANS_THAI_BOLD]);

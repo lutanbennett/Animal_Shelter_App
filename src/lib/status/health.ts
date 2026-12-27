@@ -3,7 +3,7 @@ import { getAppEnv } from "@/lib/app-env";
 import { checkDriveConnection, getDriveClient } from "@/lib/google/drive";
 import { migrationDrift } from "@/lib/migration-drift";
 import { readAllRows } from "@/lib/residents/paging";
-import { latestRelease, unreleased } from "@/lib/releases";
+import { loadReleases } from "@/lib/content/releases";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { appUrl, platformUrl } from "@/lib/site-hosts";
 import { renderedBy } from "./runtime";
@@ -132,13 +132,15 @@ export type ReleaseFacts = {
 };
 
 /**
- * The release this build carries (src/lib/releases.ts, bundled in) and when
+ * The release this build carries (src/lib/releases.ts, built into .content/) and when
  * the Worker running it was deployed (the version_metadata binding,
  * wrangler.jsonc). Amber when the Worker's tag names a different release:
  * someone deployed without scripts/deploy.mjs, which is what tags it.
  */
 export async function checkRelease(): Promise<CheckOutcome<ReleaseFacts>> {
   const meta = workerEnv()?.CF_VERSION_METADATA;
+  const { releases, unreleased } = await loadReleases();
+  const latestRelease = releases[0];
   const facts: ReleaseFacts = {
     version: latestRelease.version,
     title: latestRelease.title,

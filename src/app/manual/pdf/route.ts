@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import manual from "@/lib/manual/en";
+import { loadManual } from "@/lib/content/manual";
 import { renderManualPdf, screenshotSrcs, type ManualCard, type ManualImages } from "@/lib/manual/manual-pdf";
 import { createClient } from "@/lib/supabase/server";
 import { cardsForTable, mayViewAll } from "@/lib/manual/for-topic";
@@ -94,6 +94,7 @@ function pdfResponse(bytes: Uint8Array, name: string) {
 }
 
 export async function GET(request: NextRequest) {
+  const manual = await loadManual();
   const params = request.nextUrl.searchParams;
   const withImages = params.get("images") !== "0";
   const supabase = await createClient();

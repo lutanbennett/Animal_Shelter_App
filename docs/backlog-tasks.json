@@ -2964,8 +2964,7 @@
   {
    "id": "t5",
    "text": "Move the manual, release notes and fonts out of the main program, and remove library parts the app does not use",
-   "state": "buildable",
-   "since": "2026-12-26"
+   "done": "2026-12-27"
   },
   {
    "id": "t6",

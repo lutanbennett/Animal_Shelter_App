@@ -49,6 +49,16 @@ function walk(dir) {
 }
 for (const d of ["src", "worker"]) walk(join(root, d));
 
+// next.config.ts leaves @vercel/og out of the build (#cfsiz t5): using next/og then throws on the Worker.
+if (hits.length && readFileSync(join(root, "next.config.ts"), "utf8").includes("compiled/@vercel/og/**")) {
+  console.error(
+    "check-next-og: the app uses next/og but next.config.ts leaves its library out of the build:\n" +
+      hits.map((h) => `  - ${h}`).join("\n") +
+      "\nRemove the outputFileTracingExcludes entry for @vercel/og first.",
+  );
+  await exitWith(1);
+}
+
 if (hits.length && behind) {
   console.error(
     `check-next-og: next ${installed} is older than ${FIXED.join(".")} and the app uses next/og:\n` +

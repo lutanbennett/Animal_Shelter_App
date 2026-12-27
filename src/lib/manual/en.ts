@@ -15,6 +15,7 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+import { manualFilter } from "./filter.ts";
 import type { Manual } from "./types";
 
 /**
@@ -45,17 +46,7 @@ const manual: Manual = {
   version: "Draft 1 · September 2026 · English only for now",
 
 
-  filter: {
-    showingMine: (count) => `Showing the ${count} topics for the cards you hold.`,
-    showEverything: "Show everything",
-    findHint:
-      "The rest are tucked away, not gone: Show everything lists them, greyed, to answer \"can I do this?\".",
-    showingEverything: "Showing everything. Topics for cards you do not hold are greyed.",
-    showOnlyMine: "Show only my cards' topics",
-    notYours: "Not part of a card you hold",
-    unassigned: "Not yet assigned to a card, so it is shown to everyone.",
-    you: "You",
-  },
+  filter: manualFilter,
 
   sections: [
     // ------------------------------------------------------------------

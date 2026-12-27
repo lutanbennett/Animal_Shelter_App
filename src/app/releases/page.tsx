@@ -7,7 +7,9 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { formatDate } from "@/lib/format";
 import { getT } from "@/lib/i18n/get-t";
 import { isNoteForReader, isNoteListed } from "@/lib/release-audience";
-import { noteText, releases, unreleased, type ReleaseNote } from "@/lib/releases";
+import { loadReleases } from "@/lib/content/releases";
+import { noteText } from "@/lib/release-note";
+import type { ReleaseNote } from "@/lib/releases";
 import { OpenReleaseFromHash } from "./OpenReleaseFromHash";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,10 +44,11 @@ type ViewNote = { text: string; mine: boolean };
  * reader's (docs/decisions.md, "Release notes by role").
  */
 export default async function ReleasesPage({ searchParams }: PageProps<"/releases">) {
-  const [{ view }, perms, { t, locale }] = await Promise.all([
+  const [{ view }, perms, { t, locale }, { releases, unreleased }] = await Promise.all([
     searchParams,
     loadPermissions(),
     getT(),
+    loadReleases(),
   ]);
   const r = t.releases;
   const appEnv = getAppEnv();

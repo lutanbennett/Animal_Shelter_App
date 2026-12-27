@@ -955,6 +955,10 @@
       "gates": "The commit shown on System status."
     },
     {
+      "name": "BUILD_CONTENT_ID",
+      "gates": "Nothing. The .content/ folder the build reads the manual and release notes from (#cfsiz t5)."
+    },
+    {
       "name": "BUILD_MIGRATIONS",
       "gates": "The migration count the build was made against, shown on System status."
     },
