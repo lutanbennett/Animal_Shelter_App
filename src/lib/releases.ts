@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Translations: cards for enclosures, appeals, ways to give, events, shop products and shop links are now headed with the record's name and can open it. The open link shows only if your cards open that record.",
   { text: "System status: the Scheduled jobs tile now also shows the job that files documents held while Google Drive was disconnected, so a failure to file is seen.", platform: true },
   "Expenses, the Tax pack and Translations open much faster. Expenses and the Tax pack show their totals first and open one month or type at a time (the Tax pack has Show every line for printing, and the downloads are unchanged); Translations shows the first 40 of each section with a link to the rest.",
   { text: "Bills list: a bill dated only by month or year now shows when that month or year falls inside the Dated from / Dated to range, and a new tick, Also show bills with no date, brings undated bills back into a dated search.", cards: ["bills"] },
