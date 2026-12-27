@@ -1,0 +1,5 @@
+# CR-08: a shelter's login list fetches only its own logins (#crshd t7)
+
+`listUsersOfShelter()` (Security and Recent changes) read every sign-in on the platform and filtered the result. It now reads the shelter's role holders from `user_roles` and asks for each by id (`getUserById`, 20 at a time). The admin API has no "list these ids" call; a database function would need a migration, which this batch did not carry. A role whose login no longer exists is skipped; any other failed lookup is reported on the page rather than shown as a shorter list.
+
+**Still reads every sign-in, on purpose (not on each screen load):** finding a login by email address, which GoTrue offers no lookup for: Add person for an address that already exists (`admin/security/actions.ts`), the emailed sign-in link (`lib/auth/sign-in-link.ts`) and the adopter invitation (`lib/adopter/invite.ts`). System status (`lib/status/usage.ts`, `countSignIns`) pages through every login when that check runs; it could use the same fetch-by-id.

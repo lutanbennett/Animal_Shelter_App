@@ -38,17 +38,31 @@ export async function listAllUsers(
  * shelter: the service role sees every shelter, and treating it as everyone's let each shelter's Admin read and act on every
  * roleless login in the project. A roleless login that asks to join has a shelter_access_requests row (join-requests.ts), and
  * that is how a shelter sees it. Roles are read in pages so the 1,000-row cap cannot drop anyone. A null shelter lists nobody.
+ *
+ * Only those logins are fetched, one getUserById() each (CR-08, #crshd t7): never listUsers(), which returns every sign-in on
+ * the platform. A role whose login no longer exists is skipped; any other failure is reported, not a shorter list.
  */
 export async function listUsersOfShelter(
   admin: SupabaseClient,
   shelterId: string | null,
 ): Promise<{ users: User[]; error?: string }> {
   if (!shelterId) return { users: [] };
-  const [all, held] = await Promise.all([listAllUsers(admin), listRoleUserIdsAt(admin, shelterId)]);
-  if (all.error) return all;
+  const held = await listRoleUserIdsAt(admin, shelterId);
   if (held.error) return { users: [], error: held.error };
-  return { users: all.users.filter((u) => held.ids.has(u.id)) };
+  const ids = [...held.ids];
+  const users: User[] = [];
+  for (let from = 0; from < ids.length; from += GET_USERS_AT_ONCE) {
+    const batch = ids.slice(from, from + GET_USERS_AT_ONCE);
+    for (const { data, error } of await Promise.all(batch.map((id) => admin.auth.admin.getUserById(id)))) {
+      if (error && error.status !== 404) return { users: [], error: error.message };
+      if (data.user) users.push(data.user);
+    }
+  }
+  return { users };
 }
+
+/** Logins asked for at once by listUsersOfShelter(). */
+const GET_USERS_AT_ONCE = 20;
 
 async function listRoleUserIdsAt(admin: SupabaseClient, shelterId: string): Promise<{ ids: Set<string>; error?: string }> {
   const ids = new Set<string>();

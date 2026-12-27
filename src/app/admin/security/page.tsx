@@ -96,9 +96,8 @@ export default async function SecurityPage() {
 
   const authUsers = authUsersResult.users;
 
-  // Who has an authenticator app set up. listUsers() leaves factors out
-  // (getUserById() has them), so ask per login — a shelter's handful, in
-  // parallel. A failed lookup shows as not set up; Reset re-checks.
+  // Who has an authenticator app set up: asked per login (a shelter's handful), in parallel. A failed lookup shows as not
+  // set up; Reset re-checks.
   const twoStepByUserId = new Map(
     await Promise.all(
       authUsers
