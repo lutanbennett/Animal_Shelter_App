@@ -343,4 +343,13 @@ background**, output redirected to a file in your scratchpad, and **wait for it*
 codes into your PR body.** Do **not** end a turn saying you are waiting to be notified: nothing will notify you. Two
 streams did exactly that on 2026-11-02 and sat idle until nudged. Reading the file is the deliverable, not running
 the command.
+
+**RUN THE GATES ONCE. AFTER A CLEAN SYNC, DO NOT RUN THEM AGAIN: PUSH AND LET CI CHECK IT.** Lutan, 2026-12-27, after
+streams re-ran all four gates up to four times each, about ten minutes a run: *"it's these reruns (sometimes up to 4
+reruns) that I'm concerned about"*. Run `gates.mjs` once, on your finished work, before you open the PR. If `main` moves
+afterwards and `worktree.mjs sync` merges it **cleanly**, and **none of the files you changed was touched by the
+merge**, push and let CI be the check: it runs the same four gates on your new head, and you may only merge once it is
+green on that head, so a fault the merge brought in still cannot reach `main`. **Re-run `gates.mjs` locally only if** you
+resolved a conflict by hand, the merge changed a file you changed, or CI goes red and you are fixing it. To see what the
+merge touched, compare `git diff --name-only HEAD@{1} HEAD` with your own `git diff --name-only origin/main...HEAD`.
 ```
