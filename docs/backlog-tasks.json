@@ -3005,9 +3005,7 @@
   {
    "id": "t1",
    "text": "Measure why the bills list and its words search are slow on production, and make both answer well inside the Worker timeout",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Lutan, 2026-12-26, editing a bill: the pen (edit) button did nothing until the page had finished loading, then worked but was really slow; his words: \"the page is loading too much information\". So the list loads too much at once, not only the words search. He timed it: well over 30 seconds before the page responded."
+   "done": "2026-12-27"
   },
   {
    "id": "t2",
@@ -3059,9 +3057,7 @@
   {
    "id": "t9",
    "text": "Stop every bills page reloading every supplier, every vet visit and every animal for the bill form",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /bills/new server 2.3-2.7 s at best and 18-21 s on 2 of 5 loads (offline page once); the same options load runs on /bills/list and /bills. File: src/lib/bills/form-options.ts (loadBillFormOptions: allRows over suppliers and bill_visit_picker)."
+   "done": "2026-12-27"
   },
   {
    "id": "t10",

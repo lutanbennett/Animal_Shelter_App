@@ -7,13 +7,16 @@ import { ActionButton } from "@/components/ActionButton";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { voidBill, type BillInput } from "./actions";
-import { BillForm, type FormOptions } from "./BillForm";
+import { BillForm } from "./BillForm";
+import { useBillOptions } from "./BillOptions";
 
 const inputClass =
   "w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
 /** Change (which also names the supplier) and Void on one bill. The page draws this only for bills.all with bills.correct. */
-export function BillActions({ options, bill, others }: { options: FormOptions; bill: BillInput; others: { id: string; label: string }[] }) {
+export function BillActions({ bill }: { bill: BillInput }) {
+  const { options, others: all } = useBillOptions();
+  const others = all.filter((o) => o.id !== bill.id);
   const { t } = useI18n();
   const c = t.bills.correct;
   const router = useRouter();
