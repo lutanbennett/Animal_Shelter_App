@@ -1395,10 +1395,9 @@
   },
   {
    "id": "t71",
-   "text": "Correct the reading on the 800 THB water bill of August 2025 (Ed's House, first meter) to what its slip says: 478 to 553, 75 units, where the system says 50. The amount is right as billed. Lutan's yes needed: it is a production change",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "SETTLED FROM THE SLIP 2026-12-27 (no. 3792): the waterworks charged 50 units at 6 and 25 at 20, 800 in all, for 0478 to 0553. July's bill had already ended at 0494, so 16 of those units were billed twice, about 320 THB at the higher rate. || READ ON PRODUCTION 2026-12-26: the other fixes are in. The two doubles (222 and 10 THB) now cover August 2026, the 5,000 THB water-pumping line is on a property with no meter account, and no reading of 996 is left."
+   "text": "Settle the 800 THB water bill of August 2025 (Ed's House, first meter) and correct its reading",
+   "detail": "CORRECTED ON PRODUCTION 2026-12-27 with Lutan's yes and read back: 478 to 553, 75 units. The amount was right. || SETTLED FROM THE SLIP 2026-12-27 (no. 3792): the waterworks charged 50 units at 6 and 25 at 20, 800 in all, for 0478 to 0553. July's bill had already ended at 0494, so 16 of those units were billed twice, about 320 THB at the higher rate. || READ ON PRODUCTION 2026-12-26: the other fixes are in. The two doubles (222 and 10 THB) now cover August 2026, the 5,000 THB water-pumping line is on a property with no meter account, and no reading of 996 is left.",
+   "done": "2026-12-27"
   },
   {
    "id": "t69",
@@ -2783,19 +2782,6 @@
    "by": "lutan",
    "since": "2026-12-27",
    "detail": "docs/decisions/2026-12-27-vet-module-design.md. Recommended answers: A, 90 days, staff approve vet prescriptions, look only first, no required two-step, cancelled visits do not count."
-  }
- ],
- "trnam": [
-  {
-   "id": "t1",
-   "text": "Never show a code as a heading on the Translations page: with no record name, show the text to be translated",
-   "done": "2026-12-26"
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "text": "Migration: give all six kinds their record name (such as Enclosure 5 (Hallway)) and a link to open it, with a check that fails when a new kind has no name",
-   "since": "2026-12-25"
   }
  ],
  "hdfls": [

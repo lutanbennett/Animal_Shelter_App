@@ -36,6 +36,8 @@ export type TranslationQueueRow = TranslationRow & {
   tier: "reviewed" | "machine";
   record_label: string | null;
   record_path: string | null;
+  /** record_path when this login's cards open it (record-access.ts); set by the page. */
+  record_link?: string | null;
 };
 
 /**
