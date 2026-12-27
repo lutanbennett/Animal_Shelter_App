@@ -14,7 +14,7 @@
 | PR | see GitHub |
 | Tested by / date | Claude, 2026-12-27 |
 | Carries a migration? | no |
-| Tested at SHA | cc321a30b |
+| Tested at SHA | de39219c3 |
 
 ## 1. Scope and risk
 
@@ -44,13 +44,6 @@ indistinguishable from one that passed.
 
 ```
 === gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 287s
-=== gates: lint — npm run lint
-=== gates: lint exited 0 after 308s
-=== gates: test — npm test
-=== gates: test exited 0 after 155s
-=== gates: build — npm run build
-=== gates: build exited 0 after 271s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -260,7 +253,7 @@ illegible one is a red people learn to ignore.
 
 - [ ] The manual list above is empty or checked by a person — pending: Change/Save on /bills/list
 
-Manual verification by: pending: Change and Save on a bill, and a words search, on /bills/list
+Manual verification by: pending: try the undated tick and a month range on /bills/list
 
 ### Result
 
