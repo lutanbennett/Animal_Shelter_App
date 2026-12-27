@@ -43,14 +43,10 @@ indistinguishable from one that passed.
 - [x] gates, closing lines pasted below, run in this worktree:
 
 ```
-=== gates: typecheck — npm run typecheck
-=== gates: typecheck exited 0 after 287s
-=== gates: lint — npm run lint
-=== gates: lint exited 0 after 308s
-=== gates: test — npm test
-=== gates: test exited 0 after 155s
-=== gates: build — npm run build
-=== gates: build exited 0 after 271s
+=== gates: typecheck exited 0 after 183s
+=== gates: lint exited 0 after 554s
+=== gates: test exited 0 after 277s
+=== gates: build exited 0 after 597s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
