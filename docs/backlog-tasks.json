@@ -2847,22 +2847,6 @@
    "detail": "Planner timing on production 2026-12-27, one round, read only, from Lutan's Chrome. /weight/new and /website-updates gave no answer in 60 s; /upcoming-visits offline page at 40 s; /text/approve, /suppliers, /uploads/waiting offline page at 20 s (the Worker timeout). They were the LAST six in the run, in a row, so may be one stall. The Pi was idle throughout (load 0.00) and answered locally at once; cloudflared logged context canceled; the site recovered on its own within minutes. So the hold-up sits between Cloudflare and the Pi, as in t1. Slow but loaded, same run: /management/cashflow 13 s; /bills/list 9 s, 2.1 MB; /management/clinics 8 s; /management/diets 5 s; /management/tax-pack 5 s, 2 MB; /admin/status 4.4 s; /bills/import 3.9 s; /home 3.5 s; /management/expenses 3.3 s, 2.5 MB; /management/files 3.4 s; most other pages under 2 s. Rough figures: one round, full table not kept (the tab froze on read-back). First step: re-time those six alone, at a quiet hour."
   }
  ],
- "pirdo": [
-  {
-   "id": "t1",
-   "text": "Remove the browser-side offline banner (OfflineBanner in the root layout): it flashes on login and on the public site when nothing is wrong; #ofbnr was ticked but the flash remains",
-   "state": "stream",
-   "since": "2026-12-27",
-   "detail": "Being built 2026-12-27 in the stream pirdo-readonly."
-  },
-  {
-   "id": "t2",
-   "text": "When the app loses its connection to the Pi, show signed-in users an offline, read-only notice and turn every save off with that same message, instead of a timeout or error 1102",
-   "state": "stream",
-   "since": "2026-12-27",
-   "detail": "Being built 2026-12-27 in the stream pirdo-readonly."
-  }
- ],
  "lngav": [
   {
    "id": "t1",
