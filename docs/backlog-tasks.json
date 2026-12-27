@@ -2990,5 +2990,46 @@
    "blockedBy": "blrow.t1",
    "detail": "Search, filters, paging and download stay as they are. The list then needs far less from the database and sends the browser less (no form options, readings or photo details): measure before and after, #bslow has the earlier figures. The filters are already in the address, so going back keeps them if the row is a plain link."
   }
+ ],
+ "rcsim": [
+  {
+   "id": "t1",
+   "text": "Save what we learned: read the loaded receipts once more in a Claude session, and store each one's text, phone numbers and shop names so they can be searched. Add the clues that identify each supplier",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "Needs a place to store it, so a migration first: per shelter, read only by whoever may read the bill. The reading suits spare Claude usage and uses no Cloudflare allowance. The text goes into production's database and never into the repository, which is public. Leave bank slips and salary slips out. supplier_payees (0573) holds the names on bank slips and is empty (#slgap t2); suppliers and supplier_locations already hold phones. Mark each value as read by a model, so a re-run cannot overwrite what a person typed."
+  },
+  {
+   "id": "t2",
+   "text": "Build the search: given a new receipt's text, find the most similar ones and suggest up to three suppliers, the bill type and the usual split",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "rcsim.t1",
+   "detail": "An exact phone number is the strongest clue, then the shop's names, then the words on it. No model is needed for this step. Likeness by picture alone, for receipts with no name or number, can come with the machine (#z04wr). A shelter only ever searches its own receipts."
+  },
+  {
+   "id": "t3",
+   "text": "Test it on 200 loaded bills with the answers hidden, and record how often the first suggestion is right",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "rcsim.t2",
+   "detail": "Pick them across suppliers, not only the most common ones, and say separately how the receipts with no name do."
+  },
+  {
+   "id": "t4",
+   "text": "Show the suggestions on the bill form with the matching receipts beside them. Nothing is saved until the person confirms. Done when a new receipt photo brings up its supplier and the receipts like it",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "z04wr.t11",
+   "detail": "Waits for a model that can read photos. The model fills the same form a person uses, and has no way of saving of its own. The manual way stays."
+  },
+  {
+   "id": "t5",
+   "text": "Let it fill in the supplier by itself only once it is more than 90% right",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "rcsim.t4",
+   "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he agreed for this too. Measured on real new receipts, not only on t3's test."
+  }
  ]
 }
