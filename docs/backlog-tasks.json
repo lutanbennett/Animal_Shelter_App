@@ -2807,7 +2807,7 @@
    "state": "buildable",
    "since": "2026-12-23",
    "text": "Add more subjects, one at a time, each with its own approved list and the card it asks",
-   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5). Vaccinations (immunization_records; 2026-12-26, migration 0640, branch claude/xprpt-subject-8; taken because medications were already the prescriptions subject). Utility readings (meter_readings; 2026-12-26, migration 0642, branch claude/xprpt-subject-9; asks bills.all). Repayments to people (bill_remittances; 2026-12-27, migration 0644, branch claude/xprpt-subject-10; asks bills.reimburse, added to the /management/explorer anyOf by PR #2847). Procedures (procedures; 2026-12-27, migration 0645, branch claude/xprpt-subject-11; asks medical.procedures)."
+   "detail": "Subjects landed: blood tests (2026-12-24, migration 0624), deliveries (2026-12-24, migration 0628), donations (2026-12-25, migration 0631, PR #2762). More subjects remain, one at a time. Adoptions and fosters (placement_history; 2026-12-25, migration 0636, branch claude/xprpt-subject-5). Vaccinations (immunization_records; 2026-12-26, migration 0640, branch claude/xprpt-subject-8; taken because medications were already the prescriptions subject). Utility readings (meter_readings; 2026-12-26, migration 0642, branch claude/xprpt-subject-9; asks bills.all). Repayments to people (bill_remittances; 2026-12-27, migration 0644, branch claude/xprpt-subject-10; asks bills.reimburse, added to the /management/explorer anyOf by PR #2847). Procedures (procedures; 2026-12-27, migration 0645, branch claude/xprpt-subject-11; asks medical.procedures). Hospital stays (placement_history SendToHospital; 2026-12-27, migration 0646, branch claude/xprpt-subject-12; asks resident.record)."
   }
  ],
  "vtmod": [
@@ -2970,14 +2970,12 @@
   {
    "id": "t6",
    "text": "Write down how PDFs and exports would move to their own small program behind the same address. Build it only if the app passes 56 MB",
-   "state": "buildable",
-   "since": "2026-12-26"
+   "done": "2026-12-27"
   },
   {
    "id": "t7",
    "text": "Make the deploy size meter read the size AFTER the shrink step: since #2832 it reads wrangler's first dry run, which is the old, larger figure, so every deploy warns wrongly",
-   "state": "buildable",
-   "since": "2026-12-26",
+   "done": "2026-12-27",
    "detail": "Added with Lutan's yes 2026-12-26. #2831 (cfsiz-meter) reads Total Upload from the wrangler dry run in scripts/deploy.mjs; #2832 (cfsiz-letters) then shrinks that bundle with scripts/lib/shrink-worker.mjs and uploads with --no-bundle, so the real figure is the second wrangler call's (about 36,949 KiB against 49,170 before). Read it from there, or measure the shrunk file. Prove it on a test deploy."
   }
  ],
