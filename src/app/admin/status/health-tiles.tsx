@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { backupTileCase } from "@/lib/status/backup-tile";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { getT } from "@/lib/i18n/get-t";

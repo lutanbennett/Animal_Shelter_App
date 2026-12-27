@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { CopyTagLink } from "@/components/CopyTagLink";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS, ENCLOSURE_ICONS } from "@/components/hub-icons";

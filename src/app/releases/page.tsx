@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ChevronRight } from "lucide-react";
 import { getAppEnv } from "@/lib/app-env";
 import { can, entersApp } from "@/lib/permissions/can";

@@ -1,6 +1,6 @@
 import { canTagNote } from "@/lib/note-tags/can";
 import { requirePermission } from "@/lib/permissions/require";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";

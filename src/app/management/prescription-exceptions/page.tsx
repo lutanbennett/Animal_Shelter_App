@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { formatDate, todayIso } from "@/lib/format";

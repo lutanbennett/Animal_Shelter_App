@@ -1,5 +1,5 @@
 import { ActionButton } from "@/components/ActionButton";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";

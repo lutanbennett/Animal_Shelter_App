@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { HomeRole } from "@/lib/home/roles";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr } from "@/lib/i18n/labels";

@@ -4,7 +4,7 @@ import { labelIn } from "@/lib/i18n/labels";
 import type { Payee } from "@/lib/bills/payer";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { CalendarClock, UserRound } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";

@@ -1,7 +1,7 @@
 "use client";
 
 import { labelIn, type Labels } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Download, PawPrint, Pencil } from "lucide-react";

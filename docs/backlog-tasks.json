@@ -3017,8 +3017,7 @@
   {
    "id": "t3",
    "text": "Bills list date filter: show bills with only a month or year when that period falls in the range, and give undated bills a way to be found (they never appear once a date is set)",
-   "state": "buildable",
-   "since": "2026-12-26",
+   "done": "2026-12-27",
    "detail": "Lutan, 2026-12-26: searched Petrol Stations with June to August 2026 and the July 2026 month-only bill did not show; \"I'm concerned that it's too hard to find things\". Cause: src/app/bills/list/page.tsx filters from/to on bill_date only (lines 110-111), and a month or year bill has bill_date null with bill_period set (date_precision, 0526)."
   },
   {
@@ -3043,9 +3042,8 @@
   {
    "id": "t7",
    "text": "Stop every page view fetching 15 to 23 other pages in the background; from the Bills inbox that includes three heavy pages at 7 to 9 seconds each",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. Watched on test: /operations 15 of 47 requests, /bills/vet-costs 17 of 52, /bills 23 of 65 were fetches of other pages (links fetched ahead of a click). From /bills: /bills/list 9.1 s, /bills/utilities 8.7 s, /bills/new 7.4 s. A page loaded straight after the inbox showed the offline page 3 times out of 3. No link in src sets prefetch. Files: src/app/NavLinks.tsx (the menu), src/app/bills/page.tsx."
+   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. Watched on test: /operations 15 of 47 requests, /bills/vet-costs 17 of 52, /bills 23 of 65 were fetches of other pages (links fetched ahead of a click). From /bills: /bills/list 9.1 s, /bills/utilities 8.7 s, /bills/new 7.4 s. A page loaded straight after the inbox showed the offline page 3 times out of 3. No link in src sets prefetch. Files: src/app/NavLinks.tsx (the menu), src/app/bills/page.tsx.",
+   "done": "2026-12-27"
   },
   {
    "id": "t8",

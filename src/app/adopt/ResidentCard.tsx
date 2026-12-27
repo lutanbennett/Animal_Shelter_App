@@ -1,5 +1,5 @@
 import { labelIn, type Labels } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AvailableBadge } from "@/components/AvailableBadge";
 import { EmptyPhoto } from "@/components/EmptyPhoto";
 import { PublicPhoto } from "@/components/PublicPhoto";

@@ -8,7 +8,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Check } from "lucide-react";
 import { updateResident } from "./actions";
 import { driveImageUrl, isMedicalFolder } from "@/lib/google/drive-client";

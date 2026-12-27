@@ -1,6 +1,6 @@
 import { requireFullResident } from "@/lib/residents/who-and-where";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { canTagNote } from "@/lib/note-tags/can";

@@ -1,7 +1,7 @@
 "use client";
 import { intlTag } from "@/lib/format";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Pencil } from "lucide-react";

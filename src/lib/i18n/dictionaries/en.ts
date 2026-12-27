@@ -5079,6 +5079,7 @@ const en = {
       filterAnySupplier: "Any supplier",
       filterFrom: "Dated from",
       filterTo: "Dated to",
+      filterUndated: "Also show bills with no date",
       filterMin: "Amount from",
       filterMax: "Amount up to",
       filterAnimal: "Animal",

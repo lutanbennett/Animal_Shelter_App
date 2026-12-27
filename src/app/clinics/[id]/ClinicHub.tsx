@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type MouseEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { StatCard, type StatCardTone } from "@/components/StatCard";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";

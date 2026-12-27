@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { TextApprovalBar } from "@/components/TextApprovalBar";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";

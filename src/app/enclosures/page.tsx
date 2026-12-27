@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { occupancyLevel } from "@/lib/enclosures/occupancy";
 import { parseEnclosureSort } from "@/lib/enclosures/sort";
 import { byShelterOrder, inShelterOrder, natural } from "@/lib/enclosures/order";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { readZonePick, tidiedQuery, zoneIdsOf } from "@/lib/enclosures/place";
 import { getTagOrigin } from "@/lib/tags/origin";

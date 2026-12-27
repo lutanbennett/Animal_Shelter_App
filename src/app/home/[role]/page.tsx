@@ -10,7 +10,7 @@ import { countPhotosWaiting } from "@/lib/photos/approval";
 import { getT } from "@/lib/i18n/get-t";
 import { HomeTiles } from "@/components/HomeTiles";
 import { HomeSwitch } from "@/components/HomeSwitch";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { labelOr } from "@/lib/i18n/labels";
 
 /**

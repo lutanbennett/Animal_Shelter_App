@@ -1,6 +1,6 @@
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { requireFullResident } from "@/lib/residents/who-and-where";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { notFound } from "next/navigation";

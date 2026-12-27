@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { linkErrorFromHash, type LinkErrorKind } from "@/lib/auth/link-error";
 import { useKeptForm } from "@/lib/use-kept-form";

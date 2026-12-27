@@ -4,7 +4,7 @@ import { loadTagsForNote } from "@/lib/note-tags/sync";
 import { requirePermission } from "@/lib/permissions/require";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";

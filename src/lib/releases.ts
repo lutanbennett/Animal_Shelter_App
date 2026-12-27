@@ -77,6 +77,8 @@ export const noteCards = (note: ReleaseNote): CardKey[] | undefined =>
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "Expenses, the Tax pack and Translations open much faster. Expenses and the Tax pack show their totals first and open one month or type at a time (the Tax pack has Show every line for printing, and the downloads are unchanged); Translations shows the first 40 of each section with a link to the rest.",
+  { text: "Bills list: a bill dated only by month or year now shows when that month or year falls inside the Dated from / Dated to range, and a new tick, Also show bills with no date, brings undated bills back into a dated search.", cards: ["bills"] },
+  "Pages open faster and are less likely to time out: links no longer load other pages in the background while you read the one you are on.",
   { text: "The bills list and the Add a bill page open much faster, and the Change button on a bill responds at once. The list now shows 50 bills a page (use Next and Previous), and the words search no longer slows the page. The visit picker offers the 300 newest vet visits plus any a bill already names.", cards: ["bills"] },
   "The Residents page is now just the list of residents, with its search and filters, so you no longer scroll past cards to reach the animals. The cards have moved to a new menu link, Resident care, directly under Residents. It appears only if your cards open at least one of its pages.",
   { text: "System status: the Usage figures (sign-ins, records added, uploads, assistant questions) now count your own shelter only, not every shelter on the platform.", admin: true },
