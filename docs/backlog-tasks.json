@@ -1397,11 +1397,10 @@
   },
   {
    "id": "t70",
-   "text": "Finish the last 7 held-back bills (sheet bills 179, 187, 384, 482, 900, 943 and 1076), after the known payment slips have been aligned to the existing data and only a small number of slips remain",
-   "state": "event",
-   "since": "2026-12-25",
-   "detail": "2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
-   "blockedBy": "slgap.t11"
+   "text": "Enter the last two held-back bills: 482 once the Director says which dog it was for, and 187 once its clinic is settled",
+   "state": "director",
+   "since": "2026-12-27",
+   "detail": "2026-12-27, SECOND ROUND: sheet bills 179, 384, 900, 943 and 1076 loaded on production with their photos, and the bank slips for 900 and 943. LEFT: 482 (13 Nov 2025, 7,000 THB, Siri by its bank slip of 14 Nov): the receipt says Som(Dang), clinic number 251110002, and includes a euthanasia. Lutan holds no deceased Som, so he will ask the Director; Dang 1 (R-0043) and Dang 2 (R-0074) both have completed visits on 8 Dec 2025, so it is neither. 187 (31 Jan 2025, 1,350 THB, pet Pizza): the sheet says Happy Animal Hospital, but its layout and numbering (250131003) match the Siri receipt on 482. || 2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo."
   },
   {
    "id": "t71",
