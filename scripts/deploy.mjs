@@ -242,13 +242,15 @@ function wrangler(args, opts = {}) {
     for (let retriesDone = 0; ; retriesDone++) {
       const traceFile = join(dir, `attempt-${retriesDone}.log`);
       const r = spawnSync(process.execPath, ["--require", trace, WRANGLER, ...args], {
-        stdio: opts.input ? ["pipe", "inherit", "inherit"] : "inherit",
+        stdio: opts.input ? ["pipe", "inherit", "inherit"] : opts.capture ? ["ignore", "pipe", "inherit"] : "inherit",
+        ...(opts.capture ? { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 } : {}),
         ...opts,
         env: { ...process.env, ...cfAuth(), ...(opts.env ?? {}), DEPLOY_NET_TRACE_FILE: traceFile },
       });
+      if (opts.capture && r.stdout) process.stdout.write(r.stdout);
       if (r.status === 0) {
         if (retriesDone) console.log(`deploy: DNS-RETRY: \`${cmd}\` succeeded on retry ${retriesDone} of ${DNS_RETRY_MAX}. Note it in the release record (#dnsgp).`);
-        return;
+        return opts.capture ? r.stdout : undefined;
       }
       let traceText = "";
       try {
@@ -603,11 +605,6 @@ if (!skipBuild) {
   else if (approvedHead) console.log(`deploy: HEAD moved ${approvedHead.slice(0, 12)} -> ${head.slice(0, 12)} during the build, documents only, tree clean: carrying on.`);
 }
 
-if (pushSecrets) {
-  const secrets = Object.fromEntries(secretNames.map((k) => [k, env[k]]));
-  wrangler(["secret", "bulk", "--env", envName], { input: JSON.stringify(secrets) });
-}
-
 // #cfsiz t1: let Wrangler bundle (dry run), re-print that bundle in utf8 without spare spacing, then
 // upload the re-printed file as it is. Same config and bindings; only the bundle's text differs.
 const shrunkDir = join(process.cwd(), ".open-next", "worker-shrunk");
@@ -617,7 +614,33 @@ wrangler([...deployArgs, "--dry-run", "--outdir", shrunkDir]);
   const r = await shrinkWorker(join(shrunkDir, "index.js"));
   console.log(`deploy: worker bundle re-printed: ${(r.before / 1024).toFixed(0)} KiB -> ${(r.after / 1024).toFixed(0)} KiB`);
 }
-wrangler(["deploy", join(shrunkDir, "index.js"), "--no-bundle", ...deployArgs.slice(1)]);
+const uploadArgs = ["deploy", join(shrunkDir, "index.js"), "--no-bundle", ...deployArgs.slice(1)];
+
+// #cfsiz t3/t7: the size meter. Read from a dry run of the upload itself, so it is the SHRUNK size
+// Cloudflare is measured against, not Wrangler's first bundle. Before the secret push, so a stop
+// leaves nothing uploaded. docs/decisions/2026-12-27-size-meter-reads-the-upload.md
+const sizesFile = join(process.cwd(), ".local", "deploy-sizes.json");
+const sizeKib = parseTotalUpload(wrangler([...uploadArgs, "--dry-run"], { capture: true }));
+if (sizeKib === null) {
+  console.warn("deploy: could not read Wrangler's Total Upload, so no size to show. Carrying on.");
+} else {
+  const report = sizeReport({
+    kib: sizeKib,
+    previous: lastFor(readHistory(sizesFile), envName),
+    growers: biggestFiles(shrunkDir),
+    allowLarge,
+  });
+  for (const line of report.lines) console.log(line);
+  if (report.stop) bail(2);
+}
+
+if (pushSecrets) {
+  const secrets = Object.fromEntries(secretNames.map((k) => [k, env[k]]));
+  wrangler(["secret", "bulk", "--env", envName], { input: JSON.stringify(secrets) });
+}
+
+wrangler(uploadArgs);
+if (sizeKib !== null) record(sizesFile, { env: envName, kib: sizeKib, when: new Date().toISOString().slice(0, 10), version: latestRelease.version });
 
 await announce();
 
