@@ -2,16 +2,17 @@ import en, { type Dictionary } from "./en";
 import { loFlat, loFns } from "./lo-areas";
 import { resolvePath } from "./lo-areas/resolve";
 
-// LAO (#mulng t10). A MACHINE DRAFT: no Lao speaker has read it. Covers the common controls, the header, the
-// navigation, the hub titles and one whole area (Log Weight). Every key not written here falls back to the English
-// text, so a screen never shows a missing key. Strings that are functions (they take a name or a count) are not
-// translated yet and stay English. What is left is task #mulng.t13 on the backlog.
+// LAO (#mulng t10, finished by t13 on 2026-12-27). A MACHINE DRAFT: no Lao speaker has read it. This file holds the
+// common controls, the header, the navigation, the hub titles and Log Weight; every other phrase is in lo-areas/, as
+// flat dotted paths. Since 2026-12-27 every phrase and every function in en.ts has Lao. A phrase added to en.ts later
+// and not written here still falls back to the English text, so a screen never shows a missing key.
 type DeepPartial<T> = T extends (...a: never[]) => unknown ? T : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T;
 
 function overlay<T>(base: T, over: DeepPartial<T> | undefined): T {
   if (over === undefined || over === null) return base;
-  if (typeof base !== "object" || base === null || Array.isArray(base)) return over as T;
-  const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  // An array stays an array: a flat path names an entry by its number (privacy.sections.0.heading).
+  if (typeof base !== "object" || base === null || typeof over !== "object") return over as T;
+  const out = (Array.isArray(base) ? [...base] : { ...(base as Record<string, unknown>) }) as Record<string, unknown>;
   for (const [k, v] of Object.entries(over as Record<string, unknown>)) {
     out[k] = overlay((base as Record<string, unknown>)[k], v as never);
   }
