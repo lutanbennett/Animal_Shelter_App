@@ -38,8 +38,24 @@ async function loadOpenDeposits(supabase: SupabaseClient): Promise<{ id: string;
   return (bills ?? []).map((b) => ({ id: b.id, supplierId: b.supplier_id ?? "", date: b.bill_date ?? b.bill_period ?? "", balance: Math.round((balance.get(b.id) ?? 0) * 100) / 100 }));
 }
 
+type VisitRow = { id: string; resident_id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels };
+async function loadVisitRows(supabase: SupabaseClient, includeIds: string[]): Promise<VisitRow[]> {
+  const ids = [...new Set(includeIds.filter(Boolean))];
+  const [recent, named] = await Promise.all([
+    supabase.rpc("bill_visit_picker").range(0, VISIT_LIMIT - 1),
+    ids.length ? supabase.rpc("bill_visit_picker").in("id", ids) : Promise.resolve({ data: [] as unknown[], error: null }),
+  ]);
+  if (recent.error) throw new Error(recent.error.message);
+  const rows = (recent.data ?? []) as VisitRow[];
+  const seen = new Set(rows.map((v) => v.id));
+  return [...rows, ...((named.data ?? []) as VisitRow[]).filter((v) => !seen.has(v.id))];
+}
+
 /** Everything the bill form picks from. Only for a page that has asked bills.all, whose reads these are. */
-export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permissions | null, locale: Locale): Promise<{ options: FormOptions; error: string | null }> {
+/** Visits offered: the newest VISIT_LIMIT, plus any named in `includeVisitIds` (a bill's own visits, a visit arrived from). Reading every visit made every bills page slow (#bslow t9). */
+export const VISIT_LIMIT = 300;
+
+export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permissions | null, locale: Locale, includeVisitIds: string[] = []): Promise<{ options: FormOptions; error: string | null }> {
   const [kinds, suppliers, declaredResult, placesResult, accountsResult, residentsResult, jobsResult, visitRows, payeesResult, me] = await Promise.all([
     supabase.from("bill_kinds").select("id, key, label, labels, parent_id, behaviour, vat_rule, archived_at").order("sort").returns<{ id: string; key: string; label: string; labels: Labels; parent_id: string | null; behaviour: KindRoute; vat_rule: string; archived_at: string | null }[]>(),
     allRows<{ id: string; name: string; is_vet: boolean }>((from, to) => supabase.from("suppliers").select("id, name, is_vet").order("name").order("id").range(from, to)),
@@ -50,7 +66,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
     can(perms, "maintenance.job_picker")
       ? supabase.from("maintenance_job_picker").select("id, job_code, title").order("updated_at", { ascending: false }).limit(100).returns<{ id: string; job_code: string; title: string }[]>()
       : Promise.resolve({ data: [] as { id: string; job_code: string; title: string }[], error: null }),
-    allRows<{ id: string; resident_id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels }>((from, to) => supabase.rpc("bill_visit_picker").range(from, to)),
+    loadVisitRows(supabase, includeVisitIds),
     loadPayees(supabase),
     supabase.auth.getUser(),
   ]);

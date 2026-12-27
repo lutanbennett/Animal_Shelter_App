@@ -13,7 +13,7 @@ export default async function NewBillPage({ searchParams }: { searchParams: Prom
   const { supabase, perms } = await requirePermission("bills.all");
   const { t, locale } = await getT();
   const b = t.bills.entry;
-  const form = await loadBillFormOptions(supabase, perms, locale);
+  const form = await loadBillFormOptions(supabase, perms, locale, query.visit ? [query.visit] : []);
   const options = form.options;
   // A visit a bill may not name (cancelled, another shelter's, a wrong address) leaves the ordinary empty form.
   const fromVisit = options.visits.some((v) => v.id === query.visit) ? query.visit : undefined;
