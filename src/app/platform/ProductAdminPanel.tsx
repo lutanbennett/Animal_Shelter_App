@@ -3,6 +3,7 @@
 import Link from "@/components/Link";
 import { useEffect, useState, useTransition } from "react";
 import { DateInput } from "@/components/DateInput";
+import { isoToDmy } from "@/lib/date-input";
 import { ActionButton } from "@/components/ActionButton";
 import { lineLink } from "@/lib/site/content";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
@@ -32,6 +33,7 @@ import {
   setShelterAccountHolder,
   setShelterArchived,
   setShelterTrial,
+  setShelterPaidUntil,
   retireTrialShelter,
   countTrialSampleWipe,
   wipeTrialSample,
@@ -113,6 +115,8 @@ export type ShelterRow = {
   is_trial?: boolean | null;
   trial_started_at?: string | null;
   trial_ends_at?: string | null;
+  // 0641 (#pdunt): read beside the shelters by product_admin_shelter_paid_until() and merged in the page. Blank is null. Decides nothing.
+  paid_until?: string | null;
   // 0460 (#rcptn): the stored receipt series and what is printed on receipts, so the receipts form can be
   // prefilled and send the series back unchanged. Absent on a database before 0460.
   receipt_series?: string | null;
@@ -271,6 +275,7 @@ export function ProductAdminPanel({
   const [trialDrafts, setTrialDrafts] = useState<Record<string, string>>({});
   // A week from when the console opened: worked out once, not on every draw (render must be pure).
   const [weekOut] = useState(() => new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  const [paidDrafts, setPaidDrafts] = useState<Record<string, string>>({});
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
   const [nameDrafts, setNameDrafts] =useState<Record<string, { full: string; short: string }>>({});
   const [tab, setTab] = useState<TabKey>("summary");
@@ -427,6 +432,21 @@ export function ProductAdminPanel({
         {note(`google:${s.id}`)}
       </div>
     );
+
+  /** Set, change or clear (null) the paid-until date (#pdunt). The draft is dropped on success so the box shows what was stored. */
+  const savePaid = (s: ShelterRow, day: string | null) => {
+    startTransition(async () => {
+      const r = await call((id) => setShelterPaidUntil(s.id, day, id));
+      say(`paid:${s.id}`, r.ok, r.ok ? (day ? p.paidUntilSaved : p.paidUntilCleared) : (r.error ?? ""));
+      if (r.ok) setPaidDrafts((d) => { const n = { ...d }; delete n[s.id]; return n; });
+    });
+  };
+  const paidRow = (s: ShelterRow) => (
+    <div className="flex flex-wrap gap-x-2 text-sm">
+      <dt className="text-muted">{p.paidUntilLabel}</dt>
+      <dd className="text-foreground">{s.paid_until ? isoToDmy(s.paid_until) : "—"}</dd>
+    </div>
+  );
 
   /** The trial's end date as a calendar day: the saved one, else a week from today (his "7 day" trial). */
   const trialDay = (s: ShelterRow) =>
@@ -684,6 +704,7 @@ export function ProductAdminPanel({
         {st === "closed" ? (
           <>
             <p className="text-sm text-muted">{p.closedCardNote}</p>
+            <dl>{paidRow(s)}</dl>
             {canWrite && (
               <div>
                 <ActionButton icon={ACTION_ICONS.add} variant="primary" compact disabled={pending} onClick={() => setArchived(s, false)}>
@@ -735,6 +756,7 @@ export function ProductAdminPanel({
                 <dt className="text-muted">{p.accountHolderLabel}</dt>
                 <dd className="text-foreground">{holder || p.noAccountHolder}</dd>
               </div>
+              {paidRow(s)}
             </dl>
             <div>
               <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact onClick={() => {
@@ -910,6 +932,41 @@ export function ProductAdminPanel({
                 </li>
               </ul>
             </section>
+            )}
+
+            {tab === "summary" && (
+              <form
+                className={`${section} max-w-xl`}
+                onSubmit={(ev) => {
+                  ev.preventDefault();
+                  const day = paidDrafts[s.id] ?? s.paid_until ?? "";
+                  if (day) savePaid(s, day);
+                }}
+              >
+                <h3 className={h4}>{p.paidUntilLabel}</h3>
+                <span className="max-w-prose text-xs text-muted">{p.paidUntilNote}</span>
+                {canWrite ? (
+                  <>
+                    <label className="flex flex-col gap-1 text-sm">
+                      {p.paidUntilLabel}
+                      <DateInput key={s.id} value={paidDrafts[s.id] ?? s.paid_until ?? ""} onChange={(e) => setPaidDrafts((d) => ({ ...d, [s.id]: e.target.value }))} className={input} />
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact type="submit" disabled={pending || !(paidDrafts[s.id] ?? s.paid_until)}>
+                        {p.paidUntilSave}
+                      </ActionButton>
+                      {s.paid_until && (
+                        <ActionButton icon={ACTION_ICONS.delete} variant="secondary" compact disabled={pending} onClick={() => savePaid(s, null)}>
+                          {p.paidUntilClear}
+                        </ActionButton>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <dl>{paidRow(s)}</dl>
+                )}
+                {note(`paid:${s.id}`)}
+              </form>
             )}
 
             {tab === "summary" && store && (

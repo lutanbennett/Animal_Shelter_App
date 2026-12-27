@@ -46,7 +46,7 @@ export default async function PlatformPage() {
     );
   }
 
-  const [shelters, people, twoStep, database, enquiries, mine, storage, regions, countries] = await Promise.all([
+  const [shelters, people, twoStep, database, enquiries, mine, storage, regions, countries, paid] = await Promise.all([
     supabase.rpc("product_admin_shelters"),
     supabase.rpc("product_admin_people"),
     hasTwoStep(),
@@ -61,9 +61,13 @@ export default async function PlatformPage() {
     supabase.rpc("product_admin_storage"),
     supabase.rpc("product_admin_shelter_regions"),
     supabase.rpc("product_admin_countries"),
+    // #pdunt: the paid-until date per shelter (0641). Empty for anyone but a product administrator; it decides nothing.
+    supabase.rpc("product_admin_shelter_paid_until"),
   ]);
   // A failed read must not draw an empty console (CR-30).
-  for (const r of [enquiries, shelters, mine, storage, regions, countries, people]) if (r.error) throw new Error(r.error.message);
+  for (const r of [enquiries, shelters, mine, storage, regions, countries, people, paid]) if (r.error) throw new Error(r.error.message);
+
+  const paidUntil = new Map(((paid.data ?? []) as { shelter_id: string; paid_until: string }[]).map((r) => [r.shelter_id, r.paid_until]));
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -79,7 +83,7 @@ export default async function PlatformPage() {
       </div>
       <ProductAdminPanel
         enquiries={(enquiries.data ?? []) as EnquiryRow[]}
-        shelters={(shelters.data ?? []) as ShelterRow[]}
+        shelters={((shelters.data ?? []) as ShelterRow[]).map((s) => ({ ...s, paid_until: paidUntil.get(s.id) ?? null }))}
         regions={(regions.data ?? []) as RegionRow[]}
         countries={(countries.data ?? []) as CountryRow[]}
         storage={(storage.data ?? []) as StorageRow[]}

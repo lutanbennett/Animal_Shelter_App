@@ -744,6 +744,29 @@ export async function clearShelterGoogle(shelterId: string, requestId: string | 
 }
 
 /**
+ * Set, change or clear (null) a shelter's paid-until date (#pdunt, 0641). A record for CooperJaidee only: nothing reads
+ * it to grant, deny, limit or send. The function refuses anyone who is not a product administrator at aal2.
+ */
+export async function setShelterPaidUntil(shelterId: string, paidUntil: string | null, requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setPaidUntil", write(t), { id: requestId, action: "productAdmin.setPaidUntil", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    if (paidUntil !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(paidUntil) || Number.isNaN(Date.parse(`${paidUntil}T00:00:00Z`)))) return { ok: false, error: t.validation.dateFormat };
+    const { error } = await supabase.rpc("product_admin_set_shelter_paid_until", { p_shelter: shelterId, p_paid_until: paidUntil });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badHost, e.badHost, "saving the paid-until date");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setPaidUntil", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
+/**
  * Mark a shelter as a trial sandpit, move its end date, or stop the trial (#sndpt, 0451). The flag marks the shelter for the trial
  * tooling and the console only; it decides NOTHING about what anyone may do, and stopping a trial deletes nothing.
  * endsOn is a calendar day (YYYY-MM-DD) and is required when trial is true; the database refuses a trial with no end date as well.
