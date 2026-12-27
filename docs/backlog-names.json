@@ -381,5 +381,6 @@
   "gotxt": "Assistant takes you to pages",
   "undef": "Catch names that do not exist",
   "evpst": "Finished events stay on website",
-  "bslow": "Bills list search times out"
+  "bslow": "Bills list search times out",
+  "pirdo": "Read only when Pi lost"
 }
