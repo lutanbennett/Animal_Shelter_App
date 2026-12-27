@@ -5,7 +5,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadTaxPack, type TaxLine, type TaxPack } from "@/lib/bills/tax-pack";
 import { taxPeriod } from "@/lib/bills/tax-period";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ChevronDown } from "lucide-react";
 
 /**
