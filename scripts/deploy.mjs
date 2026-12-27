@@ -627,7 +627,7 @@ if (sizeKib === null) {
   const report = sizeReport({
     kib: sizeKib,
     previous: lastFor(readHistory(sizesFile), envName),
-    growers: biggestFiles(join(process.cwd(), ".open-next", "server-functions")),
+    growers: biggestFiles(shrunkDir),
     allowLarge,
   });
   for (const line of report.lines) console.log(line);
