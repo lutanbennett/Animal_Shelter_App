@@ -2984,7 +2984,7 @@
    "text": "Save what we learned: read the loaded receipts once more in a Claude session, and store each one's text, phone numbers and shop names so they can be searched. Add the clues that identify each supplier",
    "state": "buildable",
    "since": "2026-12-27",
-   "detail": "Needs a place to store it, so a migration first: per shelter, read only by whoever may read the bill. The reading suits spare Claude usage and uses no Cloudflare allowance. The text goes into production's database and never into the repository, which is public. Leave bank slips and salary slips out. supplier_payees (0573) holds the names on bank slips and is empty (#slgap t2); suppliers and supplier_locations already hold phones. Mark each value as read by a model, so a re-run cannot overwrite what a person typed."
+   "detail": "Needs a place to store it, so a migration first: per shelter, read only by whoever may read the bill. The reading suits spare Claude usage and uses no Cloudflare allowance. The text goes into production's database and never into the repository, which is public. Leave bank slips and salary slips out. supplier_payees (0573) holds the names on bank slips and is empty (#slgap t2); suppliers and supplier_locations already hold phones. Mark each value as read by a model, so a re-run cannot overwrite what a person typed. || 2026-12-27: the store (0649, attachment_texts) and the loader are built and proved on an invented sample on dev. STILL TO DO: reading the receipts themselves (docs/decisions/2026-12-27-receipt-texts-store.md)."
   },
   {
    "id": "t2",
