@@ -383,5 +383,6 @@
   "evpst": "Finished events stay on website",
   "bslow": "Bills list search times out",
   "pirdo": "Read only when Pi lost",
-  "lngav": "Languages per shelter, app and website"
+  "lngav": "Languages per shelter, app and website",
+  "ldres": "Bulk add-residents script is outdated"
 }

@@ -3028,5 +3028,13 @@
    "since": "2026-12-27",
    "blockedBy": "lngav.t3"
   }
+ ],
+ "ldres": [
+  {
+   "id": "t1",
+   "text": "Make scripts/load-residents.mjs read the diets from where they are now and load into one named shelter, then prove it with a trial load on the test database",
+   "state": "buildable",
+   "since": "2026-12-27"
+  }
  ]
 }
