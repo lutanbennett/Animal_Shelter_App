@@ -2906,5 +2906,22 @@
    "state": "buildable",
    "since": "2026-12-27"
   }
+ ],
+ "stpie": [
+  {
+   "id": "t1",
+   "text": "Correct the count: recount every shelter's files, and repeat the full count automatically each night, so files loaded by script or removed by hand are included. Done when Lanna's figure matches what is really in its Drive folder",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result."
+  },
+  {
+   "id": "t2",
+   "text": "Add the pie chart to each shelter's card: used against allowance, with the figures beside it (such as 1.2 GB of 60 GB, 2%). Amber at 80% and red at 95%, the same as System status. A shelter with no storage connected says \"No storage connected\"; one using its own Google storage shows only the amount used. Done when every shelter's storage can be seen without opening its settings, on a computer and a phone",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "stpie.t1",
+   "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
+  }
  ]
 }
