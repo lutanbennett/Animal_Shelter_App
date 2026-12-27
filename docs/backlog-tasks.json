@@ -2821,16 +2821,13 @@
   {
    "id": "t2",
    "text": "Show and edit 'Paid until' on each shelter in the console. Done when a date can be saved, changed and cleared, and a shelter admin cannot see it",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Blank means no date is set, which also suits a shelter let off paying. Built by 0641: read with rpc product_admin_shelter_paid_until() -> (shelter_id, paid_until), write with rpc product_admin_set_shelter_paid_until(p_shelter uuid, p_paid_until date) (null clears; aal2). Table public.shelter_paid_until, not a shelters column; product_admin_shelters() unchanged."
+   "done": "2026-12-27"
   },
   {
    "id": "t3",
    "text": "Email the CooperJaidee admins 3 days before a shelter's paid-until date, once for each date, the way the trial notice works. Nothing goes to the shelter",
    "state": "parked",
    "since": "2026-12-26",
-   "blockedBy": "pdunt.t2",
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
