@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { demoEntryHref } from "@/lib/auth/demo-guest";
 import { getT } from "@/lib/i18n/get-t";
-import { isPlatformSearchOpen } from "@/lib/public-site";
+import { isPlatformSearchOpen, isPlatformSiteLocked } from "@/lib/public-site";
+import { isProductAdmin } from "@/lib/auth/product-admin";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts";
 import Image from "next/image";
@@ -13,6 +14,12 @@ import { createClient } from "@/lib/supabase/server";
 import { loadProductPage, productImageUrl, overlayProductText, productPhotoId, productText } from "@/lib/site/product-content";
 import { ProductMockup } from "./ProductMockup";
 import { ProductNav } from "./ProductNav";
+import { ProductLocked } from "./ProductLocked";
+
+/** Locked and not a product administrator (#cjlck): no words, picture or share preview of the site they cannot see. */
+async function showsLocked(): Promise<boolean> {
+  return isPlatformSiteLocked() && !(await isProductAdmin());
+}
 
 /**
  * The words come from the console's rows (#pcmsx, /platform/content) laid over the dictionary, which is the fallback, so a missing row never blanks the page.
@@ -24,6 +31,7 @@ import { ProductNav } from "./ProductNav";
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getT();
+  if (await showsLocked()) return { title: { absolute: t.admin.productAdmin.platformName }, robots: { index: false, follow: false } };
   const content = await loadProductPage(await createClient(), "home");
   const a = overlayProductText(content, locale, t.admin.productAdmin.about, ["features", "slug"]);
   const open = isPlatformSearchOpen();
@@ -45,9 +53,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const cta = "inline-block rounded bg-primary px-6 py-3 text-base font-medium !text-white hover:opacity-90";
 
 export default async function AboutPage() {
-  const demo = await demoEntryHref();
   const h = await headers();
   if (platformHost() && !isPlatformHostname(requestHost((n) => h.get(n)) ?? "")) notFound();
+  if (await showsLocked()) return <ProductLocked />;
+  const demo = await demoEntryHref();
   const { t, locale } = await getT();
   const content = await loadProductPage(await createClient(), "home");
   const a = overlayProductText(content, locale, t.admin.productAdmin.about, ["features", "slug"]);

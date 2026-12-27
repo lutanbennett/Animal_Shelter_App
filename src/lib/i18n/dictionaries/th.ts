@@ -1331,6 +1331,10 @@ const th: Dictionary = {
       calDead: "ปฏิทิน: การลงชื่อเข้าใช้หยุดทำงาน",
       platformName: "แพลตฟอร์ม CooperJaidee",
       platformHomeLink: "แพลตฟอร์ม CooperJaidee: ไปที่หน้าแรก",
+      siteLocked: {
+        title: "เว็บไซต์ของเรากำลังอยู่ระหว่างการก่อสร้าง",
+        body: "เรากำลังพัฒนา CooperJaidee อยู่ และจะเปิดหน้าเหล่านี้เมื่อพร้อม ศูนย์พักพิงที่ใช้งานอยู่แล้วเข้าสู่ระบบได้ตามปกติ",
+      },
       allShelters: "← ศูนย์ทั้งหมด",
       openSettings: "ตั้งค่า",
       visitSite: "เปิดเว็บไซต์",
