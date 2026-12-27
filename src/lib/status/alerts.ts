@@ -122,7 +122,8 @@ const isRed = (key: HealthCheckKey, report: HealthReport) =>
  */
 type MailWords = Dictionary["admin"]["status"]["alertMail"];
 /** Both languages' words, loaded when a mail is built. */
-type Dicts = { en: Dictionary; th: Dictionary };
+const MAIL_LANGS = ["en", "th"] as const;
+type Dicts = Record<(typeof MAIL_LANGS)[number], Dictionary>;
 
 /**
  * The fixed set of calls to action a SHELTER reader is given. `wait` is for a fault that may clear by itself, and says
@@ -357,7 +358,7 @@ function whatToDo(dicts: Dicts, key: HealthCheckKey, audience: Audience, lang: "
  * both languages in one mail remove the question. The subject stays in English.
  */
 export async function buildMail(failed: MailLine[], recovered: MailLine[], audience: Audience, origin: string): Promise<Mail> {
-  const dicts: Dicts = { en: await getDictionary("en"), th: await getDictionary("th") };
+  const dicts = Object.fromEntries(await Promise.all(MAIL_LANGS.map(async (l) => [l, await getDictionary(l)]))) as Dicts;
   const parts: string[] = [];
   if (failed.length) parts.push(`Not working: ${failed.map((l) => lineTitle(dicts, l, "en")).join(", ")}`);
   if (recovered.length) parts.push(`Working again: ${recovered.map((l) => lineTitle(dicts, l, "en")).join(", ")}`);
@@ -365,7 +366,7 @@ export async function buildMail(failed: MailLine[], recovered: MailLine[], audie
 
   const blocks: MailBlock[] = [];
 
-  for (const lang of ["en", "th"] as const) {
+  for (const lang of MAIL_LANGS) {
     const w = dicts[lang].admin.status.alertMail;
     const meanings: Record<HealthCheckKey, { meaning: string }> = w.checks;
     blocks.push({ kind: "heading", text: w.sectionHeading });
