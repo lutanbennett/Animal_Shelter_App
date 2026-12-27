@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → `#cfsiz` (t4, t2) |
 | Branch / worktree | `claude/cfsiz-wording-lazy` @ `C:\Development\Animal_Shelter_cfsiz-wording-lazy` |
 | Dev server | port 3008 |
-| PR | opened after this commit |
+| PR | #2854 |
 | Tested by / date | Claude, 2026-12-27 |
 | Carries a migration? | no |
-| Tested at SHA | 045a246de |
+| Tested at SHA | 2c45fc30b (the test deploy and driven checks ran at 60cbfa700; since then only `status/alerts.ts`, covered by the gates) |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs`, all four exit 0
 
 ```
-=== gates: typecheck exited 0 after 13s
-=== gates: lint exited 0 after 114s
-=== gates: test exited 0 after 93s
-=== gates: build exited 0 after 72s
+=== gates: typecheck exited 0 after 16s
+=== gates: lint exited 0 after 122s
+=== gates: test exited 0 after 92s
+=== gates: build exited 0 after 78s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
