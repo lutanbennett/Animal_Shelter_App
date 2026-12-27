@@ -47,6 +47,7 @@ export function TranslationQueue({
   labels: initialLabels,
   show,
   counts,
+  hidden = {},
   canManage,
   canPropose,
   viewerId,
@@ -59,6 +60,8 @@ export function TranslationQueue({
   show: Show;
   /** Per-section counts over every row, worked out on the server: only the rows being shown are sent. */
   counts: Record<string, Counts>;
+  /** Rows left out of each section by the server's cap; a link opens the section whole. */
+  hidden?: Record<string, number>;
   /**
    * The activity every action on this page asks: translations.manage. The
    * prose panel, the label's Save, and Propose / Save & approve / Reject all
@@ -196,6 +199,11 @@ export function TranslationQueue({
                 </li>
               ))}
             </ul>
+            {(hidden[g.key] ?? 0) > 0 && (
+              <Link href={`/management/translations?${show === "missing" ? "" : `show=${show}&`}group=${encodeURIComponent(g.key)}#group-${g.key}`} className="self-start text-sm text-primary underline">
+                {tr.showAllInSection(hidden[g.key], groupName(g.key))}
+              </Link>
+            )}
           </section>
         ))
       )}

@@ -3062,9 +3062,7 @@
   {
    "id": "t10",
    "text": "Stop Tax pack, Translations and Expenses drawing everything at once: each sends 1.2 to 2.4 MB of page",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Measured 2026-12-26 on test.lannacare.org with scripts/time-pages.mjs (quiet PC, dev database: 1,213 bills); figures and method in docs/decisions/2026-12-26-page-timing-tool-and-first-readings.md. /management/tax-pack server 4.4-4.7 s, 1,254 KB, 10,056 nodes (src/app/management/tax-pack/page.tsx, src/lib/bills/tax-pack.ts); /management/translations 3.0-5.5 s, 1.8-2.4 MB, up to 12,749 nodes (src/app/management/translations/page.tsx); /management/expenses 2.2-3.0 s, 1,637 KB, 12,152 nodes (src/app/management/expenses/page.tsx, a whole year read with no limit)."
+   "done": "2026-12-27"
   },
   {
    "id": "t11",
