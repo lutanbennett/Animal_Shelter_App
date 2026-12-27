@@ -5116,6 +5116,8 @@ const en = {
       visit: "Visit (optional)",
       noVisit: "No particular visit",
       addForVisit: "Add a bill",
+      onePageTitle: "Bill",
+      backToList: "Back to all bills",
       invoiceFile: "Invoice photo or PDF (optional)",
       backToVisit: "Back to the vet visit",
       property: "Property",

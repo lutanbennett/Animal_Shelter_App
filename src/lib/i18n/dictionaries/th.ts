@@ -4951,6 +4951,8 @@ const th: Dictionary = {
       visit: "การนัดพบสัตวแพทย์ (ไม่บังคับ)",
       noVisit: "ไม่ระบุการนัด",
       addForVisit: "เพิ่มบิล",
+      onePageTitle: "บิล",
+      backToList: "กลับไปที่บิลทั้งหมด",
       invoiceFile: "รูปหรือ PDF ใบแจ้งหนี้ (ไม่บังคับ)",
       backToVisit: "กลับไปที่การนัดพบสัตวแพทย์",
       property: "สถานที่",

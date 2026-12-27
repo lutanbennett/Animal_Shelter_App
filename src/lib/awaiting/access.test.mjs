@@ -8,7 +8,7 @@ const row = (record_type, extra = {}) => ({ record_type, record_id: "rec-1", rec
 
 test("a bill's button names the bill in the address, so an old bill not on the list is still shown", () => {
   for (const t of ["bill_typed", "bill_delivery", "bill_maintenance"]) {
-    assert.equal(addLinkFor(admin, row(t)), "/bills/list?bill=rec-1#bill-rec-1");
+    assert.equal(addLinkFor(admin, row(t)), "/bills/rec-1");
   }
 });
 test("a blood test opens the resident's Blood Tests at that test; a photo opens the resident's Photos", () => {

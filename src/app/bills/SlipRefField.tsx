@@ -44,7 +44,6 @@ export function SlipRefField({ value, onChange, keepBoth, onKeepBoth, onBlocked,
   useEffect(() => { onBlocked?.(holders.length > 0 && !keepBoth); }, [holders, keepBoth, onBlocked]);
 
   const words = (h: SlipRefHolder) => (!h.mayOpen ? b.slipRefDupHidden : h.kind === "waiting" ? b.slipRefDupWaiting : h.kind === "bill" ? b.slipRefDupBill : b.slipRefDupRepayment);
-  const href = (h: SlipRefHolder) => (h.kind === "waiting" ? "/bills" : h.kind === "bill" ? "/bills/list" : "/bills/owed");
 
   return (
     <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
