@@ -1453,6 +1453,10 @@ const en = {
       calDead: "Calendar: sign-in has stopped working",
       platformName: "CooperJaidee platform",
       platformHomeLink: "CooperJaidee platform: go to the home page",
+      siteLocked: {
+        title: "Our site is under construction",
+        body: "We're still building CooperJaidee, and we'll open these pages when it's ready. Shelters already using it can sign in as usual.",
+      },
       allShelters: "← All shelters",
       openSettings: "Settings",
       visitSite: "Visit site",

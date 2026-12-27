@@ -34,6 +34,18 @@ export function isProductPage(rest: string): boolean {
   return PRODUCT_PAGES_EN.includes(rest);
 }
 
+/** The enquiry form: open to a stranger while the site is open, but not for search engines, so not in the lists above. */
+export const PRODUCT_ENQUIRE = "/platform/enquire";
+
+/**
+ * What the product site's lock closes (#cjlck): every product page, the enquiry form, any address under
+ * /platform/features/, and the site's own pictures. `rest` has any language prefix already removed. Not the console, the
+ * shelter chooser or a shelter's download link: those are not the website and keep their own checks.
+ */
+export function isLockableProductPath(rest: string): boolean {
+  return isProductPage(rest) || rest === PRODUCT_ENQUIRE || rest.startsWith("/platform/features/") || rest.startsWith("/platform/photo/");
+}
+
 /** The Thai and English addresses of an English product page, for hreflang. */
 export function productAlternates(en: string): { en: string; th: string } {
   return { en, th: `/th${en}` };

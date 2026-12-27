@@ -294,7 +294,6 @@
   "adter": "New terser advisory to assess",
   "lgcch": "Shelter logo costs 1.7 seconds",
   "hdrsq": "Header awaits six things serially",
-  "uatrf": "Refresh UAT from production",
   "kmove": "Move a bill kind between groups",
   "uatgd": "Six scripts still refuse UAT",
   "orgcl": "One organisation, clinic flagged",
@@ -312,7 +311,6 @@
   "upbtn": "Upload buttons live with no Drive",
   "tpres": "Unfinished test plans merge silently",
   "tersr": "Terser advisory never assessed",
-  "pigrw": "Pi mirror fills unwatched",
   "bkfmt": "Reformat conflicts every stream",
   "wblkd": "His list mixes blocked with doable",
   "obvst": "Blood report makes its own visit",
@@ -384,5 +382,6 @@
   "bslow": "Bills list search times out",
   "pirdo": "Read only when Pi lost",
   "lngav": "Languages per shelter, app and website",
-  "ldres": "Bulk add-residents script is outdated"
+  "ldres": "Bulk add-residents script is outdated",
+  "stpie": "Storage pie chart per shelter"
 }

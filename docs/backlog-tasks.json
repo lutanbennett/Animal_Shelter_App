@@ -264,8 +264,8 @@
   },
   {
    "id": "t2",
-   "state": "event",
-   "text": "Phase 2 also needs a vision model",
+   "state": "buildable",
+   "text": "Phase 2: have a vision model read the uploaded document, once one is chosen and running",
    "blockedBy": "z04wr.t11",
    "since": "2026-12-10",
    "detail": "CORRECTED 2026-12-20: the task used to read \"which #z04wr's runbook still does not name\". The runbook NAMES FOUR vision candidates (V1-V4, docs/self-hosted-model-runbook.md from line 65), added by #z04wr t3, which is ticked. What is still open is which one is CHOSEN, and that is #z04wr t7 (score real documents) - so this waits on t7's result, not on the runbook."
@@ -275,7 +275,7 @@
   {
    "id": "t1",
    "state": "event",
-   "text": "Read one real sweep report — no orphan can be 30 days old before about 2026-01-04",
+   "text": "Read one real sweep report — no orphan can be 30 days old before about 2027-01-04",
    "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing",
    "since": "2026-12-10"
   },
@@ -336,46 +336,6 @@
    "done": "2026-12-24"
   },
   {
-   "id": "t10",
-   "state": "purchasing",
-   "text": "Buy a model machine - the 32 GB Mac mini; until then the interim is Cloudflare (t19). UN-PARKED 2026-12-23: he is planning the purchase, so 'parked' was wrong, but NOT URGENT and nothing is bought yet, in his own words - this waits on the purchase and nobody chases it.",
-   "since": "2026-12-23",
-   "detail": "LUTAN, 2026-12-20: \"Yes go with the cloudflare solution as an interim\". THE PRICE: the 32 GB Mac mini was on special and is not any more, so he cannot afford it now (2026-12-20). WHAT IT IS FOR, his words: \"we have a lot hanging off the ai machine, the navigation, the assistant, the document reads on load\". So 32 GB is right and the 16 GB one is not: reading on upload and the assistant have to be ready together. NO MORE TESTS BEFORE THIS DECISION (Lutan, 2026-12-20: \"I need to move forward\"). PUT TO HIM 2026-12-20: buy the 32 GB Mac mini (about 47,000 THB, price to be re-checked), from a seller that takes returns, and prove it there with his own sentences. WHY: the three assistant tests already run say right action, too slow on this PC, and he wants thinking on. LUTAN, 2026-12-20: \"we need to combine this with the assistant requirements, this is only one of the ai tasks\", \"And the translations\". THE FOUR JOBS, from what is measured. (1) ASSISTANT: the job that needs speed, because a person waits. On this PC qwen3:8b took 32 to 46 s a step against a 20 s cap, 34 to 146 s a sentence (2026-12-08, #slow5); it chose the right action on all 5 that finished, and once read a vaccination as a death draft. It would answer only while the Pi serves the app, which is no objection (t12, his words); it would end the \"workbench for now\" ruling of 2026-12-07. (2) TRANSLATIONS: already drafted free by a 70B model on Workers AI, which no machine priced so far could hold. A local engine exists in the code (TRANSLATE_ENGINE=ollama) but the timer runs on Cloudflare and could not reach the machine. Local Thai quality is NOT measured, and the managers have not marked the comparison (#u2bo6). (3) DOCUMENTS: runs overnight on any machine; a bigger model did not read better. (4) PHOTOS: light, parked (t6). SO THE ASSISTANT DECIDES IT. Documents and translations do not justify a purchase by themselves, and 8b-sized models are the ones that earned their place. NOT KNOWN: how fast any particular machine is. DOCUMENTS MEASUREMENT: Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md. THINKING: Lutan, 2026-12-20: \"I am pretty sure we will need to turn on thinking for the assistant\". It is off today because on this PC one sentence took 323 s with it on and ran out of its 1,024-token allowance before choosing an action, so that reading says nothing about accuracy. If it goes on, the machine has to be far faster than 2 to 3 times this PC."
-  },
-  {
-   "id": "t11",
-   "state": "lutan",
-   "text": "Buy it, then run runbook steps 5-9 on the machine itself",
-   "blockedBy": "z04wr.t10",
-   "since": "2026-12-10"
-  },
-  {
-   "id": "t12",
-   "state": "parked",
-   "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
-   "since": "2026-12-10",
-   "detail": "BLOCKER RE-AIMED 2026-12-20: it pointed at t5 (the date-only measurement), which this decision does not use. Its own text says it waits on the Worker/Meshnet claim, and that is t9. LUTAN, 2026-12-20: \"the app ceases to work without the pi anyway due to time to load pages, that has already been established\". So a model that only answers while the Pi serves is NOT an argument against buying; do not raise it as one. What is left here is only whether the machine serves the live assistant or stays a workbench. SETTLED FOR NOW 2026-12-20: Cloudflare serves the live assistant in the interim (t19). Returns when there is a machine."
-  },
-  {
-   "id": "t14",
-   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone. FOR A LARGE READ, LUTAN WOULD POINT THE MODEL AT THE PI'S MIRROR OF THE DRIVE (2026-12-18), which already holds every shelter's tree; the Mac mini batch transfer is for when that is not used.",
-   "state": "purchasing",
-   "since": "2026-12-18"
-  },
-  {
-   "id": "t6",
-   "state": "parked",
-   "text": "Photo matching: wait until about 40 residents have 3 or more photos taken on different days, then measure how often the right resident is in the first one and the first five",
-   "since": "2026-12-20",
-   "detail": "Lutan, 2026-12-20: \"Let's wait for this one\". Counted that day: 5 of 312 production residents have 2 or more photos (medical left out), and the Pi's copy of the Drive holds 11 with 2 or more different pictures. Method: docs/decisions/2026-12-20-photo-match-accuracy.md. It does not hold up t10."
-  },
-  {
-   "id": "t13",
-   "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form. FED BY #lrnnm (2026-12-20 design): its rows move into the per-shelter stock_item_names table, lrnnm.t6",
-   "state": "parked",
-   "since": "2026-12-15"
-  },
-  {
    "id": "t17",
    "text": "Quiet PC: score the assistant on one fixed set of sentences in English and Thai, with thinking off and on, and with a bigger model, for the right action and the right animal as well as the time",
    "done": "2026-12-20",
@@ -400,6 +360,13 @@
    "detail": "DONE BY LUTAN 2026-12-20: the token assistant-workers-ai exists and is in his password manager, and the Plans page says FREE (his reading). It is in .env.deploy.test on the PC and in the test clones .env.local on the Pi. The /ai/v1/chat/completions address is now PROVEN with it: English and Thai, tools called, about a second. STILL TO DO AT THE RELEASE, by Claude: the same five lines in .env.deploy.production on the PC and on the Pi, and the Worker secrets."
   },
   {
+   "id": "t22",
+   "done": "2026-12-23",
+   "since": "2026-12-21",
+   "text": "A login holding only the assistant card is offered weights and vaccinations and then refused: \"Your cards do not let you make this change\"",
+   "detail": "Seen on the test site 2026-12-21 with a login holding exactly the assistant card: the assistant understood the weight, tried to save it, and the save was refused. Nothing was saved. By the rule of 2026-10-27 an action is never offered and then refused, so either the tool is withheld from a login whose cards cannot do it (toolNeeds in src/lib/assistant/llm-tools.ts already does this for prescriptions) or the card carries what it needs. Check which, from the save the assistant calls, before choosing."
+  },
+  {
    "id": "t21",
    "state": "buildable",
    "since": "2026-12-20",
@@ -407,11 +374,44 @@
    "detail": "ON UAT SINCE 2026-12-25, for Lutan to try against the real bills (\"Why don't we try UAT first, it has all the bill data\"): the five ASSISTANT_LLM_ settings are in .env.deploy.uat on the PC and in the Pi's UAT clone, the service was restarted, and the model answered English and Thai from the Pi with UAT's own settings. Not yet seen by anyone in the UAT app. UAT's own daily limit is 4,000 neurons, test's is 6,000, and all sites share the account's free 10,000 a day: divide them again when production goes on. The UAT Worker, which serves only when the Pi is down, gets its settings at the next deploy with --secrets. FOUND: \"Lucky Dog\" is not a food in the list, every brand is under Dry Kibble, so a question by brand finds nothing. ON THE TEST SITE AND ANSWERING, 2026-12-21 (commit 4f6e4cecd on the Pi): five sentences typed in a browser took 4 to 10 s each; a question was answered, hospital and had-rabies-today each gave a form to confirm. STILL FOR THIS TASK: production, the release note, /privacy and the manual. Put to Lutan 2026-12-21, not answered: always show the form before saving while the interim model is in use (33 of 45 right), because a weight or a vaccination is otherwise saved at once. NOT PROVEN YET was the address; it is now (t20). The reply carries its own neurons figure (usage.neurons), so the daily limit could count exactly instead of working it out. After the key exists: deploy to test, then production (his deploy). Prove one sentence in English and one in Thai in the live app, and that the used-up message shows when the limit is reached (lower ASSISTANT_LLM_DAILY_NEURONS to 1 to see it, never use the real allowance). Also: add the release note (true only now), and a line in /privacy and the manual, English and Thai, saying the sentence and the rows a lookup returns go to Cloudflare. Not proven yet: the /ai/v1/chat/completions address itself, which needs the key."
   },
   {
-   "id": "t22",
-   "done": "2026-12-23",
-   "since": "2026-12-21",
-   "text": "A login holding only the assistant card is offered weights and vaccinations and then refused: \"Your cards do not let you make this change\"",
-   "detail": "Seen on the test site 2026-12-21 with a login holding exactly the assistant card: the assistant understood the weight, tried to save it, and the save was refused. Nothing was saved. By the rule of 2026-10-27 an action is never offered and then refused, so either the tool is withheld from a login whose cards cannot do it (toolNeeds in src/lib/assistant/llm-tools.ts already does this for prescriptions) or the card carries what it needs. Check which, from the save the assistant calls, before choosing."
+   "id": "t10",
+   "state": "purchasing",
+   "text": "Buy a model machine - the 32 GB Mac mini; until then the interim is Cloudflare (t19). UN-PARKED 2026-12-23: he is planning the purchase, so 'parked' was wrong, but NOT URGENT and nothing is bought yet, in his own words - this waits on the purchase and nobody chases it.",
+   "since": "2026-12-23",
+   "detail": "LUTAN, 2026-12-20: \"Yes go with the cloudflare solution as an interim\". THE PRICE: the 32 GB Mac mini was on special and is not any more, so he cannot afford it now (2026-12-20). WHAT IT IS FOR, his words: \"we have a lot hanging off the ai machine, the navigation, the assistant, the document reads on load\". So 32 GB is right and the 16 GB one is not: reading on upload and the assistant have to be ready together. NO MORE TESTS BEFORE THIS DECISION (Lutan, 2026-12-20: \"I need to move forward\"). PUT TO HIM 2026-12-20: buy the 32 GB Mac mini (about 47,000 THB, price to be re-checked), from a seller that takes returns, and prove it there with his own sentences. WHY: the three assistant tests already run say right action, too slow on this PC, and he wants thinking on. LUTAN, 2026-12-20: \"we need to combine this with the assistant requirements, this is only one of the ai tasks\", \"And the translations\". THE FOUR JOBS, from what is measured. (1) ASSISTANT: the job that needs speed, because a person waits. On this PC qwen3:8b took 32 to 46 s a step against a 20 s cap, 34 to 146 s a sentence (2026-12-08, #slow5); it chose the right action on all 5 that finished, and once read a vaccination as a death draft. It would answer only while the Pi serves the app, which is no objection (t12, his words); it would end the \"workbench for now\" ruling of 2026-12-07. (2) TRANSLATIONS: already drafted free by a 70B model on Workers AI, which no machine priced so far could hold. A local engine exists in the code (TRANSLATE_ENGINE=ollama) but the timer runs on Cloudflare and could not reach the machine. Local Thai quality is NOT measured, and the managers have not marked the comparison (#u2bo6). (3) DOCUMENTS: runs overnight on any machine; a bigger model did not read better. (4) PHOTOS: light, parked (t6). SO THE ASSISTANT DECIDES IT. Documents and translations do not justify a purchase by themselves, and 8b-sized models are the ones that earned their place. NOT KNOWN: how fast any particular machine is. DOCUMENTS MEASUREMENT: Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md. THINKING: Lutan, 2026-12-20: \"I am pretty sure we will need to turn on thinking for the assistant\". It is off today because on this PC one sentence took 323 s with it on and ran out of its 1,024-token allowance before choosing an action, so that reading says nothing about accuracy. If it goes on, the machine has to be far faster than 2 to 3 times this PC."
+  },
+  {
+   "id": "t11",
+   "state": "lutan",
+   "text": "Once it is bought, run runbook steps 5-9 on the machine itself",
+   "blockedBy": "z04wr.t10",
+   "since": "2026-12-10"
+  },
+  {
+   "id": "t14",
+   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone. FOR A LARGE READ, LUTAN WOULD POINT THE MODEL AT THE PI'S MIRROR OF THE DRIVE (2026-12-18), which already holds every shelter's tree; the Mac mini batch transfer is for when that is not used.",
+   "state": "purchasing",
+   "since": "2026-12-18"
+  },
+  {
+   "id": "t12",
+   "state": "parked",
+   "text": "Decide what serves the model in production, once the Worker/Meshnet claim is measured: accept that a self-hosted model answers only while the Pi is serving and degrades to the keyword assistant when the Worker is, or keep the machine a workbench and never self-host for production",
+   "since": "2026-12-10",
+   "detail": "BLOCKER RE-AIMED 2026-12-20: it pointed at t5 (the date-only measurement), which this decision does not use. Its own text says it waits on the Worker/Meshnet claim, and that is t9. LUTAN, 2026-12-20: \"the app ceases to work without the pi anyway due to time to load pages, that has already been established\". So a model that only answers while the Pi serves is NOT an argument against buying; do not raise it as one. What is left here is only whether the machine serves the live assistant or stays a workbench. SETTLED FOR NOW 2026-12-20: Cloudflare serves the live assistant in the interim (t19). Returns when there is a machine."
+  },
+  {
+   "id": "t6",
+   "state": "parked",
+   "text": "Photo matching: wait until about 40 residents have 3 or more photos taken on different days, then measure how often the right resident is in the first one and the first five",
+   "since": "2026-12-20",
+   "detail": "Lutan, 2026-12-20: \"Let's wait for this one\". Counted that day: 5 of 312 production residents have 2 or more photos (medical left out), and the Pi's copy of the Drive holds 11 with 2 or more different pictures. Method: docs/decisions/2026-12-20-photo-match-accuracy.md. It does not hold up t10."
+  },
+  {
+   "id": "t13",
+   "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form. FED BY #lrnnm (2026-12-20 design): its rows move into the per-shelter stock_item_names table, lrnnm.t6",
+   "state": "parked",
+   "since": "2026-12-15"
   }
  ],
  "wsadd": [
@@ -461,13 +461,6 @@
    "done": "2026-12-19"
   },
   {
-   "id": "t9",
-   "state": "buildable",
-   "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
-   "since": "2026-12-18",
-   "blockedBy": "wsadd.t12"
-  },
-  {
    "id": "t10",
    "text": "Relax the three Drive-and-AI rules and the drive-ai-boundary check to match t6's answer: a model may read a shelter's stored files from that shelter's own Drive. Keep anything the Google texts do require (the access path for AI-driven calls, item 1; the closed-shelter retention of t5). LUTAN, 2026-12-18: for reading many documents he would point the model at the Pi's mirror, so the mirror ban must not be kept by default; keep it only if the Google texts require it (the mirror's data came through the Drive API), and say which clause. DONE by #2515 (docs/decisions/2026-12-18-drive-ai-rules-relaxed.md).",
    "since": "2026-12-18",
@@ -486,11 +479,18 @@
    "since": "2026-12-19"
   },
   {
-   "id": "t13",
+   "id": "t9",
    "state": "buildable",
-   "text": "Confirm the bucket's 13-day lock exists - it was asked for in the original t8 and has NEVER been measured. Read it first; if it is not there, setting it is Lutan's hands in the Cloudflare dashboard and this becomes his",
-   "since": "2026-12-19",
-   "detail": "LUTAN, 2026-12-20: \"The retention is set at 14 days.\" RECORDED AS HIS ACCOUNT, AND IT LEAVES ONE THING OPEN, because the R2 side has TWO settings and the decision file (docs/decisions/2026-12-18-backups-to-r2.md) deliberately gave them DIFFERENT numbers: a 14-day RETENTION (how long a dump is kept - the Pi's own prune, which the log shows working: \"older than 14 days (never the newest 5)\") and a 13-day LOCK (how long a dump cannot be deleted), chosen \"one short of the 14-day retention, because a 14-day lock ends seconds after the run that wants to delete\". So 14 days is the right answer for retention and the WRONG number for a lock: a 14-day lock would collide with the 14-day prune and dumps would pile up in the bucket. NOT MEASURABLE FROM HERE, measured 2026-12-20: the Cloudflare API returns HTTP 403 for both /r2/buckets/cooperjaidee-backup/lock and /lifecycle with the CLOUDFLARE_API_TOKEN we hold (a deploy token with no R2 read scope), so reading it back is a look in the dashboard or a new token. WHAT TO ASK HIM, and nothing more: whether the 14 days means \"delete after 14 days\" or \"cannot be deleted for 14 days\"."
+   "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
+   "since": "2026-12-18",
+   "blockedBy": "wsadd.t12"
+  },
+  {
+   "id": "t13",
+   "state": "event",
+   "text": "On or after 3 January 2027, read the Pi's backup log for proof that the 14-day lock on the Cloudflare backups is on: the clean-up is refused once, then removes that backup the next night",
+   "since": "2026-12-27",
+   "detail": "ANSWERED BY LUTAN 2026-12-27: \"I think it was the lock that I set to 14 days\". NOTHING NEEDS CHANGING, read from scripts/backup.mjs the same day: a refused delete is named in the log ('Could not remove ... from R2 yet') and tried again the next night, so a 14-day lock keeps each backup about a day longer and nothing piles up. This corrects the older note below. The first backup went to the bucket on 18 December, so the first clean-up is the 03:00 run of 2 January. If the log shows it removed with no refusal, that does not prove the lock is missing, as the times are seconds apart; then he looks in the Cloudflare dashboard (R2, cooperjaidee-backup, Settings, Bucket lock rules). || LUTAN, 2026-12-20: \"The retention is set at 14 days.\" RECORDED AS HIS ACCOUNT, AND IT LEAVES ONE THING OPEN, because the R2 side has TWO settings and the decision file (docs/decisions/2026-12-18-backups-to-r2.md) deliberately gave them DIFFERENT numbers: a 14-day RETENTION (how long a dump is kept - the Pi's own prune, which the log shows working: \"older than 14 days (never the newest 5)\") and a 13-day LOCK (how long a dump cannot be deleted), chosen \"one short of the 14-day retention, because a 14-day lock ends seconds after the run that wants to delete\". So 14 days is the right answer for retention and the WRONG number for a lock: a 14-day lock would collide with the 14-day prune and dumps would pile up in the bucket. NOT MEASURABLE FROM HERE, measured 2026-12-20: the Cloudflare API returns HTTP 403 for both /r2/buckets/cooperjaidee-backup/lock and /lifecycle with the CLOUDFLARE_API_TOKEN we hold (a deploy token with no R2 read scope), so reading it back is a look in the dashboard or a new token. WHAT TO ASK HIM, and nothing more: whether the 14 days means \"delete after 14 days\" or \"cannot be deleted for 14 days\"."
   }
  ],
  "mulng": [
@@ -558,9 +558,10 @@
   },
   {
    "id": "t13",
-   "text": "No longer waits on #cfsiz (done 2026-12-27: no language is in the program). Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Added 2026-12-26 (mulng-lao-6): the whole Management area (1,038 strings + 218 functions; lo-areas/management.ts). Added 2026-12-26 (mulng-lao-7): the whole admin area (2,765 of its 2,767 leaves; the other two are empty strings in en.ts): Settings landing and Google connection, intake date, sign-in buttons, medications, diets, held files, assistant log, stocktaking, zones, enclosures, place order, the reference lists, origins, units, recent changes, facility map, Set up your shelter, Security, System status, Website settings, Who does what, and Product admin with the product site's public pages (lo-areas/admin1-10.ts). Coverage now about 5,415 of 10,139 (lo-areas plus lo.ts own, about 53%, counted the same way). Still English: the public website and the rest of en.ts outside the areas done (about 4,700 of the 10,139 leaves, strings and functions together). A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14",
+   "text": "Finish the Lao wording: about half of the app is done as a machine draft (5,415 of 10,139). Left are the public website and smaller areas, then a Lao speaker reads it",
    "state": "buildable",
-   "since": "2026-12-24"
+   "since": "2026-12-24",
+   "detail": "PROGRESS NOTES, moved from the task text 2026-12-27: No longer waits on #cfsiz (done 2026-12-27: no language is in the program). Finish the Lao dictionary (src/lib/i18n/dictionaries/lo.ts and lo-areas/). Done so far, as a machine draft: common, header, nav, hub titles, Log Weight, clinic visits, prescriptions, immunizations, blood tests, procedures, medical emails, the area hubs, What is waiting, the resident list, hub and hospital pages. Added 2026-12-25 (mulng-lao-4): bills and Expenses, the resident intake wizard and tags, and the first function-valued strings (lo-areas/bills.ts, intake.ts; functions live in loFns). Added 2026-12-25 (mulng-lao-5): maintenance (board, log a job, job page, job bills, Elsewhere, wizard; lo-areas/maintenance.ts). Added 2026-12-26 (mulng-lao-6): the whole Management area (1,038 strings + 218 functions; lo-areas/management.ts). Added 2026-12-26 (mulng-lao-7): the whole admin area (2,765 of its 2,767 leaves; the other two are empty strings in en.ts): Settings landing and Google connection, intake date, sign-in buttons, medications, diets, held files, assistant log, stocktaking, zones, enclosures, place order, the reference lists, origins, units, recent changes, facility map, Set up your shelter, Security, System status, Website settings, Who does what, and Product admin with the product site's public pages (lo-areas/admin1-10.ts). Coverage now about 5,415 of 10,139 (lo-areas plus lo.ts own, about 53%, counted the same way). Still English: the public website and the rest of en.ts outside the areas done (about 4,700 of the 10,139 leaves, strings and functions together). A Lao speaker also has to read it. The migration half (typed Lao detected, a shelter can list lo) is done: see t14"
   },
   {
    "id": "t14",
@@ -747,7 +748,7 @@
   {
    "id": "t2",
    "state": "buildable",
-   "text": "Take the one cheap measurement nobody has",
+   "text": "Start a stream from a plain message of Lutan's with Remote Control read as on immediately before, and record whether the start is refused: the one measurement that could show the cause",
    "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before RECURRED 2026-12-20 (an eighth attempt, the same app-continued-turn refusal): still not taken, and it is now the only route to a cause.",
    "since": "2026-12-09"
   }
@@ -1792,10 +1793,10 @@
   },
   {
    "id": "t8",
-   "text": "Give the small logo program its own permanent copy of each shelter's logo, so a first load never waits for the app. Done when 10 first loads on production, with no saved copy, all take under half a second",
+   "text": "Deploy the small logo program to production (Lutan's hands; command in this task's detail), then time 10 first loads there with no saved copy. Done when all take under half a second",
    "state": "lutan",
    "since": "2026-12-26",
-   "detail": "Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads."
+   "detail": "The code is built and merged; on test 19 of 20 loads were under 0.5 s. || Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads."
   },
   {
    "id": "t7",
@@ -1811,107 +1812,6 @@
    "state": "event",
    "since": "2026-12-23",
    "detail": "The Pi's service journal holds no request lines (read after the 0.60.0 mail of 2026-12-24: 0 for shelter-logo), so the count has to come from somewhere else, such as Cloudflare's own analytics. Found by #2663; added with Lutan's yes 2026-12-23."
-  }
- ],
- "uatrf": [
-  {
-   "id": "t1",
-   "text": "Decide what a refresh carries: production identities in auth or UAT re-seeded with its own, and whether contact emails are scrubbed on the way in",
-   "since": "2026-12-13",
-   "detail": "PARKED BY LUTAN 2026-12-12, the same day it was filed: \"Not super urgent as we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added).\" So the BILLS rehearsal does not wait on this - the supplier list is uploaded by script (#blimp) and the four missing bill kinds are hand-added by him. THE ITEM IS NOT WRONG AND MUST NOT BE QUIETLY DROPPED: UAT has had no refresh path since it went live on 2026-11-08, docs/decisions/2026-11-06-uat-own-database.md still carries a section headed 'Not done: the data half', and his own reason for having UAT is to test against relatively real data. Replicating the steps by hand works for one rehearsal and does nothing about the staleness. The one genuinely open question, and it shapes the tooling rather than following it. A test environment that can mail a real contact is the way this goes wrong. Record the answer, and record that he chose a second copy of real personal data knowingly. **UN-PARKED 2026-12-13 BY LUTAN, AND BY HIS OWN ARGUMENT RATHER THAN A REMINDER:** *\"It's almost worth building the database recovery process from production to UAT, it's in the backlog and may be worth our focus now to allow multiple tests to be run\"*, and the reason, which is the part that matters: *\"The complexity here starts to become things like matching residents which means they need to be replicated as well.\"* **THAT FALSIFIES THE PARKING REASON, WHICH IS WHY THIS IS A REVERSAL AND NOT A NUDGE.** He parked it on 2026-12-12 because *\"we can replicate our steps in UAT to set it up (suppliers upload and a few bill types hand added)\"* - true for suppliers and four bill kinds, and **not true for residents**. The bill upload now has to match clinic receipts to residents (#blimp t33, t34), so a rehearsal needs production's residents, and nobody is hand-adding those. Hand replication was a workaround whose cost rose the moment the upload grew a second dimension. **AND IT CHANGES WHETHER OTHER WORK SHOULD BE BUILT AT ALL:** #blimp.t39 was filed the same evening to teach `reset-uat-bills.mjs` to mirror bill kinds, premises and accounts. **A working refresh makes that obsolete** - it would carry every table, not three more of them. **Decide this before anyone builds t39**, or the piecemeal mirror is written and thrown away. His phrase *\"to allow multiple tests to be run\"* is the deciding one: a refresh is the thing that makes a rehearsal repeatable, and repeatability is exactly what the bills work keeps needing. **THE DECISION ITSELF, NOW WRITTEN AS OPTIONS SO IT IS ANSWERABLE IN A WORD** (it had none before, which is part of why it parked). What a refresh carries into UAT: **(a) EVERYTHING, including `auth` as production holds it** - production's logins become UAT's, real email addresses and all. Most faithful, and the way this goes wrong: a test environment that can mail a real contact, and a second live copy of everyone's personal data. **(b) DATA ONLY, UAT KEEPS ITS OWN LOGINS** - restore `public` and `private`, re-seed UAT's own sign-ins. Residents, bills, suppliers and visits are production's, so matching and the upload are tested for real; who can sign in is UAT's own business. **Contact emails and phone numbers are still production's**, so the mailing risk remains. **(c) (b) PLUS SCRUB CONTACT DETAILS ON THE WAY IN** - rewrite contact emails and phones to unroutable values as part of the restore. **RECOMMENDED.** Nothing the bills or resident matching work needs reads an email address, so the data stays as real as the tests require, and no path exists from UAT to a real person's inbox. It also removes the standing worry rather than relying on nobody pressing send. **Whichever he picks, record that he chose a second copy of real personal data knowingly**, and note that (c) must scrub on the way IN, not after - a window where UAT holds live addresses is the same risk, briefly. **THE REST OF THIS ITEM IS UNAFFECTED AND ALREADY SCOPED:** t2 the restore path (new tooling - `restore-rehearsal.mjs` targets a throwaway local Postgres), t3 the `shelter_hosts` remap LAST or UAT resolves to no shelter, t4 the Drive ids, t5 the grants replay (`restore-grants.mjs` already takes `--env uat`), t6 the runbook. **ANSWERED BY LUTAN 2026-12-14: (c).** A refresh carries production's DATA with UAT keeping its own logins, and **contact details are scrubbed on the way in**. Nothing to re-ask; this task is closed and t2 carries the answer forward.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t2",
-   "text": "Schema half: the refresh progress table (one row per run, one per table: state, rows copied, rows scrubbed, error), its row rules for the platform console, and nothing else",
-   "since": "2026-12-14",
-   "detail": "DESIGN SETTLED 2026-12-14 (see the item head): a production console button starts a refresh and the 15-minute cron copies table by table into UAT. This task is the schema half, merged before the app half (CLAUDE.md, schema first). SUPERSEDED 2026-12-14, the restore-from-backup path this task described: **UNBLOCKED 2026-12-14: t1 IS ANSWERED AND THE ANSWER IS (c).** Build to this, and do not re-open it. **WHAT (c) MEANS CONCRETELY, so nobody has to interpret a letter:** restore `public` and `private` from the production dump; **do NOT restore `auth`** - UAT keeps the logins it has, so nobody signs in to UAT with a production identity; and **rewrite contact emails and phone numbers to unroutable values as part of the restore**. **SCRUB ON THE WAY IN, NOT AFTERWARDS.** A window in which UAT holds live addresses is the same risk, only briefer - and a second step is a step that can fail, be skipped, or be forgotten in a hurry. Do it inside the same transaction or the same pipeline that loads the data, and have the run REFUSE if the scrub did not touch the tables it expected. **WHY SCRUBBING COSTS THE TESTS NOTHING, which is the reasoning behind the choice:** nothing in the bills upload or the resident matching reads an email address or a phone number. The data stays as real as the tests require, and there is no path from UAT to a real person's inbox - the failure this was chosen to prevent. **STILL RECORD, in the decision file this work owes:** that he chose knowingly to hold a second copy of real personal data (residents, suppliers, bills and visits are production's own), and what (c) does and does not cover. **AND SAY WHICH TABLES THE SCRUB TOUCHES, by name**, so the next person can check it rather than trust it - contacts are the obvious half, but anywhere an address or number is stored (suppliers, shelter friends, adopters) counts, and a free-text note can hold one too. Where you decide NOT to scrub something, write down why.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t4",
-   "text": "Settle what happens to Drive file ids, since restored rows name files in production's Drive and UAT has its own copy",
-   "since": "2026-12-12",
-   "detail": "From t7 (2026-12-14): UAT keeps its OWN Drive and Calendar connections across a refresh (re-pointed to the copied shelter by key), so UAT still talks to its own Drive; but the copied rows (attachments, photos, bills) name PRODUCTION's Drive file ids, which UAT's Drive identity may not be able to open. That is the open question. CONFIRMED BY LUTAN ON THE FIRST REAL REFRESH, 2026-12-14: 'images that were in uat no longer work as well (presumably because the image ids are now looking for prod images)'. SO THIS STOPPED BEING A QUESTION AND BECAME A SYMPTOM HE CAN SEE. The copy brought production's rows in, those rows name files in PRODUCTION's Drive, and UAT's own Drive copy does not hold them - so a page that used to show a picture now shows nothing. It is exactly what this task was filed to settle, and it was settled by nobody before the first copy ran. WORTH KNOWING WHEN DECIDING: the run that caused it stopped at table 107 of 129, so UAT is currently in a half-copied state and some of what he sees may be that rather than this. The options are the same as they were - leave the ids pointing at production's Drive and accept broken images on UAT, blank them on the way in so a missing picture is honest rather than a broken link, or copy the files themselves, which is a different and much larger piece of work. HE HAS NOT CHOSEN; put the three to him in a sentence each when this is picked up. DECIDED 2026-12-18 BY LUTAN: option (b), blank them on the way in. Built in the same PR as t6's question: driveIds in worker/uat-refresh-plan.mjs, applied by prepareRows.",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t5",
-   "text": "Replay the grants with restore-grants.mjs --env uat and prove the result, since it already supports this and exists because grants do not survive a restore",
-   "detail": "Part of the copy job's run (t7) from 2026-12-14, not a separate restore step. CLOSED 2026-12-14 BY t7'S SHAPE: the refresh copies ROWS into UAT's existing tables (delete and insert), it never restores schema, so no grant is dropped and there is nothing to replay. restore-grants.mjs is for a pg_restore, which this is not.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t6",
-   "text": "Make it repeatable and write the runbook: the console press is the one step, say how often to press it. ALSO MAKE A FAILED RUN RESUMABLE (Lutan agreed 2026-12-15): a failed run is finished, so Start copies all 129 tables again; add a continue-failed-run press that reuses the run recorded done tables. Needs the copy to be safe to repeat per table first",
-   "done": "2026-12-18"
-  },
-  {
-   "id": "t7",
-   "text": "App half: the console button and progress screen, and the cron step that copies the next tables per tick into UAT in dependency order, scrubbing emails and phones before the write and refusing on a missed scrub",
-   "detail": "SPECIFICATION: docs/decisions/2026-12-14-uat-refresh-schema.md (0538 merged with it). Progress through record_uat_refresh_run/record_uat_refresh_table (service role only); the table list, order and scrub columns a constant beside the copy module, shared with t9; a completeness check that every public table is in the copy list or the not-copied list; the scrub table list and the refusal rule are in the decision file; add one serviceRoleSites entry for the Worker file. DONE 2026-12-14 (claude/uat-refresh-app, docs/decisions/2026-12-14-uat-refresh-app.md): worker/uat-refresh.mjs (copy module) + worker/uat-refresh-plan.mjs (the constant: 129 tables copied in dependency order, 22 not copied), a production-only refresh trigger of its own, /platform/uat-refresh (Start, Stop, progress), the coverage test (scripts/check-uat-refresh-coverage.test.mjs). UAT is written as SQL under replica role through the Management API, because UAT's insert triggers would rewrite or refuse copied history through PostgREST.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t8",
-   "text": "Add the UAT write key as the production Worker secret UAT_REFRESH_ACCESS_TOKEN and deploy production carrying the app half",
-   "detail": "FROM t7 2026-12-14, THE INSTRUCTION: in the Supabase account that holds UAT and nothing else (bennett1), create an access token NAMED \"UAT refresh from production\"; set it on the production Worker as the secret UAT_REFRESH_ACCESS_TOKEN; deploy production. The UAT project ref is already in production's wrangler vars (UAT_REFRESH_PROJECT_REF), and the refresh trigger (7,22,37,52 past the hour) ships with the deploy. Until the secret is set the trigger does nothing at all. A Supabase access token reaches the whole account it is made in, which is why it must be the account holding only UAT; it never reaches production. 2026-12-14, AND IT CHANGES THE LAST STEP: THE 0.57.1 PRODUCTION DEPLOY DOES NOT CARRY THIS SECRET. The token itself is sorted - it already existed as SUPABASE_ACCESS_TOKEN in .env.deploy.uat, reaches exactly one project (fsjagxmxjosauwmxwype, 'CooperJaidee - UAT') and cannot see production, asked of the Management API rather than assumed; Lutan had it copied into .env.deploy.production, and PR #2386 put UAT_REFRESH_ACCESS_TOKEN in the runtime manifest so deploy.mjs --secrets would carry it. #2386 IS in the 0.57.1 cut. WHAT STOPS IT, found by the release manager running deploy.mjs --env production --plan --secrets before handing the command over, and verified here independently from the manifest: the command EXITS 2, because the three Google OAuth values exist only in .env.local (the deliberate dev-account fallthrough, #rqv5c) so it also needs --allow-dev-fallthrough; and --secrets would ALSO push SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY, which production deliberately lacks (23 secrets on the Worker, neither among them). THAT WOULD SWITCH THE AUTH-MAIL ROUTE ON as a side effect of a release nobody asked to do it. So 0.57.1 went out with the plain command, the secret is still absent, and the refresh trigger does nothing - its documented safe state, not a fault. CONFIRMED AFTER THE DEPLOY AS WELL AS BEFORE IT: with 0.57.1 live (Worker version 7c010af9, tag v0.57.1, at 7de6401cc), production's Worker still lists 23 secrets, unchanged. SO THIS TASK IS NOT CLOSED BY A RELEASE, and anything implying the next production deploy carries it is wrong. TWO WAYS TO FINISH IT: (a) set it alone with wrangler secret put against the production Worker, the BACKUP_DRIVE_FOLDER_ID precedent of 2026-10-15 - works immediately, no code change, and leaves the System status release tile amber until the next deploy through deploy.mjs, which is documented and expected; (b) settle the auth-mail pair first - whether production should hold SEND_EMAIL_HOOK_SECRET and RESEND_API_KEY at all - and then a --secrets deploy carries everything properly. (b) IS A DECISION OF ITS OWN AND MUST NOT RIDE ON THIS: turning the auth-mail route on by accident is exactly what the plan refused to let happen. DONE 2026-12-14. Lutan set it himself with wrangler secret put against Worker lanna-animal-care, --env production, reading the value out of .env.deploy.production so it was never handled by hand. wrangler answered 'Creating the secret for the Worker \"lanna-animal-care\"' and 'Success! Uploaded secret UAT_REFRESH_ACCESS_TOKEN'. THE WORD 'CREATING' IS THE EVIDENCE THAT MATTERS: an earlier attempt had been started from the wrong folder, where .env.deploy.production does not exist and the pipe would have carried NOTHING - an empty secret is worse than a missing one, because the Worker would read the name as set and the refresh would run with no token. 'Creating' rather than 'Updating' proves nothing existed under that name beforehand, so that attempt left nothing behind. Test-Path had also returned True before the put, so the value came from the file and not from an empty pipe. THE APP HALF WAS ALREADY LIVE with 0.57.1 (Worker 7c010af9, tag v0.57.1, at 7de6401cc), so both halves of this task are now in place. WHAT FOLLOWS ON ITS OWN: the trigger fires at 7, 22, 37 and 52 past the hour and did nothing while the token was absent; it will now start a refresh unattended within about fifteen minutes. Proving that it works is t3 and t10, which is where that evidence belongs. EXPECTED AND NOT A FAULT: the System status release tile reads amber until the next deploy through deploy.mjs, because a secret set by hand makes an untagged Worker version (the BACKUP_DRIVE_FOLDER_ID precedent of 2026-10-15). NOT DONE BY THIS, and still true: deploy.mjs --secrets remains unrunnable until the auth-mail pair question is settled - see the note above.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t9",
-   "text": "A PC script that runs the same refresh in one go, for when speed matters: the same copy module as the cron step, never a second copy of the logic",
-   "done": "2026-12-18",
-   "detail": "WHEN EACH IS USED, LUTAN 2026-12-14: the PC script when a test is re-run several times in a row (\"if we need to rerun the upload test multiple times we don't want to wait hours between retries\"); the console button for the routine refresh (\"on a normal sunday we could hit the button and it will just refresh in the background\"). LUTAN 2026-12-14: \"I think we should also build the PC script for speed if and when required.\" Same order, same scrub, same refusal on a missed scrub and same shelter_hosts remap as t7, because it calls the same module: two copies of the copy logic would drift, and the one that drifted is the one that mails a real contact. It reads production with the key already on this PC and writes UAT; it writes a run row to the same progress table, so the console shows a PC run too. Dry run first, counts per table only. Needs a bare exact-match allow rule in his user settings, like the other production scripts: give him the line when it is built."
-  },
-  {
-   "id": "t15",
-   "done": "2026-12-20",
-   "text": "Clear the two things a dry run says the next refresh would refuse on: clinics_pre_0564 is not in the plan, and shelter_access_requests is missing from UAT"
-  },
-  {
-   "id": "t3",
-   "text": "Confirm on the first real refresh that uat.lannacare.org still answers for the copied shelter - DONE: uat.lannacare.org answers after the refresh (200, 2026-12-24) and two bills rehearsals have run on the copied shelter since",
-   "done": "2026-12-24"
-  },
-  {
-   "id": "t10",
-   "text": "Read one refresh that runs through every table in the plan: ticks taken, any table UAT refused, and that UAT's logins, roles, host and Drive connection survived",
-   "state": "event",
-   "since": "2026-12-14",
-   "detail": "REWORDED 2026-12-24: a refresh HAS run, and it stopped at memes, 112 of 129 tables (2026-12-22), on the shared Drive placeholder, fixed in 0.59.3. What is unread is a run that finishes; the plan now holds 132 tables || From t7 2026-12-14. Proven on dev only (unit tests, and the real SQL in a rolled-back transaction). Not provable before t8: a UAT insert can still refuse on a constraint dev's data never exercises (a unique index, a NOT NULL production leaves empty); the run then stops at that table with the database's own message on the console, which is the reading to take. Also record how long the run took against the \"an hour or more\" expectation (one tick copies about fifteen pages of 250 rows)."
-  },
-  {
-   "id": "t11",
-   "since": "2026-12-14",
-   "text": "The refresh cron fires and nothing runs: worker/index.mjs imports the tick and never calls it",
-   "detail": "FOUND ON THE FIRST REAL PRESS, 2026-12-14. Lutan started a refresh from the production console at 16:50:47 Bangkok. Two cron ticks passed (16:52 and 17:07) and the run still read 'Waiting - 0 of 129 tables copied, 0 rows copied, 0 scrubbed'. THE CAUSE: worker/index.mjs imports runUatRefreshTick and UAT_REFRESH_CRON at line 78 AND NEVER CALLS EITHER. Confirmed across the whole repository - the only callers of runUatRefreshTick are in worker/uat-refresh.test.mjs - and worker/index.mjs is the Worker's entry ('main' in wrangler.jsonc). So the trigger fires, scheduled runs its existing stages, and the copy step is never invoked. RULED OUT FIRST, BOTH BEFORE THE CODE WAS READ: the token (the Worker's own secret list shows UAT_REFRESH_ACCESS_TOKEN, set by Lutan at ~16:00) and the trigger (wrangler.jsonc carries 7,22,37,52 under env.production.triggers.crons). WHY NOTHING CAUGHT IT, and this is the part worth fixing properly: the tests cover EITHER SIDE OF THE GAP AND NOT THE WIRE. uat-refresh.test.mjs exercises the module directly with a fake fetchImpl; another test asserts wrangler.jsonc's production crons include UAT_REFRESH_CRON and that no other environment has it. The module works, the trigger exists, and nothing proved anything connects them. A test that fails when the call is absent matters as much as the call. ALSO MISLEADING, worth widening: the progress panel's stuck-Waiting hint says 'The UAT key is probably not set on production yet', which is only one cause and was the one ALREADY RULED OUT when this happened - it sent two people to the wrong place first. FIXED 2026-12-14 on claude/uat-refresh-cron-wire (docs/decisions/2026-12-14-uat-refresh-cron-wire.md): scheduled() runs the tick and nothing else on that cron, and worker/scheduled-dispatch.test.mjs fails if the call is cut. NEEDS A PRODUCTION WORKER DEPLOY AFTERWARDS (Lutan's) before anything copies. Lutan stopped the stuck run, so the next press is free.",
-   "done": "2026-12-14"
-  },
-  {
-   "id": "t12",
-   "text": "DONE - LUTAN'S OWN REPORT, 2026-12-17 (*\"I just did a mirror of Production to UAT last night\"*): Press Refresh UAT again: the Worker now carries the refresh call",
-   "since": "2026-12-14",
-   "detail": "The fix (t11) is Worker code and does nothing until deployed. unreleased is empty, so a deploy now ships newer code still tagged v0.57.1; the release manager decides whether it waits for a cut. THE DEPLOY HALF IS DONE, 2026-12-14, by release 0.57.2 (Worker version 8a4e1938, tag v0.57.2, at 84567ec8a; all eight hosts answer 0.57.2, no drift anywhere). The Worker now carries the call added by #2390, which is the fix for the cron firing into nothing. THE SECRET WAS ALREADY THERE AND THIS DEPLOY DID NOT TOUCH IT: 24 secrets before and after, and the deploy ran without --secrets, which remains unrunnable until the auth-mail pair is settled (see t8). SO ALL THAT IS LEFT IS THE PRESS, and it is genuinely his hands: open the production console, Refresh UAT from production, and press it. The trigger fires at 7, 22, 37 and 52 past the hour, so the first tables should move within fifteen minutes rather than sitting at 'Waiting · 0 of 129' as they did this morning. Lutan stopped the stuck run earlier, so the one-live-run rule will not refuse the press. Reading what the run does is t3 and t10. ORDER TRAP FOUND 2026-12-17, BEFORE THE PRESS WAS PUT TO HIM: this button copies production's tables INTO UAT, and UAT is the only place holding the 977-bill rehearsal load. Production holds 4 bills for the whole year. So pressing it now DESTROYS the only real year of bills we have, which is what #expac.t9's Expenses check reads, what #expac.t6 (his own phone look) has been waiting for since 2026-12-13, and what #blimp.t28/t40's rehearsal runs against. DO THESE FIRST, THEN PRESS: expac.t9's check on UAT, and whatever of blimp's UAT rehearsal still needs that load. Nothing about the refresh itself is wrong - it is a sequencing cost nobody had written down. AND IT HAPPENED ON THE NIGHT OF 2026-12-16, BEFORE THE ORDER TRAP ABOVE WAS EVER PUT TO HIM - which makes the trap a record of a cost already paid, not a warning. He reports the mirror ran; nothing here re-measures which console press he used. WHAT IT COST, AND IT IS EXACTLY WHAT THE TRAP SAID: UAT no longer holds the 977-bill rehearsal load - it holds production's tables, which is 4 bills for the year. His own words: 'it doesn't have the latest spreadsheet on'. See #expac.t9 and #blimp.t39/t28, both rewritten the same day. t3 and t10, the two reads of a real refresh, are now readable against this run.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t13",
-   "done": "2026-12-15",
-   "text": "Emptying a login breaks a check constraint that pairs it with another column, and a new press restarts all 129 tables",
-   "detail": "FOUND ON THE FIRST REFRESH THAT ACTUALLY COPIED, 2026-12-14. It ran properly - 106 of 129 tables, 4,685 rows copied, 10 scrubbed - and failed on table 107: adoption_update_submissions, ERROR 23514, violates check constraint adoption_update_submissions_reviewed. THE CAUSE: UAT has none of production's logins, so the copy empties login columns (worker/uat-refresh-plan.mjs:135, logins: { reviewed_by: 'null' }), but the table pairs them (0482:60, check ((reviewed_at is null) = (reviewed_by is null))). The copy emptied reviewed_by and left reviewed_at, so the row claims it was reviewed by nobody. THE HONEST FIX is to empty reviewed_at with it - on UAT the submission reads as not yet reviewed, which is true. WHY IT IS A SWEEP AND NOT A ONE-LINE FIX, and the number that makes the case: nextWork() resumes within a run by skipping done tables, but a FAILED RUN IS FINISHED, so pressing Start makes a new run and all 106 are copied again - an hour or more. EVERY TABLE WITH THIS SHAPE THAT IS NOT FOUND NOW COSTS ANOTHER FULL HOUR to discover, one at a time. Two of the 23 not-reached tables are the obvious suspects and were not checked: clinic_visits (empties created_by and archived_by) and bills_inbox (rejected_by). AND THE EXISTING TEST DOES NOT COVER IT: there is a check that a login column which cannot be null is never emptied, which reads NOT NULL and misses a paired CHECK entirely. The deliverable that stops this recurring is a check on the SHAPE. IN FLIGHT: claude/uat-refresh-paired-constraints. ONE THING THE STREAM WAS ASKED TO RAISE RATHER THAN BUILD: whether a failed run should be resumable, since fixing the cause and pressing again redoes 106 tables to reach the 23 left. That belongs on t6 if it is wanted. THE SWEEP IS DONE, 2026-12-14, STATICALLY AND IN MINUTES - the release manager's idea, and it beats discovering these an hour at a time. Method: list every column the copy EMPTIES (96 of them, `logins: \"null\"` in uat-refresh-plan.mjs), then read every CHECK constraint in the migrations that names one. 14 constraints mention an emptied column. THE RESULT: (1) ONE LIVE FAULT, the known one. adoption_update_submissions, check ((reviewed_at is null) = (reviewed_by is null)), 0482:60. (2) ONE LATENT FAULT THAT A GREEN RUN WOULD NEVER SHOW. merch_orders, check (payment_state <> 'paid' or (paid_at is not null and paid_by is not null)), 0369:110 - and the copy empties paid_by. IT COPIED FINE at position 51 of this very run, because PRODUCTION HAS NO PAID MERCH ORDER YET. It will fail on the first refresh after one exists, and the run that passed is not evidence that it works. FIX IT IN THE SAME CHANGE. (3) THE REST ARE SAFE BY SHAPE, and each for a reason worth keeping so nobody re-opens them. bills: the void branch requires voided_at and void_reason and does NOT name voided_by (0526:147), which is exactly why the three voided vet bills copied cleanly. contacts and the medical soft-delete tables: `check (archived_at is not null or (archived_by is null and archive_reason is null))` is satisfied by its first branch whenever archived_at is set, so emptying archived_by cannot break it. recurring_job_occurrences and impact_baselines: they do have paired-null constraints, but the pairs do not contain an emptied column. front_door_handoffs and adoption_update_submission_files: not copied, or no logins rule. SO THE REMAINING 23 TABLES OF THE FAILED RUN HOLD NO MORE OF THIS SHAPE, and a re-run after fixing the one table should get through. WHAT THE SWEEP DOES NOT COVER, and the check should: a constraint that names an emptied column through a function or a trigger rather than inline, and NOT NULL (already covered by an existing test). The check to build reads the real constraints rather than grepping, which is why it is still worth building."
-  },
-  {
-   "id": "t14",
-   "done": "2026-12-17",
-   "since": "2026-12-14",
-   "text": "A refresh gives UAT production's shelter ids, so .env.deploy.uat's SHELTER_ID is stale and every uat script aims at the wrong shelter",
-   "detail": "LUTAN, 2026-12-14, having diagnosed it himself while the bills rehearsal would not work: 'the refresh changed UAT's shelter ids to production's, and the loader is still pointed at UAT's old one. It is not the cost types on the suppliers - I tested that specifically.' HE IS RIGHT, AND IT IS PROVABLE FROM THE FAILURE HE ALREADY HAS. MEASURED 2026-12-14: .env.deploy.uat's SHELTER_ID ends 705c5c and .env.deploy.production's ends 5c65f4 - different. The row the refresh failed on carries d72f9b22-44b3-4b09-a6bf-db6d525c65f4, which is PRODUCTION's shelter id being written into UAT. So the copy brings production's shelters in WITH PRODUCTION'S IDS, and every script run with --env uat still aims at UAT's original shelter: scriptShelterId reads SHELTER_ID from that environment's own file (scripts/lib/shelter-env.mjs:12). The bills loader is one of them, and rows it writes against a shelter the copied data does not use are invisible. THIS IS A GAP IN THE PLAN, NOT A BUG IN THE COPY. Adopting production's ids looks deliberate - t3 (remap shelter_hosts as the LAST step, or UAT resolves to no shelter) only makes sense if shelter rows arrive carrying production's ids. What nobody wrote down is the consequence: THE CONFIGURED ID HAS TO BE UPDATED AFTER EVERY REFRESH. CHECK BEFORE FIXING, because it changes the shape of the answer: does the copy DELETE UAT's own shelter row or leave it orphaned? A test already asserts that UAT's own rows pointing at a shelter are re-pointed in the shelter swap 'so none is left naming a deleted shelter', which suggests deleted - and if so, the old SHELTER_ID names nothing at all. THREE WAYS TO SETTLE IT, and the third is the one to argue for: (a) a runbook line telling whoever refreshes to update SHELTER_ID by hand afterwards - cheapest, and it will be forgotten exactly once before it costs a day; (b) the refresh writes the new id somewhere a script can read, so nothing is typed; (c) ask whether UAT should adopt production's ids at all, rather than the copy re-pointing them to UAT's own - that is the question t3 and this task both hang off, and answering it once removes both. WHERE IT LANDS EITHER WAY: t6 is the runbook, so whatever is decided gets a line there. ALSO WORTH KNOWING: this is the second thing the first real refresh taught us that the plan had not foreseen, after t4's Drive file ids. The pattern is that the copy's SIDE EFFECTS on UAT's own identity were designed less carefully than the copy itself. MEASURED IN FULL BY THE RELEASE MANAGER, 2026-12-14, while loading the bills - this task was already filed from Lutan's own diagnosis an hour earlier, and these are the figures it lacked. After the refresh UAT's lanna is d72f9b22... - production's own id - while .env.deploy.uat still named UAT's PRE-REFRESH shelter, 5d080c89..., WHICH NO LONGER EXISTS. THE EFFECT IS NOT A WARNING, IT IS AN EMPTY DATABASE: load-bills.mjs rejected 1,133 of 1,133 rows as kindUnknown and matched NONE of the 62 suppliers, because it was asking for a shelter that is not there. One dry run with the id overridden turned that into 988 writable and 0 unmatched suppliers, so the cause is settled rather than inferred. He corrected the file, keeping a backup beside it, and loaded. HIS SUGGESTED PERMANENT SHAPE, and it is better than the runbook line: RESOLVE THE SHELTER BY KEY RATHER THAN BY ID, so a refresh cannot strand it. scripts/lib/shelter-env.mjs is where the id is read. That is option (c) above arriving at the same place from the other direction, and it closes this without anyone having to remember a step. THE OPEN QUESTION IS ANSWERED, 2026-12-14, read read-only from UAT by the release manager rather than reasoned: THE COPY DELETES UAT'S OWN SHELTER ROW. public.shelters on UAT holds exactly two rows - lanna d72f9b22-44b3-4b09-a6bf-db6d525c65f4 created 2026-11-16, and trial-1 155d7c24-a3b3-48b9-aa1a-be94d9a0b809 created 2026-12-02. 5d080c89..., UAT's own shelter, IS NOT THERE AT ALL. The created_at values are production's, so the rows were copied wholesale rather than re-keyed in place. AND THE FAILURE MODE IS SILENT, WHICH IS THE PART TO WRITE DOWN: a shelter that does not exist reads as a shelter with no data. The configured id named nothing, so `bill_kinds where shelter_id = ...` returned zero rows, and all 1,133 bills were rejected as kindUnknown - a message about cost types, for a fault about identity. Lutan tested the cost types and correctly ruled them out before diagnosing it. NOTHING WARNS: the refresh itself reported success, and only a script that then asked for data noticed. Whatever shape is built, it should make an unknown shelter id SAY SO rather than read as empty."
-  },
-  {
-   "id": "t16",
-   "text": "Confirm the refresh dry run is clean once UAT has taken 0581: today it names only clinic_id_map, which 0581 drops - DONE: the dry run of 2026-12-24 covers 132 tables and names nothing it would refuse",
-   "done": "2026-12-24"
   }
  ],
  "cvopt": [
@@ -1944,22 +1844,8 @@
    "id": "t6",
    "text": "Watch for the next on-site visit being recorded with the tick rather than an invented clinic - the fault is only really closed when somebody uses it that way",
    "state": "event",
-   "since": "2026-12-12"
-  }
- ],
- "pigrw": [
-  {
-   "id": "t1",
-   "done": "2026-12-16",
-   "text": "Record the mirror's size and the disk's free space, and let the status tile judge on it instead of only on the age of the last run",
-   "detail": "THE WHOLE OF THIS ITEM THAT IS WORTH DOING NOW, and it is small. drive-mirror.mjs already walks every file, so it can total the bytes it holds and ask the filesystem for free space in the same run; add both to <dest>/_mirror/status.json, which today carries only lastAttempt, lastSuccess, result, detail, counts, shelters. Then give the Settings tile a second judgement beside the age one in src/lib/status/health.ts (amber 30 h, red 50 h today): a percentage-used threshold, so the tile can say FULL rather than STALE. Measured 2026-12-13 on production: 1.4 GB of 1.8 TB, 1% used, 1,756 files, ~36 MB/day over the 39 days since 2026-11-04. Pick thresholds against a RATE, not a fixed gigabyte figure, because the rate is what can change (see the item: video, more shelters connecting, regeneration churn). ONE CAVEAT ON THE READING: du on a mounted encrypted volume is the plaintext size, which is what matters here; do not report the partition's 1.8 TB as if it were all available to one shelter once several are connected. This also gives the figure that any later policy decision needs, which is why t2 waits on it rather than being guessed at now."
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-13",
-   "text": "Once the rate is actually visible, write the options for what (if anything) ever comes off the Pi, for Lutan to pick",
-   "detail": "NOT NEEDED YET AND DELIBERATELY NOT PUT TO HIM TODAY: at 1% used and ~13 GB a year there is nothing to decide, and a policy chosen without a rate in front of it is a guess. Once t1 reports size and growth, write this up as two or three concrete options with a recommendation, short enough to answer in a word. The candidates worth sizing, cheapest and safest first: (a) nothing comes off, and the tile simply warns - which may well be the right answer for a decade; (b) prune only what the Pi is demonstrably duplicating for no reason - the superseded home-screen icons (1,120 in gone.log) and the database dumps Drive itself has already pruned (32 files, 51 MB, and the dumps also exist as local copies elsewhere, so the Pi's are a third copy); (c) a bigger disk, which is hardware and so is his hands either way. WHAT MUST NOT BE AN OPTION WITHOUT HIM SAYING SO EXPLICITLY: deleting a file because Drive no longer has it. That is the mirror's entire purpose and #drvid.t5's recovery path reads exactly those copies. Say in the write-up which option touches that and which does not, because it is the one line in this decision that is not reversible. MEASURED 2026-12-13, AND IT IS THE STRONGEST ARGUMENT AGAINST OPTION (b) BEING WIDENED: the mirror's state index holds 1,052 ids still live in Drive against 2,308 marked gone, and all 2,308 gone ids still resolve to a file on disk. So MOST of what the mirror holds is already files Drive no longer has - 1,159 unique paths, about 1.35 GB of the 1.4 GB on the disk. A prune aimed at \"what Drive no longer has\" would therefore delete nearly the entire mirror, and with it everything #drvid.t5's recovery path reads. Any space saving large enough to matter is, by arithmetic, the recovery store itself."
+   "since": "2026-12-12",
+   "detail": "READ ON PRODUCTION 2026-12-27: 26 on-site visits have no clinic, but 22 are September's and 4 came from a loader on 2 December; none was recorded by a person with the tick yet."
   }
  ],
  "obvst": [
@@ -1981,7 +1867,7 @@
    "state": "buildable",
    "since": "2026-12-19",
    "text": "Run the read-only window query from docs/decisions/2026-12-19-one-visit-either-order.md on production, then widen or keep the windows",
-   "detail": "Built 2026-12-19: shared rule, bill links visit-less blood tests. Still open on t2: the invoice-vs-draw gap on real receipts, and the rolled-back dev proof of both orders."
+   "detail": "The rest is built and proved on dev in both orders (t2). This is the last piece: how far apart the invoice date and the blood draw date really are on production."
   }
  ],
  "upsgp": [
@@ -2002,7 +1888,7 @@
    "id": "t2",
    "state": "buildable",
    "since": "2026-12-21",
-   "text": "Install the watcher with its 90-minute clock off and two voltage thresholds - UN-PARKED BY LUTAN 2026-12-21, who chose option (b) himself; needs his hands, as installing it needs root",
+   "text": "Write one install script for the shutdown watcher (90-minute clock off, the voltage thresholds Lutan chose), then hand it to him to run on the Pi: installing needs root, so the run is his hands",
    "detail": "WHAT t1 FOUND (docs/decisions/2026-12-18-ups-would-nut-shut-the-pi-down.md): LB is a flag from the UPS itself, set from the same charge/runtime estimate that read 95 when the pack was about 58. Neither real cut (59 and 38 minutes) ever raised LB, so how late it fires is unmeasured. Not a reopening of #upsdn. || THE THREE OPTIONS, AND HIS CHOICE. (a) TUNE NUT - raise battery.charge.low so LB fires while charge is claimed high; one setting, but it rides a reading known to drift. (b) INSTALL THE WATCHER with UPS_SHUTDOWN_MINUTES raised or off - built and tested (19 tests), decides on battery.voltage, and the 90-minute clock he objected to is an Environment= line, a setting and not a property. (c) ACCEPT IT - a long cut takes the Pi down hard, risking the boot drive and the local backup copies, with the spare boot drive and the restore drill as mitigation. HE CHOSE (b) ON 2026-12-21, unasked, in the staged design of t4: the watcher on two machines at different thresholds with the clock off. SUPERSEDED: this task was parked by him on 2026-12-19 ('Yes park the trigger question, it's not urgent') and un-parked by him on 2026-12-21. Installing needs root, so it is his hands; hand him a script. scripts/pi/ups-prove-upsmon.sh shows upsmon acting on LB with no cut (no root, unrun). || WHY HIS '15% REMAINING' CANNOT BE SET AS WRITTEN, and his intent is not in question. He answered on 2026-12-19 'based on remaining battery trigger should be 15% remaining in battery charge'. THE CHARGE READING IS FALSE, which he states himself: on 1 Dec the last on-battery sample read charge 95 and runtime 3420; twenty seconds later, mains back, the same readings said 40 and 1440, then climbed 40-49-52-55-58 over four minutes. A pack cannot lose 55 points in twenty seconds nor gain 18 in four, so the number tracks LOAD, not the battery. WITHDRAWN AS BAD ADVICE: setting battery.charge.low near 50 to fire at '15% real' only rescales a number wrong by an unknown, load-dependent amount, which 2026-12-01-ups-shutdown-on-voltage.md had already ruled out. AND VOLTAGE CANNOT GIVE A PERCENTAGE EITHER: 27.4 V floating, 25.4 at transfer, 25.0 after 59 minutes against a flat point near 21.0 - lead-acid is nearly flat until it collapses. So there is no honest remaining-charge signal on this unit today. WHAT WOULD MAKE 15% ANSWERABLE: a measured discharge curve, which the watcher writes to /var/log/ups-voltage.csv while on battery - and it is not installed, so neither cut left one. UPS_SHUTDOWN_VOLTS 23.5 is itself a conservative default from the chemistry, not from this battery. || THE RUNTIME IS NOT SETTLED AND NO FIGURE IS TO BE QUOTED AS IF IT WERE - the three figures, what each rests on, and why (3) is the outlier are written out in t3, which is ticked. In short: nobody has run this pack down, and the real protected draw in watts has never been measured. 'About two hours' is a known error and must not be written again; 'many hours' rests on the outlier and is no better. || HIS '3 HOUR MINIMUM', STATED 2026-12-19 AND NOT RESOLVED: the record has a two-hour target written at purchase, against which the unit was assessed at 2.5-3 hours and judged on target. A three-hour minimum against that figure sits at the edge, and the lever is the actual draw, not the UPS. THAT QUESTION BELONGS TO #gvnrr, which he closed on 2026-12-02 ('the current state is fine and no extra battery capacity is wanted'); reopening it is his call, not a groom's. HE IS OWED NO APOLOGY ABOUT THE PURCHASE and nobody is to suggest the unit was wrong: it is the two-battery class that was specified, confirmed from its own readings, and the 90-minute figure that alarmed him is a software timer in a watcher that is not installed. || HOUSE SOLAR WOULD MAKE THE RUNTIME QUESTION DISAPPEAR, and he is looking at it rather than committed to it (2026-12-19): a hybrid 3-phase system feeding the whole house, 20 kWh, 'would survive off grid full use for around a week'. So the Pi and the network gear are on it by construction, the ~40 W protected load is far inside the envelope, and the three-hour minimum above closes with it. WHAT IS LEFT FOR THE UPS IS SMALL BUT REAL: a hybrid inverter takes a moment to change over when the grid drops, and beyond that the UPS covers faults in the house system itself - inverter failure, maintenance, a tripped breaker. Keep it in the chain, downstream; do not propose removing it, and do not propose spending anything further on its capacity. Make no work depend on the solar."
   },
   {
@@ -2011,7 +1897,7 @@
    "state": "buildable",
    "since": "2026-12-21",
    "detail": "LUTAN'S DESIGN, 2026-12-21, weighing a 32GB M6 Mac mini on the Pi's own gigabit network: \"we have it set at 15% for the Pi, we can select something like 50% remaining for the Mac mini that way the Pi gets a longer lifespan before it too shuts down and the app becomes unreachable\", and before that: \"should be able to be phase closed early in a power outage and the assistant reverts to the standard text lines and documents queue\". WHY IT IS THE RIGHT SHAPE: the app's reachability depends on the Pi (it is the origin - `ORIGIN_HOST` is `pi.lannacare.org` in `wrangler.jsonc`), and NOTHING about the app needs the model to be up. So the model host is the first thing to drop and the last thing to matter. The assistant already has the fallback: when the model is unreachable it drops to the keyword reader, and documents simply queue until the power is back. ONE NUMBER CORRECTED, READ OFF THE PI 2026-12-21 (`upsc ups`): the Pi's trigger is `battery.charge.low: 10`, NOT 15, with `battery.charge.warning: 20`. Also read: `battery.runtime: 3600` (the unit's own one-hour estimate at full charge, far below what t3's readings and his own test imply, which is one more reason not to trust its arithmetic), `battery.voltage: 27.4` against `battery.voltage.nominal: 24`, and `ups.status: OL`. SET THE THRESHOLDS IN VOLTS, NOT PER CENT, AND THIS IS THE WHOLE POINT: the charge reading on this UPS was measured 35 points optimistic under load (t1, t3), so a trigger at '50% remaining' could fire at about 15% of the real pack - the mini would close almost at once, or not at all. The watcher already decides on `battery.voltage`, which t1 found stayed honest, and the pack is 24 V nominal (two 12 V in series), so both thresholds are voltages read off a discharge curve: one for the mini, a lower one for the Pi. DEPENDS ON t2 being settled, because today nothing can close anything early: the watcher is inactive by his ruling of 2026-12-01 and NUT's own trigger may fire late or never. The assistant half is app behaviour and belongs beside `#ainav` t5-t7 if it is built separately.",
-   "blockedBy": "upsgp.t2"
+   "blockedBy": "z04wr.t10"
   },
   {
    "id": "t5",
@@ -2293,13 +2179,6 @@
    "done": "2026-12-20"
   },
   {
-   "id": "t2",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "What is left of the payee-to-supplier map: load the pairs Lutan confirms into supplier_payees (0573), and add the per-supplier default description",
-   "detail": "THE SEED IS READY FOR HIS HAND: the Payees sheet of slips-review-PERSONAL-DATA.xlsx has an optional Supplier name column, with the 25 suggestions the bills prove offered beside it (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md), and a re-run keeps what he types. NOTHING IS LOADED INTO ANY DATABASE YET: once he has filled it, a script reads those pairs into supplier_payees (0573) as typed. WAS: seed the map from the 70 loaded suppliers - the map itself is built and the slip match reads it. || THE SLIP NAMES THE LEGAL ENTITY, THE BILL NAMES THE SHOP. Measured 2026-12-18: a slip says CP AXTRA PUBLIC CO., LTD. where the bills say Makro - Mae Hia (00044), 49 bills, not one word in common - so no string comparison can ever pair them. Both halves of the slip work read this one map: matching an existing bill (#bphfl.t6) and creating a new one (this story), so it is built once. || THE PER-SUPPLIER DEFAULT DESCRIPTION he asked for ('a description based on what the supplier sells') hangs off the same map, because a slip never says what was bought - a per-supplier default, not a reading of line items. FED BY #lrnnm, NOT REPLACED (docs/decisions/2026-12-20-learned-names-design.md): the seed writes supplier_payees rows as typed; lrnnm adds the page to see and remove them."
-  },
-  {
    "id": "t3",
    "since": "2026-12-19",
    "text": "Correct the shipped slip exclusion before any bulk run: WARN and let the row reach the review sheet, never drop it, and add incoming transfers as a fifth population",
@@ -2333,13 +2212,6 @@
    "done": "2026-12-20"
   },
   {
-   "id": "t8",
-   "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time IN PROGRESS: Lutan reported on 2026-12-23 that he is working through the spreadsheet. Do not chase it.",
-   "state": "lutan",
-   "since": "2026-12-20",
-   "detail": "SINCE 2026-12-26 HE IS MATCHING FIRST, in slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop: every slip and bill grouped by what was bought, his typed matches, and suggestions. The slips left with no bill after that are the ones this task sorts; v3 already groups the ones that look personal, are transfers or are regular pay. Salary slips stay out of the system. || THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine."
-  },
-  {
    "id": "t9",
    "text": "Copy the two Google Photos albums of payment slips into Drive, so the slips in the albums can be compared with the 1,125 already in the two bank folders. HIS DECISION, 2026-12-20, offered the cheaper test of simply reading each album's item count first: 'ok, I wil copy them all across to a drive'. HIS HANDS: there is NO Google Photos connector in the directory (checked 2026-12-20), so nothing in a session can read an album and Drive is the only route. EACH ALBUM GOES IN A NEW FOLDER OF ITS OWN, not into the existing bank folder - mixed together, a duplicate and a genuinely new slip look identical and the two sets can never be told apart again. Put the new folders inside the SAME parent as the two bank folders so the sharing is inherited and the connector can read them with no further step. DO NOT RENAME THE FILES: the date of every slip is decoded from its file name (BKK an epoch stamp, Kbank a day-of-year code), so a tidied name destroys the one field that needs no reading. If Google Photos hands back different names, say so rather than correcting them. THEN THIS SESSION RECONCILES: compare the album copies against the 1,125 known files, report what is genuinely new, and fold only that into t1's reading population. DONE THE SAME DAY, and he went further than this task asked: he consolidated EVERY payment file into a single `Payments` folder on the lannaBWM account (`lannaanimalfoundationbwm@gmail.com`), which the dev environment already holds a Drive token for, so it was enumerated in full rather than five files a page. What it holds is recorded on t1.",
    "done": "2026-12-20"
@@ -2351,13 +2223,6 @@
    "done": "2026-12-20"
   },
   {
-   "id": "t11",
-   "text": "Load Lutan's matches from the v3 sheet: one slip can go on several bills and several slips on one bill. Dry run first, and load only on his yes to the counts",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Added with Lutan's yes 2026-12-26. THE SHEET: slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop, tab 'Slips and bills'. Only the MATCH column counts; the suggested column is ours and is never loaded. He types '192 & 200' for one slip on two bills, and '793 (Part)' on each slip that pays part of one bill. The two hidden columns at the far right hold the slip's md5 and the bill's id: use those, never the bill number alone. scripts/load-slips.mjs puts a slip on one bill only and treats a slip already on any bill as done, so it needs changing. The database already allows it: one attachment row per bill, the same slip_ref, with slip_ref_both_reason filled in (0590). Check that each group adds up and list the ones that do not. Skip salary slips, and leave slips already filed as they are. The files that built the sheet are in .local/slip-match-PERSONAL-DATA/v3-builder/ of the main checkout. BUILT 2026-12-26 (stream slgap-matches, not ticked until the load is applied): scripts/load-slip-matches.mjs --sheet <v3 xlsx> [--env production] [--apply], dry run by default; pure logic in scripts/lib/slip-match-sheet.mjs. One row per bill, same slip_ref, both-reason set when a slip is on several bills; a slip filed on a bill the sheet does not name is left alone; a half-done slip resumes; salary group and voided bills skipped. The not-adding-up list goes to .local/slip-match-groups-not-adding-up-FINANCIAL-DATA.csv of the main checkout. Remaining: dry run on production, Lutan says yes to the counts, then --apply. || PART LOADED ON PRODUCTION 2026-12-27 with Lutan's yes: the 108 green (strong) suggestions, 119 rows, read back with none missing or doubled. Seven had a mistyped MATCH number, so the suggested number was loaded, as he agreed. His Desktop sheet still shows the mistyped ones; a slip already filed elsewhere is left alone, so re-running it is safe. 14 groups do not add up and are explained: nine are a payment and its repayment, five include small meter charges with no bill in the system. STILL OPEN: the yellow suggestions and the rest, as he matches them."
-  },
-  {
    "id": "t12",
    "text": "Move the 100 THB bike fuel slip of 30 September 2026 from bill 858 to bill 841 on production, as Lutan matched it. Dry run first",
    "state": "buildable",
@@ -2365,11 +2230,33 @@
    "detail": "Added with Lutan's yes 2026-12-26. The numbers are the sheet's bill numbers, not the system's: the hidden columns of the v3 sheet hold the real ids. The slip's note says 'LCA fuel-bike 23/9/26' and bill 841 is dated 23 September 2026; bill 858 is dated 30 September and reads only 'Items x 5'."
   },
   {
+   "id": "t11",
+   "text": "Load Lutan's matches from the v3 sheet: one slip can go on several bills and several slips on one bill. Dry run first, and load only on his yes to the counts",
+   "state": "buildable",
+   "since": "2026-12-26",
+   "detail": "Added with Lutan's yes 2026-12-26. THE SHEET: slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop, tab 'Slips and bills'. Only the MATCH column counts; the suggested column is ours and is never loaded. He types '192 & 200' for one slip on two bills, and '793 (Part)' on each slip that pays part of one bill. The two hidden columns at the far right hold the slip's md5 and the bill's id: use those, never the bill number alone. scripts/load-slips.mjs puts a slip on one bill only and treats a slip already on any bill as done, so it needs changing. The database already allows it: one attachment row per bill, the same slip_ref, with slip_ref_both_reason filled in (0590). Check that each group adds up and list the ones that do not. Skip salary slips, and leave slips already filed as they are. The files that built the sheet are in .local/slip-match-PERSONAL-DATA/v3-builder/ of the main checkout. BUILT 2026-12-26 (stream slgap-matches, not ticked until the load is applied): scripts/load-slip-matches.mjs --sheet <v3 xlsx> [--env production] [--apply], dry run by default; pure logic in scripts/lib/slip-match-sheet.mjs. One row per bill, same slip_ref, both-reason set when a slip is on several bills; a slip filed on a bill the sheet does not name is left alone; a half-done slip resumes; salary group and voided bills skipped. The not-adding-up list goes to .local/slip-match-groups-not-adding-up-FINANCIAL-DATA.csv of the main checkout. Remaining: dry run on production, Lutan says yes to the counts, then --apply. || PART LOADED ON PRODUCTION 2026-12-27 with Lutan's yes: the 108 green (strong) suggestions, 119 rows, read back with none missing or doubled. Seven had a mistyped MATCH number, so the suggested number was loaded, as he agreed. His Desktop sheet still shows the mistyped ones; a slip already filed elsewhere is left alone, so re-running it is safe. 14 groups do not add up and are explained: nine are a payment and its repayment, five include small meter charges with no bill in the system. STILL OPEN: the yellow suggestions and the rest, as he matches them."
+  },
+  {
    "id": "t13",
    "text": "Match three petrol bills to payment slips again: 100 THB and 1,000 THB with no date, and 500 THB from July 2026. Their November 2026 slips were wrong",
    "state": "lutan",
    "since": "2026-12-27",
    "detail": "REOPENED 2026-12-27. The two undated bills were dated from their matched slips, then Lutan looked at the receipts: \"we need to void these and start again the receipts are not from last month, they have aged\". UNDONE on production the same day, bills kept and not voided: the 100 THB (c67beb12-4508-4e13-800a-d1f41e689bc1) and 1,000 THB (30864bb1-1392-4dab-99fa-2304ceaf24fc) have no date again, the 500 THB (fa02ef8c-c4e5-418f-a14d-2c8a1b95765e) is back to July 2026 as its receipt prints 07/2569, and the three slips of 20, 21 and 26 November 2026 are off and unmatched. CLUES: the 100 was photographed among November 2025 receipts, the 1,000 among receipts of late 2024 to mid 2025. The v3 sheet still carries the wrong matches (961, 1024, 999): do not load those three from it."
+  },
+  {
+   "id": "t8",
+   "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time IN PROGRESS: Lutan reported on 2026-12-23 that he is working through the spreadsheet. Do not chase it.",
+   "state": "lutan",
+   "since": "2026-12-20",
+   "detail": "SINCE 2026-12-26 HE IS MATCHING FIRST, in slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop: every slip and bill grouped by what was bought, his typed matches, and suggestions. The slips left with no bill after that are the ones this task sorts; v3 already groups the ones that look personal, are transfers or are regular pay. Salary slips stay out of the system. || THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine."
+  },
+  {
+   "id": "t2",
+   "state": "buildable",
+   "since": "2026-12-19",
+   "text": "What is left of the payee-to-supplier map: load the pairs Lutan confirms into supplier_payees (0573), and add the per-supplier default description",
+   "detail": "THE SEED IS READY FOR HIS HAND: the Payees sheet of slips-review-PERSONAL-DATA.xlsx has an optional Supplier name column, with the 25 suggestions the bills prove offered beside it (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md), and a re-run keeps what he types. NOTHING IS LOADED INTO ANY DATABASE YET: once he has filled it, a script reads those pairs into supplier_payees (0573) as typed. WAS: seed the map from the 70 loaded suppliers - the map itself is built and the slip match reads it. || THE SLIP NAMES THE LEGAL ENTITY, THE BILL NAMES THE SHOP. Measured 2026-12-18: a slip says CP AXTRA PUBLIC CO., LTD. where the bills say Makro - Mae Hia (00044), 49 bills, not one word in common - so no string comparison can ever pair them. Both halves of the slip work read this one map: matching an existing bill (#bphfl.t6) and creating a new one (this story), so it is built once. || THE PER-SUPPLIER DEFAULT DESCRIPTION he asked for ('a description based on what the supplier sells') hangs off the same map, because a slip never says what was bought - a per-supplier default, not a reading of line items. FED BY #lrnnm, NOT REPLACED (docs/decisions/2026-12-20-learned-names-design.md): the seed writes supplier_payees rows as typed; lrnnm adds the page to see and remove them.",
+   "blockedBy": "slgap.t8"
   }
  ],
  "pimem": [
@@ -2490,7 +2377,7 @@
    "text": "CR-08: Security screens load every sign-in on the whole platform each time",
    "state": "buildable",
    "since": "2026-12-23",
-   "detail": "Do it with CR-02 (crmst t3): the same read."
+   "detail": "CR-02, the same read, is done (#crmst is closed)."
   },
   {
    "id": "t6",
@@ -2792,10 +2679,10 @@
   },
   {
    "id": "t1",
-   "text": "Record the held-documents job as OK when nothing is waiting or everything was filed, and as failed only when filing really fails. Done when production shows OK with nothing waiting, and a test proves a real failure still shows as failed",
+   "text": "After the next production release, run node scripts/check-production.mjs scheduled-writers and close this if the held-documents job reads OK",
    "state": "event",
    "since": "2026-12-26",
-   "detail": "Readable once the release carrying t2 is on production: run `node scripts/check-production.mjs scheduled-writers` and close t1 if holding-drain shows ok. || LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure."
+   "detail": "WAS the build itself, which is live since 0.61.1; the check that reads it (t2) ships with the next release. || Readable once the release carrying t2 is on production: run `node scripts/check-production.mjs scheduled-writers` and close t1 if holding-drain shows ok. || LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure."
   }
  ],
  "pdunt": [
@@ -2901,9 +2788,8 @@
   {
    "id": "t2",
    "text": "Time every page of the app on production for a login holding one card at a time, and list the slow pages worst first, each with what makes it slow (too many rows loaded, a slow query, too much sent to the browser). Read only: measure and report, fix nothing. Run on Fable",
-   "state": "stream",
-   "since": "2026-12-26",
-   "detail": "Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production. Production reading 2026-12-27 (planner, Lutan's own session in his Chrome, one round, GET only; the cookie export failed because the sign-in cookie is httpOnly): see t11."
+   "detail": "The tool is built and was read on dev and test one card at a time; production was read once, 2026-12-27, as Admin in Lutan's Chrome (a one-card reading there was not possible). The causes found are t4 to t10, all done; the six pages that gave no answer are t11. || Added with Lutan's yes 2026-12-26; stream page-speed. The stream builds the timing tool and runs it on dev and test; the planner runs it on production. Production reading 2026-12-27 (planner, Lutan's own session in his Chrome, one round, GET only; the cookie export failed because the sign-in cookie is httpOnly): see t11.",
+   "done": "2026-12-27"
   },
   {
    "id": "t3",
@@ -3003,6 +2889,23 @@
    "text": "Make scripts/load-residents.mjs read the diets from where they are now and load into one named shelter, then prove it with a trial load on the test database",
    "state": "buildable",
    "since": "2026-12-27"
+  }
+ ],
+ "stpie": [
+  {
+   "id": "t1",
+   "text": "Correct the count: recount every shelter's files now, then once a week by itself read what is really in each shelter's Drive folder and put the figure right, so files loaded in bulk by script or removed by hand are included. Done when Lanna's figure matches its Drive folder, and still does after a weekly run following a bulk load",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "LUTAN, 2026-12-27: \"from time to time scripts will be used to load bulk files, is there a way that we can set a weekly task to read the usage off the drive and true it up\". Weekly, not nightly. Show the date of the last count, as the Summary tab does. || The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result."
+  },
+  {
+   "id": "t2",
+   "text": "Add the pie chart to each shelter's card: used against allowance, with the figures beside it (such as 1.2 GB of 60 GB, 2%). Amber at 80% and red at 95%, the same as System status. A shelter with no storage connected says \"No storage connected\"; one using its own Google storage shows only the amount used. Done when every shelter's storage can be seen without opening its settings, on a computer and a phone",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "blockedBy": "stpie.t1",
+   "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
   }
  ]
 }
