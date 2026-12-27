@@ -2852,16 +2852,13 @@
   {
    "id": "t2",
    "text": "Write the video script for Lutan to approve: about three minutes, a short welcome, the essential steps in order (who can do what, adding your people, Google Drive, zones, enclosures), and where to find help",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "English and Thai. Show it to Lutan and get his yes before anything is recorded. Script written 2026-12-27, waiting for his yes: docs/onboarding/welcome-video-script.md"
+   "done": "2026-12-27"
   },
   {
    "id": "t3",
    "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
    "state": "buildable",
    "since": "2026-12-26",
-   "blockedBy": "wlcme.t2",
    "detail": "After Lutan approves the script, and after #rslst and #hmexm are in. scripts/product-screenshots.mjs already captures screens from an invented shelter; make the recording repeatable by script, so it can be redone when a screen changes."
   },
   {
