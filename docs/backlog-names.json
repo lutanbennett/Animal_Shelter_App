@@ -382,5 +382,6 @@
   "undef": "Catch names that do not exist",
   "evpst": "Finished events stay on website",
   "bslow": "Bills list search times out",
-  "pirdo": "Read only when Pi lost"
+  "pirdo": "Read only when Pi lost",
+  "lngav": "Languages per shelter, app and website"
 }
