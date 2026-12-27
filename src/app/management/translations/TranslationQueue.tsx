@@ -171,9 +171,9 @@ export function TranslationQueue({
                     <span className="text-xs text-muted">
                       {tr.fields[fieldKey(row.table_name, row.column_name)] ?? row.column_name}
                     </span>
-                    {row.record_path && (
+                    {row.record_link && (
                       <Link
-                        href={row.record_path}
+                        href={row.record_link}
                         className="ml-auto inline-flex items-center gap-1 text-xs text-primary hover:underline"
                       >
                         {tr.openRecord}

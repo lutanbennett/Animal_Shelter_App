@@ -8,6 +8,7 @@ import { TranslationQueue } from "./TranslationQueue";
 import { ProductSiteTranslations, type ProductSiteRow } from "./ProductSiteTranslations";
 import { ROW_COLUMNS, type TranslationRow, type TranslationStatus } from "@/lib/translations/types";
 import { can } from "@/lib/permissions/can";
+import { recordLink } from "@/lib/translations/record-access";
 import { requirePermission } from "@/lib/permissions/require";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
@@ -62,7 +63,9 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
     return false;
   };
   const shownLabels = labels.filter((l) => labelShown(l, show) && within(l.label_group));
-  const prose = allProse.filter((r) => proseShown(r.status, show) && within(proseGroup(r.table_name)));
+  const prose = allProse
+    .filter((r) => proseShown(r.status, show) && within(proseGroup(r.table_name)))
+    .map((r) => ({ ...r, record_link: recordLink(perms, r.table_name, r.record_path) }));
   const productRows = await loadProductSiteRows(supabase);
   const reviewerNames = await loadLoginNames(supabase, [...prose.map((r) => r.reviewed_by), ...productRows.map((r) => r.reviewed_by)]);
   const error = queue.error ?? labelResult.error;

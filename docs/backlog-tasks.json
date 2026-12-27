@@ -2785,19 +2785,6 @@
    "detail": "docs/decisions/2026-12-27-vet-module-design.md. Recommended answers: A, 90 days, staff approve vet prescriptions, look only first, no required two-step, cancelled visits do not count."
   }
  ],
- "trnam": [
-  {
-   "id": "t1",
-   "text": "Never show a code as a heading on the Translations page: with no record name, show the text to be translated",
-   "done": "2026-12-26"
-  },
-  {
-   "id": "t2",
-   "state": "buildable",
-   "text": "Migration: give all six kinds their record name (such as Enclosure 5 (Hallway)) and a link to open it, with a check that fails when a new kind has no name",
-   "since": "2026-12-25"
-  }
- ],
  "hdfls": [
   {
    "id": "t2",
