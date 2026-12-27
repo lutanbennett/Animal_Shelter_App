@@ -502,7 +502,7 @@ export function ResidentHub({
                 className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <img
-                  src={driveImageUrl(resident.profile_photo_drive_file_id)}
+                  src={driveImageUrl(resident.profile_photo_drive_file_id, 160)}
                   alt=""
                   className="h-20 w-20 rounded-lg border border-border object-cover"
                 />

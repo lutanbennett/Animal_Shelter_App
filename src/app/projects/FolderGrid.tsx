@@ -66,7 +66,7 @@ function FolderCard({ folder }: { folder: ProjectFolder }) {
       <div className="relative aspect-video w-full bg-surface-hover">
         {thumb ? (
           <img
-            src={driveImageUrl(thumb)}
+            src={driveImageUrl(thumb, 400)}
             alt=""
             className="h-full w-full object-cover"
             loading="lazy"

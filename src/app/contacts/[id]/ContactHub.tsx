@@ -64,7 +64,7 @@ function ResidentThumb({
 }) {
   return resident?.profile_photo_drive_file_id ? (
     <img
-      src={driveImageUrl(resident.profile_photo_drive_file_id)}
+      src={driveImageUrl(resident.profile_photo_drive_file_id, 160)}
       alt={alt}
       className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover"
     />

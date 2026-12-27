@@ -20,11 +20,19 @@ export function driveImageUrl(fileId: string, width?: PhotoWidth): string {
 }
 
 /**
+ * The small copy of a picture already held as a URL, for a tile whose link opens the original. Only a plain
+ * photo-route URL is changed; anything else (a file waiting for Drive, a local preview) is returned as it is.
+ */
+export function smallPhotoUrl(url: string, width: PhotoWidth): string {
+  return /^\/api\/photos\/[^/?]+$/.test(url) ? `${url}?w=${width}` : url;
+}
+
+/**
  * The only widths the photo route will resize to, so the caches can't be
  * flooded with sizes: thumbnails (160), cards (400), a phone's large view
  * (800) and the laptop's or a share picture (1200). Anything else is
- * refused. Drive scales the longer side to this many pixels. Public pages
- * ask for a width; staff views stay on the original. 400/800/1200 are the
+ * refused. Drive scales the longer side to this many pixels. A small picture asks for a
+ * width (#phfst t1); a full-size view, a download, a logo and a QR code stay on the original. 400/800/1200 are the
  * three a PublicPhoto offers in its srcset (src/components/PublicPhoto.tsx):
  * 800 was added by the SEO audit of 2026-10-14, because a phone at 2× needs
  * about 750 px for a full-width photo and was being sent 1200.

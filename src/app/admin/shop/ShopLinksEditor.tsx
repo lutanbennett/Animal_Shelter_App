@@ -258,7 +258,7 @@ function PhotoPicture({ row }: { row: ShopLinkRow }) {
       <h3 className="text-sm font-semibold text-foreground">{m.photo}</h3>
       {row.photo_drive_file_id && (
         <Image
-          src={driveImageUrl(row.photo_drive_file_id)}
+          src={driveImageUrl(row.photo_drive_file_id, 400)}
           alt={row.title ?? ""}
           width={160}
           height={160}

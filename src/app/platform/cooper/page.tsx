@@ -74,7 +74,7 @@ export default async function CooperPage() {
         </div>
         {photo && (
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-border bg-surface">
-            <Image src={productImageUrl(photo)} alt={photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
+            <Image src={productImageUrl(photo, 800)} alt={photoAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
           </div>
         )}
       </section>

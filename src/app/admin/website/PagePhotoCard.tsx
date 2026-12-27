@@ -97,7 +97,7 @@ export function PagePhotoCard({
       <div className="relative aspect-[4/3] w-full max-w-xs overflow-hidden rounded border border-border bg-background">
         {photo.fileId ? (
           <Image
-            src={driveImageUrl(photo.fileId)}
+            src={driveImageUrl(photo.fileId, 800)}
             alt={photo.alt?.trim() || p.cardHeading}
             fill
             className="object-cover"
