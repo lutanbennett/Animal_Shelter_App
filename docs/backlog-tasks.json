@@ -1835,9 +1835,9 @@
   {
    "id": "t8",
    "text": "Give the small logo program its own permanent copy of each shelter's logo, so a first load never waits for the app. Done when 10 first loads on production, with no saved copy, all take under half a second",
-   "state": "buildable",
+   "state": "lutan",
    "since": "2026-12-26",
-   "detail": "Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26."
+   "detail": "Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads."
   },
   {
    "id": "t7",
