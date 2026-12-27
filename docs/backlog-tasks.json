@@ -1398,10 +1398,10 @@
   },
   {
    "id": "t70",
-   "text": "Finish the residual held-back bills (the 20 marked needs search, the 21 untouched, and the blank cash sales): do this as batch 3, after the known payment slips have been aligned to the existing data and only a small number of slips remain",
+   "text": "Finish the last 7 held-back bills (sheet bills 179, 187, 384, 482, 900, 943 and 1076), after the known payment slips have been aligned to the existing data and only a small number of slips remain",
    "state": "event",
    "since": "2026-12-25",
-   "detail": "ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
+   "detail": "2026-12-27: THE DOG RICE RECEIPTS ARE DONE. Lutan: the unnamed handwritten receipts are all one local market rice vendor. 34 receipts loaded on production as 32 bills with their photos (two pairs were one purchase each), and 11 bills already there moved to that supplier; read back, none wrong. The eighth bill still to load, 977966, is t69. || ASKED FOR BY LUTAN 2026-12-25. Waiting on the payment-slip alignment, which is slgap.t11. Bills 900 and 943 ask whether bank slips can be searched for a matching Big C food amount with no receipt yet. Where the slips cannot settle a bill it stays held. The sheet is held-bills-to-check-FINANCIAL-DATA.xlsx on Lutan's Desktop; nothing financial goes in the repo.",
    "blockedBy": "slgap.t11"
   },
   {
