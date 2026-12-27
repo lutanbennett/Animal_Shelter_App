@@ -7,7 +7,7 @@ import { fillShelterNames } from "@/lib/i18n/shelter-prose";
 import { shelterNames } from "@/lib/shelter-settings";
 import { loadSiteContent } from "@/lib/site/content";
 import { SITE_PAGE_PATHS, isPagePhotoSlug, isSitePageSlug } from "@/lib/site/pages";
-import en from "@/lib/i18n/dictionaries/en";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { sitePageStarter } from "@/lib/site/starter";
 import { loadTranslations, translationKey } from "@/lib/translations/queries";
 import { requireAnyPermission, requirePermission } from "@/lib/permissions/require";
@@ -39,6 +39,7 @@ export default async function SitePageEditPage(props: PageProps<"/admin/website/
   const canContent = can(perms, "website.content");
   const canTranslations = can(perms, "translations.manage");
   const { t } = await getT();
+  const en = await getDictionary("en");
   const p = t.admin.website.pages;
 
   if (!isSitePageSlug(slug)) notFound();

@@ -3,6 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { toCsv } from "@/lib/csv";
 import { estimatedAgeNow, formatAge, shelterMidnight, todayIso } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { sexLabel, sizeLabel, speciesLabel, statusLabel } from "@/lib/i18n/enum-labels";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { residentPlace } from "@/lib/residents/place";
@@ -17,7 +18,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
  * in it (status, sex, size, age) are the same for everyone, so a file sorts, filters and scripts
  * the same whoever downloaded it, and a Thai name is its own column rather than a translation.
  */
-const en = getDictionary("en");
+// The sheet is English. Filled by buildResidentsCsv before any column reads it (the dictionary is loaded, not imported).
+let en: Dictionary;
 
 /** Ids a request may name, so a ticked-rows link cannot carry anything else into a filter. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -316,6 +318,7 @@ export type ExportRow = ResidentRow & { species?: string | null; sex?: string | 
 
 /** The CSV text for these residents, with only the columns this person may have. */
 export async function buildResidentsCsv(supabase: Supabase, rows: ExportRow[], scope: ExportScope): Promise<string> {
+  en = await getDictionary("en");
   const extras = await loadExtras(supabase, rows.map((r) => r.resident_id), scope);
   const groups = new Set<Column["group"]>(["who"]);
   groups.add("record");

@@ -1,7 +1,6 @@
 import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
-import en from "@/lib/i18n/dictionaries/en";
-import th from "@/lib/i18n/dictionaries/th";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { sexLabel } from "@/lib/i18n/enum-labels";
 import { stripTagMarkup } from "@/lib/note-tags/text";
 import { can } from "@/lib/permissions/can";
@@ -30,6 +29,7 @@ async function all<T>(query: (from: number, to: number) => PromiseLike<{ data: u
  * opens for a visitor, so the sheet can print nothing a visitor could not read by tapping it.
  */
 export default async function PlayingCardsPage() {
+  const [en, th] = await Promise.all([getDictionary("en"), getDictionary("th")]);
   const { supabase, perms } = await requirePermission("facility.signage_print", "read");
   const [{ t }, tagOrigin, residents, attachments] = await Promise.all([
     getT(),

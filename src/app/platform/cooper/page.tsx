@@ -20,7 +20,7 @@ async function load() {
   const { t, locale } = await getT();
   const content = await loadProductPage(await createClient(), PRODUCT_COOPER_PAGE);
   if (!cooperHasContent(content)) return null;
-  return { t, locale, ...cooperText(content, locale), photo: productPhotoId(content, "photo") };
+  return { t, locale, ...(await cooperText(content, locale)), photo: productPhotoId(content, "photo") };
 }
 
 export async function generateMetadata(): Promise<Metadata> {

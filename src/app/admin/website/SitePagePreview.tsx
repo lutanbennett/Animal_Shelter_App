@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { PublicPhoto } from "@/components/PublicPhoto";
 import { SitePageArticle } from "@/components/SitePageArticle";
-import { useI18n } from "@/lib/i18n/I18nProvider";
+import { loadDictionary, useI18n } from "@/lib/i18n/I18nProvider";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { fillShelterNames } from "@/lib/i18n/shelter-prose";
 import { preferredChannels, type ChannelLink } from "@/lib/site/channels";
@@ -45,9 +45,8 @@ export function SitePagePreview({
 
   useEffect(() => {
     let live = true;
-    const load = lang === "th" ? import("@/lib/i18n/dictionaries/th") : import("@/lib/i18n/dictionaries/en");
-    load
-      .then((m) => live && setDicts((d) => ({ ...d, [lang]: fillShelterNames(m.default as Dictionary, shelterNames) })))
+    loadDictionary(lang)
+      .then((dictionary) => live && setDicts((d) => ({ ...d, [lang]: fillShelterNames(dictionary, shelterNames) })))
       .catch((e) => live && setFailed(String(e)));
     return () => {
       live = false;

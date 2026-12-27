@@ -91,11 +91,12 @@ type NavEntryLike = { part: (typeof REVIEW_TILES)[number]["parts"][number]; en: 
 
 const entryOpen = (perms: Permissions, e: NavEntry) => can(perms, e.activity as never, e.level as never);
 
-export function buildNavCatalogue(perms: Permissions): NavPage[] {
+export async function buildNavCatalogue(perms: Permissions): Promise<NavPage[]> {
   const out: NavPage[] = [];
+  const words = await Promise.all(locales.map(async (l) => [l, await getDictionary(l)] as const));
   for (const r of ROUTES) {
     if (!canOpen(perms, r)) continue;
-    const labels = Object.fromEntries(locales.map((l) => [l, r.label(getDictionary(l))]));
+    const labels = Object.fromEntries(words.map(([l, t]) => [l, r.label(t)]));
     out.push({
       path: r.path,
       kind: "page",
@@ -120,8 +121,8 @@ export function buildNavCatalogue(perms: Permissions): NavPage[] {
 }
 
 /** What a model is shown to pick from: ids and one-line descriptions of what this login may reach, nothing else. */
-export function catalogueForModel(perms: Permissions): { id: string; description: string }[] {
-  const pages = buildNavCatalogue(perms);
+export async function catalogueForModel(perms: Permissions): Promise<{ id: string; description: string }[]> {
+  const pages = await buildNavCatalogue(perms);
   return pages.map((p) => {
     const e = NAV_ENTRIES.find((x) => x.id === p.id);
     return { id: p.id ?? p.path, description: e?.description ?? (p.kind === "queue" ? "Queue: " : "") + (p.labels.en ?? p.path) };

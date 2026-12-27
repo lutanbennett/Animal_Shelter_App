@@ -1,5 +1,5 @@
 import { AlertTriangle } from "lucide-react";
-import type { getDictionary } from "@/lib/i18n/get-dictionary";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/lib/i18n/locales";
 import { formatDate, todayIso } from "@/lib/format";
@@ -41,7 +41,7 @@ export async function VaccineStockSection({
   supabase: Awaited<ReturnType<typeof createClient>>;
   windows: ForecastWindow[];
   headings: string[];
-  t: ReturnType<typeof getDictionary>;
+  t: Dictionary;
   locale: Locale;
   /** The medical Stocktaking switch. OFF: no doses are assumed held, and "Not counted" is not said. */
   stocktaking: boolean;

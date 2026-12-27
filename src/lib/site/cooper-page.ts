@@ -18,8 +18,8 @@ export function cooperHasContent(_content: ProductPageContent): boolean {
 }
 
 /** Cooper's words: the console's line where there is one, else the dictionary's. */
-export function cooperText(content: ProductPageContent, locale: Locale) {
-  const d = getDictionary(locale).admin.productAdmin.cooper;
+export async function cooperText(content: ProductPageContent, locale: Locale) {
+  const d = (await getDictionary(locale)).admin.productAdmin.cooper;
   const text = (key: string, fallback: string) => productText(content, key, locale, fallback);
   return {
     heading: text("heading", d.heading),
