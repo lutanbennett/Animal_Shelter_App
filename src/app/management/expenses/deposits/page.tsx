@@ -44,7 +44,7 @@ export default async function OpenDepositsPage() {
   const dateText = (date: string | null, period: string | null = null) => (date ? formatDate(date, locale) : (period ?? c.noDate));
   const billLink = (id: string, label: string) =>
     bills ? (
-      <Link href={`/bills/list#bill-${id}`} className="text-primary underline">
+      <Link href={`/bills/${id}`} className="text-primary underline">
         {label}
       </Link>
     ) : (

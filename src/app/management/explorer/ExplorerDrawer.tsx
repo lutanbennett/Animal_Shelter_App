@@ -9,11 +9,11 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
   const pages = Math.max(1, Math.ceil(drawer.total_count / DRAWER_PAGE));
   const href = (page: number) => `/management/explorer?${explorerQuery({ ...state, page })}`;
   const target = (r: ExplorerRows["rows"][number]) => {
-    if (state.subject === "expenses") return links.bills ? `/bills/list#bill-${r.link_id}` : null;
+    if (state.subject === "expenses") return links.bills ? `/bills/${r.link_id}` : null;
     if (state.subject === "clinic_visits") return links.visits ? `/clinic-visits/${r.row_id}` : null;
     if (state.subject === "deliveries") return "/deliveries";
     if (state.subject === "donations") return `/management/donations/${r.link_id}`;
-    if (state.subject === "suppliers") return links.bills ? `/bills/list#bill-${r.link_id}` : null;
+    if (state.subject === "suppliers") return links.bills ? `/bills/${r.link_id}` : null;
     if (state.subject === "placements") return links.residents ? `/residents/${r.link_id}` : null;
     if (state.subject === "repayments") return links.reimburse ? `/bills/owed#repayment-${r.link_id}` : null;
     if (state.subject === "utilities") return links.bills ? "/bills/utilities" : null;

@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Bills: each bill now has its own page, with its lines, receipts, bank slips, Change, Void and no invoice. Press the supplier name on the bills list to open it. Links to a bill from elsewhere open that page.", cards: ["bills"] },
   "Pages with small pictures, such as enclosures, contacts, projects and bills, now load them much faster. Tapping a picture still opens it at full size.",
   { text: "Home (Admin): the list of example sentences under Assistant is gone. The typing box and the answers are unchanged, and the examples still show in the assistant panel and on the Assistant page.", admin: true },
   "If the shelter's own server can't be reached, the app now says \"Offline, read only\" and stops anything being pressed until it is back, instead of failing with an error. The red \"You're offline\" bar that could flash up when nothing was wrong has been removed.",

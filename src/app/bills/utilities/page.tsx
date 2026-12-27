@@ -120,6 +120,7 @@ export default async function UtilitiesPage() {
 
       {bills.length > 0 && (
         // A file download from a route handler: a plain link, not client routing.
+        // eslint-disable-next-line @next/next/no-html-link-for-pages -- /bills/export is a file route; the rule reads it as /bills/[id]
         <a href="/bills/export?list=utilities" className="inline-flex min-h-11 items-center self-start rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
           {t.management.expenses.download}
         </a>

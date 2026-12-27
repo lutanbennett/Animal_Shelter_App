@@ -9,7 +9,7 @@ import type { Lookalike } from "./list/actions";
 
 /**
  * "This looks like a bill you already have." It asks and never refuses: the person answers yes (a real second bill) or goes back.
- * The existing bill is fixed on its own list (Void, with "it repeats this one"), so this links there rather than offering a second way.
+ * The existing bill is fixed on its own page (Void, with "it repeats this one"), so this links there rather than offering a second way.
  */
 export function LookalikeWarning({ matches, pending, onYes, onNo, repeatOfInvoice }: { matches: Lookalike[]; pending: boolean; onYes: () => void; onNo: () => void; /** The matches share this invoice number (same supplier) rather than looking alike. */ repeatOfInvoice?: string }) {
   const { t, locale } = useI18n();
@@ -22,7 +22,7 @@ export function LookalikeWarning({ matches, pending, onYes, onNo, repeatOfInvoic
         {matches.map((m) => (
           <li key={m.id}>
             {[m.date ? formatDate(m.date, locale) : "", String(m.amount), m.note].filter(Boolean).join(" · ")}{" "}
-            <Link href={`/bills/list#bill-${m.id}`} target="_blank" className="font-medium text-primary hover:underline">{b.lookalikeOpen}</Link>
+            <Link href={`/bills/${m.id}`} target="_blank" className="font-medium text-primary hover:underline">{b.lookalikeOpen}</Link>
           </li>
         ))}
       </ul>

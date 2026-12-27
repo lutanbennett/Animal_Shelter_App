@@ -94,20 +94,21 @@ export async function markSlip(cardId: string, isSlip: boolean, payee: string, r
  * Is this slip reference already held (#bphfl t16, 0590)? Asked before anything is saved. The database tells a login that may not open the other
  * slip only that it exists: no id, date or amount.
  */
-/** The page a holder opens, only when this login holds what that page asks: /bills/list asks bills.all, /bills/owed asks bills.reimburse, /bills asks bills.all or bills.record (canUseBills). */
+/** The page a holder opens, only when this login holds what that page asks: /bills/<id> asks bills.all, /bills/owed asks bills.reimburse, /bills asks bills.all or bills.record (canUseBills). */
 function slipHolderHref(perms: Awaited<ReturnType<typeof loadPermissions>>, kind: SlipRefHolder["kind"], id: string | null): string | null {
   if (!id) return null;
-  if (kind === "bill") return can(perms, "bills.all") ? `/bills/list?bill=${id}` : null;
+  if (kind === "bill") return can(perms, "bills.all") ? `/bills/${id}` : null;
   if (kind === "repayment") return can(perms, "bills.reimburse") ? `/bills/owed#repayment-${id}` : null;
   return "/bills";
 }
 
 export async function checkSlipRef(ref: string, exceptOwner: string | null): Promise<SlipRefHolder[]> {
-  if (!canUseBills(await loadPermissions()) || !normalizeSlipRef(ref)) return [];
+  const perms = await loadPermissions();
+  if (!canUseBills(perms) || !normalizeSlipRef(ref)) return [];
   const supabase = await createClient();
   const { data } = await supabase.rpc("slip_ref_check", { p_ref: ref, p_except_owner: exceptOwner });
   type Row = { holder_kind: SlipRefHolder["kind"]; holder_id: string | null; may_open: boolean; holder_date: string | null; holder_amount: number | string | null; kept_both_reason: string | null };
-  return ((data as Row[] | null) ?? []).map((r) => ({ kind: r.holder_kind, id: r.holder_id, mayOpen: r.may_open, date: r.holder_date, amount: r.holder_amount == null ? null : Number(r.holder_amount), keptBothReason: r.kept_both_reason }));
+  return ((data as Row[] | null) ?? []).map((r) => ({ kind: r.holder_kind, id: r.holder_id, mayOpen: r.may_open, href: r.may_open ? slipHolderHref(perms, r.holder_kind, r.holder_id) : null, date: r.holder_date, amount: r.holder_amount == null ? null : Number(r.holder_amount), keptBothReason: r.kept_both_reason }));
 }
 
 /** Puts the reference on a slip file just added to a bill or a repayment. A refusal here never undoes the file. */
