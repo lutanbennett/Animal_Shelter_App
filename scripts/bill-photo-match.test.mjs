@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCsv, dateKey, matchedPhotos, importRowsBySheetBill, resolvePhoto, indexBills, sheetDateKey, directPhotos, resolveDirect, unmatchedCsv } from "./lib/bill-photo-match.mjs";
+import { parseCsv, dateKey, matchedPhotos, importRowsBySheetBill, importLines, resolvePhoto, indexBills, sheetDateKey, directPhotos, resolveDirect, unmatchedCsv } from "./lib/bill-photo-match.mjs";
 
 test("dates the importer writes", () => {
   assert.deepEqual(dateKey("2024-09-07"), { precision: "day", value: "2024-09-07" });
@@ -49,4 +49,15 @@ test("the unmatched list names each photo with a reason a person can check", () 
   const t = unmatchedCsv([{ photo: "a.jpg", folder: "Pending", date: "08/09/2024", amount: "5", reason: "ambiguous", candidates: 2, shop: 'S "x"' }]);
   assert.match(t, /several bills fit/);
   assert.match(t, /"S ""x"""/);
+});
+
+test("read from real file text, a photo lands on its own bill and not the next one down (2026-12-25: 756 receipts one bill off)", () => {
+  const rows = importRowsBySheetBill("\uFEFFimport row,sheet bill\r\n2,2\r\n3,4\r\n4,5\r\n");
+  const lines = importLines("\uFEFFdestination,amount,date\r\ngeneral,10.00,2024-01-02\r\ngeneral,20.00,2024-01-03\r\ngeneral,30.00,2024-01-04\r\n");
+  const ix = indexBills([
+    { id: "first", precision: "day", bill_date: "2024-01-02", amount: 10 },
+    { id: "second", precision: "day", bill_date: "2024-01-03", amount: 20 },
+    { id: "third", precision: "day", bill_date: "2024-01-04", amount: 30 },
+  ]);
+  assert.deepEqual(["2", "4", "5"].map((n) => resolvePhoto(n, rows, lines, ix)[0].bill), ["first", "second", "third"]);
 });

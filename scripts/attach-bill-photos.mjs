@@ -23,7 +23,7 @@ import { wrongDatabase } from "./lib/target-db.mjs";
 import { scriptShelterId, requireShelter } from "./lib/shelter-env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { shelterDriveAccount, driveOn } from "./lib/shelter-drive.mjs";
-import { parseCsv, matchedPhotos, importRowsBySheetBill, resolvePhoto, indexBills, directPhotos, resolveDirect, unmatchedCsv } from "./lib/bill-photo-match.mjs";
+import { matchedPhotos, importRowsBySheetBill, importLines, resolvePhoto, indexBills, directPhotos, resolveDirect, unmatchedCsv } from "./lib/bill-photo-match.mjs";
 
 const { name: envName, rest: argv } = parseEnvArg(process.argv.slice(2));
 const val = (f) => argv.flatMap((a, i) => (a === f && argv[i + 1] !== undefined ? [argv[i + 1]] : []))[0];
@@ -60,9 +60,7 @@ try {
   let rowsBySheet = null, importRows = null;
   if (!direct) {
     rowsBySheet = importRowsBySheetBill(readFileSync(val("--rows"), "utf8"));
-    const imp = parseCsv(readFileSync(val("--import"), "utf8"));
-    const head = imp[0].map((h) => h.trim());
-    importRows = imp.slice(1).map((r) => ({ date: r[head.indexOf("date")], amount: r[head.indexOf("amount")] }));
+    importRows = importLines(readFileSync(val("--import"), "utf8"));
   }
   const unmatched = [];
 
