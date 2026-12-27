@@ -2910,10 +2910,10 @@
  "stpie": [
   {
    "id": "t1",
-   "text": "Correct the count: recount every shelter's files, and repeat the full count automatically each night, so files loaded by script or removed by hand are included. Done when Lanna's figure matches what is really in its Drive folder",
+   "text": "Correct the count: recount every shelter's files now, then once a week by itself read what is really in each shelter's Drive folder and put the figure right, so files loaded in bulk by script or removed by hand are included. Done when Lanna's figure matches its Drive folder, and still does after a weekly run following a bulk load",
    "state": "buildable",
    "since": "2026-12-27",
-   "detail": "The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result."
+   "detail": "LUTAN, 2026-12-27: \"from time to time scripts will be used to load bulk files, is there a way that we can set a weekly task to read the usage off the drive and true it up\". Weekly, not nightly. Show the date of the last count, as the Summary tab does. || The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result."
   },
   {
    "id": "t2",
