@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/locales";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { WaitingGraph } from "@/components/WaitingGraph";
 import { readOwnHistory } from "@/lib/health/waiting-reads";
 import type { getT } from "@/lib/i18n/get-t";

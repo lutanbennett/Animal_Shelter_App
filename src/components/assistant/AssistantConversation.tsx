@@ -2,7 +2,7 @@
 
 import { labelIn } from "@/lib/i18n/labels";
 import { useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { navigateRequest, answerChoice, type NavOption } from "@/lib/assistant/navigate";
 import { useI18n, useShelterZone } from "@/lib/i18n/I18nProvider";

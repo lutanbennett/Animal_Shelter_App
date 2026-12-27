@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { requireRoute } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatDate } from "@/lib/format";

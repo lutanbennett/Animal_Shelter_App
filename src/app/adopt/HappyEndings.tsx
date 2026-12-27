@@ -1,5 +1,5 @@
 import { intlTag } from "@/lib/format";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PawPrint } from "lucide-react";
 import { PublicPhoto } from "@/components/PublicPhoto";
 import { speciesLabel } from "@/lib/i18n/enum-labels";

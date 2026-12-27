@@ -2,7 +2,7 @@
 
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { Fragment, useCallback, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { HandHeart, Pencil } from "lucide-react";
 import type { AppealStatus } from "@/lib/appeals/state";
 import type { Platform } from "@/lib/memes/platforms";

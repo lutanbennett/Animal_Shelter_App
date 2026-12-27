@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { ActionButton } from "@/components/ActionButton";

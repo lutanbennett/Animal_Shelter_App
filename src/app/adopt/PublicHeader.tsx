@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { loadSessionRole } from "@/lib/auth/app-access";
 import { DEFAULT_SIGNED_IN_PATH } from "@/lib/auth/next-path";
 import { driveImageUrl } from "@/lib/google/drive-client";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { ContactCanPay } from "@/components/ContactCanPay";
 import { ArchiveContactControl } from "@/components/ArchiveContactControl";

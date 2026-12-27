@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { ChannelLink } from "@/lib/site/channels";
 import type { SitePageSlug } from "@/lib/site/pages";

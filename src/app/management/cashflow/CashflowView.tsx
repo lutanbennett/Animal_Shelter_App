@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useMemo, useState } from "react";
 import { Coins, CalendarRange, CircleHelp, Download, HandCoins, Scale } from "lucide-react";
 import { StatCard } from "@/components/StatCard";

@@ -3,7 +3,7 @@ import { CLINIC_EMBED, clinicNameTh, type EmbeddedClinic } from "@/lib/clinics/o
 import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { NoteText } from "@/components/NoteText";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";

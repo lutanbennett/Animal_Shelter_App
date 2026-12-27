@@ -2,7 +2,7 @@
 
 import { labelDisplay, labelValuesOf } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";

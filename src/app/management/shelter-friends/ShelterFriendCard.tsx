@@ -2,7 +2,7 @@
 
 import { useConfirm } from "@/components/ConfirmProvider";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ExternalLink, Eye, EyeOff } from "lucide-react";

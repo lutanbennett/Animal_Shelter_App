@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { loginLogo } from "@/lib/login-identity";
 import { getT } from "@/lib/i18n/get-t";

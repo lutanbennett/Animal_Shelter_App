@@ -1,5 +1,5 @@
 import { intlTag } from "@/lib/format";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { MerchFormGate, MerchPhotoField } from "@/components/MerchPhotoField";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";

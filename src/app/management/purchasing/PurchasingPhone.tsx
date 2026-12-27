@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ChevronDown, ClipboardCheck, Download, Printer, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { downloadCsv } from "@/lib/csv";

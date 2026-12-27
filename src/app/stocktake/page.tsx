@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { allRowsResult } from "@/lib/bills/export";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { Truck } from "lucide-react";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";

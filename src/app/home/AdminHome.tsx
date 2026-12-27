@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PinnedAndRecent } from "@/app/admin/PinnedAndRecent";
 import { WaitingOnHome } from "@/app/admin/WaitingOnHome";
 import { DriveStatus } from "@/app/admin/DriveStatus";

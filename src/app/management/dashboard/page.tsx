@@ -1,5 +1,5 @@
 import { labelOr } from "@/lib/i18n/labels";
-import Link from "next/link";
+import Link from "@/components/Link";
 import {
   Ambulance,
   ChevronLeft,
