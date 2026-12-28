@@ -1835,17 +1835,15 @@
   {
    "id": "t8",
    "text": "Deploy the small logo program to production (Lutan's hands; command in this task's detail), then time 10 first loads there with no saved copy. Done when all take under half a second",
-   "state": "lutan",
-   "since": "2026-12-26",
-   "detail": "The code is built and merged; on test 19 of 20 loads were under 0.5 s. || Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads."
+   "detail": "The code is built and merged; on test 19 of 20 loads were under 0.5 s. || Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads. DONE 2026-12-28: Lutan deployed it. On production, with no saved copy: 2.46 s for the filling load, then ten at 0.21 to 0.35 s.",
+   "done": "2026-12-28"
   },
   {
    "id": "t7",
    "text": "After the release that carries it, open the release email and check that the logo appears at once",
    "state": "lutan",
    "since": "2026-12-26",
-   "detail": "LUTAN 2026-12-26: the shelter logo appeared instantly, but that was his mail program's saved copy: from a different machine it was still slow. The small Worker (t6) was not on production then. He deployed it to production the same day (UAT done too). Measured on production straight after: saved copy 0.24-0.46 s (10 loads, answered by logo-worker); first load with no saved copy 0.65-2.8 s (4 loads, answered by the app); CooperJaidee logo (/icon-192.png) 0.20-0.35 s, nothing to fix. Waits for t8, because a mail opened in a region with no recent copy still gets the slow first load.",
-   "blockedBy": "lgcch.t8"
+   "detail": "LUTAN 2026-12-26: the shelter logo appeared instantly, but that was his mail program's saved copy: from a different machine it was still slow. The small Worker (t6) was not on production then. He deployed it to production the same day (UAT done too). Measured on production straight after: saved copy 0.24-0.46 s (10 loads, answered by logo-worker); first load with no saved copy 0.65-2.8 s (4 loads, answered by the app); CooperJaidee logo (/icon-192.png) 0.20-0.35 s, nothing to fix. Waits for t8, because a mail opened in a region with no recent copy still gets the slow first load. READY 2026-12-28: the 0.62.0 email was sent after t8 landed, so it is the one to open."
   },
   {
    "id": "t5",
@@ -2662,25 +2660,46 @@
   },
   {
    "id": "t2",
-   "text": "Split the build into tasks from Lutan's six answers (all given 2026-12-27, in this task's detail), and write the answers into the design file",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "ANSWERED BY LUTAN 2026-12-27, these outrank the recommendations in docs/decisions/2026-12-27-vet-module-design.md. (1) The vet card shows only animals that have visited that vet's clinic. (2) The vet keeps seeing the animal until it is deceased, adopted or not; no 90 days. (3) A vet's prescription goes straight into the medicine rounds, no approval. (4) Look only first; adding comes later. (5) No required two-step sign-in, same as ordinary staff; look at it again before vets can add records. (6) An animal whose only visit was cancelled is not shown."
-  }
- ],
- "hdfls": [
-  {
-   "id": "t2",
-   "text": "Show the held-documents job on System status and in the production check, so a real failure is seen",
-   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1.",
-   "done": "2026-12-27"
+   "text": "Split the build into tasks from Lutan's six answers",
+   "done": "2026-12-28",
+   "detail": "ANSWERED BY LUTAN 2026-12-27, these outrank the recommendations in docs/decisions/2026-12-27-vet-module-design.md. (1) The vet card shows only animals that have visited that vet's clinic. (2) The vet keeps seeing the animal until it is deceased, adopted or not; no 90 days. (3) A vet's prescription goes straight into the medicine rounds, no approval. (4) Look only first; adding comes later. (5) No required two-step sign-in, same as ordinary staff; look at it again before vets can add records. (6) An animal whose only visit was cancelled is not shown. DECIDED 2026-12-28: no shared clinic list and no matching of clinics across shelters. Lutan: \"I'm not keen to be 'maintaining' a shelter's supplier names and details\". One list, not an area per clinic: \"just show the residents list as a single list no matter which clinic it is, we could have a flag on each record showing which clinic it's from\". Accepted with it: when a doctor leaves a clinic, each shelter removes them itself."
   },
   {
-   "id": "t1",
-   "text": "After the next production release, run node scripts/check-production.mjs scheduled-writers and close this if the held-documents job reads OK",
-   "state": "event",
-   "since": "2026-12-26",
-   "detail": "WAS the build itself, which is live since 0.61.1; the check that reads it (t2) ships with the next release. || Readable once the release carrying t2 is on production: run `node scripts/check-production.mjs scheduled-writers` and close t1 if holding-drain shows ok. || LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure."
+   "id": "t3",
+   "text": "Let one vet login work at any number of shelters. Today a login can be linked to a doctor at only one shelter in the whole system. Remove that limit, so each shelter can link the same login to its own doctor entry. Within one shelter, a login is still only one doctor. This is a database change",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "The limit is the unique index on doctors.user_id. Check everything that reads doctors.user_id for the assumption of one row. In the same PR, write Lutan's answers and the 2026-12-28 decision (both in t2's detail) into docs/decisions/2026-12-27-vet-module-design.md, which still shows the older recommendations."
+  },
+  {
+   "id": "t4",
+   "text": "The vet card. It shows a vet only the animals with a booked or completed visit at the clinic where they work, until the animal is deceased. They see basic details, temperament notes, medical history, and medical photos and reports. They don't see money, contacts or where the animal is kept. Only Admin can change which clinic a doctor with a login works at",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t3",
+   "detail": "An animal whose only visit was cancelled is not shown; an adopted animal still is. The card gives the access; the doctor link only picks the animals. Existing medical cards do not change. The card's description must say not to give a visiting vet a whole-shelter medical card as well. Design: sections 3 and 6 of docs/decisions/2026-12-27-vet-module-design.md, except the 90 days."
+  },
+  {
+   "id": "t5",
+   "text": "The vet's screen. One sign-in and one list of all their animals, from every shelter that has given them the card. Each animal appears once, showing its shelter and a flag for each of the vet's clinics it has visited. The list can be searched, and filtered by clinic or shelter. Clinics are never matched or merged across shelters, and each shelter's supplier details stay its own. Look only",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t4",
+   "detail": "A flag appears only for clinics where that vet works; visits to other clinics still show in the animal's medical history. The screen asks one shelter at a time and joins the answers, so no wall between shelters is lowered. Photos and files live in each shelter's own Drive, so their links must carry the shelter."
+  },
+  {
+   "id": "t6",
+   "text": "Test it with an invented vet at two test shelters that both use a clinic with the same name, where the vet also works at a second clinic. Check: they see the right animals and nothing else; an animal seen at both clinics appears once, with both flags; the same clinic name at two shelters is told apart by the shelter's name; taking the card away at one shelter removes only that shelter's animals",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t5"
+  },
+  {
+   "id": "t7",
+   "text": "Later: let vets add reports, results and prescriptions to visits at their own clinic. Prescriptions go straight into the medicine rounds. Look again at two-step sign-in first. On hold until vets are using the screen",
+   "state": "parked",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t6"
   }
  ],
  "pdunt": [
@@ -2982,6 +3001,29 @@
    "state": "buildable",
    "since": "2026-12-28",
    "detail": "The Photos to approve page and its approval rules do not change. Settings still shows only to people whose cards open a Settings page. BEFORE REMOVING THE LINK: check that every card that can approve photos or website changes still has a way to the page from Home, and that Admin does too. Update any manual page or test instruction that describes the old menu."
+  }
+ ],
+ "stkjb": [
+  {
+   "id": "t1",
+   "text": "Stop finished visits blocking the calendar safety net. A visit that is completed and was never in the calendar needs nothing sent, so leave it out of the queue. A visit whose record is locked must not hold up the others, and a failed save must be reported. Done when the waiting count on production falls to zero",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "READ ON PRODUCTION 2026-12-28: 144 visits pending, and 'visit(s) wait' has held at 135 to 140 since at least 26 December. 8 of the 12 first in line, and 66 in all, belong to deceased animals. LIKELY CAUSE, from code and data, NOT reproduced: enforce_deceased_lock() refuses the update that stamps calendar_synced_at (it allows only cost and notes on clinic_visits), and write() in syncRowInner (src/lib/clinics/calendar-sync.ts) ignores the error Supabase returns, so the visit counts as done and comes back first next time. Reproduce it on dev first. A change to the lock itself needs a migration; leaving the visits out of the queue may not. Each stuck run also spends about 19 of the 50 requests a tick, which is part of why t2 is starved."
+  },
+  {
+   "id": "t2",
+   "text": "Make the dead Drive link check work in small parts, remembering where it got to, so it finishes however many files there are. Done when its first full result shows on production",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration."
+  },
+  {
+   "id": "t3",
+   "text": "Show a warning on System status when a job has been skipped for more than two days, so this can't go unnoticed again",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
   }
  ]
 }
