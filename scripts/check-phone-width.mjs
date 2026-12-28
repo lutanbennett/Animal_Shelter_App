@@ -8,6 +8,8 @@
 //   node scripts/check-phone-width.mjs [http://localhost:<port>]   (defaults to this checkout's .port)
 //   node scripts/check-phone-width.mjs --roles=admin,second_in_command --locales=en --pages=/clinics,/enclosures
 //   (In Git Bash a leading /path in --pages is rewritten to C:/Program Files/Git/…; prefix the command with MSYS_NO_PATHCONV=1.)
+//   node scripts/check-phone-width.mjs --width=1440 --no-public --pages=/residents   (the PC pass of the page checks, docs/page-checks/:
+//                                                    sideways scroll and screenshots only; the 44 px and 16 px rules are phone rules)
 //   node scripts/check-phone-width.mjs --keep      (leave the seeded rows and the throwaway logins in dev)
 //   node scripts/check-phone-width.mjs --verbose   (also list every page that passed)
 //   node scripts/check-phone-width.mjs --clean     (remove what a killed run left behind - rows over an hour old - and stop)
@@ -72,7 +74,9 @@ let seen = 0;
 let planned = 0;
 const SHOTS = opt("shots")?.[0];
 
-const WIDTH = 375;
+const WIDTH = Number(opt("width")?.[0] ?? 375);
+/** The tap-size and iPhone-zoom rules apply to a phone only. */
+const PHONE = WIDTH < 768;
 /** Slack for sub-pixel rounding: a 1 px nudge is not a page you can scroll. */
 const TOLERANCE = 1;
 /** The touch-target rule, in CSS px; half a pixel of slack for sub-pixel layout. */
@@ -616,7 +620,7 @@ async function run(ids, accounts) {
     for (const roleName of roleNames) {
       const cookies = await signInCookies(accounts[roleName], roleName === "admin");
       for (const locale of locales) {
-        const context = await browser.newContext({ viewport: { width: WIDTH, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+        const context = await browser.newContext({ viewport: { width: WIDTH, height: PHONE ? 800 : 900 }, isMobile: PHONE, hasTouch: PHONE, deviceScaleFactor: 1 });
         await context.addCookies([...cookies, { name: "locale", value: locale, url: base }]);
         const page = await context.newPage();
 
@@ -770,7 +774,7 @@ async function checkPage(page, { roleName, locale, target }) {
     // --shots=<dir>: keep what each page looks like (first 2000 px), for the by-eye pass overflow checks cannot do.
     mkdirSync(SHOTS, { recursive: true });
     const h = await page.evaluate(() => document.documentElement.scrollHeight).catch(() => 2000);
-    await page.screenshot({ path: join(SHOTS, `${roleName}-${locale}-${target.replace(/[^a-z0-9]+/gi, "_")}.png`), fullPage: true }).catch(() => {});
+    await page.screenshot({ path: join(SHOTS, `${WIDTH}-${roleName}-${locale}-${target.replace(/[^a-z0-9]+/gi, "_")}.png`), fullPage: true }).catch(() => {});
   }
   let m;
   try {
@@ -784,14 +788,14 @@ async function checkPage(page, { roleName, locale, target }) {
   } catch (error) {
     return { ...where, kind: "warning", why: `could not measure tap targets: ${error.message.split("\n")[0]}` };
   }
-  const tap = { components: t.components, bare: t.bare, small: t.failures, notes: t.notes };
+  const tap = { components: t.components, bare: t.bare, small: PHONE ? t.failures : [], notes: PHONE ? t.notes : [] };
   if (m.overflow > TOLERANCE) return { ...where, kind: "overflow", overflow: m.overflow, culprits: m.culprits, ...tap };
   // Only a page that fits unfocused is worth focusing: an overflowing one is already red.
   const f = await checkFocus(page);
   const zoom = await page.evaluate(() => [...document.querySelectorAll("main textarea, main select, main input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image])")].filter((el) => el.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.name || el.id || el.tagName.toLowerCase())).catch(() => []);
-  tap.zoom = zoom;
+  tap.zoom = PHONE ? zoom : [];
   if (f.overflow > TOLERANCE) return { ...where, kind: "overflow", overflow: f.overflow, culprits: f.culprits, focused: f.field, ...tap };
-  if (t.failures.length) return { ...where, kind: "small", ...tap };
+  if (tap.small.length) return { ...where, kind: "small", ...tap };
   return { ...where, kind: "ok", ...tap };
 }
 
@@ -852,10 +856,10 @@ FAIL  ${label(r)}  ${r.zoom.join(", ")} has type under 16 px: iPhone Safari zoom
   console.log(
     `\n${measured} page view(s) measured (${roleNames.join(", ")}; ${locales.join(" + ")}), ${by("skipped").length} skipped because the role cannot open them, ${by("warning").length} warning(s).`,
   );
-  console.log(`${components} component action(s) measured for tap size.`);
+  console.log(PHONE ? `${components} component action(s) measured for tap size.` : `Width ${WIDTH}: tap size and type size are not judged.`);
   console.log(bad.length ? `${bad.length} page view(s) overflow.` : "No page scrolls sideways.");
-  console.log(zooming.length ? `${zooming.length} page view(s) have a text box, select or textarea under 16 px.` : "No text box, select or textarea is under 16 px (iPhone zoom on tap).");
-  console.log(smallActions.length ? `${smallActions.length} component action(s) under ${TAP} px.` : `Every component action is at least ${TAP} px.`);
+  if (PHONE) console.log(zooming.length ? `${zooming.length} page view(s) have a text box, select or textarea under 16 px.` : "No text box, select or textarea is under 16 px (iPhone zoom on tap).");
+  if (PHONE) console.log(smallActions.length ? `${smallActions.length} component action(s) under ${TAP} px.` : `Every component action is at least ${TAP} px.`);
   return bad.length || smallActions.length || zooming.length ? 1 : 0;
 }
 
