@@ -1,4 +1,4 @@
-// "Scan a chip" end to end, through the page, against DEV and a running dev
+// Scanning a chip into the Search box, end to end, through the page, against DEV and a running dev
 // server (dry run 2026-10-03, F-02: the page's chip test had lost its
 // backslashes, so a chip that was in the database was never looked up and the
 // answer was "0 residents"):
@@ -14,7 +14,8 @@
 //   - the same chip typed in groups (spaces, dashes) does too,
 //   - an unknown chip stays on the list and says no resident has it,
 //     with the "new resident with this chip" link,
-//   - a name is still a name search (no redirect, no chip message).
+//   - a name is still a name search (no redirect, no chip message),
+//   - there is one box: it says it takes a chip, and no separate chip box is drawn.
 //
 // The resident and the login are deleted at the end, whatever happened.
 // Exits 0 when every expectation held.
@@ -130,6 +131,8 @@ try {
   const byName = await page(`/residents?q=${encodeURIComponent(name)}`, cookie);
   expect(byName.status === 200, `a name is still a name search (${byName.status})`);
   expect(byName.html.includes(name), "the resident is listed by name");
+  expect(byName.html.includes('placeholder="Name, ID or chip number"'), "the search box says name, ID or chip number");
+  expect(!byName.html.includes('id="scan-chip"'), "there is no separate chip box");
   expect(!byName.html.includes("No resident has microchip"), "a name never gets the chip message");
 } finally {
   if (residentId) {

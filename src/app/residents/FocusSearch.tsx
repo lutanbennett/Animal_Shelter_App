@@ -12,7 +12,9 @@ import { useEffect } from "react";
  *   runs again after a zone chip, Adopted or No microchip is tapped; the cursor moves only when
  *   nothing has it, so a chip someone has just clicked or tabbed to keeps it.
  *
- * A chip reader typing into Search works as it did in Scan a chip: both send the same `q`.
+ * This is also where a chip reader types (the separate "Scan a chip" box is gone, #onebx t1): it sends
+ * the 15 digits and Enter. What is already there is selected, so a scan replaces the last search
+ * instead of being added to the end of it.
  */
 export function FocusSearch({ inputId }: { inputId: string }) {
   useEffect(() => {
@@ -22,8 +24,7 @@ export function FocusSearch({ inputId }: { inputId: string }) {
     const input = document.getElementById(inputId);
     if (input instanceof HTMLInputElement) {
       input.focus();
-      // At the end of what is already there, ready to add to or correct a search.
-      input.setSelectionRange(input.value.length, input.value.length);
+      input.select();
     }
   }, [inputId]);
   return null;
