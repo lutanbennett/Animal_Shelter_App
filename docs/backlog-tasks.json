@@ -647,7 +647,7 @@
    "state": "lutan",
    "text": "Move the three Supabase projects (cooperjaidee09 was added to the Cloudflare account, which holds the Pi's tunnel, on 2026-12-26)",
    "since": "2026-12-09",
-   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md. ADDED 2026-12-28: Supabase counts two active Free projects per PERSON who is Owner or Administrator, across all organisations. cooperjaidee09 as Owner of both organisations would hold three, so do the test move (#sblog t3) first, and settle its role in UAT's organisation before inviting it there as Owner. Whether Supabase restricts existing projects in that case is not stated."
+   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md. ADDED 2026-12-28: Supabase counts two active Free projects per PERSON who is Owner or Administrator, across all organisations. cooperjaidee09 as Owner of both organisations would hold three, so do the test move (#sblog t3) first, and settle its role in UAT's organisation before inviting it there as Owner. Whether Supabase restricts existing projects in that case is not stated. DONE 2026-12-28: the test project moved to UAT's organisation, so the shelter's organisation now holds production only. cooperjaidee09 as Owner of both would still hold three. Any later move breaks the tokens scoped to the old organisation: make the new ones first."
   },
   {
    "id": "t5",
@@ -3894,9 +3894,8 @@
   {
    "id": "t3",
    "text": "Move the test database into the organisation that holds UAT, so test's usage can never restrict the live system",
-   "state": "lutan",
-   "since": "2026-12-28",
-   "detail": "Lutan's idea, 2026-12-28. Same project reference, address and keys, and no downtime between two Free organisations (Supabase docs, read that day). THREE CONDITIONS: (1) Supabase refuses a Free to Free move while the source organisation is over its limit or in a grace period, so it may have to wait for t1 and a new billing month; the Transfer button says so. (2) One login must be Owner of the source and a member of the target: bennett1 invites bennett2 to UAT's organisation as DEVELOPER, which does not count towards the project limit. (3) A person may own or administer only two active Free projects in all, so nobody who is Owner or Administrator in UAT's organisation may also be one where production and test live before the move. Afterwards prove the test access token still works (migration status on test). UAT then shares its limit with test, so t1 is still needed."
+   "done": "2026-12-28",
+   "detail": "DONE BY LUTAN 2026-12-28. Same project reference, address and keys; test, UAT and production all answered straight after. WHAT IT BROKE: every Supabase access token scoped to the old organisation is refused on test (403, 'does not have the necessary privileges'). A member with the Developer role is not offered the organisation when making a scoped token, so bennett1 made 'Lanna test database 2026-12-28' (that project only: Database read and write, Project settings and Logs read). It lives in .env.deploy.test, whose account keys beat the shell; .env.local's token still serves production. Copied into the seven stream folders that day; worktree.mjs does not yet copy it into a new one. STILL TO REPLACE: the repository secrets SUPABASE_ACCESS_TOKEN and SUPABASE_CANARY_TOKEN, used by the nightly tenancy workflows."
   },
   {
    "id": "t4",
