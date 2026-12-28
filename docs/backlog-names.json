@@ -388,5 +388,6 @@
   "rcsim": "Suggest supplier from similar receipts",
   "navtd": "Left-hand menu tidy-up",
   "stkjb": "Stuck background jobs",
-  "unqsh": "Unique rules that span shelters"
+  "unqsh": "Unique rules that span shelters",
+  "pgchk": "Check every page"
 }
