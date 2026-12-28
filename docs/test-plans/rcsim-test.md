@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` four exit codes all 0 — pending: run after this commit; output goes in the PR body
+- [x] `node scripts/gates.mjs` four exit codes all 0
+
+```
+=== gates: typecheck exited 0 after 148s
+=== gates: lint exited 0 after 294s
+=== gates: test exited 0 after 252s
+=== gates: build exited 0 after 538s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -105,7 +114,7 @@ Manual verification by: n/a: no screen changes
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: at PR creation
+- [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager — n/a: nothing to deploy
 
 Result: pass with accepted defects
