@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | Feature | Restore rehearsal makes the `rls_definer` role |
-| Backlog item | `docs/backlog.md` → #wsadd t12 (not ticked here) |
+| Backlog item | `docs/backlog.md` → #wsadd t12 (ticked after the real re-run passed) |
 | Branch / worktree | `claude/wsadd-restore` @ `C:\Development\Animal_Shelter_wsadd-restore` |
 | Dev server | none: a script, no app surface |
 | PR | opened after this commit |
@@ -69,7 +69,7 @@ Per `CLAUDE.md`, schema lands as its own PR before the feature.
 
 ## 4. Functional checks
 
-- [x] Happy path works: rehearsal passed every check on a made-up dump with a throwaway key; failed before the fix with the same `rls_definer` error
+- [x] Happy path works: rehearsal passed every check on a made-up dump with a throwaway key; failed before the fix with the same `rls_definer` error. Then the real R2 dump passed (planner's run, figures in the decision file)
 - [ ] Data persists — reload the page and the change is still there — n/a: script-only change, no UI, data, migration or deploy
 - [ ] Create / edit / delete all exercised (whichever the feature has) — n/a: script-only change, no UI, data, migration or deploy
 - [ ] Empty state renders sensibly (no rows yet) — n/a: script-only change, no UI, data, migration or deploy
@@ -116,7 +116,7 @@ needs two cards together, put both on one row. Do not name `staff` (retired, `01
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: t12 is ticked after the real re-run passes
+- [x] Backlog item ticked: t12 done in `docs/backlog-tasks.json`, after the planner's re-run passed
 - [x] Non-obvious design: `docs/decisions/2026-12-28-restore-rehearsal-rls-definer.md`
 - [x] `README.md` still: the rehearsal section is still right
 - [ ] **Release notes.** — n/a: a developer script; no user or Admin sees anything
