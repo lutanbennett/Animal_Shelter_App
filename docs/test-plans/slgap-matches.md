@@ -50,8 +50,8 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 4. Functional checks
 
 - [x] Happy path works end to end: read-only dry run on production gave counts and found the one slip to move
-- [ ] Data persists — pending: the production apply, after Lutan's yes
-- [ ] Create / edit / delete all exercised — pending: the same apply (one insert, one move)
+- [x] Data persists: applied to production with Lutan's yes; a second dry run found nothing left to write and the move done
+- [x] Create / edit / delete all exercised: one insert and one move on production; nothing deletes
 - [ ] Empty state — n/a: no screen
 - [x] Invalid input is rejected with a readable message: unknown MATCH text and unmovable moves are reported, covered by unit tests
 - [x] Boundary cases checked: held-back bill, already moved, missing bill id, slip on both bills (unit tests)
@@ -79,7 +79,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked — n/a: t11 and t12 are ticked only once loaded on production
+- [x] Backlog item ticked: t11 and t12, after the production load
 - [x] Non-obvious design choices added in docs/decisions/2026-12-28-slip-loader-held-back-matches-and-move.md
 - [ ] README still accurate — n/a: README does not describe this script
 - [ ] **Release notes.** — n/a: a script; no user-visible change until data is loaded by hand
