@@ -11,6 +11,7 @@ import { emptyAssistantContext, loadAssistantContext } from "@/lib/assistant/dat
 import { can, type Permissions } from "@/lib/permissions/can";
 import { loadSetupFacts } from "@/lib/onboarding/facts";
 import { nextStep, setupSteps } from "@/lib/onboarding/steps";
+import { WelcomeVideo } from "@/components/WelcomeVideo";
 import { HUBS } from "@/lib/permissions/routes";
 
 /**
@@ -37,6 +38,7 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
         <section aria-label={t.appHome.gettingStarted} data-testid="getting-started" className="flex max-w-2xl flex-col gap-2 rounded-lg border-2 border-primary bg-surface p-4">
           <h2 className="font-semibold text-foreground">{t.appHome.gettingStarted}</h2>
           <p className="text-sm font-medium text-foreground">{setupWords.progress(doneCount, essential.length)}</p>
+          <WelcomeVideo />
           {nextDef ? (
             <p className="text-sm text-foreground">
               {setupWords.next}:{" "}

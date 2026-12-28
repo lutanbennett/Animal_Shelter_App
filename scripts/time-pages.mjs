@@ -1,10 +1,12 @@
 // Time every page a login holding EXACTLY ONE card can open, and each page's filters, worst first (#bslow t2). READ ONLY.
 //
-//   node scripts/time-pages.mjs [--base http://localhost:<port>] [--cards a,b] [--rounds 2] [--filters 6] [--cards-per-page N] [--out file.json]
+//   node scripts/time-pages.mjs [--base http://localhost:<port>] [--cards a,b] [--pages /a,/b] [--rounds 2] [--filters 6] [--cards-per-page N] [--out file.json]
 //   node scripts/time-pages.mjs --base https://test.lannacare.org           the test site (it shares dev's database and logins)
 //   node scripts/time-pages.mjs --base <url> --cookies <file.json>          any site, with ONE existing session instead of card logins
 //   node scripts/time-pages.mjs --from <file.json>                          print the tables again from a saved run
 //
+// --pages /a,/b times only those addresses ([id] patterns as the coverage check prints them; include the list page that
+// links to an [id] page, or there is no example to open). In Git Bash prefix the command with MSYS_NO_PATHCONV=1.
 // --cards-per-page N stops loading a page once N one-card logins have timed it (a page many cards open is otherwise loaded
 // once per card); the default is every card. --top N shortens the tables.
 //
@@ -21,6 +23,7 @@
 //   usable       loaded and the network went quiet (browser cache off, so a first visit, the slow case)
 //   settled NO = the network never went quiet within 15 s of loading (usually pictures still arriving); "usable" is then a floor.
 // and: pictures on the page and how many had not finished, the three slowest things each page fetched (in the saved file),
+// first paint  something is on screen     jump  layout shift after that (0 is none; over 0.1 is noticeable)
 // HTML KB (the page itself, unpacked), all KB (everything sent over the wire), DOM nodes and table rows drawn.
 // Database rows read by the server are NOT measured: nothing reports them to a browser, and adding that would change the app.
 //
@@ -73,7 +76,7 @@ function report({ meta, samples, problems, blockedKinds = {} }) {
     const worst = list.reduce((a, b) => (b.usable > a.usable ? b : a));
     return {
       page: key, "usable ms": median(list.map((s) => s.usable)), "server done ms": median(list.map((s) => s.serverDone)),
-      "first byte ms": median(list.map((s) => s.ttfb)), "worst ms": worst.usable, "HTML KB": kb(median(list.map((s) => s.htmlBytes))),
+      "first byte ms": median(list.map((s) => s.ttfb)), "worst ms": worst.usable, "first paint ms": median(list.map((s) => s.paint ?? NaN)), jump: median(list.map((s) => s.shift ?? NaN)), "HTML KB": kb(median(list.map((s) => s.htmlBytes))),
       "all KB": kb(median(list.map((s) => s.wireBytes))), "DOM nodes": median(list.map((s) => s.domNodes)), rows: median(list.map((s) => s.tableRows)),
       "pictures (unfinished)": `${median(list.map((s) => s.images ?? 0))} (${median(list.map((s) => s.imagesUnfinished ?? 0))})`, settled: list.every((s) => s.settled) ? "yes" : "NO",
       samples: list.length, cards: new Set(list.map((s) => s.card)).size, "worst card": worst.card, kind: list[0].filter ? "filter" : "page",
@@ -137,6 +140,11 @@ if (cookieFile) {
 } else for (const card of cards) {
   try { plan.push({ card, pages: pagesOf(card).sort() }); } catch (e) { problems.push(`${card}: page list failed: ${String(e.message).split("\n")[0]}`); }
 }
+const only = opt("--pages")?.split(",").map((p) => p.trim()).filter(Boolean);
+if (only) {
+  for (const p of plan) p.pages = p.pages.filter((x) => only.includes(x));
+  for (const x of only) if (!plan.some((p) => p.pages.includes(x))) problems.push(`${x}: none of the chosen logins opens it`);
+}
 console.log(`${plan.length} login(s), ${plan.reduce((n, p) => n + p.pages.length, 0)} card-and-page pairs, ${rounds} round(s), against ${base}`);
 
 const browser = await launchBrowser();
@@ -158,6 +166,8 @@ async function visit(page, cdp, net, card, key, url, filter) {
     const m = await page.evaluate(() => {
       const n = performance.getEntriesByType("navigation")[0];
       return {
+        paint: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? NaN),
+        shift: Math.round((window.__shift ?? 0) * 1000) / 1000,
         ttfb: Math.round(n.responseStart), serverDone: Math.round(n.responseEnd), htmlBytes: n.decodedBodySize,
         domNodes: document.getElementsByTagName("*").length, tableRows: document.querySelectorAll("tr").length,
         images: document.images.length, imagesUnfinished: [...document.images].filter((i) => !i.complete).length,
@@ -238,6 +248,9 @@ for (const { card, pages: allPages } of plan) {
   await context.route((u) => u.origin === origin, (route) => {
     if (["GET", "HEAD"].includes(route.request().method())) return route.continue();
     net.blocked++; const r = route.request(); const p = new URL(r.url()).pathname; const k = /^\/cdn-cgi\/|^\/[\w-]{100,}$/.test(p) ? "Cloudflare bot-check beacon (not the app)" : r.method() + " " + p + (r.headers()["next-action"] ? " (server action)" : ""); blockedKinds.set(k, (blockedKinds.get(k) ?? 0) + 1); return route.abort();
+  });
+  await context.addInitScript(() => {
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift = (window.__shift ?? 0) + e.value; }).observe({ type: "layout-shift", buffered: true });
   });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);

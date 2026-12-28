@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "The cashflow forecast now includes utilities such as electricity and water, estimated from their own bills, and it works out food and medicine much faster, which should stop longer windows and the comparison with what was billed from timing out. A fixed outgoing can say which utility it is for, so it is not counted twice.", cards: ["view_cashflow"] },
+  { text: "A three-minute welcome video shows how to set up your shelter. Watch it from Getting started on your Home page, or at the top of Settings → Set up your shelter. It has no sound, only captions; the Thai captions are a draft.", admin: true },
   "Residents: the separate \"Scan a chip\" box is gone. The Search box takes a name, ID or chip number, and a chip reader can scan straight into it.",
   { text: "The storage figure is now checked every night against the files really in your Google Drive, so files added or removed outside the app are counted correctly. The date of the last count is shown with it.", admin: true },
   "Vet visits of an animal that has died: notes on the visit can be saved again, and finished visits no longer pile up as waiting to be sent to the shelter calendar.",

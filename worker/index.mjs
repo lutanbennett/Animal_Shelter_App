@@ -85,6 +85,7 @@ import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
 import { isEdgeCachedPage, localePathRest, pathLocale } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 import { logoCacheKey } from "./logo-key.mjs";
+import { rangedAsset, RANGED_ASSET_PATH } from "./asset-range.mjs";
 import { SITE_LOCK_PATH, siteLockAnswer } from "./site-lock.mjs";
 
 // OpenNext's Durable Object classes must stay exported from the entry module.
@@ -162,6 +163,9 @@ async function serveLogo(request, url, env, ctx) {
 async function route(request, env, ctx) {
   // The built manual and release data (scripts/build-content.mjs) are read through the ASSETS binding only.
   if (new URL(request.url).pathname.startsWith("/_content/")) return new Response("Not found", { status: 404 });
+
+  // The welcome video, in pieces (worker/asset-range.mjs). Before the Pi: it is this Worker's own file.
+  if (new URL(request.url).pathname === RANGED_ASSET_PATH) return rangedAsset(request, env);
 
   const release = await handleReleaseRequest(request, env);
   if (release) return withHeaders(release, { "x-lanna-served-by": "worker", "x-lanna-cache": "BYPASS" });

@@ -2630,33 +2630,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "wlcme": [
-  {
-   "id": "t1",
-   "text": "Add a Getting started panel to the admin home page: how many essential steps are done, the next one to do and a link to the full list. It goes away once the essential steps are finished; the list stays in Settings",
-   "done": "2026-12-26",
-   "since": "2026-12-26",
-   "detail": "Reuse setupSteps() and nextStep() in src/lib/onboarding/steps.ts and loadSetupFacts(); progress is worked out on each load and stored nowhere."
-  },
-  {
-   "id": "t2",
-   "text": "Write the video script for Lutan to approve: about three minutes, a short welcome, the essential steps in order (who can do what, adding your people, Google Drive, zones, enclosures), and where to find help",
-   "done": "2026-12-27"
-  },
-  {
-   "id": "t3",
-   "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
-   "done": "2026-12-28",
-   "since": "2026-12-26",
-   "detail": "Recorded by scripts/welcome-video.mjs; the video is on Lutan's Desktop (CooperJaidee welcome video), the captions in docs/onboarding/. Still owed: a Thai speaker reads the Thai captions."
-  },
-  {
-   "id": "t4",
-   "text": "Put the video in the panel and at the top of the set-up list, so it can be watched again at any time",
-   "state": "buildable",
-   "since": "2026-12-26"
-  }
- ],
  "gotxt": [
   {
    "id": "t1",
@@ -2860,7 +2833,8 @@
    "text": "Set up the check: write one short results form and try it on the residents list, reusing the phone-width and page-timing tools",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Tools: scripts/check-phone-width.mjs (narrow it with --pages, --locales and --roles; it runs against dev only) and scripts/time-pages.mjs (first byte, server done, usable, page size; --filters times searches). Dev holds less data than production, so say which site each timing came from. The repository is public: screenshots of real records stay out of it."
+   "detail": "Tools: scripts/check-phone-width.mjs (narrow it with --pages, --locales and --roles; it runs against dev only) and scripts/time-pages.mjs (first byte, server done, usable, page size; --filters times searches). Dev holds less data than production, so say which site each timing came from. The repository is public: screenshots of real records stay out of it.",
+   "done": "2026-12-28"
   },
   {
    "id": "t2",
@@ -3895,7 +3869,14 @@
    "id": "t3",
    "text": "Move the test database into the organisation that holds UAT, so test's usage can never restrict the live system",
    "done": "2026-12-28",
-   "detail": "DONE BY LUTAN 2026-12-28. Same project reference, address and keys; test, UAT and production all answered straight after. WHAT IT BROKE: every Supabase access token scoped to the old organisation is refused on test (403, 'does not have the necessary privileges'). A member with the Developer role is not offered the organisation when making a scoped token, so bennett1 made 'Lanna test database 2026-12-28' (that project only: Database read and write, Project settings and Logs read). It lives in .env.deploy.test, whose account keys beat the shell; .env.local's token still serves production. Copied into the seven stream folders that day; worktree.mjs does not yet copy it into a new one. STILL TO REPLACE: the repository secrets SUPABASE_ACCESS_TOKEN and SUPABASE_CANARY_TOKEN, used by the nightly tenancy workflows."
+   "detail": "DONE BY LUTAN 2026-12-28. Same project reference, address and keys; test, UAT and production all answered straight after. WHAT IT BROKE: every Supabase access token scoped to the old organisation is refused on test (403, 'does not have the necessary privileges'). A member with the Developer role is not offered the organisation when making a scoped token, so bennett1 made 'Lanna test database 2026-12-28' (that project only: Database read and write, Project settings and Logs read). It lives in .env.deploy.test, whose account keys beat the shell; .env.local's token still serves production. Copied into the seven stream folders that day; worktree.mjs does not yet copy it into a new one. The repository secrets SUPABASE_ACCESS_TOKEN ('GitHub test database read') and SUPABASE_CANARY_TOKEN ('GitHub test database canary') were replaced by Lutan the same evening, and the three tenancy workflows were run by hand and passed."
+  },
+  {
+   "id": "t6",
+   "text": "Make scripts/worktree.mjs new copy the SUPABASE_ACCESS_TOKEN line of .env.deploy.test into each new worktree, so a new stream reaches the dev database without a hand copy",
+   "detail": "Since t3 moved test to the UAT organisation (2026-12-28), the dev key lives in .env.deploy.test (an environment file beats the shell value, ACCOUNT_KEYS in scripts/lib/env.mjs); .env.local still serves production and is refused on dev. worktree.mjs copies only ENV_FILES (.env.local, .dev.vars). Until fixed the planner copies it by hand. Also check scripts that read the token from the shell instead of loadEnv(): they still get the old key and a 403 on dev. Asked by Lutan 2026-12-28.",
+   "state": "buildable",
+   "since": "2026-12-28"
   },
   {
    "id": "t4",

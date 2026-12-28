@@ -432,6 +432,7 @@ const en = {
   appHome: {
     gettingStarted: "Getting started",
     seeAllSteps: "See all set-up steps",
+    welcomeVideo: { title: "Welcome video (3 minutes)", draft: "No sound: it has captions in English, and Thai captions that are a draft until a Thai speaker has read them." },
     /** Home for someone who holds more than one role: the switch over the groups, the main role's tab, and a cover's end. */
     groupsLabel: "Choose a job",
     myJob: "My job",
