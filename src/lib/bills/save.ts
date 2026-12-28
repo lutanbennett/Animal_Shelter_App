@@ -7,7 +7,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { dbRefusal } from "@/lib/db-refusal";
 import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision";
 import { payerColumns } from "@/lib/bills/payer";
-import { coversMonthDate } from "@/lib/bills/utility";
+import { coversMonthDate, readingClash, readingDate } from "@/lib/bills/utility";
 import { makeTypedReceipt } from "@/lib/bills/typed-receipt";
 
 // The one way the app writes a bill (#bdsln): validate, call save_bill(), then the meter readings. Used by the bill screen
@@ -99,7 +99,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
   const lines: Record<string, unknown>[] = [];
   const madeDeliveries: string[] = [];
   const undoDeliveries = async () => { if (madeDeliveries.length) await supabase.from("stock_deliveries").delete().in("id", madeDeliveries); };
-  const readings: ({ cols: Record<string, unknown>; accountId: string } | null)[] = [];
+  const readings: ({ cols: Record<string, unknown>; accountId: string; end: string; replace: string | null } | null)[] = [];
   for (const l of input.lines) {
     // A Discount carries its own VAT share, which is a minus (#bdisc t4); every other line's is not.
     const typed = l.kindId && mayBeMinus(l.kindId) ? signed(l.vatTyped) : number(l.vatTyped);
@@ -130,7 +130,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       if (opening != null || closing != null || units != null || rate != null || r.label.trim()) {
         if (closing == null && units == null) return { ok: false, error: t.bills.utilities.readingNeedsValue };
         if (!l.accountId) return { ok: false, error: t.bills.utilities.readingNeedsAccount };
-        reading = { accountId: l.accountId, cols: { opening_reading: opening, closing_reading: closing, units_used: units, unit_label: r.label.trim() || null, unit_rate: rate } };
+        reading = { accountId: l.accountId, end: readingDate(covers, dateCols.bill_date, todayIso())!, replace: null, cols: { opening_reading: opening, closing_reading: closing, units_used: units, unit_label: r.label.trim() || null, unit_rate: rate } };
       }
     }
     // An accepted suggestion makes its delivery through the same rows the Deliveries screen writes; skipped, nothing is made.
@@ -174,6 +174,27 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
     oldReadings.push(...(old ?? []).map((r) => r.id));
   }
 
+  // Checked before anything is written, so a second bill for one meter and month is refused whole, never filed over the first.
+  const claimed = new Set<string>();
+  for (const r of readings) {
+    if (!r) continue;
+    const month = r.end.slice(0, 7);
+    const [y, m] = month.split("-").map(Number);
+    const { data: held, error: hErr } = await supabase
+      .from("meter_readings")
+      .select("id, period_end, bill_lines(bills!bill_lines_bill_fkey(voided_at))")
+      .eq("account_id", r.accountId)
+      .gte("period_end", `${month}-01`)
+      .lte("period_end", readingDate(`${month}-01`)!)
+      .returns<{ id: string; period_end: string; bill_lines: { bills: { voided_at: string | null } | null } | null }[]>();
+    if (hErr) { await undoDeliveries(); return { ok: false, error: `${e.failed}: ${hErr.message}` }; }
+    const verdict = readingClash(r.end, (held ?? []).map((h) => ({ id: h.id, period_end: h.period_end, voided: !!h.bill_lines?.bills?.voided_at })), oldReadings);
+    const key = `${r.accountId}|${month}`;
+    if (verdict.clash || claimed.has(key)) { await undoDeliveries(); return { ok: false, error: t.bills.utilities.readingClash(`${m}/${y}`) }; }
+    claimed.add(key);
+    r.replace = verdict.replace;
+  }
+
   const args = {
     p_bill: {
       id: input.id,
@@ -214,19 +235,19 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
     // save_bill keeps the entered lines in the order sent; the unallocated one is separate.
     const { data: saved, error: readError } = await supabase
       .from("bill_lines")
-      .select("id, position, covers_month")
+      .select("id, position")
       .eq("bill_id", id as string)
       .eq("is_unallocated", false)
       .order("position")
-      .returns<{ id: string; position: number; covers_month: string | null }[]>();
+      .returns<{ id: string; position: number }[]>();
     if (readError) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${readError.message}` };
     for (const [i, r] of readings.entries()) {
       if (!r) continue;
       const line = saved?.[i];
-      const periodEnd = dateCols.bill_date ?? line?.covers_month ?? todayIso();
-      const { data: row, error: rErr } = await supabase
-        .from("meter_readings")
-        .upsert({ ...r.cols, account_id: r.accountId, bill_line_id: line?.id ?? null, period_end: periodEnd }, { onConflict: "account_id,period_end" })
+      const values = { ...r.cols, account_id: r.accountId, bill_line_id: line?.id ?? null, period_end: r.end };
+      // Never an upsert: a reading another bill wrote since the check above is refused by the unique index, not written over.
+      const table = supabase.from("meter_readings");
+      const { data: row, error: rErr } = await (r.replace ? table.update(values).eq("id", r.replace) : table.insert(values))
         .select("id")
         .single<{ id: string }>();
       if (rErr) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${rErr.message}` };

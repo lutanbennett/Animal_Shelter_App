@@ -272,7 +272,6 @@
   "pjdat": "Date on a project space",
   "bldat": "Bills filed by upload date",
   "blimp": "Importer for the 1,100 bills",
-  "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
   "tnstl": "Shelter lookup cache TTL",
   "phorg": "Original-size photos never cached",

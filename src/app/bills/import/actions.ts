@@ -9,6 +9,7 @@ import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { can } from "@/lib/permissions/can";
 import { loadImportCatalogue } from "@/lib/bills/import-load";
 import { billArgs } from "@/lib/bills/import-bill";
+import { readingDate, readingStart } from "@/lib/bills/utility";
 import { parseBillImport, type FileFault, type GoodRow, type ImportParsed, type Reject, type RejectCode } from "@/lib/bills/import";
 
 /** What the page shows for one rejected row: the file's line, its own cells and the reason in words. */
@@ -159,11 +160,13 @@ async function writeRow(supabase: Db, row: GoodRow, photoGone: string): Promise<
   if (!row.reading || !row.accountId || row.remainder) return { readingSkipped: !!row.reading };
   const { data: line } = await supabase.from("bill_lines").select("id").eq("bill_id", id as string).eq("is_unallocated", false).maybeSingle<{ id: string }>();
   const r = row.reading;
+  const periodEnd = readingDate(row.coversMonth, r.end, row.dateColumns.bill_date);
+  // An insert, never an upsert: a second bill for the meter and month is skipped and counted in the message.
   const { error: readingError } = await supabase.from("meter_readings").insert({
     account_id: row.accountId,
     bill_line_id: line?.id ?? null,
-    period_start: r.start,
-    period_end: r.end ?? row.dateColumns.bill_date ?? row.coversMonth,
+    period_start: readingStart(r.start, periodEnd),
+    period_end: periodEnd,
     opening_reading: r.opening,
     closing_reading: r.closing,
     units_used: r.units,

@@ -1456,41 +1456,6 @@
    "detail": "Lutan, 2026-12-24: deposits go in as standalone rows unless they can be matched. READ ON PRODUCTION 2026-12-27: none of the deposit bills is linked to a final bill (deposit_bill_id is empty on every line)."
   }
  ],
- "mtred": [
-  {
-   "id": "t1",
-   "text": "Decide and record the shape: columns on bills, or a meter_readings table of its own (its own table if a property is ever read between bills)",
-   "done": "2026-12-10"
-  },
-  {
-   "id": "t2",
-   "text": "Schema half: somewhere to hold an opening reading, a closing reading, a unit count and the period, tied to the bill and its bill_account",
-   "done": "2026-12-10"
-  },
-  {
-   "id": "t3",
-   "text": "App half: the fields on the utility bill form, and the figures surviving a round trip",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t4",
-   "text": "One report: consumption per property over time",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t5",
-   "text": "Check that each meter reading hangs off the right account, using the numbers on the bill photographs",
-   "detail": "DONE 2026-12-27 ON PRODUCTION: every reading is on its bill line's account; the odd water readings match the paper; 29 missing electricity months added, three misreads corrected, and all electricity readings moved to the month they cover. || MEASURED ON PRODUCTION 2026-12-26: 124 readings, every one on the same account as its bill line. Still to look at: on two of the Ban Nong Ha water accounts 8 readings start below where the one before ended, which means a double, a misread or the wrong meter. || UNBLOCKED 2026-12-24: the photographs arrived and were read. #bbase t38 now creates each electricity account WITH its number, so no provisional account needs renaming; what is left here is the readings || ANSWERED BY HIM 2026-12-11: 'we will extract these from the actual invoices when we get them.' So it is NOT a question for the shelter and it is not his hands either - it waits on the bill photographs arriving, which is the Drive access on #bldat and then the import on #blimp. HE IS RIGHT, AND A CHECK RUN THE SAME DAY NEARLY CONCLUDED THE OPPOSITE, SO THE EVIDENCE IS WORTH KEEPING. The spreadsheet descriptions are full of the word 'meter' followed by a number - 62 of the 156 utility rows - and that looks at first like the meter numbers already being in the data. THEY ARE READINGS, NOT NUMBERS, and the arithmetic proves it: 'Water - meter 3858 read 31/08/67, 3850 read 30/07/67, 8 units used' is 3858 minus 3850 equals the 8 units it states, and 'meter 0936 read 31/08/67, 0936 read 31/07/67, 0 units used' is the same meter face twice with the zero units it states. So 'meter 0936' means the meter READS 0936. THE METER NUMBER IS ON THE INVOICE AND NOWHERE ELSE, exactly as this task said and exactly as he answered. #blimp.t36 HELD THE SAME FACT AND WAS FOLDED IN HERE ON 2026-12-17, which is the second time this exact duplication has had to be undone - #bbase's 'account references' and this item's 'meter numbers' were one fact in two places before it. THE WORK IT CARRIED, now part of this task: the load makes one meter account per property and utility, and a second when two bills of one day show two meters (the larger reading first), so every account the load creates is PROVISIONAL until somebody puts the real meter number on it and says which readings belong to which meter. This item owns meters; #blimp owns the import. || CHECK BUILT 2026-12-25 (blimp-electricity): scripts/check-electricity-readings.mjs lists bill ids whose reading is on another account or property than its bill line, or whose opening figure does not continue the account's last closing. Clean on dev after the load. NOT YET RUN ON PRODUCTION (it needs the load applied first): run it after the apply, then tick this task.",
-   "done": "2026-12-27"
-  },
-  {
-   "id": "t6",
-   "text": "Save and show a meter reading under the month the bill covers, not the date it was paid",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "Added with Lutan's yes 2026-12-27. MEASURED THAT DAY: 45 of 52 electricity readings sat in the wrong month on /bills/utilities, and six were hidden, because the page shows one reading per meter per month and two bills were paid in the same month. The electricity data is corrected on production (reading date = last day of the month covered). The cause is still in the code, which dates a reading by the bill: periodEnd in src/lib/bills/save.ts, period_end in src/app/bills/import/actions.ts, and readingDay in scripts/lib/bills-load.mjs. Use the line's covers_month when it has one. meter_readings is unique on (account_id, period_end) and save.ts upserts on it, so two bills for one meter and month must not silently overwrite each other. STILL IN THE DATA: six water readings whose date and covered month differ; on the two dated 30 September 2024 it is the covered month (August) that looks wrong."
-  }
- ],
  "phorg": [
   {
    "id": "t1",

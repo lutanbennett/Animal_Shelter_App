@@ -173,6 +173,14 @@ export const CHECKS = {
         : [`${rows.length} shelters hold the flag, which shelters_one_env_google_idx should make impossible: ${rows.map((r) => `${r.key} ("${r.name}")`).join(", ")}. Do not deploy. The index is missing or invalid on this database (check pg_indexes), then clear the flag on all but the right shelter.`],
     failed: (rows) => rows.length !== 1 || rows[0].archived,
   },
+  "water-reading-months": {
+    asks: "Which water meter readings are dated in a different month from the month their bill line covers? Lists bill ids, dates and figures only, for a person to judge (#mtred t6). Informational: never fails.",
+    sql: `select coalesce(json_agg(json_build_object('bill', l.bill_id, 'date', r.period_end, 'covers', to_char(l.covers_month, 'YYYY-MM'), 'paid', b.bill_date, 'units', r.units_used, 'closing', r.closing_reading) order by r.period_end, l.bill_id), '[]'::json)
+      from meter_readings r join bill_lines l on l.id = r.bill_line_id join bills b on b.id = l.bill_id join bill_kinds k on k.id = l.kind_id
+      where k.label ilike '%water%' and b.voided_at is null and l.covers_month is not null and date_trunc('month', r.period_end) <> date_trunc('month', l.covers_month)`,
+    render: (rows) => rows.length ? rows.map((x) => `bill ${x.bill}: reading dated ${x.date}, covers ${x.covers}, bill dated ${x.paid ?? "-"}, units ${x.units ?? "-"}, closing ${x.closing ?? "-"}`) : ["Every water reading is dated in the month its bill covers."],
+    failed: () => false,
+  },
   "schema-version": {
     asks: "Which migration was applied last, and how many are applied?",
     sql: `select json_build_object('applied', count(*), 'latest', max(filename)) from schema_migrations`,
