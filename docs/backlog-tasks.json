@@ -3867,16 +3867,14 @@
  "cbcch": [
   {
    "id": "t1",
-   "text": "Count the CBC reports and labs on the live system, and agree the standard list: red cells, haematocrit, haemoglobin, white cells and their types, platelets and the rest",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "text": "Count the CBC reports on the live system and agree the standard list: 56 records counted, 15 values agreed, and every other printed value is saved too (Lutan, 2026-12-28)",
+   "done": "2026-12-28"
   },
   {
    "id": "t2",
    "text": "Add the database table for the values. It can hold other panels, such as kidney and liver, later",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t1"
+   "since": "2026-12-28"
   },
   {
    "id": "t3",
@@ -3887,21 +3885,21 @@
   },
   {
    "id": "t4",
-   "text": "Make the blood work loader save every CBC value, not only the summary",
+   "text": "Make the blood work loader save every value on a CBC report, not only the summary or the 15 standard ones",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "cbcch.t2"
   },
   {
    "id": "t5",
-   "text": "On each animal's page: a table with one column per test date, and a chart for any value with its normal range shaded",
+   "text": "On each animal's page: a table with one column per test date, the 15 standard values first and the rest under \"More\", and a chart for any value with its normal range shaded",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "cbcch.t3"
   },
   {
    "id": "t6",
-   "text": "Fill in the past reports, and have Lutan check a sample of 10 before the rest are saved. Needs t4 as well as t5",
+   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved. Needs t4 as well as t5",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "cbcch.t5"
