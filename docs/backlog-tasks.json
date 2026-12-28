@@ -3961,5 +3961,13 @@
    "since": "2026-12-28",
    "blockedBy": "voice.t5"
   }
+ ],
+ "rsrcp": [
+  {
+   "id": "t1",
+   "text": "Correct the README's Supabase restore recipe so it creates rls_definer and gives the security-definer functions the owner they have on production, then prove it on a throwaway target (never production or UAT) and check that a login sees only its own shelter",
+   "state": "buildable",
+   "since": "2026-12-28"
+  }
  ]
 }
