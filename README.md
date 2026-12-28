@@ -143,7 +143,9 @@ Keep at least two admins enrolled so route 1 is always available. `scripts/check
    ```
 
    Creates `../Animal_Shelter_<feature>` on branch `claude/<feature>` from
-   `origin/main`, copies `.env.local` in, runs `npm ci` and picks the next
+   `origin/main`, copies `.env.local` in, plus the dev database key (only the
+   `SUPABASE_ACCESS_TOKEN` line of `.env.deploy.test`, written to the same
+   file name in the new folder), runs `npm ci` and picks the next
    free dev-server port (recorded in `.port`; `node scripts/worktree.mjs
    dev` uses it). The main checkout stays on `main`; each workstream gets
    its own folder, dev server and Claude session, so two or three
@@ -255,7 +257,7 @@ doing anything. `.env.deploy.uat` exists since 2026-11-08, so `--env uat` runs f
 real, `apply-migrations.mjs` included. (UAT is in a second Supabase account, so
 `SUPABASE_ACCESS_TOKEN` is the one value an environment file wins over the shell for:
 `ACCOUNT_KEYS` in `scripts/lib/env.mjs`. Before 2026-11-08 the shell's token won and every UAT
-read died with `database_read`, which was read as a missing permission.) A worktree has only `.env.local`, so UAT commands
+read died with `database_read`, which was read as a missing permission.) A worktree has no `.env.deploy.uat`, so UAT commands
 are run from the main checkout.
 
 `.env.deploy.production` (gitignored) holds the production
