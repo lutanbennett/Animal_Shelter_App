@@ -263,6 +263,7 @@ const residents2: Record<string, string> = {
 
 export const residents2Fns: Record<string, (...a: never[]) => string> = {
   "residents.list.chipNotFound": (digits: string) => `ບໍ່ມີສັດທີ່ມີໄມໂຄຣຊິບ ${digits}.`,
+  "residents.list.filtersOn": (n: number) => `ເປີດຢູ່ ${n}`,
   "residents.list.count": (n: number) => `${n} ໂຕ`,
   "residents.list.pageRange": (from: number, to: number, total: number) => `ສະແດງ ${from}–${to} ຈາກ ${total}`,
   "residents.list.pageOf": (page: number, pages: number) => `ໜ້າ ${page} ຈາກ ${pages}`,

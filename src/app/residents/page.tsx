@@ -6,12 +6,15 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { requirePermission } from "@/lib/permissions/require";
 import { chipFromSearch } from "@/lib/residents/microchip";
 import { FocusSearch } from "./FocusSearch";
+import { FilterPanel } from "./FilterPanel";
+import { LinkPending } from "@/components/LinkPending";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
 import { OFFSITE, tidiedQuery, toggleZone, zoneChipOrder } from "@/lib/enclosures/place";
 import { getTagOrigin } from "@/lib/tags/origin";
 import { DECEASED } from "@/lib/residents/status";
 import { exportFilename } from "@/lib/residents/export";
+import { loadListPhotos } from "@/lib/residents/list-photos";
 import {
   applyFilters,
   listPage,
@@ -186,6 +189,9 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   ]);
 
   const { error, rows: residents, total } = residentsResult;
+  const photos = await loadListPhotos(supabase, residents.map((r) => r.resident_id));
+  const activeFilters =
+    zoneIds.length + [q, unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
   const pages = pageCount(total);
   // A page past the end (a stale link, a filter that narrowed the list) goes to the last page, not an empty list.
   if (!error && page > pages) redirect(pageHref(pages));
@@ -202,7 +208,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   const deceasedMatchesHref = toggleHref(true);
   // Show all, the status chips and No microchip share a look: a pill, 44 px tall on a phone.
   const toggleChip = (on: boolean) =>
-    `inline-flex min-h-11 items-center rounded-full border px-3 py-2 text-sm font-medium md:min-h-0 ${
+    `inline-flex min-h-11 items-center rounded-full border px-3 py-2 text-sm font-medium has-[[data-pending]]:border-primary has-[[data-pending]]:text-primary pointer-fine:md:min-h-0 ${
       on
         ? "border-primary bg-primary/10 text-primary"
         : "border-border bg-surface text-muted hover:text-foreground"
@@ -279,7 +285,10 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         </p>
       )}
 
-      <div className="flex flex-col gap-3">
+      <FilterPanel
+        label={t.residents.list.filtersBar}
+        activeLabel={activeFilters > 0 ? t.residents.list.filtersOn(activeFilters) : null}
+      >
         <PlaceZoneChips
           allZonesHref={hrefFor([], false)}
           // The same row as /enclosures: on-site zones, then Off-site for every off-site zone.
@@ -376,6 +385,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
             {showAll
               ? t.residents.list.hideDeceased
               : t.residents.list.showAllDeceased}
+            <LinkPending />
           </Link>
           {/* One at a time; tapping the one that is on takes it off. */}
           {STATUS_CHIPS.map((s) => (
@@ -386,10 +396,12 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
               className={toggleChip(status === s)}
             >
               {t.residents.list.statusFilter[s]}
+              <LinkPending />
             </Link>
           ))}
             <Link href={noChipHref(!noChip)} className={toggleChip(noChip)}>
               {t.residents.list.noMicrochip}
+              <LinkPending />
             </Link>
           {(q || zoneIds.length > 0 || unallocated || enclosureId || noChip || status) && (
             <Link
@@ -400,7 +412,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
             </Link>
           )}
         </form>
-      </div>
+      </FilterPanel>
 
       {error && (
         <p className="text-sm text-danger">
@@ -410,6 +422,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
 
       <ResidentsTable
         residents={residents}
+        photos={photos}
         tagOrigin={tagOrigin}
         sort={sort}
         sortLinks={sortLinks}
@@ -420,8 +433,6 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
           bookVisit: can(perms, "visit.book"),
           // The export route's own rule: the file needs a read of the record.
           download: can(perms, "resident.record", "read"),
-          // The edit page asks for the record at edit; a read-only card is not shown a pencil that refuses.
-          edit: can(perms, "resident.record"),
         }}
         exportFilename={exportFilename({ ...filters, showAll, noChip }, 0)}
       />

@@ -9069,6 +9069,8 @@ const en = {
       },
       /** With the zone chips: at the shelter, no enclosure yet (current_status 'Unassigned'). */
       unallocatedFilter: "Unallocated",
+      filtersBar: "Search and filters",
+      filtersOn: (n: number) => `${n} on`,
       showAllDeceased: "Show all",
       noMicrochip: "No microchip",
       hideDeceased: "Hide deceased",
@@ -9111,6 +9113,7 @@ const en = {
         sortHeading: (column: string) => `Sort by ${column}`,
         sortReverse: "Reverse",
         selectAriaLabel: (name: string) => `Select ${name}`,
+        noPhoto: "No profile photo",
         selectAll: (n: number, leftOut: number) =>
           `Select all ${n} ${n === 1 ? "resident" : "residents"} shown${
             leftOut > 0 ? ` (${leftOut} adopted or deceased left out)` : ""

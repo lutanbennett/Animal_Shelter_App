@@ -67,6 +67,8 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Residents list: search and the filter chips are now behind a Search and filters bar, closed on phones and iPads and open on a computer. Each name has a small profile photo, or a paw outline when there is none. The edit pencil has moved off the list (open the resident to edit); Copy link stays, and a copied link now carries the photo in its preview.",
+  "iPads: buttons are now as large as on a phone, and the residents list fits an upright iPad.",
   { text: "The cashflow forecast now includes utilities such as electricity and water, estimated from their own bills, and it works out food and medicine much faster, which should stop longer windows and the comparison with what was billed from timing out. A fixed outgoing can say which utility it is for, so it is not counted twice.", cards: ["view_cashflow"] },
   { text: "A three-minute welcome video shows how to set up your shelter. Watch it from Getting started on your Home page, or at the top of Settings → Set up your shelter. It has no sound, only captions; the Thai captions are a draft.", admin: true },
   "Residents: the separate \"Scan a chip\" box is gone. The Search box takes a name, ID or chip number, and a chip reader can scan straight into it.",
