@@ -27,6 +27,21 @@ the heading, address, phones, tax number, item lines and total, not every footer
 "Findable" means the right supplier has at least one other receipt among the saved ones. Where it has none, the search cannot be
 right, whatever it does.
 
+## One best sample per supplier
+
+Lutan asked whether one best sample per supplier would be enough, so step 1 was run again that way. The sample is the supplier's
+saved receipt with the most clues (a phone, then a shop name, then the most text), never the bill being tested.
+
+| Receipts | Tested | First right: all / one sample | Top three: all / one sample |
+|---|---|---|---|
+| All | 201 | 158 / 146 | 166 / 155 |
+| With a phone | 113 | 84 / 83 | 91 / 89 |
+| Shop name only | 64 | 56 / 49 | 56 / 50 |
+| Neither | 24 | 18 / 14 | 19 / 16 |
+
+One sample does worse, above all without a phone, so keep using all the saved receipts. Another rule for choosing the sample might
+do a little better; none was tried.
+
 ## What this does and does not say
 
 - The saved set is only these 201. With all the receipts read, more would be findable, so the all-receipts figure should move

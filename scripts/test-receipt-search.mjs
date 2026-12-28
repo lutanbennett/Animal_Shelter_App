@@ -113,5 +113,6 @@ async function run(file) {
     rpc: async () => ({ data: shelterId, error: null }),
   };
   const asked = arg("--queries") ? new Map(JSON.parse(fs.readFileSync(outsideRepo(arg("--queries")), "utf8").replace(/^\uFEFF/, "")).map((q) => [q.attachment_id, { receipt_text: q.text, phones: q.phones ?? [], shop_names: q.shop_names ?? [] }])) : null;
-  console.log(JSON.stringify({ env: envName, saved: texts.length, ...(await score({ list, texts, bills, asked, suggest: (query, opts) => suggestFromReceipt(client, query, opts) })) }, null, 2));
+  const input = { list, texts, bills, asked, suggest: (query, opts) => suggestFromReceipt(client, query, opts) };
+  console.log(JSON.stringify({ env: envName, saved: texts.length, ...(await score(input)), onePerSupplier: (await score({ ...input, onePerSupplier: true })).groups }, null, 2));
 }

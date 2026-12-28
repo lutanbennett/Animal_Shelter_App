@@ -16,13 +16,26 @@ export function pickSpread(rows, n, key) {
   return out;
 }
 
+// The one receipt that stands for each supplier: most clues first (a phone, then a shop name, then the most text).
+function bestSamples(texts, billOf, left) {
+  const rank = (t) => [t.phones.length ? 1 : 0, t.shop_names.length ? 1 : 0, (t.receipt_text ?? "").length];
+  const better = (a, b) => { const x = rank(a), y = rank(b), i = x.findIndex((v, k) => v !== y[k]); return i >= 0 && x[i] > y[i]; };
+  const best = new Map();
+  for (const t of texts) {
+    const supplier = billOf.get(t.attachments.owner_id)?.supplier_id;
+    if (!supplier || left.has(t.attachments.owner_id)) continue;
+    if (!best.has(supplier) || better(t, best.get(supplier))) best.set(supplier, t);
+  }
+  return new Set([...best.values()].map((t) => t.attachments.owner_id));
+}
+
 const empty = () => ({ tested: 0, first: 0, topThree: 0, none: 0, findable: 0, findableFirst: 0, findableTopThree: 0 });
 
 /**
  * Each listed receipt with saved text is asked about with its own bill left out. "Findable" means another saved receipt
  * belongs to the same supplier, so the search could have been right. Groups: what the receipt asked about carries.
  */
-export async function score({ list, texts, bills, asked, suggest }) {
+export async function score({ list, texts, bills, asked, suggest, onePerSupplier = false }) {
   const billOf = new Map(bills.map((b) => [b.id, b]));
   const textOf = new Map(texts.map((t) => [t.attachment_id, t]));
   const groups = { all: empty(), phone: empty(), nameOnly: empty(), neither: empty() };
@@ -34,6 +47,10 @@ export async function score({ list, texts, bills, asked, suggest }) {
     if (!q || !bill) { notTested++; continue; }
     const twins = item.md5 ? list.filter((x) => x.md5 === item.md5 && x !== item).map((x) => textOf.get(x.attachment_id)?.attachments.owner_id).filter(Boolean) : [];
     const left = new Set([bill.id, ...twins]);
+    if (onePerSupplier) {
+      const keep = bestSamples(texts, billOf, left);
+      for (const t of texts) if (!keep.has(t.attachments.owner_id)) left.add(t.attachments.owner_id);
+    }
     const got = await suggest({ text: q.receipt_text, phones: q.phones, shopNames: q.shop_names }, { excludeBillIds: [...left] });
     const findable = texts.some((t) => !left.has(t.attachments.owner_id) && billOf.get(t.attachments.owner_id)?.supplier_id === bill.supplier_id);
     const at = got.findIndex((s) => s.supplierId === bill.supplier_id);

@@ -23,3 +23,12 @@ test("the receipt's own bill is left out, and a supplier with no other receipt i
   assert.deepEqual([got.groups.all.tested, got.groups.all.first, got.groups.all.findable, got.groups.all.findableFirst], [3, 2, 2, 2]);
   assert.deepEqual([got.groups.phone.tested, got.groups.neither.tested], [1, 2]);
 });
+
+test("one sample per supplier: the one with most clues stands for it, never the bill being tested", async () => {
+  const bills = [["a1", "s1"], ["a2", "s1"], ["a3", "s1"], ["b1", "s2"]].map(([id, supplier_id]) => ({ id, supplier_id }));
+  const text = (id, phones) => ({ attachment_id: `f-${id}`, receipt_text: "x", phones, shop_names: [], attachments: { owner_id: id } });
+  const texts = [text("a1", ["1"]), text("a2", ["1"]), text("a3", []), text("b1", [])];
+  let excluded;
+  await score({ list: [{ attachment_id: "f-a1" }], texts, bills, onePerSupplier: true, suggest: async (_q, o) => { excluded = o.excludeBillIds; return []; } });
+  assert.deepEqual(excluded.sort(), ["a1", "a3"]);
+});
