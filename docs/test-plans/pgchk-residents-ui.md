@@ -11,7 +11,7 @@
 | PR | to be opened |
 | Tested by / date | Claude, 2026-12-28 |
 | Carries a migration? | no |
-| Tested at SHA | __SHA__ |
+| Tested at SHA | 52ca29fa2 |
 
 ## 1. Scope and risk
 
