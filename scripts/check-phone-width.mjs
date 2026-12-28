@@ -8,8 +8,8 @@
 //   node scripts/check-phone-width.mjs [http://localhost:<port>]   (defaults to this checkout's .port)
 //   node scripts/check-phone-width.mjs --roles=admin,second_in_command --locales=en --pages=/clinics,/enclosures
 //   (In Git Bash a leading /path in --pages is rewritten to C:/Program Files/Git/…; prefix the command with MSYS_NO_PATHCONV=1.)
-//   node scripts/check-phone-width.mjs --width=1440 --no-public --pages=/residents   (the PC pass of the page checks, docs/page-checks/:
-//                                                    sideways scroll and screenshots only; the 44 px and 16 px rules are phone rules)
+//   node scripts/check-phone-width.mjs --width=768 --no-public --pages=/residents    (the page checks, docs/page-checks/, run 375, 768,
+//                                                    1024 and 1440: the 44 px rule applies to 1024 and below, the 16 px rule to the phone)
 //   node scripts/check-phone-width.mjs --keep      (leave the seeded rows and the throwaway logins in dev)
 //   node scripts/check-phone-width.mjs --verbose   (also list every page that passed)
 //   node scripts/check-phone-width.mjs --clean     (remove what a killed run left behind - rows over an hour old - and stop)
@@ -76,8 +76,9 @@ let planned = 0;
 const SHOTS = opt("shots")?.[0];
 
 const WIDTH = Number(opt("width")?.[0] ?? 375);
-/** The tap-size and iPhone-zoom rules apply to a phone only. */
+/** The iPhone-zoom rule is a phone's; the tap-size rule is any touch screen's (phone 375, iPad 768 and 1024). */
 const PHONE = WIDTH < 768;
+const TOUCH = WIDTH <= 1024;
 /** Slack for sub-pixel rounding: a 1 px nudge is not a page you can scroll. */
 const TOLERANCE = 1;
 /** The touch-target rule, in CSS px; half a pixel of slack for sub-pixel layout. */
@@ -625,7 +626,7 @@ async function run(ids, accounts) {
     for (const roleName of roleNames) {
       const cookies = await signInCookies(accounts[roleName], roleName === "admin");
       for (const locale of locales) {
-        const context = await browser.newContext({ viewport: { width: WIDTH, height: PHONE ? 800 : 900 }, isMobile: PHONE, hasTouch: PHONE, deviceScaleFactor: 1 });
+        const context = await browser.newContext({ viewport: { width: WIDTH, height: PHONE ? 800 : 900 }, isMobile: TOUCH && WIDTH < 1024, hasTouch: TOUCH, deviceScaleFactor: 1 });
         await context.addCookies([...cookies, { name: "locale", value: locale, url: base }]);
         const page = await context.newPage();
 
@@ -793,7 +794,7 @@ async function checkPage(page, { roleName, locale, target }) {
   } catch (error) {
     return { ...where, kind: "warning", why: `could not measure tap targets: ${error.message.split("\n")[0]}` };
   }
-  const tap = { components: t.components, bare: t.bare, small: PHONE ? t.failures : [], notes: PHONE ? t.notes : [] };
+  const tap = { components: t.components, bare: t.bare, small: TOUCH ? t.failures : [], notes: TOUCH ? t.notes : [] };
   if (m.overflow > TOLERANCE) return { ...where, kind: "overflow", overflow: m.overflow, culprits: m.culprits, ...tap };
   // Only a page that fits unfocused is worth focusing: an overflowing one is already red.
   const f = await checkFocus(page);
@@ -861,10 +862,10 @@ FAIL  ${label(r)}  ${r.zoom.join(", ")} has type under 16 px: iPhone Safari zoom
   console.log(
     `\n${measured} page view(s) measured (${roleNames.join(", ")}; ${locales.join(" + ")}), ${by("skipped").length} skipped because the role cannot open them, ${by("warning").length} warning(s).`,
   );
-  console.log(PHONE ? `${components} component action(s) measured for tap size.` : `Width ${WIDTH}: tap size and type size are not judged.`);
+  console.log(TOUCH ? `${components} component action(s) measured for tap size.` : `Width ${WIDTH}: not a touch screen, so tap size and type size are not judged.`);
   console.log(bad.length ? `${bad.length} page view(s) overflow.` : "No page scrolls sideways.");
   if (PHONE) console.log(zooming.length ? `${zooming.length} page view(s) have a text box, select or textarea under 16 px.` : "No text box, select or textarea is under 16 px (iPhone zoom on tap).");
-  if (PHONE) console.log(smallActions.length ? `${smallActions.length} component action(s) under ${TAP} px.` : `Every component action is at least ${TAP} px.`);
+  if (TOUCH) console.log(smallActions.length ? `${smallActions.length} component action(s) under ${TAP} px.` : `Every component action is at least ${TAP} px.`);
   return bad.length || smallActions.length || zooming.length ? 1 : 0;
 }
 

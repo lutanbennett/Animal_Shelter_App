@@ -12,7 +12,7 @@ The repository is public. **Screenshots stay out of it**: they go to the main ch
 
 | Check | How | Goes in |
 |---|---|---|
-| Phone (375) and PC (1440) width, English and Thai | `check-phone-width.mjs` (below), then **read every screenshot** | Sizing |
+| Phone (375), iPad upright (768), iPad on its side (1024) and PC (1440), English and Thai | `check-phone-width.mjs` (below), then **read every screenshot** | Sizing |
 | Labels and both languages | read the screenshots and the page's code: English left in Thai, hard-coded strings, words that do not match other pages | UI changes |
 | Controls gated by cards | list every button, link and form; find the card activity each action asks (action file or RPC); load the page holding **one card that only reads** and confirm the rest are not drawn | Card gating |
 | Speed, measured | `time-pages.mjs` (below), three rounds | Timings |
@@ -24,10 +24,13 @@ Start the dev server (`node scripts/worktree.mjs dev`). In Git Bash, `export MSY
 
 ```
 node scripts/check-phone-width.mjs --roles=admin --no-public --pages=/a,/b --shots=C:/Development/Animal_Shelter_App/.local/page-checks/<page>
+node scripts/check-phone-width.mjs --roles=admin --no-public --pages=/a,/b --shots=... --width=768
+node scripts/check-phone-width.mjs --roles=admin --no-public --pages=/a,/b --shots=... --width=1024
 node scripts/check-phone-width.mjs --roles=admin --no-public --pages=/a,/b --shots=... --width=1440
 node scripts/time-pages.mjs --base https://test.lannacare.org --cards <card> --pages /a,/b --rounds 3
 ```
 
+- The 44 px tap rule is judged at 375, 768 and 1024 (touch screens), not at 1440. The tool exits 1 when it finds something; that is the finding, not a broken run. Count the header's buttons once, not on every page.
 - `--roles=admin` is only the login used for sizing, because Admin draws every control. It says nothing about who may use the page.
 - Time with **one card that opens the page and draws the most controls**, and name it.
 - Time against the **test site** (a deployed build on dev's database), not `next dev`, which compiles on first visit.

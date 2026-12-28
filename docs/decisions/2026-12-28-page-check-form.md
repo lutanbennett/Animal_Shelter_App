@@ -2,8 +2,8 @@
 
 - **One result file per task in `docs/page-checks/`**, from `_template.md`, with `residents.md` as the worked example. Screenshots go to
   the main checkout's `.local/page-checks/`, never the repository.
-- **The existing tools were extended, not copied.** `check-phone-width.mjs --width=1440` gives the PC pass (scroll and screenshots; the
-  44 px and 16 px rules are phone rules). `time-pages.mjs --pages` narrows to the pages of one task, and now records first paint and
+- **The existing tools were extended, not copied.** `check-phone-width.mjs --width=768|1024|1440` gives the iPad and PC passes (Lutan added the
+  iPad sizes to every page check the same day). The 44 px rule is judged up to 1024, because iPads are touched; the 16 px rule is the phone's. `time-pages.mjs --pages` narrows to the pages of one task, and now records first paint and
   layout shift, so "shows something straight away" and "jumps around" are figures rather than impressions.
 - **The phone-width check could not run** since the per-shelter change: its rows had no shelter, a role key matched one role per shelter,
   and it seeds a `clinics` table that 0564 dropped. The first two are fixed; the clinic row is now skipped with a warning, so clinic

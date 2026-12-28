@@ -3,10 +3,10 @@
 Checked <date> at <short SHA>. Screenshots: `.local/page-checks/<page>/` (not in the repository).
 
 ## Sizing
-| | 375 English | 375 Thai | 1440 English | 1440 Thai |
+| | 375 phone | 768 iPad upright | 1024 iPad sideways | 1440 PC |
 |---|---|---|---|---|
-| Sideways scroll | | | | |
-| Buttons 44 px (phone) | | | n/a | n/a |
+| Sideways scroll, English / Thai | | | | |
+| Buttons under 44 px | | | | n/a |
 | Seen by eye | | | | |
 
 ## Card gating
