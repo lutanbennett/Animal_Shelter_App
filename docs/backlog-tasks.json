@@ -2636,8 +2636,7 @@
   {
    "id": "t4",
    "text": "The vet card. It shows a vet only the animals with a booked or completed visit at the clinic where they work, until the animal is deceased. They see basic details, temperament notes, medical history, and medical photos and reports. They don't see money, contacts or where the animal is kept. Only Admin can change which clinic a doctor with a login works at",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-28",
    "detail": "An animal whose only visit was cancelled is not shown; an adopted animal still is. The card gives the access; the doctor link only picks the animals. Existing medical cards do not change. The card's description must say not to give a visiting vet a whole-shelter medical card as well. Design: sections 3 and 6 of docs/decisions/2026-12-27-vet-module-design.md, except the 90 days."
   },
   {
@@ -2645,7 +2644,6 @@
    "text": "The vet's screen. One sign-in and one list of all their animals, from every shelter that has given them the card. Each animal appears once, showing its shelter and a flag for each of the vet's clinics it has visited. The list can be searched, and filtered by clinic or shelter. Clinics are never matched or merged across shelters, and each shelter's supplier details stay its own. Look only",
    "state": "buildable",
    "since": "2026-12-28",
-   "blockedBy": "vtmod.t4",
    "detail": "A flag appears only for clinics where that vet works; visits to other clinics still show in the animal's medical history. The screen asks one shelter at a time and joins the answers, so no wall between shelters is lowered. Photos and files live in each shelter's own Drive, so their links must carry the shelter."
   },
   {
@@ -2698,16 +2696,15 @@
   {
    "id": "t3",
    "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
-   "state": "buildable",
+   "done": "2026-12-28",
    "since": "2026-12-26",
-   "detail": "After Lutan approves the script, and after #rslst and #hmexm are in. scripts/product-screenshots.mjs already captures screens from an invented shelter; make the recording repeatable by script, so it can be redone when a screen changes."
+   "detail": "Recorded by scripts/welcome-video.mjs; the video is on Lutan's Desktop (CooperJaidee welcome video), the captions in docs/onboarding/. Still owed: a Thai speaker reads the Thai captions."
   },
   {
    "id": "t4",
    "text": "Put the video in the panel and at the top of the set-up list, so it can be watched again at any time",
    "state": "buildable",
-   "since": "2026-12-26",
-   "blockedBy": "wlcme.t3"
+   "since": "2026-12-26"
   }
  ],
  "gotxt": [
@@ -3959,6 +3956,14 @@
    "state": "person",
    "since": "2026-12-28",
    "blockedBy": "voice.t5"
+  }
+ ],
+ "rsrcp": [
+  {
+   "id": "t1",
+   "text": "Correct the README's Supabase restore recipe so it creates rls_definer and gives the security-definer functions the owner they have on production, then prove it on a throwaway target (never production or UAT) and check that a login sees only its own shelter",
+   "state": "buildable",
+   "since": "2026-12-28"
   }
  ]
 }

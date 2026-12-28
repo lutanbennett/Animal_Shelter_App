@@ -2,7 +2,7 @@
 
 **The Thai in this file has not been read by a Thai speaker.** Someone who reads Thai should check it before anything is recorded or captioned.
 
-**Status:** waiting for Lutan's yes. Nothing has been recorded. Recording is #wlcme t3, which also waits for `#rslst` and `#hmexm`.
+**Status:** approved by Lutan and recorded on 2026-12-28 by `scripts/welcome-video.mjs` (#wlcme t3). The script reads the caption tables and each scene's length from this file, so change the words here and record again. The captions it wrote are `welcome-video.en.vtt` and `welcome-video.th.vtt` beside this file; the video is not in the repository.
 
 - **Length:** about three minutes, about 375 English words. Captions in English and Thai, no voice to start with (as the backlog item says).
 - **Who it is for:** the new Admin of a shelter.

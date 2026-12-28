@@ -13,7 +13,7 @@
  * rest, and Settings and Management landing pages with their areas.
  */
 
-import { Inbox, Activity, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, type LucideIcon } from "lucide-react";
+import { Inbox, Activity, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon } from "lucide-react";
 import { CONTACT_ICONS, ENCLOSURE_ICONS, NAV_ICONS, SECTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
@@ -680,6 +680,18 @@ export const ROUTES: readonly RouteEntry[] = [
     menu: false,
     hub: { hub: "residents", at: 9, sub: "medical" },
     tiles: [{ section: "management", at: 23, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.healthSchedule }],
+  },
+  {
+    path: "/vet",
+    activity: "vet.patients",
+    level: "read",
+    icon: Stethoscope,
+    label: (t) => t.nav.visitingVet,
+    device: "any",
+    menu: false,
+    hub: { hub: "residents", at: 10, sub: "medical" },
+    newSince: "2026-12-28",
+    tiles: [{ section: "management", at: 31, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.visitingVet }],
   },
   {
     path: "/management/files",

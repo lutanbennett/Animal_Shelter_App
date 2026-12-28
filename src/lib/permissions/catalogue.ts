@@ -136,6 +136,8 @@ export const ACTIVITIES = [
   { key: "reference.origins", kind: "level", area: "settings", sort: 111, requires: [], probes: [] },
   // 0622 (#xprpt t4): write a shelter-wide saved explorer view. Card share_explorer_views.
   { key: "reports.explorer_share", kind: "yesno", area: "management", sort: 112, requires: [], probes: [] },
+  // 0652 (#vtmod t4): a vet sees their own clinic's animals. Read only; which animals is a database rule. Card visiting_vet.
+  { key: "vet.patients", kind: "readonly", area: "medical", sort: 113, requires: [], probes: [] },
   // 0557 (#00e3u): the accountant's tax pack: issued donation receipts for a period. Read opens it. Card tax_pack.
   { key: "reports.finance", kind: "readonly", area: "management", sort: 110, requires: [], probes: [] },
   // 0520 (#bedit): change or void a filed bill. The update policy on bills asks it besides bills.all.
