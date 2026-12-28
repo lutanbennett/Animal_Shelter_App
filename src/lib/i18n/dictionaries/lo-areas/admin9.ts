@@ -374,7 +374,7 @@ const admin9: Record<string, string> = {
   "admin.productAdmin.storagePlatformSaved": "ບັນທຶກແລ້ວ.",
   "admin.productAdmin.storageTitle": "ບ່ອນເກັບ",
   "admin.productAdmin.storageNotCounted": "ຍັງບໍ່ມີການນັບເຕັມ, ສະນັ້ນນີ້ແມ່ນສະເພາະສິ່ງທີ່ອັບໂຫຼດຕັ້ງແຕ່ເລີ່ມບັນທຶກຂະໜາດ.",
-  "admin.productAdmin.storageDrift": "ອັນນີ້ອາດອ່ານສູງ: ໄຟລ໌ທີ່ລຶບດ້ວຍມືໃນ Google Drive ຍັງຖືກນັບ.",
+  "admin.productAdmin.storageDrift": "ທຸກຄືນລະບົບຈະອ່ານໂຟນເດີ Drive ແລະ ແກ້ຕົວເລກໃຫ້ຖືກຕ້ອງ, ຈຶ່ງລວມໄຟລ໌ທີ່ເພີ່ມ ຫຼື ລຶບນອກແອັບດ້ວຍ.",
   "admin.productAdmin.storageAllocation": "ໂຄຕ້າ (GB)",
   "admin.productAdmin.storageNote": "ເຄື່ອງວັດສຳລັບສູນ, ບໍ່ແມ່ນຂີດຈຳກັດ: ບໍ່ມີຫຍັງຖືກປະຕິເສດ ຫຼື ເອົາອອກ.",
   "admin.productAdmin.storageSave": "ບັນທຶກໂຄຕ້າ",

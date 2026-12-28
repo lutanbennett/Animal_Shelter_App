@@ -1161,7 +1161,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "note",
-              text: "Videos take a lot of room. System status (Admin) has a Drive space tile showing how much of the shelter's Google storage is used; it turns amber at 80% and red at 95%. A shelter using the CooperJaidee storage sees its own files against its own allocation instead; that figure can read high, because a file removed by hand in Google Drive is still counted. Going over it stops nothing.",
+              text: "Videos take a lot of room. System status (Admin) has a Drive space tile showing how much of the shelter's Google storage is used; it turns amber at 80% and red at 95%. A shelter using the CooperJaidee storage sees its own files against its own allocation instead; that figure is corrected every night from the Drive folder, so files added or removed outside the app are included, and it shows the date of the last count. Going over it stops nothing.",
             },
           ],
         },

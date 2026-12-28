@@ -86,7 +86,7 @@ const admin6: Record<string, string> = {
   "admin.status.tiles.driveSpace.deadUnread": "ອ່ານການກວດໄຟລ໌ທີ່ຫາຍບໍ່ໄດ້.",
   "admin.status.tiles.driveSpace.deadOpen": "ລິ້ງ Drive",
   "admin.status.tiles.driveSpace.notCounted": "ຍັງບໍ່ແມ່ນການນັບເຕັມ: ລວມສະເພາະໄຟລ໌ທີ່ອັບໂຫຼດຕັ້ງແຕ່ເລີ່ມບັນທຶກຂະໜາດ.",
-  "admin.status.tiles.driveSpace.drift": "ອັນນີ້ອາດອ່ານສູງ: ໄຟລ໌ທີ່ລຶບດ້ວຍມືໃນ Google Drive ຍັງຖືກນັບ.",
+  "admin.status.tiles.driveSpace.drift": "ທຸກຄືນລະບົບຈະອ່ານໂຟນເດີ Drive ແລະ ແກ້ຕົວເລກໃຫ້ຖືກຕ້ອງ, ຈຶ່ງລວມໄຟລ໌ທີ່ເພີ່ມ ຫຼື ລຶບນອກແອັບດ້ວຍ.",
   "admin.status.tiles.driveSpace.nearAllocation": "ໃກ້ເຖິງໂຄຕ້າ. ການອັບໂຫຼດດຳເນີນຕໍ່ຕາມປົກກະຕິ; ລົມກັບພວກເຮົາກ່ຽວກັບພື້ນທີ່ເພີ່ມ ຫຼື ການເກັບເຂົ້າຄັງ.",
   "admin.status.tiles.driveSpace.overAllocation": "ເກີນໂຄຕ້າ. ການອັບໂຫຼດດຳເນີນຕໍ່ຕາມປົກກະຕິ; ລົມກັບພວກເຮົາກ່ຽວກັບພື້ນທີ່ເພີ່ມ ຫຼື ການເກັບເຂົ້າຄັງ.",
   "admin.status.tiles.driveSpace.unknownStorage": "ອ່ານຕົວເລກບ່ອນເກັບບໍ່ໄດ້.",
