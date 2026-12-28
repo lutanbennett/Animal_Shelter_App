@@ -29,7 +29,7 @@ This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/release
 
 ## 5. STILL OPEN
 
-- **With the Pi bypassed, about 1 in 4 signed-in requests on the Worker fail** (error 1102). Older than this release, found by #2854, **not filed: Lutan has not been asked**.
+- **With the Pi bypassed, about 1 in 4 signed-in requests on the Worker fail** (error 1102). Older than this release, found by #2854, **already on the backlog, by Lutan's word on 28 December: do not ask again**. The nearest open task a search found is `#bslow` t11 (six production pages that gave no answer).
 - `drive-links` has never reported itself on production.
 - **Cashflow** still not measured signed in on production.
 - **A real Pi outage has not been tried** with the new "Offline, read only" notice.
