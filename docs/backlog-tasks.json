@@ -2950,9 +2950,9 @@
   {
    "id": "t1",
    "text": "Stop finished visits blocking the calendar safety net. A visit that is completed and was never in the calendar needs nothing sent, so leave it out of the queue. A visit whose record is locked must not hold up the others, and a failed save must be reported. Done when the waiting count on production falls to zero",
-   "state": "buildable",
+   "state": "event",
    "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-28: 144 visits pending, and 'visit(s) wait' has held at 135 to 140 since at least 26 December. 8 of the 12 first in line, and 66 in all, belong to deceased animals. LIKELY CAUSE, from code and data, NOT reproduced: enforce_deceased_lock() refuses the update that stamps calendar_synced_at (it allows only cost and notes on clinic_visits), and write() in syncRowInner (src/lib/clinics/calendar-sync.ts) ignores the error Supabase returns, so the visit counts as done and comes back first next time. Reproduce it on dev first. A change to the lock itself needs a migration; leaving the visits out of the queue may not. Each stuck run also spends about 19 of the 50 requests a tick, which is part of why t2 is starved."
+   "detail": "READ ON PRODUCTION 2026-12-28: 144 visits pending, and 'visit(s) wait' has held at 135 to 140 since at least 26 December. 8 of the 12 first in line, and 66 in all, belong to deceased animals. LIKELY CAUSE, from code and data, NOT reproduced: enforce_deceased_lock() refuses the update that stamps calendar_synced_at (it allows only cost and notes on clinic_visits), and write() in syncRowInner (src/lib/clinics/calendar-sync.ts) ignores the error Supabase returns, so the visit counts as done and comes back first next time. Reproduce it on dev first. A change to the lock itself needs a migration; leaving the visits out of the queue may not. Each stuck run also spends about 19 of the 50 requests a tick, which is part of why t2 is starved. BUILT 2026-12-28 (branch claude/stkjb-queue, migration 0653), reproduced on dev: the cause was as stated. WAITING ON THE RELEASE that applies 0653 and deploys. AFTER IT, read production with node scripts/check-production.mjs calendar-pending: tick t1 only when it says no vet visit is waiting."
   },
   {
    "id": "t2",
