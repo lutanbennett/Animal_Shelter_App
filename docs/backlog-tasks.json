@@ -3860,5 +3860,104 @@
    "since": "2026-12-28",
    "detail": "An area can come to him as soon as its pages are checked; it does not wait for the rest."
   }
+ ],
+ "onebx": [
+  {
+   "id": "t1",
+   "text": "Residents: remove the \"Scan a chip\" box and make the one search box say it takes a name, ID or chip. A scanner must still work",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "Bills: add the category filter, and one box for invoice number, supplier, animal, category or words on a line. Fold the other fields under \"More filters\"",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t3",
+   "text": "Turn a sentence into filters without AI, on bills first: dates, amounts, categories, suppliers and animals",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t2"
+  },
+  {
+   "id": "t4",
+   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Needs t1 as well as t3",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t3"
+  },
+  {
+   "id": "t5",
+   "text": "Test 40 real sentences in both languages and record how many are right",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t4"
+  },
+  {
+   "id": "t6",
+   "text": "Let AI read the sentences t3 and t4 cannot. Needs the assistant switched on in the live app (z04wr.t21) as well as t5",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "z04wr.t21"
+  },
+  {
+   "id": "t7",
+   "text": "Go through the other lists, such as donations, suppliers, contacts and enclosures, and bring Lutan the ones worth changing",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t5"
+  }
+ ],
+ "voice": [
+  {
+   "id": "t1",
+   "text": "Choose and buy one clip-on microphone that works with the Director's phone: wireless, with a receiver that plugs into the phone",
+   "state": "purchasing",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "With the doctors' agreement, record about five real visits as test samples, kept private",
+   "state": "person",
+   "since": "2026-12-28",
+   "blockedBy": "voice.t1"
+  },
+  {
+   "id": "t3",
+   "text": "On the Mac mini, compare the three speech models (Qwen3-ASR, Typhoon Qwen-ASR, VISAI OpenSpeech) on those visits, then check the English. A Thai speaker marks both, with medicines and doses scored separately. Needs the recordings from t2 as well as the Mac mini set up",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "z04wr.t11"
+  },
+  {
+   "id": "t4",
+   "text": "Turn the Thai text into a Thai summary, an English version and a filled-in visit form: animal, date, reason, notes, weight and medicines",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "voice.t3"
+  },
+  {
+   "id": "t5",
+   "text": "Add the record button to the visit page, with the doctor's check and then the Director's",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "voice.t4"
+  },
+  {
+   "id": "t6",
+   "text": "Let the Director speak to the assistant in English to ask for or add something",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "voice.t5"
+  },
+  {
+   "id": "t7",
+   "text": "The Director uses it for five real visits, and we count what needed correcting",
+   "state": "person",
+   "since": "2026-12-28",
+   "blockedBy": "voice.t5"
+  }
  ]
 }
