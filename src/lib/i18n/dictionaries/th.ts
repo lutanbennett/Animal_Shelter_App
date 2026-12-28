@@ -8777,9 +8777,7 @@ const th: Dictionary = {
     list: {
       pageTitle: "สัตว์ในความดูแล",
       search: "ค้นหา",
-      searchPlaceholder: "ชื่อ ชื่อไทย ชื่ออื่น หรือรหัส",
-      scanChip: "สแกนไมโครชิป",
-      scanChipPlaceholder: "สแกนหรือพิมพ์ 15 หลัก",
+      searchPlaceholder: "ชื่อ รหัส หรือเลขไมโครชิป",
       chipNotFound: (digits: string) => `ไม่มีสัตว์ตัวใดใช้ไมโครชิป ${digits}`,
       chipNewResident: "เพิ่มสัตว์ใหม่ด้วยชิปนี้",
       enclosure: "กรง",

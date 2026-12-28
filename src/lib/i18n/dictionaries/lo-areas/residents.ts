@@ -3,9 +3,7 @@
 const residents: Record<string, string> = {
   "residents.list.pageTitle": "ສັດທີ່ພັກອາໄສ",
   "residents.list.search": "ຄົ້ນຫາ",
-  "residents.list.searchPlaceholder": "ຊື່, ຊື່ໄທ, ຊື່ອື່ນ ຫຼື ລະຫັດ",
-  "residents.list.scanChip": "ສະແກນຊິບ",
-  "residents.list.scanChipPlaceholder": "ສະແກນ ຫຼື ພິມ 15 ຕົວເລກ",
+  "residents.list.searchPlaceholder": "ຊື່, ລະຫັດ ຫຼື ເລກໄມໂຄຣຊິບ",
   "residents.list.chipNewResident": "ສັດໃໝ່ທີ່ມີຊິບນີ້",
   "residents.list.enclosure": "ຄອກ",
   "residents.list.allEnclosures": "ທຸກຄອກ",

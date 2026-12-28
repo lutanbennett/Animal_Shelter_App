@@ -3736,8 +3736,7 @@
   {
    "id": "t1",
    "text": "Residents: remove the \"Scan a chip\" box and make the one search box say it takes a name, ID or chip. A scanner must still work",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-28"
   },
   {
    "id": "t2",
