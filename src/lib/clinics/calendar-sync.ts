@@ -110,6 +110,9 @@ const COLUMNS =
 
 export type SyncOutcome = "created" | "updated" | "deleted" | "unchanged" | "failed" | "off";
 
+/** `unsaved`: the database refused the write, so the visit comes back next sweep. Reported apart from a Google failure (#stkjb). */
+type RowOutcome = SyncOutcome | "unsaved";
+
 /** Whether this visit should have an event: the rule is in calendar-change.ts (past and completed visits keep theirs). */
 function rowWantsEvent(row: Row): boolean {
   return wantsEvent(
@@ -138,37 +141,50 @@ async function stamp(res: Response): Promise<Record<string, string | null>> {
  * made while Google was answering stays out of date. Without it the sweep's 500-oldest window fills with settled rows and a
  * failed visit beyond it is never retried.
  */
-async function syncRow(row: Row, origin: string | null, creds: CalendarCreds): Promise<SyncOutcome> {
+async function syncRow(row: Row, origin: string | null, creds: CalendarCreds): Promise<RowOutcome> {
   const outcome = await syncRowInner(row, origin, creds);
+  if (outcome === "unsaved") return outcome;
   if (outcome !== "failed" && row.calendar_out_of_date_at) {
     const q = createAdminClient().from("clinic_visits").update({ calendar_out_of_date_at: null }).eq("id", row.id).eq("calendar_out_of_date_at", row.calendar_out_of_date_at);
-    await (row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null)).then(undefined, () => undefined);
+    if (!(await saved(row.id, row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null)))) return "unsaved";
   }
   return outcome;
 }
 
-async function syncRowInner(row: Row, origin: string | null, creds: CalendarCreds): Promise<SyncOutcome> {
+/** Supabase returns a refusal instead of throwing it, so every write of this file's is asked (#stkjb). */
+async function saved(visitId: string, write: PromiseLike<{ error: { message: string } | null }>): Promise<boolean> {
+  try {
+    const { error } = await write;
+    if (!error) return true;
+    console.error(`calendar: visit ${visitId} could not be saved: ${error.message}`);
+  } catch (err) {
+    console.error(`calendar: visit ${visitId} could not be saved: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  return false;
+}
+
+async function syncRowInner(row: Row, origin: string | null, creds: CalendarCreds): Promise<RowOutcome> {
   const db = createAdminClient();
   // Always this shelter's own calendar: never the default, which is the fallback shelter's.
   const cal = (path: string, init: RequestInit = {}) => calendarFetch(path, init, creds);
   // Stamped with the moment we started, so a change made while Google was answering stays "out of date".
   const startedAt = new Date().toISOString();
-  const write = (patch: Record<string, string | null>) =>
-    // Fenced to the visit's own shelter (the sweep reads rows of every shelter and syncs each as itself).
-    row.shelter_id ? db.from("clinic_visits").update(patch).eq("id", row.id).eq("shelter_id", row.shelter_id) : db.from("clinic_visits").update(patch).eq("id", row.id).is("shelter_id", null);
+  // Fenced to the visit's own shelter (the sweep reads rows of every shelter and syncs each as itself).
+  const write = (patch: Record<string, string | null>) => {
+    const q = db.from("clinic_visits").update(patch).eq("id", row.id);
+    return saved(row.id, row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null));
+  };
   try {
     if (!rowWantsEvent(row)) {
       if (!row.calendar_event_id) {
-        await write({ calendar_synced_at: startedAt, calendar_error: null });
-        return "unchanged";
+        return (await write({ calendar_synced_at: startedAt, calendar_error: null })) ? "unchanged" : "unsaved";
       }
       const res = await cal(`/events/${encodeURIComponent(row.calendar_event_id)}`, { method: "DELETE" });
       // Already gone (404/410) is the outcome we wanted.
       if (!res.ok && res.status !== 404 && res.status !== 410) {
         throw new Error(`Calendar delete failed (${res.status}): ${await errorText(res)}`);
       }
-      await write({ calendar_event_id: null, calendar_synced_at: startedAt, calendar_error: null });
-      return "deleted";
+      return (await write({ calendar_event_id: null, calendar_synced_at: startedAt, calendar_error: null })) ? "deleted" : "unsaved";
     }
     const event = buildCalendarEvent(
       {
@@ -190,8 +206,7 @@ async function syncRowInner(row: Row, origin: string | null, creds: CalendarCred
         body: JSON.stringify(event),
       });
       if (res.ok) {
-        await write({ calendar_synced_at: startedAt, calendar_error: null, ...(await stamp(res)) });
-        return "updated";
+        return (await write({ calendar_synced_at: startedAt, calendar_error: null, ...(await stamp(res)) })) ? "updated" : "unsaved";
       }
       // Someone deleted the event by hand: make it again rather than fail for good.
       if (res.status !== 404 && res.status !== 410) {
@@ -210,18 +225,17 @@ async function syncRowInner(row: Row, origin: string | null, creds: CalendarCred
     if (!res.ok) throw new Error(`Calendar create failed (${res.status}): ${await errorText(res)}`);
     const created = (await res.json()) as { id?: string; etag?: string; updated?: string };
     if (!created.id) throw new Error("Calendar create returned no event id.");
-    await write({
+    const kept = await write({
       calendar_event_id: created.id,
       calendar_synced_at: startedAt,
       calendar_error: null,
       calendar_etag: created.etag ?? null,
       calendar_event_updated_at: created.updated ?? null,
     });
-    return "created";
+    return kept ? "created" : "unsaved";
   } catch (err) {
     const message = (err instanceof Error ? err.message : String(err)).slice(0, 500);
-    await write({ calendar_error: message }).then(undefined, () => undefined);
-    return "failed";
+    return (await write({ calendar_error: message })) ? "failed" : "unsaved";
   }
 }
 
@@ -244,7 +258,8 @@ export async function syncVisitToCalendar(visitId: string, origin: string | null
       .eq("shelter_id", shelterId)
       .limit(1)
       .returns<Row[]>();
-    return data?.[0] ? await syncRow(data[0], origin, resolved.creds) : "unchanged";
+    const outcome = data?.[0] ? await syncRow(data[0], origin, resolved.creds) : "unchanged";
+    return outcome === "unsaved" ? "failed" : outcome;
   } catch {
     return "failed";
   }
@@ -267,7 +282,7 @@ async function markCalendarOff(db: ReturnType<typeof createAdminClient>, ids: st
   }
 }
 
-export type SweepResult = { configured: boolean; synced: number; failed: number; remaining: number; budgetStopped?: true };
+export type SweepResult = { configured: boolean; synced: number; failed: number; remaining: number; budgetStopped?: true; unsaved?: number };
 
 /**
  * The most subrequests syncRow can make for one visit: a token refresh, the create, the PATCH after a 409, and the
@@ -279,9 +294,9 @@ export const ROW_MAX_SUBREQUESTS = 4;
 export type SweepBudget = { canAfford: (n: number) => boolean };
 const UNLIMITED: SweepBudget = { canAfford: () => true };
 
-async function writeRowError(db: ReturnType<typeof createAdminClient>, row: Pick<Row, "id" | "shelter_id">, message: string): Promise<void> {
+async function writeRowError(db: ReturnType<typeof createAdminClient>, row: Pick<Row, "id" | "shelter_id">, message: string): Promise<boolean> {
   const q = db.from("clinic_visits").update({ calendar_error: message }).eq("id", row.id);
-  await (row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null)).then(undefined, () => undefined);
+  return saved(row.id, row.shelter_id ? q.eq("shelter_id", row.shelter_id) : q.is("shelter_id", null));
 }
 
 /**
@@ -344,6 +359,7 @@ export async function syncPendingVisits(origin: string | null, limit = SWEEP_BAT
     await markCalendarOff(db, refused);
     let synced = 0;
     let failed = 0;
+    let unsaved = 0;
     let handled = 0;
     let budgetStopped = false;
     // A calendar whose token will not refresh fails every visit the same way. Asked once per sweep, not once per visit:
@@ -367,12 +383,13 @@ export async function syncPendingVisits(origin: string | null, limit = SWEEP_BAT
       const error = deadToken.get(creds.cacheKey);
       if (error !== undefined) {
         // Recorded on the visit, as syncRow would, so the tile and the Retry button still say why.
-        await writeRowError(db, row, error);
+        if (!(await writeRowError(db, row, error))) unsaved += 1;
         failed += 1;
         continue;
       }
       const outcome = await syncRow(row, origin, creds);
-      if (outcome === "failed") failed += 1;
+      if (outcome === "unsaved") unsaved += 1;
+      if (outcome === "failed" || outcome === "unsaved") failed += 1;
       else synced += 1;
     }
     return {
@@ -381,6 +398,7 @@ export async function syncPendingVisits(origin: string | null, limit = SWEEP_BAT
       failed,
       remaining: Math.max(0, ready.length - handled),
       ...(budgetStopped ? { budgetStopped: true } : {}),
+      ...(unsaved ? { unsaved } : {}),
     };
   } catch {
     return { configured: true, synced: 0, failed: 1, remaining: 0 };

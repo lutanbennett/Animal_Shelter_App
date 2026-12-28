@@ -386,6 +386,10 @@ async function runCalendarSweep(env, ctx, first) {
       const why = `too little subrequest budget left to start (${body.left})`;
       return `calendar-sweep: ${first ? `failed, ${why} even going first` : `stood aside, ${why}; goes first next tick`}`;
     }
+    // A visit whose save the database refused comes back every sweep, so it is a failed run, not a 200 (#stkjb).
+    if (response.ok && body?.unsaved) {
+      return `calendar-sweep: failed, ${body.unsaved} visit(s) could not be saved`;
+    }
     if (response.ok && body?.budgetStopped) {
       return `calendar-sweep: ${response.status}, stopped for the subrequest budget, ${body.remaining} visit(s) wait for the next sweep`;
     }
