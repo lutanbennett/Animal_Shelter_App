@@ -1,7 +1,7 @@
 // Put a restored database's privileges back to exactly what the backup recorded.
 //
-// WHY. Every restore recipe here uses `pg_restore --no-owner --no-privileges`: production's
-// ownership and grants name roles and grantors a fresh project may not have, so they are left
+// WHY. Every restore recipe here uses `pg_restore --no-privileges` (the Supabase one keeps owners, #rsrcp): production's
+// grants name roles and grantors a fresh project may not have, so they are left
 // out and the target's defaults fill in. On Supabase that default is wrong in BOTH directions
 // (measured on UAT, 2026-11-09, against Test built by migrations): objects in a hand-made
 // `private` schema get NOTHING, so the app cannot show residents (#rg7pv); and everything in
