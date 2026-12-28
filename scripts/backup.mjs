@@ -1,8 +1,9 @@
-// Back up one environment's Supabase database into Google Drive and, when the
-// BACKUP_R2_* settings are filled in, a Cloudflare R2 bucket. R2 is replacing
-// Drive (docs/decisions/2026-12-18-backups-to-r2.md): both run until a dump
-// from R2 has been restored. Free-tier Supabase projects have no backups of their own (README
-// "Backups"), so this is production's only safety net.
+// Back up one environment's Supabase database into a Cloudflare R2 bucket
+// (BACKUP_R2_*), the only off-site copy since #wsadd t9
+// (docs/decisions/2026-12-28-backups-r2-only.md). Dumps already in Google Drive
+// are left where they are; nothing here reads or removes them. Free-tier Supabase
+// projects have no backups of their own (README "Backups"), so this is
+// production's only safety net.
 //
 // EVERY backup is encrypted with age public-key encryption before it is
 // uploaded or written anywhere, and there is no plaintext mode. The machine
@@ -26,10 +27,10 @@
 //       # may be given, comma-separated, and any one of them can decrypt)
 //   node scripts/backup.mjs --env production --local C:\backups
 //       # write the encrypted dump into that folder (outside the repo) and skip
-//       # Drive entirely, then name (never delete) dumps there past the newest
+//       # the upload entirely, then name (never delete) dumps there past the newest
 //       # three (lib/local-dump-report.mjs)
 //   node scripts/backup.mjs --env production --local-copy ~/backups/lannacare
-//       # upload to Drive AND keep a copy there; the newest --keep copies
+//       # upload to R2 AND keep a copy there; the newest --keep copies
 //       # stay and each older one removed is named in the output; the run also
 //       # writes ~/backups/status.json beside that folder (--status-file to move
 //       # it) for the System status tile (scripts/lib/backup-status.mjs)
@@ -48,20 +49,11 @@
 //      stolen backup signed-in sessions, and leaving them out costs nothing
 //      on restore. (mfa_* holds the TOTP secrets, so everyone re-enrols their
 //      authenticator app after a restore.) Then encrypts it with age.
-//   2. Uploads the file as Backups/lannacare-<env>-<timestamp>.dump.age under
-//      GOOGLE_DRIVE_ROOT_FOLDER_ID, or straight into the folder
-//      BACKUP_DRIVE_FOLDER_ID names when that is set. A missing Backups folder is
-//      REFUSED, not made, unless --create-new-backups-folder is given (#bkwho).
-//      The Drive link is deliberately not printed: the output goes to
-//      backup.log, and a log of live links is its own exposure.
-//   3. Moves older dumps for the same environment older than --keep-days, or
-//      beyond the newest --keep (default 12), to the Drive trash, which empties itself after 30 days.
-//      Plaintext .dump files from before encryption are neither counted nor
-//      removed; they are named so they can be deleted by hand.
-//      Then, if BACKUP_R2_* is set: the same file goes to the R2 bucket, its
-//      size is checked, and dumps there are removed by the same retention. A
-//      delete the bucket lock refuses is named and tried again next run.
-//      scripts/fetch-backup.mjs brings one back.
+//   2. Uploads the file as lannacare-<env>-<timestamp>.dump.age to the R2
+//      bucket and checks its size.
+//   3. Removes dumps for the same environment older than --keep-days, or
+//      beyond the newest --keep (default 12). A delete the bucket lock refuses
+//      is named and tried again next run. scripts/fetch-backup.mjs brings one back.
 //   4. With --local-copy only: removes local copies beyond the newest --keep
 //      from that folder, after the upload is confirmed, printing each one.
 //      The folder is created 0700 and each dump 0600 (no effect on Windows),
@@ -83,13 +75,11 @@
 // result" (scripts/backup-schedule.ps1) is honest.
 
 import { spawnSync } from "node:child_process";
-import { chmodSync, createReadStream, existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { google } from "googleapis";
 import { ENCRYPTED_SUFFIX, encryptBackup, excludeArgs, parseRecipients } from "./lib/backup-crypto.mjs";
 import { MIN_KEPT, planPrune } from "./lib/backup-prune.mjs";
-import { CREATE_FOLDER_FLAG, describeBackupFolder, findBackupsFolder, resolveBackupFolder }from "./lib/backup-folder.mjs";
 import { envFile, loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { bail, ExitRequest, runMain } from "./lib/exit.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
@@ -144,16 +134,16 @@ try {
   );
 }
 
-// Same rule for the Drive identity: decide it before the dump, so a missing token
-// fails now rather than after the only copy of the data has been made.
-const driveCreds = localDir ? undefined : resolveDriveCredentials();
-
-// And for R2: a half-filled set of settings is refused now, not skipped.
+// Same rule for R2: missing or half-filled settings fail now, not after the only
+// copy of the data has been made.
 let r2 = null;
-try {
-  r2 = localDir ? null : r2Config(env);
-} catch (e) {
-  fail(e.message);
+if (!localDir) {
+  try {
+    r2 = r2Config(env);
+  } catch (e) {
+    fail(e.message);
+  }
+  if (!r2) fail(`BACKUP_R2_* is not set in ${envFile(envName)}. README "Backups" says how to set it up (use --local to skip the upload).`);
 }
 
 console.log(`Environment: ${envName}  (Supabase project ${projectRef})`);
@@ -207,63 +197,31 @@ if (localDir) {
 
 // --- 2. Upload -------------------------------------------------------------
 
-const drive = driveClient();
-const backupsFolderId = await ensureBackupsFolder(drive);
-const uploaded = await drive.files.create({
-  requestBody: { name: dumpName, parents: [backupsFolderId] },
-  media: { mimeType: "application/octet-stream", body: createReadStream(dumpPath) },
-  fields: "id, name, size", // no webViewLink: it must never reach backup.log
-});
-if (Number(uploaded.data.size) !== size) {
-  fail(`Drive reports ${uploaded.data.size} bytes for ${dumpName}, local file is ${size}. Not pruning.`);
-}
-console.log(`Uploaded to Drive as ${uploaded.data.name} (link not logged).`);
-// --- 3. Prune --------------------------------------------------------------
-
 const prefix = `lannacare-${envName}-`;
-const listed = await drive.files.list({
-  q: `'${backupsFolderId}' in parents and name contains '${prefix}' and trashed = false`,
-  fields: "files(id, name)",
-  pageSize: 1000,
-});
-const inDrive = (listed.data.files ?? []).filter((f) => f.name.startsWith(prefix));
-const dumps = inDrive
-  .filter((f) => f.name.endsWith(ENCRYPTED_SUFFIX))
-  .sort((a, b) => b.name.localeCompare(a.name)); // timestamps sort newest first
+await r2Put(r2, dumpName, encrypted);
+const stored = await r2Size(r2, dumpName);
+if (stored !== size) fail(`R2 reports ${stored} bytes for ${dumpName}, local file is ${size}. Not pruning.`);
+console.log(`Uploaded to R2 bucket ${r2.bucket} as ${dumpName}.`);
+
+// --- 3. Prune --------------------------------------------------------------
 // Reaching here means the size check above passed: the upload is confirmed.
-const drivePlan = planPrune(dumps.map((f) => f.name), { uploadConfirmed: true, keep, keepDays, now: new Date() });
-for (const name of drivePlan.remove) {
-  await drive.files.update({ fileId: dumps.find((f) => f.name === name).id, requestBody: { trashed: true } });
-  console.log(`Trashed old backup ${name} (${retention})`);
-}
-if (drivePlan.remove.length === 0) console.log(`No Drive backups ${retention}; nothing removed.`);
-console.log(`Backups kept for ${envName}: ${drivePlan.keep.length} (newest ${dumps[0]?.name}).`);
-warnPlaintext("Drive's Backups folder", inDrive.map((f) => f.name));
 
-// --- 3b. Cloudflare R2 ------------------------------------------------------
-// A throw or a fail here marks the whole run failed, though Drive has its copy.
-
-if (r2) {
-  await r2Put(r2, dumpName, encrypted);
-  const stored = await r2Size(r2, dumpName);
-  if (stored !== size) fail(`R2 reports ${stored} bytes for ${dumpName}, local file is ${size}. Not pruning.`);
-  console.log(`Uploaded to R2 bucket ${r2.bucket} as ${dumpName}.`);
-  const names = (await r2List(r2, prefix)).map((o) => o.key);
-  const r2Plan = planPrune(names, { uploadConfirmed: true, keep, keepDays, now: new Date() });
-  for (const name of r2Plan.remove) {
-    try {
-      await r2Delete(r2, name);
-      console.log(`Removed old R2 backup ${name} (${retention})`);
-    } catch (e) {
-      console.warn(`Could not remove ${name} from R2 yet (${e.message}); the next run tries again.`);
-    }
+const names = (await r2List(r2, prefix)).map((o) => o.key);
+const plan = planPrune(names, { uploadConfirmed: true, keep, keepDays, now: new Date() });
+let refused = 0;
+for (const name of plan.remove) {
+  try {
+    await r2Delete(r2, name);
+    console.log(`Removed old R2 backup ${name} (${retention})`);
+  } catch (e) {
+    refused++;
+    console.warn(`Could not remove ${name} from R2 yet (${e.message}); the next run tries again.`);
   }
-  console.log(`R2 backups for ${envName}: ${r2Plan.keep.length} kept.`);
-} else {
-  console.log("BACKUP_R2_* is not set; Drive is the only off-site copy.");
 }
+if (plan.remove.length === 0) console.log(`No R2 backups ${retention}; nothing removed.`);
+console.log(`R2 backups for ${envName}: ${plan.keep.length + refused} kept.`);
 cleanupTemp();
-writeBackupStatus(statusPath, { result: "ok", env: envName, newest: dumpName, count: drivePlan.keep.length, startedAt });
+writeBackupStatus(statusPath, { result: "ok", env: envName, newest: dumpName, count: plan.keep.length + refused, startedAt });
 if (statusPath) console.log(`Status written to ${statusPath}.`);
 
 // --- 4. Prune the local copies (--local-copy) -------------------------------
@@ -314,7 +272,7 @@ function stringArg(flag) {
 }
 
 function timestamp() {
-  // 2026-09-21T0300Z — sortable, no characters Drive or Windows object to.
+  // 2026-09-21T0300Z — sortable, no characters R2 or Windows object to.
   return new Date().toISOString().replace(/:(\d\d):\d\d\.\d+Z$/, "$1Z");
 }
 
@@ -379,64 +337,9 @@ async function connectionDetails() {
     password,
   };
 }
-
-// The backups have their own Drive identity (BACKUP_GOOGLE_OAUTH_*), so the token the app
-// uses for photos cannot also list, trash or empty the backups. The app's token is used
-// only when --shared-drive-token is given, with a warning; never as a silent fallback.
-function resolveDriveCredentials() {
-  const own = ["BACKUP_GOOGLE_OAUTH_CLIENT_ID", "BACKUP_GOOGLE_OAUTH_CLIENT_SECRET", "BACKUP_GOOGLE_OAUTH_REFRESH_TOKEN"];
-  const shared = ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"];
-  const missingOwn = own.filter((k) => !env[k]);
-  if (missingOwn.length === 0) {
-    return { clientId: env[own[0]], clientSecret: env[own[1]], refreshToken: env[own[2]] };
-  }
-  if (!args.includes("--shared-drive-token")) {
-    fail(
-      `Backups need their own Google token, and ${missingOwn.join(", ")} ${missingOwn.length === 1 ? "is" : "are"} not set in ${envFile(envName)}.
-` +
-        `The app's GOOGLE_OAUTH_* token is deliberately not used by default. README "Backups" says how to mint one.
-` +
-        `Pass --shared-drive-token to use the app's token anyway (use --local to skip the upload).`,
-    );
-  }
-  const missingShared = shared.filter((k) => !env[k]);
-  if (missingShared.length) fail(`--shared-drive-token needs ${missingShared.join(", ")} (use --local to skip the upload).`);
-  console.warn(
-    "WARNING: --shared-drive-token: uploading with the app's own Google token. Anything that holds that token can also delete these backups.",
-  );
-  return { clientId: env[shared[0]], clientSecret: env[shared[1]], refreshToken: env[shared[2]] };
 }
 
-function driveClient() {
-  const auth = new google.auth.OAuth2(driveCreds.clientId, driveCreds.clientSecret);
-  auth.setCredentials({ refresh_token: driveCreds.refreshToken });
-  return google.drive({ version: "v3", auth });
-}
-
-async function ensureBackupsFolder(drive) {
-  // BACKUP_DRIVE_FOLDER_ID names the folder the dumps go in, so Backups/ can sit
-  // somewhere the app's photo tree does not (shared with the administrator only).
-  const where = resolveBackupFolder(env);
-  console.log(`Backups folder: ${describeBackupFolder(where)}.`);
-  if (where.source === "explicit") return where.folderId;
-  const root = where.rootId;
-  if (!root) fail("Set BACKUP_DRIVE_FOLDER_ID or GOOGLE_DRIVE_ROOT_FOLDER_ID to upload to Drive (use --local to skip the upload).");
-  const folder = await findBackupsFolder(drive, root, { mayCreate: args.includes(CREATE_FOLDER_FLAG), settingsFile: envFile(envName) });
-  if (folder.refusal) {
-    cleanupTemp(); // this run's encrypted temp file; a --local-copy dump stays
-    fail(folder.refusal);
-  }
-  if (folder.created) {
-    console.warn(
-      `WARNING: made a NEW Drive folder "Backups" (id ${folder.id}) inside folder id ${root}. Nothing monitors it until ` +
-        `BACKUP_DRIVE_FOLDER_ID names it, here and wherever System status runs.`,
-    );
-  }
-  return folder.id;
-}
-}
-
-// An error no fail() caught (a Drive call that threw, say) is a failed run too: say so in the status file.
+// An error no fail() caught (an R2 call that threw, say) is a failed run too: say so in the status file.
 await runMain(async () => {
   try {
     return await main();
