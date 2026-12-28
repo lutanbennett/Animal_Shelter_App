@@ -152,7 +152,9 @@ export type PersonRow = { kind: string; shelterId: string | null; userId: string
 export type SystemState = "ok" | "warn" | "fail" | "off" | null;
 
 type StepKey = "host" | "role" | "login" | "receipts" | "defaults" | "trial";
-type CardState = "closed" | "broken" | "setup" | "ready";
+type CardState = "closed" | "broken" | "setup" | "unchecked" | "ready";
+/** What the console knows about a shelter's website: it answered, it did not, the check is running, or no check has finished. */
+type SiteAnswer = "yes" | "no" | "checking" | "unknown";
 type TabKey = "summary" | "setup" | "connections" | "website" | "contact" | "receipts" | "access" | "close";
 /** red = not done, amber = waiting on someone else, green = done, grey = recorded but not measured (Lutan, 2026-11-23). */
 type TabTone = "red" | "amber" | "green" | "grey" | "none";
@@ -161,23 +163,32 @@ type TabTone = "red" | "amber" | "green" | "grey" | "none";
  * Whether the website step is really done (#hsttk): an address is recorded AND it answered when the console probed it. A row alone proves
  * nothing (the address is written the moment it is typed), and an address not yet probed counts as not done, never as done.
  */
-export function websiteLive(s: ShelterRow, live: boolean): boolean {
-  return s.has_host && live;
+export function websiteLive(s: ShelterRow, site: SiteAnswer): boolean {
+  return s.has_host && site === "yes";
 }
+
+/** An address is recorded but no check has an answer for it: nothing the shelter is missing, only something the console does not know. */
+function websiteUnchecked(s: ShelterRow, site: SiteAnswer): boolean {
+  return s.has_host && (site === "checking" || site === "unknown");
+}
+
+/** Every required step except the website's answer. */
+const otherStepsDone = (s: ShelterRow) => s.has_admin_role && s.has_admin_login && s.has_receipts && s.has_defaults;
 
 /**
  * What each settings tab shows beside its name. Measured from what is read, never assumed: the Website tab is green only when the address
  * answered the probe (#hsttk); an address that is recorded but silent or not yet probed is grey. Always a shape as well as a colour.
  */
-export function tabTone(s: ShelterRow, key: TabKey, live = false): TabTone {
+export function tabTone(s: ShelterRow, key: TabKey, site: SiteAnswer = "unknown"): TabTone {
   switch (key) {
     case "setup":
-      return websiteLive(s, live) && s.has_admin_role && s.has_admin_login && s.has_receipts && s.has_defaults ? "green" : "red";
+      if (!otherStepsDone(s)) return "red";
+      return websiteLive(s, site) ? "green" : websiteUnchecked(s, site) ? "grey" : "red";
     case "connections":
       if (s.drive_status === "dead" || s.calendar_status === "dead") return "red";
       return s.drive_status === "connected" && s.calendar_status === "connected" ? "green" : "amber";
     case "website":
-      return !s.has_host ? "red" : live ? "green" : "grey";
+      return !s.has_host ? "red" : websiteLive(s, site) ? "green" : "grey";
     case "receipts":
       return s.has_receipts ? "green" : "red";
     case "contact":
@@ -188,14 +199,15 @@ export function tabTone(s: ShelterRow, key: TabKey, live = false): TabTone {
 }
 
 /**
- * The four card states, first match wins (docs/decisions/2026-11-20-shelter-state-schema.md). Derived from what is already read: no column.
+ * The card states, first match wins (docs/decisions/2026-11-20-shelter-state-schema.md). Derived from what is already read: no column.
  * A website that does not answer keeps the shelter in "setup", never "broken": a shelter mid-setup is not broken (#hsttk).
+ * A website nobody has checked is "unchecked", never "setup": otherwise a finished shelter reads as unfinished whenever the check cannot run.
  */
-export function cardState(s: ShelterRow, live = false): CardState {
+export function cardState(s: ShelterRow, site: SiteAnswer = "unknown"): CardState {
   if (s.archived_at) return "closed";
   if (s.drive_status === "dead" || s.calendar_status === "dead") return "broken";
-  if (!(websiteLive(s, live) && s.has_admin_role && s.has_admin_login && s.has_receipts && s.has_defaults)) return "setup";
-  return "ready";
+  if (!otherStepsDone(s)) return "setup";
+  return websiteLive(s, site) ? "ready" : websiteUnchecked(s, site) ? "unchecked" : "setup";
 }
 
 /** The website: the primary address, else the first address (offered as "make this the website"), else none. */
@@ -284,23 +296,29 @@ export function ProductAdminPanel({
   const [showClosed, setShowClosed] = useState(false);
 
   const [answers, setAnswers] = useState<Record<string, HostAnswer | "checking">>({});
-  /** Does the shelter's website answer? Unknown (not probed yet, or the probe failed) is false: a step is never ticked on a guess. */
-  const liveOf = (s: ShelterRow) => {
+  const [probing, setProbing] = useState(true);
+  /** Does the shelter's website answer? "unknown" when no check has finished: a step is never ticked on a guess, nor called missing on one. */
+  const siteOf = (s: ShelterRow): SiteAnswer => {
     const h = websiteOf(s).host;
     const a = h ? answers[h] : undefined;
-    return !!a && a !== "checking" && a.answers;
+    if (a === "checking" || (!a && probing)) return "checking";
+    return !a ? "unknown" : a.answers ? "yes" : "no";
   };
-  const [probing, setProbing] = useState(true);
+  /** The next thing to do: an address the console could not check is not something the shelter is missing. */
+  const nextOf = (s: ShelterRow) => stepsOf(s).find((x) => !x.done && !x.optional && !(x.key === "host" && websiteUnchecked(s, siteOf(s))));
   // One probe for every website, AFTER the page has drawn, so the list never waits on it (#hsttk).
   useEffect(() => {
     const hosts = shelters.filter((s) => !s.archived_at).map((s) => websiteOf(s).host).filter((h): h is string => !!h);
     if (hosts.length === 0) return;
     let gone = false;
-    checkShelterHosts(hosts).then((r) => {
-      if (gone) return;
-      if (r.ok) setAnswers((a) => ({ ...a, ...r.results }));
-      setProbing(false);
-    });
+    checkShelterHosts(hosts)
+      .then((r) => {
+        if (!gone && r.ok) setAnswers((a) => ({ ...a, ...r.results }));
+      })
+      .catch(() => undefined) // The call itself was lost: the card says "Website not checked".
+      .finally(() => {
+        if (!gone) setProbing(false);
+      });
     return () => {
       gone = true;
     };
@@ -339,17 +357,20 @@ export function ProductAdminPanel({
   };
 
   const closedCount = shelters.filter((s) => s.archived_at).length;
-  const stateWords: Record<CardState, string> = { closed: p.stateClosed, broken: p.stateBroken, setup: p.stateSetup, ready: p.stateReady };
+  const stateWords: Record<CardState, string> = { closed: p.stateClosed, broken: p.stateBroken, setup: p.stateSetup, unchecked: p.stateUnchecked, ready: p.stateReady };
   const stateTone: Record<CardState, string> = {
     closed: "border-border bg-surface text-muted",
     broken: "border-danger text-danger",
     setup: "border-border bg-surface text-foreground",
+    unchecked: "border-border bg-surface text-muted",
     ready: "border-success text-success",
   };
-  const badge = (st: CardState) => <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${stateTone[st]}`}>{stateWords[st]}</span>;
+  const badge = (st: CardState, site: SiteAnswer) => (
+    <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${stateTone[st]}`}>{st === "unchecked" && site === "checking" ? p.hostChecking : stateWords[st]}</span>
+  );
 
   const stepsOf = (s: ShelterRow): { key: StepKey; done: boolean; label: string; optional?: boolean }[] => [
-    { key: "host", done: websiteLive(s, liveOf(s)), label: p.stepHost },
+    { key: "host", done: websiteLive(s, siteOf(s)), label: p.stepHost },
     { key: "role", done: s.has_admin_role, label: p.stepAdminRole },
     { key: "login", done: s.has_admin_login, label: p.stepAdminLogin },
     { key: "receipts", done: s.has_receipts, label: p.stepReceipts },
@@ -687,9 +708,9 @@ export function ProductAdminPanel({
 
   /* ----------------------------------------------------------------------------------------------- landing: one card per shelter */
   const card = (s: ShelterRow) => {
-    const st = cardState(s, liveOf(s));
+    const st = cardState(s, siteOf(s));
     const w = websiteOf(s);
-    const nextStep = stepsOf(s).find((x) => !x.done && !x.optional);
+    const nextStep = nextOf(s);
     const holder = [s.account_holder_name, s.account_holder_phone].filter(Boolean).join(" · ");
     return (
       <article key={s.id} className="flex flex-col gap-2 rounded-lg border border-border p-4">
@@ -698,7 +719,7 @@ export function ProductAdminPanel({
           <span className="flex flex-wrap gap-1">
             {mineBadge(s)}
             {trialBadge(s)}
-            {badge(st)}
+            {badge(st, siteOf(s))}
           </span>
         </header>
         {st === "closed" ? (
@@ -737,6 +758,7 @@ export function ProductAdminPanel({
                       <a href={`https://${w.host}`} target="_blank" rel="noreferrer" className="underline">
                         {w.host} · {p.visitSite}
                       </a>
+                      {s.has_host && siteOf(s) === "unknown" && <span className="ml-2 text-xs text-muted">{p.hostNotChecked}</span>}
                       {s.has_host && (answers[w.host] || probing) && (
                         <span className={`ml-2 text-xs ${!answers[w.host] || answers[w.host] === "checking" ? "text-muted" : (answers[w.host] as HostAnswer).answers ? "text-success" : "text-danger"}`}>
                           {!answers[w.host] || answers[w.host] === "checking"
@@ -774,9 +796,9 @@ export function ProductAdminPanel({
 
   /* ----------------------------------------------------------------------------------------- behind the card: one shelter's settings */
   const settings = (s: ShelterRow) => {
-    const st = cardState(s, liveOf(s));
+    const st = cardState(s, siteOf(s));
     const steps = stepsOf(s);
-    const next = steps.find((x) => !x.done && !x.optional)?.key ?? null;
+    const next = nextOf(s)?.key ?? null;
     const draft = emailDrafts[s.id] ?? "";
     const w = websiteOf(s);
     const hd = holderDraft(s);
@@ -862,7 +884,7 @@ export function ProductAdminPanel({
           <h2 className="text-xl font-semibold text-foreground">{s.name}</h2>
           {mineBadge(s)}
           {trialBadge(s)}
-          {badge(st)}
+          {badge(st, siteOf(s))}
           <span className="text-xs text-muted">
             <span className="font-mono">{s.key}</span> · {p.shelterCreated} {s.created_at.slice(0, 10)}
           </span>
@@ -871,7 +893,7 @@ export function ProductAdminPanel({
         {st !== "closed" && (
           <div role="tablist" aria-label={p.tabsLabel} className="flex flex-wrap gap-2 border-b border-border pb-2">
             {tabs.map((k) => {
-              const tone = tabTone(s, k, liveOf(s));
+              const tone = tabTone(s, k, siteOf(s));
               const mark = { red: "✕", amber: "◐", green: "✓", grey: "○", none: "" }[tone];
               const words = { red: p.tabNeeds, amber: p.tabWaiting, green: p.tabDone, grey: p.tabUnchecked, none: "" }[tone];
               const color = { red: "text-danger", amber: "text-warning", green: "text-success", grey: "text-muted", none: "" }[tone];
