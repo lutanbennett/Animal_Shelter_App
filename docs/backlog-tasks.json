@@ -3574,7 +3574,7 @@
    "text": "Check / and /about",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at both sizes, timings and a list of suggested changes. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at both sizes, timings and a list of suggested changes. What to check is in the item. FOUND BY LUTAN 2026-12-28 on /, iPad on its side, signed in: the page is wider than the screen and the Donate button is cut off at the right edge. Screenshot, on this PC only: .local/page-check-screenshots/home-ipad-landscape-2026-12-28.png. LIKELY CAUSE, from the code and the picture, not yet reproduced: src/app/adopt/PublicHeader.tsx switches to the full PC menu at 1024 pixels (lg:flex), nothing in it may wrap, and with three languages plus 'Open the app' the row is wider than 1024. The header is shared, so every public page has it. Check at 1024 as well as phone and PC, in English, Thai and Lao, signed in and signed out. The site is not open to the public yet, so a signed-out visit to production sees only the locked page."
   },
   {
    "id": "t104",
