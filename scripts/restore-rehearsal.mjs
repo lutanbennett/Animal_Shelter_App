@@ -62,6 +62,14 @@ do $$ declare r text; begin
   foreach r in array array['anon','authenticated','service_role','authenticator','supabase_auth_admin','supabase_admin','dashboard_user','pgbouncer'] loop
     if not exists (select 1 from pg_roles where rolname = r) then execute format('create role %I nologin', r); end if;
   end loop; end $$;
+-- rls_definer (0375) owns the security definer functions and owner-run views, and the definer_all policies are written for
+-- it. Roles are not in a dump, so without this stand-in every one of those policies fails to restore. Same attributes as 0375.
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    create role rls_definer nologin inherit nobypassrls nosuperuser nocreatedb nocreaterole noreplication;
+  end if;
+end $$;
+grant authenticated to rls_definer;
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 create extension if not exists "uuid-ossp" with schema extensions;
@@ -113,10 +121,10 @@ let started = false;
 let failures = 0;
 
 try {
-  step("Creating a throwaway database server", () =>
+  await step("Creating a throwaway database server", () =>
     run(exe("initdb"), ["-D", dataDir, "-U", "postgres", "--auth=trust", "-E", "UTF8", "--locale=C"]));
   // stdio ignored: pg_ctl's server inherits whatever it is given and holds it open.
-  step(`Starting it on port ${port} (this machine only)`, () => {
+  await step(`Starting it on port ${port} (this machine only)`, () => {
     const r = spawnSync(
       exe("pg_ctl"),
       ["-D", dataDir, "-o", `-p ${port} -c listen_addresses=localhost`, "-l", join(dir, "server.log"), "-w", "start"],
@@ -125,7 +133,7 @@ try {
     if (r.status !== 0) throw new Error(`pg_ctl start exited ${r.status}; see ${join(dir, "server.log")} (is port ${port} in use? try --port)`);
     started = true;
   });
-  step("Creating an empty database and the Supabase stand-ins", () => {
+  await step("Creating an empty database and the Supabase stand-ins", () => {
     psql("postgres", "create database restore_rehearsal");
     psql("restore_rehearsal", PREP_SQL);
   });
