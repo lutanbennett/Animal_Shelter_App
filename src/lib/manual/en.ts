@@ -2000,7 +2000,7 @@ const manual: Manual = {
           callouts: [
             {
               kind: "note",
-              text: "Events are shown newest first, split into Coming up and Past events by the date. The Thai wording on the public page has not been checked by a Thai speaker.",
+              text: "Events are shown newest first, split into Coming up and Past events by the date. A finished event moves to Past events by itself, so leave it on the website; taking one off asks first. The Thai wording on the public page has not been checked by a Thai speaker.",
             },
           ],
         },

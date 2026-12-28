@@ -7,6 +7,7 @@ import { todayIso } from "@/lib/format";
 import { loadSiteContent } from "@/lib/site/content";
 import { defaultShareImage, shareImageMetadata } from "@/lib/site/share";
 import { loadPublicEvents } from "@/lib/events/public";
+import { hasEventEnded } from "@/lib/events/ended";
 import { PublicHeader } from "../adopt/PublicHeader";
 import { PublicFooter } from "../adopt/PublicFooter";
 import { EventCard } from "./EventCard";
@@ -52,9 +53,8 @@ export default async function EventsPage() {
   const [events, content] = await Promise.all([loadPublicEvents(supabase), loadSiteContent(supabase)]);
   const today = todayIso();
   const e = t.publicEvents;
-  const isUpcoming = (ev: { event_date: string; end_date: string | null }) => (ev.end_date ?? ev.event_date) >= today;
-  const upcoming = events.filter(isUpcoming).reverse();
-  const past = events.filter((ev) => !isUpcoming(ev));
+  const upcoming = events.filter((ev) => !hasEventEnded(ev, today)).reverse();
+  const past = events.filter((ev) => hasEventEnded(ev, today));
 
   const grid = (list: typeof events) => (
     <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -58,6 +58,21 @@ export async function loadPhotoCounts(supabase: SupabaseClient, ids: string[]): 
   return counts;
 }
 
+/** How many of each event's photos still wait for approval. */
+export async function loadWaitingPhotoCounts(supabase: SupabaseClient, ids: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (ids.length === 0) return counts;
+  const { data, error } = await supabase
+    .from("fundraising_event_photos")
+    .select("event_id, attachments!inner(approved_at)")
+    .in("event_id", ids)
+    .is("attachments.approved_at", null)
+    .returns<{ event_id: string }[]>();
+  if (error) throw new Error(`Events: could not count the waiting photos: ${error.message}`);
+  for (const r of data ?? []) counts.set(r.event_id, (counts.get(r.event_id) ?? 0) + 1);
+  return counts;
+}
+
 type PhotoRow = {
   id: string;
   attachment_id: string;
