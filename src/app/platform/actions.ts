@@ -324,12 +324,13 @@ export type HostAnswer = { answers: boolean; status: number | null };
  * keeps no state. ANY HTTP reply counts as answering, including the under-construction redirect: what it proves is that the name
  * resolves, a certificate was issued and something replied. It does not prove the reply is this app. Only a host already recorded
  * for some shelter is ever fetched, so the control cannot be aimed at an arbitrary address.
+ * It changes nothing, so it asks for a product administrator and NOT the authenticator code, like the shelter list it reads. Asking for the
+ * code left a finished shelter reading "Still being set up" (docs/decisions/2026-12-28-console-site-check-without-code.md).
  */
 export async function checkShelterHost(host: string): Promise<ActionResult<HostAnswer>> {
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
   if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
-  if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("product_admin_shelters");
   if (error) return { ok: false, error: e.badHost };
@@ -354,7 +355,6 @@ export async function checkShelterHosts(hosts: string[]): Promise<ActionResult<{
   const { t } = await getT();
   const e = t.admin.productAdmin.errors;
   if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
-  if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
   if (!Array.isArray(hosts)) return { ok: false, error: e.badHost };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("product_admin_shelters");

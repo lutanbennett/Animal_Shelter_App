@@ -82,3 +82,20 @@ test("the receipt series can be corrected while nothing has been issued under it
   assert.match(panel, /\{seriesCorrectable && <span[^>]*>\{p\.receiptsSeriesCorrectable\}<\/span>\}/, "the box unlocks without saying why");
   assert.doesNotMatch(panel, /receipt_series_correctable\s*(===|!==)\s*false/, "a missing answer must read as locked, not unlocked");
 });
+
+test("the website check does not ask for the authenticator code, and still asks for a product administrator", () => {
+  // Lutan, 2026-12-28: without the code the check was refused in silence and a finished shelter read "Still being set up".
+  const actions = read("./actions.ts");
+  for (const fn of ["checkShelterHost(host: string)", "checkShelterHosts(hosts: string[])"]) {
+    const start = actions.indexOf(`export async function ${fn}`);
+    assert.ok(start >= 0, `${fn} is gone`);
+    const body = actions.slice(start, actions.indexOf("\n}\n", start));
+    assert.match(body, /isProductAdmin\(\)/, `${fn} no longer asks for a product administrator`);
+    assert.doesNotMatch(body, /hasTwoStep/, `${fn} asks for the authenticator code again`);
+  }
+});
+
+test("a website nobody could check never reads as a shelter still being set up", () => {
+  assert.match(panel, /if \(!otherStepsDone\(s\)\) return "setup";\s*return websiteLive\(s, site\) \? "ready" : websiteUnchecked\(s, site\) \? "unchecked" : "setup";/);
+  assert.match(panel, /!\(x\.key === "host" && websiteUnchecked\(s, siteOf\(s\)\)\)/, "an unchecked address is offered as the next step again");
+});
