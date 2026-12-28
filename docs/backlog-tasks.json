@@ -3898,6 +3898,13 @@
    "detail": "DONE BY LUTAN 2026-12-28. Same project reference, address and keys; test, UAT and production all answered straight after. WHAT IT BROKE: every Supabase access token scoped to the old organisation is refused on test (403, 'does not have the necessary privileges'). A member with the Developer role is not offered the organisation when making a scoped token, so bennett1 made 'Lanna test database 2026-12-28' (that project only: Database read and write, Project settings and Logs read). It lives in .env.deploy.test, whose account keys beat the shell; .env.local's token still serves production. Copied into the seven stream folders that day; worktree.mjs does not yet copy it into a new one. STILL TO REPLACE: the repository secrets SUPABASE_ACCESS_TOKEN and SUPABASE_CANARY_TOKEN, used by the nightly tenancy workflows."
   },
   {
+   "id": "t6",
+   "text": "Make scripts/worktree.mjs new copy the SUPABASE_ACCESS_TOKEN line of .env.deploy.test into each new worktree, so a new stream reaches the dev database without a hand copy",
+   "detail": "Since t3 moved test to the UAT organisation (2026-12-28), the dev key lives in .env.deploy.test (an environment file beats the shell value, ACCOUNT_KEYS in scripts/lib/env.mjs); .env.local still serves production and is refused on dev. worktree.mjs copies only ENV_FILES (.env.local, .dev.vars). Until fixed the planner copies it by hand. Also check scripts that read the token from the shell instead of loadEnv(): they still get the old key and a 403 on dev. Asked by Lutan 2026-12-28.",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
    "id": "t4",
    "text": "Turn on the \"Errors Only\" log setting for the test project, if the Free plan allows it. The live system keeps its full logs",
    "state": "lutan",
