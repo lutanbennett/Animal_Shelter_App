@@ -2699,16 +2699,15 @@
   {
    "id": "t3",
    "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
-   "state": "buildable",
+   "done": "2026-12-28",
    "since": "2026-12-26",
-   "detail": "After Lutan approves the script, and after #rslst and #hmexm are in. scripts/product-screenshots.mjs already captures screens from an invented shelter; make the recording repeatable by script, so it can be redone when a screen changes."
+   "detail": "Recorded by scripts/welcome-video.mjs; the video is on Lutan's Desktop (CooperJaidee welcome video), the captions in docs/onboarding/. Still owed: a Thai speaker reads the Thai captions."
   },
   {
    "id": "t4",
    "text": "Put the video in the panel and at the top of the set-up list, so it can be watched again at any time",
    "state": "buildable",
-   "since": "2026-12-26",
-   "blockedBy": "wlcme.t3"
+   "since": "2026-12-26"
   }
  ],
  "gotxt": [
