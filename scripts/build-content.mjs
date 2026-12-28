@@ -4,8 +4,8 @@
 // into the build, so a running server keeps reading the files it was built with.
 // Run with: node --import ./scripts/test-support/register.mjs scripts/build-content.mjs
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { writeContent } from "./lib/write-content.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const { default: manual } = await import("../src/lib/manual/en.ts");
@@ -35,17 +35,7 @@ const files = {
   "releases.json": JSON.stringify({ releases, unreleased }),
 };
 const id = createHash("sha256").update(Object.values(files).join("\n")).digest("hex").slice(0, 12);
-const content = path.join(root, ".content");
-mkdirSync(path.join(content, id), { recursive: true });
-for (const [name, text] of Object.entries(files)) writeFileSync(path.join(content, id, name), text);
-writeFileSync(path.join(content, "latest-release.json"), JSON.stringify({ version: latestRelease.version }));
-
-// Keep the three newest builds' files.
-const old = readdirSync(content, { withFileTypes: true })
-  .filter((d) => d.isDirectory() && d.name !== id)
-  .map((d) => ({ name: d.name, at: statSync(path.join(content, d.name)).mtimeMs }))
-  .sort((a, b) => b.at - a.at)
-  .slice(2);
-for (const d of old) rmSync(path.join(content, d.name), { recursive: true, force: true });
+// Writes only what is missing: this also runs when the server starts, where the folder may be read-only.
+writeContent(path.join(root, ".content"), id, files, JSON.stringify({ version: latestRelease.version }));
 
 process.stdout.write(id);

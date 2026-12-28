@@ -370,7 +370,6 @@
   "vtmod": "Vets see patients across shelters",
   "trnam": "Translations page shows codes",
   "tndrp": "Recreated functions lose shelter restriction",
-  "hdfls": "Held-documents job false alarm",
   "pdunt": "Paid-until date for each shelter",
   "rslst": "Residents page is only the list",
   "wlcme": "Welcome video and getting started",
@@ -386,5 +385,6 @@
   "shrnk": "Shrink photos before upload",
   "blrow": "Plain bills list, bill pages",
   "rcsim": "Suggest supplier from similar receipts",
-  "navtd": "Left-hand menu tidy-up"
+  "navtd": "Left-hand menu tidy-up",
+  "stkjb": "Stuck background jobs"
 }
