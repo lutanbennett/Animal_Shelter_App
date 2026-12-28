@@ -80,7 +80,7 @@ import { reportWriterRun, reportStage, drainLine } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
-import { dueAtThisTick, isThailandMorning } from "./morning.mjs";
+import { dueAtThisTick, isNightIn, isThailandMorning, nightAtThisTick, FALLBACK_ZONE } from "./morning.mjs";
 import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
 import { isEdgeCachedPage, localePathRest, pathLocale } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
@@ -287,6 +287,11 @@ const worker = {
       // writer-outside-db: no-archived-skip — housekeeping by file age; a closed shelter's abandoned staged uploads still free its Drive quota
       await reportStage(env, "staged-orphan-sweep", await runStagedOrphanSweep(env, ctx, controller), stages);
       meter.stage("staged-orphan-sweep");
+      // The storage recount (#stpie): at night, one shelter a tick, read from its Drive folder. Ahead of the contended
+      // stages so their budget cannot starve it; on the tick it runs they stand aside and go next.
+      // writer-outside-db: no-archived-skip — reads Drive and corrects that shelter's size ledger; the route skips closed shelters
+      await reportStage(env, "storage-recount", await runStorageRecount(env, ctx, controller, meter.left), stages);
+      meter.stage("storage-recount");
       // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,
       // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
       await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
@@ -392,6 +397,37 @@ async function runCalendarSweep(env, ctx, first) {
   } catch (err) {
     console.error(`calendar-sweep: ${err?.message ?? err}`);
     return `calendar-sweep: failed, ${err?.message ?? err}`;
+  }
+}
+
+/** Shelters, credentials, token, a listing page, the ledger and the date (src/lib/storage/recount.ts). */
+const STORAGE_RECOUNT_MIN = 9;
+
+async function runStorageRecount(env, ctx, controller, left) {
+  if (!env.STATUS_ALERT_SITE) return "storage-recount: skipped, not set: STATUS_ALERT_SITE";
+  const at = controller.scheduledTime ?? Date.now();
+  // A failed zone read falls back to Thailand's night, for everyone.
+  const night = await nightAtThisTick(env, at);
+  if (night ? !night.length : !isNightIn(FALLBACK_ZONE, at)) return "storage-recount: not due";
+  if (left < STORAGE_RECOUNT_MIN) return `storage-recount: stood aside, too little subrequest budget left (${left})`;
+  try {
+    const request = new Request(`${env.STATUS_ALERT_SITE}/api/storage/recount`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`, "content-type": "application/json" },
+      ...(night ? { body: JSON.stringify({ shelters: night }) } : {}),
+    });
+    const response = await openNext.fetch(request, env, ctx);
+    const text = await response.text();
+    const log = response.ok ? console.log : console.error;
+    log(`storage-recount: ${response.status} ${text}`);
+    if (!response.ok) return `storage-recount: ${response.status}`;
+    const body = JSON.parse(text);
+    if (body.standAside) return `storage-recount: stood aside, needs ${body.need} subrequests, ${body.left} left`;
+    if (!body.checked) return "storage-recount: not due";
+    return `storage-recount: ${response.status}, ${body.files} files, added ${body.added}, resized ${body.resized}, removed ${body.removed}`;
+  } catch (err) {
+    console.error(`storage-recount: ${err?.message ?? err}`);
+    return `storage-recount: failed, ${err?.message ?? err}`;
   }
 }
 

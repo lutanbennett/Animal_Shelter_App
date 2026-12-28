@@ -62,3 +62,24 @@ test("the 15-minute cron does not touch the refresh", async (t) => {
   assert.ok(urls.some((u) => u.includes("status_alert_runs")), "it ran its own stages");
   assert.ok(!urls.some((u) => u.includes("uat_refresh")), urls.join("\n"));
 });
+
+/** A tick at the given UTC hour; the zone read answers one Thai shelter. */
+async function recountCalls(t, utcHour) {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => new Response(String(url).includes("select=id,time_zone") ? '[{"id":"s1","time_zone":"Asia/Bangkok"}]' : "[]", { status: 200 }));
+  for (const m of ["log", "warn", "error"]) t.mock.method(console, m, () => {});
+  t.mock.method(openNext, "fetch", async (request) => {
+    if (new URL(request.url).pathname === "/api/storage/recount") calls.push(await request.json());
+    return new Response(JSON.stringify({ checked: null }), { status: 200 });
+  });
+  await worker.scheduled({ cron: "*/15 * * * *", scheduledTime: Date.UTC(2027, 2, 1, utcHour, 0) }, { ...env, STATUS_ALERT_SITE: "https://example.test" }, { waitUntil() {} });
+  return calls;
+}
+
+test("the storage recount is called in the shelter's night, naming it", async (t) => {
+  assert.deepEqual(await recountCalls(t, 19), [{ shelters: ["s1"] }]); // 02:00 in Thailand
+});
+
+test("the storage recount is not called in the day", async (t) => {
+  assert.deepEqual(await recountCalls(t, 4), []); // 11:00 in Thailand
+});

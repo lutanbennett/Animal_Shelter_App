@@ -60,6 +60,8 @@ const eslintConfig = defineConfig([
       "src/lib/uploads/staged-sweep.ts",
       // #dlnkc: called only from the bearer-guarded cron route /api/drive-links/check.
       "src/lib/drive-links/run.ts",
+      // #stpie: called only from the bearer-guarded cron route /api/storage/recount.
+      "src/lib/storage/recount.ts",
       "src/app/api/bills/email/route.ts",
       // #emhld t6: called only by /api/bills/new, after its card check and the login's own inbox insert.
       "src/lib/holding/app-holding.ts",

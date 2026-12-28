@@ -29,6 +29,8 @@ const REPORT_PHOTO_RETENTION_PATH = "/api/animal-reports/photo-retention";
 const STAGED_SWEEP_PATH = "/api/uploads/staged-sweep";
 /** The dead Drive link check (src/app/api/drive-links/check/route.ts, #dlnkc): same bearer guard. */
 const DRIVE_LINKS_PATH = "/api/drive-links/check";
+/** The nightly storage recount (src/app/api/storage/recount/route.ts, #stpie): same bearer guard. */
+const STORAGE_RECOUNT_PATH = "/api/storage/recount";
 /** An emailed invoice from the Worker (src/app/api/bills/email/route.ts, #vmail): same bearer guard. */
 const BILLS_EMAIL_PATH = "/api/bills/email";
 /** An emailed medical document from the Worker (src/app/api/medical/email/route.ts, #mdocs): same bearer guard. */
@@ -77,7 +79,7 @@ export default async function proxy(request: NextRequest) {
       return NextResponse.redirect(`https://${to}${request.nextUrl.pathname}${request.nextUrl.search}`, 307);
     }
   }
-  if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === HOLDING_DAILY_NOTICE_PATH || request.nextUrl.pathname === HEALTH_SNAPSHOT_PATH || HOLDING_SWEEP_PATHS.includes(request.nextUrl.pathname) || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === STAGED_SWEEP_PATH || request.nextUrl.pathname === DRIVE_LINKS_PATH || request.nextUrl.pathname === BILLS_EMAIL_PATH || request.nextUrl.pathname === MEDICAL_EMAIL_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
+  if ((request.nextUrl.pathname === STATUS_ALERTS_PATH || request.nextUrl.pathname === CALENDAR_SWEEP_PATH || request.nextUrl.pathname === MERCH_SUPPLIER_EMAILS_PATH || request.nextUrl.pathname === HOLDING_DAILY_NOTICE_PATH || request.nextUrl.pathname === HEALTH_SNAPSHOT_PATH || HOLDING_SWEEP_PATHS.includes(request.nextUrl.pathname) || request.nextUrl.pathname === REPORT_PHOTO_RETENTION_PATH || request.nextUrl.pathname === STAGED_SWEEP_PATH || request.nextUrl.pathname === DRIVE_LINKS_PATH || request.nextUrl.pathname === STORAGE_RECOUNT_PATH || request.nextUrl.pathname === BILLS_EMAIL_PATH || request.nextUrl.pathname === MEDICAL_EMAIL_PATH || request.nextUrl.pathname === AUTH_SEND_EMAIL_PATH) && request.method === "POST") {
     return NextResponse.next();
   }
   if (request.nextUrl.pathname === SHELTER_PING_PATH && request.method === "GET") {

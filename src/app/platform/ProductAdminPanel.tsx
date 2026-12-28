@@ -1,5 +1,6 @@
 "use client";
 
+import { shelterDayOf } from "@/lib/format";
 import Link from "@/components/Link";
 import { useEffect, useState, useTransition } from "react";
 import { DateInput } from "@/components/DateInput";
@@ -1012,7 +1013,7 @@ export function ProductAdminPanel({
                 {store.on_platform && (
                 <>
                 <p className="text-sm">{p.storageUsage(gb(store.used_bytes), gb(store.added_30d_bytes))}</p>
-                <p className="text-xs text-muted">{store.counted_at ? p.storageCounted(store.counted_at.slice(0, 10)) : p.storageNotCounted}</p>
+                <p className="text-xs text-muted">{store.counted_at ? p.storageCounted(shelterDayOf(store.counted_at)) : p.storageNotCounted}</p>
                 <p className="max-w-prose text-xs text-muted">{p.storageDrift}</p>
                 <p className="max-w-prose text-xs text-muted">{p.storageNote}</p>
                 {canWrite && (

@@ -428,6 +428,16 @@
       "guard": "A shared secret in the request, not a session."
     },
     {
+      "file": "src/app/api/storage/recount/route.ts",
+      "for": "The nightly storage recount (#stpie), run by the Worker cron.",
+      "guard": "A shared secret in the request, not a session."
+    },
+    {
+      "file": "src/lib/storage/recount.ts",
+      "for": "Reads one shelter's Drive folder and corrects its recorded file sizes and count date; a cron has no login.",
+      "guard": "Called only from the secret-guarded route above."
+    },
+    {
       "file": "src/app/api/drive-links/check/route.ts",
       "for": "The dead Drive link check (#dlnkc), run by the Worker cron.",
       "guard": "A shared secret in the request, not a session."

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { backupTileCase } from "@/lib/status/backup-tile";
 import Link from "@/components/Link";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, shelterDayOf } from "@/lib/format";
 import type { getT } from "@/lib/i18n/get-t";
 import { checkCalendar, type PendingVisit } from "@/lib/clinics/calendar-sync";
 import { isSweepQuiet } from "@/lib/clinics/calendar-quiet";
@@ -309,7 +309,7 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
           </ul>
         </>
       )}
-      <p className="text-xs text-muted">{usage.counted_at ? x.counted({ date: formatDate(usage.counted_at.slice(0, 10), locale) }) : x.notCounted}</p>
+      <p className="text-xs text-muted">{usage.counted_at ? x.counted({ date: formatDate(shelterDayOf(usage.counted_at), locale) }) : x.notCounted}</p>
       <p className="text-xs text-muted">{x.drift}</p>
       <DeadLinks t={t} locale={locale} />
     </Tile>

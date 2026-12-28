@@ -55,6 +55,23 @@ export async function dueAtThisTick(env, scheduledMs, fetchImpl = fetch) {
   };
 }
 
+/** The small hours in `zone`, 01:00 to 04:59: when the storage recount runs (#stpie). */
+export function isNightIn(zone, at) {
+  try {
+    const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: zone, hourCycle: "h23", hour: "2-digit" }).format(at));
+    return hour >= 1 && hour < 5;
+  } catch {
+    return false;
+  }
+}
+
+/** The shelters where it is night at this tick, or null when the zones cannot be read. */
+export async function nightAtThisTick(env, scheduledMs, fetchImpl = fetch) {
+  const rows = await shelterZones(env, fetchImpl, scheduledMs);
+  if (!rows) return null;
+  return rows.filter((r) => r && typeof r.id === "string" && isNightIn(r.time_zone || FALLBACK_ZONE, scheduledMs)).map((r) => r.id);
+}
+
 /** The old rule, kept for a failed zone read: the 02:00-02:14 UTC tick. */
 export const isThailandMorning = (scheduledMs) => isMorningIn(FALLBACK_ZONE, scheduledMs);
 
