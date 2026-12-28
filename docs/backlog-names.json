@@ -390,5 +390,6 @@
   "pgchk": "Check every page",
   "onebx": "One search box in plain language",
   "voice": "Record a vet visit in Thai",
-  "rsrcp": "Fix the README restore recipe"
+  "rsrcp": "Fix the README restore recipe",
+  "cbcch": "Chart blood test results"
 }
