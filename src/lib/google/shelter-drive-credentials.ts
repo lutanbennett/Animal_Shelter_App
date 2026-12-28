@@ -16,10 +16,12 @@ export { credentialsFromRow, decideCredentials, type DriveCredentials, type Driv
  * Not a permission: nothing here grants access to anyone; it picks which account the server acts as.
  */
 
-export async function resolveDriveCredentials(): Promise<DriveCredentials> {
+export async function resolveDriveCredentials(forShelter?: string): Promise<DriveCredentials> {
   let shelterId: string | null;
   try {
-    shelterId = await actingShelterId();
+    // A named shelter is for a file belonging to another of the login's shelters (the vet's list, #vtmod t5); the caller has
+    // already asked the database whether this login may see the file there.
+    shelterId = forShelter ?? (await actingShelterId());
   } catch {
     return fromEnv(); // no request scope
   }

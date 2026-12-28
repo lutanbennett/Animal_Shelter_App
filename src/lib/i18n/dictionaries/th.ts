@@ -5683,6 +5683,13 @@ const th: Dictionary = {
       next: "ถัดไป",
     },
     visitingVet: {
+      search: "ค้นหาชื่อ รหัส หรือไมโครชิป",
+      shelter: "ศูนย์พักพิง",
+      allShelters: "ทุกศูนย์พักพิง",
+      clinic: "คลินิก",
+      allClinics: "ทุกคลินิก",
+      noMatches: "ไม่พบสัตว์ที่ตรงกัน",
+      shelterFailed: (names: string) => `โหลดสัตว์จากที่นี่ไม่ได้: ${names}`,
       title: "ผู้ป่วยของฉัน",
       subtitle: "สัตว์ที่มีนัดหรือเคยมาตรวจที่คลินิกที่คุณทำงาน",
       couldntLoad: "โหลดรายชื่อผู้ป่วยไม่ได้",
