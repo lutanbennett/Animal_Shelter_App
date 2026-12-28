@@ -2890,9 +2890,9 @@
   {
    "id": "t2",
    "text": "Serve public photos through the small program, saved near the visitor for up to a day. It never saves a private photo, and never shows saved photos while a shelter's website is locked. Done when repeat loads on production mostly take under 0.6 seconds, and tests prove both rules",
-   "state": "buildable",
+   "state": "lutan",
    "since": "2026-12-27",
-   "detail": "logo-worker/ is the program; add routes for /api/photos/* and /platform/photo/*. Use the per-region copy only, NOT the permanent KV store the logo has: a photo can be taken off the website. Save only an answer marked public, with the host, the size and the WebP choice in the key. The program does not know today whether a site is locked: siteIsOpenForCache() in worker/cache-guard.mjs is how the app's Worker decides. An Admin previewing a locked site gets photos marked public, so those must not be saved for strangers. The product site has a lock of its own since 2026-12-27 (PLATFORM_SITE, docs/decisions/2026-12-27-product-site-lock.md). The production deploy of the program is Lutan's, as #lgcch t8."
+   "detail": "logo-worker/ is the program; add routes for /api/photos/* and /platform/photo/*. Use the per-region copy only, NOT the permanent KV store the logo has: a photo can be taken off the website. Save only an answer marked public, with the host, the size and the WebP choice in the key. The program does not know today whether a site is locked: siteIsOpenForCache() in worker/cache-guard.mjs is how the app's Worker decides. An Admin previewing a locked site gets photos marked public, so those must not be saved for strangers. The product site has a lock of its own since 2026-12-27 (PLATFORM_SITE, docs/decisions/2026-12-27-product-site-lock.md). The production deploy of the program is Lutan's, as #lgcch t8. BUILT 2026-12-28 and deployed to test (claude/phfst-cache): left are the production deploys, the app first and then logo-worker, and timing repeat loads there."
   }
  ],
  "shrnk": [

@@ -85,6 +85,7 @@ import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
 import { isEdgeCachedPage, localePathRest, pathLocale } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 import { logoCacheKey } from "./logo-key.mjs";
+import { SITE_LOCK_PATH, siteLockAnswer } from "./site-lock.mjs";
 
 // OpenNext's Durable Object classes must stay exported from the entry module.
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "../.open-next/worker.js";
@@ -179,6 +180,8 @@ async function route(request, env, ctx) {
   request = tag && tag !== request ? tag : await withShelter(request, env);
 
   const url = new URL(request.url);
+  // What the small program asks before it serves a saved photo (#phfst, worker/site-lock.mjs).
+  if (request.method === "GET" && url.pathname === SITE_LOCK_PATH) return siteLockAnswer(request, env);
   // The shelter logo (#lgcch): Cloudflare never caches an extensionless path on its own, whatever Cache-Control says (it showed
   // cf-cache-status DYNAMIC at ~1.7 s a hit), so the Worker keeps it, keyed by the full URL (host + ?v=<file id>). It is served
   // signed out whether the site is open or locked, so it does NOT go through siteIsOpenForCache; it is one file, never page content.

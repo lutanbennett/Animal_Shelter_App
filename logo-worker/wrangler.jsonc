@@ -3,6 +3,7 @@
   // The shelter logo's own small Worker (#lgcch t6, docs/decisions/2026-12-26-logo-worker.md). One Worker per environment, each with a
   // service binding to that environment's app Worker (a miss goes there). Deploy from this folder:
   // `node ../node_modules/wrangler/bin/wrangler.js deploy --env test|uat|production`.
+  // It also serves and saves public photos (#phfst t2, photos.mjs): deploy the app Worker first, it answers /api/site-lock.
   // LOGOS is the permanent copy of each logo (#lgcch t8, docs/decisions/2026-12-27-logo-store.md): a KV namespace with no id written
   // here, so wrangler creates `<worker name>-logos` on an environment's first deploy and keeps using it after.
   // A route on a host takes the path /api/shelter-logo ahead of the app Worker's custom domain on the same host; the app's own route
@@ -15,13 +16,25 @@
   "env": {
     "test": {
       "name": "lanna-logo-test",
-      "routes": [{ "pattern": "test.lannacare.org/api/shelter-logo*", "zone_name": "lannacare.org" }],
+      "routes": [
+        { "pattern": "test.lannacare.org/api/shelter-logo*", "zone_name": "lannacare.org" },
+        { "pattern": "test.lannacare.org/api/photos/*", "zone_name": "lannacare.org" },
+        { "pattern": "test.lannacare.org/platform/photo/*", "zone_name": "lannacare.org" },
+        { "pattern": "cooperjaidee-test.lannacare.org/api/photos/*", "zone_name": "lannacare.org" },
+        { "pattern": "cooperjaidee-test.lannacare.org/platform/photo/*", "zone_name": "lannacare.org" }
+      ],
       "services": [{ "binding": "APP", "service": "lanna-animal-care-test" }],
       "kv_namespaces": [{ "binding": "LOGOS" }]
     },
     "uat": {
       "name": "lanna-logo-uat",
-      "routes": [{ "pattern": "uat.lannacare.org/api/shelter-logo*", "zone_name": "lannacare.org" }],
+      "routes": [
+        { "pattern": "uat.lannacare.org/api/shelter-logo*", "zone_name": "lannacare.org" },
+        { "pattern": "uat.lannacare.org/api/photos/*", "zone_name": "lannacare.org" },
+        { "pattern": "uat.lannacare.org/platform/photo/*", "zone_name": "lannacare.org" },
+        { "pattern": "cooperjaidee-uat.lannacare.org/api/photos/*", "zone_name": "lannacare.org" },
+        { "pattern": "cooperjaidee-uat.lannacare.org/platform/photo/*", "zone_name": "lannacare.org" }
+      ],
       "services": [{ "binding": "APP", "service": "lanna-animal-care-uat" }],
       "kv_namespaces": [{ "binding": "LOGOS" }]
     },
@@ -30,9 +43,17 @@
       "name": "lanna-logo",
       "routes": [
         { "pattern": "lannacareforanimals.org/api/shelter-logo*", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "lannacareforanimals.org/api/photos/*", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "lannacareforanimals.org/platform/photo/*", "zone_name": "lannacareforanimals.org" },
         { "pattern": "www.lannacareforanimals.org/api/shelter-logo*", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "www.lannacareforanimals.org/api/photos/*", "zone_name": "lannacareforanimals.org" },
+        { "pattern": "www.lannacareforanimals.org/platform/photo/*", "zone_name": "lannacareforanimals.org" },
         { "pattern": "cooperjaidee.org/api/shelter-logo*", "zone_name": "cooperjaidee.org" },
-        { "pattern": "www.cooperjaidee.org/api/shelter-logo*", "zone_name": "cooperjaidee.org" }
+        { "pattern": "cooperjaidee.org/api/photos/*", "zone_name": "cooperjaidee.org" },
+        { "pattern": "cooperjaidee.org/platform/photo/*", "zone_name": "cooperjaidee.org" },
+        { "pattern": "www.cooperjaidee.org/api/shelter-logo*", "zone_name": "cooperjaidee.org" },
+        { "pattern": "www.cooperjaidee.org/api/photos/*", "zone_name": "cooperjaidee.org" },
+        { "pattern": "www.cooperjaidee.org/platform/photo/*", "zone_name": "cooperjaidee.org" }
       ],
       "services": [{ "binding": "APP", "service": "lanna-animal-care" }],
       "kv_namespaces": [{ "binding": "LOGOS" }]
