@@ -2876,9 +2876,8 @@
   },
   {
    "id": "t2",
-   "text": "Say per shelter or all shelters for three rules: microchip number (recommended per shelter), merch order number (recommended leave)",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "text": "Settle the microchip number and merch order number rules: both stay unique across all shelters (Lutan, 2026-11-15 and 2026-12-28)",
+   "done": "2026-12-28"
   }
  ],
  "pgchk": [
