@@ -58,7 +58,13 @@
     "docs/test-plans/crshd-security-rest.md": "Never owed (release manager, 2026-12-26, 0.61.1 cut): server-side guards with no screen; nobody using the app would notice.",
     "docs/test-plans/intkb-schema.md": "Never owed (release manager, 2026-12-26, 0.61.1 cut): its note shipped in 0.61.0, written by intkb-form.",
     "docs/test-plans/regst-australia.md": "Never owed (release manager, 2026-12-26, 0.61.1 cut): no shelter uses another country yet; the 0.61.0 answer written down.",
-    "docs/test-plans/tstbd-guard.md": "Never owed (release manager, 2026-12-26, 0.61.1 cut): deploy tooling; the 0.61.0 answer written down."
+    "docs/test-plans/tstbd-guard.md": "Never owed (release manager, 2026-12-26, 0.61.1 cut): deploy tooling; the 0.61.0 answer written down.",
+    "docs/test-plans/bills-pictures.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): the loading change is told by phfst-small's note and the bills list note.",
+    "docs/test-plans/cfsiz-meter.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): deploy tooling.",
+    "docs/test-plans/cfsiz-pdf-plan.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): deploy tooling and documents.",
+    "docs/test-plans/pdunt-console.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): Lutan asked that shelter Admins are told nothing about Paid until.",
+    "docs/test-plans/slgap-matches.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): a script run by hand on bank slips.",
+    "docs/test-plans/worker-source-maps.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): a deploy setting."
   },
   "waiting": {
     "docs/test-plans/emhld-owner-types.md": "Partly closed at the 0.59.1 cut, and its notes are already written: every path this release switches on (a photo with no resident, a bill photo on the delivery forms, the blood test, procedure and maintenance forms) carries its own note here. What stays greyed is #hldrs, still open.",
@@ -81,6 +87,7 @@
     "docs/test-plans/drtre-tidy.md": "Still waiting at the 0.58.0 cut: same reading as drtre-move-existing — the scripts have not been run on production.",
     "docs/test-plans/trxpy-skipped.md": "Still waiting at the 0.58.0 cut: by its own reason, a shelter user, Admin or product administrator sees nothing change on production; only the job result on test.",
     "docs/test-plans/uatrf-runbook.md": "Still waiting at the 0.58.0 cut: its stated reason (\"UAT key unset\") is STALE — the key was set on 2026-12-14 (#uatrf t8) — but the conclusion stands, because it changes only what an operator-pressed UAT copy carries, and no refresh has been proven to complete.",
-    "docs/test-plans/lgcch-logo.md": "Read at the 0.61.1 cut: the small logo Worker is not deployed on production, and the app deploy does not deploy it, so nothing is faster yet (#lgcch t7)."
+    "docs/test-plans/lgcch-logo.md": "OWED AT THE NEXT CUT: the logo Worker and its permanent copy are on production since 2026-12-28 (#lgcch t8). One line for both: the shelter logo loads quickly wherever a page or email is opened.",
+    "docs/test-plans/logo-store.md": "OWED AT THE NEXT CUT: the logo Worker and its permanent copy are on production since 2026-12-28 (#lgcch t8). One line for both: the shelter logo loads quickly wherever a page or email is opened."
   }
 }

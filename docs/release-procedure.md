@@ -1163,6 +1163,7 @@ earlier, killing an entire first round of all three. The journal is not persiste
 (`journalctl --list-boots` shows only the current boot), so the reboot's cause is **not established**
 — but the correlation with three concurrent builds is the only thing that changed.
 
+- **UAT FIRST, then production, then test.** UAT's service is the only one that may not write to its own folder, so it is the only one that shows a start-up that writes files (`0.62.0`, `docs/decisions/2026-12-28-content-start-writes-nothing.md`). Read it as started before production's build begins.
 - **Run them ONE AT A TIME.** Read each one's closing lines before starting the next. One build takes
   about five minutes, so serial costs ten extra minutes and buys a release that does not half-land.
   **This said "or at most two" when it was written on 2026-11-11, and that was corrected the same day
@@ -1578,7 +1579,7 @@ release manager cannot control, and `deploy.mjs` takes no `--ref` to pin against
 **What to assert instead**, for each pair of SHAs the release actually built from:
 
 ```bash
-git diff --name-only <tested sha>..<deployed sha> | grep -E '^(src/|worker/|public/|next\.config\.|open-next\.config\.|wrangler\.jsonc$|package(-lock)?\.json$|postcss\.config\.|tsconfig[^/]*\.json$|scripts/pi/|scripts/lib/[^/]+$|scripts/(deploy|apply-migrations|actions-key)\.mjs$)'
+git diff --name-only <tested sha>..<deployed sha> | grep -E '^(src/|worker/|public/|next\.config\.|open-next\.config\.|wrangler\.jsonc$|package(-lock)?\.json$|postcss\.config\.|tsconfig[^/]*\.json$|scripts/pi/|scripts/lib/[^/]+$|scripts/(deploy|apply-migrations|actions-key|build-content)\.mjs$)'
 ```
 
 This is an **allow-list of what is built or run at deploy**, and it is the authoritative form
