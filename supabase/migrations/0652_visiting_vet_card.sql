@@ -79,24 +79,24 @@ as $$
                  'notes', v.notes, 'doctor', v.doctor_name, 'clinic', s.name) order by v.appointment_date desc), '[]'::jsonb)
                  from clinic_visits v left join suppliers s on s.id = v.clinic_id
                 where v.resident_id = p_resident and v.shelter_id = current_shelter_id() and v.archived_at is null and v.status <> 'cancelled'),
-    'procedures', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'date', p.date, 'type', t.name, 'notes', p.notes) order by p.date desc), '[]'::jsonb)
+    'procedures', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'date', p.date, 'type', t.name, 'type_labels', t.labels, 'notes', p.notes) order by p.date desc), '[]'::jsonb)
                  from procedures p left join procedure_types t on t.id = p.procedure_type_id
                 where p.resident_id = p_resident and p.shelter_id = current_shelter_id()),
-    'blood_tests', (select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'date', b.date, 'type', t.name, 'results', b.results) order by b.date desc), '[]'::jsonb)
+    'blood_tests', (select coalesce(jsonb_agg(jsonb_build_object('id', b.id, 'date', b.date, 'type', t.name, 'type_labels', t.labels, 'results', b.results) order by b.date desc), '[]'::jsonb)
                  from blood_tests b left join blood_test_types t on t.id = b.blood_test_type_id
                 where b.resident_id = p_resident and b.shelter_id = current_shelter_id()),
-    'prescriptions', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'medication', m.name, 'dose', p.dose_quantity, 'unit', m.dose_unit,
+    'prescriptions', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'medication', m.name, 'medication_labels', m.labels, 'dose', p.dose_quantity, 'unit', m.dose_unit,
                  'frequency_every', p.schedule_every, 'frequency_unit', p.schedule_unit, 'weekdays', p.schedule_weekdays,
                  'month_days', p.schedule_month_days, 'start', p.start_date, 'end', p.end_date, 'notes', p.notes) order by p.start_date desc), '[]'::jsonb)
                  from prescriptions p left join medication m on m.id = p.medication_id
                 where p.resident_id = p_resident and p.shelter_id = current_shelter_id() and p.archived_at is null),
-    'vaccinations', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'date', i.date_administered, 'type', t.name, 'batch', i.batch_number,
+    'vaccinations', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'date', i.date_administered, 'type', t.name, 'type_labels', t.labels, 'batch', i.batch_number,
                  'by', i.administered_by, 'notes', i.notes) order by i.date_administered desc), '[]'::jsonb)
                  from immunization_records i left join immunization_types t on t.id = i.immunization_type_id
                 where i.resident_id = p_resident and i.shelter_id = current_shelter_id() and i.archived_at is null),
     'weights', (select coalesce(jsonb_agg(jsonb_build_object('id', w.id, 'date', w.date, 'kg', w.weight_kg, 'notes', w.notes) order by w.date desc), '[]'::jsonb)
                  from weight w where w.resident_id = p_resident and w.shelter_id = current_shelter_id() and w.archived_at is null),
-    'diets', (select coalesce(jsonb_agg(jsonb_build_object('id', rd.id, 'diet', d.name, 'start', rd.start_date, 'end', rd.end_date,
+    'diets', (select coalesce(jsonb_agg(jsonb_build_object('id', rd.id, 'diet', d.name, 'diet_labels', d.labels, 'start', rd.start_date, 'end', rd.end_date,
                  'meals_per_day', rd.meals_per_day, 'notes', rd.notes) order by rd.start_date desc), '[]'::jsonb)
                  from resident_diets rd left join diets d on d.id = rd.diet_id
                 where rd.resident_id = p_resident and rd.shelter_id = current_shelter_id()),

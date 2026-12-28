@@ -96,7 +96,8 @@ export type NewCardKey =
   | "publish_projects"
   | "correct_stock"
   | "edit_reference_types"
-  | "show_medical_photos";
+  | "show_medical_photos"
+  | "visiting_vet";
 
 export type CardKey = JobKey | NewCardKey;
 
@@ -569,6 +570,9 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   },
   // 2026-12-06 (#bvsch): the upcoming blood-test and vaccination schedule. The read that opens the page, plus exactly the reads its two views
   // depend on (resident.record, medical.blood_tests, medical.immunizations) and nothing wider: it does not include view_medical.
+  // 0652 (#vtmod t4): a vet with a login. Which animals is the database's rule (a booked or completed visit at a clinic the linked doctor works
+  // at, not deceased), so this card holds one activity and includes nothing: view_medical or view_residents would show the whole shelter.
+  visiting_vet: { includes: [], bundle: [{ activity: "vet.patients", level: "read" }], opens: "/vet" },
   view_health_schedule: {
     includes: [],
     bundle: [
@@ -648,6 +652,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   propose_website: (t) => t.appHome.cards.proposeWebsite,
   view_expenses: (t) => t.appHome.cards.viewExpenses,
   view_health_schedule: (t) => t.appHome.cards.viewHealthSchedule,
+  visiting_vet: (t) => t.appHome.cards.visitingVet,
   print_signage: (t) => t.appHome.cards.printSignage,
   correct_bills: (t) => t.appHome.cards.correctBills,
   close_deposits: (t) => t.appHome.cards.closeDeposits,
