@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
 import Link from "@/components/Link";
 import { Camera, X } from "lucide-react";
@@ -33,7 +34,12 @@ export type PendingFile = {
  *
  * Only images and PDFs are accepted; anything else dropped in is ignored.
  */
-export function useDeferredUploads() {
+export function useDeferredUploads({
+  shrink = false,
+}: {
+  /** These are ordinary photos, so a large one is shrunk first. Defaults to false: a bill or medical paperwork must never be. */
+  shrink?: boolean;
+} = {}) {
   const { t } = useI18n();
   const [files, setFiles] = useState<PendingFile[]>([]);
 
@@ -82,7 +88,8 @@ export function useDeferredUploads() {
       const errors: string[] = [];
       for (const item of targets) {
         patchFile(item.key, { status: "uploading", progress: 0, error: undefined });
-        const result = await uploadAttachmentFile(t, uploadUrl, item.file, (progress) =>
+        const file = shrink ? await shrinkPhoto(item.file) : item.file;
+        const result = await uploadAttachmentFile(t, uploadUrl, file, (progress) =>
           patchFile(item.key, { progress }),
         );
         if (result.error) {
@@ -99,7 +106,7 @@ export function useDeferredUploads() {
       }
       return { failed, held, errors };
     },
-    [files, patchFile, t],
+    [files, patchFile, shrink, t],
   );
 
   /** Forget every file (after a save, ready for the next record). */

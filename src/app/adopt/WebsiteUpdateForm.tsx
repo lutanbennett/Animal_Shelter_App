@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { PawPrint } from "lucide-react";
 import { sendWebsiteUpdate, type WebsiteUpdateState } from "./update/actions";
@@ -98,13 +99,17 @@ export function WebsiteUpdateForm({
     setFileProblem(null);
     const chosen = Array.from(picked ?? []);
     if (chosen.length === 0) return;
-    const next = [...files, ...chosen];
-    if (next.length > WEBSITE_UPDATE_MAX_FILES) {
+    const counted = files.length + chosen.length;
+    if (counted > WEBSITE_UPDATE_MAX_FILES) {
       setFileProblem(w.media.tooManyFiles(WEBSITE_UPDATE_MAX_FILES));
       return;
     }
     const MB = 1048576;
-    for (const f of chosen) {
+    const ready: File[] = [];
+    for (const picked of chosen) {
+      // Before the size check: a big phone photo is shrunk, not refused.
+      const f = await shrinkPhoto(picked);
+      ready.push(f);
       if (!f.type.startsWith("image/")) {
         // A clip the server will not take is refused here in words, not sent up to fail. The server stays the judge.
         const kind = await videoKind(f);
@@ -123,7 +128,7 @@ export function WebsiteUpdateForm({
         return;
       }
     }
-    setFiles(next);
+    setFiles((prev) => [...prev, ...ready]);
     if (picker.current) picker.current.value = "";
   }
 

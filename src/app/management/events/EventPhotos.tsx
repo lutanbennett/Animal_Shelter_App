@@ -44,7 +44,7 @@ export function EventPhotos({ eventId, photos }: { eventId: string; photos: Staf
     <section id="event-gallery" className="flex max-w-3xl flex-col gap-3 rounded border border-border bg-surface p-4">
       <h2 className="text-base font-semibold text-foreground">{p.heading} <span className="text-sm text-muted">({photos.length})</span></h2>
       <p className="text-sm text-muted">{p.hint}</p>
-      <AttachmentUploader uploadUrl={`/api/events/${eventId}/photos`} dropHere={p.dropHere} hint={p.dropHint} onUploaded={() => router.refresh()} />
+      <AttachmentUploader shrink uploadUrl={`/api/events/${eventId}/photos`} dropHere={p.dropHere} hint={p.dropHint} onUploaded={() => router.refresh()} />
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {photos.length === 0 ? (
         <p className="rounded border border-dashed border-border px-4 py-5 text-center text-sm text-muted">{p.empty}</p>

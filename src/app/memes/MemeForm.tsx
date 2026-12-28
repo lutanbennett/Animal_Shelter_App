@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { labelFieldName, labelLocales } from "@/lib/i18n/labels";
@@ -87,9 +88,10 @@ export function MemeForm({
 
     startTransition(async () => {
       if (mode === "new") {
-        data.set("file", file!);
+        const photo = await shrinkPhoto(file!);
+        data.set("file", photo);
         const result = await runUploadAction(
-          file!,
+          photo,
           { fileTooLarge: f.errors.fileTooLarge, processingFailed: f.errors.uploadFailed },
           () =>
             createWrite((id) => {

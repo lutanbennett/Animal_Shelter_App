@@ -444,6 +444,7 @@ function PhotoSection({
 
       {open && (
         <AttachmentUploader
+          shrink
           uploadUrl={`/api/maintenance/${job.id}/attachments?phase=${phase}`}
           dropHere={dropHere}
           hint={t.maintenance.form.dropHint}

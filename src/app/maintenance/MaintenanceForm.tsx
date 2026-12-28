@@ -140,7 +140,7 @@ export function MaintenanceForm({
   }
 
   // Photos picked before the job exists (create mode only).
-  const uploads = useDeferredUploads();
+  const uploads = useDeferredUploads({ shrink: true });
 
   async function uploadPending(jobId: string, items?: PendingFile[]) {
     const { failed, held } = await uploads.upload(

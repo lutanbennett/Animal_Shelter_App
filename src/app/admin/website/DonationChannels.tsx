@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -232,9 +233,10 @@ function QrPicture({ row, canEdit }: { row: DonationChannelRow; canEdit: boolean
     setMessage(null);
     const formData = new FormData();
     formData.append("id", row.id);
-    formData.append("file", file);
     startTransition(async () => {
-      const result = await runUploadAction(file, t.admin.website.errors, () =>
+      const photo = await shrinkPhoto(file);
+      formData.append("file", photo);
+      const result = await runUploadAction(photo, t.admin.website.errors, () =>
         saveUpload((requestId) => {
           formData.set(WRITE_REQUEST_FIELD, requestId);
           return uploadDonationQr(formData);

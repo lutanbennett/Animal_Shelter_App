@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
@@ -38,14 +39,15 @@ export function ShelterLogo({
   function handleFile(file: File | undefined) {
     if (!file) return;
     setMessage(null);
-    if (file.size > MAX_LOGO_BYTES) {
-      setMessage({ type: "error", text: t.admin.website.logo.tooLarge });
-      return;
-    }
-    const formData = new FormData();
-    formData.append("file", file);
     startTransition(async () => {
-      const result = await runUploadAction(file, t.admin.website.errors, () =>
+      const photo = await shrinkPhoto(file);
+      if (photo.size > MAX_LOGO_BYTES) {
+        setMessage({ type: "error", text: t.admin.website.logo.tooLarge });
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", photo);
+      const result = await runUploadAction(photo, t.admin.website.errors, () =>
         saveUpload((requestId) => {
           formData.set(WRITE_REQUEST_FIELD, requestId);
           return uploadShelterLogo(formData);

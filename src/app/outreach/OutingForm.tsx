@@ -59,7 +59,7 @@ export function OutingForm({
     () => Object.fromEntries(HELP_KINDS.map((k) => [k, initial?.[k] ?? false])) as Record<HelpKind, boolean>,
   );
 
-  const uploads = useDeferredUploads();
+  const uploads = useDeferredUploads({ shrink: true });
   const wizard = mode === "create";
   const [step, setStep] = useState(0);
   const [maxVisited, setMaxVisited] = useState(0);

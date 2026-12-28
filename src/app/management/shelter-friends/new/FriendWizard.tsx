@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import Link from "@/components/Link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { FriendCard } from "@/components/FriendCard";
@@ -450,8 +451,9 @@ function FriendWizardForm({
         let logoOutcome: Result["logo"] = "none";
         if (logo) {
           const formData = new FormData();
-          formData.append("file", logo);
-          const uploaded = await runUploadAction(logo, t.admin.website.errors, () =>
+          const photo = await shrinkPhoto(logo);
+          formData.append("file", photo);
+          const uploaded = await runUploadAction(photo, t.admin.website.errors, () =>
             uploadFriendLogoCall((requestId) => uploadFriendLogo(saved.friendId, formData, requestId)),
           );
           logoOutcome = uploaded.ok ? "uploaded" : { error: uploaded.error };

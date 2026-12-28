@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useRef, useState, useTransition } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { REPORT_KINDS, REPORT_SPECIES, type ReportFields } from "@/lib/animal-reports/form";
@@ -45,9 +46,10 @@ export function ReportForm() {
     e.preventDefault();
     setError(null);
     startTransition(async () => {
+      const small = photo ? await shrinkPhoto(photo) : null;
       const result = await write((requestId) => {
         const body = new FormData();
-        if (photo) body.set("photo", photo);
+        if (small) body.set("photo", small);
         body.set("website", honey.current?.value ?? "");
         return reportAnAnimal(fields, requestId, body);
       });
