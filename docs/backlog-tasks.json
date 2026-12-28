@@ -647,7 +647,7 @@
    "state": "lutan",
    "text": "Move the three Supabase projects (cooperjaidee09 was added to the Cloudflare account, which holds the Pi's tunnel, on 2026-12-26)",
    "since": "2026-12-09",
-   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md."
+   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md. ADDED 2026-12-28: Supabase counts two active Free projects per PERSON who is Owner or Administrator, across all organisations. cooperjaidee09 as Owner of both organisations would hold three, so do the test move (#sblog t3) first, and settle its role in UAT's organisation before inviting it there as Owner. Whether Supabase restricts existing projects in that case is not stated."
   },
   {
    "id": "t5",
@@ -1993,9 +1993,9 @@
   },
   {
    "id": "t7",
-   "text": "Copy the current .env.deploy.production from the PC into two places: (1) the hardware USB beside the backup key, (2) a secure note in the iOS password manager, named 'CooperJaidee production deploy settings'. His hands: the file holds live secrets and no session reads or copies its values. Then note the date here so a later copy can be told stale from current; re-copy whenever a production key changes (t6 is the same problem on the Pi).",
-   "state": "lutan",
-   "since": "2026-12-19"
+   "text": "Copy .env.deploy.production to the hardware USB beside the backup key and into the iOS password manager as 'CooperJaidee production deploy settings'",
+   "done": "2026-12-28",
+   "detail": "Lutan saved both copies on 2026-12-28 (his word; no session read the file). They match the PC's file last changed 2026-12-18 08:46, 94 lines. If that file's date is later than this, both copies are stale: copy again whenever a production key changes."
   },
   {
    "id": "t8",
@@ -2194,10 +2194,9 @@
   },
   {
    "id": "t13",
-   "text": "Match three petrol bills to payment slips again: 100 THB and 1,000 THB with no date, and 500 THB from July 2026. Their November 2026 slips were wrong",
-   "state": "lutan",
-   "since": "2026-12-27",
-   "detail": "REOPENED 2026-12-27. The two undated bills were dated from their matched slips, then Lutan looked at the receipts: \"we need to void these and start again the receipts are not from last month, they have aged\". UNDONE on production the same day, bills kept and not voided: the 100 THB (c67beb12-4508-4e13-800a-d1f41e689bc1) and 1,000 THB (30864bb1-1392-4dab-99fa-2304ceaf24fc) have no date again, the 500 THB (fa02ef8c-c4e5-418f-a14d-2c8a1b95765e) is back to July 2026 as its receipt prints 07/2569, and the three slips of 20, 21 and 26 November 2026 are off and unmatched. CLUES: the 100 was photographed among November 2025 receipts, the 1,000 among receipts of late 2024 to mid 2025. The v3 sheet still carries the wrong matches (961, 1024, 999): do not load those three from it."
+   "text": "Match three petrol bills to payment slips again: the 500 THB of July 2026 has its slip; the 100 THB and 1,000 THB have none that fits and stay undated (Lutan, 2026-12-28)",
+   "done": "2026-12-28",
+   "detail": "MOVED ON PRODUCTION 2026-12-28 with Lutan's yes, read back: the 500 THB slip of 6 July 2026 from bill 630 (5968b9e4) to 999 (fa02ef8c), and the 500 THB slip of 4 June 2026 from bill 602 (9366de14) to 628 (3553d9b6). Bills 602 and 630 now have no slip. THE V3 SHEET STILL NAMES 602 AND 630: blank those two MATCH cells, as well as 736 and 454, in a copy before any load-slip-matches.mjs --apply, or it files both slips there again. The 1,000 (30864bb1) prints Cash and predates the first 1,000 THB slip; the 100 (c67beb12) has no readable date and no free slip near its photo."
   },
   {
    "id": "t8",
@@ -3548,7 +3547,7 @@
    "text": "Check / and /about",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at both sizes, timings and a list of suggested changes. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at both sizes, timings and a list of suggested changes. What to check is in the item. FOUND BY LUTAN 2026-12-28 on /, iPad on its side, signed in: the page is wider than the screen and the Donate button is cut off at the right edge. Screenshot, on this PC only: .local/page-check-screenshots/home-ipad-landscape-2026-12-28.png. LIKELY CAUSE, from the code and the picture, not yet reproduced: src/app/adopt/PublicHeader.tsx switches to the full PC menu at 1024 pixels (lg:flex), nothing in it may wrap, and with three languages plus 'Open the app' the row is wider than 1024. The header is shared, so every public page has it. Check at 1024 as well as phone and PC, in English, Thai and Lao, signed in and signed out. The site is not open to the public yet, so a signed-out visit to production sees only the locked page."
   },
   {
    "id": "t104",
@@ -3851,6 +3850,41 @@
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "cbcch.t6"
+  }
+ ],
+ "sblog": [
+  {
+   "id": "t1",
+   "text": "Find which checks cause the refused requests on test, and make them send far fewer without dropping any check",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "On the live system, stop asking for the units list for visitors who are not signed in, and stop re-reading the same shelter settings several times per page",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t3",
+   "text": "Move the test database into the organisation that holds UAT, so test's usage can never restrict the live system",
+   "state": "lutan",
+   "since": "2026-12-28",
+   "detail": "Lutan's idea, 2026-12-28. Same project reference, address and keys, and no downtime between two Free organisations (Supabase docs, read that day). THREE CONDITIONS: (1) Supabase refuses a Free to Free move while the source organisation is over its limit or in a grace period, so it may have to wait for t1 and a new billing month; the Transfer button says so. (2) One login must be Owner of the source and a member of the target: bennett1 invites bennett2 to UAT's organisation as DEVELOPER, which does not count towards the project limit. (3) A person may own or administer only two active Free projects in all, so nobody who is Owner or Administrator in UAT's organisation may also be one where production and test live before the move. Afterwards prove the test access token still works (migration status on test). UAT then shares its limit with test, so t1 is still needed."
+  },
+  {
+   "id": "t4",
+   "text": "Turn on the \"Errors Only\" log setting for the test project, if the Free plan allows it. The live system keeps its full logs",
+   "state": "lutan",
+   "since": "2026-12-28",
+   "detail": "Dashboard: enable the Log volume control feature preview, then Project Settings, Logs, Errors Only, Save changes. In beta; Free-plan availability is not stated. Saves only about a third on test today, because a refused request counts as an error."
+  },
+  {
+   "id": "t5",
+   "text": "Measure again after a week. Done when a full month is on course to stay under 1 GB in each organisation",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "sblog.t1"
   }
  ]
 }
