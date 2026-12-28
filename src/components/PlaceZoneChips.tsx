@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Link from "@/components/Link";
+import { LinkPending } from "@/components/LinkPending";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { placeName } from "@/lib/enclosures/names";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
@@ -46,7 +47,7 @@ export function PlaceZoneChips({
   const noneActive = !zones.some((zone) => zone.active) && !extra?.active;
 
   function chipClass(active: boolean) {
-    return `inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 py-1.5 text-sm font-medium transition md:min-h-0 ${
+    return `inline-flex min-h-11 shrink-0 items-center rounded-full border px-3 py-1.5 text-sm font-medium transition has-[[data-pending]]:border-foreground has-[[data-pending]]:text-foreground pointer-fine:md:min-h-0 ${
       active
         ? "border-foreground bg-foreground font-semibold text-background"
         : "border-border bg-surface text-muted hover:bg-surface-hover hover:text-foreground"
@@ -62,7 +63,7 @@ export function PlaceZoneChips({
     const hex = zoneColour(colour);
     if (!hex) return { className: chipClass(active), style: undefined };
     return {
-      className: `zone-chip inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1.5 text-sm font-medium transition md:min-h-0 ${
+      className: `zone-chip inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border-2 px-3 py-1.5 text-sm font-medium transition pointer-fine:md:min-h-0 ${
         active ? "text-[#121212]" : "text-foreground hover:brightness-125"
       }`,
       // --zone, not borderColor: globals.css darkens the edge in the light theme.
@@ -84,6 +85,7 @@ export function PlaceZoneChips({
         className={chipClass(noneActive)}
       >
         {t.enclosures.allZones}
+        <LinkPending />
       </Link>
       {zones.map((zone) => {
         const chip = zoneChip(zone.colour, zone.active);
@@ -97,6 +99,7 @@ export function PlaceZoneChips({
           >
             {zone.active && chip.style && <Check aria-hidden="true" className="h-4 w-4 shrink-0" />}
             {placeName(locale, zone.name, labelIn(zone.labels, "name", locale))}
+            <LinkPending />
           </Link>
         );
       })}
@@ -107,6 +110,7 @@ export function PlaceZoneChips({
           className={chipClass(extra.active)}
         >
           {extra.label}
+          <LinkPending />
         </Link>
       )}
     </div>

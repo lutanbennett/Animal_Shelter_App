@@ -4,7 +4,7 @@ import { labelIn, type Labels } from "@/lib/i18n/labels";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Download, PawPrint, Pencil } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, PawPrint } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
 import { CopyTagLink } from "@/components/CopyTagLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
@@ -16,6 +16,7 @@ import { statusLabel } from "@/lib/i18n/enum-labels";
 import { residentPlace } from "@/lib/residents/place";
 import { ADOPTED, DECEASED } from "@/lib/residents/status";
 import { residentTagPath } from "@/lib/tags/links";
+import { driveImageUrl } from "@/lib/google/drive-client";
 import { SORT_KEYS, type ListSort, type SortKey } from "@/lib/residents/sort";
 
 export type ResidentRow = {
@@ -42,15 +43,18 @@ function fullName(resident: Pick<ResidentRow, "name" | "thai_name">) {
 
 export function ResidentsTable({
   residents,
+  photos,
   tagOrigin,
   sort,
   sortLinks,
   exportHref,
   exportFilename,
   canRegister,
-  actions = { logImmunizations: true, bookVisit: true, download: true, edit: true },
+  actions = { logImmunizations: true, bookVisit: true, download: true },
 }: {
   residents: ResidentRow[];
+  /** Profile photo by resident id (src/lib/residents/list-photos.ts); no entry means none. */
+  photos: Record<string, string>;
   /** Origin for each row's RFID-card link (src/lib/tags/origin.ts). */
   tagOrigin: string | null;
   /** The order the list is in (?sort= and ?dir=). */
@@ -63,7 +67,7 @@ export function ResidentsTable({
   exportFilename: string;
   /** Which of the list's buttons this login may use; each target page refuses the rest, so they are not offered. */
   canRegister: boolean;
-  actions?: { logImmunizations: boolean; bookVisit: boolean; download: boolean; edit: boolean };
+  actions?: { logImmunizations: boolean; bookVisit: boolean; download: boolean };
 }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -166,7 +170,7 @@ export function ResidentsTable({
       : t.residents.list.table.sortHeading(columnName[key]);
     return (
       <th
-        className={`px-4 py-2 font-medium ${className}`}
+        className={`px-2 py-2 lg:px-4 font-medium ${className}`}
         aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
       >
         <Link href={sortLinks[key]} title={label} aria-label={label} className="inline-flex items-center gap-1 hover:text-foreground">
@@ -203,7 +207,7 @@ export function ResidentsTable({
       onClick={() => setDownloading(downloadName)}
       title={downloadLabel}
       aria-label={downloadLabel}
-      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover md:min-h-0"
+      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded border border-border px-2 py-2 lg:px-4 text-sm font-medium text-foreground hover:bg-surface-hover md:min-h-0"
     >
       <Download aria-hidden="true" className="h-5 w-5 shrink-0 md:h-4 md:w-4" />
       <span>{downloadLabel}</span>
@@ -212,7 +216,7 @@ export function ResidentsTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <p
           className={`text-sm text-muted ${selected.size > 0 ? "" : "hidden md:block"}`}
         >
@@ -221,7 +225,7 @@ export function ResidentsTable({
             : t.residents.list.selectPrompt}
           {allTicked && leftOut > 0 && ` · ${t.residents.list.selectAllLeftOut(leftOut)}`}
         </p>
-        <div className="grid w-full grid-cols-2 gap-2 md:ml-auto md:flex md:w-auto md:justify-end">
+        <div className="grid w-full grid-cols-2 gap-2 lg:ml-auto lg:flex lg:w-auto lg:justify-end">
           {actions.download && downloadLink}
           {actions.logImmunizations && <ActionLink
             href={immunizationHref}
@@ -271,7 +275,7 @@ export function ResidentsTable({
           enclosure browser at /enclosures covers the rest. */}
       {/* Phones show one column, so the headings are not enough: the same choices as a list. */}
       <div className="flex items-center gap-2 md:hidden">
-        <label htmlFor="sort-by" className="text-sm font-medium text-muted">
+        <label htmlFor="sort-by" className="whitespace-nowrap text-sm font-medium text-muted">
           {t.residents.list.table.sortBy}
         </label>
         <select
@@ -296,7 +300,7 @@ export function ResidentsTable({
         <table className="w-full text-left text-sm">
           <thead className="bg-surface text-muted">
             <tr>
-                <th className="hidden w-10 px-4 py-2 md:table-cell">
+                <th className="hidden w-10 px-2 py-2 lg:px-4 md:table-cell">
                   <input
                     ref={selectAllRef}
                     type="checkbox"
@@ -311,9 +315,9 @@ export function ResidentsTable({
               {sortHeading("id", "hidden md:table-cell")}
               {sortHeading("name", "")}
               {sortHeading("enclosure", "hidden md:table-cell")}
-              {sortHeading("zone", "hidden md:table-cell")}
+              {sortHeading("zone", "hidden lg:table-cell")}
               {sortHeading("status", "hidden md:table-cell")}
-              {sortHeading("location", "hidden md:table-cell")}
+              {sortHeading("location", "hidden lg:table-cell")}
               {/* Copy link (for the RFID card) and edit. The copy button
                   stays on phones: NFC cards are usually written from one. */}
               <th className="w-20 px-2 py-2" />
@@ -345,24 +349,44 @@ export function ResidentsTable({
                     />
                   </label>
                 </td>
-                <td className="hidden px-4 py-2 text-muted md:table-cell">
+                <td className="hidden px-2 py-2 lg:px-4 text-muted md:table-cell">
                   {resident.resident_code}
                 </td>
-                <td className="px-4 py-2 text-foreground">
+                <td className="px-2 py-2 lg:px-4 text-foreground">
                   <Link
                     href={residentHref(resident.resident_id)}
-                    className="hover:text-primary hover:underline"
+                    className="flex min-h-11 items-center gap-3 hover:text-primary hover:underline"
                   >
+                    {photos[resident.resident_id] ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- the photo route already sizes it
+                      <img
+                        src={driveImageUrl(photos[resident.resident_id], 160)}
+                        alt=""
+                        loading="lazy"
+                        width={36}
+                        height={36}
+                        className="h-9 w-9 shrink-0 rounded-full border border-border object-cover"
+                      />
+                    ) : (
+                      <span
+                        role="img"
+                        aria-label={t.residents.list.table.noPhoto}
+                        title={t.residents.list.table.noPhoto}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dashed border-border text-muted"
+                      >
+                        <PawPrint aria-hidden="true" className="h-4 w-4" />
+                      </span>
+                    )}
                     {fullName(resident)}
                   </Link>
                 </td>
-                <td className="hidden px-4 py-2 text-muted md:table-cell">
+                <td className="hidden px-2 py-2 lg:px-4 text-muted md:table-cell">
                   {placeName(locale, resident.enclosure_name, labelIn(resident.labels, "enclosure_name", "th")) || t.common.dash}
                 </td>
                 {/* A resident in hospital or with a carer sits in the
                     Lifecycle pseudo-zone; that's the Status column's job,
                     so Zone stays blank rather than say "Lifecycle". */}
-                <td className="hidden px-4 py-2 text-muted md:table-cell">
+                <td className="hidden px-2 py-2 lg:px-4 text-muted lg:table-cell">
                   {resident.zone_name === SYSTEM_ZONE || !resident.zone_name ? (
                     t.common.dash
                   ) : (
@@ -372,12 +396,12 @@ export function ResidentsTable({
                     />
                   )}
                 </td>
-                <td className="hidden px-4 py-2 text-muted md:table-cell">
+                <td className="hidden px-2 py-2 lg:px-4 text-muted md:table-cell">
                   {resident.current_status
                     ? statusLabel(t, resident.current_status)
                     : t.common.dash}
                 </td>
-                <td className="hidden px-4 py-2 text-muted md:table-cell">
+                <td className="hidden px-2 py-2 lg:px-4 text-muted lg:table-cell">
                   {/* The place the On-site / Off-site filter uses, so the
                       two agree: Unassigned is on site, Hospital and Fostered
                       off it, Adopted and Deceased neither. */}
@@ -389,18 +413,6 @@ export function ResidentsTable({
                     origin={tagOrigin}
                     name={fullName(resident)}
                   />
-                  {actions.edit && (
-                  <Link
-                    href={`/residents/${resident.resident_id}/edit`}
-                    title={t.residents.list.table.editAriaLabel(fullName(resident))}
-                    aria-label={t.residents.list.table.editAriaLabel(
-                      fullName(resident),
-                    )}
-                    className="inline-flex rounded p-1 text-muted hover:bg-surface-hover hover:text-foreground"
-                  >
-                    <Pencil aria-hidden="true" className="h-4 w-4" />
-                  </Link>
-                  )}
                 </td>
               </tr>
             ))}

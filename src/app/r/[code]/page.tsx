@@ -35,6 +35,7 @@ import { loadResidentCard } from "@/lib/residents/card";
 import { loadPublicStoriesFor } from "@/lib/adoption-updates/public";
 import { PublicPhoto } from "@/components/PublicPhoto";
 import { residentTagPath } from "@/lib/tags/links";
+import { shareImageMetadata } from "@/lib/site/share";
 import { LanguageSwitcher } from "@/app/LanguageSwitcher";
 import { PublicHeader } from "@/app/adopt/PublicHeader";
 import { PublicFooter } from "@/app/adopt/PublicFooter";
@@ -67,9 +68,18 @@ export async function generateMetadata(
   const resident = await loadResidentCard(supabase, code);
   if (!resident) return { title: t.header.appName };
   const title = `${resident.name} · ${t.header.appName}`;
+  // The photo in the preview of a posted link. The public view only hands over an approved, non-medical one.
+  const share = resident.profile_photo_drive_file_id
+    ? shareImageMetadata(
+        { url: `${await tagHostPrefix()}${driveImageUrl(resident.profile_photo_drive_file_id, 1200)}`, alt: resident.name },
+        title,
+        title,
+      )
+    : null;
   return {
     title,
     ...(origin ? { metadataBase: origin } : {}),
+    ...(share ? { openGraph: { title, images: share.images }, twitter: share.twitter } : {}),
     // Not a page to be found by search: it exists for the card.
     robots: { index: false },
   };
