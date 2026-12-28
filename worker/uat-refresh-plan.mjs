@@ -82,7 +82,7 @@ export const COPY_TABLES = [
   { table: "maintenance_photos", key: ["id"], logins: { uploaded_by: "null" }, driveIds: ["drive_file_id"], driveNotNull: ["drive_file_id"] },
   { table: "map_rooms", key: ["id"] },
   { table: "medication", key: ["id"], driveIds: ["label_drive_file_id"] },
-  { table: "merch_exchange_rates", key: ["currency"], logins: { set_by: "null" } },
+  { table: "merch_exchange_rates", key: ["shelter_id", "currency"], logins: { set_by: "null" } },
   { table: "merch_orders", key: ["id"], logins: { updated_by: "null", paid_by: "stand-in" }, scrub: { email: ["buyer_email"], phone: ["buyer_phone"], notNull: ["buyer_email"] } },
   { table: "merch_products", key: ["id"], logins: { created_by: "null", updated_by: "null" }, driveIds: ["photo_drive_file_id"] },
   { table: "merch_supplier_emails", key: ["id"], scrub: { text: ["body"], notNull: ["body"] } },
