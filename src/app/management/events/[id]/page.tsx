@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
+import { todayIso } from "@/lib/format";
+import { hasEventEnded } from "@/lib/events/ended";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadEventPhotos, loadLinkChoices, loadStaffEvent } from "@/lib/events/staff";
 import { toHhmm, type EventFields } from "@/lib/events/form";
@@ -64,6 +66,7 @@ export default async function EventPage(props: PageProps<"/management/events/[id
         eventId={event.id}
         published={event.published}
         cancelled={event.status === "cancelled"}
+        ended={hasEventEnded(event, todayIso())}
         hasCover={photos.some((p) => p.isCover && p.approved)}
         waitingPhotoIds={photos.filter((p) => !p.approved).map((p) => p.attachmentId)}
         textState={textState}

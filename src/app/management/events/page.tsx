@@ -1,21 +1,27 @@
 import Link from "@/components/Link";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
-import { formatDate } from "@/lib/format";
+import { formatDate, todayIso } from "@/lib/format";
+import { can } from "@/lib/permissions/can";
+import { hasEventEnded } from "@/lib/events/ended";
 import { requirePermission } from "@/lib/permissions/require";
-import { loadPhotoCounts, loadStaffEvents } from "@/lib/events/staff";
+import { loadPhotoCounts, loadStaffEvents, loadWaitingPhotoCounts } from "@/lib/events/staff";
 
 /**
  * Management → Events: every fundraising event, newest first. Opens for whoever holds events.run (the
  * run_fundraising_events card). Everything on the page is read and written by that one activity.
  */
 export default async function EventsPage() {
-  const { supabase } = await requirePermission("events.run");
+  const { supabase, perms } = await requirePermission("events.run");
   const { t, locale } = await getT();
   const a = t.eventsAdmin;
 
   const events = await loadStaffEvents(supabase);
   const counts = await loadPhotoCounts(supabase, events.map((e) => e.id));
+  // Only a login that may approve photos is told some are waiting.
+  const today = todayIso();
+  const ended = can(perms, "photos.approve") ? events.filter((e) => hasEventEnded(e, today)) : [];
+  const waiting = await loadWaitingPhotoCounts(supabase, ended.map((e) => e.id));
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -49,6 +55,9 @@ export default async function EventsPage() {
                 {e.location ? ` · ${e.location}` : ""}
               </p>
               <p className="text-sm text-muted">{a.photoCount(counts.get(e.id) ?? 0)}</p>
+              {waiting.has(e.id) && (
+                <p data-testid="photos-waiting" className="text-sm font-medium text-foreground">{a.website.photosWaiting(waiting.get(e.id)!)}</p>
+              )}
             </li>
           ))}
         </ul>

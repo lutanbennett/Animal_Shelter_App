@@ -12201,6 +12201,9 @@ const en = {
       needsApprover: "Waiting for someone who can approve",
       published: "On the website",
       notPublished: "Not on the website yet",
+      staysOn: "A finished event moves to Past events by itself. Leave it on the website.",
+      takeOffTitle: "Are you sure?",
+      takeOffBody: "This event has finished. It stays under Past events on the website. Taking it off removes it from there.",
     },
     photos: {
       heading: "Photos",

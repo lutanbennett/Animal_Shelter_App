@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Circle } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextApprovalButtons } from "@/components/TextApprovalButtons";
 import { approveEventPhotos } from "@/app/photos/approve/actions";
 import { setEventPublished } from "./actions";
@@ -13,6 +14,8 @@ type Props = {
   eventId: string;
   published: boolean;
   cancelled: boolean;
+  /** hasEventEnded: taking a finished event off asks first. */
+  ended: boolean;
   /** An approved cover photo exists. */
   hasCover: boolean;
   /** Attachment ids of photos still waiting for approval. */
@@ -33,6 +36,7 @@ export function EventWebsitePanel(p: Props) {
   const [pending, startTransition] = useTransition();
   const call = useWriteCall();
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const photosDone = p.waitingPhotoIds.length === 0;
   const wordsDone = p.textState === "public_ok";
@@ -42,6 +46,7 @@ export function EventWebsitePanel(p: Props) {
     setError(null);
     startTransition(async () => {
       const r = await call(fn);
+      setConfirming(false);
       if (!r.ok) return setError(r.error);
       router.refresh();
     });
@@ -56,6 +61,8 @@ export function EventWebsitePanel(p: Props) {
       {extra}
     </li>
   );
+
+  const togglePublished = () => run((id) => setEventPublished(p.eventId, !p.published, id));
 
   const btn = "min-h-11 self-start rounded bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60";
 
@@ -86,14 +93,25 @@ export function EventWebsitePanel(p: Props) {
           <button
             type="button"
             disabled={pending || (!p.published && p.cancelled)}
-            onClick={() => run((id) => setEventPublished(p.eventId, !p.published, id))}
+            onClick={() => (p.published && p.ended ? setConfirming(true) : togglePublished())}
             className={btn}
           >
             {p.published ? t.eventsAdmin.publish.unpublish : t.eventsAdmin.publish.publish}
           </button>,
         )}
       </ul>
+      {p.published && <p className="text-sm text-muted">{w.staysOn}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <ConfirmDialog
+        open={confirming}
+        title={w.takeOffTitle}
+        body={w.takeOffBody}
+        confirmLabel={t.eventsAdmin.publish.unpublish}
+        pendingLabel={t.eventsAdmin.publish.unpublish}
+        pending={pending}
+        onCancel={() => setConfirming(false)}
+        onConfirm={togglePublished}
+      />
     </section>
   );
 }
