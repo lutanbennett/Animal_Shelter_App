@@ -22,7 +22,7 @@ export default async function VetPage() {
     name: localLabel(locale, r.name, r.thai_name),
     search: [r.name, r.thai_name, r.other_names, r.resident_code, r.microchip_number].filter(Boolean).join(" ").toLowerCase(),
     detail: [r.resident_code, r.species].filter(Boolean).join(" · "),
-    photo: r.profile_photo_drive_file_id ? vetFileUrl(r.shelter.id, r.profile_photo_drive_file_id, "?w=200") : null,
+    photo: r.profile_photo_drive_file_id ? vetFileUrl(r.shelter.id, r.profile_photo_drive_file_id, "?w=160") : null,
     clinics: [...r.clinics].sort((a, b) => a.name.localeCompare(b.name)),
   }));
 
