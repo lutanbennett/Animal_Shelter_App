@@ -515,16 +515,16 @@
   },
   {
    "id": "t12",
-   "state": "buildable",
    "text": "Restore one dump FETCHED FROM R2 (scripts/fetch-backup.mjs), which is the proof the off-site copy is usable and the thing t9 waits on",
-   "since": "2026-12-19"
+   "since": "2026-12-19",
+   "done": "2026-12-28"
   },
   {
    "id": "t9",
    "state": "buildable",
    "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
    "since": "2026-12-18",
-   "blockedBy": "wsadd.t12"
+   "detail": "UNBLOCKED 2026-12-28: a dump fetched from R2 restored whole (docs/decisions/2026-12-28-restore-rehearsal-rls-definer.md)."
   },
   {
    "id": "t13",
@@ -3958,6 +3958,14 @@
    "state": "person",
    "since": "2026-12-28",
    "blockedBy": "voice.t5"
+  }
+ ],
+ "rsrcp": [
+  {
+   "id": "t1",
+   "text": "Correct the README's Supabase restore recipe so it creates rls_definer and gives the security-definer functions the owner they have on production, then prove it on a throwaway target (never production or UAT) and check that a login sees only its own shelter",
+   "state": "buildable",
+   "since": "2026-12-28"
   }
  ]
 }

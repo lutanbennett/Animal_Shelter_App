@@ -389,5 +389,6 @@
   "unqsh": "Unique rules that span shelters",
   "pgchk": "Check every page",
   "onebx": "One search box in plain language",
-  "voice": "Record a vet visit in Thai"
+  "voice": "Record a vet visit in Thai",
+  "rsrcp": "Fix the README restore recipe"
 }
