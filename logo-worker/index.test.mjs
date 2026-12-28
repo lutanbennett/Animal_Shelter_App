@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handle } from "./index.mjs";
+import { handlePhoto, photoKey, clearLockMemory, LOCK_TTL_MS } from "./photos.mjs";
 
 function fakeCache(map) {
   return { match: async (req) => { const r = map.get(req.url); return r ? r.clone() : undefined; }, put: async (req, res) => { map.set(req.url, res); } };
@@ -129,4 +130,110 @@ test("a store that fails to read or write still serves the picture", async () =>
   const res = await ask(env, `https://a.example/api/shelter-logo?v=${V}`);
   assert.equal(res.status, 200);
   assert.equal(await res.text(), `a.example:${V}`);
+});
+
+// Public photos (#phfst t2). The app here answers the lock question and serves a photo with the given cache-control.
+const ID = "photoFileId_0001";
+const PUBLIC = "public, max-age=86400, s-maxage=86400, immutable";
+function photoApp({ lock = { shelter: true, platform: true }, cacheControl = PUBLIC, type = "image/jpeg", headers = {} } = {}) {
+  const app = {
+    lock,
+    photos: 0,
+    fetch: async (req) => {
+      if (new URL(req.url).pathname === "/api/site-lock") return app.lock ? Response.json(app.lock) : new Response("no", { status: 404 });
+      app.photos++;
+      return new Response("bytes", { headers: { "content-type": type, "cache-control": cacheControl, ...headers } });
+    },
+  };
+  return app;
+}
+async function get(env, address, { accept, now } = {}) {
+  const waits = [];
+  const req = new Request(address, accept ? { headers: { accept } } : {});
+  const url = new URL(address);
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const res = now ? await handlePhoto(req, env, ctx, photoKey(req, url), url, now) : await handle(req, env, ctx);
+  await Promise.all(waits);
+  return res;
+}
+function fresh() {
+  const map = new Map();
+  globalThis.caches = { default: fakeCache(map) };
+  clearLockMemory();
+  return map;
+}
+
+test("a public photo is saved and served again without the app", async () => {
+  for (const path of ["/api/photos/", "/platform/photo/"]) {
+    fresh();
+    const env = { APP: photoApp() };
+    await get(env, `https://a.example${path}${ID}?w=160`);
+    const res = await get(env, `https://a.example${path}${ID}?w=160&x=1`);
+    assert.equal(res.headers.get("x-lanna-cache"), "HIT");
+    assert.equal(env.APP.photos, 1);
+  }
+});
+
+test("host, size, format and route each have their own copy", async () => {
+  const map = fresh();
+  const env = { APP: photoApp() };
+  await get(env, `https://a.example/api/photos/${ID}?w=160`);
+  await get(env, `https://b.example/api/photos/${ID}?w=160`);
+  await get(env, `https://a.example/api/photos/${ID}?w=800`);
+  await get(env, `https://a.example/api/photos/${ID}?w=160`, { accept: "image/webp" });
+  await get(env, `https://a.example/platform/photo/${ID}?w=160`);
+  assert.equal(env.APP.photos, 5);
+  assert.equal(map.size, 5);
+});
+
+test("a private photo, or one with a cookie or not an image, is never saved", async () => {
+  for (const opts of [
+    { cacheControl: "private, no-store" },
+    { cacheControl: "no-store" },
+    { cacheControl: "" },
+    { headers: { "set-cookie": "sb-x=1" } },
+    { type: "application/json" },
+  ]) {
+    const map = fresh();
+    const env = { APP: photoApp(opts) };
+    await get(env, `https://a.example/api/photos/${ID}`);
+    await get(env, `https://a.example/api/photos/${ID}`);
+    assert.equal(map.size, 0, JSON.stringify(opts));
+    assert.equal(env.APP.photos, 2);
+  }
+});
+
+test("a locked site saves nothing, so an Admin's preview is not left for a stranger", async () => {
+  for (const [path, lock] of [
+    ["/api/photos/", { shelter: false, platform: true }],
+    ["/platform/photo/", { shelter: true, platform: false }],
+    ["/api/photos/", null], // the app cannot say: locked
+    ["/api/photos/", {}],
+  ]) {
+    const map = fresh();
+    const env = { APP: photoApp({ lock }) };
+    const res = await get(env, `https://a.example${path}${ID}`);
+    assert.equal(res.headers.get("x-lanna-cache"), "BYPASS");
+    assert.equal(map.size, 0);
+  }
+});
+
+test("a photo saved while open is not served once the site locks", async () => {
+  for (const [path, kind] of [["/api/photos/", "shelter"], ["/platform/photo/", "platform"]]) {
+    fresh();
+    const env = { APP: photoApp() };
+    const address = `https://a.example${path}${ID}`;
+    await get(env, address, { now: 1000 });
+    assert.equal((await get(env, address, { now: 2000 })).headers.get("x-lanna-cache"), "HIT");
+    env.APP.lock = { shelter: true, platform: true, [kind]: false };
+    const res = await get(env, address, { now: 1000 + LOCK_TTL_MS + 1 });
+    assert.equal(res.headers.get("x-lanna-cache"), "BYPASS");
+    assert.equal(env.APP.photos, 2);
+  }
+});
+
+test("uploads and other photo paths go straight to the app", async () => {
+  const url = (p) => new URL(`https://a.example${p}`);
+  assert.equal(photoKey(new Request(url(`/api/photos/${ID}`), { method: "POST" }), url(`/api/photos/${ID}`)), null);
+  assert.equal(photoKey(new Request(url("/api/photos/shelter/abc")), url("/api/photos/shelter/abc")), null);
 });

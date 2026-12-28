@@ -6,6 +6,7 @@
 // the app, unchanged.
 import { logoCacheKey } from "../worker/logo-key.mjs";
 import { withSecurityHeaders } from "../worker/security-headers.mjs";
+import { handlePhoto, photoKey } from "./photos.mjs";
 import { readStored, storable, storeKey, writeStored } from "./store.mjs";
 
 function answered(response, from) {
@@ -17,6 +18,8 @@ function answered(response, from) {
 
 export async function handle(request, env, ctx) {
   const url = new URL(request.url);
+  const photo = photoKey(request, url);
+  if (photo) return handlePhoto(request, env, ctx, photo, url);
   if (request.method !== "GET" || url.pathname !== "/api/shelter-logo") return env.APP.fetch(request);
 
   const cacheKey = logoCacheKey(request, url);
