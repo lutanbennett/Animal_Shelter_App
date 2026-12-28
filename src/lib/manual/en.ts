@@ -1678,6 +1678,7 @@ const manual: Manual = {
           intro:
             "Every kind of bill is entered and listed on one page. A bill has a supplier, a date and a total, and one or more lines that say what it was for.",
           steps: [
+            "All bills shows one row for each bill: its date, supplier, what it was for and the amount, with a mark if there is no receipt, a bank slip is attached or it is voided. Tap a row to open the bill and see its receipts or change it.",
             "Open All bills from the Bills page. Choose the supplier, type the total as printed (VAT included) and, if the receipt shows one, the VAT figure.",
             "Choose what the bill is for. A supplier with types ticked on the Suppliers page offers only those types. For an ordinary bill that is all: tap Save the bill, and the one line takes the whole total.",
             "For a bill that covers several things, tap Add a line and give each its price. A vet treatment line (Vet appointment) names the animal, and may name the visit it was for, which then shows that cost. A utility line names the property, and may carry the account, the month it covers and the meter reading. A maintenance line may name the job.",
@@ -1685,12 +1686,12 @@ const manual: Manual = {
             "Has VAT is ticked for you from the type and can be changed on any line. If the lines' VAT does not match the receipt's, check them one by one. If the prices were typed without VAT, the page offers to add it.",
             "If someone paid with their own money, choose them under Who paid. They are then owed that amount until it is repaid. Leave it as The shelter for everything else.",
             "Before saving a bill that looks like one already entered (same supplier, total and date), the page asks whether it is a second one.",
-            "If the paper has an invoice number, type it in Invoice number; a handwritten receipt with none is saved as it is. If the same supplier already has a bill with that number, the page says so and asks whether to save anyway. To find a bill from a supplier's statement, type the number (or part of it) in Find a bill by its invoice number and tap Find. You can also narrow the list by supplier, dates, amount, animal or words in a line description; the page says how many bills match and Next bills shows the rest. The number shows on each bill in the list.",
+            "If the paper has an invoice number, type it in Invoice number; a handwritten receipt with none is saved as it is. If the same supplier already has a bill with that number, the page says so and asks whether to save anyway. To find a bill from a supplier's statement, type the number (or part of it) in Find a bill by its invoice number and tap Find. You can also narrow the list by supplier, dates, amount, animal or words in a line description; the page says how many bills match and Next bills shows the rest. The number shows on the bill's own page.",
           ],
           callouts: [
             {
               kind: "note",
-              text: "With the Correct bills card you can also Change a bill (which includes naming its supplier) or Void it. A voided bill stays on the list with its reason and drops out of the totals.",
+              text: "With the Correct bills card you can also Change a bill (which includes naming its supplier) or Void it. A voided bill stays on the list, marked Voided, and drops out of the totals; open it to see the reason.",
             },
           ],
         },
@@ -1749,7 +1750,7 @@ const manual: Manual = {
             "Choose a type, a date range, or type a supplier, an animal's name or an amount in Search, then tap Filter. The address keeps your filter, so you can share the link.",
             "Tap Add the file on a row to open that record. The button only appears where you may add the file.",
             "Once the file is added the record leaves the list by itself. A file held while Google Drive is disconnected is not counted as missing.",
-            "If a bill's invoice will never come and the bill has a payment slip, open All bills, tap The invoice will never come, choose Lost, Damaged beyond use or Never issued, and tap Declare it. The bill leaves this list. It is not hidden: the filters on All bills (No invoice by reason, Imported, Declared) still find it, and Take this off puts it back. Bills imported from old paperwork are marked as imported and are not chased.",
+            "If a bill's invoice will never come and the bill has a payment slip, open that bill from All bills, tap The invoice will never come, choose Lost, Damaged beyond use or Never issued, and tap Declare it. The bill leaves this list. It is not hidden: the filters on All bills (No invoice by reason, Imported, Declared) still find it, and Take this off puts it back. Bills imported from old paperwork are marked as imported and are not chased.",
           ],
         },
         {

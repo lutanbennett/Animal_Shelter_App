@@ -1,4 +1,3 @@
-import Link from "@/components/Link";
 import { can } from "@/lib/permissions/can";
 import type { requirePermission } from "@/lib/permissions/require";
 import type { getT } from "@/lib/i18n/get-t";
@@ -15,9 +14,9 @@ import { BillActions } from "./BillActions";
 import { DeclareNoInvoice, UndoNoInvoice } from "./NoInvoice";
 import type { BillInput } from "./actions";
 
-// One bill's card, shared by /bills/list and /bills/<id> (#blrow t1) so the two can never offer different things.
+// One bill's card, drawn by /bills/<id> (#blrow). The list draws plain rows (rows.ts).
 
-/** The columns a card draws, for both pages. */
+/** The columns a card draws. */
 export const BILL_COLUMNS =
   "id, supplier_id, supplier_location_id, no_name_on_receipt, bill_date, bill_period, date_precision, amount, vat_amount, note, invoice_number, voided_at, void_reason, duplicate_of, correction_reason, is_closing_entry, paid_by_contact_id, paid_by_user_id, no_invoice_reason, no_invoice_declared_by, no_invoice_declared_at, no_invoice_note, bill_lines!bill_lines_bill_fkey(id, position, kind_id, description, amount, vat_applicable, vat_amount, vat_is_typed, is_unallocated, premises_id, account_id, covers_month, stock_receipt_id, maintenance_id, resident_id, clinic_visit_id, deposit_bill_id)";
 
@@ -208,14 +207,10 @@ export async function loadBillCards({ supabase, perms, t, locale, region }: Load
   });
 
   const error = form.error ?? readingsResult.error?.message ?? repaidResult.error?.message ?? photoError;
-  const card = (x: Bill, linkToPage = false) => (
+  const card = (x: Bill) => (
             <li key={x.id} id={`bill-${x.id}`} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${x.voided_at ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                {linkToPage ? (
-                  <Link href={`/bills/${x.id}`} className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">{nameOf(x)}</Link>
-                ) : (
-                  <span className="font-medium text-foreground">{nameOf(x)}</span>
-                )}
+                <span className="font-medium text-foreground">{nameOf(x)}</span>
                 <span className="font-medium text-foreground">{formatBahtExact(Number(x.amount), locale, region.currencyCode)}</span>
               </div>
               <span className="text-xs text-muted">
