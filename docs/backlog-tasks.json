@@ -2631,8 +2631,7 @@
   {
    "id": "t3",
    "text": "Let one vet login work at any number of shelters. Today a login can be linked to a doctor at only one shelter in the whole system. Remove that limit, so each shelter can link the same login to its own doctor entry. Within one shelter, a login is still only one doctor. This is a database change",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-28",
    "detail": "The limit is the unique index on doctors.user_id. Check everything that reads doctors.user_id for the assumption of one row. In the same PR, write Lutan's answers and the 2026-12-28 decision (both in t2's detail) into docs/decisions/2026-12-27-vet-module-design.md, which still shows the older recommendations."
   },
   {
@@ -2640,7 +2639,6 @@
    "text": "The vet card. It shows a vet only the animals with a booked or completed visit at the clinic where they work, until the animal is deceased. They see basic details, temperament notes, medical history, and medical photos and reports. They don't see money, contacts or where the animal is kept. Only Admin can change which clinic a doctor with a login works at",
    "state": "buildable",
    "since": "2026-12-28",
-   "blockedBy": "vtmod.t3",
    "detail": "An animal whose only visit was cancelled is not shown; an adopted animal still is. The card gives the access; the doctor link only picks the animals. Existing medical cards do not change. The card's description must say not to give a visiting vet a whole-shelter medical card as well. Design: sections 3 and 6 of docs/decisions/2026-12-27-vet-module-design.md, except the 90 days."
   },
   {
@@ -3007,7 +3005,7 @@
   },
   {
    "id": "t2",
-   "text": "Say per shelter or all shelters for three rules: microchip number (recommended per shelter), merch order number (recommended leave), doctor login (recommended leave until #vtmod)",
+   "text": "Say per shelter or all shelters for three rules: microchip number (recommended per shelter), merch order number (recommended leave)",
    "state": "buildable",
    "since": "2026-12-28"
   }
