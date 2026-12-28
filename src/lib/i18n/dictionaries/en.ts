@@ -1030,7 +1030,7 @@ const en = {
     },
     password: {
       title: "Change password",
-      subtitle: "Choose a new password for your login. Google sign-in is unaffected.",
+      subtitle: "Every bill, one row each. Open a bill to see its receipts or change it.",
       forcedTitle: "Choose your password",
       forcedSubtitle:
         "You signed in with a temporary password. Set your own to continue — nothing else is available until you do.",
@@ -5128,6 +5128,9 @@ const en = {
       addLine: "Add a line",
       removeLine: "Remove line",
       unallocatedName: "Unallocated",
+      rowMore: (n: number) => `+ ${n} more`,
+      rowNoReceipt: "No receipt",
+      rowSlip: "Bank slip",
       unallocated: (a: string) => "Unallocated: " + a + " of the bill is on no line, and is saved as its own line.",
       over: (a: string) => "The lines are " + a + " more than the bill. Lower a price or correct the total.",
       vatSum: (lines: string, receipt: string) => "{tax} on the lines: " + lines + ". On the receipt: " + receipt + ".",

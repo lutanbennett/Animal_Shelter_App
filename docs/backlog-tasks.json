@@ -2893,21 +2893,6 @@
    "detail": "logo-worker/ is the program; add routes for /api/photos/* and /platform/photo/*. Use the per-region copy only, NOT the permanent KV store the logo has: a photo can be taken off the website. Save only an answer marked public, with the host, the size and the WebP choice in the key. The program does not know today whether a site is locked: siteIsOpenForCache() in worker/cache-guard.mjs is how the app's Worker decides. An Admin previewing a locked site gets photos marked public, so those must not be saved for strangers. The product site has a lock of its own since 2026-12-27 (PLATFORM_SITE, docs/decisions/2026-12-27-product-site-lock.md). The production deploy of the program is Lutan's, as #lgcch t8. BUILT 2026-12-28 and deployed to test (claude/phfst-cache): left are the production deploys, the app first and then logo-worker, and timing repeat loads there."
   }
  ],
- "blrow": [
-  {
-   "id": "t1",
-   "text": "Give each bill its own page, holding everything the card shows now: all the details and lines, the receipts and bank slips, adding files, Change, Void and \"no invoice\". Links elsewhere in the app that point to a bill open this page. Done when everything you can do to a bill on the list today can be done on its page",
-   "done": "2026-12-27",
-   "detail": "The page asks bills.all, as the list does, and each control asks what it asks today (bills.correct for Change, Void and no invoice). Links to repoint: LookalikeWarning.tsx (#bill-<id>), src/app/bills/actions.ts (?bill=<id>), SlipRefField.tsx; grep bills/list for the rest."
-  },
-  {
-   "id": "t2",
-   "text": "Make the list one row per bill: date, supplier, what it was for (the first line and how many more, such as Vet fee + 3 more) and amount. Small marks show if the receipt is missing, a bank slip is attached, or the bill is voided. Press a row to open the bill; going back returns to the same place with the filters kept. Done when attachments no longer show on the list, and it reads well on a computer and a phone",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "Search, filters, paging and download stay as they are. The list then needs far less from the database and sends the browser less (no form options, readings or photo details): measure before and after, #bslow has the earlier figures. The filters are already in the address, so going back keeps them if the row is a plain link."
-  }
- ],
  "rcsim": [
   {
    "id": "t1",

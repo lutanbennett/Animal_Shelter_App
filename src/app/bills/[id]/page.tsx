@@ -8,11 +8,13 @@ import { BILL_COLUMNS, loadBillCards, type Bill, type LabelledBill } from "../li
 const LABEL_COLUMNS = "id, supplier_id, no_name_on_receipt, amount, bill_date, bill_period, date_precision, voided_at";
 
 /**
- * /bills/<id> — one bill (#blrow t1): the list's card, drawn by the same code, so everything that can be done to a bill on the list can be done here.
+ * /bills/<id> — one bill (#blrow t1): its card (../list/bill-card.tsx), with everything that can be done to the bill.
+ * `back` is the list's query string, so the back link keeps the filters.
  * Asks bills.all, as the list does; the card asks bills.correct for Change, Void and no invoice.
  */
-export default async function BillPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BillPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ back?: string }> }) {
   const { id } = await params;
+  const { back } = await searchParams;
   const { supabase, perms } = await requirePermission("bills.all");
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const { t, locale, region } = await getT();
@@ -39,7 +41,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-2xl font-semibold text-foreground">{t.bills.entry.onePageTitle}</h1>
       {loadError && <p className="text-sm text-danger">{loadError}</p>}
-      <Link href="/bills/list" className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary hover:underline">
+      <Link href={back ? `/bills/list?${new URLSearchParams(back)}` : "/bills/list"} className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary hover:underline">
         {t.bills.entry.backToList}
       </Link>
       {bill && loaded && (

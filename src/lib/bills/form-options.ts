@@ -52,6 +52,13 @@ async function loadVisitRows(supabase: SupabaseClient, includeIds: string[]): Pr
 }
 
 /** Everything the bill form picks from. Only for a page that has asked bills.all, whose reads these are. */
+/** The animals a bill line may name, labelled for this language. The bill forms and the list's filter both offer them. */
+export async function loadBillAnimals(supabase: SupabaseClient, locale: Locale): Promise<{ residents: { id: string; name: string }[]; error: string | null }> {
+  const { data, error } = await supabase.rpc("bill_animal_picker");
+  const rows = (data ?? []) as { id: string; name: string; thai_name: string | null }[];
+  return { residents: rows.map((r) => ({ id: r.id, name: localLabel(locale, r.name, r.thai_name) })), error: error?.message ?? null };
+}
+
 /** Visits offered: the newest VISIT_LIMIT, plus any named in `includeVisitIds` (a bill's own visits, a visit arrived from). Reading every visit made every bills page slow (#bslow t9). */
 export const VISIT_LIMIT = 300;
 
@@ -62,7 +69,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
     supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
     supabase.from("premises").select("id, name").is("archived_at", null).order("name").returns<{ id: string; name: string }[]>(),
     supabase.from("bill_accounts").select(`id, supplier, account_ref, premises_id, ${ACCOUNT_LOCATION_EMBED}`).order("supplier").returns<{ id: string; supplier: string; account_ref: string | null; premises_id: string | null; supplier_location: AccountLocationEmbed }[]>(),
-    supabase.rpc("bill_animal_picker"),
+    loadBillAnimals(supabase, locale),
     can(perms, "maintenance.job_picker")
       ? supabase.from("maintenance_job_picker").select("id, job_code, title").order("updated_at", { ascending: false }).limit(100).returns<{ id: string; job_code: string; title: string }[]>()
       : Promise.resolve({ data: [] as { id: string; job_code: string; title: string }[], error: null }),
@@ -76,14 +83,13 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
     ? ((await supabase.from("stock_diet_types").select("id, name, unit").order("name").returns<{ id: string; name: string; unit: string }[]>()).data ?? [])
     : [];
   const declared = kindsBySupplier(declaredResult.data ?? []);
-  const residents = (residentsResult.data ?? []) as { id: string; name: string; thai_name: string | null }[];
   return {
     options: {
       kinds: (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: labelOr(k.labels, "label", locale, k.label), parentId: k.parent_id, behaviour: k.behaviour, vatRule: k.vat_rule, archived: k.archived_at != null })),
       suppliers: suppliers.map((s) => ({ id: s.id, name: s.name, isVet: s.is_vet, kindIds: declared.get(s.id) ?? [] })),
       places: placesResult.data ?? [],
       accounts: (accountsResult.data ?? []).map((a) => ({ id: a.id, premisesId: a.premises_id, label: [accountSupplierText(a.supplier, a.supplier_location), a.account_ref].filter(Boolean).join(" · ") })),
-      residents: residents.map((r) => ({ id: r.id, name: localLabel(locale, r.name, r.thai_name) })),
+      residents: residentsResult.residents,
       visits: visitRows.map((v) => ({
         id: v.id,
         residentId: v.resident_id,
@@ -97,6 +103,6 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
       me: me.data.user?.id ?? "",
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),
     },
-    error: kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error?.message ?? jobsResult.error?.message ?? payeesResult.error ?? null,
+    error: kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error ?? jobsResult.error?.message ?? payeesResult.error ?? null,
   };
 }

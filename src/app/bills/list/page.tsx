@@ -3,15 +3,16 @@ import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { DateInput } from "@/components/DateInput";
-import { BillOptionsProvider } from "./BillOptions";
-import { BILL_COLUMNS, loadBillCards, type Bill } from "./bill-card";
+import { billDateText } from "@/lib/bills/date-precision";
+import { formatBahtExact } from "@/lib/format";
+import { loadListExtras, LIST_COLUMNS, type ListBill } from "./rows";
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
 const SHOWN = 50;
 
 /**
- * /bills/list — the one bill screen (#bdsln step 2): every type of bill is entered here with typed lines, and listed here.
- * The whole page asks bills.all, the activity the bills policies and save_bill() ask; the card (bill-card.tsx) also asks bills.correct for Change and Void.
+ * /bills/list — every bill, one row each (#blrow t2). A row is a plain link to /bills/<id>, where the bill is read and acted on.
+ * The whole page asks bills.all, the activity the bills policies, save_bill() and /bills/export ask; no control here needs more.
  */
 export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
   const query = await searchParams;
@@ -44,7 +45,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let billsQuery = supabase
     .from("bills")
     .select(
-      BILL_COLUMNS + lineEmbeds,
+      LIST_COLUMNS + lineEmbeds,
       { count: "exact" },
     )
     .order("bill_date", { ascending: false, nullsFirst: false })
@@ -69,7 +70,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   if (why === "declared") billsQuery = billsQuery.in("no_invoice_reason", ["lost", "damaged", "never_issued"]);
   if (queueOnly) billsQuery = billsQuery.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
 
-  const billsResult = await billsQuery.returns<Bill[]>();
+  const billsResult = await billsQuery.returns<ListBill[]>();
   const bills = billsResult.data ?? [];
   const total = billsResult.count ?? bills.length;
   const pageHref = (p: number) => {
@@ -79,9 +80,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     const qs = u.toString();
     return qs ? `/bills/list?${qs}` : "/bills/list";
   };
-  const { options, card, labelOf, error } = await loadBillCards({ supabase, perms, t, locale, region }, bills);
-  const suppliers = options.suppliers;
-  const residents = options.residents;
+  const { suppliers, residents, kindName, supplierName, hasReceipt, hasSlip, error } = await loadListExtras(supabase, bills, locale);
+  // The list's own query string, so the bill page's "back" link returns to the same filters.
+  const here = pageHref(pageNo).split("?")[1] ?? "";
 
   const loadError = billsResult.error?.message ?? error;
 
@@ -119,16 +120,16 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
             <input type="number" min="0" step="0.01" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
           </label>
         ))}
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
           {b.filterSupplier}
-          <select name="supplier" defaultValue={fSupplier} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+          <select name="supplier" defaultValue={fSupplier} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="">{b.filterAnySupplier}</option>
             {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
           {b.filterAnimal}
-          <select name="animal" defaultValue={fAnimal} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+          <select name="animal" defaultValue={fAnimal} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="">{b.filterAnyAnimal}</option>
             {residents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
@@ -162,15 +163,39 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         </a>
       </div>
       {total > 0 && <p role="status" className="text-sm text-muted">{b.matchCount(total, rangeFrom + 1, Math.min(total, rangeFrom + SHOWN))}</p>}
-      <BillOptionsProvider options={options} others={bills.filter((o) => !o.voided_at).map((o) => ({ id: o.id, label: labelOf(o) }))}>
       {bills.length === 0 ? (
         <p className="text-sm text-muted">{search ? b.findNone : filtered ? b.filterNone : queueOnly ? t.bills.general.queueNone : why ? t.bills.general.whyNone : b.none}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {bills.map((x) => card(x, true))}
+        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+          {bills.map((x) => {
+            const lines = [...x.bill_lines].sort((m, n) => m.position - n.position);
+            const first = lines[0];
+            const what = first ? (first.is_unallocated ? b.unallocatedName : (kindName.get(first.kind_id) ?? "")) : "";
+            const who = x.supplier_id ? (supplierName.get(x.supplier_id) ?? b.noSupplier) : x.no_name_on_receipt ? t.bills.page.noNameOnReceipt : b.noSupplier;
+            return (
+              <li key={x.id}>
+                <Link
+                  href={`/bills/${x.id}${here ? `?back=${encodeURIComponent(here)}` : ""}`}
+                  className={`grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm hover:bg-surface-hover lg:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_13rem_8rem] ${x.voided_at ? "text-muted" : "text-foreground"}`}
+                >
+                  <span className="order-3 col-span-2 text-xs text-muted lg:order-1 lg:col-span-1 lg:text-sm">{billDateText(x, locale, t.bills.page.dateUnreadable)}</span>
+                  <span className="order-1 min-w-0 break-words font-medium lg:order-2">{who}</span>
+                  <span className="order-4 col-span-2 min-w-0 break-words text-xs text-muted lg:order-3 lg:col-span-1 lg:text-sm">
+                    {what}
+                    {lines.length > 1 ? ` ${b.rowMore(lines.length - 1)}` : ""}
+                  </span>
+                  <span className="order-5 col-span-2 flex flex-wrap gap-1 lg:order-4 lg:col-span-1">
+                    {x.voided_at && <span className="rounded-full border border-danger px-2 text-xs text-danger">{t.bills.correct.voidedBadge}</span>}
+                    {!x.is_closing_entry && !hasReceipt.has(x.id) && <span className="rounded-full border border-border px-2 text-xs text-muted">{b.rowNoReceipt}</span>}
+                    {hasSlip.has(x.id) && <span className="rounded-full border border-border px-2 text-xs text-muted">{b.rowSlip}</span>}
+                  </span>
+                  <span className={`order-2 text-right font-medium tabular-nums lg:order-5 ${x.voided_at ? "line-through" : ""}`}>{formatBahtExact(Number(x.amount), locale, region.currencyCode)}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
-      </BillOptionsProvider>
       {(pageNo > 1 || rangeFrom + SHOWN < total) && (
         <nav className="flex gap-3" aria-label={b.pageNext}>
           {pageNo > 1 && <Link href={pageHref(pageNo - 1)} className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.pagePrev}</Link>}
