@@ -7,8 +7,9 @@
 //
 //   node scripts/worktree.mjs new <feature> [--no-install]
 //       ../Animal_Shelter_<feature> on branch claude/<feature> from
-//       origin/main, with .env.local copied in, npm ci run, the next free
-//       port recorded in .port and .claude/launch.json aimed at it.
+//       origin/main, with .env.local copied in, the dev database key (only the
+//       SUPABASE_ACCESS_TOKEN line of .env.deploy.test), npm ci run, the next
+//       free port recorded in .port and .claude/launch.json aimed at it.
 //   node scripts/worktree.mjs dev
 //       next dev on this worktree's port (3000 in the main checkout).
 //   node scripts/worktree.mjs sync
@@ -54,6 +55,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bail, runMain } from "./lib/exit.mjs";
 import { isSpareCheckout, isSpareHolder } from "./lib/spare-checkout.mjs";
+import { copyDevKey } from "./lib/worktree-env.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..");
@@ -554,6 +556,8 @@ function cmdNew(args) {
       if (r.missing.length) fail(`${f} in the main checkout lacks ${r.missing.join(", ")}, which every worktree needs. Add it there, then 'done' this worktree and run 'new' again.`);
     }
   }
+
+  console.log(copyDevKey(trees[0].dir, dir));
 
   const port = nextFreePort();
   writeFileSync(path.join(dir, ".port"), `${port}\n`);

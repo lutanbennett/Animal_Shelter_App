@@ -446,7 +446,8 @@ const manual: Manual = {
           title: "Finding a resident",
           path: "Residents",
           steps: [
-            "Open Residents from the menu. Every resident is listed by name with their ID, enclosure, zone and status.",
+            "Open Residents from the menu. Every resident is listed by name with their ID, enclosure, zone and status, and a small profile photo (a paw outline when they have none). An upright iPad leaves out the Zone and On-site / Off-site columns.",
+            "Search and the filter chips described below are under the Search and filters bar. It starts closed on a phone or iPad and open on a computer; tap it to open or close it. The number on the bar says how many filters are on.",
             "The list shows 50 residents at a time. Previous and Next are under the table, and the line under the heading says which ones you are looking at — \"showing 51–100 of 212\". Your search, filters and sort stay when you change page, and changing any of them takes you back to page 1. Sorting by Zone, Enclosure or Location orders every resident, across all the pages. Ticks apply to the page in front of you and are cleared when you change page. Download spreadsheet always gives every resident that matches, not just the page.",
             "Residents who have died are left out. The line under the heading says how many are hidden — \"212 residents · 38 deceased hidden\" — and Show all brings them back, dimmed, with Deceased in the Status column. Tap Hide deceased to put them away again.",
             "Type part of a name (English, Thai or an \"also known as\" name) or an ID such as R-0042 in Search and tap Filter. On a computer the cursor is already in Search when the page opens, so you can just start typing; on a phone, tap the box first (so the keyboard does not cover the list until you want it).",

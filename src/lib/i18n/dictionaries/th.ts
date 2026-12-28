@@ -8823,6 +8823,8 @@ const th: Dictionary = {
         Deceased: "แสดงเฉพาะสัตว์ที่เสียชีวิตแล้ว",
       },
       unallocatedFilter: "ยังไม่ระบุกรง",
+      filtersBar: "ค้นหาและตัวกรอง",
+      filtersOn: (n: number) => `เปิดอยู่ ${n}`,
       showAllDeceased: "แสดงทั้งหมด",
       noMicrochip: "ไม่มีไมโครชิป",
       hideDeceased: "ซ่อนที่เสียชีวิตแล้ว",
@@ -8855,6 +8857,7 @@ const th: Dictionary = {
         sortHeading: (column: string) => `เรียงตาม${column}`,
         sortReverse: "กลับลำดับ",
         selectAriaLabel: (name: string) => `เลือก ${name}`,
+        noPhoto: "ยังไม่มีรูปโปรไฟล์",
         selectAll: (n: number, leftOut: number) =>
           `เลือกทั้ง ${n} ตัวที่แสดง${
             leftOut > 0 ? ` (ไม่รวมตัวที่มีผู้รับเลี้ยงแล้วหรือเสียชีวิตแล้ว ${leftOut} ตัว)` : ""

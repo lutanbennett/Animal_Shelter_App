@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* A touched screen wider than a phone (an iPad, either way up) keeps the phone's 44 px targets: the shared action
+   components shrink to 36 px from `md`, which is for a mouse. Unlayered, so it beats their utilities. (#pgchk) */
+@media (min-width: 768px) and (pointer: coarse) {
+  [data-action] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 :root {
   color-scheme: dark;
 

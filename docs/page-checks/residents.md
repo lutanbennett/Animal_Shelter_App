@@ -63,3 +63,17 @@ Times in milliseconds. Dev holds less data than production, so treat list and se
 8. **PC: zone chips and status chips take several lines** and the scan box sits on a line of its own, so the first resident is at 526 px of 900.
 9. **iPad upright: the page does not fit.** In English "New resident (intake)" sticks out 38 px, the four bulk buttons crush "Select residents to act on several at once" into a column that overlaps Download, and the table shows only as far as the Status column (cut off; it scrolls inside its box).
 10. **iPad, both ways: buttons shrink to the PC's 36 px** (header, Filter, copy link) although it is a touch screen. This comes from the shared components, so it is every page's, not this one's.
+
+## What Lutan agreed (2026-12-28), and built the same day
+
+Gone through with him one point at a time. The checks above describe the page **before** these.
+
+1. iPad upright: bulk buttons two by two; no Zone or On-site/Off-site columns.
+2. Both iPad sizes: phone-size (44 px) buttons, on every page.
+3. "Can we build an accordian to open close the filter chips and search box": one bar, closed on a phone (and iPads, our reading), open on a laptop.
+4. A filter chip shows as pressed at once, with a spinner.
+5. The edit pencil is off the list; the hub's pencil asks the same card. Copy link stays, "to enable the user to quickly share on a post".
+6. A posted link's preview shows the animal's photo (the public view's: approved, never medical).
+7. A small profile photo on each row. In his words, "if it slows down teh page load too much we can revert to a camera mark", or "a camera mark that is green if approved for public and red if photo exists but none approved for public and then no camera for no photos (and this should exclude medical photos)".
+
+After: no sideways scroll at 375, 768, 1024 or 1440. **The photos' effect on load is not measured**: dev has 3 profile photos on the first page, so it cannot show it.

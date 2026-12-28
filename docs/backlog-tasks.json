@@ -2805,19 +2805,6 @@
    "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
   }
  ],
- "unqsh": [
-  {
-   "id": "t1",
-   "text": "One schema PR: make the diet type name, the live community place name and the exchange-rate key unique per shelter, proved by a two-shelter harness",
-   "state": "buildable",
-   "since": "2026-12-28"
-  },
-  {
-   "id": "t2",
-   "text": "Settle the microchip number and merch order number rules: both stay unique across all shelters (Lutan, 2026-11-15 and 2026-12-28)",
-   "done": "2026-12-28"
-  }
- ],
  "pgchk": [
   {
    "id": "t1",
@@ -3866,8 +3853,7 @@
    "id": "t6",
    "text": "Make scripts/worktree.mjs new copy the SUPABASE_ACCESS_TOKEN line of .env.deploy.test into each new worktree, so a new stream reaches the dev database without a hand copy",
    "detail": "Since t3 moved test to the UAT organisation (2026-12-28), the dev key lives in .env.deploy.test (an environment file beats the shell value, ACCOUNT_KEYS in scripts/lib/env.mjs); .env.local still serves production and is refused on dev. worktree.mjs copies only ENV_FILES (.env.local, .dev.vars). Until fixed the planner copies it by hand. Also check scripts that read the token from the shell instead of loadEnv(): they still get the old key and a 403 on dev. Asked by Lutan 2026-12-28.",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-28"
   },
   {
    "id": "t4",
