@@ -9012,10 +9012,7 @@ const en = {
     list: {
       pageTitle: "Residents",
       search: "Search",
-      searchPlaceholder: "Name, Thai name, other name or ID",
-      /** A volunteer's list has no other names to search (0134). */
-      scanChip: "Scan a chip",
-      scanChipPlaceholder: "Scan or type 15 digits",
+      searchPlaceholder: "Name, ID or chip number",
       chipNotFound: (digits: string) => `No resident has microchip ${digits}.`,
       chipNewResident: "New resident with this chip",
       enclosure: "Enclosure",
