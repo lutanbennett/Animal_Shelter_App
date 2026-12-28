@@ -166,6 +166,20 @@
    "since": "2026-12-09"
   },
   {
+   "id": "t4",
+   "text": "Make the cashflow page's \"Forecast against what was billed\" table load on production: it fails with \"canceling statement due to statement timeout\" over about 1,120 bills",
+   "detail": "Seen by the planner on production 2026-12-28 in Lutan's Chrome (read only); the rest of /management/cashflow loaded. Dev has too few bills to show it, so reproduce with a realistic count. Same family as the bills-list speed fix (#bslow).",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t5",
+   "text": "Forecast utilities from the utility bills already loaded (for example a recent average per meter), so the cashflow forecast includes electricity and water without anyone typing them into Fixed outgoings; the typed list stays for costs with no bill",
+   "detail": "Found 2026-12-28: src/lib/management/cashflow.ts reads no bills at all, and production's Fixed outgoings list is empty, so the forecast shows no rent or utilities. Asked by Lutan: \"why dont you have utilities costs?\". Document-first: the bills are already here.",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
    "id": "t3",
    "state": "buildable",
    "text": "Read the forecast-against-actual table on production and judge the flat vet estimate and the diet quantities, then decide whether a per-clinic visit average is worth building",
