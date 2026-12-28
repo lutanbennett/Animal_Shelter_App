@@ -5853,6 +5853,13 @@ const en = {
       next: "Next",
     },
     visitingVet: {
+      search: "Search name, code or microchip",
+      shelter: "Shelter",
+      allShelters: "All shelters",
+      clinic: "Clinic",
+      allClinics: "All clinics",
+      noMatches: "No animal matches.",
+      shelterFailed: (names: string) => `Could not load the animals from: ${names}.`,
       title: "My patients",
       subtitle: "Animals with a booked or completed visit at a clinic you work at.",
       couldntLoad: "Couldn't load your patients",

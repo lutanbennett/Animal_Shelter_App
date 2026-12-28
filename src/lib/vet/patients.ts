@@ -6,6 +6,7 @@ export type VetPatient = {
   resident_code: string;
   name: string;
   thai_name: string | null;
+  other_names: string | null;
   species: string | null;
   breed: string | null;
   sex: string | null;
@@ -39,5 +40,5 @@ export type VetHistory = {
   vaccinations: (Row & { type: string | null; type_labels: Labels })[];
   weights: (Row & { kg: number })[];
   diets: { id: string; diet: string | null; diet_labels: Labels; start: string | null; end: string | null; notes: string | null }[];
-  files: { id: string; drive_file_id: string; file_name: string | null; kind: string; uploaded_at: string }[];
+  files: { id: string; drive_file_id: string; file_name: string | null; kind: string; uploaded_at: string; media_kind: string | null }[];
 };

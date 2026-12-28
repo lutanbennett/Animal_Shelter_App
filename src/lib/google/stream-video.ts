@@ -1,7 +1,7 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/get-t";
-import { getDriveClient } from "@/lib/google/drive";
+import { getDriveClient, type DriveIdentity } from "@/lib/google/drive";
 import { openMirroredVideo } from "@/lib/mirror-read";
 
 /**
@@ -14,7 +14,7 @@ export async function videoNotFound() {
   return NextResponse.json({ error: (await getT()).t.uploads.errors.videoNotFound }, { status: 404, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function streamDriveVideo(request: NextRequest, fileId: string, isPublic: boolean): Promise<NextResponse> {
+export async function streamDriveVideo(request: NextRequest, fileId: string, isPublic: boolean, identity: DriveIdentity = "acting"): Promise<NextResponse> {
   // An internal video on the Pi mirror (src/lib/mirror-read.ts). A public file is left to Drive, as photos are.
   // Any miss falls through to Drive below.
   if (!isPublic) {
@@ -38,7 +38,7 @@ export async function streamDriveVideo(request: NextRequest, fileId: string, isP
 
   let upstream: Response;
   try {
-    upstream = await getDriveClient().streamFile(fileId, request.headers.get("range"));
+    upstream = await getDriveClient(identity).streamFile(fileId, request.headers.get("range"));
   } catch (err) {
     // A range Drive cannot satisfy is the browser's mistake, not an outage.
     const status = (err as { status?: number }).status;

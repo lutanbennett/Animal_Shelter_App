@@ -36,7 +36,7 @@ import { ADOPTION_UPDATES_FOLDER, BILLS_PATH, DECEASED_ARCHIVE_FOLDER, EVENTS_PA
 import { projectFolderDriveName } from "@/lib/google/drive-names";
 
 /** Whose Google account a Drive call acts as: the shelter being served (default), or the platform (#pdsit). */
-export type DriveIdentity = "acting" | "platform";
+export type DriveIdentity = "acting" | "platform" | `shelter:${string}`;
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
@@ -129,7 +129,8 @@ const TOKEN_EXPIRY_MARGIN_MS = 60 * 1000;
 /** The credentials for the shelter being served (see shelter-drive-credentials.ts); a missing or undecryptable set is "not connected". */
 async function credentialsOrNotConnected(identity: DriveIdentity = "acting") {
   try {
-    return identity === "platform" ? fromPlatform() : await resolveDriveCredentials();
+    if (identity === "platform") return fromPlatform();
+    return await resolveDriveCredentials(identity === "acting" ? undefined : identity.slice("shelter:".length));
   } catch (err) {
     if (err instanceof DriveCredentialsError) throw new DriveNotConnectedError(err.message, 500, err instanceof DriveNeverConnectedError);
     throw err;
@@ -513,8 +514,8 @@ export class DriveClient {
   }
 }
 
-export function getDriveClient(): DriveClient {
-  return new DriveClient();
+export function getDriveClient(identity: DriveIdentity = "acting"): DriveClient {
+  return new DriveClient(identity);
 }
 
 /** A client acting as the PLATFORM's Google account (BACKUP_GOOGLE_OAUTH_*), never a shelter's. Throws, naming the missing value, if it is not configured. */

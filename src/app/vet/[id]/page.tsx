@@ -7,12 +7,25 @@ import { formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/tags/links";
 import { localLabel } from "@/lib/translations/labels";
 import type { VetHistory, VetPatient } from "@/lib/vet/patients";
+import { myVetShelter, vetFileUrl } from "@/lib/vet/across";
+import { createClient } from "@/lib/supabase/server";
 
-/** One patient, look only (#vtmod t4). Everything on it comes from vet_patients() and vet_patient_history() (0652). */
-export default async function VetPatientPage({ params }: { params: Promise<{ id: string }> }) {
+/**
+ * One patient, look only (#vtmod t4, t5). Everything on it comes from vet_patients() and vet_patient_history() (0652), read as
+ * the animal's own shelter (`?shelter=`, one of the login's own).
+ */
+export default async function VetPatientPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ shelter?: string }>;
+}) {
   const { id } = await params;
-  const { supabase } = await requirePermission("vet.patients", "read");
-  if (!isUuid(id)) notFound();
+  await requirePermission("vet.patients", "read");
+  const shelter = await myVetShelter((await searchParams).shelter);
+  if (!isUuid(id) || !shelter) notFound();
+  const supabase = await createClient({ shelterId: shelter.id });
   const { t, locale } = await getT();
   const p = t.management.visitingVet;
 
@@ -63,9 +76,10 @@ export default async function VetPatientPage({ params }: { params: Promise<{ id:
     <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <Link href="/vet" className="text-sm underline">{p.back}</Link>
       <h1 className="text-2xl font-semibold">{localLabel(locale, animal.name, animal.thai_name)}</h1>
+      <p className="text-muted-foreground text-sm">{shelter.name}</p>
       {animal.profile_photo_drive_file_id ? (
         // eslint-disable-next-line @next/next/no-img-element -- a session-checked proxy, not a static asset
-        <img src={`/api/photos/${animal.profile_photo_drive_file_id}?w=800`} alt={animal.name} className="max-h-72 rounded-lg" />
+        <img src={vetFileUrl(shelter.id, animal.profile_photo_drive_file_id, "?w=800")} alt={animal.name} className="max-h-72 rounded-lg" />
       ) : null}
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         {facts.filter(([, v]) => v !== null && v !== "").map(([k, v]) => (
@@ -97,7 +111,7 @@ export default async function VetPatientPage({ params }: { params: Promise<{ id:
           <ul className="text-sm">
             {history.files.map((f) => (
               <li key={f.id}>
-                <a href={`/api/photos/${f.drive_file_id}`} target="_blank" rel="noreferrer" className="underline">
+                <a href={vetFileUrl(shelter.id, f.drive_file_id, f.media_kind === "video" ? "?video=1" : "")} target="_blank" rel="noreferrer" className="underline">
                   {line(f.file_name, date(f.uploaded_at))}
                 </a>
               </li>

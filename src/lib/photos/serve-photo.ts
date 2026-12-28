@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
-import { getDriveClient, getPlatformDriveClient, type DriveIdentity } from "@/lib/google/drive";
+import { getDriveClient, type DriveIdentity } from "@/lib/google/drive";
 import { PHOTO_WIDTHS, type PhotoWidth } from "@/lib/google/drive-client";
 import { readCachedPhoto, writeCachedPhoto } from "@/lib/photo-cache";
 import { readMirroredFile, resizeMirrored } from "@/lib/mirror-read";
@@ -106,6 +106,7 @@ export async function servePhoto(
   request: NextRequest,
   fileId: string,
   identity: DriveIdentity = "acting",
+  client?: Awaited<ReturnType<typeof createClient>>,
 ) {
   if (!FILE_ID_PATTERN.test(fileId)) {
     return NextResponse.json({ error: (await getT()).t.uploads.errors.invalidPhotoId }, { status: 400 });
@@ -134,7 +135,7 @@ export async function servePhoto(
     if (cached) return cached;
   }
 
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const found = await driveFileAccess(supabase, fileId);
   if (found.error || found.access === "none") return await notFound();
   const isPublicFile = found.access === "public";
@@ -186,7 +187,7 @@ export async function servePhoto(
   let body: ArrayBuffer;
   let cacheSeconds = CACHE_SECONDS;
   try {
-    const drive = identity === "platform" ? getPlatformDriveClient() : getDriveClient();
+    const drive = getDriveClient(identity);
     // A failed or missing rendition is not a failed request: fall back to
     // the original, which is what every photo was before sizes existed.
     const rendition = width
