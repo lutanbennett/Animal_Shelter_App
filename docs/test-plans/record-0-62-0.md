@@ -35,6 +35,7 @@
 - [x] `#hdfls` t1's own test — `check-production.mjs scheduled-writers` reads `holding-drain (worker): last outcome ok, 0 failed in a row`
 - [x] `#lgcch` t8's own test — ten first loads on production with no saved copy, 0.21 to 0.35 s, all under half a second
 - [x] No placeholder left in the record
+- [x] Corrected after merge: the Worker fallback failures were called *not filed*; Lutan says they are on the backlog already
 
 ## 5. Cross-cutting
 
