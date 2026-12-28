@@ -2989,9 +2989,8 @@
   {
    "id": "t2",
    "text": "Build the search: given a new receipt's text, find the most similar ones and suggest up to three suppliers, the bill type and the usual split",
-   "state": "buildable",
+   "done": "2026-12-28",
    "since": "2026-12-27",
-   "blockedBy": "rcsim.t1",
    "detail": "An exact phone number is the strongest clue, then the shop's names, then the words on it. No model is needed for this step. Likeness by picture alone, for receipts with no name or number, can come with the machine (#z04wr). A shelter only ever searches its own receipts."
   },
   {
@@ -2999,7 +2998,6 @@
    "text": "Test it on loaded bills with the answers hidden, in two steps, and record how often the first suggestion is right: (1) the search on its own, on 200 bills, using the text saved by Claude; (2) the whole thing, with qwen2.5vl:7b reading 60 of the same receipts from their photos overnight on a quiet PC, and the other 140 only if the result is close to 90%",
    "state": "buildable",
    "since": "2026-12-27",
-   "blockedBy": "rcsim.t2",
    "detail": "AGREED WITH LUTAN 2026-12-27. WHY THAT MODEL: it is one of the candidates for the Mac mini and already on this PC, and it was best on supplier names in this month's test on 7 real receipts (6 right; qwen3-vl:8b 4, qwen3-vl:30b 3; #z04wr t15). No model is chosen for the Mac mini yet, and this result helps choose. The gap between the two steps is what misreading costs. TIME: about 4 minutes a receipt here, so 60 take about 4 hours and 200 about 13. Nothing may build at the same time, one model loaded at a time, and the PC's load is written beside the figures (CLAUDE.md, A local model and a build cannot share this PC). In step 1 leave each test bill's own saved text out of the search, or it finds itself. || Pick them across suppliers, not only the most common ones, and say separately how the receipts with no name do."
   },
   {
