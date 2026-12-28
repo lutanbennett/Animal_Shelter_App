@@ -26,6 +26,7 @@ import { pathToFileURL } from "node:url";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { giveCards } from "./lib/user-role.mjs";
+import { scriptShelterHeaders } from "./lib/shelter-env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 
 // A login holding exactly the residents card (it includes view_residents; the chip offer needs resident.register). Card-shaped; the retired staff role is gone.
@@ -41,6 +42,8 @@ const base = process.argv[2] ?? `http://localhost:${readFileSync(join(root, ".po
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
 const service = createClient(url, env.SUPABASE_SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
+  // Without the shelter the throwaway role and resident take a null shelter (0392).
+  global: { headers: scriptShelterHeaders(env) },
 });
 
 const failures = [];
@@ -136,6 +139,8 @@ try {
   expect(!byName.html.includes("No resident has microchip"), "a name never gets the chip message");
 } finally {
   if (residentId) {
+    // A new resident gets a clinic visit of its own, which would block the delete.
+    await service.from("clinic_visits").delete().eq("resident_id", residentId);
     const { error } = await service.from("residents").delete().eq("id", residentId);
     if (error) console.error(`  could not delete resident ${residentId}: ${error.message}`);
   }
