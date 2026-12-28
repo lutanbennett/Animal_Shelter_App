@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "The storage figure is now checked every night against the files really in your Google Drive, so files added or removed outside the app are counted correctly. The date of the last count is shown with it.", admin: true },
+  "The menu is tidier: Photos to approve is no longer listed in it (open it from its tile on your home screen; an Admin goes through Public face), and Settings now sits at the bottom of the menu, just above Security.",
   { text: "Nightly backups now go to Cloudflare R2 only, and no new copy is put in Google Drive; the backups already in Drive stay there. The Daily backup tile on System status reads R2. The nightly job changes when this release reaches the shelter's Raspberry Pi.", admin: true },
   { text: "A new Visiting vet card: a vet with a login sees only the animals that have visited their clinic, with their medical history, photos and reports, and nothing about money, contacts or where the animal is kept. An Admin links the login to the doctor.", cards: ["visiting_vet"] },
   { text: "All bills now shows one line for each bill: date, supplier, what it was for and the amount, with marks for no receipt, a bank slip and voided. Tap a line to open the bill, its receipts and its buttons. The page loads much less.", cards: ["bills"] },
