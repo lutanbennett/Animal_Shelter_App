@@ -4,8 +4,8 @@
 |---|---|
 | Feature | Worker size meter at deploy |
 | Backlog item | `docs/backlog.md` → #cfsiz t3 |
-| Branch / worktree | `claude/<feature>` @ `C:\Development\Animal_Shelter_<feature>` |
-| Dev server | `node scripts/worktree.mjs dev` → `http://localhost:<.port>` |
+| Branch / worktree | `claude/cfsiz-meter` @ `C:\Development\Animal_Shelter_cfsiz-meter` |
+| Dev server | `node scripts/worktree.mjs dev` → not started |
 | PR | pending |
 | Tested by / date | Claude / 2026-12-26 |
 | Carries a migration? | no |
