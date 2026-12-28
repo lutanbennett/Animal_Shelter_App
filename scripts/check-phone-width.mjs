@@ -60,6 +60,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright-core";
 import { exitWith } from "./lib/exit.mjs";
+import { scriptShelterHeaders } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
@@ -250,7 +251,11 @@ const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") fail(`refusing: ${ref} is not the dev project`);
 const base = (args.find((a) => /^https?:/.test(a)) ?? `http://localhost:${readFileSync(join(root, ".port"), "utf8").trim()}`).replace(/\/$/, "");
 const supaUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-const service = createClient(supaUrl, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+const service = createClient(supaUrl, env.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+  // Rows written with no shelter header take a null shelter and are refused (0392).
+  global: { headers: scriptShelterHeaders(env) },
+});
 
 const tag = randomBytes(4).toString("hex");
 const made = { users: [], seed: [], links: [] }; // for cleanup, in creation order
@@ -313,7 +318,7 @@ async function seed() {
   const clinic = await insert("clinics", {
     name: LONG_CLINIC,
     contact_info: "+66 53 948 000 / reception@a-very-long-clinic-address-for-a-small-animal-hospital.example.invalid",
-  });
+  }).catch((error) => (console.warn(`  warning: no clinic row, so clinic pages are skipped (${error.message})`), { id: null }));
   const contact = await insert("contacts", {
     name: `ZZ Width ${tag} Khun Pimchanok Sirikanchanakul-Thanasombat`,
     type: "Carer",
@@ -385,7 +390,7 @@ async function makeAccounts(clinicId) {
     });
     if (error) throw new Error(`creating the ${name} login: ${error.message}`);
     made.users.push(data.user.id);
-    const { data: role, error: roleError } = await service.from("roles").select("id").eq("key", spec.configured ?? spec.legacy).single();
+    const { data: role, error: roleError } = await service.from("roles").select("id").eq("key", spec.configured ?? spec.legacy).eq("shelter_id", scriptShelterHeaders(env)["x-shelter-id"]).single();
     if (roleError) throw new Error(`no role ${spec.configured ?? spec.legacy} in dev: ${roleError.message}`);
     const { error: roleWriteError } = await service.from("user_roles").insert({ user_id: data.user.id, role_id: role.id });
     if (roleWriteError) throw new Error(`giving the ${name} login its role: ${roleWriteError.message}`);
