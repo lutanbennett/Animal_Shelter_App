@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "A three-minute welcome video shows how to set up your shelter. Watch it from Getting started on your Home page, or at the top of Settings → Set up your shelter. It has no sound, only captions; the Thai captions are a draft.", admin: true },
+  "Residents: the separate \"Scan a chip\" box is gone. The Search box takes a name, ID or chip number, and a chip reader can scan straight into it.",
   { text: "The storage figure is now checked every night against the files really in your Google Drive, so files added or removed outside the app are counted correctly. The date of the last count is shown with it.", admin: true },
   "Vet visits of an animal that has died: notes on the visit can be saved again, and finished visits no longer pile up as waiting to be sent to the shelter calendar.",
   "The menu is tidier: Photos to approve is no longer listed in it (open it from its tile on your home screen; an Admin goes through Public face), and Settings now sits at the bottom of the menu, just above Security.",

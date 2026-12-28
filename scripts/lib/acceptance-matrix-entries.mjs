@@ -453,7 +453,7 @@ export const ENTRIES = {
       expect: "The list narrows each time and a name opens that resident's hub. Residents who have died are hidden, with a count.",
       notes: {
         doctor: "A doctor's list names the clinic at the top and shows only that clinic's residents; any other resident is absent.",
-        volunteer: "A volunteer's list is name, ID, enclosure, zone and status only: no Scan a chip box, no No microchip chip, no ticking residents, no New resident and no pencil; searching by another name finds nothing.",
+        volunteer: "A volunteer's list is name, ID, enclosure, zone and status only: no No microchip chip, no ticking residents, no New resident and no pencil; searching by another name finds nothing.",
       },
     },
   ],
@@ -469,7 +469,7 @@ export const ENTRIES = {
     {
       activity: "Find a resident by their microchip number",
       device: "both",
-      do: "On Residents, scan or type a 15-digit chip number in the Scan a chip box.",
+      do: "On Residents, scan or type a 15-digit chip number in the Search box and press Enter.",
       expect: "The resident with that chip opens. A number nobody has says so.",
     },
     {
