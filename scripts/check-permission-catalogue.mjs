@@ -226,7 +226,7 @@ const PINNED = {
   "/medical/triage/[id]": { guards: ['requirePermission("medical.triage")'], decides: [] },
   // Add and edit pages under a registered list. Every one writes, so every one is at Edit.
   // The residents list: the doorway asks the activity its own read and Download ask (#rshel). No card with resident.record at read goes to /no-access.
-  "/residents": { registered: true, guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations", "resident.record"] },
+  "/residents": { registered: true, guards: ['requirePermission("resident.record", "read")'], decides: ["resident.register", "resident.record:read", "visit.book", "medical.immunizations"] },
   "/residents/new": { guards: ['requirePermission("resident.register")'], decides: [] },
   "/weight/new": { guards: ['requirePermission("medical.weight", "edit")'], decides: ["resident.record:read"] },
   "/weight/[id]/edit": {
