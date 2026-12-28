@@ -272,7 +272,6 @@
   "pjdat": "Date on a project space",
   "bldat": "Bills filed by upload date",
   "blimp": "Importer for the 1,100 bills",
-  "mtred": "Capture utility meter readings",
   "bkind": "Bill category without delivery",
   "tnstl": "Shelter lookup cache TTL",
   "phorg": "Original-size photos never cached",
@@ -387,5 +386,7 @@
   "blrow": "Plain bills list, bill pages",
   "rcsim": "Suggest supplier from similar receipts",
   "navtd": "Left-hand menu tidy-up",
-  "stkjb": "Stuck background jobs"
+  "stkjb": "Stuck background jobs",
+  "unqsh": "Unique rules that span shelters",
+  "pgchk": "Check every page"
 }

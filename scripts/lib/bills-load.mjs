@@ -3,6 +3,7 @@
 import { parseCsv } from "./csv.mjs";
 import { branchLabel } from "../../src/lib/suppliers/locations.ts";
 import { billArgs } from "../../src/lib/bills/import-bill.ts";
+import { readingDate, readingStart } from "../../src/lib/bills/utility.ts";
 import { deliverySql } from "./bills-deliveries.mjs";
 import { visitSql } from "./bills-visits.mjs";
 
@@ -115,8 +116,8 @@ export function planAccounts(pairs, wanted, state) {
   return { create, missing };
 }
 
-/** The day a reading was taken: as written, else the bill's day, else the month it covers. */
-export const readingDay = (g) => g.reading.end ?? g.dateColumns.bill_date ?? g.coversMonth;
+/** The date a reading is filed under: the end of the month covered, else the date as written, else the bill's day. */
+export const readingDay = (g) => readingDate(g.coversMonth, g.reading.end, g.dateColumns.bill_date);
 
 /**
  * Gives each utility row that has a reading and a place a meter account (#blimp t16): the file names none. One property can hold
@@ -177,6 +178,7 @@ export function invoiceRepeats(entries) {
  */
 export function billEntries(good, { noName, vat, lines = new Map(), kinds = [], vetSplit = new Map() }) {
   const rowsInLoad = new Set(good.map((g) => g.line));
+  const readAt = new Map(); // account and date -> the row that already claims it
   return good.map((row) => {
     // A Vet appointment row whose animal is settled (--vet-lines, scripts/lib/bills-visits.mjs) is split like any bill: each line names its animal.
     const plan = vetSplit.get(row.line);
@@ -210,7 +212,10 @@ export function billEntries(good, { noName, vat, lines = new Map(), kinds = [], 
     else if (split?.length) entry.restKind = { kind_id: g.kindId };
     else if (g.reading && g.accountId) {
       const r = g.reading;
-      entry.reading = { account_id: g.accountId, period_start: r.start, period_end: readingDay(g), opening_reading: r.opening, closing_reading: r.closing, units_used: r.units, unit_rate: r.rate };
+      const key = g.accountId + "|" + readingDay(g);
+      if (readAt.has(key)) throw new Error(`rows ${readAt.get(key)} and ${g.line}: two bills give one meter a reading for the same month (${readingDay(g)}); fix the covered month, or the account, in the file`);
+      readAt.set(key, g.line);
+      entry.reading = { account_id: g.accountId, period_start: readingStart(r.start, readingDay(g)), period_end: readingDay(g), opening_reading: r.opening, closing_reading: r.closing, units_used: r.units, unit_rate: r.rate };
     }
     return entry;
   });
@@ -250,8 +255,7 @@ ${visitSql(entries, addedBy, zone)}
     if r is not null then
       insert into public.meter_readings (account_id, bill_line_id, period_start, period_end, opening_reading, closing_reading, units_used, unit_rate)
       values ((r ->> 'account_id')::uuid, (select id from public.bill_lines where bill_id = v and not is_unallocated), (r ->> 'period_start')::date, (r ->> 'period_end')::date,
-              (r ->> 'opening_reading')::numeric, (r ->> 'closing_reading')::numeric, (r ->> 'units_used')::numeric, (r ->> 'unit_rate')::numeric)
-      on conflict (account_id, period_end) do nothing;
+              (r ->> 'opening_reading')::numeric, (r ->> 'closing_reading')::numeric, (r ->> 'units_used')::numeric, (r ->> 'unit_rate')::numeric);
     end if;
   end loop;
 end $load$;`;

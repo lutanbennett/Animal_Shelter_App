@@ -4966,7 +4966,7 @@ const en = {
       seeBills: "See the bills",
       again: "Start again with another file",
       photoGone: "the photo is no longer in the Bills inbox",
-      readingsSkipped: (n: number) => (n === 1 ? "1 meter reading in a description was not saved: a reading needs a named account, one per account per day." : n + " meter readings in descriptions were not saved: a reading needs a named account, one per account per day."),
+      readingsSkipped: (n: number) => (n === 1 ? "1 meter reading in a description was not saved: a reading needs a named account, one per account per month covered." : n + " meter readings in descriptions were not saved: a reading needs a named account, one per account per month covered."),
       fault: {
         notUtf8: "This file is not saved as UTF-8, so Thai names would come out wrong. Save it again as CSV UTF-8 and choose it again.",
         utf16: "This file is saved as Unicode text (UTF-16). Save it again as CSV UTF-8 and choose it again.",
@@ -5187,6 +5187,7 @@ const en = {
       readingInvalid: "A meter reading must be a number, zero or more.",
       readingNeedsValue: "A meter reading needs a closing reading or the units used. Fill one in, or clear the reading fields.",
       readingNeedsAccount: "A meter reading belongs to a meter. Choose the account for this bill, or clear the reading fields.",
+      readingClash: (month: string) => `This meter already has a reading from another bill for ${month}, so nothing was saved. Check the month covered and the account, or clear the reading fields to save the bill without a reading.`,
       readingNotSaved: "The bill was saved, but its meter reading was not",
       reportTitle: "Consumption by property",
       reportSubtitle: "Units used per property and meter, month by month, from the meter readings recorded on bills. A dash means no reading that month.",

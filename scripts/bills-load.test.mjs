@@ -213,3 +213,12 @@ test("history stamp (#blimp t56): a row with no photo is stamped history; a row 
   assert.equal(bare.p_bill.no_invoice_reason, "history");
   assert.equal("no_invoice_reason" in withPhoto.p_bill, false);
 });
+
+test("a reading is filed at the end of the month covered, and two for one meter and month stop the load", () => {
+  const paidLate = (line, coversMonth) => row({ line, route: "utility", placeId: "p", accountId: "acc", coversMonth, dateColumns: { bill_date: "2025-09-30", bill_period: null, date_precision: "day" }, reading: parseReading("meter 1 to 5") });
+  const [a, b] = billEntries([paidLate(2, "2025-07-01"), paidLate(3, "2025-08-01")], sidecars);
+  assert.deepEqual([a.reading.period_end, b.reading.period_end], ["2025-07-31", "2025-08-31"]);
+  assert.throws(() => billEntries([paidLate(2, "2025-08-01"), paidLate(3, "2025-08-01")], sidecars), /rows 2 and 3/);
+  assert.equal(billEntries([paidLate(2, null)], sidecars)[0].reading.period_end, "2025-09-30");
+  assert.doesNotMatch(loadSql([a, b]), /on conflict \(account_id, period_end\)/);
+});
