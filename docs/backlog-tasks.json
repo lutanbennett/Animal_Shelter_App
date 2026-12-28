@@ -2642,23 +2642,20 @@
   {
    "id": "t5",
    "text": "The vet's screen. One sign-in and one list of all their animals, from every shelter that has given them the card. Each animal appears once, showing its shelter and a flag for each of the vet's clinics it has visited. The list can be searched, and filtered by clinic or shelter. Clinics are never matched or merged across shelters, and each shelter's supplier details stay its own. Look only",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-28",
    "detail": "A flag appears only for clinics where that vet works; visits to other clinics still show in the animal's medical history. The screen asks one shelter at a time and joins the answers, so no wall between shelters is lowered. Photos and files live in each shelter's own Drive, so their links must carry the shelter."
   },
   {
    "id": "t6",
    "text": "Test it with an invented vet at two test shelters that both use a clinic with the same name, where the vet also works at a second clinic. Check: they see the right animals and nothing else; an animal seen at both clinics appears once, with both flags; the same clinic name at two shelters is told apart by the shelter's name; taking the card away at one shelter removes only that shelter's animals",
-   "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "vtmod.t5"
+   "done": "2026-12-28",
+   "detail": "Run on dev with t5: the invented vet at Lanna Care and Test Shelter 2, the same clinic name at both and a second clinic at one. Right animals only, one row with both flags, shelters told apart, removing the second shelter's role removed only its animal."
   },
   {
    "id": "t7",
    "text": "Later: let vets add reports, results and prescriptions to visits at their own clinic. Prescriptions go straight into the medicine rounds. Look again at two-step sign-in first. On hold until vets are using the screen",
    "state": "parked",
-   "since": "2026-12-28",
-   "blockedBy": "vtmod.t6"
+   "since": "2026-12-28"
   }
  ],
  "pdunt": [
