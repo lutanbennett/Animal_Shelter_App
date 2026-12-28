@@ -16,6 +16,33 @@ export function pickSpread(rows, n, key) {
   return out;
 }
 
+// What a reading of a receipt carries: the groups the test reports.
+export const groupOf = (q) => (q.phones.length ? "phone" : q.shop_names.length ? "nameOnly" : "neither");
+
+/**
+ * n items with each group in the same proportion as in the whole list (largest remainder). Rarest group first; within a group the
+ * next one taken is from the supplier with the fewest taken so far (over all groups), ties by `key`.
+ */
+export function pickProportional(items, n, key) {
+  const by = Map.groupBy(items, (i) => i.group);
+  const shares = [...by].map(([g, l]) => ({ l, exact: (l.length * n) / items.length }));
+  let spare = n - shares.reduce((a, s) => a + Math.floor(s.exact), 0);
+  for (const s of [...shares].sort((a, b) => (b.exact % 1) - (a.exact % 1))) s.want = Math.floor(s.exact) + (spare-- > 0 ? 1 : 0);
+  const taken = new Map();
+  const out = [];
+  for (const { l, want } of shares.sort((a, b) => a.l.length - b.l.length)) {
+    const left = [...l].sort((a, b) => key(a.attachment_id).localeCompare(key(b.attachment_id)));
+    for (let k = 0; k < want; k++) {
+      let best = 0;
+      for (let i = 1; i < left.length; i++) if ((taken.get(left[i].supplier_id) ?? 0) < (taken.get(left[best].supplier_id) ?? 0)) best = i;
+      const [it] = left.splice(best, 1);
+      taken.set(it.supplier_id, (taken.get(it.supplier_id) ?? 0) + 1);
+      out.push(it);
+    }
+  }
+  return out;
+}
+
 // The one receipt that stands for each supplier: most clues first (a phone, then a shop name, then the most text).
 function bestSamples(texts, billOf, left) {
   const rank = (t) => [t.phones.length ? 1 : 0, t.shop_names.length ? 1 : 0, (t.receipt_text ?? "").length];
@@ -54,7 +81,7 @@ export async function score({ list, texts, bills, asked, suggest, onePerSupplier
     const got = await suggest({ text: q.receipt_text, phones: q.phones, shopNames: q.shop_names }, { excludeBillIds: [...left] });
     const findable = texts.some((t) => !left.has(t.attachments.owner_id) && billOf.get(t.attachments.owner_id)?.supplier_id === bill.supplier_id);
     const at = got.findIndex((s) => s.supplierId === bill.supplier_id);
-    const group = q.phones.length ? "phone" : q.shop_names.length ? "nameOnly" : "neither";
+    const group = item.group ?? groupOf(q);
     for (const g of [groups.all, groups[group]]) {
       g.tested++;
       if (!got.length) g.none++;
