@@ -3002,5 +3002,28 @@
    "since": "2026-12-28",
    "detail": "The Photos to approve page and its approval rules do not change. Settings still shows only to people whose cards open a Settings page. BEFORE REMOVING THE LINK: check that every card that can approve photos or website changes still has a way to the page from Home, and that Admin does too. Update any manual page or test instruction that describes the old menu."
   }
+ ],
+ "stkjb": [
+  {
+   "id": "t1",
+   "text": "Stop finished visits blocking the calendar safety net. A visit that is completed and was never in the calendar needs nothing sent, so leave it out of the queue. A visit whose record is locked must not hold up the others, and a failed save must be reported. Done when the waiting count on production falls to zero",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "READ ON PRODUCTION 2026-12-28: 144 visits pending, and 'visit(s) wait' has held at 135 to 140 since at least 26 December. 8 of the 12 first in line, and 66 in all, belong to deceased animals. LIKELY CAUSE, from code and data, NOT reproduced: enforce_deceased_lock() refuses the update that stamps calendar_synced_at (it allows only cost and notes on clinic_visits), and write() in syncRowInner (src/lib/clinics/calendar-sync.ts) ignores the error Supabase returns, so the visit counts as done and comes back first next time. Reproduce it on dev first. A change to the lock itself needs a migration; leaving the visits out of the queue may not. Each stuck run also spends about 19 of the 50 requests a tick, which is part of why t2 is starved."
+  },
+  {
+   "id": "t2",
+   "text": "Make the dead Drive link check work in small parts, remembering where it got to, so it finishes however many files there are. Done when its first full result shows on production",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration."
+  },
+  {
+   "id": "t3",
+   "text": "Show a warning on System status when a job has been skipped for more than two days, so this can't go unnoticed again",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
+  }
  ]
 }
