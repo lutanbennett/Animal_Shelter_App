@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { DateInput } from "@/components/DateInput";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { CHART_TYPES, GRAINS, SUBJECTS, explorerQuery, type ExplorerState, type Subject } from "@/lib/explorer/spec";
+import { CHART_TYPES, GRAINS, SUBJECTS, dimensionKey, explorerQuery, type ExplorerState, type Subject } from "@/lib/explorer/spec";
 
 /** Every control rewrites the address and nothing else: the page reads it back, so a reload shows the same chart. */
 export function ExplorerControls({ state, subjects }: { state: ExplorerState; subjects: readonly Subject[] }) {
@@ -43,7 +43,7 @@ export function ExplorerControls({ state, subjects }: { state: ExplorerState; su
       <label className={field}>
         {c.dimension}
         <select className={input} value={state.dimension} onChange={(e) => go({ dimension: e.target.value })}>
-          {["none", "time", ...def.dimensions].map((d) => <option key={d} value={d}>{c.dimensions[d]}</option>)}
+          {["none", "time", ...def.dimensions].map((d) => <option key={d} value={d}>{c.dimensions[dimensionKey(state.subject, d)]}</option>)}
         </select>
       </label>
       <label className={field}>

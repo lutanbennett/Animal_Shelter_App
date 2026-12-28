@@ -3,12 +3,15 @@ import { getT } from "@/lib/i18n/get-t";
 import { DRAWER_PAGE, explorerQuery, type ExplorerRows, type ExplorerState } from "@/lib/explorer/spec";
 
 /** The records behind the clicked bucket, one database page at a time (explorer_rows' own limit/offset). A record links out only where the login can open that page. */
-export async function ExplorerDrawer({ state, drawer, links }: { state: ExplorerState; drawer: ExplorerRows; links: { bills: boolean; residents: boolean; visits: boolean; reimburse: boolean } }) {
+export async function ExplorerDrawer({ state, drawer, links }: { state: ExplorerState; drawer: ExplorerRows; links: { bills: boolean; residents: boolean; visits: boolean; reimburse: boolean; maintenance: boolean; shop: boolean; animalReports: boolean } }) {
   const { t } = await getT();
   const c = t.management.explorer;
   const pages = Math.max(1, Math.ceil(drawer.total_count / DRAWER_PAGE));
   const href = (page: number) => `/management/explorer?${explorerQuery({ ...state, page })}`;
   const target = (r: ExplorerRows["rows"][number]) => {
+    if (state.subject === "maintenance_jobs") return links.maintenance ? `/maintenance/${r.link_id}` : null;
+    if (state.subject === "shop_orders") return links.shop ? `/management/merch-shop/order/${r.link_id}` : null;
+    if (state.subject === "animal_reports") return links.animalReports ? "/management/animal-reports" : null;
     if (state.subject === "expenses") return links.bills ? `/bills/${r.link_id}` : null;
     if (state.subject === "clinic_visits") return links.visits ? `/clinic-visits/${r.row_id}` : null;
     if (state.subject === "deliveries") return "/deliveries";
@@ -37,7 +40,7 @@ export async function ExplorerDrawer({ state, drawer, links }: { state: Explorer
             return (
               <li key={r.row_id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
                 <span className="min-w-0 break-words">{to ? <Link href={to} className={link}>{r.label}</Link> : r.label}</span>
-                <span className="text-muted tabular-nums">{r.date}{state.subject === "expenses" || (state.subject === "donations" && state.metric === "amount") ? ` · ${Number(r.value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}` : ""}</span>
+                <span className="text-muted tabular-nums">{r.date}{state.subject === "expenses" || (state.subject === "donations" && state.metric === "amount") || (state.subject === "shop_orders" && state.metric === "value") ? ` · ${Number(r.value).toLocaleString("en-GB", { maximumFractionDigits: 2 })}` : ""}</span>
               </li>
             );
           })}

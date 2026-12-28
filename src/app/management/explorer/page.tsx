@@ -4,7 +4,7 @@ import { requireRoute } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import type { LevelKey } from "@/lib/permissions/catalogue";
 import Link from "@/components/Link";
-import { DRAWER_PAGE, SUBJECT_KEYS, SUBJECTS, bucketRange, explorerQuery, parseExplorer, type ExplorerRows, type ExplorerTotals, type Subject } from "@/lib/explorer/spec";
+import { DRAWER_PAGE, SUBJECT_KEYS, SUBJECTS, bucketRange, dimensionKey, explorerQuery, parseExplorer, type ExplorerRows, type ExplorerTotals, type Subject } from "@/lib/explorer/spec";
 import { ExplorerDrawer } from "./ExplorerDrawer";
 import { ExplorerControls } from "./ExplorerControls";
 import { ExplorerChart } from "./ExplorerChart";
@@ -26,6 +26,9 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
     reimburse: can(perms, "bills.reimburse" as LevelKey, "read"),
     residents: can(perms, "resident.record" as LevelKey, "read"),
     visits: can(perms, "medical.visits" as LevelKey, "read"),
+    maintenance: can(perms, "maintenance.jobs" as LevelKey, "read"),
+    shop: can(perms, "merch.manage" as LevelKey, "read"),
+    animalReports: can(perms, "animal_report.manage" as LevelKey, "read"),
   };
   const allowed = SUBJECT_KEYS.filter((s) => can(perms, SUBJECTS[s].activity as LevelKey, "read"));
   const canShare = can(perms, "reports.explorer_share" as LevelKey);
@@ -128,8 +131,8 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
               <div className="grid gap-4 md:grid-cols-2">
                 {sib.map((s) => (
                   <div key={s.dim} className="min-w-0">
-                    <h3 className="text-sm text-muted">{c.dimensions[s.dim] ?? s.dim}</h3>
-                    <ExplorerChart chart={state.chart === "table" ? "table" : "bar"} buckets={s.buckets} label={c.dimensions[s.dim] ?? s.dim} empty={c.empty} valueHeading={c.metrics[state.metric] ?? state.metric} />
+                    <h3 className="text-sm text-muted">{c.dimensions[dimensionKey(state.subject, s.dim)] ?? s.dim}</h3>
+                    <ExplorerChart chart={state.chart === "table" ? "table" : "bar"} buckets={s.buckets} label={c.dimensions[dimensionKey(state.subject, s.dim)] ?? s.dim} empty={c.empty} valueHeading={c.metrics[state.metric] ?? state.metric} />
                   </div>
                 ))}
               </div>
