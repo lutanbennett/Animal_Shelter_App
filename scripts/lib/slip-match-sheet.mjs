@@ -35,11 +35,11 @@ export function readSheet(rows) {
     const sh = shapeOf(r.match);
     shapes[sh] = (shapes[sh] ?? 0) + 1;
     const p = parseMatch(r.match);
-    if (!p) { unreadable.push({ md5: r.slipMd5, reason: "match text is not a known shape" }); continue; }
+    if (!p) { unreadable.push({ md5: r.slipMd5, reason: "match text is not a known shape", row: r.row }); continue; }
     if (p.blank) continue;
     if (SALARY_GROUP.test(String(r.group ?? "").trim())) { skipped.salary++; continue; }
     const billIds = p.numbers.map((n) => idOf.get(n));
-    if (billIds.some((x) => !x) || new Set(p.numbers).size !== p.numbers.length) { unreadable.push({ md5: r.slipMd5, reason: "a bill number has no bill id on the sheet, or is repeated" }); continue; }
+    if (billIds.some((x) => !x) || new Set(p.numbers).size !== p.numbers.length) { unreadable.push({ md5: r.slipMd5, reason: "a bill number has no bill id on the sheet, or is repeated", row: r.row }); continue; }
     slips.push({ md5: r.slipMd5, ref: r.slipRef || "", amount: Number(r.slipAmount), group: r.group, billNos: p.numbers, part: p.part, billIds });
   }
   const seen = new Set();
@@ -52,11 +52,12 @@ export function readSheet(rows) {
  * Plan the writes. billState: Map id -> { voided, amount }. heldByTag: Map slipTag -> Set of bill ids already carrying it.
  * heldRefOnly: Set of md5 whose reference is held by a file this loader did not tag (the app filed it).
  */
-export function planMatchLoad({ slips, billState, heldByTag = new Map(), heldRefOnly = new Set() }) {
+export function planMatchLoad({ slips, billState, heldByTag = new Map(), heldRefOnly = new Set(), leaveBills = new Set() }) {
   const counts = { slips: slips.length, wouldFile: 0, rowsToWrite: 0, alreadyFiled: 0, skipped: {} };
   const skip = (why) => { counts.skipped[why] = (counts.skipped[why] ?? 0) + 1; };
   const loads = [];
   for (const s of slips) {
+    if (s.billIds.some((id) => leaveBills.has(id))) { skip("a bill is held back to be matched again"); continue; }
     if (s.billIds.some((id) => !billState.has(id))) { skip("a bill is not in this database"); continue; }
     if (s.billIds.some((id) => billState.get(id).voided)) { skip("a bill is voided"); continue; }
     const held = heldByTag.get(slipTag(s.md5));
@@ -69,6 +70,19 @@ export function planMatchLoad({ slips, billState, heldByTag = new Map(), heldRef
     for (const billId of todo) loads.push({ slip: s, billId, both });
   }
   return { loads, counts };
+}
+
+/**
+ * One slip filed on the wrong bill (#slgap t12). The slip is the one the sheet matches to `toId`. Returns { md5 } to move it,
+ * { done } when it is already there, or { problem } when the database does not say exactly that (the caller writes nothing).
+ */
+export function planMove({ slips, fromId, toId, heldByTag }) {
+  if (!fromId || !toId || fromId === toId) return { problem: "the sheet has no id for one of the two bill numbers" };
+  const named = slips.filter((s) => s.billIds.includes(toId)).map((s) => ({ s, held: heldByTag.get(slipTag(s.md5)) ?? new Set() }));
+  const onFrom = named.filter((x) => x.held.has(fromId) && !x.held.has(toId) && !x.s.billIds.includes(fromId));
+  if (onFrom.length === 1) return { md5: onFrom[0].s.md5 };
+  if (!onFrom.length && named.some((x) => x.held.has(toId) && !x.held.has(fromId))) return { done: true };
+  return { problem: `${onFrom.length} slips matched to the new bill are filed on the old one; expected exactly 1` };
 }
 
 /** Does each group add up, both directions? A group = slips and bills joined by the matches. A (Part) group is reported apart: its slips are meant to fall short of the bill. */

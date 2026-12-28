@@ -1,7 +1,7 @@
 // Invented rows only. Run: node --test scripts/lib/slip-match-sheet.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseMatch, shapeOf, readSheet, planMatchLoad, checkGroups } from "./slip-match-sheet.mjs";
+import { parseMatch, shapeOf, readSheet, planMatchLoad, planMove, checkGroups } from "./slip-match-sheet.mjs";
 import { slipTag } from "./slip-load.mjs";
 test("match shapes", () => {
   assert.deepEqual(parseMatch("192"), { blank: false, numbers: [192], part: false });
@@ -45,4 +45,20 @@ test("groups add up both ways; part groups apart", () => {
   assert.equal(checkGroups({ slips, billState: off }).off.length, 1);
   const part = [{ ...slips[0], part: true }];
   assert.equal(checkGroups({ slips: part, billState: new Map([["b1", { amount: 80 }], ["b2", { amount: 50 }]]) }).part.length, 1);
+});
+test("a held-back bill is never filed", () => {
+  const { slips } = readSheet(rows);
+  const p = planMatchLoad({ slips, billState: state, leaveBills: new Set(["b2"]) });
+  assert.equal(p.loads.length, 0);
+  assert.equal(p.counts.skipped["a bill is held back to be matched again"], 1);
+});
+test("move: only the slip matched to the new bill and filed on the old one; repeatable", () => {
+  const slips = [{ md5: "f".repeat(32), billIds: ["new"] }];
+  const tag = slipTag("f".repeat(32));
+  const args = (held) => ({ slips, fromId: "old", toId: "new", heldByTag: new Map([[tag, new Set(held)]]) });
+  assert.deepEqual(planMove(args(["old"])), { md5: "f".repeat(32) });
+  assert.deepEqual(planMove(args(["new"])), { done: true });
+  assert.ok(planMove(args([])).problem);
+  assert.ok(planMove(args(["old", "new"])).problem);
+  assert.ok(planMove({ ...args(["old"]), fromId: undefined }).problem);
 });
