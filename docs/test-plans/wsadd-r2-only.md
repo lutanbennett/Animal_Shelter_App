@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync`, `origin/main` merged cleanly
-- [ ] `node scripts/gates.mjs`, every gate 0 — pending: run next, output pasted here
+- [x] `node scripts/gates.mjs`, every gate 0
+
+```
+=== gates: typecheck exited 0 after 348s
+=== gates: lint exited 0 after 331s
+=== gates: test exited 0 after 251s
+=== gates: build exited 0 after 301s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet, the PR does not exist at this commit
 
 ## 3. Schema and data
