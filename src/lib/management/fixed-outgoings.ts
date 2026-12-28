@@ -27,6 +27,8 @@ export type FixedOutgoing = {
   starts_on: string | null;
   /** First of the LAST month included, ISO, or null = open-ended. */
   ends_on: string | null;
+  /** The utility cost type this line stands for (0654), so it is not also estimated from bills. */
+  bill_kind_id: string | null;
 };
 
 /** What the editor sends, as strings from inputs. Months are `YYYY-MM` from <input type="month">. */
@@ -38,6 +40,8 @@ export type FixedOutgoingFields = {
   active: boolean;
   startsMonth: string;
   endsMonth: string;
+  /** "" = not for a utility. */
+  billKindId: string;
 };
 
 export type FixedOutgoingError =
@@ -71,6 +75,7 @@ export function parseFixedOutgoing(
         active: boolean;
         starts_on: string | null;
         ends_on: string | null;
+        bill_kind_id: string | null;
       };
     }
   | { ok: false; error: FixedOutgoingError } {
@@ -103,6 +108,7 @@ export function parseFixedOutgoing(
       active: fields.active,
       starts_on,
       ends_on,
+      bill_kind_id: fields.billKindId || null,
     },
   };
 }

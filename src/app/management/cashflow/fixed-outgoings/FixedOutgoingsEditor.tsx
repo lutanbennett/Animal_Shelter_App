@@ -9,6 +9,7 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { RowActionButton } from "@/components/RowAction";
 import type { FixedOutgoing, FixedOutgoingFields } from "@/lib/management/fixed-outgoings";
+import type { UtilityKind } from "@/lib/management/utility-forecast";
 import { labelOr, labelValuesOf } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
 import { createFixedOutgoing, deleteFixedOutgoing, updateFixedOutgoing } from "./actions";
@@ -24,6 +25,7 @@ const BLANK: FixedOutgoingFields = {
   active: true,
   startsMonth: "",
   endsMonth: "",
+  billKindId: "",
 };
 
 const toFields = (line: FixedOutgoing): FixedOutgoingFields => ({
@@ -34,6 +36,7 @@ const toFields = (line: FixedOutgoing): FixedOutgoingFields => ({
   active: line.active,
   startsMonth: line.starts_on?.slice(0, 7) ?? "",
   endsMonth: line.ends_on?.slice(0, 7) ?? "",
+  billKindId: line.bill_kind_id ?? "",
 });
 
 type Notice = { kind: "ok" | "error"; text: string } | null;
@@ -44,7 +47,7 @@ type Outcome = { ok: true; success: string } | { ok: false; error: string };
  * a named cost — the labels and hints say so, and there is nothing here to
  * attach a person to.
  */
-export function FixedOutgoingsEditor({ lines, max }: { lines: FixedOutgoing[]; max: number }) {
+export function FixedOutgoingsEditor({ lines, max, kinds }: { lines: FixedOutgoing[]; max: number; kinds: UtilityKind[] }) {
   const { t, locale, region } = useI18n();
   const confirm = useConfirm();
   const m = t.management.fixedOutgoings;
@@ -171,6 +174,25 @@ export function FixedOutgoingsEditor({ lines, max }: { lines: FixedOutgoing[]; m
         </div>
       </div>
       <p className="text-xs text-muted">{m.form.rangeHint}</p>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="fo-kind" className="text-sm font-medium text-muted">
+          {m.form.utility}
+        </label>
+        <select
+          id="fo-kind"
+          value={fields.billKindId}
+          onChange={(e) => set("billKindId", e.target.value)}
+          className={`${inputClass} w-64`}
+        >
+          <option value="">{m.form.utilityNone}</option>
+          {kinds.map((k) => (
+            <option key={k.kind_id} value={k.kind_id}>
+              {labelOr(k.labels, "label", locale, k.label)}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-muted">{m.form.utilityHint}</span>
+      </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-1 flex-col gap-1">
           <label htmlFor="fo-note" className="text-sm font-medium text-muted">
