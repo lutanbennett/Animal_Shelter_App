@@ -8,14 +8,14 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 | kind | lines |
 |---|---|
 | pair (schema columns, not lines) | 3 |
-| code | 700 |
+| code | 701 |
 | incidental | 220 |
 
 ## By shape
 
 | kind: shape | lines |
 |---|---|
-| code: reads or writes a Thai field | 464 |
+| code: reads or writes a Thai field | 465 |
 | incidental: test | 136 |
 | code: two-language type, list or literal | 130 |
 | code: binary choice | 106 |
@@ -165,6 +165,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/reels/[id]/ReelView.tsx` (2): reads or writes a Thai field, binary choice; lines 35, 68
 - `src/app/sitemap.ts` (2): two-language type, list or literal; lines 43, 47
 - `src/app/upcoming-visits/page.tsx` (2): reads or writes a Thai field; lines 44, 49
+- `src/app/vet/page.tsx` (2): reads or writes a Thai field; lines 22, 23
 - `src/components/assistant/ResidentCandidates.tsx` (2): reads or writes a Thai field; lines 45, 49
 - `src/lib/appeals/staff.ts` (2): reads or writes a Thai field; lines 34, 38
 - `src/lib/assistant/intents/immunization.ts` (2): reads or writes a Thai field; lines 24, 34
@@ -236,8 +237,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/services/sterilisation/page.tsx` (1): binary choice; lines 37
 - `src/app/shop/merch/page.tsx` (1): binary choice; lines 34
 - `src/app/shop/page.tsx` (1): binary choice; lines 34
-- `src/app/vet/[id]/page.tsx` (1): reads or writes a Thai field; lines 65
-- `src/app/vet/page.tsx` (1): reads or writes a Thai field; lines 41
+- `src/app/vet/[id]/page.tsx` (1): reads or writes a Thai field; lines 78
 - `src/lib/assistant/carer-return-strings.ts` (1): binary choice; lines 7
 - `src/lib/assistant/immunization-strings.ts` (1): binary choice; lines 7
 - `src/lib/auth/auth-mail.ts` (1): two-language type, list or literal; lines 100

@@ -13,3 +13,5 @@ Extends `/vet` (t4, `0652`); no migration was needed.
   as that shelter, then read from that shelter's own Drive.
 - **Clinics are never matched.** The filter lists each shelter's own clinic record, labelled with the shelter.
 - Fixed on the way: the t4 list asked for a 200 px photo, a width the photo route refuses, so no thumbnail ever showed.
+- **The two-language baseline was re-recorded** for `/vet`'s second `residents.thai_name` line (search finds an animal by its Thai
+  name). It is a second name, not a translation.
