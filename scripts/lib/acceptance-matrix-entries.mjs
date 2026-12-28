@@ -1485,6 +1485,15 @@ export const ENTRIES = {
 
   ],
 
+  "vet-patients": [
+    {
+      activity: "A visiting vet sees their own clinic's animals and nothing else",
+      needs: "vet.patients:read",
+      device: "both",
+      do: "Signed in as a vet linked to a doctor with a clinic, open My patients and open an animal with a visit at that clinic.",
+      expect: "Only animals with a booked or completed visit at your clinic are listed; no money, contacts or enclosure appears, and nothing can be changed.",
+    },
+  ],
   files: [
     {
       activity: "Browse the shelter's files",

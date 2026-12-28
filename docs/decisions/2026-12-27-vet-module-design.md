@@ -20,6 +20,7 @@ single list no matter which clinic it is, we could have a flag on each record sh
 it: when a doctor leaves a clinic, each shelter removes them itself.
 
 **Built so far:** the database change in section 1 (`0651`, `#vtmod` t3): a doctor's login is unique per shelter.
+And the vet card (`0652`, t4): `docs/decisions/2026-12-28-visiting-vet-card.md`.
 Table facts below were read on the **dev** database on 2026-12-27, not production.
 
 ## The short version

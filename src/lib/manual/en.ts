@@ -2302,6 +2302,20 @@ const manual: Manual = {
           ],
         },
         {
+          id: "vet-patients",
+          title: "My patients: for a visiting vet",
+          activity: "vet.patients",
+          activityLevel: "read",
+          path: "My patients, or Home → My patients",
+          intro:
+            "For a vet with a login. It lists only the animals with a booked or completed visit at a clinic you work at, and shows each one's details, temperament, medical history, photos and reports. It only shows; nothing on it changes anything.",
+          steps: [
+            "Tap an animal to open it. It shows the basic details, temperament and behaviour notes, the whole medical history including visits to other clinics, and the medical photos and reports.",
+            "An animal stays on the list after it is adopted, and leaves it when it dies. An animal whose only visit was cancelled is not listed.",
+            "You do not see money, contacts or where an animal is kept. An Admin links your login to your entry under Doctors and keeps the list of clinics you work at.",
+          ],
+        },
+        {
           id: "files",
           title: "Files: browse the shelter's files",
           activity: "files.browse",
