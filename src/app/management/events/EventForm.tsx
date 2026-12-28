@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -83,7 +84,7 @@ export function EventForm({
 
   /** Through the gallery's own upload route, then the gallery's own cover action. */
   async function attachArtwork(id: string, file: File): Promise<"failed" | "nocover" | null> {
-    const uploaded = await uploadAttachmentFile(t, `/api/events/${id}/photos`, file, () => {});
+    const uploaded = await uploadAttachmentFile(t, `/api/events/${id}/photos`, await shrinkPhoto(file), () => {});
     const photoId = uploaded.photoId;
     if (uploaded.error || !photoId) return "failed";
     try {

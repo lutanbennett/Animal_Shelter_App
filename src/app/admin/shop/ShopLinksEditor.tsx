@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -239,14 +240,15 @@ function PhotoPicture({ row }: { row: ShopLinkRow }) {
     setMessage(null);
     const formData = new FormData();
     formData.append("id", row.id);
-    formData.append("file", file);
     startTransition(async () => {
+      const photo = await shrinkPhoto(file);
+      formData.append("file", photo);
       // The upload builds its own FormData, so the request id is put in by hand
       // rather than by useWriteForm. set(), not append(), so a retry of the same
       // attempt does not send two ids.
       const result = await writeUpload((requestId) => {
         formData.set(WRITE_REQUEST_FIELD, requestId);
-        return runUploadAction(file, t.admin.website.errors, () => uploadShopPhotoAction(formData));
+        return runUploadAction(photo, t.admin.website.errors, () => uploadShopPhotoAction(formData));
       });
       if (result && "error" in result) setMessage({ type: "error", text: result.error });
       else setMessage({ type: "success", text: m.photoUpdated });

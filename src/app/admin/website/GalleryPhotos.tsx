@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
@@ -43,11 +44,12 @@ export function GalleryPhotos({ photos, canEdit }: { photos: GalleryPhotoRow[]; 
     setMessage(null);
     const file = chosen;
     const formData = new FormData();
-    formData.append("file", file);
     formData.append("alt", alt.trim());
     formData.append("alt_th", altTh.trim());
     startTransition(async () => {
-      const result = await runUploadAction(file, t.admin.website.errors, () =>
+      const photo = await shrinkPhoto(file);
+      formData.append("file", photo);
+      const result = await runUploadAction(photo, t.admin.website.errors, () =>
         saveUpload((requestId) => {
           formData.set(WRITE_REQUEST_FIELD, requestId);
           return uploadGalleryPhoto(formData);

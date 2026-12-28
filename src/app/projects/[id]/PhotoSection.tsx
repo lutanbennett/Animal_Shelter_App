@@ -88,6 +88,7 @@ export function PhotoSection({
 
       {open && canPhotos && (
         <AttachmentUploader
+          shrink
           uploadUrl={`/api/projects/${folder.id}/photos`}
           dropHere={p.dropHere}
           hint={p.dropHint}

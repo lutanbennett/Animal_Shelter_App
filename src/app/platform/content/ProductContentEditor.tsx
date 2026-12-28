@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import Link from "@/components/Link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -241,9 +242,10 @@ function LineRow({
     fd.set("key", row.key);
     fd.set("en", draft.en);
     fd.set("th", draft.th);
-    fd.set("file", file);
     startWork(async () => {
-      const result = await runUploadAction(file, t.admin.website.errors, () =>
+      const photo = await shrinkPhoto(file);
+      fd.set("file", photo);
+      const result = await runUploadAction(photo, t.admin.website.errors, () =>
         photoCall((id) => {
           fd.set(WRITE_REQUEST_FIELD, id);
           return uploadProductPhoto(fd);

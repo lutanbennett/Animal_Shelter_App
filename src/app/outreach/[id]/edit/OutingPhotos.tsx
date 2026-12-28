@@ -29,7 +29,7 @@ export function OutingPhotos({ outingId, photos, canMakeMeme = false }: { outing
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const uploads = useDeferredUploads();
+  const uploads = useDeferredUploads({ shrink: true });
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
     setError(null);

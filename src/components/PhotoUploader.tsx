@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
@@ -53,7 +54,10 @@ export function uploadResidentPhoto(
   /** The Head of Medical files through her own route (/api/medical/...), a Shelter-only login through /api/photos/shelter; everyone else through the default. */
   route: "staff" | "medical" | "shelter" | "adopter" = "staff",
 ): Promise<{ error?: string; archiveWarning?: string; held?: boolean }> {
-  return new Promise((resolve) => {
+  // The Medical folder may hold paperwork, which goes up whole.
+  const medical = route === "medical" || fields.category === "Medical";
+  const ready = medical ? Promise.resolve(file) : shrinkPhoto(file);
+  return ready.then((photo) => new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open(
       "POST",
@@ -91,10 +95,10 @@ export function uploadResidentPhoto(
     xhr.onerror = () => resolve({ error: t.photos.uploader.networkError });
 
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", photo);
     for (const [key, value] of Object.entries(fields)) formData.append(key, value);
     xhr.send(formData);
-  });
+  }));
 }
 
 export function PhotoUploader({

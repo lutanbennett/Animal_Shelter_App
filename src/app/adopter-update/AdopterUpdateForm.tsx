@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -63,6 +64,8 @@ export function AdopterUpdateForm({ residentId }: { residentId: string }) {
         if (kind.ok) file = new File([file], file.name, { type: kind.type, lastModified: file.lastModified });
         else kindRefusal = a.media.videoKindNotTaken(file.name, kind.label);
       }
+      // Before the size check: a big phone photo is shrunk, not refused.
+      file = await shrinkPhoto(file);
       const video = isVideo(file);
       const accepted = video || file.type.startsWith("image/");
       const refusal = kindRefusal ? kindRefusal : !accepted
