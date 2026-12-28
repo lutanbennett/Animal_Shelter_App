@@ -1,3 +1,4 @@
+// exit-ok: stop() exits only before any request is open
 // A local model reads receipt photos for the search test (#rcsim t3 step 2). Ollama on this PC only; no database, no Drive.
 //   node scripts/read-receipts-local.mjs --select <n> --from <test.json> --texts <load.json> --pick <pick.json> --images <folder> --out <list.json>
 //   node scripts/read-receipts-local.mjs --list <list.json> --out <queries.json> [--model qwen2.5vl:7b] [--limit <n>]
