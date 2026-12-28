@@ -57,6 +57,36 @@ function call(route, body, timeoutMs) {
   });
 }
 
+// The reading is streamed, so that what arrived before Ollama aborts a reply (it does when the model starts repeating itself:
+// "token repeat limit reached") is kept, as it would be in use. Resolves { content, last, why }; why is set when it ended badly.
+function chat(body, timeoutMs) {
+  return new Promise((resolve) => {
+    const payload = JSON.stringify({ ...body, stream: true });
+    let content = "";
+    let last = {};
+    let why = null;
+    let buffer = "";
+    const end = (reason) => { clearTimeout(timer); resolve({ content, last, why: why ?? reason ?? null }); };
+    const req = request({ ...HOST, path: "/api/chat", method: "POST", headers: { "content-type": "application/json", "content-length": Buffer.byteLength(payload) } }, (res) => {
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        const parts = (buffer + chunk).split("\n");
+        buffer = parts.pop();
+        for (const part of parts.filter(Boolean)) {
+          last = JSON.parse(part);
+          if (last.error) why = String(last.error).slice(0, 200);
+          content += last.message?.content ?? "";
+        }
+      });
+      res.on("end", () => end(res.statusCode === 200 ? null : `Ollama ${res.statusCode}: ${buffer.slice(0, 200)}`));
+      res.on("error", (e) => end(e.message));
+    });
+    const timer = setTimeout(() => req.destroy(new Error("timed out")), timeoutMs);
+    req.on("error", (e) => end(e.message));
+    req.end(payload);
+  });
+}
+
 async function load() {
   const snap = () => cpus().reduce((a, c) => ({ idle: a.idle + c.times.idle, all: a.all + Object.values(c.times).reduce((x, y) => x + y, 0) }), { idle: 0, all: 0 });
   const before = snap();
@@ -111,17 +141,13 @@ async function read() {
     for (const [i, item] of list.entries()) {
       if (done.some((d) => d.attachment_id === item.attachment_id && d.status !== "failed")) continue;
       const started = Date.now();
-      let got;
-      try {
-        const reply = await call("/api/chat", {
-          model: MODEL, stream: false, think: false, format: SCHEMA, keep_alive: "10m",
-          options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: 2000 },
-          messages: [{ role: "system", content: SYSTEM }, { role: "user", content: "Read this receipt.", images: [fs.readFileSync(item.file).toString("base64")] }],
-        }, 20 * 60_000);
-        got = { ...parse(reply.message?.content ?? ""), outTokens: reply.eval_count, promptTokens: reply.prompt_eval_count };
-      } catch (e) {
-        got = { shop_names: [], phones: [], text: "", status: "failed", why: String(e.message).slice(0, 200) };
-      }
+      const { content, last, why } = await chat({
+        model: MODEL, think: false, format: SCHEMA, keep_alive: "10m",
+        options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: 2000 },
+        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: "Read this receipt.", images: [fs.readFileSync(item.file).toString("base64")] }],
+      }, 20 * 60_000);
+      const got = { ...(content ? parse(content) : { shop_names: [], phones: [], text: "" }), outTokens: last.eval_count, promptTokens: last.prompt_eval_count };
+      if (why) Object.assign(got, { why, status: !content ? "failed" : /repeat/.test(why) ? "looped" : "ended early" });
       const row = { ...got, attachment_id: item.attachment_id, phones: cleanPhones(got.phones ?? []), shop_names: cleanNames(got.shop_names ?? []), seconds: Math.round((Date.now() - started) / 1000) };
       const at = done.findIndex((d) => d.attachment_id === item.attachment_id);
       if (at >= 0) done[at] = row; else done.push(row);
