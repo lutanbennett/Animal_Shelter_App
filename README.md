@@ -853,11 +853,29 @@ before pasting anywhere.
    correction still stands: `auth` goes first, or the twenty links from app
    tables to `auth.users` are created against an empty table and fail
    quietly.)
-2. **Create the `private` schema**: `create schema if not exists private;`
-   in the SQL editor. *Corrected:* `pg_restore --schema=…` restores the
-   objects in a schema but never the schema itself.
+2. **Create the `private` schema and the `rls_definer` role**, in the SQL editor. *Corrected:*
+   `pg_restore --schema=…` restores the objects in a schema but never the schema itself, and **a dump
+   holds no roles at all**. `rls_definer` (migration `0375`) owns the security definer functions and
+   owner-run views, so that they obey the per-shelter policies. Run this **before** step 3 (added 2026-12-28,
+   `#rsrcp`; without it every `definer_all` policy fails to restore and step 4 rolls back):
+
+   ```sql
+   create schema if not exists private;
+   do $$ begin
+     if not exists (select 1 from pg_roles where rolname = 'rls_definer') then
+       create role rls_definer nologin inherit nobypassrls nosuperuser nocreatedb nocreaterole noreplication;
+     end if;
+   end $$;
+   grant rls_definer to postgres;
+   grant authenticated to rls_definer;
+   grant usage on schema public, private, extensions to rls_definer;
+   grant create on schema public, private to rls_definer;
+   ```
 3. **The app's data and structure**:
-   `pg_restore --dbname="$DB" --schema=public --schema=private --clean --if-exists --no-owner --no-privileges <file>.dump`
+   `pg_restore --dbname="$DB" --schema=public --schema=private --clean --if-exists --no-privileges <file>.dump`
+   **No `--no-owner` here** (corrected 2026-12-28). The backup records who owns each object, and that is
+   what has to come back. With `--no-owner` everything belongs to `postgres`, which **skips row-level
+   security**: in a test on a local stand-in, a login for one shelter could read another shelter's residents.
    *Corrected:* the old recipe left out `private`, which holds no rows but
    is what about fifteen `public` views and their access policies are built
    on, including `resident_current_state`.
@@ -866,11 +884,11 @@ before pasting anywhere.
    does not exist yet in an empty project. Tell harmless from real by the
    verb: a failed `DROP` is noise; a failed `CREATE`, `COPY`, `ALTER` or
    `ADD CONSTRAINT` is real, so search the output for those. The proof is
-   the counts in step 4, not the error count.
+   the counts in step 6, not the error count.
    **It is slow over the internet**: several minutes for a 1.3 MB backup. Give
    it time, and do not run it through anything with a 120-second timeout, which will cut it off
    part-way.
-4. **Put the backup's privileges back** — straight after step 3, before step 5's newer migrations:
+4. **Put the backup's privileges back** — straight after step 3, before step 6's newer migrations:
 
    ```bash
    node scripts/restore-grants.mjs <file>.dump --env production --confirm <project ref>
@@ -887,13 +905,25 @@ before pasting anywhere.
    holds, so a later migration's grants are safe. Measured on UAT, 2026-11-09: 923 of 923
    statements, none missing, none extra. (*Superseded:* this step used to say Supabase's default
    privileges were enough "with no manual grants". They gave access, and far too much of it.)
-5. **Check the counts.** In the drill's result: 82 public base tables, 53
+5. **Check the owners.** Do not skip this: nothing else notices a wrong owner.
+
+   ```sql
+   select 'functions' as what, count(*) from pg_proc where pg_get_userbyid(proowner) = 'rls_definer'
+   union all
+   select 'views', count(*) from pg_class where relkind = 'v' and pg_get_userbyid(relowner) = 'rls_definer';
+   ```
+
+   Each number must equal the backup's own: the lines of `pg_restore --list <file>.dump` that say
+   `FUNCTION` (or `VIEW`) and end in `rls_definer`. **0 means step 3 was run with `--no-owner`: do not
+   open the app to anyone.** (157 functions and 49 views on a database built from the migrations on
+   2026-12-28.)
+6. **Check the counts.** In the drill's result: 82 public base tables, 53
    views across `public` and `private`, 324 policies, 304 residents,
    `schema_migrations` 226 rows (the same as the backup), `auth.users` 5,
    `identities` 7. Then `node scripts/apply-migrations.mjs --status --env …`
    to apply anything newer than the backup (**this last command was not run
    in the drill**).
-6. Delete the decrypted `.dump`: it is plaintext.
+7. Delete the decrypted `.dump`: it is plaintext.
 
 **Logins after a real disaster.** A restore brings back everyone's password
 *hashes*, not passwords, so nobody can sign in unless they know their old
@@ -907,6 +937,9 @@ prove sign-in; never do that to production.
 and all 304 rows of `resident_current_state`, signed-out (`anon`) saw 0, and
 a user whose role is archived saw 0. A real password sign-in against the
 project's `/auth/v1/token` then read `/rest/v1/residents` (304 of 304).
+The drill predates the `rls_definer` role. The corrected steps 2 to 5 were run on 2026-12-28 against a
+**local stand-in** for a Supabase project, not a real one
+(`docs/decisions/2026-12-28-restore-keeps-owners.md`).
 **Not covered:** the app itself was not pointed at the scratch project, and
 `apply-migrations.mjs --status` was not run (only the 226-row
 `schema_migrations` count was compared with the backup). **Gap (narrowed
