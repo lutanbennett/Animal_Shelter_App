@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useRef, useState, useTransition } from "react";
@@ -173,10 +174,11 @@ function MedicationCard({
 
   function uploadLabel(file: File) {
     const formData = new FormData();
-    formData.append("file", file);
     setMessage(null);
     startTransition(async () => {
-      const result = await runUploadAction(file, t.admin.website.errors, () =>
+      const photo = await shrinkPhoto(file);
+      formData.append("file", photo);
+      const result = await runUploadAction(photo, t.admin.website.errors, () =>
         uploadMedicationLabelCall((requestId) => uploadMedicationLabel(medication.id, formData, requestId)),
       );
       setMessage(result.ok ? { type: "success", text: result.success } : { type: "error", text: result.error });

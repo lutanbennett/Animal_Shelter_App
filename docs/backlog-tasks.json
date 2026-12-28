@@ -2631,8 +2631,7 @@
   {
    "id": "t3",
    "text": "Let one vet login work at any number of shelters. Today a login can be linked to a doctor at only one shelter in the whole system. Remove that limit, so each shelter can link the same login to its own doctor entry. Within one shelter, a login is still only one doctor. This is a database change",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-28",
    "detail": "The limit is the unique index on doctors.user_id. Check everything that reads doctors.user_id for the assumption of one row. In the same PR, write Lutan's answers and the 2026-12-28 decision (both in t2's detail) into docs/decisions/2026-12-27-vet-module-design.md, which still shows the older recommendations."
   },
   {
@@ -2640,7 +2639,6 @@
    "text": "The vet card. It shows a vet only the animals with a booked or completed visit at the clinic where they work, until the animal is deceased. They see basic details, temperament notes, medical history, and medical photos and reports. They don't see money, contacts or where the animal is kept. Only Admin can change which clinic a doctor with a login works at",
    "state": "buildable",
    "since": "2026-12-28",
-   "blockedBy": "vtmod.t3",
    "detail": "An animal whose only visit was cancelled is not shown; an adopted animal still is. The card gives the access; the doctor link only picks the animals. Existing medical cards do not change. The card's description must say not to give a visiting vet a whole-shelter medical card as well. Design: sections 3 and 6 of docs/decisions/2026-12-27-vet-module-design.md, except the 90 days."
   },
   {
@@ -2895,15 +2893,6 @@
    "detail": "logo-worker/ is the program; add routes for /api/photos/* and /platform/photo/*. Use the per-region copy only, NOT the permanent KV store the logo has: a photo can be taken off the website. Save only an answer marked public, with the host, the size and the WebP choice in the key. The program does not know today whether a site is locked: siteIsOpenForCache() in worker/cache-guard.mjs is how the app's Worker decides. An Admin previewing a locked site gets photos marked public, so those must not be saved for strangers. The product site has a lock of its own since 2026-12-27 (PLATFORM_SITE, docs/decisions/2026-12-27-product-site-lock.md). The production deploy of the program is Lutan's, as #lgcch t8. BUILT 2026-12-28 and deployed to test (claude/phfst-cache): left are the production deploys, the app first and then logo-worker, and timing repeat loads there."
   }
  ],
- "shrnk": [
-  {
-   "id": "t1",
-   "text": "Shrink photos before sending: anything larger than 2,560 dots on its longest side is reduced to that, the right way up and with its date kept, with nothing for the user to press. If shrinking fails or doesn't make it smaller, the original is sent. Photos of bills and medical paperwork, PDFs and videos are sent unchanged. Done when a 10 MB phone photo arrives at under 2 MB from an iPhone and an Android phone, and a bill photo arrives unchanged",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "One shared step in the browser that every photo upload screen calls (PhotoUploader.tsx and AttachmentUploader.tsx are the main ones; about 29 files post a file, so list them first). The screen says whether it is a bill or medical paperwork. THE UPLOAD CENTRE (UploadCentreSheet.tsx) sends the file before anyone says what it is, so there it goes up at full size: a bill must never be shrunk by mistake. Emailed photos do not pass through these screens and are not shrunk. Redrawing a photo drops the hidden date and location inside it: check first what reads a photo's date (date_taken, taken_at) and pass the date along; losing the location is wanted. An iPhone photo may be HEIC, which not every browser can open: then the original is sent. Paperwork stays whole because docs/decisions/2026-12-14-document-first.md keeps originals for a later model to read. Known example of the same step in the code: src/app/admin/facility-map/PlanUpload.tsx."
-  }
- ],
  "rcsim": [
   {
    "id": "t1",
@@ -2992,7 +2981,7 @@
   },
   {
    "id": "t2",
-   "text": "Say per shelter or all shelters for three rules: microchip number (recommended per shelter), merch order number (recommended leave), doctor login (recommended leave until #vtmod)",
+   "text": "Say per shelter or all shelters for three rules: microchip number (recommended per shelter), merch order number (recommended leave)",
    "state": "buildable",
    "since": "2026-12-28"
   }

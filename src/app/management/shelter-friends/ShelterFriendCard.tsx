@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useConfirm } from "@/components/ConfirmProvider";
 import Image from "next/image";
 import Link from "@/components/Link";
@@ -414,12 +415,14 @@ export function ShelterFriendCard({
                   e.target.value = "";
                   if (!file) return;
                   const formData = new FormData();
-                  formData.append("file", file);
                   run(
-                    () =>
-                      runUploadAction(file, t.admin.website.errors, () =>
+                    async () => {
+                      const photo = await shrinkPhoto(file);
+                      formData.append("file", photo);
+                      return runUploadAction(photo, t.admin.website.errors, () =>
                         uploadFriendLogoCall((requestId) => uploadFriendLogo(friend.id, formData, requestId)),
-                      ),
+                      );
+                    },
                     undefined,
                     "logo",
                   );

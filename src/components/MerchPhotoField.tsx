@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useState } from "react";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
@@ -57,7 +58,7 @@ export function MerchPhotoField({
     setError(null);
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", await shrinkPhoto(file));
       const res = await fetch("/api/merch/photos", { method: "POST", body });
       const json = (await res.json().catch(() => ({}))) as { driveFileId?: string; error?: string };
       if (!res.ok || !json.driveFileId) setError(json.error ?? words.failed);

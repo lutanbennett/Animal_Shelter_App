@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useCallback, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
@@ -104,7 +105,10 @@ export function AttachmentUploader({
   onUploaded,
   onHeld,
   holds = false,
+  shrink = false,
 }: {
+  /** These are ordinary photos, so a large one is shrunk first. Defaults to false: a bill or medical paperwork must never be. */
+  shrink?: boolean;
   /** POST target that accepts a multipart `file` and returns the attachment. */
   uploadUrl: string;
   dropHere: string;
@@ -137,7 +141,8 @@ export function AttachmentUploader({
           const item = items[index];
           index += 1;
           updateItem(item.key, { status: "uploading" });
-          const result = await uploadAttachmentFile(t, uploadUrl, item.file, (progress) =>
+          const file = shrink ? await shrinkPhoto(item.file) : item.file;
+          const result = await uploadAttachmentFile(t, uploadUrl, file, (progress) =>
             updateItem(item.key, { progress }),
           );
           if (result.error) {
@@ -156,7 +161,7 @@ export function AttachmentUploader({
         Array.from({ length: Math.min(CONCURRENCY, items.length) }, worker),
       );
     },
-    [uploadUrl, onUploaded, onHeld, t, updateItem],
+    [uploadUrl, onUploaded, onHeld, shrink, t, updateItem],
   );
 
   const addFiles = useCallback(

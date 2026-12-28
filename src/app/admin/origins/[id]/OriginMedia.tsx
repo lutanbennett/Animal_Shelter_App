@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
@@ -28,7 +29,7 @@ export function OriginMedia({ originId, items, canEdit }: { originId: string; it
     setError(null);
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", await shrinkPhoto(file));
       const res = await fetch(`/api/origins/${originId}/photos`, { method: "POST", body });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) setError(json.error ?? t.photos.uploader.networkError);
