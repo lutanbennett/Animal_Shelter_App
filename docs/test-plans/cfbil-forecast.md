@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → #9b0vq (t4, t5) |
 | Branch / worktree | `claude/cfbil-forecast` @ `C:\Development\Animal_Shelter_cfbil-forecast` |
 | Dev server | `http://localhost:3003` |
-| PR | not yet |
+| PR | #2897 |
 | Tested by / date | Claude, 2026-12-28 |
 | Carries a migration? | yes: 0654, 0655 |
-| Tested at SHA | ce75a7cfa |
+| Tested at SHA | ee82d16bb |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` exit codes all 0:
 
 ```
-=== gates: typecheck exited 0 after 212s
-=== gates: lint exited 0 after 310s
-=== gates: test exited 0 after 117s
-=== gates: build exited 0 after 302s
+=== gates: typecheck exited 0 after 52s
+=== gates: lint exited 0 after 157s
+=== gates: test exited 0 after 119s
+=== gates: build exited 0 after 165s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
