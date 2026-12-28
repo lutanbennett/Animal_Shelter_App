@@ -1,0 +1,52 @@
+// The pure half of scripts/test-receipt-search.mjs (#rcsim t3 step 1): which receipts to test, and how the answers are counted.
+
+/**
+ * Up to n rows, spread across suppliers: every supplier gives one before any gives a second, and so on round by round.
+ * Within a round the order, and within a supplier the choice, is by `key` (a hash), so it is repeatable and not by date.
+ */
+export function pickSpread(rows, n, key) {
+  const by = new Map();
+  for (const r of [...rows].sort((a, b) => key(a.attachment_id).localeCompare(key(b.attachment_id)))) by.set(r.supplier_id, [...(by.get(r.supplier_id) ?? []), r]);
+  const out = [];
+  for (let round = 0; out.length < n; round++) {
+    const next = [...by.values()].map((l) => l[round]).filter(Boolean);
+    if (!next.length) break;
+    out.push(...next.slice(0, n - out.length));
+  }
+  return out;
+}
+
+const empty = () => ({ tested: 0, first: 0, topThree: 0, none: 0, findable: 0, findableFirst: 0, findableTopThree: 0 });
+
+/**
+ * Each listed receipt with saved text is asked about with its own bill left out. "Findable" means another saved receipt
+ * belongs to the same supplier, so the search could have been right. Groups: what the receipt asked about carries.
+ */
+export async function score({ list, texts, bills, asked, suggest }) {
+  const billOf = new Map(bills.map((b) => [b.id, b]));
+  const textOf = new Map(texts.map((t) => [t.attachment_id, t]));
+  const groups = { all: empty(), phone: empty(), nameOnly: empty(), neither: empty() };
+  let notTested = 0;
+  for (const item of list) {
+    const own = textOf.get(item.attachment_id);
+    const q = asked ? asked.get(item.attachment_id) : own;
+    const bill = own && billOf.get(own.attachments.owner_id);
+    if (!q || !bill) { notTested++; continue; }
+    const findable = texts.some((t) => t.attachments.owner_id !== bill.id && billOf.get(t.attachments.owner_id)?.supplier_id === bill.supplier_id);
+    const got = await suggest({ text: q.receipt_text, phones: q.phones, shopNames: q.shop_names }, { excludeBillIds: [bill.id] });
+    const at = got.findIndex((s) => s.supplierId === bill.supplier_id);
+    const group = q.phones.length ? "phone" : q.shop_names.length ? "nameOnly" : "neither";
+    for (const g of [groups.all, groups[group]]) {
+      g.tested++;
+      if (!got.length) g.none++;
+      if (at === 0) g.first++;
+      if (at >= 0) g.topThree++;
+      if (findable) {
+        g.findable++;
+        if (at === 0) g.findableFirst++;
+        if (at >= 0) g.findableTopThree++;
+      }
+    }
+  }
+  return { listed: list.length, notTested, groups };
+}

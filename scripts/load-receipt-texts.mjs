@@ -22,6 +22,7 @@ const stop = (m) => { console.error(m); process.exit(2); };
 const lit = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const list = (v) => (v === null ? "null" : `array[${v.map(lit).join(",")}]::text[]`);
 
+const MAIN_CHECKOUT = "C:/Development/Animal_Shelter_App/";
 const REPO = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const outsideRepo = (f) => {
   const rel = path.relative(REPO, path.resolve(f));
@@ -34,7 +35,8 @@ if (listN === null && !arg("--in")) stop("--list <n> --out <file>, or --in <file
 if (listN !== null && (!Number.isInteger(listN) || listN < 1 || !arg("--out"))) stop("--list <n> needs a whole number and --out <file>.");
 if (listN === null && !arg("--model")) stop("--model <name> is required: which model read these.");
 
-const env = loadEnv(envName);
+// A worktree has no .env.deploy.<env>: the main checkout's is used, as load-slip-matches.mjs does.
+const env = loadEnv(envName, fs.existsSync(`.env.deploy.${envName}`) ? "" : MAIN_CHECKOUT);
 const wrong = wrongDatabase(envName, env.NEXT_PUBLIC_SUPABASE_URL);
 if (wrong) stop(wrong);
 if (!env.SUPABASE_ACCESS_TOKEN) stop("SUPABASE_ACCESS_TOKEN is required.");
