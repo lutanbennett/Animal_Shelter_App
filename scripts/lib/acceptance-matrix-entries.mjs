@@ -43,7 +43,7 @@ const MENU = {
   doctor: "The menu shows only Appointments and Residents, then User manual, Release notes and Change password. No Operations.",
   volunteer: "The menu is Home, Residents and Operations, then User manual, Release notes and Change password. Operations has one tile, Enclosures: no Stocktake, no Maintenance, Projects, Contacts or Clinics. No Assistant button, no Management and no Settings.",
   management: "The menu has Operations and Management, but no Settings and no Security. Website is a tile on Management.",
-  admin: "The menu has Operations, Management, Settings, and Security at the bottom.",
+  admin: "The menu has Operations and Management, with Settings and then Security at the bottom.",
 };
 
 export const ENTRIES = {
@@ -814,7 +814,7 @@ export const ENTRIES = {
       activity: "Approve a photo that is waiting",
       needs: "photos.approve",
       device: "phone",
-      do: "Open Photos to approve, look at the first photo, and tap Approve. It is a tile on Home for a role that holds the Approve photos card; Admin has no tile, so add /photos/approve to the address.",
+      do: "Open Photos to approve, look at the first photo, and tap Approve. It is a tile on Home for a role that holds the Approve photos card; Admin has no tile: on Home choose Public face, then Photos to approve.",
       expect: "The photo leaves the list, the number waiting goes down by one, and the photo no longer says Waiting for approval on the resident's Photos tab.",
     },
     {

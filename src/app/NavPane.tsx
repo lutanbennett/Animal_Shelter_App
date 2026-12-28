@@ -48,8 +48,6 @@ export async function NavPane() {
     <NavLinks
       // A landing opens for whoever may open one page in its section: the question its guard asks.
       canSettings={opensAnyIn(perms, "settings")}
-      // The activities the page itself asks (photos.approve opens it; website.approve is its page-changes tab). Admin passes both with no card.
-      canApprove={can(perms, "photos.approve") || can(perms, "website.approve")}
       // The list is the whole record: a login with no read of it would open an empty list (requireFullResident asks the same).
       hasTasks={can(perms, "recurring.do_own")}
       canAppointments={opens("/appointments")}

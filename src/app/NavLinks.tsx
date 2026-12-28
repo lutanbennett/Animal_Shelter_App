@@ -46,7 +46,6 @@ function activeHref(pathname: string, items: NavItem[]): string | undefined {
 
 export function NavLinks({
   canSettings,
-  canApprove,
   hasTasks,
   canAppointments,
   urgentCount,
@@ -55,8 +54,6 @@ export function NavLinks({
 }: {
   /** Opens any page in the Settings section: the Settings link. */
   canSettings: boolean;
-  /** May approve what waits on /photos/approve (photos.approve or website.approve): the approval queue's link. */
-  canApprove: boolean;
   /**
    * Has recurring jobs of their own (recurring.do_own): My tasks leads the menu.
    * Without it the menu leads with Appointments, as a doctor's does.
@@ -125,16 +122,8 @@ export function NavLinks({
     ],
     // No Assistant entry: the header button opens it on every screen, and
     // its slide-over links through to the full /assistant page
-    // (docs/decisions.md, 2026-09-25).
-    [
-      // The approval queue. Its only other way in is a card's Home tile, which Admin (holding no cards) never gets.
-      ...(canApprove ? [{ href: "/photos/approve", label: t.photoApproval.title, icon: NAV_ICONS.approve }] : []),
-      // "Settings" is the menu's name for the /admin pages; the URL and the
-      // admin role keep their names (docs/decisions.md, 2026-09-23).
-      ...(canSettings
-        ? [{ href: "/admin", label: t.nav.settings, icon: NAV_ICONS.settings }]
-        : []),
-    ],
+    // (docs/decisions.md, 2026-09-25). No approval queue either: Home and
+    // the Public face hub lead to it (#navtd).
   ].filter((group) => group.length > 0);
 
   // Pinned to the bottom of the sidebar instead of sitting in the flow:
@@ -153,6 +142,10 @@ export function NavLinks({
       label: t.nav.changePassword,
       icon: NAV_ICONS.changePassword,
     },
+    // "Settings" is the menu's name for the /admin pages; the URL and the
+    // admin role keep their names (docs/decisions.md, 2026-09-23). It sits
+    // directly above Security (#navtd).
+    ...(canSettings ? [{ href: "/admin", label: t.nav.settings, icon: NAV_ICONS.settings }] : []),
     // Security is admin-only (an adminOnly entry); the registry marks it `sidebar: "footer"`.
     ...fixedLinks("footer"),
   ];
