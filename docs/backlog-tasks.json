@@ -2937,15 +2937,6 @@
    "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he agreed for this too. Measured on real new receipts, not only on t3's test."
   }
  ],
- "navtd": [
-  {
-   "id": "t1",
-   "text": "In the left-hand menu, on computer and phone, remove the Photos to approve link and move Settings to the bottom section, directly above Security",
-   "state": "buildable",
-   "since": "2026-12-28",
-   "detail": "The Photos to approve page and its approval rules do not change. Settings still shows only to people whose cards open a Settings page. BEFORE REMOVING THE LINK: check that every card that can approve photos or website changes still has a way to the page from Home, and that Admin does too. Update any manual page or test instruction that describes the old menu."
-  }
- ],
  "stkjb": [
   {
    "id": "t1",
