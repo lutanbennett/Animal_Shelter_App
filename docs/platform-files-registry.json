@@ -17,12 +17,6 @@
       "writer": "scripts/platform-content-to-platform-folder.mjs",
       "env": "PLATFORM_DRIVE_FOLDER_ID",
       "reason": "The product site's own pictures (platform_content). The console writes them here as the platform account (src/app/platform/content/actions.ts; src/app/platform/ is checked for any reach into a shelter's Drive since #pdsit), and this script moves the two that were put in a shelter's Drive before that."
-    },
-    {
-      "path": "/Admin/Backups",
-      "writer": "scripts/backup.mjs",
-      "env": "BACKUP_DRIVE_FOLDER_ID",
-      "reason": "Database dumps belong to the platform, on their own account and folder since #civwx (2026-11-19). Declared here so it is on the list; not re-pointed by #shfil. Known residue: backup.mjs still falls back to Backups/ under GOOGLE_DRIVE_ROOT_FOLDER_ID when BACKUP_DRIVE_FOLDER_ID is unset, though since #bkwho it makes that folder only when told to (--create-new-backups-folder)."
     }
   ],
   "otherDriveWriters": [
@@ -31,11 +25,9 @@
     { "file": "scripts/bills-refile-by-bill-date.mjs", "reason": "Operator re-filing of a shelter's bill photos from Bills/<yyyy>/<mm> into Bills/<yyyy>/<yyyy-mm> (#bldat); shelter data under that shelter's own root, not platform files." },
     { "file": "scripts/drive-move-existing.mjs", "reason": "Operator move of a shelter's old folders into the agreed tree and rename of its existing files (#drtre); shelter data under that shelter's own root, moved and renamed only, not platform files." },
     { "file": "scripts/load-bills-inbox.mjs", "reason": "Read-only on Drive: lists a folder of bill photos and attaches them where they are, as shelter data in the database (#blimp); writes nothing to Drive." },
-    { "file": "scripts/lib/backup-folder.mjs", "reason": "The lookup and the flag-only creation of the Backups folder for scripts/backup.mjs, whose platformPaths entry (/Admin/Backups) says where the files live (#bkwho)." },
     { "file": "scripts/lib/google-identity.mjs", "reason": "Read-only: a token refresh and one Drive about GET to tell whether two tokens are the same account; writes nothing." },
     { "file": "scripts/backfill-file-sizes.mjs", "reason": "Read-only on Drive: lists one shelter tree to record file sizes in the database (#shqta); writes nothing to Drive." },
     { "file": "scripts/measure-storage.mjs", "reason": "Read-only on Drive and the database: GETs a shelter tree and the account quota to report what holds the space (#starc); writes nothing." },
-    { "file": "scripts/check-backup-reach.mjs", "reason": "Read-only: asks whether the backup token reaches the backup folder (files.get and files.list); writes nothing." },
     { "file": "scripts/drive-tree-reading.mjs", "reason": "Read-only on Drive: GETs one environment tree to count sub-folders, files and bytes per top-level folder (#drtre); writes nothing." },
     { "file": "scripts/check-drive-token.mjs", "reason": "Read-only probe of one token and its root folder; writes nothing." },
     { "file": "scripts/drive-copy-tree.mjs", "reason": "Operator copy of a whole shelter tree into another shelter root (UAT/dev); shelter data, not platform files." },

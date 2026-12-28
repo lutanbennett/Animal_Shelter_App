@@ -1395,6 +1395,7 @@ const th: Dictionary = {
       hostChecking: "กำลังตรวจ…",
       hostAnswers: "เปิดได้",
       hostSilent: "ยังเปิดไม่ได้",
+      hostNotChecked: "ยังไม่ได้ตรวจ",
       hostOutstanding: "การบันทึกที่อยู่เป็นเพียงการจดว่าเป็นของศูนย์ใด หากต้องการให้เปิดได้ ให้กด \"เชื่อมทันที\" ข้างที่อยู่นั้น ไม่ต้อง deploy หรือเรียกนักพัฒนา โดเมนของศูนย์เองต้องชี้ nameserver มาที่เราก่อน (ติดต่อผู้รับจดโดเมนของศูนย์ ขั้นตอนที่ 2 ของการเริ่มใช้งาน) การตอบกลับใด ๆ แม้แต่หน้ากำลังปรับปรุง ถือว่าเปิดได้",
       siteTitle: "เว็บไซต์สาธารณะ",
       siteState: { open: "เปิดให้ผู้เยี่ยมชม", locked: "กำลังปรับปรุง", off: "ปิดอยู่" },
@@ -1410,6 +1411,7 @@ const th: Dictionary = {
       stateClosed: "ปิดอยู่",
       stateBroken: "มีบางอย่างเสีย",
       stateSetup: "ยังตั้งค่าไม่เสร็จ",
+      stateUnchecked: "ยังไม่ได้ตรวจเว็บไซต์",
       stateReady: "พร้อมใช้งาน",
       brokenDrive: "Google Drive เคยเชื่อมต่อแล้วและหยุดทำงาน",
       brokenCalendar: "Google Calendar เคยเชื่อมต่อแล้วและหยุดทำงาน",
@@ -3142,7 +3144,7 @@ const th: Dictionary = {
         backup: {
           title: "การสำรองข้อมูลรายวัน",
           ok: (v: { age: string | number; count: string | number; time: string | number }) =>
-            `สำรองล่าสุด ${v.time} (${v.age}) จากทั้งหมด ${v.count} ชุดใน Drive → Backups`,
+            `สำรองล่าสุด ${v.time} (${v.age}) จากทั้งหมด ${v.count} ชุดใน Cloudflare R2`,
           stale: (v: { age: string | number }) =>
             `สำรองล่าสุด ${v.age} — การสำรองรายวันไม่ทำงานตั้งแต่นั้น ตรวจดูงานสำรองข้อมูลบน Pi`,
           none: "ยังไม่มีการสำรองฐานข้อมูลนี้ มีเพียงฐานข้อมูล production ที่สำรองทุกวัน",

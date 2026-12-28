@@ -583,17 +583,12 @@ recovery, so production's safety net is `scripts/backup.mjs`: a `pg_dump`
 (custom format) of the `public`, `private` and `auth` schemas — every record,
 the views and functions the app keeps in `private`, and the accounts that can
 sign in — **encrypted with [age](https://age-encryption.org)
-before it goes anywhere**, uploaded to a `Backups/` folder under the Drive
-root as `lannacare-<env>-<timestamp>.dump.age`, keeping the newest twelve per
-environment (older ones go to the Drive trash, which empties itself after
-30 days).
-
-**Cloudflare R2 is replacing Drive** (Google's Drive API terms bar backing up to it;
-docs/decisions/2026-12-18-backups-to-r2.md). With the four `BACKUP_R2_*` settings in the environment
-file, each run also uploads to the R2 bucket, checks the size and applies the same retention. Both
-copies run until a dump fetched from R2 has been restored. Setup, once: in the Cloudflare dashboard
-create the bucket, add a bucket lock rule of 13 days, and make an API token with Object Read & Write
-limited to that bucket. **To restore from R2:**
+before it goes anywhere**, uploaded to a **Cloudflare R2** bucket, the only off-site copy since
+2026-12-28 (Google's Drive API terms bar backing up to Drive; docs/decisions/2026-12-28-backups-r2-only.md).
+Dumps already in Drive are left where they are. Setup, once: in the Cloudflare dashboard create the
+bucket, add a bucket lock rule, and make an API token with Object Read & Write limited to that bucket;
+put the four `BACKUP_R2_*` values in the environment file. `backup.mjs` stops before the dump without
+all four (use `--local` to skip the upload). **To restore:**
 `node scripts/fetch-backup.mjs --env production --out <folder outside the repo>`, then
 `node scripts/restore-rehearsal.mjs <that file> --identity <private key file>`.
 
@@ -625,22 +620,8 @@ Debian.) It prints `Public key: age1…`. Save the **whole file** in the passwor
 manager (the `AGE-SECRET-KEY-1…` line is the private key), then delete the
 file. Put only the `age1…` public key in `BACKUP_AGE_RECIPIENT` on each machine
 that takes backups. Several keys may be listed, comma-separated (a second
-administrator, or a sealed spare); any one of them can decrypt. Where the dumps go in Drive:
-by default `Backups/` under `GOOGLE_DRIVE_ROOT_FOLDER_ID`; set
-`BACKUP_DRIVE_FOLDER_ID` to a folder id and `backup.mjs` uploads straight into
-that folder and the status tile reads it, so `Backups/` can sit outside the
-photo tree, shared with one person (decisions/2026-10-02-backup-encryption-rollout.md).
-If that setting is unset and no `Backups/` folder exists, `backup.mjs` refuses and uploads nothing; only an environment's
-first ever backup adds `--create-new-backups-folder` (decisions/2026-12-08-backup-folder-invention.md).
-The upload prefers its own Google token (`BACKUP_GOOGLE_OAUTH_CLIENT_ID`, `_CLIENT_SECRET`,
-`_REFRESH_TOKEN`); without it `backup.mjs` stops before the dump unless `--shared-drive-token` is
-given, which uses the app's token with a warning. **To mint the backup's token:** put the backup client's
-`BACKUP_GOOGLE_OAUTH_CLIENT_ID` and `_CLIENT_SECRET` in `.env.local`, run
-`node --env-file=.env.local scripts/google-oauth-setup.mjs --backup` and paste the printed
-`BACKUP_GOOGLE_OAUTH_REFRESH_TOKEN` into the Pi's `.env.deploy.production`. The flag refuses if the two client
-variables are unset, and never reads the app's pair. Once all three are set the cron line drops
-`--shared-drive-token`; until then the Pi's line carries it (docs/pi-hosting.md, "Backups on this Pi";
-docs/decisions/2026-11-19-backups-own-client.md). A lost private
+administrator, or a sealed spare); any one of them can decrypt.
+A lost private
 key means every encrypted backup is unreadable, so keep a second copy of it
 somewhere as safe as the first. To change the key later, install the new
 public key and keep the old private key for as long as any backup made with it
@@ -650,10 +631,8 @@ is kept (fourteen days under the daily job).
 node scripts/backup.mjs --env production
 ```
 
-**Can this machine reach the backups?** `node scripts/check-backup-reach.mjs --env production` resolves the configured folder
-with the backup token (read-only), says where it sits, and reports the newest dump. A missing token reads as NOT CHECKED. A
-wrong folder id is a wrong setting on that machine, not proof that backups stopped. It also fails when a
-production dump sits anywhere outside that folder. Moving a Drive tree copies whatever dumps are in it, so run it after one.
+**Can this machine reach the backups?** `node scripts/check-backup-reach.mjs --env production` lists the R2 bucket
+with the configured `BACKUP_R2_*` settings (read-only) and reports the newest dump. Missing settings read as NOT CHECKED.
 
 `node scripts/check-backup-encryption.mjs` is the offline check of all this
 (round trip with a throwaway key, exclusions, no plaintext, no link); it needs
@@ -680,8 +659,8 @@ Pi's cron job (daily at 03:00 Thailand time since 2026-10-12; it was Sundays bef
 0 3 * * * cd $HOME/Animal_Shelter_App && node scripts/backup.mjs --env production --keep-days 14 --local-copy $HOME/backups/lannacare >> $HOME/backups/backup.log 2>&1
 ```
 
-Drive stays the off-site copy: the Pi is in the same house as the origin it
-protects, so its own copies guard against a bad Drive upload or a revoked
+R2 is the off-site copy: the Pi is in the same house as the origin it
+protects, so its own copies guard against a bad upload or a revoked
 token, not against the house. The dumps live in `~/backups/lannacare`, readable
 only by the Pi's user and nowhere under the repo, and encrypted, so a copy of
 that folder is useless without the administrator's private key.

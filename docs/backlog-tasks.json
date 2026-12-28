@@ -521,10 +521,9 @@
   },
   {
    "id": "t9",
-   "state": "buildable",
    "text": "Once a dump from R2 has restored: remove the Drive upload, and move the status tile's off-Pi look and check-backup-folder.mjs with it",
    "since": "2026-12-18",
-   "detail": "UNBLOCKED 2026-12-28: a dump fetched from R2 restored whole (docs/decisions/2026-12-28-restore-rehearsal-rls-definer.md)."
+   "done": "2026-12-28"
   },
   {
    "id": "t13",

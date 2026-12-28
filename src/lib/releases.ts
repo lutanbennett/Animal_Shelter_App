@@ -68,10 +68,12 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "The storage figure is now checked every night against the files really in your Google Drive, so files added or removed outside the app are counted correctly. The date of the last count is shown with it.", admin: true },
+  { text: "Nightly backups now go to Cloudflare R2 only, and no new copy is put in Google Drive; the backups already in Drive stay there. The Daily backup tile on System status reads R2. The nightly job changes when this release reaches the shelter's Raspberry Pi.", admin: true },
   { text: "A new Visiting vet card: a vet with a login sees only the animals that have visited their clinic, with their medical history, photos and reports, and nothing about money, contacts or where the animal is kept. An Admin links the login to the doctor.", cards: ["visiting_vet"] },
   { text: "All bills now shows one line for each bill: date, supplier, what it was for and the amount, with marks for no receipt, a bank slip and voided. Tap a line to open the bill, its receipts and its buttons. The page loads much less.", cards: ["bills"] },
   "Photos: a large photo is now made smaller on your phone or computer before it uploads, so it sends faster and takes less storage. There is nothing to press. Photos of bills and medical paperwork, PDFs, videos and files added through the upload button in the header are sent exactly as they are.",
   { text: "Utilities: a meter reading is now filed under the month the bill covers, not the date it was paid, so a bill paid late no longer shows in the wrong month. A second reading for the same meter and month is refused with a message instead of replacing the first.", cards: ["bills"] },
+  { text: "Console: a shelter whose set-up is finished now shows Ready without you entering the authenticator code first. If its website could not be checked, the card says Website not checked instead of Still being set up. Changing anything still needs the code.", platform: true },
 ];
 
 /** Newest first. */

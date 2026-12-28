@@ -86,7 +86,7 @@ export function findProblems(registry, root) {
   // A declared platform writer must not read a shelter's root: that is the fault the registry exists to stop.
   // backup.mjs is the one named residue, recorded in its entry; #shfil does not re-point it.
   for (const [f, p] of platform) {
-    if (p.env === "BACKUP_DRIVE_FOLDER_ID" || !exists(root, f)) continue;
+    if (!exists(root, f)) continue;
     const code = readFileSync(join(root, f), "utf8")
       .split("\n")
       .filter((l) => !/^\s*\/\//.test(l))

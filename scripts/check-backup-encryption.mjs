@@ -1,10 +1,10 @@
-// Offline check of the backup encryption (DB-1): no database, Drive or private
+// Offline check of the backup encryption (DB-1): no database, network or private
 // key of the shelter's involved. Run: node scripts/check-backup-encryption.mjs
 //   - encrypt -> decrypt round trip with a throwaway key, and that the
 //     ciphertext neither contains the plaintext nor opens with another key
 //   - several recipients each open it; a private key given as recipient is refused
 //   - the session tables are excluded from the pg_dump arguments
-//   - scripts/backup.mjs no longer writes a plaintext dump or prints the Drive link
+//   - scripts/backup.mjs no longer writes a plaintext dump or uploads plaintext or uses Drive
 
 import { exitWith } from "./lib/exit.mjs";
 import { spawnSync } from "node:child_process";
@@ -43,7 +43,7 @@ const ex = excludeArgs();
 for (const t of ["auth.refresh_tokens", "auth.sessions", "auth.mfa_*"]) check(`pg_dump excludes ${t}`, ex.includes(`--exclude-table=${t}`));
 
 const src = readFileSync(new URL("./backup.mjs", import.meta.url), "utf8");
-check("backup.mjs never asks Drive for the web link", !/webViewLink|webContentLink/.test(src.replace(/\/\/.*$/gm, "")));
+check("backup.mjs does not upload to Drive", !/googleapis|drive\.files/.test(src));
 check("backup.mjs never writes a plaintext dump (--file=)", !src.includes("--file="));
 check("dump name is the encrypted one", src.includes("${ENCRYPTED_SUFFIX}") && ENCRYPTED_SUFFIX === ".dump.age");
 
