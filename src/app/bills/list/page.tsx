@@ -5,7 +5,6 @@ import { getT } from "@/lib/i18n/get-t";
 import { DateInput } from "@/components/DateInput";
 import { billDateText } from "@/lib/bills/date-precision";
 import { formatBahtExact } from "@/lib/format";
-import { localLabel } from "@/lib/translations/labels";
 import { loadListExtras, LIST_COLUMNS, type ListBill } from "./rows";
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
@@ -132,7 +131,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           {b.filterAnimal}
           <select name="animal" defaultValue={fAnimal} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="">{b.filterAnyAnimal}</option>
-            {residents.map((x) => <option key={x.id} value={x.id}>{localLabel(locale, x.name, x.thai_name)}</option>)}
+            {residents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </label>
         <label className="flex min-w-0 basis-48 flex-col gap-1 text-sm font-medium text-muted">

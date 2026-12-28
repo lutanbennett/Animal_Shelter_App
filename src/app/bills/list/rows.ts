@@ -1,5 +1,6 @@
 import "server-only";
 import { allRows } from "@/lib/bills/export";
+import { loadBillAnimals } from "@/lib/bills/form-options";
 import { heldPagesByBill } from "@/lib/bills/held-pages";
 import { photoStorage } from "@/lib/google/photo-storage";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
@@ -31,7 +32,7 @@ export async function loadListExtras(supabase: Supabase, bills: ListBill[], loca
   const none: Result<never> = { data: [], error: null };
   const [suppliers, residentsResult, kindsResult, files] = await Promise.all([
     allRows<{ id: string; name: string }>((from, to) => supabase.from("suppliers").select("id, name").order("name").order("id").range(from, to)),
-    supabase.rpc("bill_animal_picker"),
+    loadBillAnimals(supabase, locale),
     supabase.from("bill_kinds").select("id, label, labels").returns<{ id: string; label: string; labels: Labels }[]>(),
     ids.length ? supabase.from("attachments").select("owner_id, purpose").eq("owner_type", "bill").in("owner_id", ids).returns<{ owner_id: string; purpose: string }[]>() : none,
   ]);
@@ -60,12 +61,12 @@ export async function loadListExtras(supabase: Supabase, bills: ListBill[], loca
 
   return {
     suppliers,
-    residents: (residentsResult.data ?? []) as { id: string; name: string; thai_name: string | null }[],
+    residents: residentsResult.residents,
     supplierName: new Map(suppliers.map((s) => [s.id, s.name])),
     kindName: new Map((kindsResult.data ?? []).map((k) => [k.id, labelOr(k.labels, "label", locale, k.label)])),
     hasReceipt,
     hasSlip,
     // A failed read must not show as "no receipt" without saying so.
-    error: residentsResult.error?.message ?? kindsResult.error?.message ?? files.error?.message ?? onVisits.error?.message ?? null,
+    error: residentsResult.error ?? kindsResult.error?.message ?? files.error?.message ?? onVisits.error?.message ?? null,
   };
 }
