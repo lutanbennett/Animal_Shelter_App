@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Utilities: a meter reading is now filed under the month the bill covers, not the date it was paid, so a bill paid late no longer shows in the wrong month. A second reading for the same meter and month is refused with a message instead of replacing the first.", cards: ["bills"] },
   { text: "Bills: each bill now has its own page, with its lines, receipts, bank slips, Change, Void and no invoice. Press the supplier name on the bills list to open it. Links to a bill from elsewhere open that page.", cards: ["bills"] },
   "Pages with small pictures, such as enclosures, contacts, projects and bills, now load them much faster. Tapping a picture still opens it at full size.",
   { text: "Home (Admin): the list of example sentences under Assistant is gone. The typing box and the answers are unchanged, and the examples still show in the assistant panel and on the Assistant page.", admin: true },
