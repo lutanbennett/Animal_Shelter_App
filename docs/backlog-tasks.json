@@ -2814,19 +2814,6 @@
    "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
   }
  ],
- "unqsh": [
-  {
-   "id": "t1",
-   "text": "One schema PR: make the diet type name, the live community place name and the exchange-rate key unique per shelter, proved by a two-shelter harness",
-   "state": "buildable",
-   "since": "2026-12-28"
-  },
-  {
-   "id": "t2",
-   "text": "Settle the microchip number and merch order number rules: both stay unique across all shelters (Lutan, 2026-11-15 and 2026-12-28)",
-   "done": "2026-12-28"
-  }
- ],
  "pgchk": [
   {
    "id": "t1",
