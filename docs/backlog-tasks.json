@@ -2860,7 +2860,8 @@
    "text": "Set up the check: write one short results form and try it on the residents list, reusing the phone-width and page-timing tools",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Tools: scripts/check-phone-width.mjs (narrow it with --pages, --locales and --roles; it runs against dev only) and scripts/time-pages.mjs (first byte, server done, usable, page size; --filters times searches). Dev holds less data than production, so say which site each timing came from. The repository is public: screenshots of real records stay out of it."
+   "detail": "Tools: scripts/check-phone-width.mjs (narrow it with --pages, --locales and --roles; it runs against dev only) and scripts/time-pages.mjs (first byte, server done, usable, page size; --filters times searches). Dev holds less data than production, so say which site each timing came from. The repository is public: screenshots of real records stay out of it.",
+   "done": "2026-12-28"
   },
   {
    "id": "t2",

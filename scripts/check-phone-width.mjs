@@ -8,6 +8,8 @@
 //   node scripts/check-phone-width.mjs [http://localhost:<port>]   (defaults to this checkout's .port)
 //   node scripts/check-phone-width.mjs --roles=admin,second_in_command --locales=en --pages=/clinics,/enclosures
 //   (In Git Bash a leading /path in --pages is rewritten to C:/Program Files/Git/…; prefix the command with MSYS_NO_PATHCONV=1.)
+//   node scripts/check-phone-width.mjs --width=768 --no-public --pages=/residents    (the page checks, docs/page-checks/, run 375, 768,
+//                                                    1024 and 1440: the 44 px rule applies to 1024 and below, the 16 px rule to the phone)
 //   node scripts/check-phone-width.mjs --keep      (leave the seeded rows and the throwaway logins in dev)
 //   node scripts/check-phone-width.mjs --verbose   (also list every page that passed)
 //   node scripts/check-phone-width.mjs --clean     (remove what a killed run left behind - rows over an hour old - and stop)
@@ -58,6 +60,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright-core";
 import { exitWith } from "./lib/exit.mjs";
+import { scriptShelterHeaders } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
@@ -72,7 +75,10 @@ let seen = 0;
 let planned = 0;
 const SHOTS = opt("shots")?.[0];
 
-const WIDTH = 375;
+const WIDTH = Number(opt("width")?.[0] ?? 375);
+/** The iPhone-zoom rule is a phone's; the tap-size rule is any touch screen's (phone 375, iPad 768 and 1024). */
+const PHONE = WIDTH < 768;
+const TOUCH = WIDTH <= 1024;
 /** Slack for sub-pixel rounding: a 1 px nudge is not a page you can scroll. */
 const TOLERANCE = 1;
 /** The touch-target rule, in CSS px; half a pixel of slack for sub-pixel layout. */
@@ -246,7 +252,11 @@ const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") fail(`refusing: ${ref} is not the dev project`);
 const base = (args.find((a) => /^https?:/.test(a)) ?? `http://localhost:${readFileSync(join(root, ".port"), "utf8").trim()}`).replace(/\/$/, "");
 const supaUrl = env.NEXT_PUBLIC_SUPABASE_URL;
-const service = createClient(supaUrl, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+const service = createClient(supaUrl, env.SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+  // Rows written with no shelter header take a null shelter and are refused (0392).
+  global: { headers: scriptShelterHeaders(env) },
+});
 
 const tag = randomBytes(4).toString("hex");
 const made = { users: [], seed: [], links: [] }; // for cleanup, in creation order
@@ -309,7 +319,7 @@ async function seed() {
   const clinic = await insert("clinics", {
     name: LONG_CLINIC,
     contact_info: "+66 53 948 000 / reception@a-very-long-clinic-address-for-a-small-animal-hospital.example.invalid",
-  });
+  }).catch((error) => (console.warn(`  warning: no clinic row, so clinic pages are skipped (${error.message})`), { id: null }));
   const contact = await insert("contacts", {
     name: `ZZ Width ${tag} Khun Pimchanok Sirikanchanakul-Thanasombat`,
     type: "Carer",
@@ -381,7 +391,7 @@ async function makeAccounts(clinicId) {
     });
     if (error) throw new Error(`creating the ${name} login: ${error.message}`);
     made.users.push(data.user.id);
-    const { data: role, error: roleError } = await service.from("roles").select("id").eq("key", spec.configured ?? spec.legacy).single();
+    const { data: role, error: roleError } = await service.from("roles").select("id").eq("key", spec.configured ?? spec.legacy).eq("shelter_id", scriptShelterHeaders(env)["x-shelter-id"]).single();
     if (roleError) throw new Error(`no role ${spec.configured ?? spec.legacy} in dev: ${roleError.message}`);
     const { error: roleWriteError } = await service.from("user_roles").insert({ user_id: data.user.id, role_id: role.id });
     if (roleWriteError) throw new Error(`giving the ${name} login its role: ${roleWriteError.message}`);
@@ -616,7 +626,7 @@ async function run(ids, accounts) {
     for (const roleName of roleNames) {
       const cookies = await signInCookies(accounts[roleName], roleName === "admin");
       for (const locale of locales) {
-        const context = await browser.newContext({ viewport: { width: WIDTH, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+        const context = await browser.newContext({ viewport: { width: WIDTH, height: PHONE ? 800 : 900 }, isMobile: TOUCH && WIDTH < 1024, hasTouch: TOUCH, deviceScaleFactor: 1 });
         await context.addCookies([...cookies, { name: "locale", value: locale, url: base }]);
         const page = await context.newPage();
 
@@ -770,7 +780,7 @@ async function checkPage(page, { roleName, locale, target }) {
     // --shots=<dir>: keep what each page looks like (first 2000 px), for the by-eye pass overflow checks cannot do.
     mkdirSync(SHOTS, { recursive: true });
     const h = await page.evaluate(() => document.documentElement.scrollHeight).catch(() => 2000);
-    await page.screenshot({ path: join(SHOTS, `${roleName}-${locale}-${target.replace(/[^a-z0-9]+/gi, "_")}.png`), fullPage: true }).catch(() => {});
+    await page.screenshot({ path: join(SHOTS, `${WIDTH}-${roleName}-${locale}-${target.replace(/[^a-z0-9]+/gi, "_")}.png`), fullPage: true }).catch(() => {});
   }
   let m;
   try {
@@ -784,14 +794,14 @@ async function checkPage(page, { roleName, locale, target }) {
   } catch (error) {
     return { ...where, kind: "warning", why: `could not measure tap targets: ${error.message.split("\n")[0]}` };
   }
-  const tap = { components: t.components, bare: t.bare, small: t.failures, notes: t.notes };
+  const tap = { components: t.components, bare: t.bare, small: TOUCH ? t.failures : [], notes: TOUCH ? t.notes : [] };
   if (m.overflow > TOLERANCE) return { ...where, kind: "overflow", overflow: m.overflow, culprits: m.culprits, ...tap };
   // Only a page that fits unfocused is worth focusing: an overflowing one is already red.
   const f = await checkFocus(page);
   const zoom = await page.evaluate(() => [...document.querySelectorAll("main textarea, main select, main input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image])")].filter((el) => el.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.name || el.id || el.tagName.toLowerCase())).catch(() => []);
-  tap.zoom = zoom;
+  tap.zoom = PHONE ? zoom : [];
   if (f.overflow > TOLERANCE) return { ...where, kind: "overflow", overflow: f.overflow, culprits: f.culprits, focused: f.field, ...tap };
-  if (t.failures.length) return { ...where, kind: "small", ...tap };
+  if (tap.small.length) return { ...where, kind: "small", ...tap };
   return { ...where, kind: "ok", ...tap };
 }
 
@@ -852,10 +862,10 @@ FAIL  ${label(r)}  ${r.zoom.join(", ")} has type under 16 px: iPhone Safari zoom
   console.log(
     `\n${measured} page view(s) measured (${roleNames.join(", ")}; ${locales.join(" + ")}), ${by("skipped").length} skipped because the role cannot open them, ${by("warning").length} warning(s).`,
   );
-  console.log(`${components} component action(s) measured for tap size.`);
+  console.log(TOUCH ? `${components} component action(s) measured for tap size.` : `Width ${WIDTH}: not a touch screen, so tap size and type size are not judged.`);
   console.log(bad.length ? `${bad.length} page view(s) overflow.` : "No page scrolls sideways.");
-  console.log(zooming.length ? `${zooming.length} page view(s) have a text box, select or textarea under 16 px.` : "No text box, select or textarea is under 16 px (iPhone zoom on tap).");
-  console.log(smallActions.length ? `${smallActions.length} component action(s) under ${TAP} px.` : `Every component action is at least ${TAP} px.`);
+  if (PHONE) console.log(zooming.length ? `${zooming.length} page view(s) have a text box, select or textarea under 16 px.` : "No text box, select or textarea is under 16 px (iPhone zoom on tap).");
+  if (TOUCH) console.log(smallActions.length ? `${smallActions.length} component action(s) under ${TAP} px.` : `Every component action is at least ${TAP} px.`);
   return bad.length || smallActions.length || zooming.length ? 1 : 0;
 }
 
