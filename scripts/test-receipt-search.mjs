@@ -88,6 +88,12 @@ async function download(file, dir) {
       failed.push({ n: i + 1, why: String(e.message).slice(0, 120) });
     }
   }
+  // The same photo can sit on two bills: its hash goes into the worklist so the test leaves every copy out.
+  for (const [i, r] of list.entries()) {
+    const f = [".jpg", ".pdf"].map((x) => path.join(dir, String(i + 1).padStart(3, "0") + x)).find((p) => fs.existsSync(p));
+    if (f) r.md5 = createHash("md5").update(fs.readFileSync(f)).digest("hex");
+  }
+  fs.writeFileSync(file, JSON.stringify(list, null, 2));
   console.log(JSON.stringify({ env: envName, listed: list.length, failed }));
 }
 

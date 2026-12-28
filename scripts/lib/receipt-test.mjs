@@ -32,8 +32,10 @@ export async function score({ list, texts, bills, asked, suggest }) {
     const q = asked ? asked.get(item.attachment_id) : own;
     const bill = own && billOf.get(own.attachments.owner_id);
     if (!q || !bill) { notTested++; continue; }
-    const findable = texts.some((t) => t.attachments.owner_id !== bill.id && billOf.get(t.attachments.owner_id)?.supplier_id === bill.supplier_id);
-    const got = await suggest({ text: q.receipt_text, phones: q.phones, shopNames: q.shop_names }, { excludeBillIds: [bill.id] });
+    const twins = item.md5 ? list.filter((x) => x.md5 === item.md5 && x !== item).map((x) => textOf.get(x.attachment_id)?.attachments.owner_id).filter(Boolean) : [];
+    const left = new Set([bill.id, ...twins]);
+    const got = await suggest({ text: q.receipt_text, phones: q.phones, shopNames: q.shop_names }, { excludeBillIds: [...left] });
+    const findable = texts.some((t) => !left.has(t.attachments.owner_id) && billOf.get(t.attachments.owner_id)?.supplier_id === bill.supplier_id);
     const at = got.findIndex((s) => s.supplierId === bill.supplier_id);
     const group = q.phones.length ? "phone" : q.shop_names.length ? "nameOnly" : "neither";
     for (const g of [groups.all, groups[group]]) {
