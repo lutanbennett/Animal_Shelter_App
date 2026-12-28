@@ -2630,33 +2630,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "wlcme": [
-  {
-   "id": "t1",
-   "text": "Add a Getting started panel to the admin home page: how many essential steps are done, the next one to do and a link to the full list. It goes away once the essential steps are finished; the list stays in Settings",
-   "done": "2026-12-26",
-   "since": "2026-12-26",
-   "detail": "Reuse setupSteps() and nextStep() in src/lib/onboarding/steps.ts and loadSetupFacts(); progress is worked out on each load and stored nowhere."
-  },
-  {
-   "id": "t2",
-   "text": "Write the video script for Lutan to approve: about three minutes, a short welcome, the essential steps in order (who can do what, adding your people, Google Drive, zones, enclosures), and where to find help",
-   "done": "2026-12-27"
-  },
-  {
-   "id": "t3",
-   "text": "Record it from the real app, using an invented shelter, with captions in English and Thai. No real animals or people appear",
-   "done": "2026-12-28",
-   "since": "2026-12-26",
-   "detail": "Recorded by scripts/welcome-video.mjs; the video is on Lutan's Desktop (CooperJaidee welcome video), the captions in docs/onboarding/. Still owed: a Thai speaker reads the Thai captions."
-  },
-  {
-   "id": "t4",
-   "text": "Put the video in the panel and at the top of the set-up list, so it can be watched again at any time",
-   "state": "buildable",
-   "since": "2026-12-26"
-  }
- ],
  "gotxt": [
   {
    "id": "t1",

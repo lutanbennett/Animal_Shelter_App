@@ -9,6 +9,7 @@ import { includedBy } from "@/lib/permissions/card-grants";
 import { PROPOSED_ROLES } from "@/lib/onboarding/default-roles";
 import { loadProposalGrants, loadSetupFacts } from "@/lib/onboarding/facts";
 import { nextStep, setupSteps, type StepGroup } from "@/lib/onboarding/steps";
+import { WelcomeVideo } from "@/components/WelcomeVideo";
 import { GoogleConnect } from "../GoogleConnect";
 import { DefaultRoles } from "./DefaultRoles";
 
@@ -60,6 +61,8 @@ export default async function SetupPage() {
         <p className="text-sm font-medium text-foreground">{s.progress(doneCount, required.length)}</p>
         <p className="text-xs text-muted">{s.setByUs}</p>
       </div>
+
+      <WelcomeVideo />
 
       {GROUPS.map((group) => {
         const rows = steps.filter((x) => x.group === group);

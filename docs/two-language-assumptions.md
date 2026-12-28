@@ -8,7 +8,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 | kind | lines |
 |---|---|
 | pair (schema columns, not lines) | 3 |
-| code | 701 |
+| code | 702 |
 | incidental | 220 |
 
 ## By shape
@@ -17,16 +17,16 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 |---|---|
 | code: reads or writes a Thai field | 465 |
 | incidental: test | 136 |
-| code: two-language type, list or literal | 130 |
+| code: two-language type, list or literal | 131 |
 | code: binary choice | 106 |
 | incidental: comment | 79 |
 | incidental: Thai script or domain | 5 |
 
-## The lines holding `"th"` (261, tests included)
+## The lines holding `"th"` (262, tests included)
 
 | kind | lines |
 |---|---|
-| code | 210 |
+| code | 211 |
 | incidental | 51 |
 
 ## Column pairs (3)
@@ -195,7 +195,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/admin/procedure-types/ProcedureTypesTable.tsx` (1): two-language type, list or literal; lines 125
 - `src/app/admin/security/CoversEnding.tsx` (1): reads or writes a Thai field; lines 30
 - `src/app/admin/security/UsersTable.tsx` (1): reads or writes a Thai field; lines 104
-- `src/app/admin/setup/page.tsx` (1): reads or writes a Thai field; lines 43
+- `src/app/admin/setup/page.tsx` (1): reads or writes a Thai field; lines 44
 - `src/app/admin/units/UnitsTable.tsx` (1): two-language type, list or literal; lines 85
 - `src/app/admin/website/PagePhotoCard.tsx` (1): reads or writes a Thai field; lines 19
 - `src/app/admin/website/preview-context.ts` (1): reads or writes a Thai field; lines 34
@@ -238,6 +238,7 @@ Recommendation: `docs/decisions/2026-12-08-two-language-assumptions.md`.
 - `src/app/shop/merch/page.tsx` (1): binary choice; lines 34
 - `src/app/shop/page.tsx` (1): binary choice; lines 34
 - `src/app/vet/[id]/page.tsx` (1): reads or writes a Thai field; lines 78
+- `src/components/WelcomeVideo.tsx` (1): two-language type, list or literal; lines 6
 - `src/lib/assistant/carer-return-strings.ts` (1): binary choice; lines 7
 - `src/lib/assistant/immunization-strings.ts` (1): binary choice; lines 7
 - `src/lib/auth/auth-mail.ts` (1): two-language type, list or literal; lines 100

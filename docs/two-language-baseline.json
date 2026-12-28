@@ -151,6 +151,7 @@
   "src/app/weight/[id]/edit/page.tsx": 4,
   "src/app/weight/new/page.tsx": 4,
   "src/components/ResidentPicker.tsx": 3,
+  "src/components/WelcomeVideo.tsx": 1,
   "src/components/assistant/AssistantAnswers.tsx": 11,
   "src/components/assistant/AssistantCards.tsx": 8,
   "src/components/assistant/AssistantConversation.tsx": 3,
