@@ -45,6 +45,8 @@ const NOT_PRICED_ANCHOR = "not-priced";
 export function CashflowView({
   rows,
   clinicBasis,
+  utilityEstimated = "",
+  utilityTyped = "",
   fixedMonthly,
   income = null,
   incomeError = false,
@@ -64,6 +66,9 @@ export function CashflowView({
   from: string;
   to: string;
   /** How the clinic line was worked out, for the explanation under the table. */
+  /** The utilities estimated from bills, and those a typed line stands in for, as names. */
+  utilityEstimated?: string;
+  utilityTyped?: string;
   clinicBasis: ClinicForecastBasis;
   /** Recorded gifts, past months only; null when this login may not read donations, so nothing about income is drawn. */
   income?: IncomeHistory | null;
@@ -410,6 +415,10 @@ export function CashflowView({
               .
             </>
           )}
+        </p>
+        <p className="text-xs text-muted">
+          {utilityEstimated ? c.utilityNote(utilityEstimated) : utilityTyped ? null : c.utilityNone}
+          {utilityTyped ? ` ${c.utilityTyped(utilityTyped)}` : null}
         </p>
         <p className="text-xs text-muted">{c.table.basisNote}</p>
       </section>

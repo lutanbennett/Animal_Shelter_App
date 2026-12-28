@@ -2475,7 +2475,7 @@ const manual: Manual = {
           activityLevel: "read",
           path: "Cashflow",
           intro:
-            "Food, medication, vaccinations, clinic visits and maintenance are each forecast on their own page in their own unit. This is the one page where they add up, in baht — together with the shelter's fixed monthly costs (rent, electricity, salaries and the like). With the View cashflow card you can read the page and change nothing.",
+            "Food, medication, vaccinations, clinic visits and maintenance are each forecast on their own page in their own unit. This is the one page where they add up, in baht — together with utilities, estimated from their own bills, and the shelter's fixed monthly costs (rent, salaries and the like). Each utility is its average a month over the last six complete months of bills, counted in the month a bill covers. To use your own figure for one, add it under Fixed outgoings and choose the utility it is for, so it is not counted twice. With the View cashflow card you can read the page and change nothing.",
           steps: [
             "Pick a window: Next 30 days or Next 90 days, or enter From and To dates for any period up to a year.",
             "The three cards are the window's total, the average month, and how many items still have no price. Below them, a stacked column — one column per month, one colour per category — and the table it is drawn from.",

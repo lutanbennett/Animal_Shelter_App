@@ -23,6 +23,8 @@ export const CASHFLOW_CATEGORIES = [
   "immunization",
   "clinic",
   "maintenance",
+  // Not from cashflow_forecast either: utility-forecast.ts, each utility's recent average from its bills.
+  "utilities",
   // Not from cashflow_forecast: the page folds fixed_outgoings (0114) in as
   // rows of this category (fixedOutgoingRows). Last, so the five original
   // series keep the adjacency their colours were checked in.
@@ -41,6 +43,7 @@ export const CATEGORY_FILL: Record<CashflowCategory, string> = {
   immunization: "var(--series-immunization)",
   clinic: "var(--series-clinic)",
   maintenance: "var(--series-maintenance)",
+  utilities: "var(--series-utilities)",
   fixed: "var(--series-fixed)",
 };
 
@@ -57,6 +60,7 @@ export const CATEGORY_PRICE_PATH: Record<CashflowCategory, string> = {
   // other site settings rather than per visit.
   clinic: "/admin/website",
   maintenance: "/maintenance",
+  utilities: "/bills/utilities",
   // A fixed line always has an amount, so this never shows as a gap; the
   // path is where the lines are edited.
   fixed: "/management/cashflow/fixed-outgoings",

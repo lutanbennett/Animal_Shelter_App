@@ -16,6 +16,8 @@ import { incomeHistory, incomeWindow, type GiftRow } from "@/lib/management/cash
 import { CashflowView } from "./CashflowView";
 import { ForecastVsActual } from "./ForecastVsActual";
 import { allRowsResult } from "@/lib/bills/export";
+import { utilityForecast, type UtilityKind } from "@/lib/management/utility-forecast";
+import { labelOr } from "@/lib/i18n/labels";
 import { forecastVsActual, vsActualWindow, type ActualLine } from "@/lib/management/forecast-vs-actual";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
@@ -49,7 +51,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
 
   const supabase = await createClient();
   const today = todayIso();
-  const [forecast, clinicEstimate, clinicBooked, clinicHistory, fixed] = await Promise.all([
+  const [forecast, clinicEstimate, clinicBooked, clinicHistory, fixed, utilities] = await Promise.all([
     supabase.rpc("cashflow_forecast", { p_from: window.from, p_to: window.to }),
     // Shown under the table so it is obvious which figure the clinic row used
     // and where to change it.
@@ -77,9 +79,12 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
     // The named monthly costs (0114), folded in below as one more category.
     supabase
       .from("fixed_outgoings")
-      .select("id, label, labels, monthly_amount, note, active, starts_on, ends_on")
+      .select("id, label, labels, monthly_amount, note, active, starts_on, ends_on, bill_kind_id")
       .returns<FixedOutgoing[]>(),
+    // Each utility's recent average from its own bills (0654).
+    supabase.rpc("utility_forecast_kinds"),
   ]);
+  const utilityKinds = (utilities.data ?? []) as UtilityKind[];
 
   // Counted by the day, like every other category (fixedOutgoingRows).
   const fixedLines = fixed.data ?? [];
@@ -130,16 +135,23 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
     if (pastError) vsActualError = pastError;
     else
       vsActual = forecastVsActual(
-        [...((pastForecast.data ?? []) as CashflowRow[]), ...fixedOutgoingRows(fixedLines, win.from, win.to)],
+        [
+          ...((pastForecast.data ?? []) as CashflowRow[]),
+          ...utilityForecast(utilityKinds, fixedLines, win.from, win.to).rows,
+          ...fixedOutgoingRows(fixedLines, win.from, win.to),
+        ],
         billed.data ?? [],
         win,
       );
   }
+  const utility = utilityForecast(utilityKinds, fixedLines, window.from, window.to);
+  const kindNames = (kinds: UtilityKind[]) => kinds.map((k) => labelOr(k.labels, "label", locale, k.label)).join(", ");
   const rows = [
     // The RPC's own clinic rows (booked visits at the flat figure) are
     // superseded by clinic.rows.
     ...((forecast.data ?? []) as CashflowRow[]).filter((r) => r.category !== "clinic"),
     ...clinic.rows,
+    ...utility.rows,
     ...fixedOutgoingRows(fixedLines, window.from, window.to),
   ];
   const fixedMonthly = fixedLines
@@ -189,14 +201,16 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
         <ForecastWindowPicker from={customFrom} to={customTo} invalid={invalid} />
       </section>
 
-      {forecast.error || fixed.error || clinicBooked.error || clinicHistory.error ? (
+      {forecast.error || fixed.error || utilities.error || clinicBooked.error || clinicHistory.error ? (
         <p className="text-sm text-danger">
-          {c.couldntLoad}: {(forecast.error ?? fixed.error ?? clinicBooked.error ?? clinicHistory.error)?.message}
+          {c.couldntLoad}: {(forecast.error ?? fixed.error ?? utilities.error ?? clinicBooked.error ?? clinicHistory.error)?.message}
         </p>
       ) : (
         <CashflowView
           rows={rows}
           clinicBasis={clinic.basis}
+          utilityEstimated={kindNames(utility.estimated)}
+          utilityTyped={kindNames(utility.typed)}
           income={income}
           incomeError={incomeError}
           fixedMonthly={fixedLines.some((l) => l.active) ? fixedMonthly : null}
@@ -212,6 +226,7 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
             immunization: can(perms, "reference.types"),
             clinic: can(perms, "website.content", "edit"),
             maintenance: can(perms, "maintenance.jobs", "edit"),
+            utilities: can(perms, "bills.all"),
             fixed: can(perms, "reports.cashflow", "edit"),
           }}
         />

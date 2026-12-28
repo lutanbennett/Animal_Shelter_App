@@ -6370,7 +6370,11 @@ const en = {
       fixedOutgoingsLink: "Edit fixed outgoings",
       fixedNote: (amount: string) =>
         `Fixed outgoings (${amount} a month while active) are counted by the day: a window covering half a month carries half of each line.`,
-      fixedNoteNone: "No fixed outgoings are listed yet, so rent, utilities and salaries are not in these figures.",
+      fixedNoteNone: "No fixed outgoings are listed yet, so rent, salaries and other costs with no bill are not in these figures.",
+      utilityNote: (names: string) =>
+        `Utilities are estimated from their own bills (${names}): the average a month over the last six complete months, counted by the day.`,
+      utilityNone: "No utility bills in the last six complete months, so utilities are only in these figures if listed under Fixed outgoings.",
+      utilityTyped: (names: string) => `A fixed outgoing stands in for ${names}, so the bill average is left out while it applies.`,
       couldntLoad: "Couldn't load the forecast",
       empty: "Nothing falls in this window.",
       window: {
@@ -6382,6 +6386,7 @@ const en = {
         immunization: "Vaccinations",
         clinic: "Clinic visits",
         maintenance: "Maintenance",
+        utilities: "Utilities",
         fixed: "Fixed outgoings",
       },
       basis: {
@@ -6499,6 +6504,9 @@ const en = {
           "Leave both blank for a cost that applies every month. When an amount changes, end this line and add a new one starting the next month — the old figure stays in the past months.",
         note: "Note (optional)",
         active: "Counts in the forecast",
+        utility: "Utility this line is for",
+        utilityNone: "Not a utility",
+        utilityHint: "Utilities are already estimated from their bills. Choose one here to use your figure instead, so it is not counted twice.",
       },
       errors: {
         labelRequired: "Give the cost a name.",
