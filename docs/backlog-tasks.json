@@ -2819,7 +2819,8 @@
    "text": "Check /access-requested and /account/home-screen-icons",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes. What to check is in the item."
+   "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes. What to check is in the item.",
+   "done": "2026-12-28"
   },
   {
    "id": "t3",

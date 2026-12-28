@@ -1,0 +1,55 @@
+# Page check: /access-requested (pgchk.t2)
+
+Checked 2026-12-28 on `claude/pgchk-access` (main at 5650e9276; the page's files are unchanged by that merge).
+Screenshots: `.local/page-checks/access-requested/` (not in the repository). Sizing: `next dev` on this PC, dev database.
+Two states were seen: a login with no role anywhere ("no role"), and a login with a role at another shelter only
+("elsewhere"). Not seen: access ended (role archived) and "You have asked to join" (needs the button pressed, a write).
+
+## Sizing
+| | 375 phone | 768 iPad upright | 1024 iPad sideways | 1440 PC |
+|---|---|---|---|---|
+| Sideways scroll, English / Thai | none / none | none / none | none / none | none / none |
+| Buttons under 44 px | email link 18 px high | EN, Thai, Lao 36 px high; email link 18 | EN, Thai, Lao 36 px high; email link 18 | n/a |
+| Seen by eye | fits one screen, clear | a narrow column, clear | a narrow column, clear | small column in a large empty page |
+
+`check-phone-width.mjs` cannot reach this page (its logins all hold a role), so overflow and tap sizes came from a
+throwaway script measuring every button and link, in both states. Lao was not looked at.
+
+## Card gating
+| Control | Activity its action asks | Drawn for a read-only card? |
+|---|---|---|
+| Ask to join this shelter | none: a signed-in login with no role here (`actions.ts` checks `my_shelters()`) | not applicable, the page sends any login with a role here away |
+| Language switcher, email link, Sign out, Back to home page | none | not applicable |
+
+No card opens or gates this page. It is for logins that hold none.
+
+## Labels and both languages
+No English left in the Thai view apart from the email addresses. The strings come from the dictionary. `AskToJoin.tsx` has one
+hard-coded error: if the action throws, the person sees a red **"!"** and nothing else (from the code, not reproduced).
+
+## Timings
+Site: **test** (`test.lannacare.org`, a deployed build on the dev database). Login: no role (no card applies). Rounds: 3.
+Machine load: CPU 9%, 0 builds.
+
+| Load | first byte | server done | first paint | usable (median / worst) | jump | HTML KB / all KB |
+|---|---|---|---|---|---|---|
+| the page | 5432 | 5435 | 6756 | 7646 / 16461 | 0 (one round 0.031) | 22 / 901 |
+
+Times in milliseconds. The server's first byte was 3.3, 5.4 and 13.3 s: slow and uneven for a page with four lines of
+text. The cause was not looked into. A run while other streams were building (CPU 100%) gave 4.2 to 4.9 s first byte.
+
+## Feel
+- Something useful straight away: **no**. Nothing shows until the server answers, 3 to 13 s here.
+- Page jumps: hardly (0 to 0.031).
+- A press responds: not pressed (it writes a row). From the code, the button greys and reads "Asking..." at once.
+
+## Suggested changes (for t125, not built)
+1. **A login with no role anywhere is told two opposite things.** The page says "You have asked for access ... your account
+   now shows on this shelter's list", and directly below offers **"Ask to join this shelter"**. The page's own notes say such a
+   login is already on the list. Show the button only for the "elsewhere" state. (UI)
+2. **Find out why the page takes 5 s or more to answer** on the test site, and compare with other pages before treating it as
+   this page's fault. (speed)
+3. **About 900 KB is downloaded** for a page of four lines; same finding as on the residents list. (speed)
+4. Replace the bare "!" error with the usual "something went wrong" words. (UI)
+5. Make the email link a full-height (44 px) target. (sizing)
+6. iPad: the language buttons are 36 px high, the same shared-component finding as on the residents list. (sizing)
