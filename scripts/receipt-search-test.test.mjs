@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pickSpread, score } from "./lib/receipt-test.mjs";
+import { pickProportional, pickSpread, score } from "./lib/receipt-test.mjs";
 
 const row = (attachment_id, supplier_id) => ({ attachment_id, supplier_id });
 
@@ -31,4 +31,14 @@ test("one sample per supplier: the one with most clues stands for it, never the 
   let excluded;
   await score({ list: [{ attachment_id: "f-a1" }], texts, bills, onePerSupplier: true, suggest: async (_q, o) => { excluded = o.excludeBillIds; return []; } });
   assert.deepEqual(excluded.sort(), ["a1", "a3"]);
+});
+
+test("pickProportional keeps each group's share and spreads over suppliers", () => {
+  const items = [];
+  for (let i = 0; i < 20; i++) items.push({ attachment_id: `p${i}`, supplier_id: `s${i % 4}`, group: "phone" });
+  for (let i = 0; i < 10; i++) items.push({ attachment_id: `n${i}`, supplier_id: `s${i % 2}`, group: "nameOnly" });
+  const got = pickProportional(items, 9, (id) => id);
+  assert.equal(got.filter((x) => x.group === "phone").length, 6);
+  assert.equal(got.filter((x) => x.group === "nameOnly").length, 3);
+  assert.equal(new Set(got.map((x) => x.supplier_id)).size, 4);
 });
