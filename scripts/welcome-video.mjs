@@ -9,8 +9,8 @@
 //
 // Options: --out <folder> (default: "CooperJaidee welcome video" on the Desktop), --stills <folder> (a picture at each caption).
 //
-// Output: welcome-video.mp4 and welcome-video.{en,th}.vtt. The video stays OUT of the repository (large); the two caption
-// files are also written to docs/onboarding/. The captions, the scene order and each scene's length are read from the
+// Output: welcome-video.mp4 and welcome-video.{en,th}.vtt. The video and the two caption
+// files are also written to public/onboarding/, which the app plays: commit them (about 13 MB of history each time). The captions, the scene order and each scene's length are read from the
 // script file, so the words are edited in one place.
 //
 // How it records, with no download and no new dependency: playwright-core's own recorder needs an ffmpeg fetched from
@@ -338,9 +338,11 @@ async function main() {
     await reset(); // the sample login does not outlive the recording
     await mkdir(out, { recursive: true });
     await writeFile(join(out, `welcome-video.${video.ext}`), bytes);
+    // The app plays the MP4 (src/components/WelcomeVideo.tsx); a browser that could only record WebM leaves the old one.
+    if (video.ext === "mp4") await writeFile(join(root, "public", "onboarding", "welcome-video.mp4"), bytes);
     for (const lang of ["en", "th"]) {
       await writeFile(join(out, `welcome-video.${lang}.vtt`), vtt(cues, lang));
-      await writeFile(join(root, "docs", "onboarding", `welcome-video.${lang}.vtt`), vtt(cues, lang));
+      await writeFile(join(root, "public", "onboarding", `welcome-video.${lang}.vtt`), vtt(cues, lang));
     }
     console.log(`wrote ${join(out, `welcome-video.${video.ext}`)} (${(bytes.length / 1e6).toFixed(1)} MB, ${Math.round((Date.now() - began) / 1000)} s)`);
   } catch (e) {
