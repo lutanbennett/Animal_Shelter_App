@@ -647,7 +647,7 @@
    "state": "lutan",
    "text": "Move the three Supabase projects (cooperjaidee09 was added to the Cloudflare account, which holds the Pi's tunnel, on 2026-12-26)",
    "since": "2026-12-09",
-   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md."
+   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md. ADDED 2026-12-28: Supabase counts two active Free projects per PERSON who is Owner or Administrator, across all organisations. cooperjaidee09 as Owner of both organisations would hold three, so do the test move (#sblog t3) first, and settle its role in UAT's organisation before inviting it there as Owner. Whether Supabase restricts existing projects in that case is not stated."
   },
   {
    "id": "t5",
@@ -3877,6 +3877,41 @@
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "cbcch.t6"
+  }
+ ],
+ "sblog": [
+  {
+   "id": "t1",
+   "text": "Find which checks cause the refused requests on test, and make them send far fewer without dropping any check",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "On the live system, stop asking for the units list for visitors who are not signed in, and stop re-reading the same shelter settings several times per page",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t3",
+   "text": "Move the test database into the organisation that holds UAT, so test's usage can never restrict the live system",
+   "state": "lutan",
+   "since": "2026-12-28",
+   "detail": "Lutan's idea, 2026-12-28. Same project reference, address and keys, and no downtime between two Free organisations (Supabase docs, read that day). THREE CONDITIONS: (1) Supabase refuses a Free to Free move while the source organisation is over its limit or in a grace period, so it may have to wait for t1 and a new billing month; the Transfer button says so. (2) One login must be Owner of the source and a member of the target: bennett1 invites bennett2 to UAT's organisation as DEVELOPER, which does not count towards the project limit. (3) A person may own or administer only two active Free projects in all, so nobody who is Owner or Administrator in UAT's organisation may also be one where production and test live before the move. Afterwards prove the test access token still works (migration status on test). UAT then shares its limit with test, so t1 is still needed."
+  },
+  {
+   "id": "t4",
+   "text": "Turn on the \"Errors Only\" log setting for the test project, if the Free plan allows it. The live system keeps its full logs",
+   "state": "lutan",
+   "since": "2026-12-28",
+   "detail": "Dashboard: enable the Log volume control feature preview, then Project Settings, Logs, Errors Only, Save changes. In beta; Free-plan availability is not stated. Saves only about a third on test today, because a refused request counts as an error."
+  },
+  {
+   "id": "t5",
+   "text": "Measure again after a week. Done when a full month is on course to stay under 1 GB in each organisation",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "sblog.t1"
   }
  ]
 }
