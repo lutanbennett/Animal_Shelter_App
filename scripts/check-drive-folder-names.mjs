@@ -9,8 +9,7 @@
  * Fails on (a) a folder helper called with a quoted name, and (b) a constant
  * named *_FOLDER or *_PATH, or FOLDER, given a quoted capitalised value,
  * outside the module. It does NOT see a name written inside a Drive query
- * string or request body (scripts/lib/backup-folder.mjs does that for
- * "Backups"), or one held in a differently named variable. Reads files only.
+ * string or request body, or one held in a differently named variable. Reads files only.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 

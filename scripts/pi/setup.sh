@@ -197,7 +197,7 @@ sudo dpkg-reconfigure -f noninteractive unattended-upgrades
 
 echo "== 7. Daily database backup (03:00 Bangkok time)"
 # Needs postgresql-client-17 and .env.deploy.production with BACKUP_AGE_RECIPIENT (docs/pi-hosting.md, Backups on this Pi).
-# Drive uses the backup's own BACKUP_GOOGLE_OAUTH_* token; the R2 copy runs when BACKUP_R2_* is in that file.
+# The off-site copy goes to Cloudflare R2: all four BACKUP_R2_* must be in that file or the job refuses.
 # Removes dumps older than 14 days, never the newest five, and nothing unless the day's upload succeeded.
 mkdir -p "$HOME/backups/lannacare" && chmod 700 "$HOME/backups" "$HOME/backups/lannacare"   # closed to the app user (own-user split)
 BACKUP_CRON="0 3 * * * cd $HOME/Animal_Shelter_App && node scripts/backup.mjs --env production --keep-days 14 --local-copy $HOME/backups/lannacare >> $HOME/backups/backup.log 2>&1"

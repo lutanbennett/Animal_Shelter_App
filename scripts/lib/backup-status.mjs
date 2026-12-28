@@ -2,12 +2,10 @@
 //
 // Same shape as the Pi's other two jobs (scripts/pi/drive-mirror.mjs, scripts/pi/spare-clone.sh):
 // {lastAttempt, lastSuccess, result, detail}, read by src/lib/status/pi-jobs.ts. The backup adds what its
-// tile shows: env, newest (the dump's name), newestAt and count (how many are kept in Drive).
+// tile shows: env, newest (the dump's name), newestAt and count (how many are kept in R2).
 //
-// WHY A FILE: the System status tile used to find the newest backup by looking in Drive, which needs the app
-// to be told the same Backups folder the job was told. The Pi's job is given BACKUP_DRIVE_FOLDER_ID; an app
-// given only GOOGLE_DRIVE_ROOT_FOLDER_ID looks somewhere else and reports no backups while 13 exist. The job
-// knows what it did, so it says so, and no second copy of a folder id has to be kept in step.
+// WHY A FILE: the job knows what it did, so it says so, and the Pi's tile needs no storage setting
+// (it once looked in a different Drive folder from the one the job uploaded to).
 //
 // A failed run keeps the last success (and its newest dump), so the tile ages it to red rather than forgetting.
 

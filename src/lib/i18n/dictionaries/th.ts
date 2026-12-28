@@ -3144,7 +3144,7 @@ const th: Dictionary = {
         backup: {
           title: "การสำรองข้อมูลรายวัน",
           ok: (v: { age: string | number; count: string | number; time: string | number }) =>
-            `สำรองล่าสุด ${v.time} (${v.age}) จากทั้งหมด ${v.count} ชุดใน Drive → Backups`,
+            `สำรองล่าสุด ${v.time} (${v.age}) จากทั้งหมด ${v.count} ชุดใน Cloudflare R2`,
           stale: (v: { age: string | number }) =>
             `สำรองล่าสุด ${v.age} — การสำรองรายวันไม่ทำงานตั้งแต่นั้น ตรวจดูงานสำรองข้อมูลบน Pi`,
           none: "ยังไม่มีการสำรองฐานข้อมูลนี้ มีเพียงฐานข้อมูล production ที่สำรองทุกวัน",
