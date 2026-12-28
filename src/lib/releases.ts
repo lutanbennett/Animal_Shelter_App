@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Photos: a large photo is now made smaller on your phone or computer before it uploads, so it sends faster and takes less storage. There is nothing to press. Photos of bills and medical paperwork, PDFs, videos and files added through the upload button in the header are sent exactly as they are.",
   { text: "Utilities: a meter reading is now filed under the month the bill covers, not the date it was paid, so a bill paid late no longer shows in the wrong month. A second reading for the same meter and month is refused with a message instead of replacing the first.", cards: ["bills"] },
 ];
 
