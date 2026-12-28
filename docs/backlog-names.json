@@ -391,5 +391,6 @@
   "onebx": "One search box in plain language",
   "voice": "Record a vet visit in Thai",
   "rsrcp": "Fix the README restore recipe",
-  "cbcch": "Chart blood test results"
+  "cbcch": "Chart blood test results",
+  "sblog": "Keep Supabase logs under limit"
 }
