@@ -2194,10 +2194,9 @@
   },
   {
    "id": "t13",
-   "text": "Match three petrol bills to payment slips again: 100 THB and 1,000 THB with no date, and 500 THB from July 2026. Their November 2026 slips were wrong",
-   "state": "lutan",
-   "since": "2026-12-27",
-   "detail": "REOPENED 2026-12-27. The two undated bills were dated from their matched slips, then Lutan looked at the receipts: \"we need to void these and start again the receipts are not from last month, they have aged\". UNDONE on production the same day, bills kept and not voided: the 100 THB (c67beb12-4508-4e13-800a-d1f41e689bc1) and 1,000 THB (30864bb1-1392-4dab-99fa-2304ceaf24fc) have no date again, the 500 THB (fa02ef8c-c4e5-418f-a14d-2c8a1b95765e) is back to July 2026 as its receipt prints 07/2569, and the three slips of 20, 21 and 26 November 2026 are off and unmatched. CLUES: the 100 was photographed among November 2025 receipts, the 1,000 among receipts of late 2024 to mid 2025. The v3 sheet still carries the wrong matches (961, 1024, 999): do not load those three from it."
+   "text": "Match three petrol bills to payment slips again: the 500 THB of July 2026 has its slip; the 100 THB and 1,000 THB have none that fits and stay undated (Lutan, 2026-12-28)",
+   "done": "2026-12-28",
+   "detail": "MOVED ON PRODUCTION 2026-12-28 with Lutan's yes, read back: the 500 THB slip of 6 July 2026 from bill 630 (5968b9e4) to 999 (fa02ef8c), and the 500 THB slip of 4 June 2026 from bill 602 (9366de14) to 628 (3553d9b6). Bills 602 and 630 now have no slip. THE V3 SHEET STILL NAMES 602 AND 630: blank those two MATCH cells, as well as 736 and 454, in a copy before any load-slip-matches.mjs --apply, or it files both slips there again. The 1,000 (30864bb1) prints Cash and predates the first 1,000 THB slip; the 100 (c67beb12) has no readable date and no free slip near its photo."
   },
   {
    "id": "t8",
