@@ -134,7 +134,7 @@ export const CLONE_SPEC: PiJobSpec = {
 };
 
 /**
- * The nightly backup (#bkloc). One failed night is amber, as the mirror: the dumps already in Drive are untouched,
+ * The nightly backup (#bkloc). One failed night is amber, as the mirror: the dumps already off-site are untouched,
  * and age turns it red if it keeps happening.
  */
 export const BACKUP_SPEC: PiJobSpec = {
@@ -169,7 +169,7 @@ export type PiJobFacts = {
    * Null for the clone, or a status file from before #mrmlt.
    */
   shelters: Record<string, MirrorShelter> | null;
-  /** THE BACKUP ONLY: the newest dump the job confirmed in Drive, when, and how many it keeps. Null otherwise. */
+  /** THE BACKUP ONLY: the newest dump the job confirmed off-site, when, and how many it keeps. Null otherwise. */
   backup: BackupReport | null;
   /** THE MIRROR ONLY: how full its disk is (#pigrw). Null or absent for the other jobs, and for an older status file. */
   disk?: MirrorDisk | null;

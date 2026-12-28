@@ -14,7 +14,8 @@ import { askPiAboutJob, BACKUP_SPEC, BACKUP_STATUS_NAME, CLONE_SPEC, MIRROR_DEST
 import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 import { type CredentialFacts, checkCredentialExpiry } from "./credentials";
-import { describeBackupFolder, resolveBackupFolder } from "../../../scripts/lib/backup-folder.mjs";
+import { dumpTime } from "../../../scripts/lib/backup-prune.mjs";
+import { r2Config, r2List } from "../../../scripts/lib/r2.mjs";
 
 /**
  * Settings → System status, the health half: one small function per tile,
@@ -273,8 +274,8 @@ export type BackupFacts = {
 
 /**
  * The newest dump scripts/backup.mjs uploaded for this environment:
- * Backups/lannacare-<env>-<timestamp>.dump.age (age-encrypted) under the Drive root. The Drive
- * file's own creation time is the record of the run, so nothing new had to
+ * lannacare-<env>-<timestamp>.dump.age (age-encrypted) in the R2 bucket. The
+ * timestamp in the name is the record of the run, so nothing new had to
  * be stored. Only production is backed up on a schedule
  * (the Pi's cron job, README "Backups"), so elsewhere "none yet" is grey.
  */
@@ -283,20 +284,18 @@ export async function checkBackup(): Promise<CheckOutcome<BackupFacts>> {
   const env = appEnv === "dev" ? "test" : appEnv;
   const scheduled = appEnv === "production";
   // #bkloc: on the Pi, the backup job's own status file is the answer, as for the mirror and the clone. It needs no
-  // folder setting, so the app can no longer look in a different Drive folder from the one the job uploads to.
+  // storage setting, so the app cannot look somewhere other than where the job uploads.
   if (scheduled && renderedBy() === "pi") {
     // The running user's home, from node:os imported only here: this branch runs only on the Pi, never on the Worker.
     const home = (await import("node:os")).homedir();
     const path = process.env.BACKUP_STATUS || (home ? `${home}/${BACKUP_STATUS_NAME}` : null);
     if (path) {
       const read = await readPiJob(BACKUP_SPEC, path, null);
-      // No Drive look as a second source on the Pi: the app signs in to Drive as the shelter's account and the backups
-      // sit in the backup account's folder, so that look cannot find them whatever folder id it is given (#bkloc, measured
-      // 2026-12-02). A missing file is "not reported yet" (a neutral state), never "none found".
+      // A missing file is "not reported yet" (a neutral state), never "none found".
       return backupOutcome(read, env);
     }
   }
-  return lookInDrive(env, scheduled);
+  return lookInR2(env, scheduled);
 }
 
 /** A judged status file, in the tile's own facts. A file without a newest dump keeps its state and error. */
@@ -308,45 +307,33 @@ export function backupOutcome(j: PiJobJudgement, env: string, now = Date.now()):
   return j.state === "ok" ? { state: "ok", facts } : { state: j.state, error: j.error, facts };
 }
 
-/** The old way, kept as the second source (off the Pi, and on it until the job has reported): look in Drive. */
-async function lookInDrive(env: string, scheduled: boolean): Promise<CheckOutcome<BackupFacts>> {
-  // BACKUP_DRIVE_FOLDER_ID, when set, is the Backups folder itself
-  // (scripts/backup.mjs uploads there), outside the photo tree.
-  const where = resolveBackupFolder(process.env);
-  const backupFolderId = where.folderId;
-  const rootId = where.rootId;
-  if (where.source === "none") return { state: "fail", error: "This machine was not told where backups are kept (neither BACKUP_DRIVE_FOLDER_ID nor GOOGLE_DRIVE_ROOT_FOLDER_ID is set), so it did not look. That is a settings fault, not a missing backup." };
+/** The second source, off the Pi: list the R2 bucket. */
+async function lookInR2(env: string, scheduled: boolean): Promise<CheckOutcome<BackupFacts>> {
+  let config: ReturnType<typeof r2Config>;
+  try {
+    config = r2Config(process.env);
+  } catch (e) {
+    return { state: "fail", error: e instanceof Error ? e.message : String(e) };
+  }
+  if (!config) {
+    return scheduled
+      ? { state: "fail", error: "This machine was not given the BACKUP_R2_* settings, so it did not look. That is a settings fault, not a missing backup." }
+      : { state: "off", facts: { env, newest: null, count: 0 } };
+  }
 
-  const drive = getDriveClient();
-  const folder = backupFolderId
-    ? { id: backupFolderId }
-    : (
-        await drive.listFiles({
-          q: `'${rootId}' in parents and name = 'Backups' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`,
-          fields: "files(id)",
-          pageSize: 1,
-        })
-      )[0];
-  const prefix = `lannacare-${env}-`;
-  const dumps = folder
-    ? (
-        await drive.listFiles({
-          q: `'${folder.id}' in parents and name contains '${prefix}' and trashed = false`,
-          fields: "files(id, name, createdTime)",
-          orderBy: "createdTime desc",
-          pageSize: 100,
-        })
-      ).filter((f) => f.name?.startsWith(prefix) && f.name.endsWith(".dump.age") && f.createdTime)
-    : [];
+  const dumps = (await r2List(config, `lannacare-${env}-`))
+    .map((o) => ({ name: o.key as string, at: dumpTime(o.key) as number | null }))
+    .filter((d): d is { name: string; at: number } => d.at !== null && d.name.endsWith(".dump.age"))
+    .sort((a, b) => b.at - a.at);
 
   const top = dumps[0];
   if (!top) {
     return scheduled
-      ? { state: "fail", error: `No backup of this database has been found. This machine looked in ${describeBackupFolder(where)}; if the backups are going somewhere else, BACKUP_DRIVE_FOLDER_ID is missing here.`, facts: { env, newest: null, count: 0 } }
+      ? { state: "fail", error: `No backup of this database has been found in the R2 bucket ${config.bucket}.`, facts: { env, newest: null, count: 0 } }
       : { state: "off", facts: { env, newest: null, count: 0 } };
   }
-  const ageDays = (Date.now() - Date.parse(top.createdTime!)) / 86_400_000;
-  const facts = { env, newest: { name: top.name!, createdAt: top.createdTime!, ageDays }, count: dumps.length };
+  const ageDays = (Date.now() - top.at) / 86_400_000;
+  const facts = { env, newest: { name: top.name, createdAt: new Date(top.at).toISOString(), ageDays }, count: dumps.length };
   if (!scheduled) return { state: "ok", facts };
   if (ageDays > BACKUP_FAIL_DAYS) {
     return { state: "fail", error: `The newest backup is ${Math.floor(ageDays)} days old; the daily backup has not run since then.`, facts };
