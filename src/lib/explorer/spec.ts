@@ -19,10 +19,16 @@ export const SUBJECTS = {
   hospital_stays: { activity: "resident.record", metrics: ["stays", "days"], dimensions: ["species", "sex", "status"] },
   weighings: { activity: "medical.weight", metrics: ["weighings"], dimensions: ["species", "sex", "size"] },
   blood_tests: { activity: "medical.blood_tests", metrics: ["tests"], dimensions: ["panel", "species", "doctor"] },
+  maintenance_jobs: { activity: "maintenance.jobs", metrics: ["raised", "completed"], dimensions: ["status", "place", "due"] },
+  shop_orders: { activity: "merch.manage", metrics: ["orders", "value"], dimensions: ["status", "region", "payment"] },
+  // Public reports name people and places: only these three short codes are ever grouped or listed (0650).
+  animal_reports: { activity: "animal_report.manage", metrics: ["reports"], dimensions: ["kind", "species", "status"] },
 } as const;
 
 export type Subject = keyof typeof SUBJECTS;
 export const SUBJECT_KEYS = Object.keys(SUBJECTS) as Subject[];
+/** The label key of a grouping: "kind" means a bill type under expenses but a report kind under animal reports. */
+export const dimensionKey = (subject: Subject, d: string) => (subject === "animal_reports" && d === "kind" ? "report_kind" : d);
 export const GRAINS = ["day", "week", "month", "year"] as const;
 export type Grain = (typeof GRAINS)[number];
 export const CHART_TYPES = ["bar", "line", "area", "donut", "table"] as const;
