@@ -3862,5 +3862,54 @@
    "since": "2026-12-28",
    "detail": "An area can come to him as soon as its pages are checked; it does not wait for the rest."
   }
+ ],
+ "onebx": [
+  {
+   "id": "t1",
+   "text": "Residents: remove the \"Scan a chip\" box and make the one search box say it takes a name, ID or chip. A scanner must still work",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "Bills: add the category filter, and one box for invoice number, supplier, animal, category or words on a line. Fold the other fields under \"More filters\"",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t3",
+   "text": "Turn a sentence into filters without AI, on bills first: dates, amounts, categories, suppliers and animals",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t2"
+  },
+  {
+   "id": "t4",
+   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Needs t1 as well as t3",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t3"
+  },
+  {
+   "id": "t5",
+   "text": "Test 40 real sentences in both languages and record how many are right",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t4"
+  },
+  {
+   "id": "t6",
+   "text": "Let AI read the sentences t3 and t4 cannot. Needs the assistant switched on in the live app (z04wr.t21) as well as t5",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "z04wr.t21"
+  },
+  {
+   "id": "t7",
+   "text": "Go through the other lists, such as donations, suppliers, contacts and enclosures, and bring Lutan the ones worth changing",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "onebx.t5"
+  }
  ]
 }
