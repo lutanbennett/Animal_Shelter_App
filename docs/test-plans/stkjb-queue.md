@@ -11,7 +11,7 @@
 | PR | not yet open at this commit |
 | Tested by / date | Claude, 2026-12-28 |
 | Carries a migration? | yes, `0653` |
-| Tested at SHA | TESTEDSHA |
+| Tested at SHA | 37ec8ee28 |
 
 ## 1. Scope and risk
 
@@ -22,11 +22,15 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — n/a: SYNCNOTE
+- [x] `node scripts/worktree.mjs sync`: merged `origin/main`; one conflict in `releases.ts`, resolved by keeping both notes, and the gates below were run after it
 - [x] `node scripts/gates.mjs` ends with all four gates `0`
 
 ```
-GATELINES
+=== gates: typecheck exited 0 after 178s
+=== gates: lint exited 0 after 209s
+=== gates: test exited 0 after 141s
+=== gates: build exited 0 after 185s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -76,7 +80,7 @@ GATELINES
 - [x] The nearest things still work: the clinics and worker tests (219 passing); the resident's visit list only reads these columns for scheduled visits to come, which are still marked
 - [ ] Any shared file touched checked from a second page — n/a: `releases.ts` gained one string
 - [x] Every fault leaves a test: `src/lib/clinics/calendar-locked-visits.test.mjs`
-- [ ] Nothing merged from `main` during `sync` was broken by this branch — n/a: CI runs the gates on the merged head
+- [x] Nothing merged from `main` during `sync` was broken by this branch: all four gates re-run on the merged head
 
 ## 7. Documentation
 
