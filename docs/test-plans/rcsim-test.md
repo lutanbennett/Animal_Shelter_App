@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` four exit codes all 0
 
 ```
-=== gates: typecheck exited 0 after 148s
-=== gates: lint exited 0 after 294s
-=== gates: test exited 0 after 252s
-=== gates: build exited 0 after 538s
+=== gates: typecheck exited 0 after 22s
+=== gates: lint exited 0 after 166s
+=== gates: test exited 0 after 120s
+=== gates: build exited 0 after 90s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
