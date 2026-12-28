@@ -5,7 +5,6 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { requirePermission } from "@/lib/permissions/require";
 import { chipFromSearch } from "@/lib/residents/microchip";
-import { ScanChipBox } from "./ScanChipBox";
 import { FocusSearch } from "./FocusSearch";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
@@ -265,7 +264,6 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         )}
       </div>
 
-      <ScanChipBox />
       {chipQuery && (
         <p className="flex flex-wrap items-center gap-3 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground">
           {t.residents.list.chipNotFound(chipQuery)}
