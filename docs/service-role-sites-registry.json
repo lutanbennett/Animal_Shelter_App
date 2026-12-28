@@ -27,6 +27,21 @@
       "reason": "Daily cron route (bearer = service-role key) that calls record_waiting_totals(), which stores each shelter's total open reviews; counts only, one failing shelter never stops the others."
     },
     {
+      "id": "src/lib/storage/recount.ts#runStorageRecount",
+      "classification": "cross-shelter",
+      "reason": "Cron job: reads every open shelter's id and when its storage was last counted, to pick whose turn it is. Run only by the bearer-keyed route."
+    },
+    {
+      "id": "src/lib/storage/recount.ts#countShelter",
+      "classification": "filtered",
+      "reason": "One shelter, picked above: its credentials row and size ledger by shelter_id, and its storage_counted_at by id."
+    },
+    {
+      "id": "worker/index.mjs#runStorageRecount",
+      "classification": "cross-shelter",
+      "reason": "Bearer-token call to the app's own /api/storage/recount route (recorded under sites). The Worker itself writes nothing."
+    },
+    {
       "id": "src/lib/drive-links/run.ts#runDriveLinkCheck",
       "classification": "cross-shelter",
       "reason": "Cron job: reads every open shelter's id and when it was last checked, to pick whose turn it is. Run only by the bearer-keyed route."
