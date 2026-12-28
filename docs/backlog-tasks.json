@@ -2660,10 +2660,46 @@
   },
   {
    "id": "t2",
-   "text": "Split the build into tasks from Lutan's six answers (all given 2026-12-27, in this task's detail), and write the answers into the design file",
+   "text": "Split the build into tasks from Lutan's six answers",
+   "done": "2026-12-28",
+   "detail": "ANSWERED BY LUTAN 2026-12-27, these outrank the recommendations in docs/decisions/2026-12-27-vet-module-design.md. (1) The vet card shows only animals that have visited that vet's clinic. (2) The vet keeps seeing the animal until it is deceased, adopted or not; no 90 days. (3) A vet's prescription goes straight into the medicine rounds, no approval. (4) Look only first; adding comes later. (5) No required two-step sign-in, same as ordinary staff; look at it again before vets can add records. (6) An animal whose only visit was cancelled is not shown. DECIDED 2026-12-28: no shared clinic list and no matching of clinics across shelters. Lutan: \"I'm not keen to be 'maintaining' a shelter's supplier names and details\". One list, not an area per clinic: \"just show the residents list as a single list no matter which clinic it is, we could have a flag on each record showing which clinic it's from\". Accepted with it: when a doctor leaves a clinic, each shelter removes them itself."
+  },
+  {
+   "id": "t3",
+   "text": "Let one vet login work at any number of shelters. Today a login can be linked to a doctor at only one shelter in the whole system. Remove that limit, so each shelter can link the same login to its own doctor entry. Within one shelter, a login is still only one doctor. This is a database change",
    "state": "buildable",
-   "since": "2026-12-27",
-   "detail": "ANSWERED BY LUTAN 2026-12-27, these outrank the recommendations in docs/decisions/2026-12-27-vet-module-design.md. (1) The vet card shows only animals that have visited that vet's clinic. (2) The vet keeps seeing the animal until it is deceased, adopted or not; no 90 days. (3) A vet's prescription goes straight into the medicine rounds, no approval. (4) Look only first; adding comes later. (5) No required two-step sign-in, same as ordinary staff; look at it again before vets can add records. (6) An animal whose only visit was cancelled is not shown."
+   "since": "2026-12-28",
+   "detail": "The limit is the unique index on doctors.user_id. Check everything that reads doctors.user_id for the assumption of one row. In the same PR, write Lutan's answers and the 2026-12-28 decision (both in t2's detail) into docs/decisions/2026-12-27-vet-module-design.md, which still shows the older recommendations."
+  },
+  {
+   "id": "t4",
+   "text": "The vet card. It shows a vet only the animals with a booked or completed visit at the clinic where they work, until the animal is deceased. They see basic details, temperament notes, medical history, and medical photos and reports. They don't see money, contacts or where the animal is kept. Only Admin can change which clinic a doctor with a login works at",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t3",
+   "detail": "An animal whose only visit was cancelled is not shown; an adopted animal still is. The card gives the access; the doctor link only picks the animals. Existing medical cards do not change. The card's description must say not to give a visiting vet a whole-shelter medical card as well. Design: sections 3 and 6 of docs/decisions/2026-12-27-vet-module-design.md, except the 90 days."
+  },
+  {
+   "id": "t5",
+   "text": "The vet's screen. One sign-in and one list of all their animals, from every shelter that has given them the card. Each animal appears once, showing its shelter and a flag for each of the vet's clinics it has visited. The list can be searched, and filtered by clinic or shelter. Clinics are never matched or merged across shelters, and each shelter's supplier details stay its own. Look only",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t4",
+   "detail": "A flag appears only for clinics where that vet works; visits to other clinics still show in the animal's medical history. The screen asks one shelter at a time and joins the answers, so no wall between shelters is lowered. Photos and files live in each shelter's own Drive, so their links must carry the shelter."
+  },
+  {
+   "id": "t6",
+   "text": "Test it with an invented vet at two test shelters that both use a clinic with the same name, where the vet also works at a second clinic. Check: they see the right animals and nothing else; an animal seen at both clinics appears once, with both flags; the same clinic name at two shelters is told apart by the shelter's name; taking the card away at one shelter removes only that shelter's animals",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t5"
+  },
+  {
+   "id": "t7",
+   "text": "Later: let vets add reports, results and prescriptions to visits at their own clinic. Prescriptions go straight into the medicine rounds. Look again at two-step sign-in first. On hold until vets are using the screen",
+   "state": "parked",
+   "since": "2026-12-28",
+   "blockedBy": "vtmod.t6"
   }
  ],
  "pdunt": [

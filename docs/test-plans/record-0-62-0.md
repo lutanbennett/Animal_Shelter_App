@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Feature | The `0.62.0` release record, the handover after it, and the two backlog tasks the release closed |
-| Backlog item | `#hdfls` t1 and `#lgcch` t8 |
+| Feature | The `0.62.0` release record, the handover after it, and the backlog task the release closed |
+| Backlog item | `#lgcch` t8 (`#hdfls` was closed by the Backlog session, on the same reading) |
 | Branch / worktree | `claude/record-0-62-0` @ `C:\Development\Animal_Shelter_cut-release-0-62-0` |
 | Dev server | not started — documents only |
 | PR | opened from this branch |
@@ -46,7 +46,7 @@
 
 ## 7. Documentation
 
-- [x] Backlog item ticked — `#hdfls`; `#lgcch` stays open on t7 and t5
+- [x] Backlog task ticked — `#lgcch` t8; the item stays open on t7 and t5
 - [ ] **Release notes.** — n/a: nobody using the app sees release paperwork
 - [x] Commit messages say why, not just what
 
