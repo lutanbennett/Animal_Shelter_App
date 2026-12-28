@@ -3956,5 +3956,55 @@
    "state": "buildable",
    "since": "2026-12-28"
   }
+ ],
+ "cbcch": [
+  {
+   "id": "t1",
+   "text": "Count the CBC reports and labs on the live system, and agree the standard list: red cells, haematocrit, haemoglobin, white cells and their types, platelets and the rest",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "Add the database table for the values. It can hold other panels, such as kidney and liver, later",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "cbcch.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Blood test form: boxes for the CBC values, with anything outside the range marked",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "cbcch.t2"
+  },
+  {
+   "id": "t4",
+   "text": "Make the blood work loader save every CBC value, not only the summary",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "cbcch.t2"
+  },
+  {
+   "id": "t5",
+   "text": "On each animal's page: a table with one column per test date, and a chart for any value with its normal range shaded",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "cbcch.t3"
+  },
+  {
+   "id": "t6",
+   "text": "Fill in the past reports, and have Lutan check a sample of 10 before the rest are saved. Needs t4 as well as t5",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "cbcch.t5"
+  },
+  {
+   "id": "t7",
+   "text": "Do the same for the chemistry panel, such as kidney and liver",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "cbcch.t6"
+  }
  ]
 }
