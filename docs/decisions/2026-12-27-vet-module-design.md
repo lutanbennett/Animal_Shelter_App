@@ -1,6 +1,25 @@
-# A vet and clinic screen that works across shelters: recommended design
+# A vet and clinic screen that works across shelters: the design
 
-`#vtmod` t1. A recommendation only. **Nothing is built and nothing changes until Lutan has been through it (t2).**
+`#vtmod` t1 wrote this as a recommendation. **Lutan answered it on 2026-12-27 and 2026-12-28 (below); those answers outrank
+anything further down that disagrees, and the disagreeing passages are marked SUPERSEDED in place.**
+
+## What Lutan decided
+
+**Answered 2026-12-27:**
+
+1. **The vet card shows only animals that have visited that vet's clinic** (question 1: A).
+2. **The vet keeps seeing the animal until it is deceased, adopted or not. There is no 90 days.**
+3. **A vet's prescription goes straight into the medicine rounds, with no approval.**
+4. **Look only first; adding comes later.**
+5. **No required two-step sign-in, same as ordinary staff.** Look at it again before vets can add records.
+6. **An animal whose only visit was cancelled is not shown.**
+
+**Decided 2026-12-28:** no shared clinic list and no matching of clinics across shelters. Lutan: *"I'm not keen to be
+'maintaining' a shelter's supplier names and details"*. One list, not an area per clinic: *"just show the residents list as a
+single list no matter which clinic it is, we could have a flag on each record showing which clinic it's from"*. Accepted with
+it: when a doctor leaves a clinic, each shelter removes them itself.
+
+**Built so far:** the database change in section 1 (`0651`, `#vtmod` t3): a doctor's login is unique per shelter.
 Table facts below were read on the **dev** database on 2026-12-27, not production.
 
 ## The short version
@@ -20,6 +39,7 @@ Table facts below were read on the **dev** database on 2026-12-27, not productio
   shelter has its own copy, and nothing says two copies are the same place or person.
 - **A doctor's login** is `doctors.user_id`, linked by a shelter's Admin in Settings → Security (`linkDoctor` in
   `src/app/admin/security/actions.ts`). The index `doctors_user_id_key` makes it unique across **all** shelters.
+  **SUPERSEDED 2026-12-28 (`0651`):** it is now `doctors_shelter_user_id_key`, one doctor per login **per shelter**.
 - **One login can already work at several shelters.** Its roles are kept per shelter (`user_roles.shelter_id`), and each
   request names one shelter (the `x-shelter-id` header). The database only returns that shelter's rows
   (`shelter_scope_*` policies). `my_shelters()` already works by asking one shelter at a time.
@@ -74,10 +94,11 @@ The whole medical history, including other clinics' entries, because half a hist
 cannot hide single columns of the animal record by permission alone, so the vet screen reads through its own function that
 returns only the left-hand column.
 
-**How long (recommended): from booking until 90 days after the last visit.** A new booking opens it again. See question 2.
+**SUPERSEDED 2026-12-27: there is no 90 days. The vet sees the animal until it is deceased, adopted or not.**
+~~How long (recommended): from booking until 90 days after the last visit. A new booking opens it again. See question 2.~~
 
-**Rejected:** for ever (the list only grows, and animals adopted years ago stay visible); only on the day of the visit (a
-vet needs to write up results and follow up).
+~~**Rejected:** for ever~~ (SUPERSEDED 2026-12-27: that is what Lutan chose, ending at death). **Rejected:** only on the day of
+the visit (a vet needs to write up results and follow up).
 
 ## 4. Look only, or add things?
 
@@ -87,7 +108,8 @@ vet needs to write up results and follow up).
 2. **Then, add** a report, a blood result, a procedure, a weight or a prescription **to a visit at their own clinic**. Never
    edit or delete what someone else wrote, and never touch the animal record itself. Every entry shows who added it.
 
-Note for step 2: a prescription added by a vet would go straight into the shelter's medicine rounds. See question 3.
+Step 2: **a prescription added by a vet goes straight into the shelter's medicine rounds, with no approval** (decided
+2026-12-27). Two-step sign-in is looked at again before step 2.
 
 **Rejected:** full medical editing (today's `record_vet_care` card): it covers every animal at the shelter.
 
@@ -135,6 +157,9 @@ role matters. A login without the card gets nothing, and the narrowing is part o
 
 ## Questions for Lutan
 
+**SUPERSEDED 2026-12-27: all six are answered, see "What Lutan decided" at the top. Where an answer differs from the
+recommendation here (questions 2 and 3), the answer wins.**
+
 1. **The card question above.** A, B or C? Recommended: **A**.
 2. **How long after a visit does a vet keep seeing the animal?** (a) 90 days; (b) 12 months, for yearly vaccinations and
    long-term illness; (c) for ever. Recommended: **a**.
@@ -147,7 +172,7 @@ role matters. A login without the card gets nothing, and the narrowing is part o
 
 ## For whoever builds it
 
-Rough order, not yet split into tasks (that is t2):
+Rough order; split into `#vtmod` t3 to t7 on 2026-12-28 (item 1 below is done):
 
 1. Doctor login unique per shelter rather than overall. Check every reader of `doctors.user_id` for the assumption of one row.
 2. The new activity, card, a "my patients" function and read rules. They add access beside the existing rules and change none.
