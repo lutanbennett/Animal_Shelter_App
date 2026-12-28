@@ -886,6 +886,12 @@ Skip step 2 and the Worker looks right while the button fails on the Pi. Never w
 or a command line. Which Cloudflare permission the token holds, and what to expect from a press:
 `docs/decisions/2026-11-29-shelter-address-no-deploy.md`.
 
+### The release that first carries R2-only backups (#wsadd t9): deploy the Worker with `--secrets`
+
+The Daily backup tile off the Pi now lists the R2 bucket, so the Worker needs the four `BACKUP_R2_*` values from
+`.env.deploy.production`: that one deploy adds `--secrets`. The Pi already has them. Afterwards
+`node scripts/check-backup-reach.mjs --env production` must say PASS.
+
 ### Worker, production — Lutan runs this
 
 ```bash

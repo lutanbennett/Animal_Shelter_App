@@ -136,7 +136,7 @@ updates. Re-runnable.
   own** `~/Animal_Shelter_App/.env.deploy.production` — not the Worker's
   secrets. So a value added on the dev machine and pushed with
   `deploy:prod -- --secrets` also needs the same line in the Pi's copy, then
-  `deploy-pi.sh`. The optional ones (`BACKUP_DRIVE_FOLDER_ID`,
+  `deploy-pi.sh`. The optional ones (
   `CLOUDFLARE_ANALYTICS_TOKEN`, `CLOUDFLARE_ZONE_ID`) are one list for both
   servers, `scripts/lib/optional-secrets.mjs`; `ORIGIN_KEY` is in the list too: the
   Pi checks it itself (`src/proxy.ts`). Until 2026-10-10 the Pi had its own shorter list, and the
@@ -525,23 +525,23 @@ Worker discovers the Pi is down takes about one to two seconds; the rest are fas
 
 The same box takes the daily database backup (README "Backups"): a cron job runs
 `scripts/backup.mjs --env production --keep-days 14 --local-copy ~/backups/lannacare` every
-day at 03:00, which uploads to Drive and removes dumps older than 14 days from Drive and
+day at 03:00, which uploads to Cloudflare R2 and removes dumps older than 14 days from R2 and
 the SSD, printing each one it removes. It never removes the newest five, and removes
-nothing at all on a run whose upload was not confirmed. `scripts/pi/setup.sh` (step 7)
+nothing at all on a run whose upload was not confirmed. All four `BACKUP_R2_*` must be in the Pi's
+`.env.deploy.production`, or the run stops before the dump (#wsadd t9, docs/decisions/2026-12-28-backups-r2-only.md;
+dumps already in Drive stay there). A `--shared-drive-token` still on the cron line is ignored.
+`scripts/pi/setup.sh` (step 7)
 installs the cron line. Needs `postgresql-client-17` (above) and `.env.deploy.production` with the public key and `SUPABASE_DB_URL` (no token; see below).
-
-When `BACKUP_R2_*` is in the Pi's `.env.deploy.production`, the same run also copies the dump to
-Cloudflare R2 (README "Backups").
 
 Holding a production dump on an internet-reachable render box means the old "no data
 on the Pi" rule no longer holds, so:
 
 - **The dumps are encrypted and the Pi cannot read them.** `backup.mjs` encrypts with the
   administrator's age *public* key (`BACKUP_AGE_RECIPIENT` in `.env.deploy.production`)
-  before the Drive upload and before the local copy, and never writes a plaintext file.
+  before the upload and before the local copy, and never writes a plaintext file.
   The private key is in Lutan's password manager and is never on the Pi, so a read of
   `~/backups` by a compromised app gives ciphertext only. It refuses to run with no key.
-  The session tables are left out of the dump and the Drive link is no longer logged.
+  The session tables are left out of the dump and no link is logged.
   **Setup on the Pi:** add the `BACKUP_AGE_RECIPIENT=age1…` line, `git pull && npm ci`
   (adds `age-encryption`), then run `node scripts/backup.mjs --env production --local-copy ~/backups/lannacare`
   once by hand. Then handle what predates encryption: **delete the plaintext
@@ -549,25 +549,6 @@ on the Pi" rule no longer holds, so:
   or truncate `~/backups/backup.log`**, which holds a live Drive link for every earlier
   week (`: > ~/backups/backup.log`). Assume those links are exposed until the Drive
   folder is re-shared (README "Backups").
-- **The backup has its own Google token, kept only on the Pi.** `backup.mjs` reads
-  `BACKUP_GOOGLE_OAUTH_CLIENT_ID`, `_CLIENT_SECRET` and `_REFRESH_TOKEN` from
-  `.env.deploy.production`, so the token the app uses for photos (on the Worker, the Pi and the
-  laptop) cannot also trash or empty the backups. Without them the script stops before the dump
-  with a plain message; it never quietly uses the app's token. `--shared-drive-token` is the
-  explicit, warned-about way back to the shared token.
-  **Interim, decided by Lutan 2026-10-13: the Pi's cron line carries `--shared-drive-token`** (live crontab edited by hand 2026-10-13, previous one saved at `~/backups/crontab.before-2026-10-13.bak`; it is inert on the pre-#600 code and takes effect on the next pull, so nobody needs to redo it), so
-  backups keep running on the app's token and the warning shows in `backup.log`. The identities
-  are NOT separate yet: the app's token can still delete backups. The split waits for production's
-  own Google account (backlog: *Give production its own Drive tree*), after which
-  `lannaanimalfoundationbwm` becomes the shelter's spare. **When that happens (guided, one step at a time):**
-  1. **Reuse the existing Desktop client** "Lanna Care Drive Access" in Lanna Care - Dev; do **not**
-     create a new project or client (a new one starts in Testing and its tokens die after 7 days).
-  2. Have a **different** Google account consent to that client with `scripts/google-oauth-setup.mjs`.
-     The consenting account is the separation; a folder inside one account cannot be hidden from that account's own token.
-  3. On the Pi, add `BACKUP_GOOGLE_OAUTH_CLIENT_ID`, `_CLIENT_SECRET`, `_REFRESH_TOKEN` and a
-     `BACKUP_DRIVE_FOLDER_ID` (a folder in the *new* account's Drive) to `.env.deploy.production`.
-  **Superseded 2026-11-19:** the backup gets its own Google client, not a second account on the shared one (`docs/decisions/2026-11-19-backups-own-client.md`). Mint with `node --env-file=.env.local scripts/google-oauth-setup.mjs --backup` (reads `BACKUP_GOOGLE_OAUTH_CLIENT_ID`/`_SECRET`, prints `BACKUP_GOOGLE_OAUTH_REFRESH_TOKEN`). Once all three are in `.env.deploy.production`, **drop `--shared-drive-token` from the cron line**. If any is missing afterwards, `backup.mjs` stops before the dump with a message naming the missing names; it does not fall back to the app's token silently. The older steps, kept for the record:
-  4. Remove `--shared-drive-token` from the cron line, run one backup by hand, check the file lands in the new folder and the warning is gone.
 - The Tunnel is outbound-only and `next start` listens on `127.0.0.1` only, so nothing
   is exposed to the internet directly. The exposure is a compromised app, not an open port.
 - The dump folder is `0700` and each dump `0600`, outside the repo (`backup.mjs` refuses a
@@ -575,7 +556,7 @@ on the Pi" rule no longer holds, so:
 - **Was a known limit (closed 2026-10-22):** the app service and the backup ran as the same user, so a compromised
   app process could read the dumps and the env files anyway. Splitting the app onto its
   own user is now done (2026-10-22), see "Moving the app to its own user".
-- **Drive stays the off-site copy.** The Pi is in the same house as the origin it
+- **R2 is the off-site copy.** The Pi is in the same house as the origin it
   protects; a flood or theft takes both.
 
 ## Spare boot drive (USB SSD)

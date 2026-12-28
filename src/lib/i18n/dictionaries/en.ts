@@ -1514,6 +1514,7 @@ const en = {
       hostChecking: "Checking…",
       hostAnswers: "Answers",
       hostSilent: "Does not answer yet",
+      hostNotChecked: "Not checked",
       hostOutstanding: "Saving an address only records which shelter it belongs to. To make it answer, press \"Attach now\" beside it: no deploy or developer is needed. A shelter's own domain must first have its nameservers pointed at us (the shelter's registrar contact, onboarding Step 2). A reply, even the under-construction page, counts as answering.",
       siteTitle: "Public website",
       siteState: { open: "open to visitors", locked: "under construction", off: "switched off" },
@@ -1529,6 +1530,7 @@ const en = {
       stateClosed: "Closed",
       stateBroken: "Something is broken",
       stateSetup: "Still being set up",
+      stateUnchecked: "Website not checked",
       stateReady: "Ready",
       brokenDrive: "Google Drive was connected and has stopped working.",
       brokenCalendar: "Google Calendar was connected and has stopped working.",
@@ -3284,7 +3286,7 @@ const en = {
         backup: {
           title: "Daily backup",
           ok: (v: { age: string | number; count: string | number; time: string | number }) =>
-            `Newest backup ${v.time} (${v.age}), one of ${v.count} kept in Drive → Backups.`,
+            `Newest backup ${v.time} (${v.age}), one of ${v.count} kept in Cloudflare R2.`,
           stale: (v: { age: string | number }) =>
             `The newest backup is ${v.age} — the daily backup has not run since then. Check the backup job on the Pi (docs/pi-hosting.md, Backups on this Pi).`,
           none: "No backups of this database yet. Only production is backed up every day.",
