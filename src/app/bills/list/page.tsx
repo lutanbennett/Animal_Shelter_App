@@ -121,16 +121,16 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
             <input type="number" min="0" step="0.01" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
           </label>
         ))}
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
           {b.filterSupplier}
-          <select name="supplier" defaultValue={fSupplier} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+          <select name="supplier" defaultValue={fSupplier} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="">{b.filterAnySupplier}</option>
             {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
           {b.filterAnimal}
-          <select name="animal" defaultValue={fAnimal} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+          <select name="animal" defaultValue={fAnimal} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
             <option value="">{b.filterAnyAnimal}</option>
             {residents.map((x) => <option key={x.id} value={x.id}>{localLabel(locale, x.name, x.thai_name)}</option>)}
           </select>

@@ -203,7 +203,7 @@ const bills: Record<string, string> = {
   "bills.general.noNameTick": "ບໍ່ມີຊື່ໃນໃບເສັດ",
   "bills.general.saveSupplier": "ບັນທຶກຜູ້ສະໜອງ",
   "bills.entry.title": "ໃບບິນທັງໝົດ",
-  "bills.entry.subtitle": "ທຸກໃບບິນ, ພ້ອມແຖວສຳລັບແຕ່ລະສິ່ງທີ່ມັນຈ່າຍ. ປ້ອນໜຶ່ງໃບຢູ່ນີ້, ຫຼື ປ່ຽນ ຫຼື ຍົກເລີກໜຶ່ງໃບຂ້າງລຸ່ມ.",
+  "bills.entry.subtitle": "ທຸກໃບບິນ, ໃບລະໜຶ່ງແຖວ. ເປີດໃບບິນເພື່ອເບິ່ງໃບຮັບເງິນ ຫຼື ແກ້ໄຂ.",
   "bills.entry.add": "ປ້ອນໃບບິນ",
   "bills.entry.finalise": "ບັນທຶກເປັນໃບບິນ",
   "bills.entry.change": "ປ່ຽນໃບບິນນີ້",
