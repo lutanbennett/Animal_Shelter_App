@@ -1993,9 +1993,9 @@
   },
   {
    "id": "t7",
-   "text": "Copy the current .env.deploy.production from the PC into two places: (1) the hardware USB beside the backup key, (2) a secure note in the iOS password manager, named 'CooperJaidee production deploy settings'. His hands: the file holds live secrets and no session reads or copies its values. Then note the date here so a later copy can be told stale from current; re-copy whenever a production key changes (t6 is the same problem on the Pi).",
-   "state": "lutan",
-   "since": "2026-12-19"
+   "text": "Copy .env.deploy.production to the hardware USB beside the backup key and into the iOS password manager as 'CooperJaidee production deploy settings'",
+   "done": "2026-12-28",
+   "detail": "Lutan saved both copies on 2026-12-28 (his word; no session read the file). They match the PC's file last changed 2026-12-18 08:46, 94 lines. If that file's date is later than this, both copies are stale: copy again whenever a production key changes."
   },
   {
    "id": "t8",
