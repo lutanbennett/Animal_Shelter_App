@@ -25,7 +25,15 @@
 - [x] `node scripts/gates.mjs` ends with four exit codes, pasted below
 
 ```
-GATES_HERE
+=== gates: typecheck — npm run typecheck
+=== gates: typecheck exited 0 after 21s
+=== gates: lint — npm run lint
+=== gates: lint exited 0 after 147s
+=== gates: test — npm test
+=== gates: test exited 0 after 127s
+=== gates: build — npm run build
+=== gates: build exited 0 after 102s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet, the PR does not exist at this commit
@@ -39,6 +47,7 @@ GATES_HERE
 - [x] A second run with everything in place writes nothing — the real script run twice here: file times unchanged, same id `e4792be432db` as the build
 - [x] A missing or damaged file is written again — `scripts/write-content.test.mjs`
 - [x] A build that cannot write still fails — same test file
+- [x] The fixed version starts in a folder it cannot write to, on the Pi — a throwaway copy of the failed UAT build with this fix, mounted read-only (`touch` refused), port 3099: `Ready in 176ms`, and it answered. The copy was removed
 - [ ] UAT's own service starts on the Pi — pending: UAT's Pi build after this merges, the first step of resuming the release
 
 ## 5. Cross-cutting
