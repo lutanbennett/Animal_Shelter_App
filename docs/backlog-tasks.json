@@ -1835,17 +1835,15 @@
   {
    "id": "t8",
    "text": "Deploy the small logo program to production (Lutan's hands; command in this task's detail), then time 10 first loads there with no saved copy. Done when all take under half a second",
-   "state": "lutan",
-   "since": "2026-12-26",
-   "detail": "The code is built and merged; on test 19 of 20 loads were under 0.5 s. || Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads."
+   "detail": "The code is built and merged; on test 19 of 20 loads were under 0.5 s. || Cloudflare's saved copies are per region and last about a day, so an email opened elsewhere can still get the slow path (0.65 to 2.8 seconds, measured on production 26 December 2026). Keep the picture in Cloudflare storage that every region can read, within the free allowance. Store it under the web address and the logo's version, so a replaced logo shows straight away and no shelter can get another's. If there is no stored copy, ask the app as now, then store the answer. Also correct the note in the program's settings (logo-worker/wrangler.jsonc) that names a deploy script that doesn't exist (scripts/deploy-logo.mjs). Added with Lutan's yes 2026-12-26. BUILT 2026-12-27 (docs/decisions/2026-12-27-logo-store.md) and on test: 19 of 20 loads from the permanent copy took under 0.5 s, the first took 0.52 s. What is left is Lutan's production deploy of the small program (from logo-worker: node ../node_modules/wrangler/bin/wrangler.js deploy --env production), then the 10 production loads. DONE 2026-12-28: Lutan deployed it. On production, with no saved copy: 2.46 s for the filling load, then ten at 0.21 to 0.35 s.",
+   "done": "2026-12-28"
   },
   {
    "id": "t7",
    "text": "After the release that carries it, open the release email and check that the logo appears at once",
    "state": "lutan",
    "since": "2026-12-26",
-   "detail": "LUTAN 2026-12-26: the shelter logo appeared instantly, but that was his mail program's saved copy: from a different machine it was still slow. The small Worker (t6) was not on production then. He deployed it to production the same day (UAT done too). Measured on production straight after: saved copy 0.24-0.46 s (10 loads, answered by logo-worker); first load with no saved copy 0.65-2.8 s (4 loads, answered by the app); CooperJaidee logo (/icon-192.png) 0.20-0.35 s, nothing to fix. Waits for t8, because a mail opened in a region with no recent copy still gets the slow first load.",
-   "blockedBy": "lgcch.t8"
+   "detail": "LUTAN 2026-12-26: the shelter logo appeared instantly, but that was his mail program's saved copy: from a different machine it was still slow. The small Worker (t6) was not on production then. He deployed it to production the same day (UAT done too). Measured on production straight after: saved copy 0.24-0.46 s (10 loads, answered by logo-worker); first load with no saved copy 0.65-2.8 s (4 loads, answered by the app); CooperJaidee logo (/icon-192.png) 0.20-0.35 s, nothing to fix. Waits for t8, because a mail opened in a region with no recent copy still gets the slow first load. READY 2026-12-28: the 0.62.0 email was sent after t8 landed, so it is the one to open."
   },
   {
    "id": "t5",
@@ -2666,21 +2664,6 @@
    "state": "buildable",
    "since": "2026-12-27",
    "detail": "ANSWERED BY LUTAN 2026-12-27, these outrank the recommendations in docs/decisions/2026-12-27-vet-module-design.md. (1) The vet card shows only animals that have visited that vet's clinic. (2) The vet keeps seeing the animal until it is deceased, adopted or not; no 90 days. (3) A vet's prescription goes straight into the medicine rounds, no approval. (4) Look only first; adding comes later. (5) No required two-step sign-in, same as ordinary staff; look at it again before vets can add records. (6) An animal whose only visit was cancelled is not shown."
-  }
- ],
- "hdfls": [
-  {
-   "id": "t2",
-   "text": "Show the held-documents job on System status and in the production check, so a real failure is seen",
-   "detail": "Add holding-drain to EXPECTED_WORKER_WRITERS in src/lib/status/scheduled-jobs.ts; both the page and check-production.mjs scheduled-writers read that list. Check how often it runs before choosing its stale limit. Done when both show its last result on production, which also settles t1.",
-   "done": "2026-12-27"
-  },
-  {
-   "id": "t1",
-   "text": "After the next production release, run node scripts/check-production.mjs scheduled-writers and close this if the held-documents job reads OK",
-   "state": "event",
-   "since": "2026-12-26",
-   "detail": "WAS the build itself, which is live since 0.61.1; the check that reads it (t2) ships with the next release. || Readable once the release carrying t2 is on production: run `node scripts/check-production.mjs scheduled-writers` and close t1 if holding-drain shows ok. || LIVE ON PRODUCTION SINCE 0.61.1 (2026-12-26): #2810, repaired by #2823. Still open because its result cannot be read until t2 is live. || runHoldingDrain() in worker/index.mjs, drainLine() and summariseStage() in worker/writer-runs.mjs. An unrecognised line still counts as a failure."
   }
  ],
  "pdunt": [

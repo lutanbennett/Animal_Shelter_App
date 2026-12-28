@@ -1,55 +1,55 @@
-# Release handover — after 0.61.1
+# Release handover — after 0.62.0
 
 > **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs
 
-This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-26-0-61-1.md` is what happened. **This replaces the `0.61.0` edition.** Figures are dated readings from 26 December: re-run before quoting.
+This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-28-0-62-0.md` is what happened. **This replaces the `0.61.1` edition.** Figures are dated readings from 28 December: re-run before quoting.
 
-## 1. READ THE WORKER'S SIZE FIRST
+## 1. BUILD UAT ON THE PI BEFORE PRODUCTION
 
-`0.61.1` was refused by Cloudflare mid-release because its source map passed 60 MiB. That is switched off now. **The Worker itself has a hard 64 MiB limit and is at 48.0**, up from 44.0 at `0.60.0`. Each release's log prints it as `Total Upload` (KiB; the limit is 65,536). Before a cut that adds a language or many screens, bundle without uploading, in about 15 seconds, once a build exists:
+`0.62.0` would not start on UAT: the app wrote files at start-up, and **UAT's service is the only one of the three that may not write to its own folder**. Test runs without that lock and passed. So UAT is the check, and production waits until UAT has started and draws its sign-in page in English, Thai and Lao (`.local/r0620/lang.mjs`, in the main checkout).
 
-`node node_modules/wrangler/bin/wrangler.js deploy --env test --dry-run --outdir .local/bundle --autoconfig false`
+**Rolling UAT back takes three things**, not the one line the script prints: `git reset --hard <old sha>`, the old `.next` back in place, and an **empty `.next/cache` folder**, because the service refuses to start without it and the deploy may have pruned it.
 
-**Deploy the test Worker before starting the Pi builds if the size has jumped.** Here the Pi was already live on the new release when the Worker was refused. That did no harm, but it left the two a version apart for about an hour and a half.
+**Never rehearse in the Pi's `/tmp`.** It is memory. Use a folder in the home directory.
 
-## 2. READ THE WORKER'S DIFF
+## 2. READ THE WORKER'S DIFF, AND ANYTHING RUN AT START-UP
 
-`git diff <last> HEAD -- worker/` took a minute and found a job that would have failed on every real run (#2810, fixed in #2823). Four green gates had missed it: **the repo's lint does not check for undefined names**, and `worker/index.mjs` cannot be imported by a test. Until that changes, read the diff.
+`git diff <last> HEAD -- worker/ next.config.ts`. The fault above was in a script `next.config.ts` runs, which no gate starts in a locked folder. The repo's lint still does not check for undefined names.
 
 ## 3. OPEN EVERY PAGE BEFORE YOU SHIP
 
-Headless Chrome signed in as Admin, on the release's own build, against dev data. 262 pages on `0.61.1`, none broken.
-
-- The script is in the main checkout, `.local/r0600/sweep.mjs.txt` (gitignored); a retest of only the failures is `.local/r0611/retest.mjs.txt`. It sends the `x-shelter-id` header, without which every list is empty and proves nothing.
-- Look for *couldn't load* in the text, not just the status code: a failed read answers 200.
-- **Run nothing else beside it.** Starting the gates mid-sweep gave 19 false failures. Never while CI is running either: both use the dev database.
-- Also drive each new thing with a login holding only its card: that is how the Bills-only gap in section 5 was found.
+- `.local/r0600/sweep.mjs.txt` (gitignored) in the main checkout, on the cut's own build. **It needs one repair before its next use:** each of its four tabs is reused, and one slow page puts that tab a page behind for the rest of the run (71 false failures). Open a new tab per page, as the retest did.
+- Look for *couldn't load* in the text, not just the status code. Run nothing else beside it, and never while CI runs.
+- `/platform` pages answer 404 on localhost by design, so the sweep does not cover them.
 - Making it a permanent script has been put to Lutan twice. Do not ask again.
 
-## 4. AFTER THE APPLY, ON ALL THREE DATABASES
+## 4. THE WORKER'S SIZE IS NO LONGER THE WORRY
 
-Run the strict tenancy lint, and read the range for `drop function` before the apply: a dropped and recreated function loses its owner, and CI does not catch it (`0634`, last release). Clean this time.
+23.2 of 64 MiB, from 48.0. `deploy.mjs` prints it, warns at 48 and stops at 56.
 
 ## 5. STILL OPEN
 
-- **A Bills-only login cannot open the Report explorer** (`routes.ts`, `/management/explorer`), nor can one holding only immunizations or prescriptions.
-- **`holding-drain` is recorded but watched by nothing**; `drive-links` has never reported itself on production.
-- **The small logo Worker (`#lgcch`) is on test only.** If the next release sends an email and it is not on production, the logo will be slow again. Production's is Lutan's.
-- **Cashflow is slow** and still not measured signed in on production. If someone reports it failing, start with its forecast.
-- **Origins has a card (`edit_origins`) that no role held** on 24 December. Not re-read.
-- **The shelter's public website is still off.** His setting, his call.
+- **With the Pi bypassed, about 1 in 4 signed-in requests on the Worker fail** (error 1102). Older than this release, found by #2854, **not filed: Lutan has not been asked**.
+- `drive-links` has never reported itself on production.
+- **Cashflow** still not measured signed in on production.
+- **A real Pi outage has not been tried** with the new "Offline, read only" notice.
+- Production's Pi service lacks the lock its committed unit file has. Since #2875 the app should start under it; not tried on production.
+- A logo Worker deploy rewrites `logo-worker/wrangler.jsonc` and leaves the main checkout dirty, which refuses every app deploy. Put the file back; the id is not needed.
+- **A note is owed at the next cut:** the shelter logo now loads quickly wherever an email is opened (`logo-store`, `lgcch-logo` in `docs/deferred-notes-settled.json`).
+- The shelter's public website is still off, and the product site is locked. Both his call.
 
 ## 6. GAPS IN TEST — ASKED FOR AGAIN
 
-Eleven plans in `0.61.1` are pending on a person or a later step, listed in the record; the 25 from `0.61.0` and 22 from `0.60.0` were not re-read. **No Lao speaker has read any Lao**, and it now covers all of Management and Admin.
+24 plans in `0.62.0` are pending on a person or a later step, listed in the record; those of `0.61.1`, `0.61.0` and `0.60.0` were not re-read. **No Lao speaker has read any Lao**, and it now covers every phrase.
 
 ## 7. SETTLED — DO NOT RE-DERIVE
 
 - `test-plan` is advisory, permanently; `audit` *skipped* is not a pass; merge on green on your own head commit.
 - Ask about the **email**; the version and `major` follow from the answer. "Minor, no email" is the last number.
-- A release mail skipped with `E_RECIPIENT_NOT_ALLOWED` is by decision: only Lutan's address is verified.
+- Three emails, one skipped with `E_RECIPIENT_NOT_ALLOWED`: by decision, only Lutan's address is verified.
 - `check-deployed-hosts.mjs` printing production sign-ups OFF and exiting 0 is correct.
-- One deploy can carry two releases: `deploy.mjs` announces every major release the live Worker has not had.
-- Deferred notes: write each answer in `docs/deferred-notes-settled.json` at the cut, or the next cut asks again.
+- A blocked Cloudflare `beacon.min.js` in the browser console is known (`2026-10-07-csp-enforced.md`).
+- Read `unreleased` for notes another PR has since made untrue. Correct them at the cut, and give `--verify` a `--base` holding exactly those corrections.
+- `pgrep -f` over ssh matches its own command line, so it always finds "another build".
 - After a refused upload, `--skip-build` on that environment's own build takes a minute instead of twelve.
 - Tell the Planner and Backlog sessions to hold merges before the cut, and tell them when it is clear.
