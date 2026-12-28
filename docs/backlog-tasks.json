@@ -181,10 +181,9 @@
   },
   {
    "id": "t3",
-   "state": "buildable",
-   "text": "Read the forecast-against-actual table on production and judge the flat vet estimate and the diet quantities, then decide whether a per-clinic visit average is worth building",
-   "since": "2026-12-26",
-   "detail": "THE WAIT IS OVER, READ ON PRODUCTION 2026-12-26: about 1,120 bills and 719 visits, 165 of the visits with a bill and a clinic, across 9 clinics. Only 3 clinics have three or more, and one has 149, so an average means something for that one only. On dev only 1 of 42 visits had both, which is why it was not built."
+   "text": "Judge the vet estimate and the diet quantities on production: keep one average across all clinics, no per-clinic average (Lutan, 2026-12-28)",
+   "done": "2026-12-28",
+   "detail": "Read from the database because the page's table times out (t4). 165 billed visits, 149 at one clinic. Food forecast 58,539 baht for 30 days, against food bills of 65,397 in September and 54,023 in October; whether November's bills are all loaded was not checked."
   }
  ],
  "ainav": [
@@ -3848,7 +3847,7 @@
    "id": "t1",
    "text": "Count the CBC reports on the live system and agree the standard list: 56 records counted, 15 values agreed, and every other printed value is saved too (Lutan, 2026-12-28)",
    "done": "2026-12-28",
-   "detail": "COUNT DONE 2026-12-28 (planner, production): 79 blood tests on 44 animals, 75 with results typed; by type CBC 56, Blood Chemistry Panel 12, UPCR 4, Urinary Analysis 3, Phenobarbital Level 2, Pancreatitis Test 1, Tick Borne Disease Panel 1. LEFT: agree the standard CBC list with Lutan."
+   "detail": "COUNT DONE 2026-12-28 (planner, production): 79 blood tests on 44 animals, 75 with results typed; by type CBC 56, Blood Chemistry Panel 12, UPCR 4, Urinary Analysis 3, Phenobarbital Level 2, Pancreatitis Test 1, Tick Borne Disease Panel 1. The standard list was agreed with Lutan the same day."
   },
   {
    "id": "t2",
