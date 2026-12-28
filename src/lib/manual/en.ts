@@ -209,7 +209,7 @@ const manual: Manual = {
             "Some logins also have a menu beside the home screen. It lists the same pages the tiles open.",
           steps: [
             "The menu is down the left on a computer, or behind the ☰ button at the top left on a phone (tap outside it to close). Each entry has the same icon as its tile, and the entry stays lit while you are on a page inside it.",
-            "The things you only need now and then sit at the bottom of the menu, under a dividing line: this manual, Release notes, Change password and, for a login that manages accounts, Security.",
+            "The things you only need now and then sit at the bottom of the menu, under a dividing line: this manual, Release notes, Change password, then Settings (if your cards open a Settings page) and, for a login that manages accounts, Security.",
           ],
           screenshot: {
             src: "/manual/nav-mobile.png",
@@ -1195,7 +1195,7 @@ const manual: Manual = {
           intro:
             "A photo filed by someone who may not publish waits here until you have looked at it. Nothing waiting is shown on the website.",
           steps: [
-            "Tap Photos to approve on your home screen. The number on it is how many photos are waiting. You can also reach it from a resident's Photos section, which says when that resident has photos waiting.",
+            "Tap Photos to approve on your home screen. The number on it is how many photos are waiting. You can also reach it from a resident's Photos section, which says when that resident has photos waiting. An Admin has no tile: choose Public face on the home screen, then Photos to approve.",
             "Each photo is shown large, with the resident's name and code, who added it and when. Look at the picture: is it the right animal, and is there anything in it the shelter would not want to show?",
             "Tap Approve to approve that one photo. It can then be shown on the website, and can be chosen as the resident's profile photo.",
             "To approve several at once, tick the box under each photo you have looked at, then tap the Approve button at the bottom. It asks you to confirm and names the residents. There is no tick-everything button on purpose.",
