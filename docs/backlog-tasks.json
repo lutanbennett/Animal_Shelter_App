@@ -3033,5 +3033,19 @@
    "since": "2026-12-28",
    "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
   }
+ ],
+ "unqsh": [
+  {
+   "id": "t1",
+   "text": "One schema PR: make the diet type name, the live community place name and the exchange-rate key unique per shelter, proved by a two-shelter harness",
+   "state": "buildable",
+   "since": "2026-12-28"
+  },
+  {
+   "id": "t2",
+   "text": "Say per shelter or all shelters for three rules: microchip number (recommended per shelter), merch order number (recommended leave), doctor login (recommended leave until #vtmod)",
+   "state": "buildable",
+   "since": "2026-12-28"
+  }
  ]
 }
