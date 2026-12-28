@@ -704,7 +704,8 @@
    "id": "t3",
    "text": "Point the local .env.deploy.production at the live root (Production (lanna)) so scripts stop reading the frozen source copy",
    "state": "buildable",
-   "since": "2026-12-10"
+   "since": "2026-12-10",
+   "detail": "STOPPED 2026-12-28 by the planner: GOOGLE_DRIVE_ROOT_FOLDER_ID is a Worker secret (runtime-config.mjs: where both, secret), so changing .env.deploy.production changes where PRODUCTION writes at the next --secrets deploy, which the next release needs. Not a local-only step; needs its own decision."
   },
   {
    "id": "t4",
@@ -1508,7 +1509,7 @@
    "state": "buildable",
    "since": "2026-12-21",
    "text": "After the release that carries 0592, measure on production that opening a picture is quicker: pg_stat_statements for drive_file_access, is_public_drive_file and can_see_drive_file",
-   "detail": "Method in docs/decisions/2026-12-21-picture-check-speed.md. Also worth a look for the planner: 4 Drive-file-id columns that neither function asks (listed in scripts/check-drive-file-access.mjs as NOT ESTABLISHED), and whether a list page could ask once for all its pictures."
+   "detail": "Method in docs/decisions/2026-12-21-picture-check-speed.md. Also worth a look for the planner: 4 Drive-file-id columns that neither function asks (listed in scripts/check-drive-file-access.mjs as NOT ESTABLISHED), and whether a list page could ask once for all its pictures. || READ 2026-12-28, INCONCLUSIVE: pg_stat_statements accumulates since 2026-11-14 and 0592 applied 2026-12-21, so before/after are mixed. drive_file_access shows two shapes: 1,082 calls mean 2,325 ms (max 7,977) and 136 calls mean 271 ms; is_public_drive_file 139-168 ms; can_see_drive_file 47 ms. Fits slow-before/fast-after but unproven; a clean reading needs a stats reset then a read days later."
   }
  ],
  "bbase": [
@@ -1862,28 +1863,6 @@
    "state": "event",
    "since": "2026-12-12",
    "detail": "READ ON PRODUCTION 2026-12-27: 26 on-site visits have no clinic, but 22 are September's and 4 came from a loader on 2 December; none was recorded by a person with the tick yet."
-  }
- ],
- "obvst": [
-  {
-   "id": "t1",
-   "since": "2026-12-14",
-   "text": "Establish feasibility, read-only: can the blood work loader create an on-site visit with a doctor's name and no clinic?",
-   "detail": "FEASIBILITY ONLY - HE ASKED TO UNDERSTAND IT, NOT TO HAVE IT. Four questions, each answerable by reading or by one harmless call, and none needing schema. (1) Does the endpoint the loader posts to accept visit.create WITHOUT a clinic id, with on_site true and a doctor_name? Read the route, then try it against DEV with a throwaway resident - never UAT or production. (2) Can a doctor's name be read off a real report reliably? The Blood Work inbox has real scans; sample a handful and say what proportion name a vet at all, because if it is low the field is asked for, not extracted. (3) What stops a phantom visit? The current rule exists because many real appointments are never recorded - so say what distinguishes 'no visit recorded because it happened on site' from 'no visit recorded because nobody typed it', and whether the honest default is to create one only when the report itself shows it was drawn at the shelter. (4) Does creating it need a card the loader's user holds? Every write is card-governed; name the activity the create asks. THEN WRITE IT UP AS A RECOMMENDATION WITH OPTIONS, not as a build: he has seen enough half-specified features tonight. Note that the SKILL.md rule is written to resist drift ('this holds even if the lessons file has a line about new visits'), so if the answer is yes, the rule is changed deliberately in the same breath, with the reason recorded - not quietly relaxed.",
-   "done": "2026-12-15"
-  },
-  {
-   "id": "t2",
-   "text": "One visit per real event, WHICHEVER ARRIVES FIRST: bill then blood work, or blood work then bill PROVED 2026-12-19 on dev in a rolled-back transaction, both orders, for the visit and the blood test: one visit and one test at the end of each (docs/decisions/2026-12-19-bills-make-blood-tests.md). t3 (the production measurement) is left.",
-   "detail": "HIS REQUIREMENT, 2026-12-14, AND HE CONFIRMED THE SAME DAY THAT IT IS SYMMETRIC: 'this could happen in either direction (blood work first then the bill or bill first then blood work)'. SO NEITHER SIDE IS THE SENIOR ONE. Whichever document reaches the app second attaches to the event the first one recorded; a design that only guards the order he happened to describe first is half a design. His words were: 'a bill is loaded that creates an appointment then two days later we get the bloodwork file, that file would need to attach itself to the visit already created not create a new one.' HALF OF IT IS ALREADY BUILT, IN BOTH DIRECTIONS, AND THAT IS THE STARTING POINT: the blood work loader's rule is 'one visit on the date or the day before: use it', so it prefers an existing visit over a new one, and #blimp.t34's bill-side rule already says 'no visit already there'. So neither side creates blindly. WHAT IS NOT ESTABLISHED IS WHETHER THE TWO WINDOWS MEET, and three ways they may not. (1) THE DATES ARE DIFFERENT DATES. A bill-created visit is stamped 11:00 on the BILL date, which is the invoice date; the blood work matches on the DRAW date off the report. A vet who invoices a few days later puts its visit outside the loader's two-day window, and a second visit is created for the same event - exactly what he is describing. Measure it before choosing a window: on the real receipts, how far apart are invoice date and draw date? (2) THE REVERSE ORDER. Blood work first creates an on-site visit with no clinic; the bill arrives later and t34 sees a visit already there - does it then skip, attaching its cost to a visit that names no clinic, or does it create its own? Either may be right, but it must be decided, not discovered. (3) DO NOT COLLAPSE TWO REAL VISITS. An on-site draw and a clinic appointment in the same week are two events, and a window wide enough to catch (1) is wide enough to merge them. Likely answer: match on the resident plus the draw date, widen only by evidence from (1), and where it is ambiguous ask rather than guess - the loader already asks when more than one visit fits the day. BLOCKED BY #blimp.t34 ONLY IN SEQUENCE: nothing creates a visit from a bill today (checked 2026-12-14 - the bills loader writes bills, lines and meter readings, and nothing else), so until t34 ships there is no duplicate to make and nothing to test against. T1 FOUND (2026-12-15, docs/decisions/2026-12-15-bloodwork-visit-check.md): a blood-work-created visit would carry no clinic and on_site true, so the reverse order (blood work first, then the bill) must decide whether the bill attaches to a clinic-less visit; the loader today cannot create one at all (it demands a clinic), so no duplicate is possible until its create is widened. BUILT 2026-12-19 (PR #2536): one shared rule in scripts/lib/visit-match.mjs used by both loaders; a bill now links that animal's visit-less blood tests. LEFT: prove both orders on dev in a rolled-back transaction (only unit tests cover the new SQL), and t3's measurement.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "since": "2026-12-19",
-   "text": "Run the read-only window query from docs/decisions/2026-12-19-one-visit-either-order.md on production, then widen or keep the windows",
-   "detail": "The rest is built and proved on dev in both orders (t2). This is the last piece: how far apart the invoice date and the blood draw date really are on production."
   }
  ],
  "rxcap": [
@@ -3868,7 +3847,8 @@
   {
    "id": "t1",
    "text": "Count the CBC reports on the live system and agree the standard list: 56 records counted, 15 values agreed, and every other printed value is saved too (Lutan, 2026-12-28)",
-   "done": "2026-12-28"
+   "done": "2026-12-28",
+   "detail": "COUNT DONE 2026-12-28 (planner, production): 79 blood tests on 44 animals, 75 with results typed; by type CBC 56, Blood Chemistry Panel 12, UPCR 4, Urinary Analysis 3, Phenobarbital Level 2, Pancreatitis Test 1, Tick Borne Disease Panel 1. LEFT: agree the standard CBC list with Lutan."
   },
   {
    "id": "t2",
