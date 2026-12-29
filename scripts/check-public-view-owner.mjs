@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { classifyUnlistedFunction, classifyUnlistedView } from "./lib/public-view-owner.mjs";
+import { classifyUnlistedFunction, classifyUnlistedView, probableCause } from "./lib/public-view-owner.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "pvo-"));
 const git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: dir, stdio: "pipe" });
@@ -70,6 +70,7 @@ try {
   git("update-ref", "-d", "refs/remotes/origin/main");
   expect("git cannot read origin/main: function fails", f("foreign_fn"), "own");
   expect("git cannot read origin/main: view fails", c("public_foreign_thing"), "own");
+  expect("git cannot read origin/main: the failure wording is empty, not a crash", probableCause("public_foreign_thing", dir), "");
   expect("not a git repository: fails", classifyUnlistedFunction("foreign_fn", tmpdir()).kind, "own");
   git("update-ref", "refs/remotes/origin/main", "main");
   git("update-ref", "-d", "refs/remotes/origin/claude/foreign-schema");

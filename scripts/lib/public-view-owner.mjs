@@ -118,7 +118,13 @@ const causes = new Map();
 
 export function probableCause(name, cwd = process.cwd()) {
   const key = `${cwd} ${name}`;
-  if (!causes.has(key)) causes.set(key, findCause(name, cwd));
+  if (!causes.has(key)) {
+    try {
+      causes.set(key, findCause(name, cwd));
+    } catch {
+      causes.set(key, ""); // no origin/main (a shallow checkout): word nothing, never stop the run
+    }
+  }
   return causes.get(key);
 }
 
