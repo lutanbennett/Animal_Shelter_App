@@ -9,7 +9,7 @@
 | PR | see GitHub |
 | Tested by / date | Claude, 2026-12-29 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 8483a159a |
 
 ## 1. Scope and risk
 
@@ -20,8 +20,16 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: not yet run
-- [ ] gates — pending: not yet run
+- [x] `node scripts/worktree.mjs sync` — merged; one conflict in `src/lib/releases.ts`, both notes kept
+- [x] `node scripts/gates.mjs`
+
+```
+=== gates: typecheck exited 0 after 68s
+=== gates: lint exited 0 after 109s
+=== gates: test exited 0 after 112s
+=== gates: build exited 0 after 208s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -61,7 +69,7 @@
 - [x] Blood Tests page with an existing chemistry test and attachment renders as before
 - [ ] Shared files from a second page — n/a: the only shared changes are new dictionary keys and one audit table entry, covered by check-audited-tables (ok)
 - [ ] Every fault leaves a test — n/a: a new feature, no fault fixed
-- [ ] Nothing from main broken — pending: CI on the merged head
+- [x] Nothing merged from `main` broke: gates run on the merged head; the loader's analyte names adopted and the save driven again with them
 
 ## 7. Documentation
 
