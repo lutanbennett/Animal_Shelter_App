@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { locales, localeFromAcceptLanguage, initialLocaleCookie, switcherLanguages } from "./locales.ts";
+import { locales, localeFromAcceptLanguage, initialLocaleCookie, switcherLanguages, offeredLocale } from "./locales.ts";
+import { languagePlace } from "../public-paths.ts";
 
 test("Thai only when it is the first preference", () => {
   assert.equal(localeFromAcceptLanguage("th"), "th");
@@ -48,4 +49,15 @@ test("the switcher draws only the languages offered there (#lngav)", () => {
   assert.deepEqual(switcherLanguages(["en", "th"], "en"), ["en", "th"]);
   assert.deepEqual(switcherLanguages(["en"], "en"), []);
   assert.deepEqual(switcherLanguages(["en"], "lo"), ["en"]);
+});
+
+test("a language switched off shows English; one still on is kept", () => {
+  assert.equal(offeredLocale("th", ["en"]), "en");
+  assert.equal(offeredLocale("th", ["en", "th"]), "th");
+  assert.equal(offeredLocale("en", ["en"]), "en");
+});
+
+test("public pages use the website list, login and the app use the app list", () => {
+  for (const p of ["/", "/adopt", "/th/adopt", "/r/AB12", "/e/1", "/adopter-update"]) assert.equal(languagePlace(p), "website", p);
+  for (const p of ["/login", "/my", "/residents", "/access-requested", "/thailand"]) assert.equal(languagePlace(p), "app", p);
 });

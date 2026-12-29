@@ -4,7 +4,7 @@ import { AppHeader } from "./AppHeader";
 import { NavPane } from "./NavPane";
 import { MobileNavProvider } from "./MobileNavContext";
 import { PublicPathGate } from "./PublicPathGate";
-import { getLocale } from "@/lib/i18n/get-locale";
+import { getChosenLocale, getLocale } from "@/lib/i18n/get-locale";
 import { getAppEnv } from "@/lib/app-env";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { THEME_METADATA_KEY, parseTheme, themeAttribute } from "@/lib/theme/themes";
@@ -98,7 +98,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Independent reads, started together (each is cached per request, so getT() on the page shares them).
-  const [locale, units, names, regionRead, languages] = await Promise.all([getLocale(), loadUnitList(), shelterNames(), shelterRegionOfRequest(), shelterLanguagesOfRequest()]);
+  const [locale, chosenLocale, units, names, regionRead, languages] = await Promise.all([getLocale(), getChosenLocale(), loadUnitList(), shelterNames(), shelterRegionOfRequest(), shelterLanguagesOfRequest()]);
   const region = proseRegion(regionRead);
   // The person's colour theme, from their own user_metadata, rendered into
   // the HTML so the first paint is already theirs (src/lib/theme/themes.ts).
@@ -125,7 +125,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: EARLY_SUBMIT_GUARD }} />
         <HydrationMark />
-        <I18nProvider locale={locale} units={units} shelterNames={names} region={region} languages={languages}>
+        <I18nProvider locale={chosenLocale} units={units} shelterNames={names} region={region} languages={languages}>
           <ConfirmProvider>
           <PhotoStorageProvider usable={storageUsable} holding={storageHolding} canConnect={canConnectStorage}>
           {/* Signed-in pages only, never the public website (#pirdo). */}

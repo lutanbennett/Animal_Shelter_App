@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "If a language is switched off for your shelter, anyone who had chosen it now sees English in the app and on the public website. Their choice is kept, and comes back if the language is switched on again.",
   { text: "The Languages box has left the Website page's Contact tab. CooperJaidee now sets which languages your app and website offer, so ask them if you want one added or removed.", cards: ["website"] },
   { text: "All bills has one search box for invoice number, supplier, animal, category or words on a line, and a category filter under More filters. Filtering by date finds month and year bills again.", cards: ["bills"] },
   "Pages with many pictures should load them faster for people who are signed in.",

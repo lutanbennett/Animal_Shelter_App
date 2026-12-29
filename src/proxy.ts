@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 import { originKeyRefuses } from "@/lib/origin-key";
-import { initialLocaleCookie, localeCookieName, localePathHeader } from "@/lib/i18n/locales";
+import { initialLocaleCookie, localeCookieName, localePathHeader, localePlaceHeader } from "@/lib/i18n/locales";
 import { foreignActionOrigin } from "@/lib/auth/action-origin";
 import { hostRedirect, platformRedirect, requestHost } from "@/lib/site-hosts";
-import { isPublicPage, pathLocale } from "@/lib/public-paths";
+import { isPublicPage, languagePlace, pathLocale } from "@/lib/public-paths";
 
 /**
  * The scheduled alert run (src/app/api/status/alerts/route.ts) has no
@@ -59,6 +59,8 @@ export default async function proxy(request: NextRequest) {
   // /th/<public page> is the Thai twin of <public page> (#t48xh slice A); null for anything else.
   const pathNamed = pathLocale(request.nextUrl.pathname);
   const thRest = pathNamed?.rest ?? null;
+  // Which of the shelter's two language lists this page is on (#lngav t3); overwrites anything the client sent.
+  request.headers.set(localePlaceHeader, languagePlace(request.nextUrl.pathname));
   // Which address serves what (src/lib/site-hosts.ts): public pages on the public
   // address, the staff app on the app address, each sending the visitor to the other.
   // Navigations only; a Server Action is a POST and is answered where it was sent.

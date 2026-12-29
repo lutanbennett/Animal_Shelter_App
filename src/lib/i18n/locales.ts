@@ -41,6 +41,20 @@ export function switcherLanguages(offered: readonly Locale[], current: Locale): 
   return offered.length < 2 && offered.includes(current) ? [] : [...offered];
 }
 
+/** Which of the shelter's two language lists a page draws from (0658). */
+export type LanguagePlace = "app" | "website";
+
+/** Set by the proxy (never by a client) to say which list the requested page belongs to; absent means the app. */
+export const localePlaceHeader = "x-locale-place";
+
+/**
+ * The language to show: the chosen one while its place offers it, otherwise English (#lngav t3). The choice itself is
+ * left alone (cookie, address), so switching the language back on brings the person back to it.
+ */
+export function offeredLocale(chosen: Locale, offered: readonly Locale[]): Locale {
+  return offered.includes(chosen) ? chosen : defaultLocale;
+}
+
 export function isLocale(value: string | undefined | null): value is Locale {
   return !!value && (locales as readonly string[]).includes(value);
 }
