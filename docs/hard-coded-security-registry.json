@@ -1095,6 +1095,16 @@
         "reason": "PADMIN list: is_product_admin() and aal2, outside the card system, same shape as product_admin_set_shelter_region. Writes one date that nothing reads to grant or deny. docs/decisions/2026-12-26-paid-until-schema.md"
       },
       {
+        "migration": "0658_shelter_app_website_languages.sql",
+        "item": "function public.product_admin_shelter_languages definer",
+        "reason": "PADMIN list: gated by is_product_admin(), outside the card system, same shape as product_admin_shelter_regions. Reads which language buttons each shelter shows. docs/decisions/2026-12-29-two-language-lists.md"
+      },
+      {
+        "migration": "0658_shelter_app_website_languages.sql",
+        "item": "function public.product_admin_set_shelter_languages definer",
+        "reason": "PADMIN list: is_product_admin() and aal2, outside the card system, same shape as product_admin_set_shelter_region. Writes only the language lists; grants nobody anything. docs/decisions/2026-12-29-two-language-lists.md"
+      },
+      {
         "migration": "0607_countries.sql",
         "item": "policy public.countries.countries_write",
         "reason": "Gated on is_product_admin() (0411), the platform console question, outside the card system. docs/decisions/2026-12-23-country-settings.md"

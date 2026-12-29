@@ -32,6 +32,15 @@ export function initialLocaleCookie(
   return asked === defaultLocale ? null : asked;
 }
 
+/**
+ * The buttons a language switcher draws, from the list its place offers (shelters.app_languages or website_languages,
+ * 0658). None when the only one offered is the language already showing; a person on a language since switched off
+ * keeps the way back.
+ */
+export function switcherLanguages(offered: readonly Locale[], current: Locale): Locale[] {
+  return offered.length < 2 && offered.includes(current) ? [] : [...offered];
+}
+
 export function isLocale(value: string | undefined | null): value is Locale {
   return !!value && (locales as readonly string[]).includes(value);
 }

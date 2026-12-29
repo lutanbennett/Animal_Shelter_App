@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { locales, localeFromAcceptLanguage, initialLocaleCookie } from "./locales.ts";
+import { locales, localeFromAcceptLanguage, initialLocaleCookie, switcherLanguages } from "./locales.ts";
 
 test("Thai only when it is the first preference", () => {
   assert.equal(localeFromAcceptLanguage("th"), "th");
@@ -42,4 +42,10 @@ test("hard constraint (#t48xh): a bare address from a Thai phone with no cookie 
   assert.equal(initialLocaleCookie(undefined, "th-TH,th;q=0.9,en;q=0.8"), "th");
   // and a visitor who chose English with the toggle keeps it
   assert.equal(initialLocaleCookie("en", "th-TH,th;q=0.9,en;q=0.8"), null);
+});
+
+test("the switcher draws only the languages offered there (#lngav)", () => {
+  assert.deepEqual(switcherLanguages(["en", "th"], "en"), ["en", "th"]);
+  assert.deepEqual(switcherLanguages(["en"], "en"), []);
+  assert.deepEqual(switcherLanguages(["en"], "lo"), ["en"]);
 });

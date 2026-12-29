@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { otherLanguageHref } from "@/lib/public-paths";
-import { localeCookie, type Locale } from "@/lib/i18n/locales";
+import { localeCookie, switcherLanguages, type Locale } from "@/lib/i18n/locales";
 
 const TONES = {
   app: {
@@ -38,7 +38,7 @@ export function LanguageSwitcher({
 }) {
   const style = TONES[tone];
   const { locale, languages } = useI18n();
-  const offered = languages[place];
+  const offered = switcherLanguages(languages[place], locale);
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -53,8 +53,7 @@ export function LanguageSwitcher({
     });
   }
 
-  // English alone needs no switcher. A person still on a language since switched off keeps the way back.
-  if (offered.length < 2 && offered.includes(locale)) return null;
+  if (offered.length === 0) return null;
 
   return (
     <div className={`flex items-center rounded-full border ${style.group}`}>
