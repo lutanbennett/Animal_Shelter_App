@@ -998,6 +998,7 @@ const en = {
       delete: "Delete copy",
       save: "Save layout",
       reset: "Reset to default",
+      resetConfirm: "Put your menu back to the default? Your own arrangement and copies will be lost.",
       saved: "Saved.",
       failed: "The layout could not be saved. Try again.",
     },

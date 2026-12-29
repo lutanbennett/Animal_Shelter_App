@@ -109,6 +109,7 @@ const app: Record<string, string> = {
   "account.navLayout.delete": "ລຶບສຳເນົາ",
   "account.navLayout.save": "ບັນທຶກການຈັດ",
   "account.navLayout.reset": "ກັບຄືນຄ່າເລີ່ມຕົ້ນ",
+  "account.navLayout.resetConfirm": "ຄືນເມນູເປັນຄ່າເລີ່ມຕົ້ນບໍ? ການຈັດວາງ ແລະ ສຳເນົາຂອງທ່ານຈະຫາຍໄປ.",
   "account.navLayout.saved": "ບັນທຶກແລ້ວ.",
   "account.navLayout.failed": "ບັນທຶກການຈັດບໍ່ໄດ້. ລອງໃໝ່.",
   "account.homeIcons.title": "ໄອຄອນໜ້າຈໍຫຼັກ",

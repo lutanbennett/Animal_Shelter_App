@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
+import { useConfirm } from "@/components/ConfirmProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { HubKey } from "@/lib/permissions/routes";
@@ -30,6 +31,7 @@ export function NavLayoutEditor({
   const { t } = useI18n();
   const n = t.account.navLayout;
   const save = useWriteCall();
+  const confirm = useConfirm();
   const router = useRouter();
   const [layout, setLayout] = useState<NavLayout>(initial);
   const [pending, start] = useTransition();
@@ -155,7 +157,8 @@ export function NavLayoutEditor({
         <button
           type="button"
           disabled={pending}
-          onClick={() => {
+          onClick={async () => {
+            if (!(await confirm({ body: n.resetConfirm, confirmLabel: n.reset }))) return;
             commit(EMPTY_LAYOUT);
             persist(EMPTY_LAYOUT);
           }}
