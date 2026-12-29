@@ -771,6 +771,10 @@ const rest: Record<string, string> = {
 };
 
 export const restFns: Record<string, (...a: never[]) => string> = {
+  "bloodTests.trend.more": (n: number) => `ເພີ່ມເຕີມ (${n})`,
+  "bloodTests.trend.chartFor": (name: string) => `ກຣາບຂອງ ${name}`,
+  "bloodTests.trend.normalRange": (range: string) => `ປົກກະຕິ: ${range}`,
+  "bloodTests.trend.latestRange": (date: string, range: string) => `ແຖບສີ: ຊ່ວງປົກກະຕິ. ລ່າສຸດ (${date}): ${range}.`,
   "appeals.shareText": (name: string) => `ກະລຸນາຊ່ວຍ ${name} ໃຫ້ໄດ້ຮັບການປິ່ນປົວທີ່ຕ້ອງການ.`,
   "appeals.shareFallback": (name: string, cost: string) => `ຊ່ວຍ ${name} ໃຫ້ໄດ້ຮັບການປິ່ນປົວ. ຄ່າໃຊ້ຈ່າຍ ${cost}.`,
   "appeals.meet": (name: string) => `ມາພົບ ${name}`,

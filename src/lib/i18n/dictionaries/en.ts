@@ -7958,6 +7958,17 @@ const en = {
       dropHere: "Drop images or PDFs here or tap to upload",
       hint: "You can select multiple files at once.",
     },
+    trend: {
+      heading: "Results over time",
+      hint: "Newest first. Tap a value to see its chart.",
+      value: "Value",
+      more: (n: number) => `More (${n})`,
+      chartFor: (name: string) => `Chart of ${name}`,
+      normalRange: (range: string) => `Normal: ${range}`,
+      latestRange: (date: string, range: string) => `Shaded: normal range. Latest (${date}): ${range}.`,
+      rangeVaries: "The range differs between reports.",
+      noRange: "No normal range was printed on these reports.",
+    },
     cbc: {
       heading: "CBC values",
       hint: "Type each value with the unit and normal range printed on this report. Leave anything you cannot read empty.",
