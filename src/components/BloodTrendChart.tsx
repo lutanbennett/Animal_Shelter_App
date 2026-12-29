@@ -9,6 +9,20 @@ const time = (date: string) => Date.parse(`${date}T00:00:00Z`);
 
 type Datum = { at: number; value: number; band: [number, number] | null; point: TrendPoint };
 
+/** Round numbers on the side axis, with room around the results and the range. */
+function yScale(min: number, max: number): { domain: [number, number]; ticks: number[] } {
+  const span = max - min || Math.abs(max) || 1;
+  const raw = span / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((n) => n >= raw)!;
+  const round = (n: number) => Number(n.toPrecision(12));
+  let low = Math.floor((min - span * 0.05) / step) * step;
+  if (min >= 0 && low < 0) low = 0;
+  const high = Math.ceil((max + span * 0.05) / step) * step;
+  const ticks = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => round(low + i * step));
+  return { domain: [round(low), round(high)], ticks };
+}
+
 /** An out-of-range result is a triangle, not only red. */
 function Dot({ cx, cy, payload, index }: { cx?: number; cy?: number; payload?: Datum; index?: number }) {
   if (cx === undefined || cy === undefined || !payload) return <g key={index} />;
@@ -34,10 +48,7 @@ export function BloodTrendChart({ line, label }: { line: TrendLine; label: strin
   const first = line.points[0];
   const flat = same && (first.range_low !== null || first.range_high !== null);
   const numbers = line.points.flatMap((p) => [p.value!, p.range_low, p.range_high]).filter((n): n is number => n !== null);
-  const min = Math.min(...numbers);
-  const max = Math.max(...numbers);
-  const pad = (max - min) * 0.1 || Math.abs(max) * 0.1 || 1;
-  const domain = [Math.max(min - pad, min < 0 ? min - pad : 0), max + pad].map((n) => Number(n.toPrecision(3)));
+  const { domain, ticks } = yScale(Math.min(...numbers), Math.max(...numbers));
   const day = (at: number) => formatDate(new Date(at).toISOString().slice(0, 10), locale);
   const shown = (p: TrendPoint) => `${p.qualifier ?? ""}${p.value} ${p.unit ?? ""}`.trim();
 
@@ -58,7 +69,7 @@ export function BloodTrendChart({ line, label }: { line: TrendLine; label: strin
               tickFormatter={day}
               tick={{ fontSize: 12 }}
             />
-            <YAxis domain={domain} allowDataOverflow tick={{ fontSize: 12 }} width={48} />
+            <YAxis domain={domain} ticks={ticks} allowDataOverflow tick={{ fontSize: 12 }} width={48} />
             {flat ? (
               <ReferenceArea
                 y1={first.range_low ?? domain[0]}
