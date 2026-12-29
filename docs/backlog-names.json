@@ -392,5 +392,6 @@
   "cbcch": "Chart blood test results",
   "sblog": "Keep Supabase logs under limit",
   "almut": "Choose who gets alert emails",
-  "polsh": "Polish as the next language"
+  "polsh": "Polish as the next language",
+  "pjmon": "Year and month on project folders"
 }
