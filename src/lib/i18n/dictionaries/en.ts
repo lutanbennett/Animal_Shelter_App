@@ -1002,6 +1002,8 @@ const en = {
       failed: "The layout could not be saved. Try again.",
     },
     homeIcons: {
+      /** An import page's icon, so it is not named like the list it imports into. */
+      importName: "Import {page}",
       title: "Home screen icons",
       intro: "Save the picture for your icon. Copy the page link to tell your shortcut which page to open.",
       driveLink: "Open the shared folder in Google Drive",

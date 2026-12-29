@@ -38,13 +38,16 @@ function iconInner(icon: RouteEntry["icon"]): string {
 
 type Page = { path: string; label: string; icon: RouteEntry["icon"] };
 
-function toIcons(pages: Iterable<Page>): CatalogueIcon[] {
+/** "Import contacts": the label is lower-cased for the middle of the phrase, which changes nothing in Thai or Lao. */
+const importName = (t: Dictionary, label: string) => t.account.homeIcons.importName.replace("{page}", label.toLocaleLowerCase());
+
+function toIcons(t: Dictionary, pages: Iterable<Page>): CatalogueIcon[] {
   const seen = new Set<string>();
   const out: CatalogueIcon[] = [];
   for (const p of pages) {
     if (seen.has(p.path)) continue;
     seen.add(p.path);
-    out.push({ path: p.path, label: p.label, inner: iconInner(p.icon) });
+    out.push({ path: p.path, label: p.path.startsWith("/admin/setup/import/") ? importName(t, p.label) : p.label, inner: iconInner(p.icon) });
   }
   return out;
 }
@@ -70,5 +73,5 @@ export function iconCatalogue(t: Dictionary, perms?: Permissions): CatalogueIcon
   const cards = perms ? Object.keys(CARDS).flatMap((key) => cardTile(key as CardKey, perms, t) ?? []).map((x) => ({ path: x.href, label: x.label, icon: x.icon })) : cardPages(t);
   const manual = manualTile(t);
   const always = [manual, releaseNotesTile(t), changePasswordTile(t)].map((x) => ({ path: x.href, label: x.label, icon: x.icon }));
-  return toIcons([...registry, ...cards, ...always]);
+  return toIcons(t, [...registry, ...cards, ...always]);
 }

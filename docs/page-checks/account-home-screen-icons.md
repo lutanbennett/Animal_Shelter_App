@@ -63,3 +63,4 @@ Times in milliseconds. The search box filters in the browser, with no new reques
 - *"Does copy address copy the page adress that the icon relates to or is it a link to the icon ? it's unclear"*: renamed **Copy page link**, printed address removed, one line of instruction.
 - *"Why do we give two size options"*: one button, **Save picture** (1024 px).
 - *"With that simplification can we reduce the size of the cards"*, then *"Yes, build it like that"*: 2 across on a phone, 4 on iPad, 6 on a wide PC, 44 px buttons.
+- Offered *"Import contacts"* naming for icons of import pages: *"Yes, rename them"*.
