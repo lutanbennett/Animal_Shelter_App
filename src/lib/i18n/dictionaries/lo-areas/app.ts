@@ -113,6 +113,8 @@ const app: Record<string, string> = {
   "account.navLayout.failed": "ບັນທຶກການຈັດບໍ່ໄດ້. ລອງໃໝ່.",
   "account.homeIcons.title": "ໄອຄອນໜ້າຈໍຫຼັກ",
   "account.homeIcons.importName": "ນຳເຂົ້າ{page}",
+  "account.homeIcons.manageName": "ຈັດການ{page}",
+  "account.homeIcons.allBills": "ບິນທັງໝົດ",
   "account.homeIcons.intro": "ບັນທຶກຮູບໄວ້ເປັນໄອຄອນ. ສຳເນົາລິ້ງໜ້າ ເພື່ອໃຫ້ທາງລັດຮູ້ວ່າຈະເປີດໜ້າໃດ.",
   "account.homeIcons.driveLink": "ເປີດໂຟນເດີແບ່ງປັນໃນ Google Drive",
   "account.homeIcons.driveHint": "ໂຟນເດີມີໄອຄອນຂອງທຸກບັດ, ທັງສອງຂະໜາດ. ອັບເດດທຸກເວີຊັນ.",

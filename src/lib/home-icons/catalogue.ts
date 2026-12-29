@@ -38,8 +38,17 @@ function iconInner(icon: RouteEntry["icon"]): string {
 
 type Page = { path: string; label: string; icon: RouteEntry["icon"] };
 
-/** "Import contacts": the label is lower-cased for the middle of the phrase, which changes nothing in Thai or Lao. */
-const importName = (t: Dictionary, label: string) => t.account.homeIcons.importName.replace("{page}", label.toLocaleLowerCase());
+/** The pages that would otherwise share a name with an everyday one. */
+const MANAGE_PAGES = new Set(["/management/contacts", "/management/suppliers", "/management/clinics", "/admin/enclosures"]);
+
+/** The page's own label, except where two icons would look the same. Lower-casing changes nothing in Thai or Lao. */
+function iconName(t: Dictionary, p: Page): string {
+  const h = t.account.homeIcons;
+  const within = (phrase: string) => phrase.replace("{page}", p.label.toLocaleLowerCase());
+  if (p.path.startsWith("/admin/setup/import/")) return within(h.importName);
+  if (MANAGE_PAGES.has(p.path)) return within(h.manageName);
+  return p.path === "/bills/list" ? h.allBills : p.label;
+}
 
 function toIcons(t: Dictionary, pages: Iterable<Page>): CatalogueIcon[] {
   const seen = new Set<string>();
@@ -47,7 +56,7 @@ function toIcons(t: Dictionary, pages: Iterable<Page>): CatalogueIcon[] {
   for (const p of pages) {
     if (seen.has(p.path)) continue;
     seen.add(p.path);
-    out.push({ path: p.path, label: p.path.startsWith("/admin/setup/import/") ? importName(t, p.label) : p.label, inner: iconInner(p.icon) });
+    out.push({ path: p.path, label: iconName(t, p), inner: iconInner(p.icon) });
   }
   return out;
 }

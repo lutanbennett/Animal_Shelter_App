@@ -64,3 +64,5 @@ Times in milliseconds. The search box filters in the browser, with no new reques
 - *"Why do we give two size options"*: one button, **Save picture** (1024 px).
 - *"With that simplification can we reduce the size of the cards"*, then *"Yes, build it like that"*: 2 across on a phone, 4 on iPad, 6 on a wide PC, 44 px buttons.
 - Offered *"Import contacts"* naming for icons of import pages: *"Yes, rename them"*.
+- Offered *"Manage contacts"* (and suppliers, clinics, enclosures) and *"All bills"* for the other repeated names: *"yes name them so"*.
+- He asked whether the page is limited to the login's own cards. It is; checked with a one-card login.

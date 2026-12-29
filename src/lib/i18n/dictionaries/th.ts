@@ -906,6 +906,9 @@ const th: Dictionary = {
     homeIcons: {
       /** An import page's icon, so it is not named like the list it imports into. */
       importName: "นำเข้า{page}",
+      /** The management twin of an everyday list, and the full bills list, so two icons never share a name. */
+      manageName: "จัดการ{page}",
+      allBills: "บิลทั้งหมด",
       title: "ไอคอนหน้าจอหลัก",
       intro: "บันทึกรูปภาพไว้ใช้เป็นไอคอน แล้วคัดลอกลิงก์หน้าเพื่อให้ทางลัดรู้ว่าต้องเปิดหน้าใด",
       driveLink: "เปิดโฟลเดอร์ที่แชร์ใน Google Drive",

@@ -1004,6 +1004,9 @@ const en = {
     homeIcons: {
       /** An import page's icon, so it is not named like the list it imports into. */
       importName: "Import {page}",
+      /** The management twin of an everyday list, and the full bills list, so two icons never share a name. */
+      manageName: "Manage {page}",
+      allBills: "All bills",
       title: "Home screen icons",
       intro: "Save the picture for your icon. Copy the page link to tell your shortcut which page to open.",
       driveLink: "Open the shared folder in Google Drive",
