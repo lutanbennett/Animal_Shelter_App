@@ -17,7 +17,7 @@ export type BloodTestValueRow = {
 };
 
 const order = (a: string) => {
-  const i = (CBC_ANALYTES as readonly string[]).indexOf(a);
+  const i = (CBC_ANALYTES as string[]).indexOf(a);
   return i < 0 ? CBC_ANALYTES.length : i;
 };
 

@@ -1,28 +1,16 @@
+import { analyteKey, STANDARD_ANALYTES } from "@/lib/blood-values/analytes";
+
 /**
  * CBC values as typed on the blood test form (#cbcch t3), stored in blood_test_values (0657). Pure, so the form's
  * marking, the save and the list read the same rules. Nothing here supplies a normal range or a unit: both are the
  * ones printed on that report, and a blank stays null.
  */
 
-/** The 15 standard lines, in report order. The keys are blood_test_values.analyte, shared with the loader. */
-export const CBC_ANALYTES = [
-  "white_cells",
-  "neutrophils",
-  "bands",
-  "lymphocytes",
-  "monocytes",
-  "eosinophils",
-  "basophils",
-  "red_cells",
-  "haemoglobin",
-  "haematocrit",
-  "mcv",
-  "mch",
-  "mchc",
-  "rdw",
-  "platelets",
-] as const;
-export type CbcAnalyte = (typeof CBC_ANALYTES)[number];
+/** The 15 standard lines in report order: the loader's list, so a typed and a read value share one chart line. */
+export const CBC_ANALYTES = STANDARD_ANALYTES.map(([key]) => key) as CbcAnalyte[];
+export type CbcAnalyte =
+  | "wbc" | "neutrophils" | "band_neutrophils" | "lymphocytes" | "monocytes" | "eosinophils" | "basophils"
+  | "rbc" | "haemoglobin" | "haematocrit" | "mcv" | "mch" | "mchc" | "rdw" | "platelets";
 
 /** Offered in the unit box; any other text is accepted. */
 export const CBC_UNITS = ["%", "10^3/µL", "10^6/µL", "/µL", "g/dL", "fL", "pg"];
@@ -83,16 +71,6 @@ export type CbcRow = {
 
 export type CbcError = "badRange" | "duplicateValue" | "extraNeedsName";
 
-export function toAnalyteKey(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/%/g, " percent ")
-    .replace(/#/g, " count ")
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
-
 /**
  * The form's fields: cbc.<analyte>.{value,unit,low,high} and extra.<n>.{name,value,unit,low,high}. A line with no value
  * is not a result and is skipped, whatever else was typed on it.
@@ -111,8 +89,8 @@ export function readCbcRows(
   }));
   for (let i = 0; i < EXTRA_ROW_LIMIT; i++) {
     const name = text(`extra.${i}.name`);
-    const key = toAnalyteKey(name);
-    // A name typed as one of the standard keys ("RDW", "Haematocrit") joins that line's chart.
+    // A printed name of a standard line ("HCT", "Neu %") joins that line's chart.
+    const key = name ? analyteKey(name) : "";
     lines.push({ prefix: `extra.${i}`, analyte: key, printed: name || null });
   }
 
@@ -123,7 +101,6 @@ export function readCbcRows(
     if (!parsed) continue;
     const label = line.printed ?? line.analyte;
     if (!line.analyte) {
-      // Thai-only names have no a-z key to chart under.
       return { ok: false, key: "extraNeedsName", line: label };
     }
     const bounds = ["low", "high"].map((side) => {

@@ -33,7 +33,7 @@ test("a line with no value is skipped and nothing is filled in for it", () => {
 });
 
 test("a cell type as percentage and count is two rows; the same line twice is refused", () => {
-  const both = { "cbc.neutrophils.value": "70", "cbc.neutrophils.unit": "%", "extra.0.name": "Neutrophils", "extra.0.value": "7000", "extra.0.unit": "/µL" };
+  const both = { "cbc.neutrophils.value": "70", "cbc.neutrophils.unit": "%", "extra.0.name": "Neu #", "extra.0.value": "7000", "extra.0.unit": "/µL" };
   assert.deepEqual(read(both).rows.map((x) => [x.analyte, x.unit]), [["neutrophils", "%"], ["neutrophils", "/µL"]]);
   assert.equal(read({ ...both, "extra.0.unit": "%" }).key, "duplicateValue");
 });
