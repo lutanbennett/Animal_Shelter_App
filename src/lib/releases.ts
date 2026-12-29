@@ -67,7 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Admin home on a laptop: Pinned and Recent now sit side by side.", admin: true },
+  { text: "Admin home is shorter: What is waiting is a single card that opens the waiting page. On a laptop, Pinned and Recently used sit side by side as links and the section cards are left to the menu.", admin: true },
   { text: "Language buttons now follow the languages chosen for your shelter, separately for the app and the public website. A language that is not chosen, such as Lao, no longer shows a button.", admin: true },
   { text: "System status: a scheduled job that has not run for more than two days, or has never run, now shows a clear warning on the Scheduled jobs tile.", platform: true },
   { text: "Settings → Origins is now a set of cards: press anywhere on one to open that origin. Each shows its date, how many residents came from it and whether its story is written, and nothing runs off the side on a phone.", cards: ["edit_origins"] },

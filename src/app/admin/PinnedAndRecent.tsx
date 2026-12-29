@@ -46,18 +46,18 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
       <section className="flex min-w-0 flex-col gap-3" aria-label={p.pinnedTitle}>
         <h2 className="text-lg font-semibold text-foreground">{p.pinnedTitle}</h2>
         {pinned.length === 0 ? <p className="text-sm text-muted">{p.none}</p> : null}
-        <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${cols}`}>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-0">
           {pinned.map(({ key, tile, name }) => (
-            <li key={key} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3">
+            <li key={key} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3 lg:min-h-11 lg:justify-start lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 xl:min-h-8">
               {tile ? (
-                <Link href={tile.href} className="flex min-w-0 items-center gap-2 text-foreground">
-                  <tile.icon aria-hidden="true" className="h-6 w-6 shrink-0 text-primary" />
+                <Link href={tile.href} className="flex min-w-0 items-center gap-2 text-foreground lg:hover:underline">
+                  <tile.icon aria-hidden="true" className="h-6 w-6 shrink-0 text-primary lg:h-4 lg:w-4" />
                   <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{tile.label}</span>
                 </Link>
               ) : (
                 <span className="min-w-0 text-sm text-danger [overflow-wrap:anywhere]">{p.gone(name)}</span>
               )}
-              <PinToggle cardKey={key} pinned label={name} variant={tile ? undefined : "remove"} />
+              <PinToggle cardKey={key} pinned label={name} variant={tile ? undefined : "remove"} compact />
             </li>
           ))}
         </ul>
@@ -77,11 +77,11 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
       {recent.length > 0 ? (
         <section className="flex min-w-0 flex-col gap-3" aria-label={p.recentTitle}>
           <h2 className="text-lg font-semibold text-foreground">{p.recentTitle}</h2>
-          <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${cols}`}>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-col lg:gap-0">
             {recent.map(({ path, label, Icon }) => (
               <li key={path}>
-                <Link href={path} className="flex items-center gap-2 rounded-xl border border-border bg-surface p-3 font-medium text-foreground hover:bg-surface-hover">
-                  <Icon aria-hidden="true" className="h-6 w-6 shrink-0 text-primary" />
+                <Link href={path} className="flex items-center gap-2 rounded-xl border border-border bg-surface p-3 font-medium text-foreground hover:bg-surface-hover lg:min-h-11 lg:border-0 lg:bg-transparent lg:p-0 lg:hover:underline xl:min-h-8">
+                  <Icon aria-hidden="true" className="h-6 w-6 shrink-0 text-primary lg:h-4 lg:w-4" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
                 </Link>
               </li>

@@ -7,7 +7,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { setPin } from "./pins-actions";
 
 /** Pin or unpin one card. `label` names it for the screen reader; `variant="remove"` is the word for a pin that no longer resolves. */
-export function PinToggle({ cardKey, pinned, label, variant }: { cardKey: string; pinned: boolean; label: string; variant?: "remove" }) {
+export function PinToggle({ cardKey, pinned, label, variant, compact }: { cardKey: string; pinned: boolean; label: string; variant?: "remove"; compact?: boolean }) {
   const { t } = useI18n();
   const p = t.admin.landing.pins;
   const save = useWriteCall();
@@ -20,7 +20,7 @@ export function PinToggle({ cardKey, pinned, label, variant }: { cardKey: string
         type="button"
         disabled={pending}
         aria-label={`${variant === "remove" ? p.remove : pinned ? p.unpin : p.pin}: ${label}`}
-        className="rounded border border-border px-2 py-1 text-sm text-foreground hover:bg-surface-hover disabled:opacity-60"
+        className={`rounded border border-border px-2 py-1 text-sm text-foreground hover:bg-surface-hover disabled:opacity-60 ${compact ? "lg:border-0 lg:px-1 lg:py-0 lg:text-xs lg:text-muted" : ""}`}
         onClick={() =>
           start(async () => {
             setError(null);
