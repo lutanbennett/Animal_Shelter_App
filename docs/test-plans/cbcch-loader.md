@@ -61,7 +61,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 7. Documentation
 
 - [x] #cbcch t4 ticked in `docs/backlog-tasks.json`
-- [x] Decision: `docs/decisions/2026-12-30-loader-saves-every-cbc-value.md`
+- [x] Decision: `docs/decisions/2026-12-29-loader-saves-every-cbc-value.md`
 - [x] README still accurate
 - [ ] **Release notes.** — n/a: nothing in the app shows these values until the form (t3) or charts (t5)
 - [x] Commit messages say why
