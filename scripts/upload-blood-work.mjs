@@ -539,7 +539,7 @@ async function load() {
     select (array_agg(b.clinic_visit_id))[1] as visit_id,
            json_agg(b.id) as blood_test_ids,
            json_agg(a.id) as attachment_ids,
-           (select count(*)::int from blood_test_values v2 where v2.blood_test_id in (select b.id from ${written(attachId)})) as values_saved
+           (select count(*)::int from blood_test_values v2 where v2.blood_test_id in (select b.id from ${written(attachId)})) as values_on_tests
     from ${written(attachId)};`;
 
   if (!apply) {
@@ -550,7 +550,7 @@ async function load() {
       dryRun: true,
       wouldWrite: summary,
       ...(live ? { drive: await checkResidentFolder({ env, query, resident }) } : {}),
-      rehearsedAndRolledBack: { bloodTests: rows?.blood_test_ids?.length ?? 0, attachments: rows?.attachment_ids?.length ?? 0, values: rows?.values_saved ?? 0 },
+      rehearsedAndRolledBack: { bloodTests: rows?.blood_test_ids?.length ?? 0, attachments: rows?.attachment_ids?.length ?? 0, values: rows?.values_on_tests ?? 0 },
     });
     return;
   }

@@ -71,6 +71,10 @@ From each report, take:
   file's lab table.
 - **Panels.** Which tests the report holds. One report can hold several, for
   example a CBC page plus a chemistry page. Map each with the panel table.
+- **Every value on a CBC.** Every line the report prints, not only the flagged or
+  familiar ones: its name, value, unit and reference range, each copied exactly as
+  printed. Leave out what you cannot read, or give the name with an empty value.
+  These go in the plan's `values` (§5).
 - **Flags.** Note every value marked HIGH or LOW, or outside its reference
   range, and any comment the lab wrote.
 
@@ -156,7 +160,8 @@ Write one plan file per report into the scratchpad:
   "resident": "R-0062",
   "date": "2026-09-29",
   "visit": { "id": "<existing visit id>" },
-  "tests": [ { "type": "CBC (Complete Blood Count)", "results": "<summary>" } ],
+  "tests": [ { "type": "CBC (Complete Blood Count)", "results": "<summary>",
+               "values": [ { "name": "HCT", "value": "37.2", "unit": "%", "range": "37-55" } ] } ],
   "read": { "…": "the read file from §2, unchanged" }
 }
 ```
@@ -168,6 +173,12 @@ Only if the user, unasked, says to record the appointment too:
 `"visit": { "create": { "clinic": "<clinic id>", "at": "2026-09-29T09:17", "reason": "Blood test" } }`,
 `at` in shelter time. A clinic they name that is not listed:
 `create-clinic --name "<name>" --as <email>`, dry run, then `--apply`, before loading.
+
+**Values.** One entry per printed line, strings as printed ("12,500", "<0.1",
+"negative"); `unit` and `range` are that report's own. A white cell printed as both
+a percentage and a count is two entries. The script names each line, saves all of
+them as extracted, and never overwrites a value a person typed. A dry run shows the
+number per panel: check it against the report. A CBC with none gets a `warning`.
 
 **Results summary.** Write one short paragraph per panel, in English:
 
