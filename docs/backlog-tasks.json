@@ -568,10 +568,9 @@
   },
   {
    "id": "t4",
-   "state": "lutan",
    "text": "Move the three Supabase projects (cooperjaidee09 was added to the Cloudflare account, which holds the Pi's tunnel, on 2026-12-26)",
-   "since": "2026-12-09",
-   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md. ADDED 2026-12-28: Supabase counts two active Free projects per PERSON who is Owner or Administrator, across all organisations. cooperjaidee09 as Owner of both organisations would hold three, so do the test move (#sblog t3) first, and settle its role in UAT's organisation before inviting it there as Owner. Whether Supabase restricts existing projects in that case is not stated. DONE 2026-12-28: the test project moved to UAT's organisation, so the shelter's organisation now holds production only. cooperjaidee09 as Owner of both would still hold three. Any later move breaks the tokens scoped to the old organisation: make the new ones first."
+   "done": "2026-12-29",
+   "detail": "CLOUDFLARE INVITE DONE: Lutan added cooperjaidee09 on 2026-12-26 and confirmed it sees all three domains (runbook step 5.1). Not yet confirmed: that it sees the three Workers, Zero Trust and Email Routing (step 5.3). Still to do on Cloudflare before the personal login is removed: rename the account (5.2) and replace the deploy tokens that login made (5.4). Do not remove the personal login first. Steps: docs/account-move-runbook.md. ADDED 2026-12-28: Supabase counts two active Free projects per PERSON who is Owner or Administrator, across all organisations. cooperjaidee09 as Owner of both organisations would hold three, so do the test move (#sblog t3) first, and settle its role in UAT's organisation before inviting it there as Owner. Whether Supabase restricts existing projects in that case is not stated. DONE 2026-12-28: the test project moved to UAT's organisation, so the shelter's organisation now holds production only. cooperjaidee09 as Owner of both would still hold three. Any later move breaks the tokens scoped to the old organisation: make the new ones first. DONE 2026-12-29: cooperjaidee09 is an Owner of Lanna Care for Animals, which holds production (member list read). Cloudflare 5.3 read signed in as cooperjaidee09: Super Admin, all six Workers, the lanna-care tunnel (healthy) and Email Routing visible. Cloudflare 5.2 done: the account is now named CooperJaidee (same account id). Left on Cloudflare: 5.4 only, replace the deploy tokens before the personal login is ever removed. Zero Trust was never set up on the account; the tunnel is under Networking, Tunnels. UAT and test stay under lutan.bennett1 on Lutan's yes, 2026-12-29: a second owner there would pass the limit of two free projects per person."
   },
   {
    "id": "t5",
@@ -579,6 +578,13 @@
    "text": "Resend and Google Cloud ownership cannot be read by script: look at the two dashboards when moving them",
    "detail": "See docs/decisions/2026-12-18-account-owner-reader.md. Run node scripts/check-account-owners.mjs from the main checkout to re-check the rest.",
    "since": "2026-12-18"
+  },
+  {
+   "id": "t6",
+   "text": "Before the personal login is removed from Cloudflare or Supabase, replace the keys it made",
+   "state": "parked",
+   "since": "2026-12-29",
+   "detail": "Lutan, 2026-12-29: yes to adding this. Nothing pushes it until he decides to remove the personal login. Steps: docs/account-move-runbook.md 4.4 and 5.4."
   }
  ],
  "rnmcp": [
@@ -1976,8 +1982,7 @@
   {
    "id": "t8",
    "text": "Show the Origins page as cards, where pressing anywhere on a card opens that origin, and remove the Open link. Done when every origin opens by pressing its card on a computer and on a phone, and nothing runs off the side of the screen",
-   "state": "buildable",
-   "since": "2026-12-26",
+   "done": "2026-12-29",
    "detail": "Lutan, 26 December 2026: the Open button was off the page to the right, and \"there is no need for a button way off on the right as there is only one action\". Use the same style of card as the Settings home: several across on a computer, one across on a phone. Each card shows the origin's name, its date, how many residents came from it, whether it has a story yet, and \"Archived on\" where that applies. It must also open from the keyboard. Only the list changes; the origin's own page stays as it is. Files: src/app/admin/origins/page.tsx; the card style is in src/app/home/AdminHome.tsx. Added with Lutan's yes."
   }
  ],
@@ -2750,7 +2755,8 @@
    "text": "Check /account/nav-layout and /account/password",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes. What to check is in the item."
+   "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes. What to check is in the item.",
+   "done": "2026-12-29"
   },
   {
    "id": "t4",
@@ -3715,22 +3721,19 @@
   {
    "id": "t2",
    "text": "Add the database table for the values. It can hold other panels, such as kidney and liver, later",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",
    "text": "Blood test form: boxes for the CBC values, with anything outside the range marked",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t2"
+   "since": "2026-12-28"
   },
   {
    "id": "t4",
    "text": "Make the blood work loader save every value on a CBC report, not only the summary or the 15 standard ones",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t2"
+   "since": "2026-12-28"
   },
   {
    "id": "t5",

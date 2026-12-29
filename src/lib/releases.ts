@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "System status: a scheduled job that has not run for more than two days, or has never run, now shows a clear warning on the Scheduled jobs tile.", platform: true },
+  { text: "Settings → Origins is now a set of cards: press anywhere on one to open that origin. Each shows its date, how many residents came from it and whether its story is written, and nothing runs off the side on a phone.", cards: ["edit_origins"] },
   { text: "A fundraising event that has finished moves to Past events on the website by itself. The event's page now says so and asks before you take a finished one off, and the events list shows how many of its photos still wait for approval.", cards: ["run_fundraising_events"] },
   "Residents list: search and the filter chips are now behind a Search and filters bar, closed on phones and iPads and open on a computer. Each name has a small profile photo, or a paw outline when there is none. The edit pencil has moved off the list (open the resident to edit); Copy link stays, and a copied link now carries the photo in its preview.",
   "iPads: buttons are now as large as on a phone, and the residents list fits an upright iPad.",
