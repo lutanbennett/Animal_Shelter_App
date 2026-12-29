@@ -157,4 +157,4 @@ Manual verification by: n/a: no screen changes, nothing for a person to look at
 
 Result: pass with accepted defects
 
-Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
+Release manager acknowledgement: Claude (release manager session)  Date: 2026-12-29
