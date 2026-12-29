@@ -1455,9 +1455,8 @@
   {
    "id": "t8",
    "text": "Profile picture picker: load pictures only as you scroll to them, try again when one fails and say so if it still can't load, and leave out videos. Correct the two Panda videos saved as photos, and stop it happening again",
-   "state": "buildable",
-   "since": "2026-12-29",
-   "detail": "Added with Lutan's yes 2026-12-29. The picker is src/app/residents/[id]/edit/EditResidentForm.tsx: its img has no loading='lazy' and no onError, so a failed tile looks the same as one still loading. On production two .mp4 files are held in attachments with media_kind 'photo', both on Panda; no other owner has one. How they were saved that way is not established. PhotoGallery.tsx and ResidentHub.tsx already load lazily."
+   "done": "2026-12-30",
+   "detail": "Added with Lutan's yes 2026-12-29. The picker is src/app/residents/[id]/edit/EditResidentForm.tsx: its img has no loading='lazy' and no onError, so a failed tile looks the same as one still loading. On production two .mp4 files are held in attachments with media_kind 'photo', both on Panda; no other owner has one. How they were saved that way is not established. PhotoGallery.tsx and ResidentHub.tsx already load lazily. || BUILT 2026-12-30: cause was website-updates attach calling record_attachment without p_media_kind. The two Panda rows on production are still to be corrected by the planner (the query is in the PR)."
   }
  ],
  "bbase": [

@@ -210,6 +210,7 @@ const residents2: Record<string, string> = {
   "residents.edit.photo.noPhotos": "ຍັງບໍ່ໄດ້ອັບໂຫລດຮູບ.",
   "residents.edit.photo.uploadLink": "ອັບໂຫລດຮູບ",
   "residents.edit.photo.selected": "ເລືອກແລ້ວ",
+  "residents.edit.photo.loadFailed": "ໂຫຼດຮູບບໍ່ໄດ້",
   "residents.edit.saving": "ກຳລັງບັນທຶກ...",
   "residents.edit.notAuthorized": "ທ່ານແກ້ລາຍລະອຽດສັດບໍ່ໄດ້: ຕ້ອງມີສິດ \"ລາຍລະອຽດ, ບ່ອນຢູ່ ແລະ ປະຫວັດຂອງສັດ\".",
   "residents.edit.errors.nameRequired": "ຕ້ອງມີຊື່.",
