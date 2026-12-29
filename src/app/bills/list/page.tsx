@@ -5,7 +5,11 @@ import { getT } from "@/lib/i18n/get-t";
 import { DateInput } from "@/components/DateInput";
 import { billDateText } from "@/lib/bills/date-precision";
 import { formatBahtExact } from "@/lib/format";
-import { loadListExtras, LIST_COLUMNS, type ListBill } from "./rows";
+import { billDateRangeFilter } from "@/lib/bills/date-range";
+import { allRows } from "@/lib/bills/export";
+import { kindWithChildren, type SearchKind } from "@/lib/bills/list-search";
+import { labelOr } from "@/lib/i18n/labels";
+import { loadListExtras, searchHits, LIST_COLUMNS, type ListBill } from "./rows";
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
 const SHOWN = 50;
@@ -14,7 +18,7 @@ const SHOWN = 50;
  * /bills/list — every bill, one row each (#blrow t2). A row is a plain link to /bills/<id>, where the bill is read and acted on.
  * The whole page asks bills.all, the activity the bills policies, save_bill() and /bills/export ask; no control here needs more.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; page?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; category?: string; page?: string }> }) {
   const query = await searchParams;
   // Addresses saved before each bill had a page (#blrow) named the bill on the list.
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.bill ?? "")) redirect(`/bills/${query.bill}`);
@@ -37,45 +41,69 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const fMax = isMoney(query.max) ? query.max! : "";
   const fAnimal = isUuid(query.animal) ? query.animal! : "";
   const fWords = (query.words ?? "").trim().slice(0, 60);
+  const fCategory = isUuid(query.category) ? query.category! : "";
   const pageNo = Math.max(1, Math.min(10000, Number.parseInt(query.page ?? "1", 10) || 1));
   const rangeFrom = (pageNo - 1) * SHOWN;
-  const filtered = !!(fSupplier || fFrom || fTo || fMin || fMax || fAnimal || fWords);
-  // A line filter needs its own inner embed of the lines (a bill with no matching line drops out), apart from the lines that are drawn.
-  const lineEmbeds = (fAnimal ? ", hit_animal:bill_lines!bill_lines_bill_fkey!inner(id)" : "") + "";
-  let billsQuery = supabase
-    .from("bills")
-    .select(
-      LIST_COLUMNS + lineEmbeds,
-      { count: "exact" },
-    )
-    .order("bill_date", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .range(rangeFrom, rangeFrom + SHOWN - 1);
-  if (fSupplier) billsQuery = billsQuery.eq("supplier_id", fSupplier);
-  if (fFrom) billsQuery = billsQuery.gte("bill_date", fFrom);
-  if (fTo) billsQuery = billsQuery.lte("bill_date", fTo);
-  if (fMin) billsQuery = billsQuery.gte("amount", fMin);
-  if (fMax) billsQuery = billsQuery.lte("amount", fMax);
-  if (fAnimal) billsQuery = billsQuery.eq("hit_animal.resident_id", fAnimal);
-  if (fWords) {
-    // Words: find the matching lines first (bounded), then the bills they belong to, so the bills query never joins every line (#bslow t1).
-    const { data: hits } = await supabase.from("bill_lines").select("bill_id").ilike("description", `%${fWords.replace(/[\\%_]/g, (c) => "\\" + c)}%`).limit(2000).returns<{ bill_id: string }[]>();
-    billsQuery = billsQuery.in("id", [...new Set((hits ?? []).map((h) => h.bill_id))]);
-  }
-  // Find a bill by the number on the supplier's own paper: partial, either case, spaces trimmed. bills is already limited to what this login may read.
+  const filtered = !!(fSupplier || fFrom || fTo || fMin || fMax || fAnimal || fWords || fCategory);
+  // One box: invoice number, supplier, animal, category or words on a line. `words` (More filters) narrows to line words alone.
   const search = (query.q ?? "").trim().slice(0, 60);
-  if (search) billsQuery = billsQuery.ilike("invoice_number", `%${search.replace(/[\\%_]/g, (c) => "\\" + c)}%`);
-  if (why === "any") billsQuery = billsQuery.not("no_invoice_reason", "is", null);
-  if (why === "history") billsQuery = billsQuery.eq("no_invoice_reason", "history");
-  if (why === "declared") billsQuery = billsQuery.in("no_invoice_reason", ["lost", "damaged", "never_issued"]);
-  if (queueOnly) billsQuery = billsQuery.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
+  const kindsResult = await supabase.from("bill_kinds").select("id, parent_id, label, labels").order("sort").returns<SearchKind[]>();
+  const kinds = kindsResult.data ?? [];
 
-  const billsResult = await billsQuery.returns<ListBill[]>();
-  const bills = billsResult.data ?? [];
-  const total = billsResult.count ?? bills.length;
+  // A line filter needs its own inner embed of the lines (a bill with no matching line drops out), apart from the lines that are drawn.
+  const lineEmbeds = (fAnimal ? ", hit_animal:bill_lines!bill_lines_bill_fkey!inner(id)" : "") + (fCategory ? ", hit_kind:bill_lines!bill_lines_bill_fkey!inner(id)" : "");
+  /** Every filter but the search text, on whichever columns the caller needs. */
+  const filteredBills = (columns: string, count?: "exact") => {
+    let q = supabase
+      .from("bills")
+      .select(columns + lineEmbeds, count ? { count } : undefined)
+      .order("bill_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id");
+    if (fSupplier) q = q.eq("supplier_id", fSupplier);
+    // #bslow t3: month and year bills count when their period overlaps the range.
+    const range = billDateRangeFilter(fFrom, fTo, fUndated);
+    if (range) q = q.or(range);
+    if (fMin) q = q.gte("amount", fMin);
+    if (fMax) q = q.lte("amount", fMax);
+    if (fAnimal) q = q.eq("hit_animal.resident_id", fAnimal);
+    if (fCategory) q = q.in("hit_kind.kind_id", kindWithChildren(kinds, fCategory));
+    if (why === "any") q = q.not("no_invoice_reason", "is", null);
+    if (why === "history") q = q.eq("no_invoice_reason", "history");
+    if (why === "declared") q = q.in("no_invoice_reason", ["lost", "damaged", "never_issued"]);
+    if (queueOnly) q = q.is("supplier_id", null).eq("no_name_on_receipt", false).is("voided_at", null);
+    return q;
+  };
+
+  let bills: ListBill[] = [];
+  let total = 0;
+  let billsError: string | null = null;
+  if (search || fWords) {
+    // #bslow: matching ids first, then only this page's rows, so no address carries thousands of ids and no line is joined to every bill.
+    try {
+      const matches = await searchHits(supabase, kinds, search, fWords);
+      const all = await allRows<{ id: string; invoice_number: string | null; supplier_id: string | null }>((from, to) => filteredBills("id, invoice_number, supplier_id").range(from, to));
+      const found = all.filter(matches);
+      total = found.length;
+      const ids = found.slice(rangeFrom, rangeFrom + SHOWN).map((x) => x.id);
+      if (ids.length) {
+        const rows = await supabase.from("bills").select(LIST_COLUMNS).in("id", ids).returns<ListBill[]>();
+        if (rows.error) billsError = rows.error.message;
+        const byId = new Map((rows.data ?? []).map((x) => [x.id, x]));
+        bills = ids.flatMap((id) => byId.get(id) ?? []);
+      }
+    } catch (e) {
+      billsError = e instanceof Error ? e.message : String(e);
+    }
+  } else {
+    const result = await filteredBills(LIST_COLUMNS, "exact").range(rangeFrom, rangeFrom + SHOWN - 1).returns<ListBill[]>();
+    bills = result.data ?? [];
+    total = result.count ?? bills.length;
+    billsError = result.error?.message ?? null;
+  }
   const pageHref = (p: number) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords })) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords, category: fCategory })) if (v) u.set(k, v);
     if (p > 1) u.set("page", String(p));
     const qs = u.toString();
     return qs ? `/bills/list?${qs}` : "/bills/list";
@@ -84,7 +112,11 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   // The list's own query string, so the bill page's "back" link returns to the same filters.
   const here = pageHref(pageNo).split("?")[1] ?? "";
 
-  const loadError = billsResult.error?.message ?? error;
+  const loadError = billsError ?? kindsResult.error?.message ?? error;
+  const categoryName = (k: SearchKind) => labelOr(k.labels, "label", locale, k.label);
+  const categories = kinds
+    .filter((k) => !k.parent_id)
+    .flatMap((top) => [{ id: top.id, name: categoryName(top) }, ...kinds.filter((k) => k.parent_id === top.id).map((k) => ({ id: k.id, name: `${categoryName(top)} › ${categoryName(k)}` }))]);
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -97,49 +129,64 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         {t.bills.general.backToBills}
       </Link>
       <Link href="/bills/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{b.addForVisit}</Link>
-      <form method="get" action="/bills/list" role="search" className="flex flex-wrap items-end gap-2">
-        <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
-          {b.findByInvoice}
-          <input name="q" defaultValue={search} placeholder={b.invoiceNumberHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
-        </label>
+      <form method="get" action="/bills/list" role="search" className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
+            {b.findByInvoice}
+            <input type="search" name="q" defaultValue={search} placeholder={b.searchHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
+          </label>
+          <button type="submit" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.findButton}</button>
+          {(search || filtered) && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
+        </div>
         {why && <input type="hidden" name="why" value={why} />}
         {queueOnly && <input type="hidden" name="queue" value="1" />}
-        {([["from", b.filterFrom, fFrom], ["to", b.filterTo, fTo]] as const).map(([n, label, v]) => (
-          <label key={n} className="flex flex-col gap-1 text-sm font-medium text-muted">
-            {label}
-            <DateInput name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
-          </label>
-        ))}
-        <label className="flex min-h-11 items-center gap-2 self-end text-sm font-medium text-muted">
-          <input type="checkbox" name="undated" value="1" defaultChecked={fUndated} />
-          {b.filterUndated}
-        </label>
-        {([["min", b.filterMin, fMin], ["max", b.filterMax, fMax]] as const).map(([n, label, v]) => (
-          <label key={n} className="flex w-36 flex-col gap-1 text-sm font-medium text-muted">
-            {label}
-            <input type="number" min="0" step="0.01" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
-          </label>
-        ))}
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
-          {b.filterSupplier}
-          <select name="supplier" defaultValue={fSupplier} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
-            <option value="">{b.filterAnySupplier}</option>
-            {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
-        </label>
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
-          {b.filterAnimal}
-          <select name="animal" defaultValue={fAnimal} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
-            <option value="">{b.filterAnyAnimal}</option>
-            {residents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
-        </label>
-        <label className="flex min-w-0 basis-48 flex-col gap-1 text-sm font-medium text-muted">
-          {b.filterWords}
-          <input name="words" defaultValue={fWords} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
-        </label>
-        <button type="submit" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.findButton}</button>
-        {(search || filtered) && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
+        {/* Open while one of them is set, so a saved address shows what is narrowing the list. */}
+        <details key={String(filtered)} open={filtered}>
+          <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-primary">{b.moreFilters}</summary>
+          <div className="flex flex-wrap items-end gap-2 pt-2">
+            <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
+              {b.filterCategory}
+              <select name="category" defaultValue={fCategory} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+                <option value="">{b.filterAnyCategory}</option>
+                {categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+            {([["from", b.filterFrom, fFrom], ["to", b.filterTo, fTo]] as const).map(([n, label, v]) => (
+              <label key={n} className="flex flex-col gap-1 text-sm font-medium text-muted">
+                {label}
+                <DateInput name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+              </label>
+            ))}
+            <label className="flex min-h-11 items-center gap-2 self-end text-sm font-medium text-muted">
+              <input type="checkbox" name="undated" value="1" defaultChecked={fUndated} />
+              {b.filterUndated}
+            </label>
+            {([["min", b.filterMin, fMin], ["max", b.filterMax, fMax]] as const).map(([n, label, v]) => (
+              <label key={n} className="flex w-36 flex-col gap-1 text-sm font-medium text-muted">
+                {label}
+                <input type="number" min="0" step="0.01" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+              </label>
+            ))}
+            <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
+              {b.filterSupplier}
+              <select name="supplier" defaultValue={fSupplier} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+                <option value="">{b.filterAnySupplier}</option>
+                {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+            <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
+              {b.filterAnimal}
+              <select name="animal" defaultValue={fAnimal} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
+                <option value="">{b.filterAnyAnimal}</option>
+                {residents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+            <label className="flex min-w-0 basis-48 flex-col gap-1 text-sm font-medium text-muted">
+              {b.filterWords}
+              <input name="words" defaultValue={fWords} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+            </label>
+          </div>
+        </details>
       </form>
       <div className="flex flex-wrap gap-2" role="group">
         <Link href="/bills/list" aria-current={!queueOnly && !why} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly && !why ? "border-primary text-primary" : "border-border text-muted"}`}>
