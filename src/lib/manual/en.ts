@@ -2968,6 +2968,7 @@ const manual: Manual = {
           path: "Origins",
           steps: [
             "The places groups of animals came from. An origin is made when an animal is registered, so a misspelt one is fixed here: press its card to open it, change the Name, Date or Story and press Save.",
+            "On the website, on the same page, chooses what visitors can read: not on the website (the usual start), this same story, or a separate website story in a second box. A website story is public, and a rescue story can hold names, addresses or a court case. It waits under Public text to approve first, and editing it sends it back there. Once approved, the adoption page of each animal from that origin links to it.",
             "Add a photo or Add a video to keep the rescue footage with the origin. It shows on this page only, never on an animal's own gallery, and nothing here is public. Remove takes one out.",
           ],
         },

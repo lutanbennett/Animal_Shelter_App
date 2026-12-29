@@ -24,6 +24,7 @@ export const RECORD_ACCESS: Record<string, (perms: Permissions | null) => boolea
   fundraising_events: (p) => can(p, "events.run"),
   merch_products: (p) => can(p, "merch.manage", "read"),
   shop_links: (p) => can(p, "shop.manage", "read"),
+  group_origins: (p) => can(p, "reference.origins", "read"),
 };
 
 /** The record's address if this login's cards open it, else null. */

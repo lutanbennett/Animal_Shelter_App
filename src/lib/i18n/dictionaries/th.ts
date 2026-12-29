@@ -3887,7 +3887,11 @@ const th: Dictionary = {
       restore: "คืนค่า",
       archiveHint: "แหล่งที่มาที่เก็บถาวรจะไม่ถูกเสนอเมื่อลงทะเบียนสัตว์ สัตว์ของแหล่งนั้นยังคงผูกอยู่ พร้อมเรื่องราวและภาพ",
       notFound: "ไม่พบแหล่งที่มานี้",
-      form: { name: "ชื่อ", date: "วันที่", story: "เรื่องราว", storyHint: "เกิดอะไรขึ้น: พบสัตว์ที่ไหนและมาถึงศูนย์พักพิงได้อย่างไร ตอนนี้เจ้าหน้าที่เท่านั้นที่เห็น", save: "บันทึก", saving: "กำลังบันทึก…" },
+      form: { name: "ชื่อ", date: "วันที่", story: "เรื่องราว", storyHint: "เกิดอะไรขึ้น: พบสัตว์ที่ไหนและมาถึงศูนย์พักพิงได้อย่างไร เจ้าหน้าที่เห็นข้อความนี้ ส่วนที่แสดงบนเว็บไซต์ให้เลือกด้านล่าง", save: "บันทึก", saving: "กำลังบันทึก…",
+        website: {
+          legend: "บนเว็บไซต์", choices: { none: "ไม่แสดงบนเว็บไซต์", same: "แสดงเรื่องราวเดียวกันนี้", separate: "เขียนเรื่องราวสำหรับเว็บไซต์แยกต่างหาก" },
+          publicWarning: "เรื่องราวบนเว็บไซต์จะเป็นสาธารณะเมื่อได้รับอนุมัติ เรื่องการช่วยเหลืออาจมีชื่อ ที่อยู่ หรือคดีความ", text: "เรื่องราวสำหรับเว็บไซต์",
+        } },
       saved: "บันทึกแล้ว",
       errors: { nameRequired: "แหล่งที่มาต้องมีชื่อ", dateInvalid: "วันที่ไม่ถูกต้อง", notAllowed: "บัญชีนี้แก้แหล่งที่มาไม่ได้" },
       media: { title: "ภาพและวิดีโอ", empty: "ยังไม่มีภาพหรือวิดีโอ", addPhoto: "เพิ่มภาพ", addVideo: "เพิ่มวิดีโอ", uploading: "กำลังอัปโหลด…", remove: "ลบ", removeConfirm: "ลบรายการนี้ออกจากแหล่งที่มา?", note: "แสดงเฉพาะหน้านี้ ไม่แสดงในแกลเลอรีของสัตว์แต่ละตัว และไม่มีอะไรที่นี่เป็นสาธารณะ" },
@@ -8068,14 +8072,14 @@ const th: Dictionary = {
     statusWaiting: "ยังไม่ได้อ่าน เว็บไซต์จึงยังไม่แสดงข้อความนี้ รออยู่ในข้อความสาธารณะที่รออนุมัติ",
     statusApproved: "อ่านและอนุมัติแล้ว เว็บไซต์แสดงข้อความนี้ได้",
     statusPrivate: "เก็บเป็นส่วนตัว เว็บไซต์จะไม่แสดงข้อความนี้",
-    kinds: { resident: "สัตว์ที่พักอาศัย", adoption_update: "ข่าวการรับเลี้ยง", appeal: "การระดมทุน", event: "กิจกรรม", project: "โฟลเดอร์โครงการ", drive: "กิจกรรมทำหมัน" } as Record<string, string>,
+    kinds: { resident: "สัตว์ที่พักอาศัย", adoption_update: "ข่าวการรับเลี้ยง", appeal: "การระดมทุน", event: "กิจกรรม", project: "โฟลเดอร์โครงการ", drive: "กิจกรรมทำหมัน", origin: "เรื่องราวแหล่งที่มา" } as Record<string, string>,
     fields: {
       bio: "เรื่องราว", temperament_notes: "นิสัย", past_story_notes: "เรื่องราวในอดีต", hook_line: "พาดหัว", ideal_home: "บ้านที่เหมาะ",
       good_with_dogs: "เข้ากับสุนัข", good_with_cats: "เข้ากับแมว", good_with_children: "เข้ากับเด็ก", energy_level: "ระดับพลังงาน",
       breed_th: "สายพันธุ์ (ไทย)", colour_th: "สี (ไทย)", public_story: "เรื่องราว", public_first_name: "ชื่อที่แสดง",
       title: "หัวข้อ", what_is_wrong: "เกิดอะไรขึ้น", treatment_needed: "การรักษาที่ต้องการ", cost_covers: "เงินจะนำไปใช้กับอะไร",
       outcome_note: "ผลลัพธ์", social_links: "ลิงก์โซเชียล", summary: "สรุป", description: "รายละเอียด", location: "สถานที่",
-      name: "ชื่อ", name_th: "ชื่อ (ไทย)", venue: "สถานที่จัด", venue_address: "ที่อยู่สถานที่", price_note: "หมายเหตุราคา", eligibility_note: "ใครเข้าร่วมได้",
+      name: "ชื่อ", name_th: "ชื่อ (ไทย)", venue: "สถานที่จัด", venue_address: "ที่อยู่สถานที่", price_note: "หมายเหตุราคา", eligibility_note: "ใครเข้าร่วมได้", website_story: "เรื่องราวบนเว็บไซต์",
     } as Record<string, string>,
   },
   photoApproval: {
@@ -10738,6 +10742,7 @@ const th: Dictionary = {
       "recurring_jobs.description": "รายละเอียดงานประจำ",
       "map_rooms.description": "ห้องบนแผนที่: ใช้ทำอะไร",
       "enclosures.description": "กรง: คำอธิบายต่อท้ายชื่อ",
+      "group_origins.website_story_public": "เรื่องราวแหล่งที่มาสำหรับเว็บไซต์",
       "site_pages.title": "หัวข้อหน้าเว็บ",
       "site_pages.body": "ข้อความหน้าเว็บ",
     } as Record<string, string>,
@@ -10782,6 +10787,11 @@ const th: Dictionary = {
   },
 
   adopt: {
+    originStory: {
+      link: (name: string) => `${name} มาจากไหน`,
+      heading: (name: string) => `${name} มาจากไหน`,
+      back: (name: string) => `กลับไปที่ ${name}`,
+    },
     adoptNav: "รับเลี้ยง",
     ourWorkNav: "ผลงานของเรา",
     fosterNav: "อุปถัมภ์ชั่วคราว",
