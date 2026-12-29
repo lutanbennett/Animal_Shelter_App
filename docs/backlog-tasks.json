@@ -574,10 +574,9 @@
   },
   {
    "id": "t5",
-   "state": "lutan",
    "text": "Resend and Google Cloud ownership cannot be read by script: look at the two dashboards when moving them",
-   "detail": "See docs/decisions/2026-12-18-account-owner-reader.md. Run node scripts/check-account-owners.mjs from the main checkout to re-check the rest.",
-   "since": "2026-12-18"
+   "done": "2026-12-29",
+   "detail": "See docs/decisions/2026-12-18-account-owner-reader.md. Run node scripts/check-account-owners.mjs from the main checkout to re-check the rest. DONE 2026-12-29. Resend, read in the dashboard: cooperjaidee09 has been an Admin since 2026-12-08 beside lutan.bennett2, both sending domains read Verified, and the team is now named CooperJaidee. Google Cloud, from the records and not re-read: cooperjaidee09 owns the cooperjaidee project and became an Owner of lanna-care-dev on 2026-12-17 (#bwmrt t5)."
   },
   {
    "id": "t6",
