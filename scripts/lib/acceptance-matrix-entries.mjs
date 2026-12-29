@@ -40,8 +40,8 @@
 // tester tries both.
 
 const MENU = {
-  doctor: "The menu shows only Appointments and Residents, then User manual, Release notes and Change password. No Operations.",
-  volunteer: "The menu is Home, Residents and Operations, then User manual, Release notes and Change password. Operations has one tile, Enclosures: no Stocktake, no Maintenance, Projects, Contacts or Clinics. No Assistant button, no Management and no Settings.",
+  doctor: "The menu shows only Appointments and Residents, then User manual and Release notes. No Operations.",
+  volunteer: "The menu is Home, Residents and Operations, then User manual and Release notes. Operations has one tile, Enclosures: no Stocktake, no Maintenance, Projects, Contacts or Clinics. No Assistant button, no Management and no Settings.",
   management: "The menu has Operations and Management, but no Settings and no Security. Website is a tile on Management.",
   admin: "The menu has Operations and Management, with Settings and then Security at the bottom.",
 };
@@ -68,7 +68,7 @@ export const ENTRIES = {
       activity: "Change your password",
       device: "both",
       audience: "signedin",
-      do: "Choose Change password at the bottom of the menu, change it, sign out and sign in again with the new one.",
+      do: "Tap your name at the top, choose Your name and password, change it, sign out and sign in again with the new one.",
       expect: "The new password works and the old one does not.",
     },
     {
@@ -170,7 +170,7 @@ export const ENTRIES = {
       activity: "Start from the home screen",
       device: "both",
       do: "Look at the home screen and the header, then read the Your home screen and the header topic in the manual.",
-      expect: "The home screen has a tile for each card held, and the User manual last. A login with no menu also finds Release notes and Change password as tiles. The header shows the logo, email, Assistant, language switch and Sign out.",
+      expect: "The home screen has a tile for each card held, and the User manual last. A login with no menu also finds Release notes as a tile. The header shows the logo, email, Assistant, language switch and Sign out.",
     },
   ],
   navigation: [
@@ -178,7 +178,7 @@ export const ENTRIES = {
       activity: "Find your way around with the menu",
       device: "both",
       do: "If the login has a menu, open it (the ☰ button on a phone) and read it item by item. A login with no menu does not see this topic in the manual.",
-      expect: "A login with a menu sees only the pages its cards open, with User manual, Release notes and Change password last, under a dividing line.",
+      expect: "A login with a menu sees only the pages its cards open, with User manual and Release notes last, under a dividing line.",
       notes: MENU,
     },
   ],

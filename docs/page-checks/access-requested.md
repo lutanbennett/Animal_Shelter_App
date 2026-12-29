@@ -53,3 +53,35 @@ text. The cause was not looked into. A run while other streams were building (CP
 4. Replace the bare "!" error with the usual "something went wrong" words. (UI)
 5. Make the email link a full-height (44 px) target. (sizing)
 6. iPad: the language buttons are 36 px high, the same shared-component finding as on the residents list. (sizing)
+
+## With Lutan (pgchk.t125, 2026-12-29)
+
+His words: *"ok this seems a bit useless, it says no request made to administrator so you have to talk to your administrator
+anyway, what's the point of this page if it doesn't request access"*
+
+Read from the code after that: since CR-02 (2026-12-25) a login with no role anywhere is **not** on any shelter's Security
+list. Only a row in `shelter_access_requests` is listed and counted, and only the *Ask to join* button writes one. So the
+page's "your account now shows on this shelter's list" is **false**, and suggestion 1 above (hide the button for that state)
+is **wrong**: it would leave no way to ask. What to build is put to him; not yet answered.
+
+His next words (the screenshot he sent was of **How to get access**, `/login/request`, on production): *"I was looking at the
+production version so that's fine, I think we keep it simple. Something like Thank you for your request for access, your request
+has been logged in the system and an administrator will review it. If your request for access is urgent please contact your
+shelter administrator to prioritise your request"*, and *"It doesn't matter how the request gets to teh administrator for the
+requester, that's a backend problem"*.
+
+**Built:** arriving on the page logs the request; the button is gone; his words, in English, Thai and Lao. A declined or a
+failed request says so instead of claiming it was logged (wording ours). Driven on dev with a disposable login holding no role:
+no row before, one pending row after three loads; once declined, the page says it was not approved and the row stays declined.
+Not driven: the ended-access wording (unchanged) and the failed-write wording.
+
+Then, on refusals: *"Add ask again - limit of three times per day"*, *"per email address"*. Built.
+
+**How to get access** (`/login/request`): offered *"Only people the shelter has added can sign in. Ask your shelter
+administrator to add your Google email address, then sign in."*; he said *"Yes, change it"*. Built; the sign-in button and
+Microsoft wording are gone from that page.
+
+Shown that new sign-ups are off on production: *"Yes, someone should be able to go to that page and click their gmail account
+and request access, this should add to the queue for the administrator to approve / deny. If too many random people start
+asking for access we can look at tightening it but I don't think the volumes are going to be high"*. And: only new people use
+How to get access. Built (one line and the Google button). **His step after release:** allow new sign-ups in production Supabase.

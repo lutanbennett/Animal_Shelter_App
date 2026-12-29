@@ -67,6 +67,13 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Change password has left the side menu and the home screen: tap your name at the top of the screen instead.",
+  "If you sign in with Google, the password boxes are no longer shown, and the line under the password page’s title is correct again.",
+  "Menu layout now lists only what you see under each heading of the menu, with icons for move and copy.",
+  "Menu layout on a phone: each section starts closed and opens when you tap it, and Reset to default asks first.",
+  "Home screen icons is much shorter: smaller cards with Save picture and Copy page link, and no two icons share a name.",
+  "Someone new can ask for access from How to get access with their Google account, and an administrator approves or denies it.",
+  "Signing in without access now sends your request by itself. The page thanks you and says an administrator will review it.",
   { text: "Logging a CBC blood test now has a box for each value, with its unit and normal range. Values outside the range are marked, and they show on the resident's Blood Tests page.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
   { text: "The cashflow page’s “Forecast against what was billed” table now opens instead of timing out, and longer forecast windows are much quicker. If the forecast ever fails to load, the message now says so.", cards: ["view_cashflow"] },
 ];

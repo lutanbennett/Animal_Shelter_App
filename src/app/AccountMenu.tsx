@@ -20,6 +20,7 @@ export function AccountMenu({
   role,
   email,
   className = "",
+  hasMenu = false,
 }: {
   /** The login's name, or null when it has none (the email stands in). */
   name: string | null;
@@ -32,6 +33,8 @@ export function AccountMenu({
    * 375 px), and a min-w-0 here let it squeeze onto row 1 instead.
    */
   className?: string;
+  /** Whether this login has the left-hand menu; without it there is no menu layout to change. */
+  hasMenu?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -97,14 +100,16 @@ export function AccountMenu({
           >
             {t.header.homeScreenIcons}
           </Link>
-          <Link
-            href="/account/nav-layout"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-            className="rounded py-1 text-foreground underline hover:text-primary"
-          >
-            {t.header.yourMenuLayout}
-          </Link>
+          {hasMenu && (
+            <Link
+              href="/account/nav-layout"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="rounded py-1 text-foreground underline hover:text-primary"
+            >
+              {t.header.yourMenuLayout}
+            </Link>
+          )}
           <Link
             href="/manual"
             role="menuitem"

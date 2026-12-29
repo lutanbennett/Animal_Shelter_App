@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { askToJoinShelter } from "./actions";
+import { askAgain } from "./actions";
 
-export function AskToJoin({ label, sending }: { label: string; sending: string }) {
+export function AskAgain({ label, sending, failed }: { label: string; sending: string; failed: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -17,11 +17,11 @@ export function AskToJoin({ label, sending }: { label: string; sending: string }
           start(async () => {
             setError(null);
             try {
-              const r = await askToJoinShelter();
+              const r = await askAgain();
               if (!r.ok) setError(r.error);
               else router.refresh();
             } catch {
-              setError("!");
+              setError(failed);
             }
           })
         }
@@ -29,7 +29,7 @@ export function AskToJoin({ label, sending }: { label: string; sending: string }
       >
         {pending ? sending : label}
       </button>
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p className="text-center text-sm text-danger">{error}</p>}
     </div>
   );
 }

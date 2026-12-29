@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
-import { MIN_PASSWORD_LENGTH, mustChangePassword, requiresCurrentPassword } from "@/lib/auth/password-change";
+import { MIN_PASSWORD_LENGTH, mustChangePassword, requiresCurrentPassword, signedInWithGoogle } from "@/lib/auth/password-change";
 import { userNameOf } from "@/lib/auth/user-name";
 import { ChangeNameForm } from "./ChangeNameForm";
 import { ChangePasswordForm } from "./ChangePasswordForm";
@@ -25,27 +25,29 @@ export default async function ChangePasswordPage(props: PageProps<"/account/pass
   const { t } = await getT();
   const p = t.account.password;
   const forced = mustChangePassword(user);
-  const needsCurrent = requiresCurrentPassword(
-    user,
-    (await supabase.auth.getSession()).data.session?.access_token,
-  );
+  const token = (await supabase.auth.getSession()).data.session?.access_token;
+  const needsCurrent = requiresCurrentPassword(user, token);
+  // A forced or reset-link change still needs the boxes, however the session began.
+  const google = !forced && !fromReset && signedInWithGoogle(token);
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <div>
         <h1 className="text-2xl font-semibold text-foreground">
-          {forced ? p.forcedTitle : fromReset ? p.resetTitle : p.title}
+          {forced ? p.forcedTitle : fromReset ? p.resetTitle : google ? p.googleTitle : p.title}
         </h1>
         <p className="text-sm text-muted">
-          {forced ? p.forcedSubtitle : fromReset ? p.resetSubtitle : p.subtitle}
+          {forced ? p.forcedSubtitle : fromReset ? p.resetSubtitle : google ? p.googleSubtitle : p.subtitle}
         </p>
         <p className="mt-1 text-xs text-muted">{user.email}</p>
       </div>
       {/* Not on the forced screens: nothing else is available there until the password is set. */}
       {!forced && !fromReset && <ChangeNameForm initialName={userNameOf(user) ?? ""} />}
-      <ChangePasswordForm minLength={MIN_PASSWORD_LENGTH} continueAfter={forced || fromReset}
-        askCurrent={needsCurrent}
-      />
+      {!google && (
+        <ChangePasswordForm minLength={MIN_PASSWORD_LENGTH} continueAfter={forced || fromReset}
+          askCurrent={needsCurrent}
+        />
+      )}
     </main>
   );
 }

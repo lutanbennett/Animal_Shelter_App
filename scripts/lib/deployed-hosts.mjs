@@ -96,12 +96,12 @@ export function newSignUpsAllowed(auth) {
 }
 
 /**
- * The failure for an environment's sign-up setting, or null (#nwsgn). Production only: public sign-up is shut there on
- * purpose (#nwsgn t4, t5: Add person by email replaced it), so "allowed" is the fault, and so is a setting that cannot
- * be read. Do not turn this round to "tidy" it without a new decision. Test and UAT are reported, never failed.
+ * The failure for an environment's sign-up setting, or null. Production only: new people ask for access by signing in
+ * with Google (Lutan, 2026-12-29, replacing #nwsgn t4/t5), so sign-ups OFF is the fault, and so is a setting that cannot
+ * be read. Test and UAT are reported, never failed.
  */
 export function signUpsFailure(name, signUps) {
-  if (name !== "production" || signUps === false) return null;
-  const found = signUps === true ? "production ALLOWS new sign-ups" : "production's sign-up setting could not be read";
-  return `${found}. It is meant to be OFF: that is the decision in #nwsgn t4/t5, taken once Add person by email shipped. In Supabase: Authentication, Sign In / Providers, switch 'Allow new users to sign up' off and press that card's Save. If it is open on purpose, change this check with that decision. This check changes nothing.`;
+  if (name !== "production" || signUps === true) return null;
+  const found = signUps === false ? "production REFUSES new sign-ups" : "production's sign-up setting could not be read";
+  return `${found}. It is meant to be ON, so a new person can ask for access (decision 2026-12-29). In Supabase: Authentication, Sign In / Providers, switch 'Allow new users to sign up' on and press that card's Save. This check changes nothing.`;
 }

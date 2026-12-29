@@ -10,7 +10,7 @@ import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { localizedValidity } from "@/lib/i18n/validity";
 
 const inputClass =
-  "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
+  "min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
 export function ChangePasswordForm({
   minLength,
@@ -70,7 +70,6 @@ export function ChangePasswordForm({
             onChange={(ev) => setCurrent(ev.target.value)}
             required
             autoComplete="current-password"
-            autoFocus
             className={inputClass}
           />
         </div>
@@ -88,7 +87,6 @@ export function ChangePasswordForm({
           required
           minLength={minLength}
           autoComplete="new-password"
-          autoFocus={!askCurrent}
           className={inputClass}
         />
         <p className="text-xs text-muted">{p.hint(minLength)}</p>

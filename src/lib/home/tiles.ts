@@ -187,14 +187,14 @@ export function manualTile(t: Dictionary): HomeTile {
   return { href: MANUAL_HREF, label: t.nav.manual, icon: NAV_ICONS.manual };
 }
 
-/** Where Release notes and Change password live. Open to every signed-in login, so (like the manual) no card opens them. */
+/** Where Release notes and the password page live. Open to every signed-in login, so (like the manual) no card opens them. */
 export const RELEASES_HREF = "/releases";
 export const PASSWORD_HREF = "/account/password";
 
 /**
- * Release notes and Change password tiles. NOT cardTile()s, for the manual's reason: every signed-in login may open both
- * pages, so they are gated on nothing (no card, no role, not entersApp). They exist because a tiles-only login has no
- * sidebar, and the sidebar footer was their only other way in (#5scf4, 2026-11-09).
+ * Release notes' tile. NOT a cardTile(), for the manual's reason: every signed-in login may open it, and a tiles-only login
+ * has no sidebar (#5scf4). Change password's tile is drawn on no home since 2026-12-29 (Lutan: the name link at the top is
+ * the way in); it is kept for the home screen icons.
  */
 export function releaseNotesTile(t: Dictionary): HomeTile {
   return { href: RELEASES_HREF, label: t.nav.releaseNotes, icon: NAV_ICONS.releaseNotes };
@@ -204,11 +204,11 @@ export function changePasswordTile(t: Dictionary): HomeTile {
 }
 
 /** The "now and then" doorways every home ends with, in this order. */
-const ALWAYS_HREFS: readonly string[] = [MANUAL_HREF, RELEASES_HREF, PASSWORD_HREF];
+const ALWAYS_HREFS: readonly string[] = [MANUAL_HREF, RELEASES_HREF];
 
-/** The home's tiles with the manual's, Release notes and Change password last. Independent of counts, so nothing about a home's numbers can drop them. */
+/** The home's tiles with the manual's, and Release notes' last. Independent of counts, so nothing about a home's numbers can drop them. */
 function withManualTile(tiles: HomeTile[], t: Dictionary): HomeTile[] {
-  const extra = [manualTile(t), releaseNotesTile(t), changePasswordTile(t)].filter((e) => !tiles.some((x) => x.href === e.href));
+  const extra = [manualTile(t), releaseNotesTile(t)].filter((e) => !tiles.some((x) => x.href === e.href));
   return extra.length ? [...tiles, ...extra] : tiles;
 }
 

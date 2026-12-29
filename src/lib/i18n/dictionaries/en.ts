@@ -991,19 +991,26 @@ const en = {
   account: {
     navLayout: {
       title: "Your menu layout",
-      intro: "Each box is one subject in the left-hand menu. Drag a page into another box to move it, or use Replicate to show the same page in more than one box. Delete only removes a copy; the page itself always stays in one box. This changes only how your own menu is laid out, never what you may open.",
+      intro: "Each box is one subject in the left-hand menu. Drag a page into another box to move it, or use the folder icon. The two-pages icon shows the same page in one more box. Delete only removes a copy; the page itself always stays in one box. This changes only how your own menu is laid out, never what you may open.",
       replica: "copy",
+      fixed: "stays here",
       moveTo: "Move to",
       replicate: "Replicate",
       delete: "Delete copy",
       save: "Save layout",
       reset: "Reset to default",
+      resetConfirm: "Put your menu back to the default? Your own arrangement and copies will be lost.",
       saved: "Saved.",
       failed: "The layout could not be saved. Try again.",
     },
     homeIcons: {
+      /** An import page's icon, so it is not named like the list it imports into. */
+      importName: "Import {page}",
+      /** The management twin of an everyday list, and the full bills list, so two icons never share a name. */
+      manageName: "Manage {page}",
+      allBills: "All bills",
       title: "Home screen icons",
-      intro: "One picture for each page you can open, drawn the same as its card. Save one to your phone, then use it as the picture on a Shortcut or put it on the home screen.",
+      intro: "Save the picture for your icon. Copy the page link to tell your shortcut which page to open.",
       driveLink: "Open the shared folder in Google Drive",
       driveHint: "The folder holds every card's icon, in both sizes. It is refreshed at each release.",
       styleLabel: "Colours",
@@ -1016,10 +1023,8 @@ const en = {
       searchPlaceholder: "Type part of a page name",
       searchClear: "Clear search",
       searchNone: "No icon matches that search.",
-      save180: "Save 180 px",
-      save1024: "Save 1024 px",
-      address: "Page address",
-      copy: "Copy address",
+      save: "Save picture",
+      copy: "Copy page link",
       copied: "Copied",
       none: "You have no pages that can be put on a home screen.",
     },
@@ -1034,7 +1039,9 @@ const en = {
     },
     password: {
       title: "Change password",
-      subtitle: "Every bill, one row each. Open a bill to see its receipts or change it.",
+      subtitle: "Choose a new password for your login. Google sign-in is unaffected.",
+      googleTitle: "Your name",
+      googleSubtitle: "The name shown for you. You sign in with Google, so your password is looked after by Google, not here.",
       forcedTitle: "Choose your password",
       forcedSubtitle:
         "You signed in with a temporary password. Set your own to continue — nothing else is available until you do.",
@@ -1080,17 +1087,12 @@ const en = {
     inApp: {
       title: "Google sign-in isn’t available in this app’s browser",
       body: "This is not a fault — the sign-in page is working. Google doesn’t allow sign-in inside LINE, Messenger and similar apps. You can still sign in with your email and password above. To use Google instead, open this page in Chrome (or your phone’s own browser): tap the ⋮ or share menu and choose “Open in browser”.",
-      requestBody: "This is not a fault — the page is working. Google doesn’t allow sign-in inside LINE, Messenger and similar apps. To ask for access, open this page in Chrome (or your phone’s own browser): tap the ⋮ or share menu and choose “Open in browser”.",
     },
     /** /login/request: how someone new asks for an account. */
     request: {
       title: "How to get access",
-      intro: "Only people the shelter has approved can sign in. To ask for access:",
-      step1: "Tap Continue with Google or Continue with Microsoft below and choose the account you want to use.",
-      step2: "You will be told the account isn’t set up yet — that is expected.",
-      step3: (email?: string) =>
-        `No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to set you up. Then sign in again.`,
-      noGoogle: "No Google or Microsoft account? Sign-in by email and password can’t be set up here — an administrator creates those. Contact the shelter and ask for one",
+      intro: "To ask for access, continue with your Google account. An administrator will review your request.",
+      inAppBody: "Google doesn’t allow sign-in inside LINE, Messenger and similar apps. To ask for access, open this page in Chrome or your phone’s own browser.",
       contactEmail: "Email the shelter",
       backToLogin: "Back to sign in",
     },
@@ -3544,9 +3546,9 @@ const en = {
         deny: "Deny",
         denyConfirm: (email: string) =>
           `Deny ${email}? Their sign-in is deleted for good and can't be undone. They can sign in with Google again to ask afresh.`,
-        joinAsked: "Asked to join this shelter",
+        joinAsked: "Asked for access",
         denyJoinConfirm: (email: string) =>
-          `Dismiss ${email}\u2019s request to join? Their sign-in is kept, because it works at another shelter.`,
+          `Dismiss ${email}\u2019s request to join? They will see that their request was not approved.`,
       },
       tempPassword: {
         heading: (email: string) => `Temporary password for ${email}`,
@@ -9893,22 +9895,20 @@ const en = {
    * anyone was told — src/lib/i18n/no-role-wording.test.mjs holds that line for these strings too.
    */
   accessRequested: {
-    pageTitle: "You have asked for access",
-    body: (email?: string) =>
-      `You are signed in, and your account now shows on this shelter's list of people waiting for access. No mail is sent about it, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to give you a role. Then sign in again.`,
+    pageTitle: "Thank you for your request for access",
+    body: "Your request has been logged in the system and an administrator will review it. If your request is urgent, please contact your shelter administrator to prioritise it.",
     /** The login's role at THIS shelter was archived (0063), so the person had access and no longer does. */
     withdrawnTitle: "Your access here has ended",
     withdrawnBody: (email?: string) =>
       `You are signed in, but this account's access at this shelter has been ended, so there is nothing for it to open. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} if you think that is wrong.`,
-    /** The login holds a role at ANOTHER shelter, so it is not on this shelter's waiting list at all (#rqoth). */
-    elsewhereTitle: "This account has no access at this shelter",
-    elsewhereBody: (email?: string) =>
-      `You are signed in, and your account has access at another shelter — but not at this one. You can ask this shelter’s administrators to add you, and nothing at your other shelter changes. No mail is sent about this, so you may also contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to add you here. Then sign in again.`,
-    cannotAsk: "This account cannot ask for access here.",
-    askedTitle: "You have asked to join",
-    askedBody: "Your request is on this shelter’s Security list. No mail is sent about it, so contact the shelter and ask an administrator to approve it. Then sign in again.",
-    askButton: "Ask to join this shelter",
+    declinedTitle: "Your request was not approved",
+    declinedBody: "If you think this is wrong, please contact your shelter administrator.",
+    /** The request could not be written, so the page must not say it was. */
+    failedTitle: "Your request was not logged",
+    failedBody: "Something went wrong. Reload this page to try again, or contact your shelter administrator.",
+    askAgain: "Ask again",
     asking: "Asking...",
+    askLimit: "You have asked three times today. Please try again tomorrow, or contact your shelter administrator.",
     signedInAs: (email: string) => `Signed in as ${email}`,
   },
 

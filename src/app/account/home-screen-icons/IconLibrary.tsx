@@ -5,7 +5,7 @@ import { buildIconSvg, type IconStyle } from "@/lib/home-icons/svg";
 import { iconFileStem, type CatalogueIcon } from "@/lib/home-icons/catalogue-shared";
 
 type Labels = Record<
-  "styleLabel" | "dark" | "light" | "nameLabel" | "withName" | "iconOnly" | "save180" | "save1024" | "address" | "copy" | "copied" | "searchLabel" | "searchPlaceholder" | "searchClear" | "searchNone",
+  "styleLabel" | "dark" | "light" | "nameLabel" | "withName" | "iconOnly" | "save" | "copy" | "copied" | "searchLabel" | "searchPlaceholder" | "searchClear" | "searchNone",
   string
 >;
 
@@ -24,12 +24,13 @@ function toPng(svg: string, size: number): Promise<Blob> {
   });
 }
 
-async function save(icon: CatalogueIcon, style: IconStyle, showName: boolean, size: number) {
+async function save(icon: CatalogueIcon, style: IconStyle, showName: boolean) {
+  const size = 1024;
   const svg = buildIconSvg({ inner: icon.inner, label: icon.label, showName, style, size });
   const blob = await toPng(svg, size);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${iconFileStem(icon.label)} ${style} ${size}.png`;
+  a.download = `${iconFileStem(icon.label)} ${style}.png`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
@@ -51,6 +52,8 @@ export function IconLibrary({ icons, labels: h }: { icons: CatalogueIcon[]; labe
 
   const pill = (on: boolean) =>
     `rounded border px-3 py-1.5 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"}`;
+
+  const action = "min-h-11 w-full rounded border border-border px-2 py-1";
 
   return (
     <>
@@ -78,29 +81,25 @@ export function IconLibrary({ icons, labels: h }: { icons: CatalogueIcon[]; labe
         )}
       </div>
       {shown.length === 0 && <p className="text-sm text-muted" role="status">{h.searchNone}</p>}
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
         {shown.map((icon) => {
           const preview = buildIconSvg({ inner: icon.inner, label: icon.label, showName, style, size: 180 });
           const url = origin + icon.path;
           return (
-            <li key={icon.path} className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
+            <li key={icon.path} className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface p-2 text-center">
               <img
                 alt={icon.label}
-                width={90}
-                height={90}
-                className="rounded-[20px]"
+                width={72}
+                height={72}
+                className="rounded-[16px]"
                 src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(preview)}
               />
-              <p className="font-medium text-foreground">{icon.label}</p>
-              <p className="break-all text-xs text-muted">
-                {h.address}: {url}
-              </p>
-              <div className="flex flex-wrap gap-2 text-sm">
-                <button type="button" className="rounded border border-border px-2 py-1" onClick={() => save(icon, style, showName, 180)}>{h.save180}</button>
-                <button type="button" className="rounded border border-border px-2 py-1" onClick={() => save(icon, style, showName, 1024)}>{h.save1024}</button>
+              <p className="text-sm font-medium text-foreground">{icon.label}</p>
+              <div className="mt-auto flex w-full flex-col gap-2 text-sm">
+                <button type="button" className={action} onClick={() => save(icon, style, showName)}>{h.save}</button>
                 <button
                   type="button"
-                  className="rounded border border-border px-2 py-1"
+                  className={action}
                   onClick={async () => {
                     await navigator.clipboard.writeText(url).catch(() => {});
                     setCopied(icon.path);

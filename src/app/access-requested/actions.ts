@@ -1,39 +1,31 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ActionResult } from "@/lib/action-result";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { actingShelterId } from "@/lib/supabase/acting-shelter";
-import { createClient } from "@/lib/supabase/server";
-import { unexpectedFailure } from "@/lib/action-result";
+import { unexpectedFailure, type ActionResult } from "@/lib/action-result";
+import { reopenJoinRequest } from "@/lib/auth/join-requests";
 import { getT } from "@/lib/i18n/get-t";
 import { forgetWaitingAccessRequests } from "@/lib/status/access-requests";
+import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { createClient } from "@/lib/supabase/server";
 
 /**
- * Ask to join this shelter (#rqoth t3). Asking needs no card, by nature: the asker holds no role here. What it does ask
- * is that the signed-in login (never an id from the browser) holds a role at ANOTHER shelter and none here; a login
- * with no role anywhere is already on the Security list by existing. The row is the only write, through the service
- * role (the table has no client grant, 0567). A declined request is not reopened by pressing again.
+ * Ask again after a refusal (#pgchk t125, Lutan 2026-12-29). It needs no card: the asker holds no role here. The login and
+ * shelter come from the server, never the browser, and it only reopens a declined row, at most three times a day.
  */
-export async function askToJoinShelter(): Promise<ActionResult> {
+export async function askAgain(): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  const user = auth.user;
   const shelterId = await actingShelterId();
-  if (!user || !shelterId) return { ok: false, error: t.accessRequested.cannotAsk };
+  if (!auth.user || !shelterId) return { ok: false, error: t.accessRequested.failedBody };
 
   const { data: held } = await supabase.rpc("my_shelters");
-  const shelters = (held ?? []) as { shelter_id: string }[];
-  const here = shelters.some((s) => s.shelter_id === shelterId);
-  if (here) return { ok: false, error: t.accessRequested.cannotAsk };
-
-  const { error } = await createAdminClient()
-    .from("shelter_access_requests")
-    .upsert({ user_id: user.id, shelter_id: shelterId }, { onConflict: "user_id,shelter_id", ignoreDuplicates: true });
-  if (error) {
-    return unexpectedFailure("access-requested.askToJoinShelter", error, t.common.somethingWentWrong);
+  if (((held ?? []) as { shelter_id: string }[]).some((s) => s.shelter_id === shelterId)) {
+    return { ok: false, error: t.accessRequested.failedBody };
   }
+  const result = await reopenJoinRequest(auth.user.id, shelterId);
+  if (result === "limit") return { ok: false, error: t.accessRequested.askLimit };
+  if (result === "failed") return unexpectedFailure("access-requested.askAgain", "reopen failed", t.common.somethingWentWrong);
   forgetWaitingAccessRequests();
   revalidatePath("/access-requested");
   return { ok: true };

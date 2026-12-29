@@ -722,11 +722,6 @@
       "reason": "By design the 15-minute alert run checks EVERY shelter's own Google token; it reads and updates only status columns of each row by its own shelter_id, mails only that shelter's admins, and returns no secret."
     },
     {
-      "id": "src/app/access-requested/actions.ts#askToJoinShelter",
-      "classification": "filtered",
-      "reason": "Writes one pending row for the signed-in login (auth.getUser()) and the acting shelter, only when the login holds a role at another shelter and none here; grants nothing."
-    },
-    {
       "id": "src/app/admin/security/actions.ts#approveJoinRequest",
       "classification": "filtered",
       "reason": "Reads and writes only rows of shelter_access_requests (0567) for the acting shelter (actingShelterId()), after refuseUnlessAdmin; the role comes from givableRole (shelter-scoped); the login is never deleted."
@@ -750,6 +745,21 @@
       "id": "src/lib/auth/join-requests.ts#ownJoinRequestState",
       "classification": "filtered",
       "reason": "Reads only the signed-in login own row for the acting shelter."
+    },
+    {
+      "id": "src/lib/auth/join-requests.ts#recordJoinRequest",
+      "classification": "filtered",
+      "reason": "Writes one pending row for the signed-in login (auth.getUser()) and the acting shelter, both from the server; a declined row is left as it is; grants nothing."
+    },
+    {
+      "id": "src/lib/auth/join-requests.ts#askAgainToday",
+      "classification": "cross-shelter",
+      "reason": "By design reads the signed-in login's own auth account (not a shelter table) for how many times it has asked again today."
+    },
+    {
+      "id": "src/lib/auth/join-requests.ts#reopenJoinRequest",
+      "classification": "filtered",
+      "reason": "Reopens only this login's own declined row for the acting shelter; the daily count it writes is on the login's own account; grants nothing."
     }
   ],
   "workerSites": [

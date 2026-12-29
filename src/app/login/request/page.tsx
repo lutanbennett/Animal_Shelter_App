@@ -12,12 +12,8 @@ import { LanguageSwitcher } from "../../LanguageSwitcher";
 import { OAuthButtons } from "../LoginForm";
 
 /**
- * "How to get access" from the login page. There is no separate mechanism:
- * Continue with Google (or Microsoft) with an account that has no role already creates
- * the auth.users row that shows under Access requests on Settings →
- * Security, and the callback refuses the session as always. Nobody is mailed,
- * so this page says to contact the shelter — and sends people with neither account to the shelter,
- * since email logins are created by an administrator.
+ * "How to get access" (#pgchk, Lutan 2026-12-29): a new person presses Google, lands on /access-requested, which logs the
+ * request for an administrator to approve or deny. Needs new sign-ups allowed on the Supabase project.
  */
 export default async function RequestAccessPage() {
   const { t } = await getT();
@@ -41,25 +37,14 @@ export default async function RequestAccessPage() {
           <h1 className="text-xl font-semibold text-foreground">{r.title}</h1>
           <p className="text-center text-sm text-muted">{r.intro}</p>
         </div>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-foreground">
-          <li>{r.step1}</li>
-          <li>{r.step2}</li>
-          <li>{r.step3(email)}</li>
-        </ol>
-        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.requestBody} google={offered.google} microsoft={offered.azure} />
-        <p className="text-sm text-muted">
-          {r.noGoogle}
-          {email ? (
-            <>
-              {": "}
-              <a href={`mailto:${email}`} className="font-medium text-primary hover:underline">
-                {email}
-              </a>
-            </>
-          ) : (
-            "."
-          )}
-        </p>
+        <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={r.inAppBody} google={offered.google} microsoft={offered.azure} />
+        {email && (
+          <p className="text-center text-sm">
+            <a href={`mailto:${email}`} className="font-medium text-primary hover:underline">
+              {email}
+            </a>
+          </p>
+        )}
         <Link
           href="/login"
           className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-muted hover:text-foreground"

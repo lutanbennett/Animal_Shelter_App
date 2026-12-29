@@ -79,10 +79,10 @@ test("sign-ups: open, closed, and a missing field is not open (#nwsgn)", async (
   assert.equal(newSignUpsAllowed({}), null);
 });
 
-test("#nwsgn t6: production fails when sign-ups are allowed or unreadable; test and UAT never fail", async () => {
+test("production fails when new sign-ups are refused or unreadable; test and UAT never fail", async () => {
   const { signUpsFailure } = await import("./lib/deployed-hosts.mjs");
-  assert.match(signUpsFailure("production", true), /ALLOWS new sign-ups.*#nwsgn t4\/t5/s);
+  assert.match(signUpsFailure("production", false), /REFUSES new sign-ups/);
   assert.match(signUpsFailure("production", null), /could not be read/);
-  assert.equal(signUpsFailure("production", false), null);
+  assert.equal(signUpsFailure("production", true), null);
   for (const env of ["test", "uat"]) for (const v of [true, false, null]) assert.equal(signUpsFailure(env, v), null);
 });

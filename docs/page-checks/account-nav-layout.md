@@ -54,3 +54,17 @@ usable: that measures this PC, not the page.
    a phone. (UI)
 7. Make Save, Reset and the drop-downs 44 px on phone and iPad. (sizing)
 8. About 900 KB is downloaded on a first visit, as on other pages. (speed)
+
+## With Lutan (pgchk.t125, 2026-12-29)
+
+Asked what he would change: *"No change"*. The suggestions above are then put to him one at a time.
+- Boxes closed on a phone until tapped: *"Yes, start closed"*. Built.
+- *Reset to default* asks first: *"Yes askfirst"*. Built.
+- *"This page is really confusing, there are more items than there are menu items"*, then *"yes, only show what's under each
+  heading"*. Built: sub-sections and second listings are shown as rows that stay put; other hidden pages are not listed.
+- *"And this is only available for admin right ?"* ... *"So ifa role is untucked then they shouldn't have this option"*. Built: no
+  link for a login without the left-hand menu. The address still opens: `roles.show_menu` is layout, not a card, so it may not
+  refuse a page (CLAUDE.md, hard-coded security).
+- *"Yes, but rather than words for replicate and move can we use icons"*. Built: a folder icon (move) and a two-pages icon (copy).
+- Asked about empty boxes: *"Rather than having the section can it be a pop up for the move to"*. Built: empty boxes are
+  not drawn; move and copy open a pop-up listing the sections, empty ones included.
