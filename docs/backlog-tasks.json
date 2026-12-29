@@ -3605,15 +3605,13 @@
   {
    "id": "t2",
    "text": "Bills: add the category filter, and one box for invoice number, supplier, animal, category or words on a line. Fold the other fields under \"More filters\"",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",
    "text": "Turn a sentence into filters without AI, on bills first: dates, amounts, categories, suppliers and animals",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "onebx.t2"
+   "since": "2026-12-28"
   },
   {
    "id": "t4",
