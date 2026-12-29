@@ -14,7 +14,10 @@ import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames }
  * column a database does not have yet fails only its own reader, not all of them. Outside a render (a route handler, a
  * cron job) cache() does nothing and each call reads fresh. Server side only: callers hand on the columns they need.
  */
-export const shelterRow = cache(async (shelterId: string) => await createAdminClient({ shelterId }).from("shelters").select("*").eq("id", shelterId).maybeSingle());
+async function readShelterRow(shelterId: string) {
+  return await createAdminClient({ shelterId }).from("shelters").select("*").eq("id", shelterId).maybeSingle();
+}
+export const shelterRow = cache(readShelterRow);
 
 /**
  * The Drive folder the shelter being served keeps its files under (shelters.drive_root_folder_id, 0397).
