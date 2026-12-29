@@ -3,6 +3,7 @@
 // Part 1: for every Drive id the private tables and the public views hold (plus ids that do not exist), for signed out, service_role, one login
 // of every real role (disposable dev_signin_cards_* roles skipped, as in check-can-see-drive-file) and a login with no role, the one call must
 // answer exactly what the two old calls answered under the same session; an error in either is an error in both. Rolled back, nothing kept.
+// Part 1 also asks drive_file_access_many (0662) for all the ids at once: it must say the same for each.
 // Part 2: every public table or view column named like *drive_file_id must be named in is_public_drive_file or can_see_drive_file, or be on
 // LEFT_OUT below with a reason.
 import { join } from "node:path";
@@ -56,7 +57,7 @@ let bad = 0;
 
 // Part 2, first: columns and the two function bodies.
 const cols = await run(`select c.table_name || '.' || c.column_name as k from information_schema.columns c where c.table_schema = 'public' and c.column_name ilike '%drive_file_id%' order by 1`);
-const fns = await run(`select string_agg(pg_get_functiondef(p.oid), E'\\n') as d from pg_proc p where p.proname in ('is_public_drive_file','can_see_drive_file') and p.pronamespace = 'public'::regnamespace`);
+const fns = await run(`select string_agg(pg_get_functiondef(p.oid), E'\\n') as d from pg_proc p where p.proname in ('is_public_drive_file','can_see_drive_file','public_drive_files','can_see_drive_files') and p.pronamespace = 'public'::regnamespace`);
 if (!Array.isArray(cols.body) || !Array.isArray(fns.body)) { console.log("coverage query failed", cols.msg.slice(0, 500)); await exitWith(1); }
 const defs = fns.body[0].d;
 const named = (t, c) => new RegExp(`from\\s+(public\\.)?${t}\\b[^;]*?\\b${c}\\b`, "is").test(defs) || new RegExp(`\\b${t}\\b[\\s\\S]{0,200}\\b${c}\\b`, "i").test(defs);
@@ -104,6 +105,12 @@ begin
   select count(*), count(*) filter (where q.o = 'public'), count(*) filter (where q.o = 'internal'), count(*) filter (where q.o = 'ERR'),
          count(*) filter (where q.o is distinct from q.n) into t, pb, i, e, mm
     from (select pg_temp.old_a(id) as o, pg_temp.new_a(id) as n from ids2 offset 0) q;
+  -- 0662: the one ask for a whole page must answer each file as the single ask does.
+  select mm + count(*) into mm from (
+    select m.file_id from (select array_agg(id) as ids from (select id, (row_number() over ()) / 150 as part from ids2) z group by part) c,
+      lateral drive_file_access_many(c.ids) m where m.access is distinct from pg_temp.new_a(m.file_id)) d;
+  if (select count(*) from (select array_agg(id) as ids from (select id, (row_number() over ()) / 150 as part from ids2) z group by part) c,
+      lateral drive_file_access_many(c.ids) m) <> t then mm := mm + 1; end if;
   reset role;
   insert into r (who, total, pub, internal, errs, mismatches) values (p_label, t, pb, i, e, mm);
 end $f$;
