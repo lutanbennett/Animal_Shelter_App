@@ -3717,8 +3717,7 @@
   {
    "id": "t3",
    "text": "Blood test form: boxes for the CBC values, with anything outside the range marked",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t4",
@@ -3730,8 +3729,7 @@
    "id": "t5",
    "text": "On each animal's page: a table with one column per test date, the 15 standard values first and the rest under \"More\", and a chart for any value with its normal range shaded",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t3"
+   "since": "2026-12-28"
   },
   {
    "id": "t6",

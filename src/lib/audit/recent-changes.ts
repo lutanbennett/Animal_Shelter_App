@@ -99,6 +99,7 @@ export const AUDITED_TABLES = [
   "reels",
   "reel_residents",
   "social_shares",
+  "blood_test_values",
 ] as const;
 export type AuditedTable = (typeof AUDITED_TABLES)[number];
 
@@ -108,7 +109,6 @@ export type AuditedTable = (typeof AUDITED_TABLES)[number];
  * nobody can label is worse than a longer filter. The check reads this object's keys.
  */
 export const AUDIT_TABLES_NOT_LISTED: Record<string, string> = {
-  blood_test_values: "0657 schema half; no screen writes it yet and the blood test form (#cbcch t3) lists it with en/th labels",
   attachment_texts: "0649, written only by the loader script; no screen shows or edits it yet, so the screen that does lists it with en/th labels",
   supplier_locations: "0510 schema half, no screen writes it yet and the app half (#slocn) lists it with en/th labels when it adds the branches screen",
   resident_names: "0602 schema half; no screen writes it yet and the animals half (#lrnnm t4) lists it with en/th labels when it adds the animals tab",
@@ -135,6 +135,7 @@ const NAME_FROM_IMAGE: Record<AuditedTable, NameColumns> = {
   attachments: { cols: ["file_name"] },
   immunization_records: { cols: [] },
   blood_tests: { cols: ["date"] },
+  blood_test_values: { cols: ["analyte"] },
   procedures: { cols: ["procedure_type"] },
   placement_history: { cols: ["placement_type"] },
   resident_diets: { cols: [] },

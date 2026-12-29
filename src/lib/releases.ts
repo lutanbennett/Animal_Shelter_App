@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Logging a CBC blood test now has a box for each value, with its unit and normal range. Values outside the range are marked, and they show on the resident's Blood Tests page.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
 ];
 
 /** Newest first. */
