@@ -33,6 +33,7 @@
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
+- [x] Since that run only SQL, its harness and docs changed (0665); the migration checks were run again on them and pass
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
