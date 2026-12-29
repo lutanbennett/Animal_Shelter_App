@@ -875,8 +875,8 @@ and the Worker deploy alone gives it only one.** Demonstrated on test, 2026-12-0
 Pi still had neither, and the Pi is what serves the console's pages, so every press would have answered "no Cloudflare
 key" (`cfNoToken`). Both names are `where: "both"` in `scripts/lib/runtime-config.mjs`. Do both, in this order:
 
-1. **The Worker:** `node scripts/deploy.mjs --env production --secrets` (this release's deploy below, with `--secrets`
-   so the two names are pushed).
+1. **The Worker:** push only the two names, as in "Never add `--secrets`" below (this step said to deploy with `--secrets`
+   until 2026-12-29).
 2. **The Pi:** append the two names to the production checkout's **`.env.deploy.production`** (that clone has no `.env.local`; `loadEnv` reads the overlay, and `CLOUDFLARE_ACCOUNT_ID` is an `ACCOUNT_KEYS` name whose non-empty overlay beats the shell, measured 2026-12-02, `docs/releases/2026-12-02-0-52-1.md` addendum 2) **over ssh with each value on stdin, never
    on the command line** (a command line is read by `ps` and kept in shell history; take a timestamped backup of the file
    first), run `node scripts/pi/write-env.mjs --env production` there to regenerate `.env.production.local`, confirm the
@@ -886,11 +886,16 @@ Skip step 2 and the Worker looks right while the button fails on the Pi. Never w
 or a command line. Which Cloudflare permission the token holds, and what to expect from a press:
 `docs/decisions/2026-11-29-shelter-address-no-deploy.md`.
 
-### The release that first carries R2-only backups (#wsadd t9): deploy the Worker with `--secrets`
+### Never add `--secrets` to a production deploy without comparing names first
 
-The Daily backup tile off the Pi now lists the R2 bucket, so the Worker needs the four `BACKUP_R2_*` values from
-`.env.deploy.production`: that one deploy adds `--secrets`. The Pi already has them. Afterwards
-`node scripts/check-backup-reach.mjs --env production` must say PASS.
+`--secrets` sends **every** secret in the local production settings, not the one you are thinking of. Compared on 2026-12-29
+(`0.63.0`), it would also have sent two mail secrets the Worker has never held, and a `GOOGLE_DRIVE_ROOT_FOLDER_ID` that points
+at an abandoned copy of the shelter's files (`#drtre` t3). It refuses the dev-only `GOOGLE_OAUTH_*` values and offers
+`--allow-dev-fallthrough`: do not take it.
+
+To add a new setting, compare `wrangler secret list --env production` with what would be sent, ask Lutan, then push only the new
+names with `wrangler secret bulk --env production`, and list again. The four `BACKUP_R2_*` names (`#wsadd`) went up that way on
+2026-12-29 and are done; `node scripts/check-backup-reach.mjs --env production` must say PASS.
 
 ### Worker, production — Lutan runs this
 
