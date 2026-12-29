@@ -62,3 +62,16 @@ export async function ownJoinRequestState(userId: string, shelterId: string | nu
   if (!data) return "none";
   return data.declined_at ? "declined" : "pending";
 }
+
+/**
+ * Log this login's request to join this shelter (#rqoth t3; written on arrival at /access-requested since 2026-12-29).
+ * The ids come from the server's own session and shelter, never the browser. A declined row is left as it is.
+ */
+export async function recordJoinRequest(userId: string, shelterId: string | null): Promise<boolean> {
+  if (!shelterId) return false;
+  const { error } = await createAdminClient()
+    .from("shelter_access_requests")
+    .upsert({ user_id: userId, shelter_id: shelterId }, { onConflict: "user_id,shelter_id", ignoreDuplicates: true });
+  if (error) console.error("join-requests.recordJoinRequest", error.message);
+  return !error;
+}

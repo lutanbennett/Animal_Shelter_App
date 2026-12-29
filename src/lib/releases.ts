@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Signing in without access now sends your request by itself. The page thanks you and says an administrator will review it.",
 ];
 
 /** Newest first. */

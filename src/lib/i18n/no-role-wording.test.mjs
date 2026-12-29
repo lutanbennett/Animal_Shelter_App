@@ -15,19 +15,16 @@ test("the no-role refusal and the access steps name the shelter's email when the
   }
 });
 
-// #rqoth.t5: /access-requested replaced a sign-out with a page, so the same rule has to hold for its three wordings —
-// each one names the shelter's email when there is one, and none of them says anyone was notified.
-test("the access-requested page names the shelter's email and never claims anyone was told", () => {
+// #rqoth.t5 / #pgchk: on /access-requested only the ended-access wording names the shelter's email; arriving logs the
+// request (2026-12-29), so the logged wording says so and explains nothing about how it travels.
+test("the access-requested page's wording", () => {
   for (const d of [en, th]) {
-    for (const say of [d.accessRequested.body, d.accessRequested.elsewhereBody, d.accessRequested.withdrawnBody]) {
-      assert.ok(say(email).includes(email));
-      for (const none of [say(undefined), say("")]) assert.doesNotMatch(none, /undefined|@| at \.|  /);
+    assert.ok(d.accessRequested.withdrawnBody(email).includes(email));
+    for (const none of [d.accessRequested.withdrawnBody(undefined), d.accessRequested.withdrawnBody("")]) {
+      assert.doesNotMatch(none, /undefined|@| at \.|  /);
     }
   }
-  for (const say of [en.accessRequested.body, en.accessRequested.elsewhereBody, en.accessRequested.withdrawnBody]) {
-    assert.match(say(email), /No mail is sent/);
-    assert.doesNotMatch(say(email), /been told|been sent|will approve|has been asked/);
-  }
+  assert.match(en.accessRequested.body, /has been logged/);
 });
 
 test("neither promises that somebody was told", () => {

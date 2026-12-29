@@ -63,3 +63,14 @@ Read from the code after that: since CR-02 (2026-12-25) a login with no role any
 list. Only a row in `shelter_access_requests` is listed and counted, and only the *Ask to join* button writes one. So the
 page's "your account now shows on this shelter's list" is **false**, and suggestion 1 above (hide the button for that state)
 is **wrong**: it would leave no way to ask. What to build is put to him; not yet answered.
+
+His next words (the screenshot he sent was of **How to get access**, `/login/request`, on production): *"I was looking at the
+production version so that's fine, I think we keep it simple. Something like Thank you for your request for access, your request
+has been logged in the system and an administrator will review it. If your request for access is urgent please contact your
+shelter administrator to prioritise your request"*, and *"It doesn't matter how the request gets to teh administrator for the
+requester, that's a backend problem"*.
+
+**Built:** arriving on the page logs the request; the button is gone; his words, in English, Thai and Lao. A declined or a
+failed request says so instead of claiming it was logged (wording ours). Driven on dev with a disposable login holding no role:
+no row before, one pending row after three loads; once declined, the page says it was not approved and the row stays declined.
+Not driven: the ended-access wording (unchanged) and the failed-write wording.

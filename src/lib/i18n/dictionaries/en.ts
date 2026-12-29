@@ -9854,22 +9854,17 @@ const en = {
    * anyone was told — src/lib/i18n/no-role-wording.test.mjs holds that line for these strings too.
    */
   accessRequested: {
-    pageTitle: "You have asked for access",
-    body: (email?: string) =>
-      `You are signed in, and your account now shows on this shelter's list of people waiting for access. No mail is sent about it, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to give you a role. Then sign in again.`,
+    pageTitle: "Thank you for your request for access",
+    body: "Your request has been logged in the system and an administrator will review it. If your request is urgent, please contact your shelter administrator to prioritise it.",
     /** The login's role at THIS shelter was archived (0063), so the person had access and no longer does. */
     withdrawnTitle: "Your access here has ended",
     withdrawnBody: (email?: string) =>
       `You are signed in, but this account's access at this shelter has been ended, so there is nothing for it to open. No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} if you think that is wrong.`,
-    /** The login holds a role at ANOTHER shelter, so it is not on this shelter's waiting list at all (#rqoth). */
-    elsewhereTitle: "This account has no access at this shelter",
-    elsewhereBody: (email?: string) =>
-      `You are signed in, and your account has access at another shelter — but not at this one. You can ask this shelter’s administrators to add you, and nothing at your other shelter changes. No mail is sent about this, so you may also contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to add you here. Then sign in again.`,
-    cannotAsk: "This account cannot ask for access here.",
-    askedTitle: "You have asked to join",
-    askedBody: "Your request is on this shelter’s Security list. No mail is sent about it, so contact the shelter and ask an administrator to approve it. Then sign in again.",
-    askButton: "Ask to join this shelter",
-    asking: "Asking...",
+    declinedTitle: "Your request was not approved",
+    declinedBody: "If you think this is wrong, please contact your shelter administrator.",
+    /** The request could not be written, so the page must not say it was. */
+    failedTitle: "Your request was not logged",
+    failedBody: "Something went wrong. Reload this page to try again, or contact your shelter administrator.",
     signedInAs: (email: string) => `Signed in as ${email}`,
   },
 

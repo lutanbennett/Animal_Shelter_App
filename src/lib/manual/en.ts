@@ -395,12 +395,12 @@ const manual: Manual = {
         {
           id: "asking-to-join-a-shelter",
           title: "Asking to join another shelter",
-          path: "Sign-in page → Ask to join this shelter",
+          path: "Sign-in page",
           intro:
-            "If you already have a login at one shelter and also work at another, you do not need a second account. Open the other shelter’s sign-in page, sign in as you always do, and when it says you have no access there, press Ask to join this shelter. Nothing changes at your first shelter, and you can ask again later if an admin dismisses the request.",
+            "If you already have a login at one shelter and also work at another, you do not need a second account. Open the other shelter’s sign-in page, and sign in as you always do. Signing in there logs your request to join. Nothing changes at your first shelter. If an admin denies the request, it is not sent again by signing in.",
           steps: [
             "Open the sign-in page of the shelter you want to join and sign in.",
-            "When it says you do not have access yet, press Ask to join this shelter. The page then says your request is waiting.",
+            "The page thanks you and says your request has been logged. There is nothing to press.",
             "An admin at that shelter sees it on the System status page and as the Review access requests task on My tasks, counted with anyone else waiting. The count says how many and since when, never who. Who is asking (name, email and how they sign in) is shown only on the Security page, after the admin’s authenticator app.",
             "On Security the admin presses Approve and picks a role for that shelter only, or Deny. Denying a request to join never touches your login or your other shelter.",
           ],
