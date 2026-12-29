@@ -55,3 +55,7 @@ One model was loaded and it was unloaded at the end.
 another saved receipt. Another 10 hours would measure the same setup more precisely and would not change the answer. If a local
 reader is wanted later, the next thing worth testing is a few of these 60 with other settings or another model, when the Mac mini
 or a quiet slot is there.
+
+## Lutan's answer, 2026-12-29
+
+Asked whether to stop at 60: *"Yes, stop at 60"*. The other 140 are not run, and `#rcsim` t3 is done.

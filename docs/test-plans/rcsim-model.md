@@ -71,7 +71,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 7. Documentation
 
-- [ ] Backlog item ticked in `docs/backlog.md` — n/a: t3 stays open for Lutan's choice on the other 140; its detail has the result
+- [ ] Backlog item ticked in `docs/backlog.md` — n/a: the item stays open for t4 to t6; t3 is done in docs/backlog-tasks.json after Lutan chose to stop at 60 (2026-12-29)
 - [x] Non-obvious design choices added as `docs/decisions/2026-12-29-receipt-search-model-test.md`
 - [x] `README.md` still accurate
 - [ ] **Release notes.** — n/a: a test script and its record; no screen changes
