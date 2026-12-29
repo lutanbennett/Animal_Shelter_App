@@ -1450,7 +1450,7 @@
    "text": "Make pictures open quickly for people who are signed in: ask the database once for all the pictures on a page, not once for each. Done when all of Panda's pictures show on her edit page within 5 seconds on production, none fail, and the check averages under 0.3 seconds",
    "state": "buildable",
    "since": "2026-12-29",
-   "detail": "Added with Lutan's yes 2026-12-29. The figures are in t6. Start by loading a page of many pictures at once, as the check takes only 0.2 s alone. attachments is read whole each time (no index on drive_file_id in use), and a list page could ask once for all its pictures. The answer must never change: scripts/check-drive-file-access.mjs proves it. pg_stat_statements adds up since 2026-11-14, so measure the new calls only: note calls and total time just before the release and take them away. || MEASURED ON PRODUCTION 2026-12-29 after Lutan's report that Panda's edit page (R-0002) took almost half an hour and some pictures never came. drive_file_access() signed in: 0.2 to 0.45 s alone, 4 to 7 s each with 12 at once. The page asks for 48 at once; the statement limit is 8 s, and src/lib/photos/drive-access.ts turns an error into 'none', so the picture gets a 404 and is never asked for again. His two screenshots, 2 minutes apart, show 5 of 24 tiles loaded and no change; the database finished only 9 checks between two readings around then, averaging 3.7 s. The timeouts themselves were not seen: the log service returned nothing. NOT the cause: picture size. The picker already asks for w=400, all 48 files are on the Pi's mirror, and shrinking 46 of them there took 1.5 s in all (61 MB to 1.5 MB), so a stored second copy is not needed. BEFORE AND AFTER: about 9 pictures now, all 46 that can show afterwards (the other two are videos, see t8). If the page is still slow after this, look for a second cause before ticking. Permission must still be decided by the database for each file. || BUILT 2026-12-29 (migration 0661): an index on attachments.drive_file_id, the main cause; one ask per page was NOT built (reasons in docs/decisions/2026-12-29-picture-check-index.md). Not ticked: the production reading after the release decides."
+   "detail": "Added with Lutan's yes 2026-12-29. The figures are in t6. Start by loading a page of many pictures at once, as the check takes only 0.2 s alone. attachments is read whole each time (no index on drive_file_id in use), and a list page could ask once for all its pictures. The answer must never change: scripts/check-drive-file-access.mjs proves it. pg_stat_statements adds up since 2026-11-14, so measure the new calls only: note calls and total time just before the release and take them away. || MEASURED ON PRODUCTION 2026-12-29 after Lutan's report that Panda's edit page (R-0002) took almost half an hour and some pictures never came. drive_file_access() signed in: 0.2 to 0.45 s alone, 4 to 7 s each with 12 at once. The page asks for 48 at once; the statement limit is 8 s, and src/lib/photos/drive-access.ts turns an error into 'none', so the picture gets a 404 and is never asked for again. His two screenshots, 2 minutes apart, show 5 of 24 tiles loaded and no change; the database finished only 9 checks between two readings around then, averaging 3.7 s. The timeouts themselves were not seen: the log service returned nothing. NOT the cause: picture size. The picker already asks for w=400, all 48 files are on the Pi's mirror, and shrinking 46 of them there took 1.5 s in all (61 MB to 1.5 MB), so a stored second copy is not needed. BEFORE AND AFTER: about 9 pictures now, all 46 that can show afterwards (the other two are videos, see t8). If the page is still slow after this, look for a second cause before ticking. Permission must still be decided by the database for each file. || BUILT 2026-12-29 (migration 0661): an index on attachments.drive_file_id, the main cause; then one ask per page (migration 0662, src/lib/photos/access-batch.ts; docs/decisions/2026-12-29-picture-check-index.md). Not ticked: the production reading after the release decides."
   },
   {
    "id": "t8",
@@ -3605,15 +3605,13 @@
   {
    "id": "t2",
    "text": "Bills: add the category filter, and one box for invoice number, supplier, animal, category or words on a line. Fold the other fields under \"More filters\"",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",
    "text": "Turn a sentence into filters without AI, on bills first: dates, amounts, categories, suppliers and animals",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "onebx.t2"
+   "since": "2026-12-28"
   },
   {
    "id": "t4",

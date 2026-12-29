@@ -1,5 +1,6 @@
 import "server-only";
 import { allRows } from "@/lib/bills/export";
+import { billMatches, likePattern, matchingIds, matchingKindIds, type SearchKind } from "@/lib/bills/list-search";
 import { loadBillAnimals } from "@/lib/bills/form-options";
 import { heldPagesByBill } from "@/lib/bills/held-pages";
 import { photoStorage } from "@/lib/google/photo-storage";
@@ -26,6 +27,39 @@ export type ListBill = {
 
 type Supabase = Awaited<ReturnType<typeof requirePermission>>["supabase"];
 type Result<T> = { data: T[] | null; error: { message: string } | null };
+
+/** #onebx t2: a test for "does this bill match the search box and the line words". Ids go in hundreds, so no address grows too long. */
+export async function searchHits(supabase: Supabase, kinds: SearchKind[], search: string, words: string) {
+  const lineBills = async (column: "description" | "kind_id" | "resident_id", value: string | string[]) => {
+    const chunks = typeof value === "string" ? [value] : Array.from({ length: Math.ceil(value.length / 100) }, (_, i) => value.slice(i * 100, i * 100 + 100));
+    const out: string[] = [];
+    for (const chunk of chunks) {
+      const rows = await allRows<{ bill_id: string }>((from, to) => {
+        const q = supabase.from("bill_lines").select("id, bill_id").order("id");
+        return (typeof chunk === "string" ? q.ilike(column, likePattern(chunk)) : q.in(column, chunk)).range(from, to);
+      });
+      out.push(...rows.map((x) => x.bill_id));
+    }
+    return out;
+  };
+  const wordBills = words ? new Set(await lineBills("description", words)) : null;
+  if (!search) return (bill: { id: string }) => !!wordBills?.has(bill.id);
+
+  const [suppliers, animals] = await Promise.all([
+    allRows<{ id: string; name: string }>((from, to) => supabase.from("suppliers").select("id, name").order("id").range(from, to)),
+    supabase.rpc("bill_animal_picker"),
+  ]);
+  if (animals.error) throw new Error(animals.error.message);
+  const supplierIds = new Set(matchingIds(suppliers, search));
+  const found = await Promise.all([
+    lineBills("description", search),
+    lineBills("kind_id", matchingKindIds(kinds, search)),
+    lineBills("resident_id", matchingIds((animals.data ?? []) as { id: string }[], search)),
+  ]);
+  const hits = new Set(found.flat());
+  return (bill: { id: string; invoice_number: string | null; supplier_id: string | null }) =>
+    (!wordBills || wordBills.has(bill.id)) && billMatches(bill, search, supplierIds, hits);
+}
 
 export async function loadListExtras(supabase: Supabase, bills: ListBill[], locale: Locale) {
   const ids = bills.map((x) => x.id);
