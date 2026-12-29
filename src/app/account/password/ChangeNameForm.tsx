@@ -10,7 +10,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 
 const inputClass =
-  "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
+  "min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
 /** The signed-in person's own name, beside Change password. Controlled, like that form, so a refusal keeps what was typed. */
 export function ChangeNameForm({ initialName }: { initialName: string }) {
