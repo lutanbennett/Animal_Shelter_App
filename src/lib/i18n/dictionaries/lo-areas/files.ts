@@ -493,6 +493,7 @@ const files: Record<string, string> = {
   "translations.fields.recurring_jobs.description": "ລາຍລະອຽດວຽກທີ່ເກີດຊ້ຳ",
   "translations.fields.map_rooms.description": "ຫ້ອງໃນແຜນທີ່: ໃຊ້ເພື່ອຫຍັງ",
   "translations.fields.enclosures.description": "ຄອກ: ຄຳຫຼັງຊື່ຂອງມັນ",
+  "translations.fields.group_origins.website_story_public": "ເລື່ອງແຫຼ່ງທີ່ມາສຳລັບເວັບໄຊ",
   "translations.fields.site_pages.title": "ຫົວຂໍ້ໜ້າ",
   "translations.fields.site_pages.body": "ຂໍ້ຄວາມໜ້າ",
   "translations.previousOriginal": "ຕົ້ນສະບັບຕອນທີ່ແປ",

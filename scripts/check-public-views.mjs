@@ -150,6 +150,8 @@ const PUBLIC_VIEWS = [
   // appeal_id / project_folder_id are shown only when that appeal / project is public itself. No creator, note or money figure.
   "public_fundraising_events",
   "public_fundraising_event_photos",
+  // 0659. An origin's approved public story, one row per listed resident: no origin name, date or private story.
+  "public_origin_stories",
 ];
 // No base tables: site_content, site_content_photos and site_pages were
 // readable by anon with select * until 0122, so a new column was public the

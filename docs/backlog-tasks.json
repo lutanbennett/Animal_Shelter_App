@@ -1932,8 +1932,7 @@
   {
    "id": "t6",
    "text": "Let the user choose, for each origin, whether its story is private, the same story is used on the website, or the website gets a separate one; the public adoption page links to the public story when there is one",
-   "state": "buildable",
-   "since": "2026-12-26",
+   "done": "2026-12-29",
    "detail": "DECIDED BY LUTAN 2026-12-26; nothing left to decide. His words: 'Yes separate but to make it easier for users can we have a way that a user can decide that the origin story is one story for both or they can create separate ones.' He was asked in the same question about the link on the adoption page and said yes. SHAPE: one choice on the origin screen (/admin/origins/[id]): not on the website; same story for both; a separate website story, which opens a second text box. Start every origin, the existing ones included, on 'not on the website', so nothing written as a private record is published by this change. 'Same story for both' uses the one text and does not keep a second copy, so the two cannot drift apart. Switching away from 'separate' must not silently lose the separate text. Public text takes the same approval path and Thai translation as other public text, and an edit to a shared story goes back through approval before the website changes. Needs a migration: the choice, the second text and the public view. The adoption page link is drawn only when there is an approved public story. Say plainly beside the choice that the website version is public: a rescue story can hold names, addresses or a court case."
   },
   {
@@ -1941,7 +1940,6 @@
    "text": "Give origin media its public view, copying the one adoption updates already use - a public video path EXISTS and is live.",
    "state": "buildable",
    "since": "2026-12-16",
-   "blockedBy": "ostry.t6",
    "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
   },
   {
@@ -3744,8 +3742,7 @@
   {
    "id": "t2",
    "text": "On the live system, stop asking for the units list for visitors who are not signed in, and stop re-reading the same shelter settings several times per page",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",

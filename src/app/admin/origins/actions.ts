@@ -34,10 +34,18 @@ export async function saveOrigin(_state: OriginFormState, formData: FormData): P
     if (dateRaw && !/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) return refuse(t.admin.origins.errors.dateInvalid);
     const notes = String(formData.get("notes") ?? "").trim() || null;
 
-    const { error } = await supabase.from("group_origins").update({ name, date: dateRaw || null, notes }).eq("id", id);
+    const websiteStory = String(formData.get("websiteStory") ?? "");
+    if (!["none", "same", "separate"].includes(websiteStory)) return refuse(t.common.somethingWentWrong("origins"));
+    const websiteStoryText = String(formData.get("websiteStoryText") ?? "").trim() || null;
+
+    const { error } = await supabase
+      .from("group_origins")
+      .update({ name, date: dateRaw || null, notes, website_story: websiteStory, website_story_text: websiteStoryText })
+      .eq("id", id);
     if (error) return refuse(error.message);
     revalidatePath("/admin/origins");
     revalidatePath(`/admin/origins/${id}`);
+    revalidatePath("/adopt", "layout");
     refresh();
     return { ok: true, success: t.admin.origins.saved };
   });

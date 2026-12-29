@@ -4035,7 +4035,11 @@ const en = {
       restore: "Restore",
       archiveHint: "An archived origin is no longer offered when an animal is registered. Its animals keep it, with its story and photos.",
       notFound: "That origin doesn't exist.",
-      form: { name: "Name", date: "Date", story: "Story", storyHint: "What happened: where the animals were found and how they came to the shelter. Shown to staff only for now.", save: "Save", saving: "Saving…" },
+      form: { name: "Name", date: "Date", story: "Story", storyHint: "What happened: where the animals were found and how they came to the shelter. Staff see this; choose below what the website shows.", save: "Save", saving: "Saving…",
+        website: {
+          legend: "On the website", choices: { none: "Not on the website", same: "Show this same story", separate: "Write a separate website story" },
+          publicWarning: "A website story is public once approved. A rescue story can hold names, addresses or a court case.", text: "Website story",
+        } },
       saved: "Saved.",
       errors: { nameRequired: "An origin needs a name.", dateInvalid: "The date isn't a valid date.", notAllowed: "This login can't change origins." },
       media: { title: "Photos and videos", empty: "No photos or videos yet.", addPhoto: "Add a photo", addVideo: "Add a video", uploading: "Uploading…", remove: "Remove", removeConfirm: "Remove this from the origin?", note: "These show on this page only, never on an animal's own gallery. Nothing here is public." },
@@ -8278,14 +8282,14 @@ const en = {
     statusWaiting: "Not read yet, so the website does not show these words. It is waiting under Public text to approve.",
     statusApproved: "Read and approved. The website may show these words.",
     statusPrivate: "Kept private. The website never shows these words.",
-    kinds: { resident: "Resident", adoption_update: "Adoption update", appeal: "Appeal", event: "Event", project: "Project folder", drive: "Sterilisation drive" } as Record<string, string>,
+    kinds: { resident: "Resident", adoption_update: "Adoption update", appeal: "Appeal", event: "Event", project: "Project folder", drive: "Sterilisation drive", origin: "Origin story" } as Record<string, string>,
     fields: {
       bio: "Story", temperament_notes: "Temperament", past_story_notes: "Past story", hook_line: "Headline", ideal_home: "Ideal home",
       good_with_dogs: "Good with dogs", good_with_cats: "Good with cats", good_with_children: "Good with children", energy_level: "Energy",
       breed_th: "Breed (Thai)", colour_th: "Colour (Thai)", public_story: "Story", public_first_name: "First name shown",
       title: "Title", what_is_wrong: "What is wrong", treatment_needed: "Treatment needed", cost_covers: "What the money covers",
       outcome_note: "Outcome", social_links: "Social links", summary: "Summary", description: "Description", location: "Location",
-      name: "Name", name_th: "Name (Thai)", venue: "Venue", venue_address: "Venue address", price_note: "Price note", eligibility_note: "Who can come",
+      name: "Name", name_th: "Name (Thai)", venue: "Venue", venue_address: "Venue address", price_note: "Price note", eligibility_note: "Who can come", website_story: "Website story",
     } as Record<string, string>,
   },
   photoApproval: {
@@ -11044,6 +11048,7 @@ const en = {
       "recurring_jobs.description": "Recurring job description",
       "map_rooms.description": "Map room: what it is for",
       "enclosures.description": "Enclosure: the words after its name",
+      "group_origins.website_story_public": "Origin story for the website",
       "site_pages.title": "Page heading",
       "site_pages.body": "Page text",
     } as Record<string, string>,
@@ -11094,6 +11099,11 @@ const en = {
   },
 
   adopt: {
+    originStory: {
+      link: (name: string) => `Where ${name} came from`,
+      heading: (name: string) => `Where ${name} came from`,
+      back: (name: string) => `Back to ${name}`,
+    },
     adoptNav: "Adopt",
     ourWorkNav: "Our work",
     fosterNav: "Foster",
