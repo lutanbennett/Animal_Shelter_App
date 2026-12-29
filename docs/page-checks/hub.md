@@ -43,3 +43,5 @@ Shown to him on: phone / iPad / PC. Asked first what he would change.
 
 
 After the changes, on a 375 phone (English, Admin): The shelter went from 2169 to 1425 px tall and Medical from 2455 to 1823; no sideways scroll. The sizing table above describes the pages before.
+
+Before this merged, another stream added the same phone rule for Settings (`compactOnPhone`), and a spinner on a pressed tile. The hubs use that rule; the press figure above was measured before the spinner.

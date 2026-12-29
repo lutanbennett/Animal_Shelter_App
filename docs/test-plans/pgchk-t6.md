@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-29 |
 | Carries a migration? | no |
-| Tested at SHA | 02f6d0f32 |
+| Tested at SHA | 16b808dbc |
 
 ## 1. Scope and risk
 
@@ -22,14 +22,14 @@
 
 ## 2. Automated gates
 
-- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in (one release-note clash, both notes kept)
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in (two clashes; main had added the same phone rule for Settings, so the hubs now use it)
 - [x] `node scripts/gates.mjs`
 
 ```
-=== gates: typecheck exited 0 after 92s
-=== gates: lint exited 0 after 208s
-=== gates: test exited 0 after 163s
-=== gates: build exited 0 after 273s
+=== gates: typecheck exited 0 after 81s
+=== gates: lint exited 0 after 163s
+=== gates: test exited 0 after 139s
+=== gates: build exited 0 after 269s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
