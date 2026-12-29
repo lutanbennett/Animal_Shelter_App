@@ -1,6 +1,7 @@
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { BloodTestList, type BloodTestRow } from "@/components/BloodTestList";
+import type { BloodTestValueRow } from "@/components/BloodTestValues";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
@@ -48,6 +49,16 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
     ),
   );
 
+  const { data: valueRows } =
+    testIds.length > 0
+      ? await supabase
+          .from("blood_test_values")
+          .select("blood_test_id, analyte, printed_name, value, qualifier, value_text, unit, range_low, range_high, range_text")
+          .in("blood_test_id", testIds)
+          .order("created_at", { ascending: true })
+          .returns<(BloodTestValueRow & { blood_test_id: string })[]>()
+      : { data: [] };
+
   const bloodTests: BloodTestRow[] = (tests ?? []).map((row) => ({
     id: row.id,
     date: row.date,
@@ -55,6 +66,7 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
     blood_test_types: row.blood_test_types && { name: labelOr(row.blood_test_types.labels, "name", locale, row.blood_test_types.name) },
     clinic_visits: row.clinic_visits,
     filesWaiting: waitingCounts.get(row.id) ?? 0,
+    values: (valueRows ?? []).filter((v) => v.blood_test_id === row.id),
     attachments: (attachmentRows ?? [])
       .filter((a) => a.owner_id === row.id)
       .map((a) => ({ id: a.id, drive_file_id: a.drive_file_id, file_name: a.file_name })),

@@ -8,6 +8,7 @@ import { deleteBloodTestAttachment, editClosedBloodTestResult } from "@/app/resi
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
+import { BloodTestValues, type BloodTestValueRow } from "@/components/BloodTestValues";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { RowActionButton } from "@/components/RowAction";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
@@ -31,6 +32,7 @@ export type BloodTestRow = {
   attachments: BloodTestAttachmentRow[];
   /** Files held for this record while Drive is disconnected (#emhld), from record_files_waiting(). */
   filesWaiting?: number;
+  values?: BloodTestValueRow[];
 };
 
 /**
@@ -117,6 +119,8 @@ export function BloodTestList({
                 )}
               </div>
             </div>
+
+            <BloodTestValues values={test.values ?? []} />
 
             {correcting === test.id ? (
               <form

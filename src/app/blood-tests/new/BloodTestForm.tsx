@@ -4,7 +4,9 @@ import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "@/components/Link";
 import { createBloodTest } from "./actions";
+import { CbcValueFields } from "./CbcValueFields";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useWriteCall } from "@/lib/use-write-form";
 import {
@@ -19,7 +21,7 @@ import { formatDate, todayIso } from "@/lib/format";
 import { visitDate } from "@/lib/clinics/linkable";
 import { DateInput } from "@/components/DateInput";
 
-export type BloodTestTypeOption = { id: string; name: string };
+export type BloodTestTypeOption = { id: string; name: string; isCbc: boolean };
 export type ClinicVisitOption = {
   id: string;
   appointment_date: string;
@@ -36,7 +38,7 @@ const inputClass =
  */
 function defaultTypeId(types: BloodTestTypeOption[]): string {
   return (
-    types.find((type) => /^CBC\b/i.test(type.name))?.id ??
+    types.find((type) => type.isCbc)?.id ??
     types[0]?.id ??
     ""
   );
@@ -67,6 +69,9 @@ export function BloodTestForm({
   const { t, locale } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [typeId, setTypeId] = useState(() => defaultTypeId(bloodTestTypes));
+  const isCbc = bloodTestTypes.find((type) => type.id === typeId)?.isCbc ?? false;
+  const [valuesFailed, setValuesFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = useWriteCall();
   const [saved, setSaved] = useState<{ bloodTestId: string; date: string } | null>(null);
@@ -87,12 +92,12 @@ export function BloodTestForm({
     if (match) setDate(visitDate(match));
   }
 
-  async function uploadPending(bloodTestId: string, items?: PendingFile[]) {
+  async function uploadPending(bloodTestId: string, items?: PendingFile[], stay = valuesFailed) {
     const { failed, held } = await uploads.upload(
       `/api/blood-tests/${bloodTestId}/attachments`,
       items,
     );
-    if (!failed && held + uploads.heldCount === 0) router.push(tabHref);
+    if (!failed && held + uploads.heldCount === 0 && !stay) router.push(tabHref);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -109,6 +114,7 @@ export function BloodTestForm({
         return;
       }
       setSaved({ bloodTestId: result.bloodTestId, date: result.date });
+      if (result.valuesFailed) setValuesFailed(true);
       if (stagedUpload) {
         const res = await fetch(`/api/uploads/${stagedUpload.id}/attach`, {
           method: "POST",
@@ -122,11 +128,23 @@ export function BloodTestForm({
         }
       }
       if (uploads.queued.length === 0) {
+        if (result.valuesFailed) return;
         router.push(tabHref);
         return;
       }
-      await uploadPending(result.bloodTestId);
+      await uploadPending(result.bloodTestId, undefined, result.valuesFailed ?? false);
     });
+  }
+
+  // Never a second Save: the test exists, so the form is not offered again.
+  if (saved && valuesFailed) {
+    return (
+      <div className="flex max-w-2xl flex-col gap-3">
+        <p role="alert" className="text-sm font-medium text-danger">{t.bloodTests.cbc.valuesNotSaved}</p>
+        {error && <p className="text-sm text-danger">{error}</p>}
+        <Link href={tabHref} className="text-sm font-medium text-primary hover:underline">{t.bloodTests.done}</Link>
+      </div>
+    );
   }
 
   if (saved && uploads.files.length > 0) {
@@ -155,7 +173,8 @@ export function BloodTestForm({
           id="bloodTestTypeId"
           name="bloodTestTypeId"
           required
-          defaultValue={defaultTypeId(bloodTestTypes)}
+          value={typeId}
+          onChange={(e) => setTypeId(e.target.value)}
           className={inputClass}
         >
           {bloodTestTypes.map((type) => (
@@ -206,6 +225,8 @@ export function BloodTestForm({
           </select>
         </div>
       </div>
+
+      {isCbc && <CbcValueFields />}
 
       <div className="flex flex-col gap-1">
         <label htmlFor="results" className="text-sm font-medium text-muted">
