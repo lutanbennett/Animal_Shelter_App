@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { loadPermissions } from "@/lib/permissions/load";
-import { showMenuForLogin } from "@/lib/menu/show-menu";
 import { entersApp } from "@/lib/permissions/can";
 import { HUBS } from "@/lib/permissions/routes";
 import { defaultHomes, layoutEditorRows } from "@/lib/menu/hub-pages";
@@ -21,8 +20,7 @@ export default async function NavLayoutPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const perms = await loadPermissions();
-  // No left-hand menu (roles.show_menu off) means no layout to change (Lutan, 2026-12-29).
-  if (!perms || !entersApp(perms) || !(await showMenuForLogin())) redirect("/my");
+  if (!perms || !entersApp(perms)) redirect("/my");
 
   const { t } = await getT();
   const homes = defaultHomes();

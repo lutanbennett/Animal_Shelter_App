@@ -63,4 +63,5 @@ Asked what he would change: *"No change"*. The suggestions above are then put to
 - *"This page is really confusing, there are more items than there are menu items"*, then *"yes, only show what's under each
   heading"*. Built: sub-sections and second listings are shown as rows that stay put; other hidden pages are not listed.
 - *"And this is only available for admin right ?"* ... *"So ifa role is untucked then they shouldn't have this option"*. Built: no
-  link and no page for a login without the left-hand menu.
+  link for a login without the left-hand menu. The address still opens: `roles.show_menu` is layout, not a card, so it may not
+  refuse a page (CLAUDE.md, hard-coded security).
