@@ -20,12 +20,15 @@ export function AssistantInput({
   autoFocus = false,
   value,
   onValueChange,
+  highUntilStarted = false,
 }: {
   onSend: (text: string) => void;
   autoFocus?: boolean;
   /** Controlled, for the "try something like" examples that prefill it. */
   value?: string;
   onValueChange?: (text: string) => void;
+  /** Nothing said yet: from `md` up the box stays just under the title instead of at the foot (Lutan, 2026-12-29). */
+  highUntilStarted?: boolean;
 }) {
   const { t } = useI18n();
   const a = t.assistant;
@@ -41,7 +44,7 @@ export function AssistantInput({
         onSend(text);
         setText("");
       }}
-      className="sticky bottom-0 mt-auto flex gap-2 bg-background py-2"
+      className={`sticky bottom-0 mt-auto flex gap-2 bg-background py-2${highUntilStarted ? " md:mt-0" : ""}`}
     >
       <input
         type="text"

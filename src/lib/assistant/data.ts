@@ -63,6 +63,8 @@ export type AssistantContext = {
   navPages: NavPage[];
   /** assistant.record: may confirm a write; without it, lookups only. */
   canWrite: boolean;
+  /** facility.enclosures at read: the answer about space may link to the enclosures list. */
+  canListEnclosures: boolean;
   /**
    * For every extra activity a tool declares in its own spec (`needs` in
    * llm-tools.ts), whether this login holds it — `medical.prescriptions`
@@ -105,7 +107,7 @@ type ListRow = {
 export function emptyAssistantContext(
   error: string | null = null,
 ): AssistantContext {
-  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, navPages: [], toolCards: {}, error };
+  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, canListEnclosures: false, navPages: [], toolCards: {}, error };
 }
 
 /**
@@ -239,6 +241,7 @@ export async function loadAssistantContext(
     rounds: (roundResult.data ?? []).map((r) => ({ id: r.id, key: r.key, name: r.name, nameTh: labelIn(r.labels, "name", "th") })),
     canAsk: true,
     canWrite: can(perms, "assistant.record"),
+    canListEnclosures: can(perms, "facility.enclosures"),
     navPages: await buildNavCatalogue(perms),
     toolCards,
     error:

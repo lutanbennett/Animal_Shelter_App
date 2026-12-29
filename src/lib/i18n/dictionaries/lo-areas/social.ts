@@ -1,8 +1,11 @@
 // LAO MACHINE DRAFT: no Lao speaker has read it. Assistant, meme library, Shelter Friends (#mulng t13).
 const social: Record<string, string> = {
   "assistant.pageTitle": "ຜູ້ຊ່ວຍ",
-  "assistant.pageSubtitle": "ບອກສິ່ງທີ່ຢາກໃຫ້ເຮັດດ້ວຍຄຳທຳມະດາ. ຜູ້ຊ່ວຍຈະຕື່ມແບບຟອມຈາກປະໂຫຍກຂອງທ່ານ ແລະ ສະແດງໃຫ້ເບິ່ງກ່ອນ — ບໍ່ມີຫຍັງຖືກບັນທຶກຈົນກວ່າທ່ານຢືນຢັນ. ມັນເຂົ້າໃຈລາຍການຄຳຂໍທີ່ກຳນົດໄວ້; ຄູ່ມືຜູ້ໃຊ້ມີທຸກອັນ.",
+  "assistant.pageSubtitle": "ຖາມຄຳຖາມ ຫຼື ບອກວ່າເກີດຫຍັງຂຶ້ນດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ. ຈະບໍ່ບັນທຶກຫຍັງຈົນກວ່າທ່ານຈະຢືນຢັນ.",
+  "assistant.pageSubtitleAsk": "ຖາມເລື່ອງຕ່າງໆຂອງສູນດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ.",
   "assistant.tryTitle": "ລອງພິມແບບນີ້",
+  "assistant.suggestions": "ຕົວຢ່າງຄຳຖາມ",
+  "assistant.lookups.freeAll": "ເບິ່ງຄອກທັງໝົດ",
   "assistant.allowanceUsedUp": "ຜູ້ຊ່ວຍອັດສະລິຍະເຮັດວຽກຄົບຈຳນວນຂອງມື້ນີ້ແລ້ວ ແລະ ຈະກັບມາມື້ອື່ນ. ລະຫວ່າງນີ້ມັນເຂົ້າໃຈແຕ່ປະໂຫຍກງ່າຍໆ, ແລະ ທ່ານຍັງໃຊ້ທຸກແບບຟອມໄດ້ຕາມປົກກະຕິ.",
   "assistant.placeholder": "ຢາກໃຫ້ເຮັດຫຍັງ?",
   "assistant.send": "ສົ່ງ",
@@ -443,8 +446,8 @@ export const socialFns: Record<string, (...a: never[]) => string> = {
   "assistant.lookups.freeTitleInZone": (zone: string, count: number) => `ມີ ${count} ຄອກໃນ ${zone} ທີ່ມີບ່ອນວ່າງ:`,
   "assistant.lookups.freeNone": (places: number) => places === 1 ? "ຕອນນີ້ບໍ່ມີຄອກໃດມີບ່ອນວ່າງ." : `ບໍ່ມີຄອກໃດມີບ່ອນພໍສຳລັບ ${places} ໂຕ.`,
   "assistant.lookups.freeNoneInZone": (zone: string, places: number) => places === 1 ? `ຕອນນີ້ບໍ່ມີຄອກໃດໃນ ${zone} ມີບ່ອນວ່າງ.` : `ບໍ່ມີຄອກໃດໃນ ${zone} ມີບ່ອນພໍສຳລັບ ${places} ໂຕ.`,
-  "assistant.lookups.freeSpaces": (free: number, count: number, capacity: number) => `ວ່າງ ${free} (${count} ຈາກ ${capacity})`,
-  "assistant.lookups.freeMore": (count: number) => `ອີກ ${count} ຄອກມີບ່ອນວ່າງ — ລາຍການຄອກມີທັງໝົດ.`,
+  "assistant.lookups.freeSpaces": (free: number, count: number, capacity: number) => `ໃຊ້ແລ້ວ ${count} ຈາກ ${capacity} ບ່ອນ`,
+  "assistant.lookups.freeMore": (count: number) => `ອີກ ${count} ຄອກມີບ່ອນວ່າງ.`,
   "assistant.lookups.freeUnknownCapacity": (count: number) => `ອີກ ${count} ຄອກບໍ່ໄດ້ບັນທຶກຄວາມຈຸ, ຈຶ່ງບໍ່ນັບຢູ່ນີ້.`,
   "assistant.lookups.summaryWeight": (kg: string, date: string) => `ຊັ່ງຫຼ້າສຸດ ${kg} ກິໂລ ວັນທີ ${date}.`,
   "assistant.lookups.summaryCourse": (from: string, to: string) => `${from} ຫາ ${to}`,

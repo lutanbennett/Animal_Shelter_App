@@ -13,7 +13,7 @@
  * rest, and Settings and Management landing pages with their areas.
  */
 
-import { Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon } from "lucide-react";
+import { FolderClock, Plug, ScrollText, Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon } from "lucide-react";
 import { CONTACT_ICONS, ENCLOSURE_ICONS, NAV_ICONS, SECTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
@@ -965,7 +965,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     hub: { hub: "residents", at: 8 },
-    tiles: [{ section: "settings", at: 10, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.intakeDate, phoneNote: true }],
+    tiles: [{ section: "settings", at: 8.4, group: (t) => t.admin.landing.groups.residents, description: (t) => t.admin.landing.tiles.intakeDate, phoneNote: true }],
   },
   {
     // Utility bills by month, read from the bill lines.
@@ -1140,7 +1140,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     hub: { hub: "residents", at: 19 },
-    tiles: [{ section: "settings", at: 19, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.origins, phoneNote: true }],
+    tiles: [{ section: "settings", at: 8.6, group: (t) => t.admin.landing.groups.residents, description: (t) => t.admin.landing.tiles.origins, phoneNote: true }],
   },
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
@@ -1186,7 +1186,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     path: "/admin/held-files",
     adminOnly: true,
-    icon: Activity,
+    icon: FolderClock,
     label: (t) => t.nav.heldFiles,
     device: "any",
     menu: false,
@@ -1196,7 +1196,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     path: "/admin/google-connection",
     adminOnly: true,
-    icon: Activity,
+    icon: Plug,
     label: (t) => t.nav.googleConnection,
     device: "any",
     menu: false,
@@ -1211,7 +1211,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     hub: { hub: "place", at: 29 },
-    tiles: [{ section: "settings", at: 9, group: (t) => t.admin.landing.groups.daily, description: (t) => t.admin.landing.tiles.stocktaking}],
+    tiles: [{ section: "settings", at: 10, group: (t) => t.admin.landing.groups.system, description: (t) => t.admin.landing.tiles.stocktaking}],
   },
   {
     path: "/admin/recent-changes",
@@ -1237,7 +1237,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     path: "/admin/assistant",
     adminOnly: true,
-    icon: Activity,
+    icon: ScrollText,
     label: (t) => t.nav.assistantLog,
     device: "any",
     menu: false,
