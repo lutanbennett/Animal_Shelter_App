@@ -54,7 +54,7 @@ export async function searchHits(supabase: Supabase, kinds: SearchKind[], search
   const found = await Promise.all([
     lineBills("description", search),
     lineBills("kind_id", matchingKindIds(kinds, search)),
-    lineBills("resident_id", matchingIds((animals.data ?? []) as { id: string; name: string; thai_name: string | null }[], search)),
+    lineBills("resident_id", matchingIds((animals.data ?? []) as { id: string }[], search)),
   ]);
   const hits = new Set(found.flat());
   return (bill: { id: string; invoice_number: string | null; supplier_id: string | null }) =>

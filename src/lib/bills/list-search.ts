@@ -17,8 +17,9 @@ export function matchingKindIds(kinds: SearchKind[], text: string): string[] {
   return [...new Set(hit.flatMap((k) => kindWithChildren(kinds, k.id)))];
 }
 
-export function matchingIds(rows: { id: string; name: string; thai_name?: string | null }[], text: string): string[] {
-  return rows.filter((r) => has(r.name, text) || has(r.thai_name, text)).map((r) => r.id);
+/** Rows where any text column but the id holds the text, so every name a record has is searched, in however many languages. */
+export function matchingIds(rows: { id: string }[], text: string): string[] {
+  return rows.filter((r) => Object.entries(r).some(([key, value]) => key !== "id" && typeof value === "string" && has(value, text))).map((r) => r.id);
 }
 
 export function billMatches(bill: { id: string; invoice_number: string | null; supplier_id: string | null }, text: string, supplierIds: Set<string>, lineBillIds: Set<string>): boolean {
