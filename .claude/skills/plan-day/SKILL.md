@@ -10,6 +10,16 @@ batch at a time, and hand the folders back. Lutan opens one session per workstre
 
 **Nine items, three batches of three, built in order. Only one batch's worktrees exist at a time.**
 
+**THEN A FOURTH BATCH: THREE PAGE CHECKS (#pgchk), STARTED TOGETHER, WITH LUTAN IN EACH.** His decision,
+2026-12-29: *"3 batches of streams and then a 4th batch of 3 of these items"*, run *"All three at once"*,
+because *"That way I can block out time for reviews rather than having them block work that you can get on
+with"*. So **batches 1–3 carry no #pgchk task and never wait on him**; batch 4 takes the next three open
+#pgchk tasks in task order and is his booked review time. The UI part of a page check is a conversation
+with him in the stream (`docs/page-checks/README.md`, "The UI part needs Lutan"): its brief makes that a
+numbered deliverable, names it under WHAT GOES TO LUTAN, stops without ticking if he is not there, and
+bands for the building it agrees. The one-migration rule holds in batch 4 too. This replaces the
+2026-12-28 rule of one #pgchk task in every batch. Standing until he says stop.
+
 ## THE ONE RULE: THE LIST COMES FIRST
 
 **Lutan, 2026-11-08, after asking three times in one day where his plan was:** *"You haven't given me the
