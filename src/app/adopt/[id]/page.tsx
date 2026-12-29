@@ -24,6 +24,7 @@ import {
   loadPublicResident,
   loadSimilarResidents,
 } from "@/lib/residents/public";
+import { loadPublicOriginStory } from "@/lib/residents/origin-story";
 import { preferredChannels } from "@/lib/site/channels";
 import { loadSiteContent, visitingHoursLines } from "@/lib/site/content";
 import { appealPhase } from "@/lib/appeals/state";
@@ -130,9 +131,10 @@ export default async function PublicResidentPage(
     loadSiteContent(supabase),
   ]);
   if (!resident) notFound();
-  const [similar, appeal] = await Promise.all([
+  const [similar, appeal, originStory] = await Promise.all([
     loadSimilarResidents(supabase, resident),
     loadLiveAppealForResident(supabase, resident.id),
+    loadPublicOriginStory(supabase, resident.id),
   ]);
   // A live appeal that is still short of its goal replaces the plain gift line.
   const askingAppeal = appeal && appealPhase(appealProgress(appeal)) === "open" ? appeal : null;
@@ -336,6 +338,13 @@ export default async function PublicResidentPage(
                 </p>
               ))}
             </section>
+          )}
+
+          {/* Drawn only when there is an approved public story of where they came from (#ostry t6). */}
+          {originStory && (
+            <Link href={`/adopt/${resident.id}/origin`} className={`${textLink} self-start text-base`}>
+              {t.adopt.originStory.link(resident.name)} &rarr;
+            </Link>
           )}
 
           {idealHome && (

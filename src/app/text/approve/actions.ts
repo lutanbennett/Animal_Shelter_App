@@ -14,7 +14,7 @@ const write = (t: Dictionary): WriteMessages => ({
   reloadToSave: t.common.reloadToSave,
 });
 
-const KINDS = ["resident", "adoption_update", "appeal", "event", "project", "drive"];
+const KINDS = ["resident", "adoption_update", "appeal", "event", "project", "drive", "origin"];
 
 /**
  * Says that one piece of public text may be shown ("public_ok") or never shown ("private_only"). Asks text.approve, the

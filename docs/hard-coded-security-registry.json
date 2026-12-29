@@ -1145,6 +1145,11 @@
         "reason": "Counts only, and grants nothing: it returns a queue key and a whole number per queue for the shelter it is handed, and no login can call it (revoked from public, anon and authenticated). Its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting'), the activity of the review_hub card. docs/decisions/2026-12-20-review-hub-shape.md. Re-declared in 0591 only to scope its joins by shelter and count prose drafts as proposed (docs/decisions/2026-12-21-translation-counts.md)"
       },
       {
+        "migration": "0659_origin_website_story.sql",
+        "item": "function private.waiting_counts_for definer",
+        "reason": "Counts only, and grants nothing: as 0643, with one line added so the public text queue also counts origin stories waiting for approval. Still revoked from public, anon and authenticated; its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting')."
+      },
+      {
         "migration": "0643_review_hub_speed.sql",
         "item": "function private.waiting_counts_for definer",
         "reason": "Counts only, and grants nothing: it returns a queue key and a whole number per queue for the shelter it is handed, and no login can call it (revoked from public, anon and authenticated). Its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting'), the activity of the review_hub card. docs/decisions/2026-12-20-review-hub-shape.md. Re-declared in 0591 only to scope its joins by shelter and count prose drafts as proposed (docs/decisions/2026-12-21-translation-counts.md) 0643 only reads the awaiting-a-document list once instead of three times; nothing it returns or who may call it changes."
@@ -1388,6 +1393,11 @@
         "migration": "0342_profile_photo_positive_test.sql",
         "item": "grant to anon",
         "reason": "SELECT on the public views public_resident_cards, public_resident_profiles and public_recent_adoptions, each restated with the same grants as before (0217). Nothing is newly granted: anon already read all three. The only change is the profile photo column, which now shows a photo only when it is an approved, non-Medical picture attachment of that resident (0319's test) instead of whenever no bad attachment row matched, so it NARROWS what anon can read. The base table residents is not granted to anon. The existing public-site pattern: it lets anon read what the shelter chose to publish, not do anything. docs/decisions/2026-11-09-profile-photo-fails-open.md."
+      },
+      {
+        "migration": "0659_origin_website_story.sql",
+        "item": "grant to anon",
+        "reason": "SELECT on the new public view public_origin_stories: the approved website story of an origin (text_approval = 'public_ok') for residents the website already lists, with its approved translations. No origin name, date or private story. The base table stays closed to anon. The existing public-site pattern: it lets anon read what the shelter chose to publish, not do anything. docs/decisions/2026-12-29-origin-website-story.md."
       },
       {
         "migration": "0343_text_approval_state.sql",

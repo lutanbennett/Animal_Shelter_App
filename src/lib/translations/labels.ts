@@ -177,6 +177,8 @@ export function proseGroup(table: string): string {
     // An appeal's prose (0210): the treatment needed, what the cost covers, the outcome.
     case "appeals":
       return "appeals";
+    case "group_origins":
+      return "residents";
     default:
       return table;
   }
