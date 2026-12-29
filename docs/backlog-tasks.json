@@ -3795,5 +3795,20 @@
    "since": "2026-12-28",
    "blockedBy": "sblog.t1"
   }
+ ],
+ "almut": [
+  {
+   "id": "t1",
+   "text": "Add the switch \"Gets system alerts by email\" for each Admin, on unless turned off, and leave anyone switched off out of the alert and test mails. Never let the last person be switched off without saying nobody will be told",
+   "state": "buildable",
+   "since": "2026-12-29"
+  },
+  {
+   "id": "t2",
+   "text": "After the release that carries it: turn the switch off for lannacareforanimals@gmail.com, then press Send a test alert on System status, and check the yellow has cleared",
+   "state": "lutan",
+   "since": "2026-12-29",
+   "blockedBy": "almut.t1"
+  }
  ]
 }
