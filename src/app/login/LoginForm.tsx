@@ -18,7 +18,7 @@ function initialLinkError(): LinkErrorKind | null {
 const noSubscribe = () => () => {};
 
 const inputClass =
-  "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
+  "rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 pointer-coarse:min-h-11";
 
 /**
  * `next` is where to go after signing in (src/lib/auth/next-path.ts);
@@ -64,6 +64,31 @@ export function LoginForm({
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
+      {linkError && !emailLinkFailed && !refused ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-danger">
+            {linkError === "used" ? t.login.errors.emailLinkUsed : t.login.errors.emailLinkFailed}
+          </p>
+          <Link
+            href="/login/forgot"
+            className="flex min-h-11 items-center justify-center rounded border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface"
+          >
+            {t.login.errors.requestNewLink}
+          </Link>
+        </div>
+      ) : (
+        error && <p className="text-sm text-danger">{error}</p>
+      )}
+
+      {/* Separate forms: the OAuth action needs no fields but the provider, and forms can't nest. */}
+      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} google={google} microsoft={microsoft} />
+      {emailLink && <SignInLinkForm next={next} />}
+      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-muted">
+        <span className="h-px flex-1 bg-border" />
+        {t.login.or}
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         {next && <input type="hidden" name="next" value={next} />}
         <div className="flex flex-col gap-1">
@@ -93,23 +118,7 @@ export function LoginForm({
             className={inputClass}
           />
         </div>
-        {state?.error ? (
-          <p className="text-sm text-danger">{state.error}</p>
-        ) : linkError && !emailLinkFailed && !refused ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-danger">
-              {linkError === "used" ? t.login.errors.emailLinkUsed : t.login.errors.emailLinkFailed}
-            </p>
-            <Link
-              href="/login/forgot"
-              className="flex min-h-11 items-center justify-center rounded border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface"
-            >
-              {t.login.errors.requestNewLink}
-            </Link>
-          </div>
-        ) : (
-          error && <p className="text-sm text-danger">{error}</p>
-        )}
+        {state?.error && <p className="text-sm text-danger">{state.error}</p>}
         <button
           type="submit"
           disabled={pending}
@@ -122,15 +131,6 @@ export function LoginForm({
         </Link>
       </form>
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-muted">
-        <span className="h-px flex-1 bg-border" />
-        {t.login.or}
-        <span className="h-px flex-1 bg-border" />
-      </div>
-
-      {/* Separate forms: the OAuth action needs no fields but the provider, and forms can't nest. */}
-      <OAuthButtons next={next} inAppBrowser={inAppBrowser} inAppBody={t.login.inApp.body} google={google} microsoft={microsoft} />
-      {emailLink && <SignInLinkForm next={next} />}
       <Link href="/login/request" className="flex min-h-11 items-center justify-center text-sm font-medium text-primary hover:underline">
         {t.login.requestAccess}
       </Link>

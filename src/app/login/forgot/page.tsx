@@ -2,6 +2,7 @@ import Image from "next/image";
 import { loginLogo } from "@/lib/login-identity";
 import Link from "@/components/Link";
 import { ArrowLeft } from "lucide-react";
+import { offeredSignInProviders } from "@/lib/auth/offered-providers";
 import { getT } from "@/lib/i18n/get-t";
 import { LanguageSwitcher } from "../../LanguageSwitcher";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
@@ -11,6 +12,7 @@ export default async function ForgotPasswordPage() {
   const { t } = await getT();
   const logo = await loginLogo();
   const f = t.login.forgot;
+  const offered = await offeredSignInProviders();
 
   return (
     <div className="flex flex-1 items-center justify-center bg-background px-4">
@@ -24,6 +26,7 @@ export default async function ForgotPasswordPage() {
           </span>
           <h1 className="text-xl font-semibold text-foreground">{f.title}</h1>
           <p className="text-center text-sm text-muted">{f.subtitle}</p>
+          {offered.google && <p className="text-center text-sm text-muted">{f.googleNote}</p>}
         </div>
         <ForgotPasswordForm />
         <Link

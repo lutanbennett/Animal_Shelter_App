@@ -12,7 +12,7 @@ import { LanguageSwitcher } from "../../LanguageSwitcher";
 import { OAuthButtons } from "../LoginForm";
 
 /**
- * "How to get access" (#pgchk, Lutan 2026-12-29): a new person presses Google, lands on /access-requested, which logs the
+ * "Request access" (#pgchk, Lutan 2026-12-29): a new person presses Google, lands on /access-requested, which logs the
  * request for an administrator to approve or deny. Needs new sign-ups allowed on the Supabase project.
  */
 export default async function RequestAccessPage() {

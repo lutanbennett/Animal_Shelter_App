@@ -69,6 +69,8 @@ export type ReleaseNote =
 export const unreleased: ReleaseNote[] = [
   { text: "Settings is tidier: clearer words and pictures, new Residents and System headings, and on a phone each heading opens and closes.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
   "The Assistant's example sentences are now behind a Suggestions lightbulb, and a pressed tile shows a spinner while the next page opens.",
+  "On the sign-in page, Continue with Google is now at the top, with the email and password boxes below it.",
+  "The Reset your password page now says it is only for signing in with an email and password. If you use Continue with Google, your password is managed by Google.",
   "If a language is switched off for your shelter, anyone who had chosen it now sees English in the app and on the public website. Their choice is kept, and comes back if the language is switched on again.",
   { text: "A project's date can now be just a month and year. A project folder's name starts with its year and month, in Projects, on the Files page and in Google Drive, and the Our work page shows a month without inventing a day.", cards: ["project_folders"] },
   { text: "An animal's Blood Tests page now lines up the results by test date, marks anything outside the normal range, and draws a chart when you tap a value.", cards: ["view_medical", "medical_records", "record_vet_care", "medical_triage"] },
