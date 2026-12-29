@@ -48,3 +48,12 @@ Times in milliseconds. No search or filter on this page.
 4. Subtitle: say only what this login can do. (UI)
 5. PC and iPad: keep the box close under the examples while the conversation is empty, or centre the column. (sizing)
 6. iPad: the header buttons are 36 px, as elsewhere. (sizing)
+
+## Talked through with Lutan (2026-12-29)
+
+1. His own point: remove the suggestions box. Agreed: everywhere (page and pop-out), with a small lightbulb that opens the suggestions in a popup (his idea).
+2. Keep the typing box high on iPad and PC until a conversation starts.
+3. "0 of 11 used" instead of "11 free (0 of 11)", and a link to the enclosures list.
+4. Title line, written for the end state with the AI connected: "Ask a question or tell it what happened, in your own words. Nothing is saved until you confirm." Ask-only login: "Ask a question about the shelter in your own words."
+
+Built the same day in this stream. Sizing re-run afterwards at 375, 768 and 1440 (English): no sideways scroll. Timings were not re-taken.

@@ -59,8 +59,11 @@ export default async function RoleHomePage(props: PageProps<"/home/[role]">) {
       </Link>
       <HomeSwitch roles={roles} current={roleKey} />
       <div>
-        <h1 className="text-2xl font-semibold text-foreground [overflow-wrap:anywhere]">{name}</h1>
-        <p className="text-sm text-muted">{t.appHome.viewing(name)}</p>
+        {/* Which role this is, unmissable (Lutan, 2026-12-29). */}
+        <div className="rounded-lg border-2 border-primary bg-surface p-4">
+          <h1 className="text-3xl font-bold text-foreground [overflow-wrap:anywhere]">{name}</h1>
+          <p className="text-sm text-muted">{t.appHome.viewing(name)}</p>
+        </div>
         {/* The Director's first-draft review (docs/decisions/2026-10-05-director-draft-roles.md): English only, goes when the draft is signed. */}
         <Link href={`/admin/role-draft#${roleKey}`} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline">
           What this role can and cannot do, in words

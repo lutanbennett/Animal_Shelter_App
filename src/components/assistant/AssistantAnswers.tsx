@@ -270,7 +270,7 @@ function CostBody({ answer }: { answer: CostAnswer }) {
 }
 
 /** "Where is there room?" — the enclosures with places free, roomiest first. */
-function FindEnclosureBody({ answer }: { answer: FindEnclosureAnswer }) {
+function FindEnclosureBody({ answer, canList }: { answer: FindEnclosureAnswer; canList: boolean }) {
   const { t, locale } = useI18n();
   const a = t.assistant.lookups;
   const zone = placeName(locale, answer.zoneName, answer.zoneNameTh);
@@ -300,7 +300,12 @@ function FindEnclosureBody({ answer }: { answer: FindEnclosureAnswer }) {
         </ul>
       )}
       {answer.total > answer.enclosures.length && (
-        <p className="text-muted">{a.freeMore(answer.total - answer.enclosures.length)}</p>
+        <p className="text-muted">
+          {a.freeMore(answer.total - answer.enclosures.length)}{" "}
+          {canList && (
+            <Link href="/enclosures" className="inline-flex min-h-11 items-center text-primary underline">{a.freeAll}</Link>
+          )}
+        </p>
       )}
       {answer.unknownCapacity > 0 && (
         <p className="text-muted">{a.freeUnknownCapacity(answer.unknownCapacity)}</p>
@@ -403,7 +408,9 @@ export function AssistantAnswer({
   residents,
   candidates = [],
   onPick,
+  canListEnclosures = false,
 }: {
+  canListEnclosures?: boolean;
   /** Null while a name is still ambiguous: the picker is drawn in its place. */
   answer: LookupAnswer | null;
   residents: AssistantResident[];
@@ -427,7 +434,7 @@ export function AssistantAnswer({
       ) : answer.kind === "who" ? (
         <WhoBody answer={answer} />
       ) : answer.kind === "find-enclosure" ? (
-        <FindEnclosureBody answer={answer} />
+        <FindEnclosureBody answer={answer} canList={canListEnclosures} />
       ) : answer.kind === "cost" ? (
         <CostBody answer={answer} />
       ) : answer.kind === "summary" ? (

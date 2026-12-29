@@ -1,4 +1,6 @@
 import Link from "@/components/Link";
+import { LinkPending } from "@/components/LinkPending";
+import { PhoneAccordion } from "@/components/PhoneAccordion";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
 export type SectionTile = {
@@ -32,24 +34,29 @@ export type SectionTile = {
  */
 export type NewMark = { label: string; dismissLabel: string; dismiss: (formData: FormData) => Promise<void> };
 
-export function SectionTiles({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
+/** `compactOnPhone` (Settings, Lutan 2026-12-29): on a phone the headings fold shut and the tile sentences are hidden. */
+export function SectionTiles({ tiles, newMark, compactOnPhone = false }: { tiles: SectionTile[]; newMark?: NewMark; compactOnPhone?: boolean }) {
   const groups = new Map<string | undefined, SectionTile[]>();
   for (const tile of tiles) {
     groups.set(tile.group, [...(groups.get(tile.group) ?? []), tile]);
   }
   return [...groups].map(([group, members]) =>
     group === undefined ? (
-      <TileGrid key="" tiles={members} newMark={newMark} />
+      <TileGrid key="" tiles={members} newMark={newMark} compactOnPhone={compactOnPhone} />
+    ) : compactOnPhone ? (
+      <PhoneAccordion key={group} title={group}>
+        <TileGrid tiles={members} newMark={newMark} compactOnPhone />
+      </PhoneAccordion>
     ) : (
       <section key={group} className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{group}</h2>
-        <TileGrid tiles={members} newMark={newMark} />
+        <TileGrid tiles={members} newMark={newMark} compactOnPhone={false} />
       </section>
     ),
   );
 }
 
-function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
+function TileGrid({ tiles, newMark, compactOnPhone }: { tiles: SectionTile[]; newMark?: NewMark; compactOnPhone: boolean }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(({ href, label, description, icon: Icon, phoneNote, isNew }) => (
@@ -75,8 +82,9 @@ function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark 
               aria-hidden="true"
               className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
             />
+            <LinkPending />
           </span>
-          {description && <p className="text-xs text-muted">{description}</p>}
+          {description && <p className={`text-xs text-muted${compactOnPhone ? " hidden md:block" : ""}`}>{description}</p>}
         </Link>
         {isNew && newMark && (
           <div className="absolute right-2 top-2 flex items-center gap-1">

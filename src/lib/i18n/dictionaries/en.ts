@@ -2660,7 +2660,7 @@ const en = {
       groups: {
         facility: "Facility",
         medical: "Medical reference data",
-        daily: "Daily operations",
+        residents: "Residents",
         system: "System",
       },
       pins: {
@@ -2738,16 +2738,13 @@ const en = {
           calendar_taken: "That calendar is already in use by another shelter, so nothing was saved. Use a different Google account.",
         },
       },
-      subtitle:
-        "System configuration: the public website, the places residents live, and the type lists the rest of the app picks from.",
+      subtitle: "Set up the places residents live, the medical and food lists, and the system.",
       tiles: {
-        whoDoesWhat:
-          "Every activity against every role: who can do what today, and where the system does not yet follow the setting. Print it or download it.",
+        whoDoesWhat: "See what each role can do today. Print or download it.",
         website:
           "Photos, the wording of each public page in both languages, and how to reach the shelter. Changes go live immediately.",
-        enclosures:
-          "The physical enclosures, and the lifecycle pseudo-enclosures residents pass through.",
-        zones: "The areas enclosures belong to, including the Lifecycle pseudo-zone.",
+        enclosures: "The enclosures residents live in, and places like hospital or foster care.",
+        zones: "The areas the enclosures are in.",
         facilityMap: "Draw each enclosure and zone on the shelter's plans, so the map on Enclosures shows them.",
         immunizationTypes:
           "The vaccines tracked per resident, and how often each one has to be repeated.",
@@ -2763,21 +2760,17 @@ const en = {
           "The medication list prescriptions are written from: names, units, merging duplicates, and the units each is bought and counted in.",
         units:
           "The units of measure an ingredient or a medicine is counted in. Add one, such as each for eggs, and the forms offer it straight away.",
-        intakeDate:
-          "Fix a resident's intake date when it was typed wrongly. Their first place, starting diet, intake weight and age estimate move with it.",
+        intakeDate: "Fix an intake date that was typed wrongly.",
         signInButtons: "Which sign-in buttons this shelter's login page shows: Google, Microsoft or both.",
         heldFiles: "Files kept safe while Google Drive was disconnected, waiting to be filed, with a button to try filing them now.",
         googleConnection: "Which Google account holds your photos and vet-visit calendar. Set once; open this only if the connection has stopped working.",
         diets:
           "The food list staff pick from: names, units, the daily amount for each size, the standard diet, and the units each is bought and counted in.",
-        security:
-          "Sign-in accounts, roles and access requests. Needs your authenticator app (2-step verification). Also pinned to the bottom of the menu.",
-        stocktaking:
-          "Turn stocktaking on or off for food, and for medicines and vaccines, separately. Needs your authenticator app (2-step verification).",
+        security: "Sign-in accounts, roles and access requests. Needs your authenticator app.",
+        stocktaking: "Turn counting on or off for food and for medicines. Needs your authenticator app.",
         assistantLog:
           "What people typed at the assistant that it could not help with, to read and to export as a test set. Admin only.",
-        systemStatus:
-          "Whether the database, photo storage, migrations, release mail, backups and the Pi are healthy, and how much the app is being used.",
+        systemStatus: "Check that the system is working, and how much it is used.",
         productAdmin:
           "The shelters this app serves and the people who manage them. Only visible to product administrators.",
         recentChanges:
@@ -7140,9 +7133,10 @@ const en = {
 
   assistant: {
     pageTitle: "Assistant",
-    pageSubtitle:
-      "Say what you want done in plain words. The assistant fills a form in from your sentence and shows it to you first — nothing is written until you confirm it. It understands a fixed list of requests; the user manual lists every one.",
+    pageSubtitle: "Ask a question or tell it what happened, in your own words. Nothing is saved until you confirm.",
+    pageSubtitleAsk: "Ask a question about the shelter in your own words.",
     tryTitle: "Try something like",
+    suggestions: "Suggestions",
     allowanceUsedUp: "The smart assistant has had all it can do for today and is back tomorrow. Until then it understands simple sentences only, and you can still use every form as usual.",
     examples: (resident: string, enclosure: string, clinic: string) => [
       `Where is ${resident}?`,
@@ -7355,11 +7349,10 @@ const en = {
           ? `No enclosure in ${zone} has room at the moment.`
           : `No enclosure in ${zone} has room for ${places}.`,
       freeSpaces: (free: number, count: number, capacity: number) =>
-        `${free} free (${count} of ${capacity})`,
+        `${count} of ${capacity} used`,
       freeMore: (count: number) =>
-        count === 1
-          ? "1 more has room — the enclosures list has them all."
-          : `${count} more have room — the enclosures list has them all.`,
+        count === 1 ? "1 more has room." : `${count} more have room.`,
+      freeAll: "See all enclosures",
       freeUnknownCapacity: (count: number) =>
         count === 1
           ? "1 more has no capacity recorded, so it isn't counted here."

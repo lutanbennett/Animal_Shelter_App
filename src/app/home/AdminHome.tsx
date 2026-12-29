@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "@/components/Link";
+import { LinkPending } from "@/components/LinkPending";
 import { PinnedAndRecent } from "@/app/admin/PinnedAndRecent";
 import { WaitingOnHome } from "@/app/admin/WaitingOnHome";
 import { DriveStatus } from "@/app/admin/DriveStatus";
@@ -82,8 +83,11 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
       <nav className="grid gap-3 sm:grid-cols-2 lg:hidden">
         {HUBS.map((k) => (
           <Link key={k} href={`/hub/${k}`} className="rounded-lg border border-border bg-surface p-4 hover:border-primary">
-            <span className="block font-semibold text-foreground">{t.hubs[k].title}</span>
-            <span className="block text-sm text-muted">{t.hubs[k].subtitle}</span>
+            <span className="flex items-center font-semibold text-foreground">
+              {t.hubs[k].title}
+              <LinkPending />
+            </span>
+            <span className="hidden text-sm text-muted md:block">{t.hubs[k].subtitle}</span>
           </Link>
         ))}
       </nav>

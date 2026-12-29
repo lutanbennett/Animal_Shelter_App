@@ -1,4 +1,5 @@
 import Link from "@/components/Link";
+import { LinkPending } from "@/components/LinkPending";
 import type { HomeTile } from "@/lib/home/tiles";
 
 /**
@@ -13,7 +14,7 @@ export function HomeTiles({ tiles }: { tiles: HomeTile[] }) {
         <li key={`${href}-${i}`} className="min-w-0">
           <Link
             href={href}
-            className="flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface p-3 text-center transition hover:bg-surface-hover"
+            className="relative flex h-full min-h-28 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-surface p-3 text-center transition hover:bg-surface-hover"
           >
             <Icon aria-hidden="true" className="h-9 w-9 shrink-0 text-primary" />
             <span className="min-w-0 text-base font-medium leading-tight text-foreground [overflow-wrap:anywhere]">
@@ -22,6 +23,9 @@ export function HomeTiles({ tiles }: { tiles: HomeTile[] }) {
             {badge ? (
               <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-medium text-white">{badge}</span>
             ) : null}
+            <span className="absolute right-2 top-2">
+              <LinkPending />
+            </span>
           </Link>
         </li>
       ))}
