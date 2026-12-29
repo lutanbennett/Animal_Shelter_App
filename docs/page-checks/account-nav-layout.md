@@ -54,3 +54,7 @@ usable: that measures this PC, not the page.
    a phone. (UI)
 7. Make Save, Reset and the drop-downs 44 px on phone and iPad. (sizing)
 8. About 900 KB is downloaded on a first visit, as on other pages. (speed)
+
+## With Lutan (pgchk.t125, 2026-12-29)
+
+Asked what he would change: *"No change"*. The suggestions above are then put to him one at a time.
