@@ -58,6 +58,7 @@ Times in milliseconds; CPU 16 to 77% across the run.
 ## With Lutan (pgchk.t125, 2026-12-29)
 
 Asked about renaming the side-menu link: *"I would remove from the left hand menu and rely on the link from my name"*. Built.
+Asked about the home screen tile: *"yes, remove it"*.
 
 *"So this should only show to people who aren't using Gmail to sign in as it's misleading and people might think this is
 changing their gmail password"*. Built: a Google sign-in gets the name box only, titled *Your name*. The wrong subtitle
