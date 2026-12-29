@@ -16,7 +16,7 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what was asked for — *"Let's do a major release, email to be sent, take note of gaps in test"*
-- [x] Files/areas touched listed — `src/lib/releases.ts` (data only), `package.json`, `package-lock.json` (version fields), `docs/deferred-notes-settled.json`, this plan, and unfilled template fields in two merged plans (`stpie-count`, `vtmod-multi`)
+- [x] Files/areas touched listed — `src/lib/releases.ts` (data only), `package.json`, `package-lock.json` (version fields), `docs/deferred-notes-settled.json`, this plan, and one unfilled template field in a merged plan (`vtmod-multi`)
 - [x] Cards affected identified — none changes behaviour in this PR
 - [x] Anything explicitly **out of scope** written down — the production Worker deploy (Lutan's), the small logo and photo Worker's production deploy (Lutan's), the migrations' apply, the release record and handover
 
@@ -48,7 +48,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] **Mail PRESENCE asserted** — `majorReleasesSince("0.62.0")` is exactly `["0.63.0"]`, with a control from further back that still finds `0.62.0`
 - [x] `node scripts/check-release-guards.mjs` — exit 0
 - [x] `node scripts/check-deferred-notes.mjs` — every candidate answered, see §1
-- [x] `node scripts/check-test-plan.mjs --base e29b6f29c --finished` — two plans held a template placeholder, filled in this PR
+- [x] `node scripts/check-test-plan.mjs --base e29b6f29c --finished` — two plans held a template placeholder: `vtmod-multi` is filled in this PR; `stpie-count` line 43 is the template's own guidance on a ticked gates line, not a field, and is left as merged
 - [x] `npm run audit:register` — exit 0: one high advisory (`GHSA-5j98-mcp5-4vw2`, `glob`), registered and still unreachable
 
 ## 3. Schema and data
