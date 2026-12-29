@@ -3838,19 +3838,5 @@
    "since": "2026-12-29",
    "detail": "Sanpakwan's date is Lutan's, 2026-12-29, and matches the photo file names (20260803)."
   }
- ],
- "pvfnc": [
-  {
-   "id": "t1",
-   "text": "Apply the view rule to functions in scripts/check-public-views.mjs: skip, with a warning naming the branch, an anon-callable function that only another unmerged origin/* branch's migration grants; fail every other case as for views (this branch's or main's own function, one granted by no migration, and any case where git cannot answer). Prove both directions in scripts/check-public-view-owner.mjs",
-   "state": "buildable",
-   "since": "2026-12-29"
-  },
-  {
-   "id": "t2",
-   "text": "Tell \"no answer\" apart from \"public\": a request that gets no answer is retried, then reported as inconclusive, never as a leak. Seen 2026-12-29 on #2928, where an unanswered request on dev was reported as public",
-   "state": "buildable",
-   "since": "2026-12-29"
-  }
  ]
 }

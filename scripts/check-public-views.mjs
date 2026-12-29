@@ -25,15 +25,18 @@
 // added later is checked without anyone adding it here. Exits non-zero if a
 // public object is unreadable or writable, anon can read anything else, a
 // function the public site calls refuses anon, or anon can execute any
-// other function.
+// other function. A view or anon function that only another unmerged
+// branch's migration opens is warned about and skipped (#pvfnc). Exits 3,
+// never 0, when a request got no answer and nothing else failed.
 //
 // With an access token for the project (CATALOGUE_TOKEN or SUPABASE_ACCESS_TOKEN) a refusal the database's own
 // grants already guarantee is not also tried over HTTP, except the first of each kind (see refuse() below). Without
 // one, every refusal is tried, as before (#sblog).
 
 import { loadEnv, parseEnvArg } from "./lib/env.mjs";
-import { classifyUnlistedView, probableCause } from "./lib/public-view-owner.mjs";
+import { classifyUnlistedFunction, classifyUnlistedView, probableCause } from "./lib/public-view-owner.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { makeAsk, NoAnswer } from "./lib/no-answer.mjs";
 import { anonGrants, readAnonGrants } from "./lib/anon-privileges.mjs";
 import { scriptShelterHeaders, requireShelter } from "./lib/shelter-env.mjs";
 
@@ -73,6 +76,22 @@ function report(ok, label, detail) {
   if (!ok) failures.push(line);
 }
 
+const ask = makeAsk();
+// Checks a request got no answer for: neither ok nor FAIL (#pvfnc). After a few the database is away, so stop.
+const unanswered = [];
+const GIVE_UP_AFTER = 5;
+async function step(label, run) {
+  try {
+    await run();
+  } catch (e) {
+    if (!(e instanceof NoAnswer)) throw e;
+    const line = `??    ${label}: inconclusive, no answer (${e.message})`;
+    console.log(line);
+    unanswered.push(line);
+    if (unanswered.length >= GIVE_UP_AFTER) await finish(`stopped after ${unanswered.length} unanswered checks`);
+  }
+}
+
 // A thing anon must be refused. `granted` is the catalogue's answer: false means Postgres refuses it, so it is
 // reported without a request. Anything else makes the real request (`probe`). The first refusal of each kind is
 // requested anyway: it proves the anon key really is role anon, which the catalogue cannot.
@@ -80,15 +99,17 @@ const grants = anonGrants(await readAnonGrants(url, env.CATALOGUE_TOKEN || env.S
 const triedKinds = new Set();
 async function refuse(kind, label, granted, probe) {
   if (granted === false && triedKinds.has(kind)) return report(true, label, "no anon grant");
-  triedKinds.add(kind);
-  await probe();
+  await step(label, async () => {
+    await probe();
+    triedKinds.add(kind); // only once answered: the first of a kind must really be tried
+  });
 }
 
 // `path` is the query string. A GET that names columns is judged by the whole table's grant, which covers them.
 async function refuseMethod(table, method, path, body) {
   const label = `${table}: anon ${method} is refused`;
   await refuse(method === "GET" ? "read" : "write", label, grants.method(table, method), async () => {
-    const call = await fetch(`${url}/rest/v1/${table}${path}`, {
+    const call = await ask(`${url}/rest/v1/${table}${path}`, {
       method,
       headers: { ...headers, "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined,
@@ -100,7 +121,7 @@ async function refuseMethod(table, method, path, body) {
 async function refuseColumns(source, columns, label) {
   const granted = columns.map((c) => grants.column(source, c));
   await refuse("column", label, granted.every((g) => g === false) ? false : undefined, async () => {
-    const res = await fetch(`${url}/rest/v1/${source}?select=${columns.join(",")}&limit=1`, { headers });
+    const res = await ask(`${url}/rest/v1/${source}?select=${columns.join(",")}&limit=1`, { headers });
     report(!res.ok, label, `HTTP ${res.status}`);
   });
 }
@@ -179,8 +200,10 @@ const PUBLIC_FUNCTIONS = {
 };
 
 for (const name of PUBLIC) {
-  const read = await fetch(`${url}/rest/v1/${name}?limit=1`, { headers });
-  report(read.ok, `${name}: anon can SELECT`, `HTTP ${read.status}`);
+  await step(`${name}: anon can SELECT`, async () => {
+    const read = await ask(`${url}/rest/v1/${name}?limit=1`, { headers });
+    report(read.ok, `${name}: anon can SELECT`, `HTTP ${read.status}`);
+  });
 
   for (const [method, body] of [
     ["PATCH", JSON.stringify({ id: "00000000-0000-0000-0000-000000000000" })],
@@ -188,7 +211,7 @@ for (const name of PUBLIC) {
   ]) {
     const label = `${name}: anon ${method} is refused`;
     await refuse("write", label, grants.method(name, method), async () => {
-      const write = await fetch(`${url}/rest/v1/${name}?${noRow}`, {
+      const write = await ask(`${url}/rest/v1/${name}?${noRow}`, {
         method,
         headers: { ...headers, "Content-Type": "application/json" },
         body,
@@ -214,7 +237,8 @@ for (const [source, column] of [
 // just return an empty list: an owner-rights view skips RLS entirely, so
 // only the grant stands between it and a signed-out visitor. The schema
 // root lists them all, but only for the service role.
-const root = await fetch(`${url}/rest/v1/`, {
+await step("list the Data API's tables and views, and check them", async () => {
+const root = await ask(`${url}/rest/v1/`, {
   headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
 });
 if (!root.ok) {
@@ -230,7 +254,7 @@ if (!root.ok) {
   }
   for (const name of exposed.filter((n) => !PUBLIC.has(n))) {
     await refuse("read", `${name}: anon SELECT is refused`, grants.method(name, "GET"), async () => {
-      const read = await fetch(`${url}/rest/v1/${name}?limit=1`, { headers });
+      const read = await ask(`${url}/rest/v1/${name}?limit=1`, { headers });
       if (read.ok && name.startsWith("public_")) {
         // Live in the shared database but unlisted here. If another unmerged
         // branch's migration created it, it is that branch's to list: say so
@@ -263,17 +287,19 @@ if (!root.ok) {
   const INSTALLATION_LEVEL_VIEWS = new Set(["public_platform_content", "public_platform_costs"]); // product pages (0441) and project costs (0503): public by intent, no shelter
   const bare = { apikey: key, Authorization: `Bearer ${key}` };
   for (const name of exposed.filter((n) => n.startsWith("public_") && !INSTALLATION_LEVEL_VIEWS.has(n))) {
-    const read = await fetch(`${url}/rest/v1/${name}?select=*&limit=1000`, { headers: bare });
-    if (!read.ok) continue; // refused: reported by the loops above
+    await step(`${name}: anon with NO x-shelter-id reads nothing`, async () => {
+    const read = await ask(`${url}/rest/v1/${name}?select=*&limit=1000`, { headers: bare });
+    if (!read.ok) return; // refused: reported by the loops above
     const rows = await read.json();
     const aggregate = name === "public_shelter_stats";
     const leaked = aggregate ? rows.filter((row) => Object.values(row).some((v) => v)) : rows;
     report(leaked.length === 0, `${name}: anon with NO x-shelter-id reads nothing`, `${leaked.length} row(s)`);
     if (!leaked.length && Object.keys(shelterHeader).length) {
-      const withHeader = await fetch(`${url}/rest/v1/${name}?select=*&limit=1`, { headers });
+      const withHeader = await ask(`${url}/rest/v1/${name}?select=*&limit=1`, { headers });
       const n = withHeader.ok ? (await withHeader.json()).length : 0;
       if (!n) console.log(`note  ${name}: also empty WITH the header, so this proves nothing for it (no rows to leak)`);
     }
+    });
   }
 
   // Every function the Data API exposes. The allow-listed ones must answer
@@ -297,7 +323,7 @@ if (!root.ok) {
       ? PUBLIC_FUNCTIONS[name]
       : Object.fromEntries(Object.keys(params).map((p) => [p, null]));
     await refuse(allowed ? name : "function", `${name}(): anon EXECUTE is refused`, allowed ? undefined : grants.fn(name), async () => {
-      const call = await fetch(`${url}/rest/v1/rpc/${name}`, {
+      const call = await ask(`${url}/rest/v1/rpc/${name}`, {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify(args),
@@ -314,10 +340,22 @@ if (!root.ok) {
         // not JSON — keep the raw body
       }
       const refused = !call.ok && message === `permission denied for function ${name}`;
+      if (!refused) {
+        // Only another unmerged branch's migration grants it: that branch's to list. Anything else stays a FAIL.
+        const owner = classifyUnlistedFunction(name);
+        if (owner.kind === "foreign") {
+          console.log(
+            `WARN  ${name}(): anon can EXECUTE but is not in PUBLIC_FUNCTIONS. Granted by an unmerged foreign branch (${owner.branches.join(", ")}); skipped here, that branch's own check must list it before it merges`,
+          );
+          return;
+        }
+      }
       report(refused, `${name}(): anon EXECUTE is refused`, `HTTP ${call.status}${refused ? "" : `: ${message.slice(0, 120)}`}`);
     });
   }
 }
+
+});
 
 // The microchip number (0113) is staff-only. Refused twice over: the base
 // table refuses anon outright, and no public object may even have the column
@@ -332,13 +370,16 @@ for (const name of ["residents", ...PUBLIC]) {
 // profile view, for "Microchipped: yes" on /adopt/[id]. It must be a boolean,
 // so a later view change cannot slip the number in under that name.
 {
-  const read = await fetch(`${url}/rest/v1/public_resident_profiles?select=is_microchipped&limit=20`, { headers });
-  const rows = read.ok ? await read.json() : [];
-  report(
-    read.ok && rows.every((row) => typeof row.is_microchipped === "boolean"),
-    "public_resident_profiles.is_microchipped: anon reads a boolean",
-    `HTTP ${read.status}, ${rows.length} row(s)`,
-  );
+await step("public_resident_profiles.is_microchipped", async () => {
+    const read = await ask(`${url}/rest/v1/public_resident_profiles?select=is_microchipped&limit=20`, { headers });
+    const rows = read.ok ? await read.json() : [];
+    report(
+      read.ok && rows.every((row) => typeof row.is_microchipped === "boolean"),
+      "public_resident_profiles.is_microchipped: anon reads a boolean",
+      `HTTP ${read.status}, ${rows.length} row(s)`,
+    );
+});
+
 }
 
 // Fixed outgoings (0114) are admin/management only. They are their own table
@@ -387,34 +428,37 @@ for (const name of PUBLIC) {
   ]) {
     await refuseMethod(table, method, path, body);
   }
-  const insert = await fetch(`${url}/rest/v1/${table}`, {
-    method: "POST",
-    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({
-      drive_id: "00000000-0000-0000-0000-000000000000",
-      owner_name: "check-public-views",
-      owner_email: "check@example.invalid",
-      pet_name: "check",
-      pet_species: "dog",
-    }),
-  });
-  const insertBody = await insert.text();
-  report(
-    !insert.ok && insertBody.includes("desexing_drive_not_open"),
-    `${table}: anon INSERT reaches the gate and is refused for a drive that is not open`,
-    `HTTP ${insert.status}: ${insertBody.slice(0, 100)}`,
-  );
-  // anon may not choose the fields staff own.
-  const forged = await fetch(`${url}/rest/v1/${table}`, {
-    method: "POST",
-    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({
-      drive_id: "00000000-0000-0000-0000-000000000000",
-      owner_name: "x", owner_email: "x@example.invalid", pet_name: "x", pet_species: "dog",
-      status: "confirmed",
-    }),
-  });
-  report(!forged.ok && !(await forged.text()).includes("desexing_drive_not_open"), `${table}: anon cannot set status`, `HTTP ${forged.status}`);
+await step("desexing_drive_signups: anon INSERT", async () => {
+    const insert = await ask(`${url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        drive_id: "00000000-0000-0000-0000-000000000000",
+        owner_name: "check-public-views",
+        owner_email: "check@example.invalid",
+        pet_name: "check",
+        pet_species: "dog",
+      }),
+    });
+    const insertBody = await insert.text();
+    report(
+      !insert.ok && insertBody.includes("desexing_drive_not_open"),
+      `${table}: anon INSERT reaches the gate and is refused for a drive that is not open`,
+      `HTTP ${insert.status}: ${insertBody.slice(0, 100)}`,
+    );
+    // anon may not choose the fields staff own.
+    const forged = await ask(`${url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        drive_id: "00000000-0000-0000-0000-000000000000",
+        owner_name: "x", owner_email: "x@example.invalid", pet_name: "x", pet_species: "dog",
+        status: "confirmed",
+      }),
+    });
+    report(!forged.ok && !(await forged.text()).includes("desexing_drive_not_open"), `${table}: anon cannot set status`, `HTTP ${forged.status}`);
+});
+
 }
 for (const name of PUBLIC) {
   await refuseColumns(name, ["owner_name", "owner_phone", "owner_email"], `${name}.owner_*: no public object carries a sign-up person column`);
@@ -433,23 +477,26 @@ for (const name of PUBLIC) {
   ]) {
     await refuseMethod(table, method, path, body);
   }
-  const insert = await fetch(`${url}/rest/v1/${table}`, {
-    method: "POST",
-    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ kind: "check-public-views-not-a-kind", description: "x", location: "x", reporter_email: "check@example.invalid" }),
-  });
-  const insertBody = await insert.text();
-  report(
-    !insert.ok && insertBody.includes("animal_reports_kind_check"),
-    `${table}: anon INSERT reaches the table's checks and is refused for a kind that does not exist`,
-    `HTTP ${insert.status}: ${insertBody.slice(0, 100)}`,
-  );
-  const forged = await fetch(`${url}/rest/v1/${table}`, {
-    method: "POST",
-    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ kind: "stray", description: "x", location: "x", reporter_email: "x@example.invalid", status: "resolved" }),
-  });
-  report(!forged.ok && !(await forged.text()).includes("animal_reports_kind_check"), `${table}: anon cannot set status`, `HTTP ${forged.status}`);
+await step("animal_reports: anon INSERT", async () => {
+    const insert = await ask(`${url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ kind: "check-public-views-not-a-kind", description: "x", location: "x", reporter_email: "check@example.invalid" }),
+    });
+    const insertBody = await insert.text();
+    report(
+      !insert.ok && insertBody.includes("animal_reports_kind_check"),
+      `${table}: anon INSERT reaches the table's checks and is refused for a kind that does not exist`,
+      `HTTP ${insert.status}: ${insertBody.slice(0, 100)}`,
+    );
+    const forged = await ask(`${url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ kind: "stray", description: "x", location: "x", reporter_email: "x@example.invalid", status: "resolved" }),
+    });
+    report(!forged.ok && !(await forged.text()).includes("animal_reports_kind_check"), `${table}: anon cannot set status`, `HTTP ${forged.status}`);
+});
+
 }
 
 // is_public_drive_file must tell the two kinds of file apart when anon asks:
@@ -457,161 +504,192 @@ for (const name of PUBLIC) {
 // photo proxy also knows (a blood-test or procedure file). Skipped, not
 // failed, when the database has no such file to ask about.
 async function anonIsPublic(fileId) {
-  const call = await fetch(`${url}/rest/v1/rpc/is_public_drive_file`, {
+  const call = await ask(`${url}/rest/v1/rpc/is_public_drive_file`, {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({ p_drive_file_id: fileId }),
   });
   return call.ok ? call.json() : `HTTP ${call.status}`;
 }
-const publicPhoto = await fetch(`${url}/rest/v1/public_resident_photos?select=drive_file_id&limit=1`, { headers })
-  .then((r) => (r.ok ? r.json() : []))
-  .then((rows) => rows[0]?.drive_file_id);
-if (publicPhoto) {
-  const answer = await anonIsPublic(publicPhoto);
-  report(answer === true, "is_public_drive_file(): yes for a public resident photo", String(answer));
-} else {
-  console.log("skip  is_public_drive_file(): no public resident photo to ask about");
-}
-const internalFile = await fetch(
-  `${url}/rest/v1/attachments?select=drive_file_id&owner_type=in.(blood_test,procedure)&limit=1`,
-  { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } },
-)
-  .then((r) => (r.ok ? r.json() : []))
-  .then((rows) => rows[0]?.drive_file_id);
-if (internalFile) {
-  const answer = await anonIsPublic(internalFile);
-  report(answer === false, "is_public_drive_file(): no for a blood-test/procedure file", String(answer));
-} else {
-  console.log("skip  is_public_drive_file(): no blood-test or procedure file to ask about");
-}
+await step("is_public_drive_file(): yes for a public resident photo", async () => {
+  const publicPhoto = await ask(`${url}/rest/v1/public_resident_photos?select=drive_file_id&limit=1`, { headers })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => rows[0]?.drive_file_id);
+  if (publicPhoto) {
+    const answer = await anonIsPublic(publicPhoto);
+    report(answer === true, "is_public_drive_file(): yes for a public resident photo", String(answer));
+  } else {
+    console.log("skip  is_public_drive_file(): no public resident photo to ask about");
+  }
+});
+
+await step("is_public_drive_file(): no for a blood-test/procedure file", async () => {
+  const internalFile = await ask(
+    `${url}/rest/v1/attachments?select=drive_file_id&owner_type=in.(blood_test,procedure)&limit=1`,
+    { headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` } },
+  )
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => rows[0]?.drive_file_id);
+  if (internalFile) {
+    const answer = await anonIsPublic(internalFile);
+    report(answer === false, "is_public_drive_file(): no for a blood-test/procedure file", String(answer));
+  } else {
+    console.log("skip  is_public_drive_file(): no blood-test or procedure file to ask about");
+  }
+});
 
 // A PDF (or any non-image) filed in a public project folder (0109): neither
 // the gallery view nor the proxy should show it, only the images beside it.
 // attachments.owner_id is polymorphic (no FK PostgREST can embed through),
 // so the public folder ids are fetched first.
 const serviceHeaders = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
-const publicFolderIds = await fetch(
-  `${url}/rest/v1/project_folders?select=id&is_public=eq.true&parent_folder_id=not.is.null&limit=1000`,
-  { headers: serviceHeaders },
-).then((r) => (r.ok ? r.json() : []));
-const publicNonImage = publicFolderIds.length
-  ? await fetch(
-      `${url}/rest/v1/attachments?select=drive_file_id&owner_type=eq.project` +
-        `&owner_id=in.(${publicFolderIds.map((f) => f.id).join(",")})` +
-        `&file_name=not.imatch.*\\.(jpe?g|png|webp|heic|heif|gif)$&limit=1`,
-      { headers: serviceHeaders },
-    )
-      .then((r) => (r.ok ? r.json() : []))
-      .then((rows) => rows[0]?.drive_file_id)
-  : undefined;
-if (publicNonImage) {
-  const answer = await anonIsPublic(publicNonImage);
-  report(answer === false, "is_public_drive_file(): no for a non-image attachment in a public project folder", String(answer));
-} else {
-  console.log("skip  is_public_drive_file(): no non-image attachment in a public project folder to ask about");
-}
+await step("is_public_drive_file(): no for a non-image project attachment", async () => {
+  const publicFolderIds = await ask(
+    `${url}/rest/v1/project_folders?select=id&is_public=eq.true&parent_folder_id=not.is.null&limit=1000`,
+    { headers: serviceHeaders },
+  ).then((r) => (r.ok ? r.json() : []));
+  const publicNonImage = publicFolderIds.length
+    ? await ask(
+        `${url}/rest/v1/attachments?select=drive_file_id&owner_type=eq.project` +
+          `&owner_id=in.(${publicFolderIds.map((f) => f.id).join(",")})` +
+          `&file_name=not.imatch.*\\.(jpe?g|png|webp|heic|heif|gif)$&limit=1`,
+        { headers: serviceHeaders },
+      )
+        .then((r) => (r.ok ? r.json() : []))
+        .then((rows) => rows[0]?.drive_file_id)
+    : undefined;
+  if (publicNonImage) {
+    const answer = await anonIsPublic(publicNonImage);
+    report(answer === false, "is_public_drive_file(): no for a non-image attachment in a public project folder", String(answer));
+  } else {
+    console.log("skip  is_public_drive_file(): no non-image attachment in a public project folder to ask about");
+  }
+});
 
 // A Medical-folder photo is public only through a medical_ok row on a PUBLISHED appeal (0216). So every Medical
 // file the proxy would serve to anon must be backed by exactly that, and every other Medical file must be refused.
 // A photo that is public for any other reason (the "is it known?" shortcut, a view that forgot the Medical test)
 // shows up here as a Medical file anon is told yes to with no published appeal behind it.
-{
-  const medical = await fetch(
-    `${url}/rest/v1/attachments?select=id,drive_file_id&owner_type=eq.resident&sub_folder=ilike.*medical*&limit=1000`,
-    { headers: serviceHeaders },
-  ).then((r) => (r.ok ? r.json() : null));
-  const ok = await fetch(
-    `${url}/rest/v1/appeal_photos?select=attachment_id,appeals!inner(published,status)&medical_ok=eq.true&appeals.published=eq.true&limit=1000`,
-    { headers: serviceHeaders },
-  ).then((r) => (r.ok ? r.json() : null));
-  if (medical === null || ok === null) {
-    report(false, "Medical photos: list them to check none is public off an appeal", "service read failed");
-  } else {
-    const backed = new Set(ok.filter((p) => p.appeals?.status !== "draft").map((p) => p.attachment_id));
-    const leaks = [];
-    for (const m of medical) {
-      if (backed.has(m.id)) continue;
-      const answer = await anonIsPublic(m.drive_file_id);
-      if (answer !== false) leaks.push(m.drive_file_id);
+await step("Medical photos: none public off a published appeal", async () => {
+  {
+    const medical = await ask(
+      `${url}/rest/v1/attachments?select=id,drive_file_id&owner_type=eq.resident&sub_folder=ilike.*medical*&limit=1000`,
+      { headers: serviceHeaders },
+    ).then((r) => (r.ok ? r.json() : null));
+    const ok = await ask(
+      `${url}/rest/v1/appeal_photos?select=attachment_id,appeals!inner(published,status)&medical_ok=eq.true&appeals.published=eq.true&limit=1000`,
+      { headers: serviceHeaders },
+    ).then((r) => (r.ok ? r.json() : null));
+    if (medical === null || ok === null) {
+      report(false, "Medical photos: list them to check none is public off an appeal", "service read failed");
+    } else {
+      const backed = new Set(ok.filter((p) => p.appeals?.status !== "draft").map((p) => p.attachment_id));
+      const leaks = [];
+      for (const m of medical) {
+        if (backed.has(m.id)) continue;
+        await step(`Medical photo ${m.drive_file_id}`, async () => {
+          const answer = await anonIsPublic(m.drive_file_id);
+          if (answer !== false) leaks.push(m.drive_file_id);
+        });
+      }
+      // Not "none public" if any check above went unanswered.
+      if (leaks.length || !unanswered.length) report(
+        leaks.length === 0,
+        `Medical photos: ${medical.length} checked, none public unless on a published appeal with medical_ok`,
+        leaks.length ? `LEAK: ${leaks.join(", ")}` : "",
+      );
     }
-    report(
-      leaks.length === 0,
-      `Medical photos: ${medical.length} checked, none public unless on a published appeal with medical_ok`,
-      leaks.length ? `LEAK: ${leaks.join(", ")}` : "",
-    );
   }
-}
+});
 
 // A photo waiting for approval (0217: attachments.approved_at null) is public nowhere: not in any view, and not by
 // its direct file URL. Every such file must be refused by the proxy's own question, and none may be in the gallery.
-{
-  const waiting = await fetch(
-    `${url}/rest/v1/attachments?select=id,drive_file_id&approved_at=is.null&limit=1000`,
-    { headers: serviceHeaders },
-  ).then((r) => (r.ok ? r.json() : null));
-  if (waiting === null) {
-    report(false, "Waiting photos: list them to check none is public", "service read failed");
-  } else {
-    const leaks = [];
-    for (const w of waiting) {
-      const inGallery = await fetch(
-        `${url}/rest/v1/public_resident_photos?select=id&drive_file_id=eq.${encodeURIComponent(w.drive_file_id)}`,
-        { headers },
-      ).then((r) => (r.ok ? r.json() : []));
-      const answer = await anonIsPublic(w.drive_file_id);
-      if (answer !== false || inGallery.length) leaks.push(w.drive_file_id);
+await step("Waiting photos: none public", async () => {
+  {
+    const waiting = await ask(
+      `${url}/rest/v1/attachments?select=id,drive_file_id&approved_at=is.null&limit=1000`,
+      { headers: serviceHeaders },
+    ).then((r) => (r.ok ? r.json() : null));
+    if (waiting === null) {
+      report(false, "Waiting photos: list them to check none is public", "service read failed");
+    } else {
+      const leaks = [];
+      for (const w of waiting) {
+        await step(`photo ${w.drive_file_id}`, async () => {
+          const inGallery = await ask(
+            `${url}/rest/v1/public_resident_photos?select=id&drive_file_id=eq.${encodeURIComponent(w.drive_file_id)}`,
+            { headers },
+          ).then((r) => (r.ok ? r.json() : []));
+          const answer = await anonIsPublic(w.drive_file_id);
+          if (answer !== false || inGallery.length) leaks.push(w.drive_file_id);
+        });
+      }
+      // Not "none public" if any check above went unanswered.
+      if (leaks.length || !unanswered.length) report(
+        leaks.length === 0,
+        `Waiting photos: ${waiting.length} checked, none public by view or by direct file URL`,
+        leaks.length ? `LEAK: ${leaks.join(", ")}` : "",
+      );
     }
-    report(
-      leaks.length === 0,
-      `Waiting photos: ${waiting.length} checked, none public by view or by direct file URL`,
-      leaks.length ? `LEAK: ${leaks.join(", ")}` : "",
-    );
   }
-}
+});
 
 // An unassigned photo (0218: pending_photos, filed against an enclosure, no resident) is public nowhere: anon cannot
 // read the table, and every such file is refused by the proxy's own question and is on no public photo view.
-{
-  const anonRead = await fetch(`${url}/rest/v1/pending_photos?select=id&limit=1`, { headers });
-  report(
-    !anonRead.ok,
-    "Unassigned photos: anon cannot read pending_photos",
-    anonRead.ok ? `anon read returned ${anonRead.status}` : "",
-  );
-  const pending = await fetch(
-    `${url}/rest/v1/pending_photos?select=id,drive_file_id&limit=1000`,
-    { headers: serviceHeaders },
-  ).then((r) => (r.ok ? r.json() : null));
-  if (pending === null) {
-    report(false, "Unassigned photos: list them to check none is public", "service read failed");
-  } else {
-    const leaks = [];
-    for (const w of pending) {
-      const inGallery = await fetch(
-        `${url}/rest/v1/public_resident_photos?select=id&drive_file_id=eq.${encodeURIComponent(w.drive_file_id)}`,
-        { headers },
-      ).then((r) => (r.ok ? r.json() : []));
-      const answer = await anonIsPublic(w.drive_file_id);
-      if (answer !== false || inGallery.length) leaks.push(w.drive_file_id);
-    }
+await step("Unassigned photos: none public", async () => {
+  {
+    const anonRead = await ask(`${url}/rest/v1/pending_photos?select=id&limit=1`, { headers });
     report(
-      leaks.length === 0,
-      `Unassigned photos: ${pending.length} checked, none public by view or by direct file URL`,
-      leaks.length ? `LEAK: ${leaks.join(", ")}` : "",
+      !anonRead.ok,
+      "Unassigned photos: anon cannot read pending_photos",
+      anonRead.ok ? `anon read returned ${anonRead.status}` : "",
     );
+    const pending = await ask(
+      `${url}/rest/v1/pending_photos?select=id,drive_file_id&limit=1000`,
+      { headers: serviceHeaders },
+    ).then((r) => (r.ok ? r.json() : null));
+    if (pending === null) {
+      report(false, "Unassigned photos: list them to check none is public", "service read failed");
+    } else {
+      const leaks = [];
+      for (const w of pending) {
+        await step(`photo ${w.drive_file_id}`, async () => {
+          const inGallery = await ask(
+            `${url}/rest/v1/public_resident_photos?select=id&drive_file_id=eq.${encodeURIComponent(w.drive_file_id)}`,
+            { headers },
+          ).then((r) => (r.ok ? r.json() : []));
+          const answer = await anonIsPublic(w.drive_file_id);
+          if (answer !== false || inGallery.length) leaks.push(w.drive_file_id);
+        });
+      }
+      // Not "none public" if any check above went unanswered.
+      if (leaks.length || !unanswered.length) report(
+        leaks.length === 0,
+        `Unassigned photos: ${pending.length} checked, none public by view or by direct file URL`,
+        leaks.length ? `LEAK: ${leaks.join(", ")}` : "",
+      );
+    }
   }
-}
+});
 
-console.log(`\nProject: ${new URL(url).hostname}`);
-if (failures.length) {
-  console.log(`\n${failures.length} failure(s):`);
-  for (const line of failures) console.log(line);
-  // The one thing a reader of somebody else's red needs to know (#ckdev).
-  console.log("This check reads the LIVE SHARED DEV DATABASE, not only this pull request. If your PR did not create or change the object named above, " +
-    "another stream's migration is the likely cause: find its owner rather than editing your branch, and do not weaken the assertion.");
+await finish();
+
+async function finish(stopped) {
+  console.log(`\nProject: ${new URL(url).hostname}`);
+  if (failures.length) {
+    console.log(`\n${failures.length} failure(s):`);
+    for (const line of failures) console.log(line);
+    // The one thing a reader of somebody else's red needs to know (#ckdev).
+    console.log("This check reads the LIVE SHARED DEV DATABASE, not only this pull request. If your PR did not create or change the object named above, " +
+      "another stream's migration is the likely cause: find its owner rather than editing your branch, and do not weaken the assertion.");
+  }
+  if (unanswered.length) {
+    console.log(`\n${unanswered.length} check(s) INCONCLUSIVE (not a leak, not a pass; run it again):`);
+    for (const line of unanswered) console.log(line);
+  }
+  // The last line of a run that reached the end. A job cancelled by its timeout never prints it, so its absence
+  // (not a red tick alone) is what says the run was cut short rather than that an assertion failed (#pvtmo).
+  const verdict = [failures.length && `${failures.length} FAILED`, unanswered.length && `${unanswered.length} INCONCLUSIVE`, stopped].filter(Boolean);
+  console.log(`public-views: ${assertions} assertions, ${verdict.join(", ") || "all ok"}`);
+  await exitWith(failures.length ? 1 : unanswered.length ? 3 : 0);
 }
-// The last line of a run that reached the end. A job cancelled by its timeout never prints it, so its absence
-// (not a red tick alone) is what says the run was cut short rather than that an assertion failed (#pvtmo).
-console.log(failures.length ? `public-views: ${assertions} assertions, ${failures.length} FAILED` : `public-views: ${assertions} assertions, all ok`);
-await exitWith(failures.length ? 1 : 0);
