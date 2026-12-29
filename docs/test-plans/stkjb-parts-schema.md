@@ -184,8 +184,8 @@ Empty: no surface.
 
 ### Automated and scripted checks
 
-- [ ] Everything in this checklist that could be verified without human eyes was run, not assumed — x
-- [ ] Nothing is ticked that was not actually executed — x
+- [x] Everything in this checklist that could be verified without human eyes was run, not assumed
+- [x] Nothing is ticked that was not actually executed
 
 Automated checks by: Claude (Sonnet 5.6)  Date: 2026-12-30
 
@@ -200,7 +200,7 @@ Manual verification by: n/a: schema only, nothing to look at
 
 - [x] Open defects are either fixed or explicitly accepted above: no defects
 - [x] Checklist pasted into the PR: in the PR
-- [ ] Handed to the production release manager — deferred: production release manager
+- [ ] Handed to the production release manager — pending: release pre-deploy pass
 
 Result: pass
 
