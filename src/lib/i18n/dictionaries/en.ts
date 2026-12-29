@@ -3397,6 +3397,10 @@ const en = {
             `${v.name} has not reported a run yet.`,
           stale: (v: { name: string | number; when: string | number }) =>
             `${v.name} last ran ${v.when}, longer ago than it should.`,
+          overdue: (v: { name: string | number; when: string | number }) =>
+            v.when
+              ? `Warning: ${v.name} has not run for more than two days (last ran ${v.when}). What it does is not being done.`
+              : `Warning: ${v.name} has never run here. Unless this site was set up in the last two days, it is being skipped and what it does is not being done.`,
           fail: "Couldn't read the scheduled jobs.",
         },
       },
