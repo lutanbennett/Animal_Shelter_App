@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "If a language is switched off for your shelter, anyone who had chosen it now sees English in the app and on the public website. Their choice is kept, and comes back if the language is switched on again.",
+  { text: "An animal's Blood Tests page now lines up the results by test date, marks anything outside the normal range, and draws a chart when you tap a value.", cards: ["view_medical", "medical_records", "record_vet_care", "medical_triage"] },
   { text: "The Languages box has left the Website page's Contact tab. CooperJaidee now sets which languages your app and website offer, so ask them if you want one added or removed.", cards: ["website"] },
   { text: "All bills has one search box for invoice number, supplier, animal, category or words on a line, and a category filter under More filters. Filtering by date finds month and year bills again.", cards: ["bills"] },
   "Pages with many pictures should load them faster for people who are signed in.",
@@ -80,6 +81,7 @@ export const unreleased: ReleaseNote[] = [
   "Signing in without access now sends your request by itself. The page thanks you and says an administrator will review it.",
   { text: "Logging a CBC blood test now has a box for each value, with its unit and normal range. Values outside the range are marked, and they show on the resident's Blood Tests page.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
   { text: "The cashflow page’s “Forecast against what was billed” table now opens instead of timing out, and longer forecast windows are much quicker. If the forecast ever fails to load, the message now says so.", cards: ["view_cashflow"] },
+  "Clearer icons: Origins shows a book with a heart, The shelter shows a building so the gear means Settings only, and pages that have nothing to do with food no longer show a knife and fork.",
 ];
 
 /** Newest first. */
