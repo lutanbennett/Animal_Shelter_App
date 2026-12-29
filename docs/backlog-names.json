@@ -391,5 +391,6 @@
   "voice": "Record a vet visit in Thai",
   "rsrcp": "Fix the README restore recipe",
   "cbcch": "Chart blood test results",
-  "sblog": "Keep Supabase logs under limit"
+  "sblog": "Keep Supabase logs under limit",
+  "almut": "Choose who gets alert emails"
 }
