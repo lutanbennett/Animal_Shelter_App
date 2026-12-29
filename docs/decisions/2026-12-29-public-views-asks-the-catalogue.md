@@ -38,8 +38,8 @@ something the database does not grant anon, on one object only, is not something
 
 ## CI
 
-`public-views` now gets `CATALOGUE_TOKEN` from the secret `TEST_SUPABASE_ACCESS_TOKEN`, which `sql-harnesses` already
-uses. A separate name on purpose: `SUPABASE_ACCESS_TOKEN` would also move the shelter lookup onto the Management API,
+`public-views` now gets `CATALOGUE_TOKEN` from the secret `SUPABASE_ACCESS_TOKEN`, the read-only dev token the nightly
+catalogue lint uses (Database: Read). A separate name on purpose: `SUPABASE_ACCESS_TOKEN` would also move the shelter lookup onto the Management API,
 where a refused token ends the run.
 
 ## Not done
