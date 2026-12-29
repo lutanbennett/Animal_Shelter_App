@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Change password has left the side menu: tap your name at the top of the screen instead.",
   "If you sign in with Google, the password boxes are no longer shown, and the line under the password page’s title is correct again.",
   "Menu layout now lists only what you see under each heading of the menu, with icons for move and copy.",
   "Menu layout on a phone: each section starts closed and opens when you tap it, and Reset to default asks first.",

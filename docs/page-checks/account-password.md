@@ -57,6 +57,8 @@ Times in milliseconds; CPU 16 to 77% across the run.
 
 ## With Lutan (pgchk.t125, 2026-12-29)
 
+Asked about renaming the side-menu link: *"I would remove from the left hand menu and rely on the link from my name"*. Built.
+
 *"So this should only show to people who aren't using Gmail to sign in as it's misleading and people might think this is
 changing their gmail password"*. Built: a Google sign-in gets the name box only, titled *Your name*. The wrong subtitle
 (the bills line, from 663c7565a) is put back. A forced or reset-link change still shows the boxes. The Google case was not

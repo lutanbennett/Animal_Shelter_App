@@ -137,11 +137,6 @@ export function NavLinks({
       label: t.nav.releaseNotes,
       icon: NAV_ICONS.releaseNotes,
     },
-    {
-      href: "/account/password",
-      label: t.nav.changePassword,
-      icon: NAV_ICONS.changePassword,
-    },
     // "Settings" is the menu's name for the /admin pages; the URL and the
     // admin role keep their names (docs/decisions.md, 2026-09-23). It sits
     // directly above Security (#navtd).
