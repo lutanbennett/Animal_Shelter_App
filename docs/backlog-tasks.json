@@ -3743,8 +3743,7 @@
   {
    "id": "t2",
    "text": "On the live system, stop asking for the units list for visitors who are not signed in, and stop re-reading the same shelter settings several times per page",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",
