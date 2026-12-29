@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The cashflow page’s “Forecast against what was billed” table now opens instead of timing out, and longer forecast windows are much quicker. If the forecast ever fails to load, the message now says so.", cards: ["view_cashflow"] },
 ];
 
 /** Newest first. */

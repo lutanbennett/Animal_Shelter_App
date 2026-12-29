@@ -124,15 +124,16 @@ export default async function CashflowPage(props: PageProps<"/management/cashflo
   // only for a login holding that; the comparison is drawn only then. Forecast = today's rules asked of the past months.
   const canSeeActuals = can(perms, "reports.expenses", "read");
   let vsActual = null;
-  let vsActualError: string | undefined;
+  let vsActualError: { source: "forecast" | "bills"; message: string } | undefined;
   if (canSeeActuals) {
     const win = vsActualWindow(today);
     const [pastForecast, billed] = await Promise.all([
       supabase.rpc("cashflow_forecast", { p_from: win.from, p_to: win.to }),
       allRowsResult<ActualLine>((from, to) => supabase.rpc("expense_report", { p_from: win.from, p_to: win.to }).range(from, to)),
     ]);
-    const pastError = pastForecast.error?.message ?? billed.error?.message;
-    if (pastError) vsActualError = pastError;
+    // Named, so the message says which of the two did not load.
+    if (pastForecast.error) vsActualError = { source: "forecast", message: pastForecast.error.message };
+    else if (billed.error) vsActualError = { source: "bills", message: billed.error.message };
     else
       vsActual = forecastVsActual(
         [
