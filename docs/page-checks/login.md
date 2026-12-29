@@ -41,5 +41,6 @@ Shown to him on: phone / iPad / PC. Asked first what he would change.
 | Put Continue with Google above the email and password boxes | stream | Yes, Google first | yes |
 | Make Sign in an outline button so Google leads | stream | No change | n/a |
 | Boxes and language switch 44 px on touch screens, PC unchanged | stream | Yes | yes; measured 44 at 375, 768 and 1024, PC unchanged |
+| Should "How to get access" say request access? | Lutan | Yes, "Request access" | yes, link and page title, English, Thai, Lao |
 
 The language switch is shared, so its change applies on every page that shows it, on touch screens from 768 wide.
