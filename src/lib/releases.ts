@@ -80,6 +80,7 @@ export const unreleased: ReleaseNote[] = [
   "Signing in without access now sends your request by itself. The page thanks you and says an administrator will review it.",
   { text: "Logging a CBC blood test now has a box for each value, with its unit and normal range. Values outside the range are marked, and they show on the resident's Blood Tests page.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
   { text: "The cashflow page’s “Forecast against what was billed” table now opens instead of timing out, and longer forecast windows are much quicker. If the forecast ever fails to load, the message now says so.", cards: ["view_cashflow"] },
+  "Clearer icons: Origins shows a book with a heart, The shelter shows a building so the gear means Settings only, and pages that have nothing to do with food no longer show a knife and fork.",
 ];
 
 /** Newest first. */

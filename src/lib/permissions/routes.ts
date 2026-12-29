@@ -13,7 +13,7 @@
  * rest, and Settings and Management landing pages with their areas.
  */
 
-import { Inbox, Activity, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon } from "lucide-react";
+import { Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon } from "lucide-react";
 import { CONTACT_ICONS, ENCLOSURE_ICONS, NAV_ICONS, SECTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
@@ -855,7 +855,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/immunization-types/new",
     activity: "reference.types",
-    icon: SECTION_ICONS.diet,
+    icon: SECTION_ICONS.immunizations,
     label: (t) => t.nav.immunizationTypesNew,
     device: "any",
     menu: false,
@@ -875,7 +875,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/procedure-types/new",
     activity: "reference.types",
-    icon: SECTION_ICONS.diet,
+    icon: SECTION_ICONS.procedures,
     label: (t) => t.nav.procedureTypesNew,
     device: "any",
     menu: false,
@@ -895,7 +895,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/blood-test-types/new",
     activity: "reference.types",
-    icon: SECTION_ICONS.diet,
+    icon: SECTION_ICONS["blood-tests"],
     label: (t) => t.nav.bloodTestTypesNew,
     device: "any",
     menu: false,
@@ -915,7 +915,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/medications/new",
     activity: "reference.types",
-    icon: SECTION_ICONS.diet,
+    icon: SECTION_ICONS.prescriptions,
     label: (t) => t.nav.medicationsNew,
     device: "any",
     menu: false,
@@ -1135,7 +1135,7 @@ export const ROUTES: readonly RouteEntry[] = [
     path: "/admin/origins",
     activity: "reference.origins",
     level: "read",
-    icon: SECTION_ICONS.diet,
+    icon: BookHeart,
     label: (t) => t.nav.origins,
     device: "any",
     menu: false,
@@ -1146,7 +1146,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/units/new",
     activity: "reference.types",
-    icon: SECTION_ICONS.diet,
+    icon: Ruler,
     label: (t) => t.nav.unitsNew,
     device: "any",
     menu: false,
@@ -1156,7 +1156,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
     path: "/admin/units",
     activity: "reference.types",
-    icon: SECTION_ICONS.diet,
+    icon: Ruler,
     label: (t) => t.nav.units,
     device: "any",
     menu: false,
@@ -1206,7 +1206,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     path: "/admin/stocktaking",
     adminOnly: true,
-    icon: SECTION_ICONS.diet,
+    icon: ClipboardCheck,
     label: (t) => t.nav.stocktaking,
     device: "any",
     menu: false,

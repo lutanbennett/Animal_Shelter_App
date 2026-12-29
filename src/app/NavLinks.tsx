@@ -27,7 +27,7 @@ const SUBJECT_ICON: Record<HubKey, keyof typeof NAV_ICONS> = {
   place: "enclosures",
   people: "contacts",
   publicFace: "projects",
-  shelter: "settings",
+  shelter: "shelter",
 };
 
 /**
