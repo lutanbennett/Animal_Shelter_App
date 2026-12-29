@@ -84,7 +84,7 @@ await runMain(async () => {
   // #gidty: which Google project signs people in here. Information only, never a failure; the secret is never read out.
   const gid = typeof auth.external_google_client_id === "string" ? auth.external_google_client_id : "";
   console.log(`Google sign-in in ${name}: ${auth.external_google_enabled ? "enabled" : "DISABLED"}, client ${gid || "(none)"} (${googleClientProject(gid)})`);
-  // #nwsgn: reported everywhere; on production, "allowed" (or unreadable) fails, per t4/t5.
+  // #nwsgn: reported everywhere; on production, "refused" (or unreadable) fails (2026-12-29).
   const signUps = newSignUpsAllowed(auth);
   console.log(`new sign-ups in ${name}: ${signUps === null ? "UNKNOWN (no disable_signup field)" : signUps ? "allowed" : "OFF, so an account that has never signed in is refused"}`);
   console.log("  not covered: Google's consent screen (Testing or In production), auth hooks, or whether a sign-in actually completes.");

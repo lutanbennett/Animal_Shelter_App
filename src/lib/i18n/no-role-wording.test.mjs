@@ -6,9 +6,9 @@ import th from "./dictionaries/th.ts";
 
 const email = "hello@example.org";
 
-test("the no-role refusal and the access steps name the shelter's email when there is one", () => {
+test("the no-role refusal names the shelter's email when there is one", () => {
   for (const d of [en, th]) {
-    for (const say of [d.login.errors.noRole, d.login.request.step3]) {
+    for (const say of [d.login.errors.noRole]) {
       assert.ok(say(email).includes(email));
       for (const none of [say(undefined), say("")]) assert.doesNotMatch(none, /undefined|@| at \.|  /);
     }
@@ -28,7 +28,7 @@ test("the access-requested page's wording", () => {
 });
 
 test("neither promises that somebody was told", () => {
-  for (const say of [en.login.errors.noRole, en.login.request.step3]) {
+  for (const say of [en.login.errors.noRole]) {
     assert.match(say(email), /No mail is sent/);
     assert.doesNotMatch(say(email), /been told|been sent|will approve/);
   }

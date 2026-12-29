@@ -1080,17 +1080,12 @@ const en = {
     inApp: {
       title: "Google sign-in isn’t available in this app’s browser",
       body: "This is not a fault — the sign-in page is working. Google doesn’t allow sign-in inside LINE, Messenger and similar apps. You can still sign in with your email and password above. To use Google instead, open this page in Chrome (or your phone’s own browser): tap the ⋮ or share menu and choose “Open in browser”.",
-      requestBody: "This is not a fault — the page is working. Google doesn’t allow sign-in inside LINE, Messenger and similar apps. To ask for access, open this page in Chrome (or your phone’s own browser): tap the ⋮ or share menu and choose “Open in browser”.",
     },
     /** /login/request: how someone new asks for an account. */
     request: {
       title: "How to get access",
-      intro: "Only people the shelter has approved can sign in. To ask for access:",
-      step1: "Tap Continue with Google or Continue with Microsoft below and choose the account you want to use.",
-      step2: "You will be told the account isn’t set up yet — that is expected.",
-      step3: (email?: string) =>
-        `No mail is sent about this, so contact the shelter${email ? ` at ${email}` : ""} and ask an administrator to set you up. Then sign in again.`,
-      noGoogle: "No Google or Microsoft account? Sign-in by email and password can’t be set up here — an administrator creates those. Contact the shelter and ask for one",
+      intro: "To ask for access, continue with your Google account. An administrator will review your request.",
+      inAppBody: "Google doesn’t allow sign-in inside LINE, Messenger and similar apps. To ask for access, open this page in Chrome or your phone’s own browser.",
       contactEmail: "Email the shelter",
       backToLogin: "Back to sign in",
     },
@@ -3542,9 +3537,9 @@ const en = {
         deny: "Deny",
         denyConfirm: (email: string) =>
           `Deny ${email}? Their sign-in is deleted for good and can't be undone. They can sign in with Google again to ask afresh.`,
-        joinAsked: "Asked to join this shelter",
+        joinAsked: "Asked for access",
         denyJoinConfirm: (email: string) =>
-          `Dismiss ${email}\u2019s request to join? Their sign-in is kept, because it works at another shelter.`,
+          `Dismiss ${email}\u2019s request to join? They will see that their request was not approved.`,
       },
       tempPassword: {
         heading: (email: string) => `Temporary password for ${email}`,

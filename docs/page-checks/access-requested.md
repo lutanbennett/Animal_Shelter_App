@@ -76,3 +76,12 @@ no row before, one pending row after three loads; once declined, the page says i
 Not driven: the ended-access wording (unchanged) and the failed-write wording.
 
 Then, on refusals: *"Add ask again - limit of three times per day"*, *"per email address"*. Built.
+
+**How to get access** (`/login/request`): offered *"Only people the shelter has added can sign in. Ask your shelter
+administrator to add your Google email address, then sign in."*; he said *"Yes, change it"*. Built; the sign-in button and
+Microsoft wording are gone from that page.
+
+Shown that new sign-ups are off on production: *"Yes, someone should be able to go to that page and click their gmail account
+and request access, this should add to the queue for the administrator to approve / deny. If too many random people start
+asking for access we can look at tightening it but I don't think the volumes are going to be high"*. And: only new people use
+How to get access. Built (one line and the Google button). **His step after release:** allow new sign-ups in production Supabase.
