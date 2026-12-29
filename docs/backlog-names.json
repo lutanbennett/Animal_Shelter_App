@@ -393,5 +393,6 @@
   "sblog": "Keep Supabase logs under limit",
   "almut": "Choose who gets alert emails",
   "polsh": "Polish as the next language",
-  "pjmon": "Year and month on project folders"
+  "pjmon": "Year and month on project folders",
+  "pvfnc": "public-views skips foreign functions"
 }
