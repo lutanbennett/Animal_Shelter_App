@@ -24,5 +24,10 @@ Site: <test / dev / production>. Card: <key>. Rounds: 3. Machine load: <the tool
 - Page jumps:
 - A press responds:
 
-## Suggested changes (for t125, not built)
-1. <what, where, why it matters> (UI / sizing / speed)
+## Sizing and speed suggestions
+1. <what, where, why it matters>
+
+## What Lutan said about the UI (<date>)
+Shown to him on: phone / iPad / PC. Asked first what he would change.
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|

@@ -2,8 +2,23 @@
 
 One file per task in this folder, copied from [`_template.md`](_template.md) and named after the page
 (`residents.md`, `account-nav-layout.md`; a two-page task may use two files or two sections of one).
-[`residents.md`](residents.md) is the worked example. These tasks **check pages; they do not change them**:
-suggestions are written down, and #pgchk t125 brings them to Lutan.
+[`residents.md`](residents.md) is the worked example. **Sizing and speed are the stream's own
+work. The UI part is a conversation with Lutan, in the stream** (next section).
+
+## The UI part needs Lutan
+
+Lutan, 2026-12-29: *"there should be a dialogue in the stream asking me about UI"* and *"I'm happy for the stream to do speed
+checks and sizing checks without me but the UI part of this needs a human view"*. Until then streams wrote UI suggestions in
+these files and finished without asking him; only the residents list was discussed, because he stepped in.
+
+1. Do sizing and speed first, so his time goes on the UI only.
+2. Show him each page on a phone, an iPad and a PC (send him the screenshots; dev's made-up records only), and say in a line what the page is for.
+3. **Ask what he would change before offering your own ideas.**
+4. Then put your UI suggestions to him **one at a time**, in plain words, each with what you recommend.
+5. Write his answers in the result file, "no change" included, and build what he agrees to in the same stream. Anything large,
+   or needing a database change, is offered to him as a new task and filed only on his yes.
+6. **If he is not there, commit, say plainly that you are waiting for him, and stop.** Do not tick the task or merge as finished
+   without his view. Never write down an answer he did not give.
 
 The repository is public. **Screenshots stay out of it**: they go to the main checkout's gitignored
 `.local/page-checks/<page>/`. Write no real record, person or amount into a result file.
