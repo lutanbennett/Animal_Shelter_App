@@ -70,7 +70,6 @@ export function ChangePasswordForm({
             onChange={(ev) => setCurrent(ev.target.value)}
             required
             autoComplete="current-password"
-            autoFocus
             className={inputClass}
           />
         </div>
@@ -88,7 +87,6 @@ export function ChangePasswordForm({
           required
           minLength={minLength}
           autoComplete="new-password"
-          autoFocus={!askCurrent}
           className={inputClass}
         />
         <p className="text-xs text-muted">{p.hint(minLength)}</p>

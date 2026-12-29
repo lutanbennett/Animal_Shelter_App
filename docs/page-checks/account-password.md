@@ -64,3 +64,4 @@ Asked about the home screen tile: *"yes, remove it"*.
 changing their gmail password"*. Built: a Google sign-in gets the name box only, titled *Your name*. The wrong subtitle
 (the bills line, from 663c7565a) is put back. A forced or reset-link change still shows the boxes. The Google case was not
 driven: dev has no Google test sign-in; the rule is covered by a unit test on the token.
+Asked whether to stop the cursor starting in a password box: *"Yes stop it"*. Built.
