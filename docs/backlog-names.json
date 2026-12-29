@@ -392,5 +392,6 @@
   "rsrcp": "Fix the README restore recipe",
   "cbcch": "Chart blood test results",
   "sblog": "Keep Supabase logs under limit",
-  "almut": "Choose who gets alert emails"
+  "almut": "Choose who gets alert emails",
+  "polsh": "Polish as the next language"
 }

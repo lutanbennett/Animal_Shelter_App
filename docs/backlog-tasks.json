@@ -3826,5 +3826,29 @@
    "since": "2026-12-29",
    "blockedBy": "almut.t1"
   }
+ ],
+ "polsh": [
+  {
+   "id": "t1",
+   "text": "Add Polish as a language: the language button, typed text saved as Polish when the writer is using the app in Polish, and number wording that follows Polish rules. Off for every shelter until its console setting turns it on",
+   "state": "parked",
+   "since": "2026-12-29",
+   "blockedBy": "lngav",
+   "detail": "Parked as low priority by Lutan, 2026-12-29."
+  },
+  {
+   "id": "t2",
+   "text": "Write the Polish wording in one burst, the public website first",
+   "state": "buildable",
+   "since": "2026-12-29",
+   "blockedBy": "polsh.t1"
+  },
+  {
+   "id": "t3",
+   "text": "A Polish speaker reads it before the first shelter switches it on",
+   "state": "person",
+   "since": "2026-12-29",
+   "blockedBy": "polsh.t2"
+  }
  ]
 }
