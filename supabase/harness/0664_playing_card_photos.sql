@@ -1,0 +1,57 @@
+-- NOTE (#wrtst t3): sets request.jwt.claims with role=authenticated on every probe, never role=anon, so it proves nothing about anon.
+-- Harness for 0664_attachment_list_speed.sql: (1) playing_card_photos() gives living-at-the-shelter animals' website-approved, non-medical
+-- photos, to a login holding both permissions and to nobody else; (2) the attachments read policy asks bill_owner_can() once a query for bills, not
+-- once a file (fails on 0609's text). Rolls back. Run: node scripts/run-harness.mjs supabase/harness/0664_playing_card_photos.sql
+begin;
+do $$
+declare sh uuid; osh uuid; u uuid; rid uuid; here uuid; gone uuid; other uuid; k text; line text; per_row boolean := false; e uuid;
+begin
+  select id into sh from public.shelters where key = 'lanna';
+  select id into osh from public.shelters where id <> sh order by created_at, id limit 1;
+  select id into u from auth.users where email is not null order by created_at limit 1;
+  delete from public.user_roles where user_id = u;
+  update public.doctors set user_id = null where user_id = u;
+  insert into public.roles (shelter_id, key, name, kind) values (sh, 'zz_pcp', 'ZZ pcp', 'custom') returning id into rid;
+  insert into public.user_roles (user_id, role_id, shelter_id) values (u, rid, sh);
+  insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'facility.signage_print', 1, sh);
+
+  insert into public.residents (name, resident_code, shelter_id) values ('ZZ here', 'ZZP-1', sh) returning id into here;
+  insert into public.residents (name, resident_code, shelter_id) values ('ZZ gone', 'ZZP-2', sh) returning id into gone;
+  insert into public.residents (name, resident_code, shelter_id) values ('ZZ other', 'ZZP-3', osh) returning id into other;
+  select id into e from public.enclosures where shelter_id = sh and name = 'Deceased';
+  insert into public.attachments (owner_type, owner_id, sub_folder, drive_file_id, file_name, approved_at, private_only_at, media_kind, shelter_id) values
+    ('resident', here,  'Shelter',   'zzp-yes',      'a.jpg', now(), null, 'photo', sh),
+    ('resident', here,  ' MEDICAL ', 'zzp-medical',  'b.jpg', now(), null, 'photo', sh),
+    ('resident', here,  'Shelter',   'zzp-both',     'c.jpg', now(), null, 'photo', sh),
+    ('resident', here,  'Medical',   'zzp-both',     'c.jpg', now(), null, 'photo', sh),
+    ('resident', here,  'Shelter',   'zzp-private',  'd.jpg', null, now(), 'photo', sh),
+    ('resident', here,  'Shelter',   'zzp-video',    'e.mp4', now(), null, 'video', sh),
+    ('resident', gone,  'Shelter',   'zzp-dead',     'f.jpg', now(), null, 'photo', sh),
+    ('resident', other, 'Shelter',   'zzp-elsewhere','g.jpg', now(), null, 'photo', osh);
+  -- After the photos: a deceased animal's record is locked.
+  insert into public.placement_history (resident_id, placement_type, enclosure_id, start_date, shelter_id) values (gone, 'Deceased', e, now(), sh);
+
+  perform set_config('request.headers', json_build_object('x-shelter-id', sh)::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  set local role authenticated;
+  select string_agg(drive_file_id, ',') into k from public.playing_card_photos();
+  if k is not null then raise exception 'signage alone was given photos: %', k; end if;
+  reset role;
+  insert into public.role_permissions (role_id, activity, level, shelter_id) values (rid, 'resident.record', 1, sh);
+  set local role authenticated;
+  select string_agg(drive_file_id, ',') into k from public.playing_card_photos() where drive_file_id like 'zzp-%';
+  if k is distinct from 'zzp-yes' then raise exception 'wrong photos: % (want zzp-yes)', k; end if;
+  reset role;
+  delete from public.role_permissions where role_id = rid and activity = 'facility.signage_print';
+  set local role authenticated;
+  select string_agg(drive_file_id, ',') into k from public.playing_card_photos();
+  if k is not null then raise exception 'a login without signage was given photos: %', k; end if;
+  reset role;
+
+  -- A sub-select that reads a column of the row is a SubPlan run for each row; one that does not is an InitPlan, run once.
+  for line in select pg_get_expr(polqual, polrelid) from pg_policy where polrelid = 'public.attachments'::regclass and polname = 'attachments_select_perm' loop
+    per_row := line ~ 'WHEN ''(bill|clinic_visit)''::text THEN \(+ ?SELECT bill_owner_can\(attachments' or line ~ 'bill_names_openable_visit';
+  end loop;
+  if per_row then raise exception 'the attachments policy asks the bill permission once a file again'; end if;
+end $$;
+rollback;
