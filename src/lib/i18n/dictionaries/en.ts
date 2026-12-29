@@ -1039,7 +1039,9 @@ const en = {
     },
     password: {
       title: "Change password",
-      subtitle: "Every bill, one row each. Open a bill to see its receipts or change it.",
+      subtitle: "Choose a new password for your login. Google sign-in is unaffected.",
+      googleTitle: "Your name",
+      googleSubtitle: "The name shown for you. You sign in with Google, so your password is looked after by Google, not here.",
       forcedTitle: "Choose your password",
       forcedSubtitle:
         "You signed in with a temporary password. Set your own to continue — nothing else is available until you do.",

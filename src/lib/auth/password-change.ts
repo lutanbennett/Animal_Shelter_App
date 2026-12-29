@@ -55,6 +55,21 @@ export function signedInWithPassword(accessToken: string | null | undefined): bo
   }
 }
 
+/**
+ * Whether this session was opened by Google (or another outside account), from `amr`. Such a person is offered no password
+ * boxes, which read as if they changed their Google password (Lutan, 2026-12-29). Unreadable counts as not.
+ */
+export function signedInWithGoogle(accessToken: string | null | undefined): boolean {
+  if (!accessToken) return false;
+  try {
+    const claims = JSON.parse(atob(accessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as { amr?: ({ method?: string } | string)[] };
+    const methods = (claims.amr ?? []).map((e) => (typeof e === "string" ? e : (e.method ?? "")));
+    return methods.includes("oauth") && !methods.includes("password");
+  } catch {
+    return false;
+  }
+}
+
 export const MIN_PASSWORD_LENGTH = 12;
 
 /** A recovery link's session may set a password without the old one for this long. */

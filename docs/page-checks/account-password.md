@@ -54,3 +54,10 @@ Times in milliseconds; CPU 16 to 77% across the run.
    unless the password change is forced. (UI)
 5. Make the boxes 44 px high on phone and iPad. (sizing)
 6. About 900 KB is downloaded on a first visit, as on other pages. (speed)
+
+## With Lutan (pgchk.t125, 2026-12-29)
+
+*"So this should only show to people who aren't using Gmail to sign in as it's misleading and people might think this is
+changing their gmail password"*. Built: a Google sign-in gets the name box only, titled *Your name*. The wrong subtitle
+(the bills line, from 663c7565a) is put back. A forced or reset-link change still shows the boxes. The Google case was not
+driven: dev has no Google test sign-in; the rule is covered by a unit test on the token.

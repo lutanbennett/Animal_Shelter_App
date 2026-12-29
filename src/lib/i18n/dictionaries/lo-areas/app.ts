@@ -143,6 +143,8 @@ const app: Record<string, string> = {
   "account.name.failed": "ບັນທຶກຊື່ບໍ່ໄດ້. ລອງໃໝ່ໃນອີກບໍ່ດົນ.",
   "account.password.title": "ປ່ຽນລະຫັດຜ່ານ",
   "account.password.subtitle": "ເລືອກລະຫັດໃໝ່ສຳລັບການເຂົ້າລະບົບ. ການເຂົ້າດ້ວຍ Google ບໍ່ປ່ຽນ.",
+  "account.password.googleTitle": "ຊື່ຂອງທ່ານ",
+  "account.password.googleSubtitle": "ຊື່ທີ່ສະແດງຂອງທ່ານ. ທ່ານເຂົ້າດ້ວຍ Google, ລະຫັດຜ່ານຈຶ່ງດູແລໂດຍ Google ບໍ່ແມ່ນຢູ່ນີ້.",
   "account.password.forcedTitle": "ເລືອກລະຫັດຜ່ານຂອງທ່ານ",
   "account.password.forcedSubtitle": "ທ່ານເຂົ້າລະບົບດ້ວຍລະຫັດຊົ່ວຄາວ. ຕັ້ງລະຫັດຂອງທ່ານເອງເພື່ອໄປຕໍ່ — ຈົນກວ່າຈະຕັ້ງ ເຮັດຫຍັງອື່ນບໍ່ໄດ້.",
   "account.password.resetTitle": "ເລືອກລະຫັດຜ່ານໃໝ່",
