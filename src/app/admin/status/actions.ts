@@ -11,6 +11,8 @@ import { clearStatusCache } from "@/lib/status/run";
 import { renderedBy } from "@/lib/status/runtime";
 import { createClient } from "@/lib/supabase/server";
 import { hasAdminRole } from "@/lib/auth/require-admin";
+import { adminAlertPeople, setAdminAlertMail } from "@/lib/google/shelter-drive-tokens";
+import { wouldLeaveNobody } from "@/lib/status/alert-recipients";
 
 /** The words runWriteAction() needs. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -70,6 +72,25 @@ export async function runAlertCheckNow(requestId: string): Promise<AlertActionRe
     else parts.push(a.runNoMail);
     if (r.note) parts.push(r.note);
     return { ok: true, message: parts.join(" "), skipped: r.skipped };
+  });
+}
+
+/**
+ * #almut: "Gets system alerts by email" for one of this shelter's admins. Admin only, like the rest of this page. It
+ * decides who is mailed and nothing else.
+ */
+export async function saveAdminAlertMail(userId: string, on: boolean, confirmedLast: boolean, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  if (!(await hasAdminRole())) return { ok: false, error: t.admin.security.errors.adminAccessRequired };
+  const supabase = await createClient();
+  return runWriteAction("status.saveAdminAlertMail", write(t), { id: requestId, action: "status.saveAdminAlertMail", db: supabase }, async () => {
+    const shelterId = await actingShelterId();
+    const people = shelterId ? await adminAlertPeople(shelterId) : [];
+    if (!shelterId || !people.some((p) => p.userId === userId)) return { ok: false, error: t.admin.status.alerts.callFailed };
+    if (!on && !confirmedLast && wouldLeaveNobody(people, userId)) return { ok: false, error: t.admin.status.alertRecipients.lastBody };
+    await setAdminAlertMail(shelterId, userId, on);
+    revalidatePath("/admin/status");
+    return { ok: true };
   });
 }
 

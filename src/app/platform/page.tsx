@@ -1,3 +1,6 @@
+import { AlertRecipients } from "@/app/admin/status/AlertRecipients";
+import { platformAlertPeople } from "@/lib/status/alerts";
+import { saveProductAlertMail } from "./actions";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { stepUpHref, hasTwoStep } from "@/lib/auth/two-step";
@@ -125,7 +128,15 @@ export default async function PlatformPage() {
         <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
           <Alerts t={t} locale={locale} audience={{ kind: "platform" }} />
         </Suspense>
+        <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
+          <ProductRecipients canChange={twoStep} />
+        </Suspense>
       </section>
     </main>
   );
+}
+
+/** #almut: which product administrators the system alerts are mailed to. The page's gate has already passed. */
+async function ProductRecipients({ canChange }: { canChange: boolean }) {
+  return <AlertRecipients people={await platformAlertPeople()} save={saveProductAlertMail} canChange={canChange} />;
 }

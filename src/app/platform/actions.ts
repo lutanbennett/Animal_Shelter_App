@@ -1,4 +1,6 @@
 "use server";
+import { wouldLeaveNobody } from "@/lib/status/alert-recipients";
+import { platformAlertPeople, setPlatformAlertMail } from "@/lib/status/alerts";
 import { randomBytes } from "node:crypto";
 import { hashLinkToken } from "@/lib/shelter-export-store";
 import { platformUrl } from "@/lib/site-hosts";
@@ -68,6 +70,23 @@ export async function addProductAdmin(email: string, requestId: string | null): 
       const msg = shelterError(e, error.code, e.noLoginForAddress, e.noLoginForAddress, "adding that product administrator");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.add", error, t.common);
     }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
+/** #almut: a product administrator's "Gets system alerts by email" switch. Who is mailed, nothing else. */
+export async function saveProductAlertMail(userId: string, on: boolean, confirmedLast: boolean, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+  if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.alertMail", write(t), { id: requestId, action: "productAdmin.alertMail", db: supabase }, async () => {
+    const people = await platformAlertPeople();
+    if (!people.some((p) => p.userId === userId)) return { ok: false, error: e.badId };
+    if (!on && !confirmedLast && wouldLeaveNobody(people, userId)) return { ok: false, error: t.admin.status.alertRecipients.lastBody };
+    await setPlatformAlertMail(userId, on);
     revalidatePath("/platform");
     return { ok: true };
   });

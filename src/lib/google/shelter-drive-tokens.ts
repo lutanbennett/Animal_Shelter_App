@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { redactSecrets } from "@/lib/status/run";
 import { send, type Skipped } from "@/lib/status/alerts";
 import { namesFromRow } from "@/lib/shelter-names-default";
+import { mailable, type AlertPerson } from "@/lib/status/alert-recipients";
 import { classifyCredentialError, deadAlertBody } from "./shelter-drive-alert";
 import { credentialsFromRow, type DriveCredentialRow } from "./shelter-drive-credentials";
 
@@ -62,6 +63,36 @@ export async function adminEmailsOf(shelterId: string): Promise<string[]> {
   return [...new Set(emails.filter((e): e is string => !!e))];
 }
 
+/** #almut: one shelter's admins with their "Gets system alerts by email" switch, for the list on System status. */
+export async function adminAlertPeople(shelterId: string): Promise<AlertPerson[]> {
+  const db = createAdminClient({ shelterId });
+  const { data, error } = await db
+    .from("user_roles")
+    .select("user_id, gets_alert_mail, roles!inner(is_admin)")
+    .eq("shelter_id", shelterId)
+    .eq("roles.is_admin", true)
+    .is("archived_at", null);
+  if (error) throw new Error(`Could not list admins: ${error.message}`);
+  return Promise.all(
+    (data ?? []).map(async (row) => {
+      const user = (await db.auth.admin.getUserById(row.user_id as string)).data.user;
+      return { userId: row.user_id as string, email: user?.email ?? null, name: (user?.user_metadata?.full_name as string | undefined) ?? null, gets: row.gets_alert_mail !== false };
+    }),
+  );
+}
+
+/** Who a SYSTEM ALERT about this shelter goes to: its admins who have not switched the mail off. Other mail uses adminEmailsOf. */
+export async function alertEmailsOf(shelterId: string): Promise<string[]> {
+  return [...new Set(mailable(await adminAlertPeople(shelterId)).map((p) => p.email as string))];
+}
+
+/** Turn one admin's alert mail on or off, on this shelter only. The caller has already checked it is an Admin asking. */
+export async function setAdminAlertMail(shelterId: string, userId: string, on: boolean): Promise<void> {
+  const db = createAdminClient({ shelterId });
+  const { error } = await db.from("user_roles").update({ gets_alert_mail: on }).eq("shelter_id", shelterId).eq("user_id", userId);
+  if (error) throw new Error(`Could not save: ${error.message}`);
+}
+
 export async function checkShelterDriveTokens(origin: string): Promise<ShelterTokenResult[]> {
   const db = createAdminClient();
   const { data: rows, error } = await db
@@ -92,14 +123,14 @@ export async function checkShelterDriveTokens(origin: string): Promise<ShelterTo
     const names = namesFromRow(shelter);
     const settingsUrl = `${origin}/admin`;
     if (result.status === "dead" && !row.dead_alerted_at) {
-      const to = await adminEmailsOf(row.shelter_id).catch(() => []);
+      const to = await alertEmailsOf(row.shelter_id).catch(() => []);
       const body = deadAlertBody(name, settingsUrl);
       const sent = to.length ? await send({ subject: `${name}: Google Drive is disconnected`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin, names) : { sent: [], skipped: [], note: null };
       r.mailed = sent.sent;
       r.skipped = sent.skipped;
       if (sent.sent.length) patch.dead_alerted_at = now; // only a mail that reached someone closes the loop
     } else if (result.status === "ok" && row.dead_alerted_at) {
-      const to = await adminEmailsOf(row.shelter_id).catch(() => []);
+      const to = await alertEmailsOf(row.shelter_id).catch(() => []);
       const body = `${name}'s Google Drive connection is working again.\n\nSettings: ${settingsUrl}`;
       const sent = to.length ? await send({ subject: `${name}: Google Drive is connected again`, text: body, html: `<p>${body.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` }, to, origin, names) : { sent: [], skipped: [], note: null };
       r.mailed = sent.sent;

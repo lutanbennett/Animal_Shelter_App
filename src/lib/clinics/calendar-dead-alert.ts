@@ -1,5 +1,5 @@
 import { platformEmails, send } from "@/lib/status/alerts";
-import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
+import { alertEmailsOf } from "@/lib/google/shelter-drive-tokens";
 import { shelterNamesOf } from "@/lib/shelter-settings";
 import { subrequestsLeft } from "@/lib/subrequest-budget";
 import { deadSignInMail, recoveredMail, type DeadSource } from "./calendar-dead-words";
@@ -9,7 +9,7 @@ import { deadSignInMail, recoveredMail, type DeadSource } from "./calendar-dead-
  * run whether its Google sign-in still refreshes, so this adds no Google call: it mails once when the sign-in dies and once when it
  * works again, stamped on the poll's own row (calendar_sync_state.dead_alerted_at, 0459).
  *
- * Who is told: a shelter connected from Settings mails ITS admins (the roles.is_admin flag, adminEmailsOf), with the account to
+ * Who is told: a shelter connected from Settings mails ITS admins (the roles.is_admin flag, less those switched off system alerts, alertEmailsOf), with the account to
  * reconnect as. The environment calendar (the fallback shelter with no connection row) is a deploy setting nobody can fix from
  * Settings, so it mails the product administrators instead. Only a mail that reached someone sets or clears the stamp, so a run
  * that could not mail tries again next tick.
@@ -22,7 +22,7 @@ const ALERT_SUBREQUESTS = 10;
 const html = (text: string) => `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").split("\n\n").join("</p><p>")}</p>`;
 
 async function recipients(shelterId: string, source: DeadSource): Promise<string[]> {
-  return (source === "env" ? platformEmails() : adminEmailsOf(shelterId)).catch(() => []);
+  return (source === "env" ? platformEmails() : alertEmailsOf(shelterId)).catch(() => []);
 }
 
 /** Returns the stamp to write: a time when the dead mail reached someone, undefined to leave the column alone. */

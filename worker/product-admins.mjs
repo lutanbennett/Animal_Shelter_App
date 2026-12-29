@@ -5,10 +5,12 @@
 //
 // Reads product_admins and resolves each user through the Auth admin API, with the service-role key. Throws with
 // the status when the list cannot be read; an address it cannot resolve is left out, never guessed.
-export async function productAdminEmails({ base, serviceKey, fetchImpl = fetch }) {
+// alertsOnly (#almut): leave out those switched off "Gets system alerts by email". The trial notice does not ask it: it
+// is not a system alert.
+export async function productAdminEmails({ base, serviceKey, fetchImpl = fetch, alertsOnly = false }) {
   const root = String(base).replace(/\/$/, "");
   const headers = { apikey: serviceKey, authorization: `Bearer ${serviceKey}`, "content-type": "application/json" };
-  const pa = await fetchImpl(`${root}/rest/v1/product_admins?select=user_id`, { headers });
+  const pa = await fetchImpl(`${root}/rest/v1/product_admins?select=user_id${alertsOnly ? "&gets_alert_mail=is.true" : ""}`, { headers });
   if (!pa.ok) throw new Error(`reading the product administrators answered ${pa.status}`);
   const emails = [];
   for (const { user_id } of await pa.json()) {

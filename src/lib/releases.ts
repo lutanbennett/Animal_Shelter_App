@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "System status now lists each Admin with a switch, Gets system alerts by email. Turning someone off stops the alert and test mails to them and nothing else; the platform console has the same switch for product administrators.", admin: true },
   { text: "The nightly check for files missing from Google Drive now works through them in small parts, so it finishes and shows its result however many files there are.", cards: ["drive_links"] },
   "Choosing a profile photo is quicker: pictures load as you scroll to them, one that cannot load says so, and videos are no longer offered. A video sent through the website is now saved as a video.",
   "On a phone, the menu pages (Residents, Medical, The shelter and the rest) now show each button without the sentence under it, so there is much less to scroll. The cross that dismisses a New label is easier to tap.",

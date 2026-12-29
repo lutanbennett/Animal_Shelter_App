@@ -617,6 +617,16 @@
       "reason": "Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."
     },
     {
+      "id": "src/lib/status/alerts.ts#platformAlertPeople",
+      "classification": "cross-shelter",
+      "reason": "The product administrators (a platform list with no shelter) and their alert-mail switch; emails need the Auth admin API. Drawn only on /platform, behind its product-administrator gate."
+    },
+    {
+      "id": "src/lib/status/alerts.ts#setPlatformAlertMail",
+      "classification": "cross-shelter",
+      "reason": "Writes gets_alert_mail on product_admins, a platform table with no shelter. The caller (saveProductAlertMail) requires a product administrator at aal2."
+    },
+    {
       "id": "src/lib/status/alerts.ts#processTestRequests",
       "classification": "cross-shelter",
       "reason": "Installation monitoring: checkAlerts reads Pi/Worker health and mails the admins; its run log and test requests are platform tables (status_alert_checks/runs/test_requests take no shelter_id, 0392). Deliberately cross-shelter, measured by reachability in docs/decisions/2026-11-17-tenancy-part5-policies.md question 2."
@@ -715,6 +725,16 @@
       "id": "src/lib/google/shelter-drive-tokens.ts#adminEmailsOf",
       "classification": "filtered",
       "reason": "Lists one shelter's admins, .eq(shelter_id, that shelter) and roles.is_admin; used only to mail that shelter about its own Google connection."
+    },
+    {
+      "id": "src/lib/google/shelter-drive-tokens.ts#adminAlertPeople",
+      "classification": "filtered",
+      "reason": "Lists one shelter's admins and their alert-mail switch, .eq(shelter_id, that shelter) and roles.is_admin; used to aim system alerts and, behind the Admin check, to draw the list on System status."
+    },
+    {
+      "id": "src/lib/google/shelter-drive-tokens.ts#setAdminAlertMail",
+      "classification": "filtered",
+      "reason": "Writes gets_alert_mail for one login, .eq(shelter_id) and .eq(user_id). The caller (saveAdminAlertMail) requires an Admin and takes the shelter from the request, and the login must be an admin of it."
     },
     {
       "id": "src/lib/google/shelter-drive-tokens.ts#checkShelterDriveTokens",
