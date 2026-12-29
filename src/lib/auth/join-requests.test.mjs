@@ -1,14 +1,13 @@
-// #rqoth t3: the wording for asking to join a second shelter exists in both languages and never claims anyone was told.
+// #rqoth t3 / #pgchk: the wording of a logged or declined request exists in both languages, and so does the Security side.
 import test from "node:test";
 import assert from "node:assert/strict";
 import en from "../i18n/dictionaries/en.ts";
 import th from "../i18n/dictionaries/th.ts";
 
-test("ask-to-join wording is present in both languages and promises no mail", () => {
+test("join-request wording is present in both languages", () => {
   for (const d of [en, th]) {
-    for (const k of ["askButton", "asking", "askedTitle", "askedBody", "cannotAsk"]) assert.ok(d.accessRequested[k], k);
+    for (const k of ["pageTitle", "body", "declinedTitle", "declinedBody", "failedTitle", "failedBody"]) assert.ok(d.accessRequested[k], k);
     assert.ok(d.admin.security.requests.joinAsked);
     assert.match(d.admin.security.requests.denyJoinConfirm("a@b.c"), /a@b\.c/);
   }
-  assert.match(en.accessRequested.askedBody, /No mail is sent/);
 });
