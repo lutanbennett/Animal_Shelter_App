@@ -8,15 +8,15 @@
 | Backlog item | `docs/backlog.md` → #sblog t2 |
 | Branch / worktree | `claude/sblog-live` @ `C:\Development\Animal_Shelter_sblog-live` |
 | Dev server | `http://localhost:3002` |
-| PR | opened after this commit |
+| PR | #2914 |
 | Tested by / date | Claude, 2026-12-29 |
 | Carries a migration? | no |
-| Tested at SHA | dcf044c14 |
+| Tested at SHA | 060292be1 |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for
-- [x] Files/areas touched listed: `src/lib/shelter-settings.ts`, `src/lib/unit-list-server.ts`, `src/lib/google/shelter-drive-credentials.ts`, `src/lib/auth/shelter-sign-in-providers.ts`, `src/lib/tags/shelter-addresses.ts`
+- [x] Files/areas touched listed: `src/lib/shelter-settings.ts`, `src/lib/unit-list-server.ts`, `src/lib/google/shelter-drive-credentials.ts`, `src/lib/auth/shelter-sign-in-providers.ts`, `src/lib/tags/shelter-addresses.ts`, `docs/service-role-sites-registry.json`
 - [x] Cards affected identified: none; no access changes. Admin and signed-out pages read the same data as before
 - [x] Out of scope: cron, calendar sweep and settings screens; measuring production (t5)
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with every gate at 0
 
 ```
-=== gates: typecheck exited 0 after 142s
-=== gates: lint exited 0 after 140s
-=== gates: test exited 0 after 138s
-=== gates: build exited 0 after 271s
+=== gates: typecheck exited 0 after 165s
+=== gates: lint exited 0 after 188s
+=== gates: test exited 0 after 104s
+=== gates: build exited 0 after 154s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -131,7 +131,7 @@ Manual verification by: n/a: nothing visible changes
 ### Result
 
 - [x] Open defects are fixed or accepted
-- [ ] Checklist pasted into the PR — pending: done when the PR is opened
+- [x] Checklist pasted into the PR
 - [ ] Handed to the production release manager — pending: at the next release
 
 Result: pass
