@@ -16,7 +16,7 @@ import { HUBS } from "@/lib/permissions/routes";
 
 /**
  * Admin's Home (#ainav t10, t11; Lutan, 2026-12-25). Drawn by /home only when `perms.isAdmin`, the same line that used to redirect to
- * Settings. Pins, the five most recent, the waiting counts, a link to each subject hub, the Drive and calendar notices (only when
+ * Settings. Pins, the five most recent, the total waiting, a link to each subject hub, the Drive and calendar notices (only when
  * something needs fixing) and the assistant's own conversation, the same component as the header's. Settings is settings only.
  */
 export async function AdminHome({ perms }: { perms: Permissions }) {
@@ -31,7 +31,7 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
   const nextDef = next ? steps.find((x) => x.key === next) : null;
   const setupWords = t.admin.setup;
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
+    <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:gap-4">
       <h1 className="text-2xl font-semibold text-foreground">{t.appHome.pageTitle}</h1>
 
       {essential.length > 0 && doneCount < essential.length ? (
@@ -59,7 +59,7 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
       </Suspense>
 
       <section aria-label={t.assistant.pageTitle} className="flex max-w-2xl flex-col gap-2">
-        <h2 className="font-semibold text-foreground">{t.assistant.pageTitle}</h2>
+        <h2 className="font-semibold text-foreground lg:sr-only">{t.assistant.pageTitle}</h2>
         {context.error ? (
           <p className="text-sm text-danger">
             {t.assistant.couldntLoad}: {context.error}
@@ -72,12 +72,14 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
         )}
       </section>
 
-      <PinnedAndRecent perms={perms} />
       <Suspense fallback={null}>
         <WaitingOnHome perms={perms} />
       </Suspense>
 
-      <nav className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <PinnedAndRecent perms={perms} />
+
+      {/* The left menu lists the same six from lg up, so the cards are for narrower screens (Lutan, 2026-12-29). */}
+      <nav className="grid gap-3 sm:grid-cols-2 lg:hidden">
         {HUBS.map((k) => (
           <Link key={k} href={`/hub/${k}`} className="rounded-lg border border-border bg-surface p-4 hover:border-primary">
             <span className="block font-semibold text-foreground">{t.hubs[k].title}</span>

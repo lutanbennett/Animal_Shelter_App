@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Admin home is shorter: What is waiting is a single card with the total, opening the waiting page. On a laptop, Pinned and Recently used sit side by side as links and the section cards are left to the menu.", admin: true },
   { text: "An origin can now tell its story on the website: choose on the origin’s page to show the same story or write a separate one. Nothing is published until you choose it and someone approves the text; the animal’s adoption page then links to it.", cards: ["edit_origins"] },
   { text: "Language buttons now follow the languages chosen for your shelter, separately for the app and the public website. A language that is not chosen, such as Lao, no longer shows a button.", admin: true },
   { text: "System status: a scheduled job that has not run for more than two days, or has never run, now shows a clear warning on the Scheduled jobs tile.", platform: true },
