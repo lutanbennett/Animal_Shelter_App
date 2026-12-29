@@ -3731,15 +3731,13 @@
   {
    "id": "t5",
    "text": "On each animal's page: a table with one column per test date, the 15 standard values first and the rest under \"More\", and a chart for any value with its normal range shaded",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t6",
    "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved. Needs t4 as well as t5",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t5"
+   "since": "2026-12-28"
   },
   {
    "id": "t7",

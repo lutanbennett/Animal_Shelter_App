@@ -1,6 +1,7 @@
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { BloodTestList, type BloodTestRow } from "@/components/BloodTestList";
+import { BloodTrends } from "@/components/BloodTrends";
 import type { BloodTestValueRow } from "@/components/BloodTestValues";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
@@ -86,6 +87,8 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
           />
         </div>
       )}
+      {/* #cbcch t5: no gate of its own, the section page has already refused a login that cannot read medical.blood_tests. */}
+      <BloodTrends tests={tests ?? []} values={valueRows ?? []} />
       <BloodTestList
         residentId={id}
         bloodTests={bloodTests}
