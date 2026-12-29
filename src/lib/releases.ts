@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "On the sign-in page, Continue with Google is now at the top, with the email and password boxes below it.",
   "The Reset your password page now says it is only for signing in with an email and password. If you use Continue with Google, your password is managed by Google.",
   "If a language is switched off for your shelter, anyone who had chosen it now sees English in the app and on the public website. Their choice is kept, and comes back if the language is switched on again.",
   { text: "A project's date can now be just a month and year. A project folder's name starts with its year and month, in Projects, on the Files page and in Google Drive, and the Our work page shows a month without inventing a day.", cards: ["project_folders"] },
