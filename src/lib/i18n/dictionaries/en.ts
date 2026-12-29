@@ -1125,6 +1125,7 @@ const en = {
     forgot: {
       title: "Reset your password",
       subtitle: "Enter the email you sign in with and we'll send a link to choose a new password.",
+      googleNote: "This is only for signing in with an email and password. If you use \"Continue with Google\", you don't need it: your password is managed by Google.",
       submit: "Send reset link",
       sending: "Sending...",
       sent: "If that email has an account, a reset link is on its way. It's valid for an hour — check your spam folder if it doesn't arrive.",
