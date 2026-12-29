@@ -38,17 +38,14 @@ export default async function OriginsPage({ searchParams }: { searchParams: Prom
       )}
       {originsResult.error && <p className="text-sm text-danger">{o.couldntLoad}: {originsResult.error.message}</p>}
       {origins.length === 0 && !originsResult.error && <p className="text-sm text-muted">{o.noOrigins}</p>}
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {origins.map((origin) => (
-          <li key={origin.id} className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface p-3">
-            <div className="flex flex-col">
-              <span className="font-medium text-foreground">{origin.name}</span>
-              <span className="text-sm text-muted">
-                {[origin.archived_at ? o.archivedOn(origin.archived_at.slice(0, 10)) : null, origin.date, o.residentsCount(counts.get(origin.id) ?? 0)].filter(Boolean).join(" · ")}
-              </span>
-            </div>
-            <Link href={`/admin/origins/${origin.id}`} className="text-sm font-medium text-primary hover:underline">
-              {o.open}
+          <li key={origin.id} className="flex min-w-0">
+            <Link href={`/admin/origins/${origin.id}`} className="flex w-full min-w-0 flex-col gap-1 rounded-lg border border-border bg-surface p-4 break-words hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span className="font-semibold text-foreground">{origin.name}</span>
+              <span className="text-sm text-muted">{[origin.date, o.residentsCount(counts.get(origin.id) ?? 0)].filter(Boolean).join(" · ")}</span>
+              <span className="text-sm text-muted">{origin.notes?.trim() ? o.hasStory : o.noStory}</span>
+              {origin.archived_at && <span className="text-sm text-muted">{o.archivedOn(origin.archived_at.slice(0, 10))}</span>}
             </Link>
           </li>
         ))}

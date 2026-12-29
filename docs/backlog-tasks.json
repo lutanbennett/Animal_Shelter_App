@@ -1976,8 +1976,7 @@
   {
    "id": "t8",
    "text": "Show the Origins page as cards, where pressing anywhere on a card opens that origin, and remove the Open link. Done when every origin opens by pressing its card on a computer and on a phone, and nothing runs off the side of the screen",
-   "state": "buildable",
-   "since": "2026-12-26",
+   "done": "2026-12-29",
    "detail": "Lutan, 26 December 2026: the Open button was off the page to the right, and \"there is no need for a button way off on the right as there is only one action\". Use the same style of card as the Settings home: several across on a computer, one across on a phone. Each card shows the origin's name, its date, how many residents came from it, whether it has a story yet, and \"Archived on\" where that applies. It must also open from the keyboard. Only the list changes; the origin's own page stays as it is. Files: src/app/admin/origins/page.tsx; the card style is in src/app/home/AdminHome.tsx. Added with Lutan's yes."
   }
  ],
