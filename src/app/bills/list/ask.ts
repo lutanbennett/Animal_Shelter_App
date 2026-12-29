@@ -18,7 +18,8 @@ export async function readSentence(supabase: Supabase, kinds: SearchKind[], text
   const named: Named[] = [
     ...kinds.map((k) => ({ kind: "category", id: k.id, names: words(k.label, ...Object.values(k.labels?.label ?? {})) })),
     ...suppliers.map((s) => ({ kind: "supplier", id: s.id, names: [s.name] })),
-    ...((animals.data ?? []) as { id: string; name: string; thai_name: string | null }[]).map((a) => ({ kind: "animal", id: a.id, names: words(a.name, a.thai_name) })),
+    // Every text column but the id is a name the animal goes by, in however many languages.
+    ...((animals.data ?? []) as Record<string, string | null>[]).map(({ id, ...columns }) => ({ kind: "animal", id: id!, names: words(...Object.values(columns)) })),
   ];
   return parseSentence(text, { today: todayIso(), named });
 }
