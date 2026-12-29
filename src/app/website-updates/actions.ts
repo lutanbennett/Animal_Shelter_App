@@ -183,7 +183,7 @@ export async function attachWebsiteUpdate(
       // before the update row exists, so a login without it gets words rather than a raw 42501 and a half-done attach.
       const { data: files, error: filesError } = await supabase
         .from("adoption_update_submission_files")
-        .select("id, drive_file_id, file_name, uploaded_at")
+        .select("id, drive_file_id, file_name, uploaded_at, mime_type")
         .eq("submission_id", submissionId)
         .is("attachment_id", null)
         .returns<
@@ -192,6 +192,7 @@ export async function attachWebsiteUpdate(
             drive_file_id: string;
             file_name: string;
             uploaded_at: string;
+            mime_type: string;
           }[]
         >();
       if (filesError) throw filesError;
@@ -226,8 +227,10 @@ export async function attachWebsiteUpdate(
               "parents",
             )) as { parents?: string[] };
             const stagingId = here.parents?.join(",") || undefined;
+            // The visitor may send a video. record_attachment files it as a photo unless told otherwise (#phorg t8).
+            const isVideo = file.mime_type.startsWith("video/");
             const fileName = uploadFileName({
-              type: "Adoption photo",
+              type: isVideo ? "Adoption video" : "Adoption photo",
               originalName: file.file_name,
               date: receivedOn,
             });
@@ -247,6 +250,7 @@ export async function attachWebsiteUpdate(
                 p_sub_folder: subFolder,
                 p_date_taken: receivedOn,
                 p_adoption_update_id: update.id,
+                p_media_kind: isVideo ? "video" : "photo",
               },
             );
             const row = (rec as { attachment: { id: string } }[] | null)?.[0];

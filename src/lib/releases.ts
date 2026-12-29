@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "The nightly check for files missing from Google Drive now works through them in small parts, so it finishes and shows its result however many files there are.", cards: ["drive_links"] },
+  "Choosing a profile photo is quicker: pictures load as you scroll to them, one that cannot load says so, and videos are no longer offered. A video sent through the website is now saved as a video.",
   "On a phone, the menu pages (Residents, Medical, The shelter and the rest) now show each button without the sentence under it, so there is much less to scroll. The cross that dismisses a New label is easier to tap.",
   { text: "Settings is tidier: clearer words and pictures, new Residents and System headings, and on a phone each heading opens and closes.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
   "The Assistant's example sentences are now behind a Suggestions lightbulb, and a pressed tile shows a spinner while the next page opens.",
