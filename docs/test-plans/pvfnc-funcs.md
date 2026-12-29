@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude / 2026-12-30 |
 | Carries a migration? | no |
-| Tested at SHA | b4629f61a |
+| Tested at SHA | fc0284da0 |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with four exit codes of `0`
 
 ```
-=== gates: typecheck exited 0 after 170s
-=== gates: lint exited 0 after 267s
-=== gates: test exited 0 after 186s
-=== gates: build exited 0 after 224s
+=== gates: typecheck exited 0 after 15s
+=== gates: lint exited 0 after 203s
+=== gates: test exited 0 after 150s
+=== gates: build exited 0 after 84s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -98,7 +98,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
-| | | | |
+| 1 | medium | `probableCause` crashed the run where `origin/main` is not fetched (CI test job, run 52580285240) | fixed, with an assertion in `check-public-view-owner.mjs` |
 
 ## Left for manual verification
 
