@@ -4,21 +4,21 @@
 
 | | |
 |---|---|
-| Feature | Faster picture permission check: index on attachments.drive_file_id |
+| Feature | Faster picture permission check: index (PR 2927), then one ask per page (this PR) |
 | Backlog item | `docs/backlog.md` → #phorg t7 (not ticked) |
 | Branch / worktree | `claude/phorg-check` @ `C:\Development\Animal_Shelter_phorg-check` |
 | Dev server | not needed: no page changed |
-| PR | opened after this commit |
+| PR | second PR; the first was 2927 |
 | Tested by / date | Claude, 2026-12-29 |
-| Carries a migration? | yes (0661) |
+| Carries a migration? | yes (0661 in PR 2927, 0662 here) |
 | Tested at SHA | 6a6a5aa19 |
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for: an index so the picture check no longer reads the whole attachments table (the item's "one ask per page" was not built; see the decision file)
-- [x] Files/areas touched listed: `supabase/migrations/0661`, `supabase/harness/0661`, `src/lib/releases.ts`, docs
-- [x] Cards affected identified: none; no permission, function, view or policy changed
-- [x] Anything explicitly **out of scope** written down: one ask per page; the profile picture picker (#phorg t8); the production reading
+- [x] Change is described in one sentence, and it matches what the backlog item asked for: the pictures a page is loading are checked in one question, as t7 asks
+- [x] Files/areas touched listed: `supabase/migrations/0662`, `src/lib/photos/access-batch.ts` and its test, `serve-photo.ts`, three check scripts, docs
+- [x] Cards affected identified: none; the permission functions were rewritten to take lists, with the same branches and the same answers; signed out affected
+- [x] Anything explicitly **out of scope** written down: videos and documents still ask per file; the profile picture picker (#phorg t8); the production reading
 
 ## 2. Automated gates
 
@@ -38,18 +38,18 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 3. Schema and data
 
 - [x] Migration number is one above the highest on `main`, and no other in-flight branch carries one
-- [x] `node scripts/apply-migrations.mjs --status` reviewed before applying (the dry run listed 661 applied, 1 pending)
+- [x] `node scripts/apply-migrations.mjs --status` reviewed before applying (dry run first)
 - [x] `node scripts/apply-migrations.mjs --dry-run` reviewed
 - [x] Applied to **dev** (`qxkmhwybjggxvsfxsxbd`) and recorded in `schema_migrations`
 - [x] File is re-runnable (`if not exists`)
 - [x] Existing rows still read correctly after the change: `check-drive-file-access.mjs` passed before and after, zero disagreements
-- [x] Constraints and defaults exercised: no constraint or default added; the harness asserts the index exists and is valid
-- [x] Down-migration written, or the reason one is not needed is stated: not needed, `drop index if exists attachments_drive_file_idx` undoes it and no code depends on it
-- [x] Production apply plan stated for the release manager: apply 0661 to production at the release, before or after the deploy (no code depends on it)
+- [x] Constraints and defaults exercised: no constraint or default added; no constraint or default in 0662
+- [x] Down-migration written, or the reason one is not needed is stated: not needed; restoring 0441 and 0498's bodies undoes it and the code falls back to single asks
+- [x] Production apply plan stated for the release manager: apply 0662 to production at the release, before the deploy (before it, the code only falls back to single asks)
 
 ## 4. Functional checks
 
-- [x] Happy path works end to end: 48 checks at once over the REST API as a signed-in login, all answered "internal" with the index
+- [x] Happy path works end to end: 48 pictures at once through the photo route as a signed-in login: all allowed, 6 to 12 asks
 - [ ] Data persists — n/a: nothing is written
 - [ ] Create / edit / delete all exercised — n/a: no create, edit or delete
 - [ ] Empty state renders sensibly — n/a: no screen changed
@@ -77,16 +77,16 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 6. Regression
 
 - [ ] The pages nearest the change still work — n/a: the index changes no answer, proved by the answers check for every file and login
-- [ ] Any shared file touched checked from a second page — n/a: releases.ts gained one line, covered by the build
-- [x] **Every fault leaves a test.** `supabase/harness/0661_drive_file_index_harness.sql` fails without the index (it is a harness, run by hand); it passed on dev
-- [x] Nothing merged from `main` during `sync` was broken by this branch (already up to date)
+- [ ] Any shared file touched checked from a second page — n/a: serve-photo.ts is the only shared file; its route was driven
+- [x] **Every fault leaves a test.** `src/lib/photos/access-batch.test.mjs`: one question for many, no sharing between logins, fallback
+- [x] Nothing merged from `main` during `sync` was broken by this branch (only PR 2927's own merge)
 
 ## 7. Documentation
 
 - [ ] Backlog item ticked — n/a: t7 is judged on production; one sentence added to its detail instead
 - [x] Non-obvious design choices added: `docs/decisions/2026-12-29-picture-check-index.md`
 - [x] `README.md` still accurate
-- [x] **Release notes.** One line added in `src/lib/releases.ts`
+- [ ] **Release notes.** — n/a: the line added in PR 2927 covers this too
 - [x] Commit messages say why, not just what
 - [x] **Claims in commit messages and `docs/decisions.md` were measured, not reasoned.** Figures are from the runs; the one guess is marked "not proven"
 
@@ -114,14 +114,14 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ### Migration ordering
 
-- [x] **Does this PR contain both a migration and code that reads it?** No: an index only
-- [ ] Production dry run of 0661 — deferred: release manager
-- [ ] Fresh backup for a destructive migration — deferred: release manager (additive index)
-- [x] Apply plan stated: `0661_drive_file_check_speed.sql`, production, with the release, either side of the deploy
+- [x] **Does this PR contain both a migration and code that reads it?** Yes: apply 0662 first; the code also works without it
+- [ ] Production dry run of 0662 — deferred: release manager
+- [ ] Fresh backup for a destructive migration — deferred: release manager (no data change)
+- [x] Apply plan stated: `0662_drive_file_access_many.sql`, production, before the deploy
 
 ### Rollback
 
-- [x] Rollback position stated: the index is safe to leave; a Pi rollback does not remove it
+- [x] Rollback position stated: the functions are safe to leave; a Pi rollback returns to single asks
 
 ## Defects found
 
