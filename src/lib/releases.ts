@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "On a phone, the menu pages (Residents, Medical, The shelter and the rest) now show each button without the sentence under it, so there is much less to scroll. The cross that dismisses a New label is easier to tap.",
   { text: "Settings is tidier: clearer words and pictures, new Residents and System headings, and on a phone each heading opens and closes.", cards: ["enclosures", "diet_settings", "edit_reference_types", "sign_in_settings"] },
   "The Assistant's example sentences are now behind a Suggestions lightbulb, and a pressed tile shows a spinner while the next page opens.",
   "On the sign-in page, Continue with Google is now at the top, with the email and password boxes below it.",

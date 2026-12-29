@@ -65,7 +65,7 @@ function TileGrid({ tiles, newMark, compactOnPhone }: { tiles: SectionTile[]; ne
           href={href}
           className="group flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition hover:bg-surface-hover"
         >
-          <span className="flex items-center gap-2">
+          <span className={`flex items-center gap-2${isNew && newMark ? " pr-20" : ""}`}>
             <Icon
               aria-hidden="true"
               className="h-6 w-6 shrink-0 text-primary"
@@ -78,20 +78,22 @@ function TileGrid({ tiles, newMark, compactOnPhone }: { tiles: SectionTile[]; ne
                 </span>
               )}
             </span>
-            <ChevronRight
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
-            />
+            {!(isNew && newMark) && (
+              <ChevronRight
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+              />
+            )}
             <LinkPending />
           </span>
           {description && <p className={`text-xs text-muted${compactOnPhone ? " hidden md:block" : ""}`}>{description}</p>}
         </Link>
         {isNew && newMark && (
-          <div className="absolute right-2 top-2 flex items-center gap-1">
+          <div className="absolute right-1 top-1 flex items-center">
             <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-white">{newMark.label}</span>
             <form action={newMark.dismiss}>
               <input type="hidden" name="route" value={href} />
-              <button type="submit" className="rounded px-1 text-xs text-muted hover:text-foreground" aria-label={newMark.dismissLabel} title={newMark.dismissLabel}>×</button>
+              <button type="submit" data-action className="flex h-11 w-11 items-center justify-center rounded text-base text-muted hover:text-foreground md:h-7 md:w-7" aria-label={newMark.dismissLabel} title={newMark.dismissLabel}>×</button>
             </form>
           </div>
         )}

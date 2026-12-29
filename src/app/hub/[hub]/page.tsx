@@ -37,7 +37,7 @@ export default async function HubPage(props: PageProps<"/hub/[hub]">) {
         <h1 className="text-2xl font-semibold text-foreground">{t.hubs[hub].title}</h1>
         <p className="text-sm text-muted">{t.hubs[hub].subtitle}</p>
       </div>
-      <SectionTiles tiles={tiles} newMark={{ label: t.hubs.newPage, dismissLabel: t.hubs.dismissNew, dismiss: dismissNewPage }} />
+      <SectionTiles tiles={tiles} compactOnPhone newMark={{ label: t.hubs.newPage, dismissLabel: t.hubs.dismissNew, dismiss: dismissNewPage }} />
     </main>
   );
 }
