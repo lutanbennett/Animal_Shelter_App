@@ -4348,10 +4348,7 @@ const en = {
         moveDown: (name: string) => `Move ${name} down`,
       },
       languages: {
-        heading: "Languages",
-        subtitle: "The languages this shelter publishes in. The Translations page offers a draft for each one ticked. English is always kept. The Lao is a machine draft that no Lao speaker has read.",
         names: { en: "English", th: "Thai (ไทย)", lo: "Lao (ລາວ)" },
-        notSaved: "The languages were not saved. Please try again.",
       },
       vetVisit: {
         heading: "Typical clinic visit",

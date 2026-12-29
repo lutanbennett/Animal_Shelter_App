@@ -2581,8 +2581,7 @@
   {
    "id": "t2",
    "text": "Console: a Languages setting in each shelter's settings with an App column and a Website column, listing every language the system has, English always on in both. Remove the Languages card from the shelter's own Website page",
-   "state": "buildable",
-   "since": "2026-12-27"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",
