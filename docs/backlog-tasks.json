@@ -3634,28 +3634,43 @@
   },
   {
    "id": "t4",
-   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Needs t1 as well as t3",
+   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\". Needs t1 as well as t3",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "onebx.t3"
   },
   {
+   "id": "t8",
+   "text": "Residents: also find them by the records attached to each animal: vaccinations due or overdue by type, blood tests due, medication, weight and clinic visits. Each part works only if the person's cards let them see that record, and it says so if not. Done when \"residents who need a rabies shot\" lists the same animals as the vaccinations-due page",
+   "state": "buildable",
+   "since": "2026-12-29",
+   "blockedBy": "onebx.t4",
+   "detail": "The database already answers the two due questions per live resident: the views vaccination_due and blood_test_next_due."
+  },
+  {
+   "id": "t9",
+   "text": "Follow-ups: the next sentence narrows or changes the list being looked at, and \"start again\" clears it. Without AI, on residents and bills",
+   "state": "buildable",
+   "since": "2026-12-29",
+   "blockedBy": "onebx.t8"
+  },
+  {
    "id": "t5",
-   "text": "Test 40 real sentences in both languages and record how many are right",
+   "text": "Test 40 real sentences in both languages, Lutan's two examples and some follow-ups among them, and record how many are right",
    "state": "buildable",
    "since": "2026-12-28",
-   "blockedBy": "onebx.t4"
+   "blockedBy": "onebx.t9"
   },
   {
    "id": "t6",
-   "text": "Let AI read the sentences t3 and t4 cannot. Needs the assistant switched on in the live app (z04wr.t21) as well as t5",
+   "text": "Let AI read the sentences and follow-ups the version without AI cannot. Needs the assistant switched on in the live app (z04wr.t21) as well as t5",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "z04wr.t21"
   },
   {
    "id": "t7",
-   "text": "Go through the other lists, such as donations, suppliers, contacts and enclosures, and bring Lutan the ones worth changing",
+   "text": "Go through the other lists, such as donations, suppliers, contacts, enclosures, files and the merch shop, and bring Lutan the ones worth a chat of their own",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "onebx.t5"
