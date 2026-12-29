@@ -126,6 +126,9 @@ left join public.maintenance mt on f.area = 'maintenance' and mt.id = f.group_id
 left join public.fundraising_events ev on f.area = 'events' and ev.id = f.group_id
 where (select has_permission('files.browse', 'read'));
 
+-- The owner 0600 gave it, said again for check-tenancy-migrations (create or replace keeps it).
+alter view public.public_projects owner to rls_definer;
+
 -- The grants each view already holds (0600, 0584), restated: nothing is added to them.
 revoke all on public.project_folder_summary from public, anon, authenticated, service_role;
 grant select, maintain on public.project_folder_summary to authenticated;
