@@ -31,3 +31,8 @@ Shown to him on: phone / iPad / PC.
 
 | Point | Raised by | His answer | Built? |
 |---|---|---|---|
+| A note that this page is only for email and password sign-in; Google users manage the password with Google. Search other sites for wording | Lutan | Chose "short and clear" of three wordings | yes, English, Thai, Lao; drawn only where Google sign-in is offered |
+| Email box 44 px on touch screens | stream | Yes (asked for both pages together) | yes |
+
+## Wording elsewhere (searched 2026-12-29)
+No standard wording: Chess.com says Forgot Password may not apply and to use the original method; DocuClipper says no reset email is sent for Google accounts; Zoom's mail points back to the Google button.
