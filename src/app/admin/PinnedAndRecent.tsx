@@ -37,12 +37,16 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
     })
     .slice(0, RECENT_SHOWN);
 
+  // Two columns on a laptop (Lutan, 2026-12-29). With nothing recent, Pinned keeps the full width and its three across.
+  const two = recent.length > 0;
+  const cols = two ? "lg:grid-cols-1 xl:grid-cols-2" : "lg:grid-cols-3";
+
   return (
-    <>
-      <section className="flex flex-col gap-3" aria-label={p.pinnedTitle}>
+    <div className={two ? "grid gap-6 lg:grid-cols-2 lg:items-start" : "flex flex-col gap-6"}>
+      <section className="flex min-w-0 flex-col gap-3" aria-label={p.pinnedTitle}>
         <h2 className="text-lg font-semibold text-foreground">{p.pinnedTitle}</h2>
         {pinned.length === 0 ? <p className="text-sm text-muted">{p.none}</p> : null}
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${cols}`}>
           {pinned.map(({ key, tile, name }) => (
             <li key={key} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3">
               {tile ? (
@@ -60,7 +64,7 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
         <details className="text-sm">
           <summary className="cursor-pointer text-primary">{p.pickTitle}</summary>
           <p className="mt-2 text-muted">{p.pickHint}</p>
-          <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className={`mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 ${cols}`}>
             {CARD_KEYS.map((key) => (
               <li key={key} className="flex items-center justify-between gap-2 rounded border border-border p-2">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{CARDS[key].label(t)}</span>
@@ -71,9 +75,9 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
         </details>
       </section>
       {recent.length > 0 ? (
-        <section className="flex flex-col gap-3" aria-label={p.recentTitle}>
+        <section className="flex min-w-0 flex-col gap-3" aria-label={p.recentTitle}>
           <h2 className="text-lg font-semibold text-foreground">{p.recentTitle}</h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${cols}`}>
             {recent.map(({ path, label, Icon }) => (
               <li key={path}>
                 <Link href={path} className="flex items-center gap-2 rounded-xl border border-border bg-surface p-3 font-medium text-foreground hover:bg-surface-hover">
@@ -85,6 +89,6 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
           </ul>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }
