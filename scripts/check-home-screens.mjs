@@ -164,7 +164,7 @@ eq("C Contacts is one tile, and opens the manager for the role that may use it",
 ], [["/management/contacts"], ["/contacts"]]);
 // R1 (volunteer-read-only): a tile that survives its page is the clearest sign the app is out of step with
 // the cells. The volunteer holds three cells and its home is exactly the two pages they open.
-eq("C a volunteer's home is Residents and Enclosures, and the Remembered names and Report explorer tiles its resident.record read opens (#rmtab, #xprpt), and nothing else", homeTilesFor(roles.volunteer, t).map((x) => x.href), ["/residents", "/enclosures", "/management/suppliers/remembered-names", "/management/explorer", MANUAL_HREF, RELEASES_HREF, PASSWORD_HREF]);
+eq("C a volunteer's home is Residents and Enclosures, and the Remembered names and Report explorer tiles its resident.record read opens (#rmtab, #xprpt), and nothing else", homeTilesFor(roles.volunteer, t).map((x) => x.href), ["/residents", "/enclosures", "/management/suppliers/remembered-names", "/management/explorer", MANUAL_HREF, RELEASES_HREF]);
 
 eq("C Enclosures is the menu's page", [
   homeTilesFor(roles.volunteer, t).filter((x) => x.label === t.nav.enclosures).map((x) => x.href),
@@ -178,7 +178,7 @@ const settingsOnly = parsePermissions({
   permissions: { "reference.types": 2 },
 });
 eq("D a role holding only a Settings activity still has a home", homeTilesFor(settingsOnly, t).some((x) => x.href.startsWith("/admin/")), true);
-eq("D a role holding nothing has no tiles but the manual's: a role is a placeholder until a card is assigned", homeTilesFor(parsePermissions({ role: { key: "x", name: "X" }, scopes: {}, permissions: {} }), t).map((x) => x.href), [MANUAL_HREF, RELEASES_HREF, PASSWORD_HREF]);
+eq("D a role holding nothing has no tiles but the manual's: a role is a placeholder until a card is assigned", homeTilesFor(parsePermissions({ role: { key: "x", name: "X" }, scopes: {}, permissions: {} }), t).map((x) => x.href), [MANUAL_HREF, RELEASES_HREF]);
 
 console.log(fails ? `\n${fails} FAILED` : "\nall ok");
 process.exitCode = fails ? 1 : 0;
