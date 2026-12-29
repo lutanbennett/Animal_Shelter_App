@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "@/components/Link";
 import { PinnedAndRecent } from "@/app/admin/PinnedAndRecent";
+import { WaitingOnHome } from "@/app/admin/WaitingOnHome";
 import { DriveStatus } from "@/app/admin/DriveStatus";
 import { CalendarStatus } from "@/app/admin/CalendarStatus";
 import { AssistantConversation } from "@/components/assistant/AssistantConversation";
@@ -15,7 +16,7 @@ import { HUBS } from "@/lib/permissions/routes";
 
 /**
  * Admin's Home (#ainav t10, t11; Lutan, 2026-12-25). Drawn by /home only when `perms.isAdmin`, the same line that used to redirect to
- * Settings. Pins, the five most recent, a door to what is waiting, a link to each subject hub, the Drive and calendar notices (only when
+ * Settings. Pins, the five most recent, the total waiting, a link to each subject hub, the Drive and calendar notices (only when
  * something needs fixing) and the assistant's own conversation, the same component as the header's. Settings is settings only.
  */
 export async function AdminHome({ perms }: { perms: Permissions }) {
@@ -71,13 +72,9 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
         )}
       </section>
 
-      {/* What is waiting is one door to /review, not the counts (Lutan, 2026-12-29). Drawn for the card /review asks. */}
-      {can(perms, "hub.waiting") ? (
-        <Link href="/review" className="block max-w-2xl rounded-lg border border-border bg-surface p-3 hover:border-primary">
-          <span className="block font-semibold text-foreground">{t.review.title}</span>
-          <span className="block text-sm text-muted">{t.admin.landing.pins.seeAllWaiting}</span>
-        </Link>
-      ) : null}
+      <Suspense fallback={null}>
+        <WaitingOnHome perms={perms} />
+      </Suspense>
 
       <PinnedAndRecent perms={perms} />
 
