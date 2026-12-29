@@ -63,3 +63,5 @@ Times in milliseconds. No search or filter.
 2. A pressed tile or link shows a spinner. Agreed (all tile pages).
 3. Tiles with a waiting count moved to the top: **no**. "Given the ordering is set by admin for each role this is not going to work."
 4. Nothing of his own to add.
+
+Built the same day in this stream. Sizing re-run afterwards at 375, 768 and 1440 (English): no sideways scroll. Timings were not re-taken.

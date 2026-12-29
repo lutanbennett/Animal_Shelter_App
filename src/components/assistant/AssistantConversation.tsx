@@ -571,7 +571,7 @@ function TurnReply({
       );
     }
     case "answer":
-      return <AssistantAnswer answer={turn.state.answer} residents={context.residents} />;
+      return <AssistantAnswer answer={turn.state.answer} residents={context.residents} canListEnclosures={context.canListEnclosures} />;
     case "error":
       return <ReplyBubble tone="danger">{turn.state.message}</ReplyBubble>;
     case "cancelled":

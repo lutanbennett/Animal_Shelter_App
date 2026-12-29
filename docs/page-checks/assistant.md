@@ -55,3 +55,5 @@ Times in milliseconds. No search or filter on this page.
 2. Keep the typing box high on iPad and PC until a conversation starts.
 3. "0 of 11 used" instead of "11 free (0 of 11)", and a link to the enclosures list.
 4. Title line, written for the end state with the AI connected: "Ask a question or tell it what happened, in your own words. Nothing is saved until you confirm." Ask-only login: "Ask a question about the shelter in your own words."
+
+Built the same day in this stream. Sizing re-run afterwards at 375, 768 and 1440 (English): no sideways scroll. Timings were not re-taken.

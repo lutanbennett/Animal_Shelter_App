@@ -2737,8 +2737,7 @@ const en = {
           calendar_taken: "That calendar is already in use by another shelter, so nothing was saved. Use a different Google account.",
         },
       },
-      subtitle:
-        "System configuration: the public website, the places residents live, and the type lists the rest of the app picks from.",
+      subtitle: "Set up the places residents live, the medical and food lists, and the system.",
       tiles: {
         whoDoesWhat: "See what each role can do today. Print or download it.",
         website:
@@ -2780,7 +2779,8 @@ const en = {
     /** the Medications page: the medication list (split from Management, 2026-10-08). */
     medications: {
       title: "Medications",
-      subtitle: "Set up the places residents live, the medical and food lists, and the system.",
+      subtitle:
+        "The list of medications staff and doctors pick from when writing a prescription. Add one, rename it, fix its unit, or merge a duplicate into the one to keep — its prescriptions move with it. A medication that has ever been prescribed can't be deleted: the prescription is part of the resident's medical record. Prices, stock and label photos are on the Medication stock page.",
       stockLink: "Medication stock",
     },
     /** the Diets page: the food list (split from Management, 2026-10-08). */

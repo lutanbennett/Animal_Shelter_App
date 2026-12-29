@@ -59,3 +59,5 @@ is inflated (first byte and server done come from the server and stand). No sear
 3. Plain words in the tile sentences, and no website mention under the title (English and Thai).
 4. Phone: hide the tile sentences, and make the sections an accordion, closed on a phone and open on iPad and PC (his addition).
 5. A pressed tile shows a spinner (every tile page).
+
+Built the same day in this stream. Sizing re-run afterwards at 375, 768 and 1440 (English): no sideways scroll. Timings were not re-taken.
