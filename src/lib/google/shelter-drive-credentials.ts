@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
+import { shelterRow } from "@/lib/shelter-settings";
 import { decideCredentials, fromEnv, neverConnected, type DriveCredentials, type DriveCredentialRow } from "./shelter-drive-decide";
 export { credentialsFromRow, decideCredentials, type DriveCredentials, type DriveCredentialRow } from "./shelter-drive-decide";
 
@@ -36,7 +37,7 @@ export async function resolveDriveCredentials(forShelter?: string): Promise<Driv
   // A staged row (#rqv5c) is read as no row, so the shelter's flag is needed even when a row exists: the fallback shelter stays on the environment.
   if (row && !(row as DriveCredentialRow).staged) return decideCredentials(row as DriveCredentialRow, null);
 
-  const { data: shelter } = await db.from("shelters").select("uses_environment_google").eq("id", shelterId).maybeSingle();
+  const { data: shelter } = await shelterRow(shelterId);
   return decideCredentials((row as DriveCredentialRow | null) ?? null, shelter?.uses_environment_google as boolean | undefined);
 }
 
@@ -51,7 +52,7 @@ export async function hasNeverConnected(shelterId: string): Promise<boolean | nu
   const db = createAdminClient({ shelterId });
   const [row, shelter] = await Promise.all([
     db.from("shelter_drive_credentials").select("staged").eq("shelter_id", shelterId).maybeSingle(),
-    db.from("shelters").select("uses_environment_google").eq("id", shelterId).maybeSingle(),
+    shelterRow(shelterId),
   ]);
   if (row.error || shelter.error) return null;
   return neverConnected(row.data as Pick<DriveCredentialRow, "staged"> | null, shelter.data?.uses_environment_google as boolean | undefined);
