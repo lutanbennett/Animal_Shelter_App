@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
  */
 
 export function AssistantMessageList({ children }: { children: React.ReactNode }) {
-  return <ol className="flex flex-col gap-4">{children}</ol>;
+  return <ol className="flex flex-col gap-4 empty:hidden">{children}</ol>;
 }
 
 /**

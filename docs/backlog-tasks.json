@@ -2755,7 +2755,7 @@
   {
    "id": "t125",
    "text": "Go through the UI of the eight pages checked without Lutan, with him in the stream, one page at a time, and build what he agrees to",
-   "state": "buildable",
+   "done": "2026-12-29",
    "since": "2026-12-28",
    "detail": "Access requested, Home screen icons, Menu layout, Password, Admin, Assistant, Home, and Home for each role (t2 to t5). Their files in docs/page-checks/ hold the suggestions so far. Ask what he would change before offering any of them. The residents list needs nothing here: he stepped in on that one and seven changes were built. Done with him 2026-12-29 (stream pgchk-ui1): Access requested, Home screen icons, Menu layout and Password; the other four are still to do."
   },

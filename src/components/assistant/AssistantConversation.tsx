@@ -1,5 +1,6 @@
 "use client";
 
+import { AssistantSuggestions } from "./AssistantSuggestions";
 import { labelIn } from "@/lib/i18n/labels";
 import { useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
@@ -463,24 +464,7 @@ export function AssistantConversation({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
-      {showExamples && turns.length === 0 && (
-        <div className="rounded-lg border border-border bg-surface p-4 text-sm">
-          <p className="mb-2 font-medium text-muted">{a.tryTitle}</p>
-          <ul className="flex flex-col gap-1">
-            {examples.map((example) => (
-              <li key={example}>
-                <button
-                  type="button"
-                  onClick={() => setText(example)}
-                  className="text-left text-primary hover:underline"
-                >
-                  “{example}”
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {showExamples && <AssistantSuggestions examples={examples} onPick={setText} />}
 
       {usedUp && (
         <p role="status" className="rounded-lg border border-border bg-surface p-3 text-sm text-muted">
@@ -518,6 +502,7 @@ export function AssistantConversation({
         value={text}
         onValueChange={setText}
         autoFocus={autoFocus}
+        highUntilStarted={turns.length === 0}
       />
     </div>
   );
@@ -586,7 +571,7 @@ function TurnReply({
       );
     }
     case "answer":
-      return <AssistantAnswer answer={turn.state.answer} residents={context.residents} />;
+      return <AssistantAnswer answer={turn.state.answer} residents={context.residents} canListEnclosures={context.canListEnclosures} />;
     case "error":
       return <ReplyBubble tone="danger">{turn.state.message}</ReplyBubble>;
     case "cancelled":

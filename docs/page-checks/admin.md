@@ -51,3 +51,13 @@ is inflated (first byte and server done come from the server and stand). No sear
 5. Phone: the page is very long. Shorter tile sentences, or hide them on a phone, or move the "larger screen" pages to the end.
    (sizing)
 6. iPad: make the header's language and account buttons 44 px high (same finding as on the residents list). (sizing)
+
+## Talked through with Lutan (2026-12-29)
+
+1. His own point: "Daily operations" does not belong. Agreed: drop the heading; Stocktaking goes under System; Correct an intake date and Origins under a new "Residents" heading.
+2. Every tile gets its own picture.
+3. Plain words in the tile sentences, and no website mention under the title (English and Thai).
+4. Phone: hide the tile sentences, and make the sections an accordion, closed on a phone and open on iPad and PC (his addition).
+5. A pressed tile shows a spinner (every tile page).
+
+Built the same day in this stream. Sizing re-run afterwards at 375, 768 and 1440 (English): no sideways scroll. Timings were not re-taken.
