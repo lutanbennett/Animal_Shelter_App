@@ -32,5 +32,9 @@ Site: test (dev database). Login: the seven-card test login (a group needs sever
 ## Sizing and speed suggestions
 1. The server takes 3 to 5 s to start answering; worth a look with other pages, on a quiet PC first.
 
-## What Lutan said about the UI
-Waiting for him.
+## What Lutan said about the UI (2026-12-29)
+Shown to him on: phone / iPad / PC. Asked first what he would change.
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Anything he would change | asked first | "Nothing" | n/a |
+

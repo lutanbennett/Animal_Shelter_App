@@ -33,5 +33,13 @@ Site: test (dev database). Login: `medical_records`. Rounds: 3. **Builds were ru
 1. Make the New mark's × a 44 px target on touch screens.
 2. The server takes 1.5 to 5 s to start answering.
 
-## What Lutan said about the UI
-Waiting for him.
+## What Lutan said about the UI (2026-12-29)
+Shown to him on: phone / iPad / PC. Asked first what he would change.
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Anything he would change | asked first | "Nothing" | n/a |
+| Hide the sentence under each button on phones only | stream | Hide on phones | yes (hubs only; the older Management, Operations and Admin landings are unchanged) |
+| Make the New label's cross finger-sized on phone and iPad | stream | Make it bigger | yes |
+
+
+After the changes, on a 375 phone (English, Admin): The shelter went from 2169 to 1425 px tall and Medical from 2455 to 1823; no sideways scroll. The sizing table above describes the pages before.

@@ -32,24 +32,24 @@ export type SectionTile = {
  */
 export type NewMark = { label: string; dismissLabel: string; dismiss: (formData: FormData) => Promise<void> };
 
-export function SectionTiles({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
+export function SectionTiles({ tiles, newMark, compactPhone }: { tiles: SectionTile[]; newMark?: NewMark; compactPhone?: boolean }) {
   const groups = new Map<string | undefined, SectionTile[]>();
   for (const tile of tiles) {
     groups.set(tile.group, [...(groups.get(tile.group) ?? []), tile]);
   }
   return [...groups].map(([group, members]) =>
     group === undefined ? (
-      <TileGrid key="" tiles={members} newMark={newMark} />
+      <TileGrid key="" tiles={members} newMark={newMark} compactPhone={compactPhone} />
     ) : (
       <section key={group} className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{group}</h2>
-        <TileGrid tiles={members} newMark={newMark} />
+        <TileGrid tiles={members} newMark={newMark} compactPhone={compactPhone} />
       </section>
     ),
   );
 }
 
-function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark }) {
+function TileGrid({ tiles, newMark, compactPhone }: { tiles: SectionTile[]; newMark?: NewMark; compactPhone?: boolean }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(({ href, label, description, icon: Icon, phoneNote, isNew }) => (
@@ -58,7 +58,7 @@ function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark 
           href={href}
           className="group flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition hover:bg-surface-hover"
         >
-          <span className="flex items-center gap-2">
+          <span className={`flex items-center gap-2${isNew && newMark ? " pr-20" : ""}`}>
             <Icon
               aria-hidden="true"
               className="h-6 w-6 shrink-0 text-primary"
@@ -71,19 +71,21 @@ function TileGrid({ tiles, newMark }: { tiles: SectionTile[]; newMark?: NewMark 
                 </span>
               )}
             </span>
-            <ChevronRight
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
-            />
+            {!(isNew && newMark) && (
+              <ChevronRight
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
+              />
+            )}
           </span>
-          {description && <p className="text-xs text-muted">{description}</p>}
+          {description && <p className={`text-xs text-muted${compactPhone ? " max-sm:hidden" : ""}`}>{description}</p>}
         </Link>
         {isNew && newMark && (
-          <div className="absolute right-2 top-2 flex items-center gap-1">
+          <div className="absolute right-1 top-1 flex items-center">
             <span className="rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-white">{newMark.label}</span>
             <form action={newMark.dismiss}>
               <input type="hidden" name="route" value={href} />
-              <button type="submit" className="rounded px-1 text-xs text-muted hover:text-foreground" aria-label={newMark.dismissLabel} title={newMark.dismissLabel}>×</button>
+              <button type="submit" data-action className="flex h-11 w-11 items-center justify-center rounded text-base text-muted hover:text-foreground md:h-7 md:w-7" aria-label={newMark.dismissLabel} title={newMark.dismissLabel}>×</button>
             </form>
           </div>
         )}
