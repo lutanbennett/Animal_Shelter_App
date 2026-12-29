@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Menu layout on a phone: each section starts closed and opens when you tap it.",
   "Home screen icons is much shorter: smaller cards with Save picture and Copy page link, and no two icons share a name.",
   "Someone new can ask for access from How to get access with their Google account, and an administrator approves or denies it.",
   "Signing in without access now sends your request by itself. The page thanks you and says an administrator will review it.",

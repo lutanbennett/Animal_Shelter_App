@@ -58,3 +58,4 @@ usable: that measures this PC, not the page.
 ## With Lutan (pgchk.t125, 2026-12-29)
 
 Asked what he would change: *"No change"*. The suggestions above are then put to him one at a time.
+- Boxes closed on a phone until tapped: *"Yes, start closed"*. Built.

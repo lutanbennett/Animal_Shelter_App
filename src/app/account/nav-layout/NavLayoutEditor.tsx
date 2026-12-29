@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { HubKey } from "@/lib/permissions/routes";
@@ -34,6 +35,8 @@ export function NavLayoutEditor({
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // On a phone each box starts closed and its heading opens it; from md up every box is always open.
+  const [open, setOpen] = useState<HubKey[]>([]);
   const [dragging, setDragging] = useState<string | null>(null);
 
   const commit = (next: NavLayout) => {
@@ -66,10 +69,21 @@ export function NavLayoutEditor({
                 if (dragging) commit(moveItem(layout, defaults, dragging, hub.key));
                 setDragging(null);
               }}
-              className="flex min-h-32 flex-col gap-2 rounded-lg border border-border bg-surface p-3"
+              className="flex flex-col md:min-h-32 gap-2 rounded-lg border border-border bg-surface p-3"
             >
-              <h2 className="text-base font-semibold text-foreground">{hub.title}</h2>
-              <ul className="flex flex-col gap-2">
+              <h2 className="text-base font-semibold text-foreground">
+                <button
+                  type="button"
+                  aria-expanded={open.includes(hub.key)}
+                  onClick={() => setOpen((o) => (o.includes(hub.key) ? o.filter((k) => k !== hub.key) : [...o, hub.key]))}
+                  className="flex min-h-11 w-full items-center justify-between gap-2 text-left md:hidden"
+                >
+                  {hub.title}
+                  <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 ${open.includes(hub.key) ? "rotate-180" : ""}`} />
+                </button>
+                <span className="hidden md:inline">{hub.title}</span>
+              </h2>
+              <ul className={`flex-col gap-2 ${open.includes(hub.key) ? "flex" : "hidden md:flex"}`}>
                 {here.map((item) => {
                   const isReplica = (layout.replicas[item.path] ?? []).includes(hub.key);
                   const others = hubs.filter((h) => !boxesOf(layout, defaults, item.path).includes(h.key));
