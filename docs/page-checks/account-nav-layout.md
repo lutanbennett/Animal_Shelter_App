@@ -60,3 +60,7 @@ usable: that measures this PC, not the page.
 Asked what he would change: *"No change"*. The suggestions above are then put to him one at a time.
 - Boxes closed on a phone until tapped: *"Yes, start closed"*. Built.
 - *Reset to default* asks first: *"Yes askfirst"*. Built.
+- *"This page is really confusing, there are more items than there are menu items"*, then *"yes, only show what's under each
+  heading"*. Built: sub-sections and second listings are shown as rows that stay put; other hidden pages are not listed.
+- *"And this is only available for admin right ?"* ... *"So ifa role is untucked then they shouldn't have this option"*. Built: no
+  link and no page for a login without the left-hand menu.

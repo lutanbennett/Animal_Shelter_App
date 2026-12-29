@@ -111,3 +111,31 @@ export function hubPageTiles(perms: Permissions | null | undefined, key: HubPage
   }
   return tiles;
 }
+
+/** A row of the layout editor. `at` is its place in the box, as hubPageTiles orders it. */
+export type EditorItem = { path: string; label: string; at: number };
+
+/**
+ * What Menu layout lists (#pgchk, Lutan 2026-12-29: "only show what's under each heading"). `items` are the pages a heading
+ * shows and that can be moved; `fixed` are the other cards on a heading (a page also listed there, or a sub-section), which
+ * the layout cannot move. A page a heading never draws, or one inside a sub-section, is listed only if this login already
+ * moved or copied it, so that can still be undone.
+ */
+export function layoutEditorRows(perms: Permissions, t: Dictionary, layout: NavLayout) {
+  const items: EditorItem[] = [];
+  const fixed: (EditorItem & { hub: HubKey })[] = [];
+  for (const route of ROUTES) {
+    if (!opens(perms, route)) continue;
+    const spec = route.tiles?.[0];
+    const label = (spec?.label ?? route.label)(t);
+    const touched = !!layout.moved[route.path] || !!layout.replicas[route.path];
+    const drawn = !!route.tiles?.length || !SUB_PAGES.has(route.path);
+    if (route.hub && (touched || (drawn && !route.hub.sub))) items.push({ path: route.path, label, at: route.hub.at });
+    if (!drawn) continue;
+    for (const also of route.alsoHubs ?? []) if (!also.sub) fixed.push({ hub: also.hub, path: route.path, label, at: also.at });
+  }
+  for (const sub of Object.keys(SUB_HUBS) as SubHubKey[]) {
+    if (opensAnyInHub(perms, sub, layout)) fixed.push({ hub: SUB_HUBS[sub], path: `/hub/${sub}`, label: t.hubs[sub].title, at: LATE * 2 });
+  }
+  return { items, fixed };
+}

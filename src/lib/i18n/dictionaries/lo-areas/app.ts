@@ -104,6 +104,7 @@ const app: Record<string, string> = {
   "account.navLayout.title": "ການຈັດເມນູຂອງທ່ານ",
   "account.navLayout.intro": "ແຕ່ລະກ່ອງແມ່ນໜຶ່ງເລື່ອງໃນເມນູຊ້າຍ. ລາກໜ້າໄປໃສ່ກ່ອງອື່ນເພື່ອຍ້າຍ, ຫຼື ໃຊ້ ສຳເນົາ ເພື່ອສະແດງໜ້າດຽວກັນໃນຫຼາຍກ່ອງ. ລຶບ ເອົາແຕ່ສຳເນົາອອກ; ຕົວໜ້າຍັງຢູ່ໃນກ່ອງໜຶ່ງສະເໝີ. ນີ້ປ່ຽນແຕ່ການຈັດເມນູຂອງທ່ານ, ບໍ່ປ່ຽນສິ່ງທີ່ທ່ານເປີດໄດ້.",
   "account.navLayout.replica": "ສຳເນົາ",
+  "account.navLayout.fixed": "ຢູ່ທີ່ນີ້",
   "account.navLayout.moveTo": "ຍ້າຍໄປ",
   "account.navLayout.replicate": "ສຳເນົາ",
   "account.navLayout.delete": "ລຶບສຳເນົາ",

@@ -137,6 +137,7 @@ export async function AppHeader() {
           <LanguageSwitcher />
         </div>
         <AccountMenu
+          hasMenu={entersApp(perms) && menuSetting}
           name={userNameOf(user)}
           role={roleName}
           email={user.email ?? "—"}

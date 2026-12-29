@@ -10,7 +10,9 @@ import type { HubKey } from "@/lib/permissions/routes";
 import { boxesOf, deleteReplica, EMPTY_LAYOUT, moveItem, replicateItem, rowsFromLayout, type NavLayout } from "@/lib/menu/nav-layout";
 import { saveNavLayout } from "./actions";
 
-type Item = { path: string; label: string };
+type Item = { path: string; label: string; at: number };
+/** After every page the registry places, where hubPageTiles puts a moved page or a copy. */
+const LATE = 10000;
 
 /**
  * The hubs as boxes. Drag a page by its handle into another box to move it; Replicate puts the same page in one more box;
@@ -19,11 +21,13 @@ type Item = { path: string; label: string };
  */
 export function NavLayoutEditor({
   items,
+  fixed,
   defaults,
   layout: initial,
   hubs,
 }: {
   items: Item[];
+  fixed: (Item & { hub: HubKey })[];
   defaults: Record<string, HubKey>;
   layout: NavLayout;
   hubs: { key: HubKey; title: string }[];
@@ -59,7 +63,19 @@ export function NavLayoutEditor({
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {hubs.map((hub) => {
-          const here = items.filter((i) => boxesOf(layout, defaults, i.path).includes(hub.key));
+          // In the heading's own order; two cards with one name are drawn once there, so once here.
+          const here = [
+            ...items
+              .filter((i) => boxesOf(layout, defaults, i.path).includes(hub.key))
+              .map((i) => ({
+                ...i,
+                fixed: false,
+                at: (layout.replicas[i.path] ?? []).includes(hub.key) ? LATE + 1 : layout.moved[i.path] === hub.key ? LATE : i.at,
+              })),
+            ...fixed.filter((f) => f.hub === hub.key).map((f) => ({ ...f, fixed: true })),
+          ]
+            .sort((a, b) => a.at - b.at)
+            .filter((i, n, all) => all.findIndex((o) => o.label === i.label) === n);
           return (
             <section
               key={hub.key}
@@ -87,6 +103,14 @@ export function NavLayoutEditor({
               </h2>
               <ul className={`flex-col gap-2 ${open.includes(hub.key) ? "flex" : "hidden md:flex"}`}>
                 {here.map((item) => {
+                  if (item.fixed) {
+                    return (
+                      <li key={item.path} data-path={item.path} className="flex flex-wrap items-center gap-2 rounded border border-border px-2 py-1 text-sm">
+                        <span className="flex-1 text-foreground">{item.label}</span>
+                        <span className="text-muted">{n.fixed}</span>
+                      </li>
+                    );
+                  }
                   const isReplica = (layout.replicas[item.path] ?? []).includes(hub.key);
                   const others = hubs.filter((h) => !boxesOf(layout, defaults, item.path).includes(h.key));
                   return (
