@@ -7,15 +7,16 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { checkBloodTest } from "@/lib/medical/blood-test-form";
+import { isCbcType, readCbcRows } from "@/lib/medical/cbc";
 
 // PI FAILOVER (D): the one write on this page goes through runWriteAction()
 // (docs/decisions/2026-11-01-write-paths-tail-a.md). A second write added here goes through it too.
-export type BloodTestFormState = ActionResult<{ bloodTestId: string; date: string }> | undefined;
+export type BloodTestFormState = ActionResult<{ bloodTestId: string; date: string; valuesFailed?: boolean }> | undefined;
 
 export async function createBloodTest(
   _state: BloodTestFormState,
   formData: FormData,
-): Promise<ActionResult<{ bloodTestId: string; date: string }>> {
+): Promise<ActionResult<{ bloodTestId: string; date: string; valuesFailed?: boolean }>> {
   const { t } = await getT();
   const supabase = await createClient();
   const messages: WriteMessages = {
@@ -23,7 +24,7 @@ export async function createBloodTest(
     saveUnknown: t.common.saveUnknown,
     reloadToSave: t.common.reloadToSave,
   };
-  return runWriteAction<{ bloodTestId: string; date: string }>(
+  return runWriteAction<{ bloodTestId: string; date: string; valuesFailed?: boolean }>(
     "bloodTests.create",
     messages,
     { id: writeRequestIdFrom(formData), action: "bloodTests.create", db: supabase },
@@ -37,6 +38,18 @@ export async function createBloodTest(
 
   const checked = checkBloodTest({ residentId, bloodTestTypeId, date }, new Date());
   if (!checked.ok) return { ok: false, error: t.bloodTests.errors[checked.key] };
+
+  // The values are judged before anything is written: there is no transaction across the two inserts.
+  const { data: type } = await supabase
+    .from("blood_test_types")
+    .select("name")
+    .eq("id", checked.bloodTestTypeId)
+    .limit(1)
+    .returns<{ name: string }[]>();
+  const values = isCbcType(type?.[0]?.name ?? "")
+    ? readCbcRows((name) => formData.get(name))
+    : ({ ok: true, rows: [] } as const);
+  if (!values.ok) return { ok: false, error: t.bloodTests.cbc.errors[values.key](values.line) };
 
   const { data, error } = await supabase
     .from("blood_tests")
@@ -59,6 +72,17 @@ export async function createBloodTest(
   const row = data?.[0];
   if (!row) {
     return { ok: false, error: t.bloodTests.errors.saveFailed };
+  }
+
+  if (values.rows.length > 0) {
+    const { error: valuesError } = await supabase
+      .from("blood_test_values")
+      .insert(values.rows.map((v) => ({ ...v, blood_test_id: row.id, value_source: "typed" })));
+    // The test is saved by now (and only an Admin can delete it), so it is reported as saved, with the values as not.
+    if (valuesError) {
+      console.error("[bloodTests.create] values", valuesError);
+      return { ok: true, bloodTestId: row.id, date: row.date, valuesFailed: true };
+    }
   }
 
   return { ok: true, bloodTestId: row.id, date: row.date };

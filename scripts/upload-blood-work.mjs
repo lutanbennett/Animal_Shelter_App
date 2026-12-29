@@ -41,7 +41,9 @@
 //              or { "id": "<clinic_visits.id>" }
 //              or { "create": { "clinic": "<suppliers.id of a clinic (is_vet)>", "at": "2026-09-29T09:17",
 //                               "reason": "Blood test" } }     at = shelter time
-//     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…" }, … ],
+//     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…",
+//                    "values": [ { "name": "HCT", "value": "37.2", "unit": "%", "range": "37-55" }, … ] }, … ],
+//                  values = EVERY line the report prints for the panel, each string copied as printed
 //     "read":    { "model": "<who read it>", "at": "<ISO time, optional>",
 //                  "text": "<every word of the report, as read>",
 //                  "fields": { "resident", "date", "clinic", "tests" } }
@@ -53,6 +55,8 @@
 // WHAT LOAD WRITES, in one transaction: the clinic visit if the plan creates
 // one (status completed), one blood_tests row per panel linked to the plan's
 // visit (to none if the plan has none),
+// one blood_test_values row per printed value (0657), marked extracted, never
+// over a row already there (src/lib/blood-values/analytes.ts names them);
 // and one attachments row per blood test, all pointing at the same file; and one
 // lab_report_reads row keeping what was read beside what was saved. Every row
 // takes the resident's shelter. created_by and the audit actor are the --as person.
@@ -99,6 +103,7 @@ import { basename, extname, join } from "node:path";
 import { ORDERED_PREFIX, matchBillTests, reportTestsSql } from "./lib/bills-bloodtests.mjs";
 import { matchVisit } from "./lib/visit-match.mjs";
 import { fileURLToPath } from "node:url";
+import { toRows } from "../src/lib/blood-values/analytes.ts";
 
 // The skill's three Drive folders on the BWM account (2026-10-15).
 export const FOLDERS = {
@@ -446,7 +451,10 @@ async function load() {
     const type = allTypes.find((x) => x.name.toLowerCase() === String(t.type ?? "").trim().toLowerCase());
     if (!type) fail(`"${t.type}" is not a blood test type. The types are: ${allTypes.map((x) => x.name).join(", ")}.`);
     if (resolved.some((r) => r.type.id === type.id)) fail(`"${type.name}" is listed twice in the plan.`);
-    resolved.push({ type, results: t.results ? String(t.results) : null });
+    if (t.values !== undefined && !Array.isArray(t.values)) fail(`"${type.name}": values must be a list of { name, value, unit, range }.`, 2);
+    const { rows: lines, problems: faults } = toRows(t.values ?? []);
+    if (faults.length) fail(`"${type.name}": ${faults.join(" ")}`, 2);
+    resolved.push({ type, results: t.results ? String(t.results) : null, lines });
   }
   // #blimp t50, the other order: a test the BILL already made for this animal (no file, no results of its own) is THE test; the report attaches to it.
   const candidates = await query(`
@@ -478,6 +486,9 @@ async function load() {
     date,
     visit: visitSummary,
     tests: resolved.map((r) => r.type.name),
+    values: Object.fromEntries(resolved.map((r) => [r.type.name, r.lines.length])),
+    // A CBC is a table of numbers: none listed means they were not transcribed (or could not be read).
+    ...(resolved.some((r) => /^cbc\b/i.test(r.type.name) && !r.lines.length) ? { warning: "A CBC with no values: list every line the report prints, unless none can be read." } : {}),
     ...(matched.size || unmatchedCandidates ? { billMadeTestsUsed: matched.size, billMadeTestsOfAnotherTypeLeftAlone: unmatchedCandidates } : {}),
     file: file.name,
   };
@@ -494,6 +505,26 @@ async function load() {
   const keep = (attachId) =>
     readInsert({ read: comparableRead(read, choice), file: { id: local ? attachId : file.id, name: meta.name }, actor, attachedId: attachId, residentId: resident.id, saved: savedFields, typeNames: allTypes.map((t) => t.name) });
 
+  // Every printed value, one row each, on the test of its panel. A row already there (typed, or from the bill's test) stays as it is.
+  const readAt = read.at ? `${q(read.at)}::timestamptz` : "now()";
+  const lineValues = resolved.flatMap((r) =>
+    r.lines.map((l) => `(${[r.type.id, l.analyte, l.printed_name, l.value, l.qualifier, l.value_text, l.unit, l.range_low, l.range_high, l.range_text].map(q).join(", ")})`),
+  );
+  // The tests this write made or attached to: the ones holding this file, for this animal and day.
+  const written = (attachId) => `blood_tests b join attachments a on a.owner_type = 'blood_test' and a.owner_id = b.id and a.drive_file_id = ${q(attachId)}
+      where b.resident_id = ${q(resident.id)} and b.date = ${q(date)}::date`;
+  const valuesSql = (attachId) =>
+    lineValues.length
+      ? `insert into blood_test_values (shelter_id, blood_test_id, analyte, printed_name, value, qualifier, value_text, unit,
+                                    range_low, range_high, range_text, value_source, read_by_model, read_at)
+         select b.shelter_id, b.id, x.analyte, x.printed_name, x.value::numeric, x.qualifier, x.value_text, x.unit,
+                x.range_low::numeric, x.range_high::numeric, x.range_text, 'extracted', ${q(read.model)}, ${readAt}
+         from (values ${lineValues.join(", ")})
+              as x(type_id, analyte, printed_name, value, qualifier, value_text, unit, range_low, range_high, range_text),
+              ${written(attachId)} and b.blood_test_type_id = x.type_id::uuid
+         on conflict (blood_test_id, analyte, (coalesce(unit, ''))) do nothing;`
+      : "";
+
   // The Management API answers with the last statement's rows, so the counts stay last.
   const write = (attachId, folderUpdate) => `
     select set_config('app.actor', ${q(actor)}, true);
@@ -501,15 +532,15 @@ async function load() {
     ${folderUpdate}
     ${keep(attachId)}
     with v as (${visitSql}),
-    ${reportTestsSql({ residentId: resident.id, date, actor, newRows, updRows, matched, q })},
-    a as (
-      insert into attachments (owner_type, owner_id, drive_file_id, file_name, date_taken, uploaded_by)
-      select 'blood_test', t.id, ${q(attachId)}, ${q(fileName)}, ${q(date)}::date, ${q(actor)} from t
-      returning id
-    )
-    select (select clinic_visit_id from t limit 1) as visit_id,
-           (select json_agg(id) from t) as blood_test_ids,
-           (select json_agg(id) from a) as attachment_ids;`;
+    ${reportTestsSql({ residentId: resident.id, date, actor, newRows, updRows, matched, q })}
+    insert into attachments (owner_type, owner_id, drive_file_id, file_name, date_taken, uploaded_by)
+    select 'blood_test', t.id, ${q(attachId)}, ${q(fileName)}, ${q(date)}::date, ${q(actor)} from t;
+    ${valuesSql(attachId)}
+    select (array_agg(b.clinic_visit_id))[1] as visit_id,
+           json_agg(b.id) as blood_test_ids,
+           json_agg(a.id) as attachment_ids,
+           (select count(*)::int from blood_test_values v2 where v2.blood_test_id in (select b.id from ${written(attachId)})) as values_on_tests
+    from ${written(attachId)};`;
 
   if (!apply) {
     const [rows] = await query(`begin; ${write(file.id, "")} rollback;`);
@@ -519,7 +550,7 @@ async function load() {
       dryRun: true,
       wouldWrite: summary,
       ...(live ? { drive: await checkResidentFolder({ env, query, resident }) } : {}),
-      rehearsedAndRolledBack: { bloodTests: rows?.blood_test_ids?.length ?? 0, attachments: rows?.attachment_ids?.length ?? 0 },
+      rehearsedAndRolledBack: { bloodTests: rows?.blood_test_ids?.length ?? 0, attachments: rows?.attachment_ids?.length ?? 0, values: rows?.values_on_tests ?? 0 },
     });
     return;
   }

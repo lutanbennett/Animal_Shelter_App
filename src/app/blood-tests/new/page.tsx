@@ -4,9 +4,9 @@ import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
+import { isCbcType } from "@/lib/medical/cbc";
 import {
   BloodTestForm,
-  type BloodTestTypeOption,
   type ClinicVisitOption,
 } from "./BloodTestForm";
 
@@ -77,7 +77,7 @@ export default async function NewBloodTestPage(
       .from("blood_test_types")
       .select("id, name, labels")
       .order("name")
-      .returns<(BloodTestTypeOption & { labels: Labels })[]>(),
+      .returns<{ id: string; name: string; labels: Labels }[]>(),
   ]);
 
   const resident = residentResult.data?.[0];
@@ -130,6 +130,8 @@ export default async function NewBloodTestPage(
         stagedUpload={stagedUpload}
         bloodTestTypes={(typesResult.data ?? []).map(({ labels, ...type }) => ({
           ...type,
+          // Asked of the stored name, not the translated label.
+          isCbc: isCbcType(type.name),
           name: labelOr(labels, "name", locale, type.name),
         }))}
         clinicVisits={clinicVisits}
