@@ -12,7 +12,7 @@ const TONES = {
     // RowAction settled); the pill has no padding, so it is the segments.
     group: "border-border bg-background text-xs font-medium",
     button:
-      "flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 md:min-h-9",
+      "flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 md:min-h-9 md:pointer-coarse:min-h-11",
     on: "bg-primary text-primary-foreground",
     off: "text-muted hover:text-foreground",
   },

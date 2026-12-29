@@ -1082,7 +1082,7 @@ const en = {
     microsoftAccounts: "Outlook, Hotmail, Live or a work or school Microsoft 365 account",
     forgotPassword: "Forgot password?",
     backToHome: "Back to home page",
-    requestAccess: "How to get access",
+    requestAccess: "Request access",
     /** Shown instead of the Google button inside LINE, Messenger and other in-app browsers (Google refuses to sign in there). */
     inApp: {
       title: "Google sign-in isn’t available in this app’s browser",
@@ -1090,7 +1090,7 @@ const en = {
     },
     /** /login/request: how someone new asks for an account. */
     request: {
-      title: "How to get access",
+      title: "Request access",
       intro: "To ask for access, continue with your Google account. An administrator will review your request.",
       inAppBody: "Google doesn’t allow sign-in inside LINE, Messenger and similar apps. To ask for access, open this page in Chrome or your phone’s own browser.",
       contactEmail: "Email the shelter",
@@ -1125,6 +1125,7 @@ const en = {
     forgot: {
       title: "Reset your password",
       subtitle: "Enter the email you sign in with and we'll send a link to choose a new password.",
+      googleNote: "This is only for signing in with an email and password. If you use \"Continue with Google\", you don't need it: your password is managed by Google.",
       submit: "Send reset link",
       sending: "Sending...",
       sent: "If that email has an account, a reset link is on its way. It's valid for an hour — check your spam folder if it doesn't arrive.",
