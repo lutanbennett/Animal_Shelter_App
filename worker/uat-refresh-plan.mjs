@@ -161,6 +161,7 @@ export const COPY_TABLES = [
   { table: "bill_remittances", key: ["id"], logins: { paid_to_user_id: "stand-in", created_by: "null", undone_by: "null" } },
   { table: "bill_remittance_bills", key: ["remittance_id", "bill_id"] },
   { table: "blood_tests", key: ["id"], logins: { created_by: "null" } },
+  { table: "blood_test_values", key: ["id"] },
   { table: "fundraising_event_photos", key: ["id"] },
   { table: "meme_residents", key: ["id"] },
   { table: "meter_readings", key: ["id"], logins: { added_by: "stand-in" } },

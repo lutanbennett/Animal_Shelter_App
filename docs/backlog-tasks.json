@@ -3716,22 +3716,19 @@
   {
    "id": "t2",
    "text": "Add the database table for the values. It can hold other panels, such as kidney and liver, later",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t3",
    "text": "Blood test form: boxes for the CBC values, with anything outside the range marked",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t2"
+   "since": "2026-12-28"
   },
   {
    "id": "t4",
    "text": "Make the blood work loader save every value on a CBC report, not only the summary or the 15 standard ones",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t2"
+   "since": "2026-12-28"
   },
   {
    "id": "t5",
