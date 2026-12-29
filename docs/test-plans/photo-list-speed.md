@@ -10,13 +10,13 @@
 | Dev server | not needed for this part: no page changed |
 | PR | the database part |
 | Tested by / date | Claude, 2026-12-29 |
-| Carries a migration? | yes (0664) |
+| Carries a migration? | yes (0664, and 0665 which corrects its new function) |
 | Tested at SHA | the head of this branch |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what was asked for: both parts Lutan said yes to, the photo list by animal first and the cheaper permission check
-- [x] Files/areas touched listed: `supabase/migrations/0664`, its harness, a decision file
+- [x] Files/areas touched listed: `supabase/migrations/0664` and `0665`, its harness, a decision file
 - [x] Cards affected identified: no card's access changes. The rules rewritten are the two read rules on `attachments`; signed out is not affected (they apply to signed-in logins)
 - [x] Anything explicitly **out of scope** written down: the page that calls the new function (next PR); the write rules
 
@@ -45,7 +45,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] Existing rows still read correctly after the change: old rules against new for 52 logins over 257 files of all sixteen kinds, in one rolled-back transaction: 52 identical lists
 - [x] Constraints and defaults exercised: none added. The harness asserts who gets which photos (not medical, private, video, deceased, another shelter's, or without both permissions)
 - [x] Down-migration written, or the reason one is not needed is stated: not needed; 0609's and 0652's policy text put back undoes it
-- [x] Production apply plan stated for the release manager: apply 0664 to production at the release, before the deploy
+- [x] Production apply plan stated for the release manager: apply 0664 and 0665 to production at the release, before the deploy
 
 ## 4. Functional checks
 
@@ -81,7 +81,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [x] The nearest checks still pass: harnesses `visiting_vet.sql` and `visit_invoice_pages.sql`, and `check-drive-file-access.mjs` (no disagreements for any login)
 - [ ] Any shared file touched checked from a second page — n/a: no shared file touched
-- [x] **Every fault leaves a test.** `supabase/harness/0664_playing_card_photos.sql` passes with 0664 and fails with 0609's rule put back
+- [x] **Every fault leaves a test.** `supabase/harness/0664_playing_card_photos.sql` passes now, and fails with 0609's rule put back and with 0664's own function put back
 - [x] Nothing merged from `main` during `sync` was broken by this branch
 
 ## 7. Documentation
@@ -108,8 +108,8 @@ gates: typecheck=0 lint=0 test=0 build=0
 ### Migration ordering
 
 - [x] **Does this PR contain both a migration and code that reads it?** No: the page follows
-- [ ] Production dry run of 0664 — deferred: release manager
-- [x] Apply plan stated: `0664_attachment_list_speed.sql`, production, before the deploy
+- [ ] Production dry run of 0664 and 0665 — deferred: release manager
+- [x] Apply plan stated: `0664_attachment_list_speed.sql` then `0665_playing_card_photos_who_lives_here.sql`, production, before the deploy
 
 ### Rollback
 
@@ -119,7 +119,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | # | Severity | What | Status (fixed / accepted / deferred to backlog) |
 |---|---|---|---|
-| | | none | |
+| 1 | medium | 0664's function left out photos of animals not yet placed or in hospital; found by comparing the page before and after | fixed by 0665, asserted in the harness |
 
 ## Left for manual verification
 

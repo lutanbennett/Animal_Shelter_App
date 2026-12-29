@@ -1,4 +1,4 @@
-# 2026-12-29: the list of attached files asks each permission once, and the playing cards pick animals first (0664)
+# 2026-12-29: the list of attached files asks each permission once, and the playing cards pick animals first (0664, 0665)
 
 **Reported** (Lutan, 2026-12-29): the Playing cards page shows "This page couldn't load" on production.
 
@@ -12,11 +12,15 @@ The page throws when the read fails. The error behind the number on his screen w
 **Built, both parts at his yes:**
 
 1. `playing_card_photos()`: his own shape, "exclude everything else first then just look at the animals". The two permissions the page and
-   the rows need are asked once; then animal files, animals living at the shelter, approved for the website, not medical. Security definer,
+   the rows need are asked once; then animal files, the animals the page lists, approved for the website, not medical. Security definer,
    because only then may the `owner_type` index be used. Its query, timed on production by itself: 9 to 42 ms, 33 photos.
 2. The two read policies ask each permission once a query. A sub-select naming no column of the row is worked out once; naming one, as
    `bill_owner_can(owner_type, ...)` did, makes it run for each row. Bills opened through a clinic visit come from a list
    (`openable_visit_bill_ids()`) instead of one call a bill, and the vet rule is skipped for a login with no patients.
+
+**0665 corrects 0664 before either left dev.** 0664 took "living at the shelter" as status Resident only; the page has always listed every animal that
+is not Adopted or Deceased (Unassigned, Hospitalised, Fostered, Outreach). Driving the page before and after showed one animal's photo missing. The
+function now asks `public_resident_cards`, the page's own list.
 
 **One difference, on purpose:** a photo filed as both Shelter and Medical is now left off the sheet for everyone. Before, a login that could not
 read medical photos was not told of the medical copy, so it was offered.
