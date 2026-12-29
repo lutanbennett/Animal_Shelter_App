@@ -76,6 +76,7 @@ import {
   UserMinus,
   UserRound,
   Utensils,
+  Warehouse,
   Weight,
   Wrench,
   X,
@@ -202,6 +203,8 @@ export const NAV_ICONS = {
   projects: Folder,
   shelterOperations: ClipboardList,
   management: BriefcaseBusiness,
+  /** The shelter subject heading: the gear belongs to Settings alone. */
+  shelter: Warehouse,
   settings: Settings,
   manual: BookOpen,
   releaseNotes: Newspaper,
