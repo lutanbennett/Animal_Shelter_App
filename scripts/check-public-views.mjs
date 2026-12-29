@@ -168,6 +168,8 @@ const PUBLIC = new Set([...PUBLIC_VIEWS, ...PUBLIC_TABLES]);
 // yes for internal files too, so it must now be refused like the rest.
 const PUBLIC_FUNCTIONS = {
   is_public_drive_file: { p_drive_file_id: "check-public-views-no-such-file" },
+  public_drive_files: { p_drive_file_ids: ["check-public-views-no-such-file"] }, // 0662
+  drive_file_access_many: { p_drive_file_ids: ["check-public-views-no-such-file"] }, // 0662
   drive_file_access: { p_drive_file_id: "check-public-views-no-such-file" }, // 0592
   shelter_date: { p_at: new Date().toISOString() },
   shelter_time_zone: {},

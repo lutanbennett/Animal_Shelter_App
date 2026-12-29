@@ -6,6 +6,8 @@ import { PHOTO_WIDTHS, type PhotoWidth } from "@/lib/google/drive-client";
 import { readCachedPhoto, writeCachedPhoto } from "@/lib/photo-cache";
 import { readMirroredFile, resizeMirrored } from "@/lib/mirror-read";
 import { driveFileAccess } from "@/lib/photos/drive-access";
+import { batchedFileAccess } from "@/lib/photos/access-batch";
+import { SHELTER_HEADER, requestShelterHeaders } from "@/lib/supabase/shelter-header";
 
 /**
  * Image proxy for Drive-backed photos. Fetches a file once via the
@@ -136,7 +138,11 @@ export async function servePhoto(
   }
 
   const supabase = client ?? (await createClient());
-  const found = await driveFileAccess(supabase, fileId);
+  // A page's pictures are asked about together (access-batch.ts). A caller that brought its own client is asked on its own, since
+  // nothing here says which shelter that client sends.
+  const found = client
+    ? await driveFileAccess(supabase, fileId)
+    : await batchedFileAccess(supabase, fileId, requestShelterHeaders(request.headers.get(SHELTER_HEADER))[SHELTER_HEADER] ?? "");
   if (found.error || found.access === "none") return await notFound();
   const isPublicFile = found.access === "public";
 
