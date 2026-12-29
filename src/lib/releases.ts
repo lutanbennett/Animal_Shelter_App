@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "If a language is switched off for your shelter, anyone who had chosen it now sees English in the app and on the public website. Their choice is kept, and comes back if the language is switched on again.",
   { text: "A project's date can now be just a month and year. A project folder's name starts with its year and month, in Projects, on the Files page and in Google Drive, and the Our work page shows a month without inventing a day.", cards: ["project_folders"] },
   { text: "An animal's Blood Tests page now lines up the results by test date, marks anything outside the normal range, and draws a chart when you tap a value.", cards: ["view_medical", "medical_records", "record_vet_care", "medical_triage"] },
   { text: "The Languages box has left the Website page's Contact tab. CooperJaidee now sets which languages your app and website offer, so ask them if you want one added or removed.", cards: ["website"] },

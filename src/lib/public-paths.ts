@@ -1,4 +1,4 @@
-import { defaultLocale, isLocale, locales, type Locale } from "./i18n/locales.ts";
+import { defaultLocale, isLocale, locales, type LanguagePlace, type Locale } from "./i18n/locales.ts";
 /**
  * The public tier of the site — reachable signed out, and rendered
  * without the app's header and sidebar signed in (a signed-in staff
@@ -178,6 +178,12 @@ export function otherLanguageHref(pathname: string, next: string): string | null
   const bare = localePathRest(pathname) ?? pathname;
   if (!isPublicPage(bare)) return null;
   return localizedHref(bare, next);
+}
+
+/** Which language list a path belongs to: the public website (and the anonymous adopter update) or the app, login included. */
+export function languagePlace(pathname: string): LanguagePlace {
+  const bare = localePathRest(pathname) ?? pathname;
+  return isPublicPage(bare) || bare === "/adopter-update" ? "website" : "app";
 }
 
 /**

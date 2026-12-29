@@ -1,8 +1,10 @@
 "use client";
 
 import { createContext, use, useContext, useMemo, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { languagePlace } from "@/lib/public-paths";
 import type { Dictionary } from "./dictionaries/en";
-import { locales, type Locale } from "./locales";
+import { locales, offeredLocale, type Locale } from "./locales";
 import type { ShelterLanguageLists } from "@/lib/shelter-settings";
 import { getDictionary } from "./get-dictionary";
 import { unitNameMap, type UnitRow } from "@/lib/unit-list";
@@ -48,7 +50,7 @@ export function loadDictionary(locale: Locale): Promise<Dictionary> {
 }
 
 export function I18nProvider({
-  locale,
+  locale: chosen,
   units,
   shelterNames = DEFAULT_SHELTER_NAMES,
   region = THAI_PROSE,
@@ -56,6 +58,7 @@ export function I18nProvider({
   children,
 }: {
   locale: Locale;
+  /** `locale` is the CHOSEN language; what shows is worked out here per page, because the root layout is not re-run on navigation. */
   /** The shelter being served (two plain strings, so they cross the boundary); the dictionaries name it through {shelter}/{shelterShort}. */
   shelterNames?: ShelterNames;
   /** The units table (Settings → Units), read once by the layout: forms offer from it, labels print from it. */
@@ -66,6 +69,7 @@ export function I18nProvider({
   languages?: ShelterLanguageLists;
   children: ReactNode;
 }) {
+  const locale = offeredLocale(chosen, languages[languagePlace(usePathname())]);
   const dictionary = use(loadDictionary(locale));
   const { displayName, shortName } = shelterNames;
   const { taxName, taxRate, currencyCode, timeZone } = region;
