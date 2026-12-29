@@ -31,23 +31,16 @@ async function all<T>(query: (from: number, to: number) => PromiseLike<{ data: u
 export default async function PlayingCardsPage() {
   const [en, th] = await Promise.all([getDictionary("en"), getDictionary("th")]);
   const { supabase, perms } = await requirePermission("facility.signage_print", "read");
-  const [{ t }, tagOrigin, residents, attachments] = await Promise.all([
+  const [{ t }, tagOrigin, residents, photos] = await Promise.all([
     getT(),
     getTagOrigin(),
     all<ResidentCard>((from, to) => supabase.from("public_resident_cards").select("*").order("name").order("id").range(from, to)),
-    all<PhotoRow & { owner_id: string }>((from, to) =>
-      supabase
-        .from("attachments")
-        .select("owner_id, drive_file_id, sub_folder, media_kind, file_name, approval")
-        .eq("owner_type", "resident")
-        .order("uploaded_at", { ascending: false })
-        .order("id")
-        .range(from, to),
-    ),
+    // Not a read of attachments: its row policies would be asked about every file in the shelter first (0664).
+    all<PhotoRow & { owner_id: string }>((from, to) => supabase.rpc("playing_card_photos").range(from, to)),
   ]);
 
   const byResident = new Map<string, PhotoRow[]>();
-  for (const a of attachments) {
+  for (const a of photos) {
     const list = byResident.get(a.owner_id);
     if (list) list.push(a);
     else byResident.set(a.owner_id, [a]);
