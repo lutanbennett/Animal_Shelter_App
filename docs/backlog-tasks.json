@@ -52,10 +52,10 @@
  "gbfki": [
   {
    "id": "t1",
+   "text": "Wait for a second shelter to connect its own Google Drive",
    "state": "event",
-   "text": "Wait for a second shelter to connect its own Google Drive - MEASURED 2026-12-12: trial-1 has not, so there is still only one connected shelter to read a tick for",
    "since": "2026-12-09",
-   "detail": "The reference to #rqv5c was wrong and is removed: #rqv5c is Lanna's own files moving to Lanna's account, which is ticked, so anyone reading this concluded the wait was over. What this actually waits for is a SECOND shelter connecting. Measured on production 2026-12-12 with node scripts/drive-sharing.mjs --env production --shelter trial-1, which answered that the shelter has not connected a Google Drive account yet."
+   "detail": "The reference to #rqv5c was wrong and is removed: #rqv5c is Lanna's own files moving to Lanna's account, which is ticked, so anyone reading this concluded the wait was over. What this actually waits for is a SECOND shelter connecting. Measured on production 2026-12-12 with node scripts/drive-sharing.mjs --env production --shelter trial-1, which answered that the shelter has not connected a Google Drive account yet. || Fuller wording, moved here 2026-12-29: Wait for a second shelter to connect its own Google Drive - MEASURED 2026-12-12: trial-1 has not, so there is still only one connected shelter to read a tick for"
   },
   {
    "id": "t2",
@@ -167,10 +167,10 @@
   },
   {
    "id": "t4",
-   "text": "Make the cashflow page's \"Forecast against what was billed\" table load on production: it fails with \"canceling statement due to statement timeout\" over about 1,120 bills",
-   "detail": "FIXED IN CODE 2026-12-28 (0655; 1.9 s to 0.3 s for one month on dev), NOT YET SEEN ON PRODUCTION: after the release, open /management/cashflow and a six-month window there, then tick. Seen by the planner on production 2026-12-28 in Lutan's Chrome (read only); the rest of /management/cashflow loaded. Dev has too few bills to show it, so reproduce with a realistic count. Same family as the bills-list speed fix (#bslow).",
-   "state": "event",
-   "since": "2026-12-28"
+   "text": "Make the cashflow page's \"Forecast against what was billed\" table load on production, and any window of about four months or more: the forecast takes 12 seconds and the database stops it at 8. Done when it opens there",
+   "state": "buildable",
+   "since": "2026-12-29",
+   "detail": "FIXED IN CODE 2026-12-28 (0655; 1.9 s to 0.3 s for one month on dev), NOT YET SEEN ON PRODUCTION: after the release, open /management/cashflow and a six-month window there, then tick. Seen by the planner on production 2026-12-28 in Lutan's Chrome (read only); the rest of /management/cashflow loaded. Dev has too few bills to show it, so reproduce with a realistic count. Same family as the bills-list speed fix (#bslow). || STILL FAILING ON PRODUCTION 2026-12-29, AFTER 0.63.0 (0655 applied): seen in Lutan's Chrome, same message. MEASURED THERE, read only, as a signed-in Admin: cashflow_forecast() for the six past months 12.7 s then 11.9 s, for 30 days 4.3 s; the limit is 8 s. THE CAUSE: cashflow_forecast() calls diet_forecast() once per month, and diet_forecast() takes 1.7 s however short the period (1 month 1.69 s, 6 months 1.76 s). Everything else is small: medication 0.12 s, vaccinations 0.03 s, visit costs 0.75 s for all 246. stock_diet_forecast() does the six months in 0.14 s, so compare the two. The bills are not involved, so \"Couldn't load the bills\" is the wrong message too. Prove it on production's figures, not dev's: 0655 looked fixed on dev."
   },
   {
    "id": "t5",
@@ -227,9 +227,10 @@
   },
   {
    "id": "t4",
+   "text": "Let the assistant on the home page carry out system actions, not only find pages",
    "state": "buildable",
-   "text": "The AI harness as the home page's front, driving navigation AND system actions",
    "since": "2026-12-21",
+   "blockedBy": "z04wr.t21",
    "detail": "Keeps the order the item argues for and he has not contradicted: finish the assistant first (#slow5 for correctness, #z04wr for the model and hardware), with #mgnav's complete menu as the permanent floor under it. His 2026-12-11 words add \"system actions\" to the navigation intent, and that is new ground rather than a tenth intent: all nine of today's tools draft a resident record, and nothing in the assistant can run a system or admin action. Each one would need a tool whose needs is the same card-derived activity the action itself asks, and some admin actions cannot be undone, which the confirm card was never designed for. Not started on his instruction that he is asked before anything is built. UN-PARKED BY LUTAN 2026-12-21, and parked is spent because he spent a conversation specifying it: t5 is the stance he gave, t6 his worked example, t7 the asking he requires. He also ruled out the framing that had made this look expensive - see t5."
   },
   {
@@ -275,10 +276,11 @@
   },
   {
    "id": "t2",
+   "text": "Measure once, on the machine chosen in #z04wr, with Lutan's own sentences, so the figures compare with 8 December's",
    "state": "parked",
-   "text": "Parked 2026-12-10 behind #z04wr: measure once, on whatever machine is settled there, using Lutan's own sentences so the figures compare with the 2026-12-08 reading",
    "since": "2026-12-10",
-   "blockedBy": "z04wr.t11"
+   "blockedBy": "z04wr.t11",
+   "detail": "Fuller wording, moved here 2026-12-29: Parked 2026-12-10 behind #z04wr: measure once, on whatever machine is settled there, using Lutan's own sentences so the figures compare with the 2026-12-08 reading"
   },
   {
    "id": "t3",
@@ -429,10 +431,10 @@
   },
   {
    "id": "t10",
+   "text": "Buy the model machine, the 32 GB Mac mini. Not urgent; nobody chases this",
    "state": "purchasing",
-   "text": "Buy a model machine - the 32 GB Mac mini; until then the interim is Cloudflare (t19). UN-PARKED 2026-12-23: he is planning the purchase, so 'parked' was wrong, but NOT URGENT and nothing is bought yet, in his own words - this waits on the purchase and nobody chases it.",
    "since": "2026-12-23",
-   "detail": "LUTAN, 2026-12-20: \"Yes go with the cloudflare solution as an interim\". THE PRICE: the 32 GB Mac mini was on special and is not any more, so he cannot afford it now (2026-12-20). WHAT IT IS FOR, his words: \"we have a lot hanging off the ai machine, the navigation, the assistant, the document reads on load\". So 32 GB is right and the 16 GB one is not: reading on upload and the assistant have to be ready together. NO MORE TESTS BEFORE THIS DECISION (Lutan, 2026-12-20: \"I need to move forward\"). PUT TO HIM 2026-12-20: buy the 32 GB Mac mini (about 47,000 THB, price to be re-checked), from a seller that takes returns, and prove it there with his own sentences. WHY: the three assistant tests already run say right action, too slow on this PC, and he wants thinking on. LUTAN, 2026-12-20: \"we need to combine this with the assistant requirements, this is only one of the ai tasks\", \"And the translations\". THE FOUR JOBS, from what is measured. (1) ASSISTANT: the job that needs speed, because a person waits. On this PC qwen3:8b took 32 to 46 s a step against a 20 s cap, 34 to 146 s a sentence (2026-12-08, #slow5); it chose the right action on all 5 that finished, and once read a vaccination as a death draft. It would answer only while the Pi serves the app, which is no objection (t12, his words); it would end the \"workbench for now\" ruling of 2026-12-07. (2) TRANSLATIONS: already drafted free by a 70B model on Workers AI, which no machine priced so far could hold. A local engine exists in the code (TRANSLATE_ENGINE=ollama) but the timer runs on Cloudflare and could not reach the machine. Local Thai quality is NOT measured, and the managers have not marked the comparison (#u2bo6). (3) DOCUMENTS: runs overnight on any machine; a bigger model did not read better. (4) PHOTOS: light, parked (t6). SO THE ASSISTANT DECIDES IT. Documents and translations do not justify a purchase by themselves, and 8b-sized models are the ones that earned their place. NOT KNOWN: how fast any particular machine is. DOCUMENTS MEASUREMENT: Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md. THINKING: Lutan, 2026-12-20: \"I am pretty sure we will need to turn on thinking for the assistant\". It is off today because on this PC one sentence took 323 s with it on and ran out of its 1,024-token allowance before choosing an action, so that reading says nothing about accuracy. If it goes on, the machine has to be far faster than 2 to 3 times this PC."
+   "detail": "LUTAN, 2026-12-20: \"Yes go with the cloudflare solution as an interim\". THE PRICE: the 32 GB Mac mini was on special and is not any more, so he cannot afford it now (2026-12-20). WHAT IT IS FOR, his words: \"we have a lot hanging off the ai machine, the navigation, the assistant, the document reads on load\". So 32 GB is right and the 16 GB one is not: reading on upload and the assistant have to be ready together. NO MORE TESTS BEFORE THIS DECISION (Lutan, 2026-12-20: \"I need to move forward\"). PUT TO HIM 2026-12-20: buy the 32 GB Mac mini (about 47,000 THB, price to be re-checked), from a seller that takes returns, and prove it there with his own sentences. WHY: the three assistant tests already run say right action, too slow on this PC, and he wants thinking on. LUTAN, 2026-12-20: \"we need to combine this with the assistant requirements, this is only one of the ai tasks\", \"And the translations\". THE FOUR JOBS, from what is measured. (1) ASSISTANT: the job that needs speed, because a person waits. On this PC qwen3:8b took 32 to 46 s a step against a 20 s cap, 34 to 146 s a sentence (2026-12-08, #slow5); it chose the right action on all 5 that finished, and once read a vaccination as a death draft. It would answer only while the Pi serves the app, which is no objection (t12, his words); it would end the \"workbench for now\" ruling of 2026-12-07. (2) TRANSLATIONS: already drafted free by a 70B model on Workers AI, which no machine priced so far could hold. A local engine exists in the code (TRANSLATE_ENGINE=ollama) but the timer runs on Cloudflare and could not reach the machine. Local Thai quality is NOT measured, and the managers have not marked the comparison (#u2bo6). (3) DOCUMENTS: runs overnight on any machine; a bigger model did not read better. (4) PHOTOS: light, parked (t6). SO THE ASSISTANT DECIDES IT. Documents and translations do not justify a purchase by themselves, and 8b-sized models are the ones that earned their place. NOT KNOWN: how fast any particular machine is. DOCUMENTS MEASUREMENT: Measured 2026-12-20, 21:32 to 22:21, no build beside it, same 13 documents and scorer, 82 fields: qwen3-vl:30b 66 right, 11 wrong and not caught, 5 wrong and caught; the two small models 68 right, 7 not caught each. It fixed nothing that mattered: suppliers 3 of 7 (small: 4 and 6), invoice numbers 3 of 7 (2 and 4), and it got 2 of 30 lab numbers wrong where both small models had all 30. Receipt dates and totals 7 of 7. 221 s a page on this CPU (187 a lab report, 250 a receipt), a little quicker than the small ones (260 and 240); it needs about 20 GB and left as little as 0.4 GB free. Thirteen documents and unconfirmed true answers (t16): enough to say no improvement was seen, not to rank the models. NOT KNOWN: how fast any particular machine would be (nothing was timed on a graphics card), or whether a larger model than 30b, which this PC cannot hold, would do better. Evidence for the small models: docs/decisions/2026-12-20-real-documents-scored.md. THINKING: Lutan, 2026-12-20: \"I am pretty sure we will need to turn on thinking for the assistant\". It is off today because on this PC one sentence took 323 s with it on and ran out of its 1,024-token allowance before choosing an action, so that reading says nothing about accuracy. If it goes on, the machine has to be far faster than 2 to 3 times this PC. || Fuller wording, moved here 2026-12-29: Buy a model machine - the 32 GB Mac mini; until then the interim is Cloudflare (t19). UN-PARKED 2026-12-23: he is planning the purchase, so 'parked' was wrong, but NOT URGENT and nothing is bought yet, in his own words - this waits on the purchase and nobody chases it."
   },
   {
    "id": "t11",
@@ -443,9 +445,11 @@
   },
   {
    "id": "t14",
-   "text": "When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone. FOR A LARGE READ, LUTAN WOULD POINT THE MODEL AT THE PI'S MIRROR OF THE DRIVE (2026-12-18), which already holds every shelter's tree; the Mac mini batch transfer is for when that is not used.",
-   "state": "purchasing",
-   "since": "2026-12-18"
+   "text": "Give the Mac mini a holding area for documents as they are loaded: the model reads each one there, then it moves to the shelter's Google Drive and is removed",
+   "state": "buildable",
+   "since": "2026-12-18",
+   "blockedBy": "z04wr.t11",
+   "detail": "Fuller wording, moved here 2026-12-29: When the Mac mini is bought: a STAGING AREA on it for documents as they are loaded in - a new document lands on the Mac mini, the model reads it there, then it is moved into the shelter's Google Drive and removed from the Mac mini. NOT a full working copy: the Mac mini has 256 GB (Lutan, 2026-12-18), so only documents in flight are held. Drive stays the only lasting copy. For speed (the document sits next to the model), not compliance (the Drive-and-AI rules were relaxed 2026-12-18, #wsadd t6). A ONE-OFF BULK RE-READ IS ALLOWED (Lutan, 2026-12-18): transfer a batch of filed documents from Drive to the Mac mini, read them, then remove them, in batches that fit the disk. What is never allowed is holding every document as a standing clone. FOR A LARGE READ, LUTAN WOULD POINT THE MODEL AT THE PI'S MIRROR OF THE DRIVE (2026-12-18), which already holds every shelter's tree; the Mac mini batch transfer is for when that is not used."
   },
   {
    "id": "t12",
@@ -463,9 +467,10 @@
   },
   {
    "id": "t13",
-   "text": "Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form. FED BY #lrnnm (2026-12-20 design): its rows move into the per-shelter stock_item_names table, lrnnm.t6",
+   "text": "Keep the list that matches descriptions to ingredients, for reading documents later",
    "state": "parked",
-   "since": "2026-12-15"
+   "since": "2026-12-15",
+   "detail": "Fuller wording, moved here 2026-12-29: Keep the description-to-ingredient list as a named asset for inline document reading (t32 named z04wr.t8 for it; that task never existed). The upload's alias,ingredient reader is its first form. FED BY #lrnnm (2026-12-20 design): its rows move into the per-shelter stock_item_names table, lrnnm.t6"
   }
  ],
  "wsadd": [
@@ -594,10 +599,10 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
    "text": "Then run the order in docs/platform-rename-order.md, option (a), keeping test.lannacare.org and uat.lannacare.org",
-   "blockedBy": "acctm",
-   "since": "2026-12-09"
+   "state": "buildable",
+   "since": "2026-12-09",
+   "blockedBy": "acctm.t3"
   }
  ],
  "el9zw": [
@@ -630,10 +635,10 @@
   },
   {
    "id": "t3",
-   "text": "Point the local .env.deploy.production at the live root (Production (lanna)) so scripts stop reading the frozen source copy",
+   "text": "Make the scripts that still read the old Drive copy use each shelter's own folder instead. Leave the setting itself alone: the next deploy would send it to production",
    "state": "buildable",
    "since": "2026-12-10",
-   "detail": "STOPPED 2026-12-28 by the planner: GOOGLE_DRIVE_ROOT_FOLDER_ID is a Worker secret (runtime-config.mjs: where both, secret), so changing .env.deploy.production changes where PRODUCTION writes at the next --secrets deploy, which the next release needs. Not a local-only step; needs its own decision."
+   "detail": "STOPPED 2026-12-28 by the planner: GOOGLE_DRIVE_ROOT_FOLDER_ID is a Worker secret (runtime-config.mjs: where both, secret), so changing .env.deploy.production changes where PRODUCTION writes at the next --secrets deploy, which the next release needs. Not a local-only step; needs its own decision. || Fuller wording, moved here 2026-12-29: Point the local .env.deploy.production at the live root (Production (lanna)) so scripts stop reading the frozen source copy"
   },
   {
    "id": "t4",
@@ -730,10 +735,10 @@
   },
   {
    "id": "t2",
-   "state": "buildable",
-   "text": "Start a stream from a plain message of Lutan's with Remote Control read as on immediately before, and record whether the start is refused: the one measurement that could show the cause",
-   "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before RECURRED 2026-12-20 (an eighth attempt, the same app-continued-turn refusal): still not taken, and it is now the only route to a cause.",
-   "since": "2026-12-09"
+   "text": "The next time Lutan asks for a stream to be started, read Remote Control as on just before, and record whether the start is refused: the one measurement that could show the cause",
+   "state": "event",
+   "since": "2026-12-09",
+   "detail": "Take the one cheap measurement nobody has: a start on a plain user turn with remoteControlState read as 'on' immediately before RECURRED 2026-12-20 (an eighth attempt, the same app-continued-turn refusal): still not taken, and it is now the only route to a cause."
   }
  ],
  "dnsit": [
@@ -790,8 +795,8 @@
  "prufs": [
   {
    "id": "t1",
-   "state": "person",
    "text": "Ask the Director whether she will be quoted and named, and what she would actually say",
+   "state": "director",
    "since": "2026-12-09"
   },
   {
@@ -880,8 +885,8 @@
  "kxksr": [
   {
    "id": "t1",
+   "text": "The Director gives the PromptPay number, the account name and the QR picture; then the card is added on production",
    "state": "director",
-   "text": "Add the PromptPay card with its id and account name, and upload the QR",
    "since": "2026-12-09"
   }
  ],
@@ -1434,10 +1439,10 @@
   },
   {
    "id": "t6",
+   "text": "After the release that carries 0592, measure on production that opening a picture is quicker: pg_stat_statements for drive_file_access, is_public_drive_file and can_see_drive_file",
    "state": "buildable",
    "since": "2026-12-21",
-   "text": "After the release that carries 0592, measure on production that opening a picture is quicker: pg_stat_statements for drive_file_access, is_public_drive_file and can_see_drive_file",
-   "detail": "Method in docs/decisions/2026-12-21-picture-check-speed.md. Also worth a look for the planner: 4 Drive-file-id columns that neither function asks (listed in scripts/check-drive-file-access.mjs as NOT ESTABLISHED), and whether a list page could ask once for all its pictures. || READ 2026-12-28, INCONCLUSIVE: pg_stat_statements accumulates since 2026-11-14 and 0592 applied 2026-12-21, so before/after are mixed. drive_file_access shows two shapes: 1,082 calls mean 2,325 ms (max 7,977) and 136 calls mean 271 ms; is_public_drive_file 139-168 ms; can_see_drive_file 47 ms. Fits slow-before/fast-after but unproven; a clean reading needs a stats reset then a read days later."
+   "detail": "Method in docs/decisions/2026-12-21-picture-check-speed.md. Also worth a look for the planner: 4 Drive-file-id columns that neither function asks (listed in scripts/check-drive-file-access.mjs as NOT ESTABLISHED), and whether a list page could ask once for all its pictures. || READ 2026-12-28, INCONCLUSIVE: pg_stat_statements accumulates since 2026-11-14 and 0592 applied 2026-12-21, so before/after are mixed. drive_file_access shows two shapes: 1,082 calls mean 2,325 ms (max 7,977) and 136 calls mean 271 ms; is_public_drive_file 139-168 ms; can_see_drive_file 47 ms. Fits slow-before/fast-after but unproven; a clean reading needs a stats reset then a read days later. || MEASURED 2026-12-29, AND IT IS SLOW. drive_file_access() did not exist before 0592, so every call is since the fix: signed in, 1,141 calls averaging 2.3 s (worst 8.0 s); signed out, 142 averaging 0.28 s. On its own, signed in, it takes 0.17 to 0.20 s (public check 0.12 to 0.14, staff check 0.07 to 0.12, 0.06 of that reading the whole attachments table, which has no index on drive_file_id in use). So the likely cause is many pictures asking at once on one page; not proven."
   }
  ],
  "bbase": [
@@ -1937,7 +1942,7 @@
   },
   {
    "id": "t7",
-   "text": "Give origin media its public view, copying the one adoption updates already use - a public video path EXISTS and is live.",
+   "text": "Show an origin's approved photos and videos on the website, the same way adoption updates already do",
    "state": "buildable",
    "since": "2026-12-16",
    "detail": "CORRECTED 2026-12-16 WITHIN THE HOUR, AFTER LUTAN SAID HE HAD PUBLISHED AND TESTED VIDEOS ON ADOPTION UPDATES. HE WAS RIGHT AND THIS TASK WAS WRONG. It first claimed no public video path exists anywhere. WHAT IS ACTUALLY TRUE, read from the files: public_adoption_updates (0343) joins attachments and allows video outright - its filter is `att.file_name ~* '\\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|m4v|webm)$'` with NO media_kind = 'photo' condition - and is_public_drive_file lists that view, so the proxy serves those bytes to a signed-out visitor. src/components/PublicVideo.tsx is the player (no autoplay, preload='none', Drive thumbnail as poster, streamed from /api/videos/<id>), live on /adopt/stories/[id] and /adopt/journey/[id]. HOW THE MISTAKE HAPPENED, since it is worth not repeating: 0231's comment says 'A video's own public view is a later, deliberate step' - TRUE OF public_resident_photos, which it was narrowing, and read here as though it described the whole system. The later step was taken, in 0343, for adoption updates. A comment is a claim about the day it was written. SO THE WORK IS SMALL AND HAS A PATTERN TO COPY: a public view for origin media that allows video the way public_adoption_updates does, the same approved_at + per-item approval gate, PublicVideo for the player, and the view added to is_public_drive_file so the proxy serves it. The one thing with no precedent is bandwidth: adoption updates are a trickle, a rescue gallery is many videos on one page - preload='none' is why that is affordable, so keep it. The reader for this media is #lifst, the one-page life story."
@@ -2092,10 +2097,10 @@
   },
   {
    "id": "t8",
-   "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time IN PROGRESS: Lutan reported on 2026-12-23 that he is working through the spreadsheet. Do not chase it.",
+   "text": "Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure. In progress; do not chase",
    "state": "lutan",
    "since": "2026-12-20",
-   "detail": "SINCE 2026-12-26 HE IS MATCHING FIRST, in slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop: every slip and bill grouped by what was bought, his typed matches, and suggestions. The slips left with no bill after that are the ones this task sorts; v3 already groups the ones that look personal, are transfers or are regular pay. Salary slips stay out of the system. || THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine."
+   "detail": "SINCE 2026-12-26 HE IS MATCHING FIRST, in slips-and-bills-to-match-v3-FINANCIAL-DATA.xlsx on his Desktop: every slip and bill grouped by what was bought, his typed matches, and suggestions. The slips left with no bill after that are the ones this task sorts; v3 already groups the ones that look personal, are transfers or are regular pay. Salary slips stay out of the system. || THE SHEET IS BUILT: slips-review-PERSONAL-DATA.xlsx on his Desktop, rebuilt by node scripts/match-slips.mjs, which keeps every answer by transaction ID. IT LEADS WITH A PAYEES SHEET (2026-12-20, docs/decisions/2026-12-20-slip-sheet-by-payee.md): one answer per payee fills that payee's slips by formula, an answer on a single slip always wins, and the slips needing their own answer sit first on To review - a note saying 'me' or naming a person, a payee that looks like both kinds, a gateway, an unreadable note. About 316 payee answers plus 335 one-by-one replace 1,583. || EVERY UNMATCHED SLIP IS HELD, WHATEVER BANK IT CAME FROM - widened by him on 2026-12-20 from a Kbank-only rule: 'I think to be sure all unmatched should be held aside and a spreadsheet created for review, that way we have vetted every item irrelevent of the bank that it was paid from'. So there is ONE path and not two, and nothing depends on knowing which account is the shelter's own and which is shared with personal spending. Nothing is discarded: an unmatched slip is listed, never dropped. || THE DESCRIPTION IS THE EVIDENCE HE DECIDES ON, not a nice-to-have column. Lutan, 2026-12-20: the account holder puts a detailed description against every transaction, 'we should be able to pull that from the payment slip', and 'that will be the key for me to determine if a payment slip is on behalf of the shelter or if its a personal expense'. A row with vendor, amount and date and no description gives him nothing to judge, so the reading treats the note as required. The 2026-12-18 sample proved it can be read: every slip read through Drive's OCR carried date and time to the minute, amount, payee, a free-text note and a transaction reference. Where the payee is a payment gateway, the note is the only place the real shop appears. A slip whose note cannot be read still gets a row, blank and marked unreadable, so it reaches him rather than dropping out. || THE TRANSACTION REFERENCE IS THE ROW KEY (#bphfl t16): it is what stops a slip he has already vetted being put in front of him again when the read is re-run, and what lets a later run add only what is new. This is a bulk-run instruction, NOT a code change to t4's shipped create-from-slip path: a person deliberately making one bill from one slip is still fine. || Fuller wording, moved here 2026-12-29: Read the slips-review spreadsheet and mark each slip Shelter, Personal or Not sure; the reviewed rows then feed t4's shipped create path, one deliberate press at a time IN PROGRESS: Lutan reported on 2026-12-23 that he is working through the spreadsheet. Do not chase it."
   },
   {
    "id": "t2",
@@ -2124,10 +2129,11 @@
   },
   {
    "id": "t4",
-   "text": "Build production's deploy on the Mac mini instead of the Pi, once it is bought - the staged move Lutan chose on 2026-12-23 (Mac mini as the build and model machine first; production carries on serving from the Pi). NOT URGENT, AND HIS OWN WORDS ON 2026-12-23: nothing has been purchased yet, so nobody chases this and it is not a candidate for a batch until the machine exists. scripts/pi/deploy-pi.sh runs 'npm ci' and 'npm run build' on the Pi itself, where 'next build' peaks above 6 GB on 4 GB of memory and now only completes because t1 raised the swap to 14 GB. Building elsewhere and shipping the built app removes that failure instead of propping it up, and touches nothing else: the service, the tunnel, the scheduled timers, the daily backup and the UPS all stay exactly as they are. The second stage - moving production's SERVING off the Pi - is deliberately NOT filed: it is about eleven separate pieces of work and he has not decided it. MEASURED EVIDENCE FOR THIS, FROM THE JOURNAL ON 2026-12-23 (t3): the Pi's journal reaches back to 2026-11-11 and holds exactly THREE out-of-memory kills in that whole span, and ALL THREE ARE THE BUILD - next-build, twice on 2026-12-22 (11:50:16, and 20:43:13 holding about 3 GB with free swap down to 864 kB of 6 GB), after which the box stopped dead at 20:50:25 with no shutdown sequence. Nothing else on this machine has been killed for memory in that period, so moving the build off it removes the only load on record that has pushed it over. Serving is not the problem: read live on 2026-12-23 the Pi was running production, test and UAT together at load 0.00, 733 MB of 4 GB used, 48.8 C and no throttling.",
+   "text": "Once the Mac mini is bought, build production's deploy on it instead of on the Pi. The Pi carries on serving the live system",
    "state": "purchasing",
    "since": "2026-12-23",
-   "blockedBy": "z04wr.t10"
+   "blockedBy": "z04wr.t10",
+   "detail": "Fuller wording, moved here 2026-12-29: Build production's deploy on the Mac mini instead of the Pi, once it is bought - the staged move Lutan chose on 2026-12-23 (Mac mini as the build and model machine first; production carries on serving from the Pi). NOT URGENT, AND HIS OWN WORDS ON 2026-12-23: nothing has been purchased yet, so nobody chases this and it is not a candidate for a batch until the machine exists. scripts/pi/deploy-pi.sh runs 'npm ci' and 'npm run build' on the Pi itself, where 'next build' peaks above 6 GB on 4 GB of memory and now only completes because t1 raised the swap to 14 GB. Building elsewhere and shipping the built app removes that failure instead of propping it up, and touches nothing else: the service, the tunnel, the scheduled timers, the daily backup and the UPS all stay exactly as they are. The second stage - moving production's SERVING off the Pi - is deliberately NOT filed: it is about eleven separate pieces of work and he has not decided it. MEASURED EVIDENCE FOR THIS, FROM THE JOURNAL ON 2026-12-23 (t3): the Pi's journal reaches back to 2026-11-11 and holds exactly THREE out-of-memory kills in that whole span, and ALL THREE ARE THE BUILD - next-build, twice on 2026-12-22 (11:50:16, and 20:43:13 holding about 3 GB with free swap down to 864 kB of 6 GB), after which the box stopped dead at 20:50:25 with no shutdown sequence. Nothing else on this machine has been killed for memory in that period, so moving the build off it removes the only load on record that has pushed it over. Serving is not the problem: read live on 2026-12-23 the Pi was running production, test and UAT together at load 0.00, 733 MB of 4 GB used, 48.8 C and no throttling."
   }
  ],
  "crshd": [
@@ -2646,13 +2652,6 @@
    "detail": "AGREED WITH LUTAN 2026-12-27. WHY THAT MODEL: it is one of the candidates for the Mac mini and already on this PC, and it was best on supplier names in this month's test on 7 real receipts (6 right; qwen3-vl:8b 4, qwen3-vl:30b 3; #z04wr t15). No model is chosen for the Mac mini yet, and this result helps choose. The gap between the two steps is what misreading costs. TIME: about 4 minutes a receipt here, so 60 take about 4 hours and 200 about 13. Nothing may build at the same time, one model loaded at a time, and the PC's load is written beside the figures (CLAUDE.md, A local model and a build cannot share this PC). In step 1 leave each test bill's own saved text out of the search, or it finds itself. || Pick them across suppliers, not only the most common ones, and say separately how the receipts with no name do. || ADDED 2026-12-28 with Lutan's yes: record both results of step 1. If one best sample per supplier does as well as all the receipts, use that. His question: \"if we have one 'best sample' invoice wouldn't that be enough\". The second run needs no extra AI. A test bill must not be its own supplier's sample. || STEP 1 DONE 2026-12-28, 201 receipts. Against all saved receipts: first suggestion right 79% (158), in top three 83% (166); of the 178 whose supplier had another saved receipt, 89% and 93%. With a phone 84 of 113 first, name only 56 of 64, neither 18 of 24. Against one best sample per supplier: 73% (146) and 77% (155), so all the receipts do better. STILL TO DO: step 2, the local model on 60. || STEP 2 DONE 2026-12-29 (SUPERSEDED: the STILL TO DO before this), qwen2.5vl:7b on 60 of the 201: first suggestion right 45% (27), against 75% (45) with Claude's text on the same 60; of the 50 findable, 54% against 90%. Phone 16 of 34, name only 10 of 19, neither 1 of 7. 4.3 minutes a receipt. 48 of the 60 replies did not end normally (the model repeated itself or ran on), and no other setting was tried (docs/decisions/2026-12-29-receipt-search-model-test.md). WHAT IS LEFT IS LUTAN'S CHOICE: (a) stop here and close this task, recommended, as 45% is far from 90%; (b) run the other 140 anyway, about 10 hours on a quiet PC. LUTAN 2026-12-29, asked whether to stop at 60: \"Yes, stop at 60\". The other 140 are not run."
   },
   {
-   "id": "t6",
-   "text": "For receipts with no name or phone number, keep one best sample receipt for each supplier, and a second only where the supplier has a clearly different design. The AI compares the new receipt's picture with the samples of the few most likely suppliers. The system picks the samples and a person can change them. Build this only if t3 shows that receipts with no name are often matched wrongly",
-   "state": "buildable",
-   "since": "2026-12-28",
-   "detail": "Asked for by Lutan 2026-12-28: \"should we link a sample invoice to each supplier in that table, that way the AI is only comparing 80 odd supplier invoices\". The text search (t2) comes first and narrows the list; comparing pictures is the slow part. Comparing pictures needs a model that can read photos (#z04wr). Watch for different shops using the same shop-bought receipt book, which look alike."
-  },
-  {
    "id": "t4",
    "text": "Show the suggestions on the bill form with the matching receipts beside them. Nothing is saved until the person confirms. Done when a new receipt photo brings up its supplier and the receipts like it",
    "state": "buildable",
@@ -2667,6 +2666,14 @@
    "since": "2026-12-27",
    "blockedBy": "rcsim.t4",
    "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he agreed for this too. Measured on real new receipts, not only on t3's test."
+  },
+  {
+   "id": "t6",
+   "text": "For receipts with no name or phone number, keep one best sample receipt for each supplier, and a second only where the supplier has a clearly different design. The AI compares the new receipt's picture with the samples of the few most likely suppliers. The system picks the samples and a person can change them. Build this only if receipts with no name are often matched wrongly in real use",
+   "state": "buildable",
+   "since": "2026-12-28",
+   "blockedBy": "rcsim.t4",
+   "detail": "Asked for by Lutan 2026-12-28: \"should we link a sample invoice to each supplier in that table, that way the AI is only comparing 80 odd supplier invoices\". The text search (t2) comes first and narrows the list; comparing pictures is the slow part. Comparing pictures needs a model that can read photos (#z04wr). Watch for different shops using the same shop-bought receipt book, which look alike. || t3 measured it 2026-12-28: of 24 receipts with neither phone nor name, 18 were right first time. It also needs a model that can read photos, so it cannot start before the Mac mini."
   }
  ],
  "stkjb": [
@@ -3595,7 +3602,7 @@
   },
   {
    "id": "t4",
-   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\". Needs t1 as well as t3",
+   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\".",
    "state": "buildable",
    "since": "2026-12-28",
    "blockedBy": "onebx.t3"
@@ -3757,17 +3764,18 @@
    "done": "2026-12-28"
   },
   {
-   "id": "t4",
-   "text": "Turn on the \"Errors Only\" log setting for the test project, if the Free plan allows it. The live system keeps its full logs",
-   "state": "lutan",
-   "since": "2026-12-28",
-   "detail": "Dashboard: enable the Log volume control feature preview, then Project Settings, Logs, Errors Only, Save changes. In beta; Free-plan availability is not stated. Saves only about a third on test today, because a refused request counts as an error."
+   "id": "t5",
+   "text": "On or after 5 January 2027, a week after 0.63.0, measure again. Done when a full month is on course to stay under 1 GB in each organisation",
+   "state": "event",
+   "since": "2026-12-28"
   },
   {
-   "id": "t5",
-   "text": "Measure again after a week. Done when a full month is on course to stay under 1 GB in each organisation",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "id": "t4",
+   "text": "Only if test is still over: turn on the \"Errors Only\" log setting for the test project, if the Free plan allows it. The live system keeps its full logs",
+   "state": "lutan",
+   "since": "2026-12-28",
+   "blockedBy": "sblog.t5",
+   "detail": "Dashboard: enable the Log volume control feature preview, then Project Settings, Logs, Errors Only, Save changes. In beta; Free-plan availability is not stated. Saves only about a third on test today, because a refused request counts as an error."
   }
  ],
  "almut": [
