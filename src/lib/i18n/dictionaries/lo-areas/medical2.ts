@@ -1,5 +1,10 @@
 // LAO MACHINE DRAFT: no Lao speaker has read it. Medical area, part two: blood tests, procedures, medical emails, and the hubs and review pages.
 const medical2: Record<string, string> = {
+  "bloodTests.trend.heading": "ຜົນກວດຕາມເວລາ",
+  "bloodTests.trend.hint": "ໃໝ່ສຸດກ່ອນ. ແຕະຊື່ຄ່າເພື່ອເບິ່ງກຣາບ.",
+  "bloodTests.trend.value": "ຄ່າກວດ",
+  "bloodTests.trend.rangeVaries": "ຊ່ວງປົກກະຕິຂອງແຕ່ລະໃບຜົນກວດບໍ່ຄືກັນ.",
+  "bloodTests.trend.noRange": "ໃບຜົນກວດເຫຼົ່ານີ້ບໍ່ໄດ້ພິມຊ່ວງປົກກະຕິ.",
   "bloodTests.pageTitle": "ບັນທຶກການກວດເລືອດ",
   "bloodTests.pageSubtitle": "ບັນທຶກການກວດເລືອດຂອງສັດໂຕນີ້ ແລະ ແນບຮູບສະແກນ ຫຼື PDF ຂອງຫ້ອງແລັບ — ໜຶ່ງໄຟລ໌ຂຶ້ນໄປຕໍ່ການກວດ.",
   "bloodTests.noResidentSelected": "ເປີດຈາກແທັບການກວດເລືອດຂອງສັດ ຫຼື ຈາກການໄປຄລີນິກ ເພື່ອໃຫ້ການກວດຖືກບັນທຶກກັບສັດທີ່ຖືກຕ້ອງ.",
