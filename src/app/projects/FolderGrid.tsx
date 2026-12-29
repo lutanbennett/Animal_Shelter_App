@@ -8,12 +8,13 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Folder, FolderPlus, Globe, Image as ImageIcon, X } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
-import { DateInput } from "@/components/DateInput";
+import { ProjectDateInput } from "./ProjectDateInput";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { projectCategoryLabel } from "@/lib/i18n/enum-labels";
-import { formatDate } from "@/lib/format";
+import { formatProjectDate } from "@/lib/format";
+import { projectFolderDriveName } from "@/lib/google/drive-names";
 import type { ProjectFolder } from "@/lib/projects/queries";
 import { createProjectFolder } from "./actions";
 
@@ -21,12 +22,13 @@ export type FolderSort = "name" | "newest" | "date";
 
 /** The folder's display name in the reader's language (Thai falls back to English). */
 export function folderDisplayName(
-  folder: Pick<ProjectFolder, "name" | "labels" | "parent_folder_id">,
+  folder: Pick<ProjectFolder, "name" | "labels" | "parent_folder_id" | "project_date">,
   locale: Locale,
   t: ReturnType<typeof useI18n>["t"],
 ): string {
   if (!folder.parent_folder_id) return projectCategoryLabel(t, folder.name);
-  return labelOr(folder.labels, "name", locale, folder.name);
+  // Starts with the month, as the folder is named in Drive (#pjmon).
+  return projectFolderDriveName(labelOr(folder.labels, "name", locale, folder.name), folder.project_date);
 }
 
 export function sortFolders(folders: ProjectFolder[], sort: FolderSort): ProjectFolder[] {
@@ -45,7 +47,10 @@ export function sortFolders(folders: ProjectFolder[], sort: FolderSort): Project
       });
       break;
     default:
-      sorted.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+      // By the name as shown, which starts with the month.
+      sorted.sort((a, b) =>
+        projectFolderDriveName(a.name, a.project_date).localeCompare(projectFolderDriveName(b.name, b.project_date), undefined, { sensitivity: "base" }),
+      );
   }
   return sorted;
 }
@@ -97,7 +102,7 @@ function FolderCard({ folder }: { folder: ProjectFolder }) {
             {folder.photo_count}
           </span>
           {!isCategory && folder.project_date && (
-            <span>{formatDate(folder.project_date, locale)}</span>
+            <span>{formatProjectDate(folder.project_date, folder.project_date_precision, locale)}</span>
           )}
         </span>
       </div>
@@ -167,14 +172,7 @@ export function NewFolderCard({ parentId }: { parentId: string }) {
         idPrefix="new-folder"
         className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
       />
-      <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-        {t.projects.info.date}
-        <DateInput
-          name="projectDate"
-          required
-          className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-        />
-      </label>
+      <ProjectDateInput className="rounded border border-border bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
       {error && <p className="text-xs text-danger">{error}</p>}
       <div className="flex justify-end gap-2">
         <ActionButton

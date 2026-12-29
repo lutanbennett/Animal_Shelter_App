@@ -1538,7 +1538,7 @@ const manual: Manual = {
           steps: [
             "Tap New folder, give it a name, a date and, optionally, a Thai name. The Drive folder is named from the two, for example 2026-12-17 Temple sterilisation; changing the date later renames it.",
             "Use Rename, Move or Delete on a folder's page. Only an empty folder can be deleted; the twelve categories can't be changed.",
-            "Under About this project tap Edit details to write the story, set the date and location, and type the Thai title. The Thai title is also under Rename and in the New folder form.",
+            "Under About this project tap Edit details to write the story, set the date and location, and type the Thai title. If you only know the month, tick I only know the month and year. A folder's name starts with its year and month, here, on the Files page and in Google Drive. The Thai title is also under Rename and in the New folder form.",
             "Turn on Show on website to publish the folder's title, story and photos on the public Our work page. Turn it off — or use the Website page — to take it down.",
             "A published folder with no Thai title is still shown; visitors reading Thai simply see the English title. The folder says so under About this project, the Website page lists it with an Add Thai title link, and the Translations page lists the published projects still missing one at the top.",
           ],

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import { projectCategoryLabel } from "@/lib/i18n/enum-labels";
-import { formatDate } from "@/lib/format";
+import { formatProjectDate, projectDateIso } from "@/lib/format";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { loadSiteContent } from "@/lib/site/content";
 import { articleJsonLd, defaultShareImage, shareImageMetadata } from "@/lib/site/share";
@@ -75,7 +75,7 @@ export async function generateMetadata(
       locale: locale === "th" ? "th_TH" : "en_GB",
       alternateLocale: ogAlternateLocale(locale),
       images: share.images,
-      ...(project.project_date ? { publishedTime: project.project_date } : {}),
+      ...(project.project_date ? { publishedTime: projectDateIso(project.project_date, project.project_date_precision) } : {}),
     },
     twitter: share.twitter,
   };
@@ -111,7 +111,7 @@ export default async function PublicProjectPage(
       : defaultShareImage(content, locale, t.header.appName).url,
     logo: content?.logo_drive_file_id ? driveImageUrl(content.logo_drive_file_id, 1200) : undefined,
     // The story's date, else the day it was created (sort_date), as the sitemap does.
-    datePublished: project.project_date ?? project.sort_date,
+    datePublished: project.project_date ? projectDateIso(project.project_date, project.project_date_precision) : project.sort_date,
     locale,
     appName: t.header.appName,
   });
@@ -158,8 +158,8 @@ export default async function PublicProjectPage(
               {project.project_date && (
                 <span className="flex items-center gap-1">
                   <CalendarDays aria-hidden="true" className="h-4 w-4" />
-                  <time dateTime={project.project_date}>
-                    {formatDate(project.project_date, locale)}
+                  <time dateTime={projectDateIso(project.project_date, project.project_date_precision)}>
+                    {formatProjectDate(project.project_date, project.project_date_precision, locale)}
                   </time>
                 </span>
               )}

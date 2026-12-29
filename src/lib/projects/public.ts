@@ -19,6 +19,7 @@ export type PublicProject = {
   labels: Labels;
   summary: string | null;
   project_date: string | null;
+  project_date_precision: "day" | "month";
   location: string | null;
   sort_date: string;
   cover_drive_file_id: string | null;
@@ -36,7 +37,7 @@ export type PublicProjectPhoto = {
 };
 
 const PROJECT_COLUMNS =
-  "id, category, title, labels, summary, project_date, location, sort_date, cover_drive_file_id, photo_count, translations";
+  "id, category, title, labels, summary, project_date, project_date_precision, location, sort_date, cover_drive_file_id, photo_count, translations";
 
 /**
  * Every published story, newest first. The shelter publishes a handful a
