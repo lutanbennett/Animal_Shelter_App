@@ -3119,12 +3119,12 @@ const en = {
           `Last mail (${v.kind}) ${v.time}: reached ${v.sent}, skipped ${v.skipped}.`,
         kindAlert: "alert",
         kindTest: "test",
-        how: "When a tile about this shelter is red on two checks in a row, every admin of this shelter gets one mail, and another when it recovers. Faults in the system that serves every shelter go to the people who run it and are not listed here. Grey (not in use) and amber tiles never alert.",
+        how: "When a tile about this shelter is red on two checks in a row, every admin of this shelter who is switched on below gets one mail, and another when it recovers. Faults in the system that serves every shelter go to the people who run it and are not listed here. Grey (not in use) and amber tiles never alert.",
         howPlatform: "Every open alert, for the system and for every shelter. A red system tile is mailed to the product administrators; a shelter's red goes to that shelter's admins. The last mail line counts every address that run reached. The test button is on each shelter's System status.",
         fail: "Couldn't read the alert state.",
         runNow: "Run the alert check now",
         sendTest: "Send a test alert",
-        testConfirm: "Send a test mail to every admin?",
+        testConfirm: "Send a test mail to every admin who gets system alerts?",
         runAllClear: "No tile is red.",
         runFailing: (v: { count: string | number }) =>
           `${v.count} tile(s) red.`,
@@ -3146,6 +3146,15 @@ const en = {
         testAlreadyRequested: "A test is already waiting for the next 15-minute run. No second one was queued.",
         testWaiting: (v: { time: string | number; name: string | number }) =>
           `Test mail waiting, up to 15 minutes (asked ${v.time}${v.name ? ` by ${v.name}` : ""}).`,
+      },
+      // #almut: the switch list under the alert tile, on System status and on the platform console.
+      alertRecipients: {
+        heading: "Gets system alerts by email",
+        intro: "Everyone here is on unless turned off. Turning someone off only stops the alert and test mails to them: they keep all their access.",
+        nobody: "Nobody is set to get system alerts by email, so nobody will be told when something breaks.",
+        noEmail: "no email address",
+        lastBody: "This is the last person who gets system alerts by email. If you turn it off, nobody will be told when something breaks.",
+        lastConfirm: "Turn off anyway",
       },
       // #mlpln: the words of the status alert MAIL, read by someone who does not work in software. Every check has a
       // meaning; the call to action is chosen per check in src/lib/status/alerts.ts (MAIL_ACTION), from `actions`.

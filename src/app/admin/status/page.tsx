@@ -10,6 +10,9 @@ import { runCheck } from "@/lib/status/run";
 
 import { Health, Tile } from "./health-tiles";
 import { Alerts } from "./alert-tile";
+import { AlertRecipients } from "./AlertRecipients";
+import { saveAdminAlertMail } from "./actions";
+import { adminAlertPeople } from "@/lib/google/shelter-drive-tokens";
 import { WaitingTrend } from "./WaitingTrend";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
 import { createClient } from "@/lib/supabase/server";
@@ -94,6 +97,11 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
           <Alerts t={t} locale={locale} audience={{ kind: "shelter", shelterId, shelterKey }} />
         </Suspense>
+        {shelterId && (
+          <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
+            <Recipients shelterId={shelterId} isAdmin={perms?.isAdmin === true} />
+          </Suspense>
+        )}
       </section>
 
       <section className="flex flex-col gap-3">
@@ -122,6 +130,11 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
       </section>
     </main>
   );
+}
+
+/** #almut: who the alerts above are mailed to. The page's gate is Admin only, and so is the save. */
+async function Recipients({ shelterId, isAdmin }: { shelterId: string; isAdmin: boolean }) {
+  return <AlertRecipients people={await adminAlertPeople(shelterId)} save={saveAdminAlertMail} canChange={isAdmin} />;
 }
 
 async function CalendarChanges({ t, locale, canVisits = false }: { t: T; locale: Locale; canVisits?: boolean }) {

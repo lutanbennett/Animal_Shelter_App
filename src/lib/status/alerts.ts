@@ -12,7 +12,8 @@ import { type CheckOutcome, redactSecrets } from "./run";
 import { redDetail } from "./alert-detail";
 import { renderedBy } from "./runtime";
 import { type AlertAudience, CHECK_SCOPE, type RunShare, audienceId, openRowsFor, parseShelterRowKey, runMailFor, shelterRowKey } from "./scope";
-import { adminEmailsOf } from "@/lib/google/shelter-drive-tokens";
+import { alertEmailsOf } from "@/lib/google/shelter-drive-tokens";
+import type { AlertPerson } from "./alert-recipients";
 import { platformHost } from "@/lib/site-hosts";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { productAdminEmails } from "../../../worker/product-admins.mjs";
@@ -197,7 +198,25 @@ function simulated(report: HealthReport): HealthReport {
  * resolver as the trial notice (worker/product-admins.mjs), not a second one.
  */
 export async function platformEmails(): Promise<string[]> {
-  return productAdminEmails({ base: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "" });
+  return productAdminEmails({ base: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "", alertsOnly: true });
+}
+
+/** #almut: the product administrators with their alert mail switch, for the list on /platform. The caller has checked who asks. */
+export async function platformAlertPeople(): Promise<AlertPerson[]> {
+  const db = createAdminClient();
+  const { data, error } = await db.from("product_admins").select("user_id, gets_alert_mail").order("created_at");
+  if (error) throw new Error(`Could not list product administrators: ${error.message}`);
+  return Promise.all(
+    (data ?? []).map(async (row) => {
+      const user = (await db.auth.admin.getUserById(row.user_id as string)).data.user;
+      return { userId: row.user_id as string, email: user?.email ?? null, name: (user?.user_metadata?.full_name as string | undefined) ?? null, gets: row.gets_alert_mail !== false };
+    }),
+  );
+}
+
+export async function setPlatformAlertMail(userId: string, on: boolean): Promise<void> {
+  const { error } = await createAdminClient().from("product_admins").update({ gets_alert_mail: on }).eq("user_id", userId);
+  if (error) throw new Error(`Could not save: ${error.message}`);
 }
 
 /** One shelter's id from its key (the mirror names shelters by shelters.key); null when there is none. */
@@ -526,13 +545,13 @@ export async function runStatusAlerts(trigger: "cron" | "manual", origin: string
       const who = g.audience.kind === "platform" ? "the product administrators" : `shelter ${g.audience.shelterKey ?? g.audience.shelterId ?? "(unknown)"}`;
       try {
         if (g.audience.kind === "platform") to = await platformEmails();
-        else if (g.audience.shelterId) to = await adminEmailsOf(g.audience.shelterId);
+        else if (g.audience.shelterId) to = await alertEmailsOf(g.audience.shelterId);
         else notes.push(`${who}: no such shelter, so nobody could be told.`);
       } catch (err) {
         notes.push(redactSecrets(`${who}: ${err instanceof Error ? err.message : String(err)}`));
       }
       if (!to.length) {
-        if (!notes.some((n) => n.startsWith(who))) notes.push(`${who}: nobody has an email address, so nobody could be told.`);
+        if (!notes.some((n) => n.startsWith(who))) notes.push(`${who}: nobody is set to get alert mail and has an email address, so nobody could be told.`);
         share([], [], null);
         continue;
       }
@@ -598,7 +617,7 @@ export async function sendTestAlert(
   // #stspl: the test is pressed on a shelter's System status, so it proves the path to THAT shelter's admins, the
   // audience a shelter red reaches. Platform reds reach the product administrators, whom this button does not mail.
   const shelterId = forShelterId === undefined ? await runShelterId() : forShelterId;
-  const to = shelterId ? await adminEmailsOf(shelterId) : [];
+  const to = shelterId ? await alertEmailsOf(shelterId) : [];
   const statusUrl = `${origin}/admin/status`;
   const out = to.length
     ? await send(
@@ -607,7 +626,7 @@ export async function sendTestAlert(
           title: "A test of the System status alerts",
           blocks: [
             { kind: "p", text: "This is a test of the System status alerts, sent from Settings → System status." },
-            { kind: "p", text: `If a health check about this shelter goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter gets one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.` },
+            { kind: "p", text: `If a health check about this shelter goes red for ${FAIL_RUNS_BEFORE_MAIL} checks in a row (about ${FAIL_RUNS_BEFORE_MAIL * ALERT_INTERVAL_MINUTES} minutes), every admin of this shelter who gets system alerts by email is sent one mail like this, and another when it recovers. Faults in the system itself, which affect every shelter, go to the people who run it instead.` },
           ],
           button: { label: "Settings → System status", url: statusUrl },
         },
@@ -616,7 +635,7 @@ export async function sendTestAlert(
         shelterId ? await shelterNamesOf(shelterId) : undefined,
         shelterId,
       )
-    : { sent: [], skipped: [], note: "No admin has an email address, so nobody could be told." };
+    : { sent: [], skipped: [], note: "No admin is set to get alert mail and has an email address, so nobody could be told." };
   // #sccs7: the test is one shelter's, so it is recorded as that shelter's share, and no other shelter's tile reads it.
   // With no shelter it is recorded under shelter:unknown, which only the product administrators' view reads.
   const share: RunShare = { audience: audienceId({ kind: "shelter", shelterId, shelterKey: null }), ...out };

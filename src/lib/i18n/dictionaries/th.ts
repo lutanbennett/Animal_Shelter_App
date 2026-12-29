@@ -3008,6 +3008,15 @@ const th: Dictionary = {
         testWaiting: (v: { time: string | number; name: string | number }) =>
           `อีเมลทดสอบรอส่ง ไม่เกิน 15 นาที (ขอเมื่อ ${v.time}${v.name ? ` โดย ${v.name}` : ""})`,
       },
+      // #almut: drafted by Claude, not yet read by a Thai speaker.
+      alertRecipients: {
+        heading: "รับการแจ้งเตือนของระบบทางอีเมล",
+        intro: "ทุกคนในรายการนี้เปิดรับอยู่ เว้นแต่จะถูกปิด การปิดจะหยุดเฉพาะอีเมลแจ้งเตือนและอีเมลทดสอบ สิทธิ์การใช้งานยังเหมือนเดิม",
+        nobody: "ไม่มีใครเปิดรับการแจ้งเตือนของระบบทางอีเมล จึงจะไม่มีใครทราบเมื่อมีสิ่งใดขัดข้อง",
+        noEmail: "ไม่มีอีเมล",
+        lastBody: "นี่คือคนสุดท้ายที่รับการแจ้งเตือนของระบบทางอีเมล หากปิด จะไม่มีใครทราบเมื่อมีสิ่งใดขัดข้อง",
+        lastConfirm: "ปิดต่อไป",
+      },
       // #mlpln: drafted by Claude, not yet read by a Thai speaker (the weekly read picks it up: docs/thai-read-routine.md).
       alertMail: {
         sectionHeading: "ภาษาไทย",
