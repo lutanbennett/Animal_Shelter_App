@@ -991,7 +991,7 @@ const en = {
   account: {
     navLayout: {
       title: "Your menu layout",
-      intro: "Each box is one subject in the left-hand menu. Drag a page into another box to move it, or use Replicate to show the same page in more than one box. Delete only removes a copy; the page itself always stays in one box. This changes only how your own menu is laid out, never what you may open.",
+      intro: "Each box is one subject in the left-hand menu. Drag a page into another box to move it, or use the folder icon. The two-pages icon shows the same page in one more box. Delete only removes a copy; the page itself always stays in one box. This changes only how your own menu is laid out, never what you may open.",
       replica: "copy",
       fixed: "stays here",
       moveTo: "Move to",

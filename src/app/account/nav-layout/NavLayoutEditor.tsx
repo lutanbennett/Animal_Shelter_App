@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Copy, FolderInput, type LucideIcon } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -127,30 +127,22 @@ export function NavLayoutEditor({
                         {isReplica ? <span className="ml-1 text-muted">({n.replica})</span> : null}
                       </span>
                       {!isReplica && others.length > 0 ? (
-                        <select
-                          aria-label={`${n.moveTo}: ${item.label}`}
-                          value=""
-                          onChange={(e) => e.target.value && commit(moveItem(layout, defaults, item.path, e.target.value as HubKey))}
-                          className="rounded border border-border bg-surface px-1 py-0.5"
-                        >
-                          <option value="">{n.moveTo}…</option>
-                          {others.map((h) => (
-                            <option key={h.key} value={h.key}>{h.title}</option>
-                          ))}
-                        </select>
+                        <IconSelect
+                          icon={FolderInput}
+                          label={`${n.moveTo}: ${item.label}`}
+                          heading={n.moveTo}
+                          hubs={others}
+                          onPick={(to) => commit(moveItem(layout, defaults, item.path, to))}
+                        />
                       ) : null}
                       {others.length > 0 ? (
-                        <select
-                          aria-label={`${n.replicate}: ${item.label}`}
-                          value=""
-                          onChange={(e) => e.target.value && commit(replicateItem(layout, defaults, item.path, e.target.value as HubKey))}
-                          className="rounded border border-border bg-surface px-1 py-0.5"
-                        >
-                          <option value="">{n.replicate}…</option>
-                          {others.map((h) => (
-                            <option key={h.key} value={h.key}>{h.title}</option>
-                          ))}
-                        </select>
+                        <IconSelect
+                          icon={Copy}
+                          label={`${n.replicate}: ${item.label}`}
+                          heading={n.replicate}
+                          hubs={others}
+                          onPick={(to) => commit(replicateItem(layout, defaults, item.path, to))}
+                        />
                       ) : null}
                       {isReplica ? (
                         <button
@@ -194,5 +186,25 @@ export function NavLayoutEditor({
         {error ? <span role="alert" className="text-sm text-danger">{error}</span> : null}
       </div>
     </div>
+  );
+}
+
+/** An icon that opens the phone's or computer's own list of boxes: the real <select> lies over the icon, unseen. */
+function IconSelect({ icon: Icon, label, heading, hubs, onPick }: { icon: LucideIcon; label: string; heading: string; hubs: { key: HubKey; title: string }[]; onPick: (to: HubKey) => void }) {
+  return (
+    <span title={heading} className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border bg-surface text-foreground focus-within:ring-2 focus-within:ring-primary hover:bg-surface-hover">
+      <Icon aria-hidden="true" className="h-5 w-5" />
+      <select
+        aria-label={label}
+        value=""
+        onChange={(e) => e.target.value && onPick(e.target.value as HubKey)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      >
+        <option value="">{heading}…</option>
+        {hubs.map((h) => (
+          <option key={h.key} value={h.key}>{h.title}</option>
+        ))}
+      </select>
+    </span>
   );
 }

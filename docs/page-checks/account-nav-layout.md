@@ -65,3 +65,4 @@ Asked what he would change: *"No change"*. The suggestions above are then put to
 - *"And this is only available for admin right ?"* ... *"So ifa role is untucked then they shouldn't have this option"*. Built: no
   link for a login without the left-hand menu. The address still opens: `roles.show_menu` is layout, not a card, so it may not
   refuse a page (CLAUDE.md, hard-coded security).
+- *"Yes, but rather than words for replicate and move can we use icons"*. Built: a folder icon (move) and a two-pages icon (copy).
