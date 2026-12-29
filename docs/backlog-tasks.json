@@ -2701,7 +2701,7 @@
    "text": "Make the dead Drive link check work in small parts, remembering where it got to, so it finishes however many files there are. Done when its first full result shows on production",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration."
+   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row."
   },
   {
    "id": "t3",

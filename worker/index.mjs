@@ -351,8 +351,8 @@ const worker = {
         await writers(true);
         await sweep(false);
       }
-      // The dead Drive link check (#dlnkc): last, because it can cost twenty or more. The route picks at most one shelter
-      // that is due and stands aside if what is left cannot cover it; there are 96 ticks a day for one run a shelter.
+      // The dead Drive link check (#dlnkc): last, so it spends only what nothing else needed. The route asks as many ids of
+      // one shelter as what is left covers, saves its place (#stkjb), and finishes the pass over later ticks.
       await reportStage(env, "drive-links", meter.left < DRIVE_LINKS_MIN ? `drive-links: stood aside, ${short(DRIVE_LINKS_MIN)}` : await runDriveLinks(env, ctx), stages);
       meter.stage("drive-links");
       stages.push(meter.summary());
@@ -435,7 +435,7 @@ async function runStorageRecount(env, ctx, controller, left) {
   }
 }
 
-/** The shelter list, the credentials, the ids, a token, one batch and the write. */
+/** The shelter list, a slice of ids, the credentials, a token, one batch and the save. */
 const DRIVE_LINKS_MIN = 6;
 
 async function runDriveLinks(env, ctx) {
@@ -452,6 +452,7 @@ async function runDriveLinks(env, ctx) {
     if (!response.ok) return `drive-links: ${response.status}`;
     const body = JSON.parse(text);
     if (body.standAside) return `drive-links: stood aside, needs ${body.need} subrequests, ${body.left} left`;
+    if (body.partial) return `drive-links: ${response.status}, part done, asked ${body.asked} so far, ${body.remaining} to go`;
     if (!body.checked) return "drive-links: not due";
     return `drive-links: ${response.status}, asked ${body.asked}, dead ${body.dead}, could not ask ${body.unasked}`;
   } catch (err) {
