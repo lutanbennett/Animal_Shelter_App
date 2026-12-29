@@ -1,6 +1,7 @@
 import "server-only";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { shelterRow } from "@/lib/shelter-settings";
 import { shelterChoice, type SignInChoice } from "./sign-in-providers";
 
 /**
@@ -21,14 +22,9 @@ export async function shelterSignInChoice(): Promise<SignInChoice[] | null> {
   }
   if (!shelterId) return null;
   try {
-    const read = createAdminClient({ shelterId })
-      .from("shelters")
-      .select("sign_in_providers")
-      .eq("id", shelterId)
-      .abortSignal(AbortSignal.timeout(1500))
-      .maybeSingle();
-    const { data, error } = await read;
-    if (error) return null;
+    const read = await Promise.race([shelterRow(shelterId), new Promise<null>((done) => setTimeout(() => done(null), 1500))]);
+    if (!read || read.error) return null;
+    const { data } = read;
     return shelterChoice(data?.sign_in_providers);
   } catch {
     return null;

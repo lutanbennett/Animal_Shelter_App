@@ -1,6 +1,7 @@
 import "server-only";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { shelterRow } from "@/lib/shelter-settings";
 import { shelterAddresses, type HostRow, type ShelterAddresses } from "./hosts";
 
 export type ServingAddresses = ShelterAddresses & { shelterId: string; platformDomain: string; number: number | null };
@@ -17,7 +18,7 @@ export async function servingAddresses(forShelter?: string | null): Promise<Serv
     if (!shelterId) return null;
     const db = createAdminClient({ shelterId });
     const [shelter, hosts, domain] = await Promise.all([
-      db.from("shelters").select("key, number").eq("id", shelterId).abortSignal(AbortSignal.timeout(1500)).maybeSingle(),
+      Promise.race([shelterRow(shelterId), new Promise<{ data: null; error: null }>((done) => setTimeout(() => done({ data: null, error: null }), 1500))]),
       db.from("shelter_hosts").select("host, is_primary, attach_to_worker, created_at").eq("shelter_id", shelterId).abortSignal(AbortSignal.timeout(1500)),
       db.rpc("platform_shelter_domain").abortSignal(AbortSignal.timeout(1500)),
     ]);

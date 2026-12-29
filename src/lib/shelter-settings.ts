@@ -9,6 +9,14 @@ import { FALLBACK_REGION, regionFromRows, type ShelterRegion } from "@/lib/regio
 import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
 
 /**
+ * THE one read of a shelter's own row, once per page render (React cache), for every helper that wants a column of it
+ * (#sblog t2: the names, region, languages, Drive folder and sign-in buttons each asked for the same row). The whole row, so a
+ * column a database does not have yet fails only its own reader, not all of them. Outside a render (a route handler, a
+ * cron job) cache() does nothing and each call reads fresh. Server side only: callers hand on the columns they need.
+ */
+export const shelterRow = cache(async (shelterId: string) => await createAdminClient({ shelterId }).from("shelters").select("*").eq("id", shelterId).maybeSingle());
+
+/**
  * The Drive folder the shelter being served keeps its files under (shelters.drive_root_folder_id, 0397).
  * Falls back to GOOGLE_DRIVE_ROOT_FOLDER_ID when there is no request (a cron job, a script), or when the shelter is the
  * fallback shelter (shelters.uses_environment_google) with no value yet, so Lanna behaves exactly as before. Any other shelter with no
@@ -24,7 +32,7 @@ export async function driveRootFolderId(): Promise<string | null> {
     return fallback; // no request scope
   }
   if (!shelterId) return fallback;
-  const { data } = await createAdminClient({ shelterId }).from("shelters").select("uses_environment_google, drive_root_folder_id").eq("id", shelterId).maybeSingle();
+  const { data } = await shelterRow(shelterId);
   return decideRootFolder(data?.drive_root_folder_id as string | null | undefined, data?.uses_environment_google as boolean | null | undefined, fallback);
 }
 
@@ -40,7 +48,7 @@ export async function actingShelterKey(): Promise<string | null> {
     return null; // no request scope
   }
   if (!shelterId) return null;
-  const { data } = await createAdminClient({ shelterId }).from("shelters").select("key").eq("id", shelterId).maybeSingle();
+  const { data } = await shelterRow(shelterId);
   return (data?.key as string | undefined) ?? null;
 }
 
@@ -56,13 +64,12 @@ export const shelterRegionOfRequest = cache(async (): Promise<ShelterRegion> => 
   try {
     const shelterId = await actingShelterId();
     if (!shelterId) return FALLBACK_REGION;
-    const db = createAdminClient({ shelterId });
-    const { data, error } = await db.from("shelters").select("country_code, tax_name, tax_rate, currency_code, time_zone").eq("id", shelterId).maybeSingle();
+    const { data, error } = await shelterRow(shelterId);
     if (error || !data) return FALLBACK_REGION;
     // 0607: a shelter points at a country; the country's row wins over the shelter's own old columns, exactly as shelter_region() does in SQL.
     // Without this the picker saved a country and every page kept showing the old columns (found driving an Australian shelter, #regst t12).
     const code = (data as { country_code?: string | null }).country_code;
-    const { data: country } = code ? await db.from("countries").select("tax_name, tax_rate, currency_code, time_zone").eq("code", code).maybeSingle() : { data: null };
+    const { data: country } = code ? await createAdminClient({ shelterId }).from("countries").select("tax_name, tax_rate, currency_code, time_zone").eq("code", code).maybeSingle() : { data: null };
     return { ...regionFromRows(data, country), isFallback: false };
   } catch {
     return FALLBACK_REGION;
@@ -81,7 +88,7 @@ export const shelterLanguagesOfRequest = cache(async (): Promise<ShelterLanguage
   try {
     const shelterId = await actingShelterId();
     if (!shelterId) return EVERY_LANGUAGE;
-    const { data, error } = await createAdminClient({ shelterId }).from("shelters").select("app_languages, website_languages").eq("id", shelterId).maybeSingle();
+    const { data, error } = await shelterRow(shelterId);
     if (error || !data) return EVERY_LANGUAGE;
     const known = (list: unknown) => locales.filter((l) => Array.isArray(list) && list.includes(l));
     return { app: known(data.app_languages), website: known(data.website_languages) };
@@ -117,7 +124,7 @@ export const shelterNames = cache(async (): Promise<ShelterNames> => {
  * working on (the same shape as adminEmailsOf(shelterId), #1949). Never reads the request. Per-field fallback as above.
  */
 export async function shelterNamesOf(shelterId: string): Promise<ShelterNames> {
-  const { data } = await createAdminClient({ shelterId }).from("shelters").select("display_name, short_name").eq("id", shelterId).maybeSingle();
+  const { data } = await shelterRow(shelterId);
   return namesFromRow(data as { display_name?: string | null; short_name?: string | null } | null);
 }
 
