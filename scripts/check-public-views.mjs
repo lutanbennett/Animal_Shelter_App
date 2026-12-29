@@ -26,10 +26,15 @@
 // public object is unreadable or writable, anon can read anything else, a
 // function the public site calls refuses anon, or anon can execute any
 // other function.
+//
+// With an access token for the project (CATALOGUE_TOKEN or SUPABASE_ACCESS_TOKEN) a refusal the database's own
+// grants already guarantee is not also tried over HTTP, except the first of each kind (see refuse() below). Without
+// one, every refusal is tried, as before (#sblog).
 
 import { loadEnv, parseEnvArg } from "./lib/env.mjs";
 import { classifyUnlistedView, probableCause } from "./lib/public-view-owner.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { anonGrants, readAnonGrants } from "./lib/anon-privileges.mjs";
 import { scriptShelterHeaders, requireShelter } from "./lib/shelter-env.mjs";
 
 const { name: envName } = parseEnvArg(process.argv.slice(2));
@@ -66,6 +71,38 @@ function report(ok, label, detail) {
   const line = `${ok ? "ok  " : "FAIL"}  ${label}${detail ? ` — ${detail}` : ""}${cause ? ` — ${cause}` : ""}`;
   console.log(line);
   if (!ok) failures.push(line);
+}
+
+// A thing anon must be refused. `granted` is the catalogue's answer: false means Postgres refuses it, so it is
+// reported without a request. Anything else makes the real request (`probe`). The first refusal of each kind is
+// requested anyway: it proves the anon key really is role anon, which the catalogue cannot.
+const grants = anonGrants(await readAnonGrants(url, env.CATALOGUE_TOKEN || env.SUPABASE_ACCESS_TOKEN));
+const triedKinds = new Set();
+async function refuse(kind, label, granted, probe) {
+  if (granted === false && triedKinds.has(kind)) return report(true, label, "no anon grant");
+  triedKinds.add(kind);
+  await probe();
+}
+
+// `path` is the query string. A GET that names columns is judged by the whole table's grant, which covers them.
+async function refuseMethod(table, method, path, body) {
+  const label = `${table}: anon ${method} is refused`;
+  await refuse(method === "GET" ? "read" : "write", label, grants.method(table, method), async () => {
+    const call = await fetch(`${url}/rest/v1/${table}${path}`, {
+      method,
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    report(!call.ok, label, `HTTP ${call.status}`);
+  });
+}
+
+async function refuseColumns(source, columns, label) {
+  const granted = columns.map((c) => grants.column(source, c));
+  await refuse("column", label, granted.every((g) => g === false) ? false : undefined, async () => {
+    const res = await fetch(`${url}/rest/v1/${source}?select=${columns.join(",")}&limit=1`, { headers });
+    report(!res.ok, label, `HTTP ${res.status}`);
+  });
 }
 
 // What anon may read. Each is granted SELECT to anon by a migration, and
@@ -145,13 +182,16 @@ for (const name of PUBLIC) {
     ["PATCH", JSON.stringify({ id: "00000000-0000-0000-0000-000000000000" })],
     ["DELETE", undefined],
   ]) {
-    const write = await fetch(`${url}/rest/v1/${name}?${noRow}`, {
-      method,
-      headers: { ...headers, "Content-Type": "application/json" },
-      body,
+    const label = `${name}: anon ${method} is refused`;
+    await refuse("write", label, grants.method(name, method), async () => {
+      const write = await fetch(`${url}/rest/v1/${name}?${noRow}`, {
+        method,
+        headers: { ...headers, "Content-Type": "application/json" },
+        body,
+      });
+      // 401/403 with 42501 is what we want; 2xx means the write was allowed.
+      report(!write.ok, label, `HTTP ${write.status}`);
     });
-    // 401/403 with 42501 is what we want; 2xx means the write was allowed.
-    report(!write.ok, `${name}: anon ${method} is refused`, `HTTP ${write.status}`);
   }
 }
 
@@ -163,8 +203,7 @@ for (const [source, column] of [
   ["site_content", "clinic_visit_estimate"],
   ["site_content", "id"],
 ]) {
-  const res = await fetch(`${url}/rest/v1/${source}?select=${column}&limit=1`, { headers });
-  report(!res.ok, `${source}.${column}: anon cannot read it`, `HTTP ${res.status}`);
+  await refuseColumns(source, [column], `${source}.${column}: anon cannot read it`);
 }
 
 // Every other table and view the Data API exposes must refuse anon, not
@@ -186,24 +225,26 @@ if (!root.ok) {
     if (!exposed.includes(name)) report(false, `${name}: listed as public but not exposed`);
   }
   for (const name of exposed.filter((n) => !PUBLIC.has(n))) {
-    const read = await fetch(`${url}/rest/v1/${name}?limit=1`, { headers });
-    if (read.ok && name.startsWith("public_")) {
-      // Live in the shared database but unlisted here. If another unmerged
-      // branch's migration created it, it is that branch's to list: say so
-      // loudly and do not fail this one. Anything else stays a FAIL.
-      const owner = classifyUnlistedView(name);
-      if (owner.kind === "foreign") {
-        console.log(
-          `WARN  ${name}: anon can SELECT but is not in PUBLIC_VIEWS. Created by an unmerged foreign branch (${owner.branches.join(", ")}); skipped here, that branch's own check must list it before it merges`,
-        );
-        continue;
+    await refuse("read", `${name}: anon SELECT is refused`, grants.method(name, "GET"), async () => {
+      const read = await fetch(`${url}/rest/v1/${name}?limit=1`, { headers });
+      if (read.ok && name.startsWith("public_")) {
+        // Live in the shared database but unlisted here. If another unmerged
+        // branch's migration created it, it is that branch's to list: say so
+        // loudly and do not fail this one. Anything else stays a FAIL.
+        const owner = classifyUnlistedView(name);
+        if (owner.kind === "foreign") {
+          console.log(
+            `WARN  ${name}: anon can SELECT but is not in PUBLIC_VIEWS. Created by an unmerged foreign branch (${owner.branches.join(", ")}); skipped here, that branch's own check must list it before it merges`,
+          );
+          return;
+        }
       }
-    }
-    report(
-      !read.ok,
-      `${name}: anon SELECT is refused`,
-      `HTTP ${read.status}${read.ok && name.startsWith("public_") ? " (a new public view? add it to PUBLIC_VIEWS)" : ""}`,
-    );
+      report(
+        !read.ok,
+        `${name}: anon SELECT is refused`,
+        `HTTP ${read.status}${read.ok && name.startsWith("public_") ? " (a new public view? add it to PUBLIC_VIEWS)" : ""}`,
+      );
+    });
   }
 
   // #pvws4: NO HEADER, NO ROWS. Every public_* view the Data API exposes (listed here or not, so a view nobody
@@ -251,24 +292,26 @@ if (!root.ok) {
     const args = allowed
       ? PUBLIC_FUNCTIONS[name]
       : Object.fromEntries(Object.keys(params).map((p) => [p, null]));
-    const call = await fetch(`${url}/rest/v1/rpc/${name}`, {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify(args),
+    await refuse(allowed ? name : "function", `${name}(): anon EXECUTE is refused`, allowed ? undefined : grants.fn(name), async () => {
+      const call = await fetch(`${url}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      const body = await call.text();
+      if (allowed) {
+        report(call.ok, `${name}(): anon can EXECUTE`, `HTTP ${call.status}`);
+        return;
+      }
+      let message = body;
+      try {
+        message = JSON.parse(body).message ?? body;
+      } catch {
+        // not JSON — keep the raw body
+      }
+      const refused = !call.ok && message === `permission denied for function ${name}`;
+      report(refused, `${name}(): anon EXECUTE is refused`, `HTTP ${call.status}${refused ? "" : `: ${message.slice(0, 120)}`}`);
     });
-    const body = await call.text();
-    if (allowed) {
-      report(call.ok, `${name}(): anon can EXECUTE`, `HTTP ${call.status}`);
-      continue;
-    }
-    let message = body;
-    try {
-      message = JSON.parse(body).message ?? body;
-    } catch {
-      // not JSON — keep the raw body
-    }
-    const refused = !call.ok && message === `permission denied for function ${name}`;
-    report(refused, `${name}(): anon EXECUTE is refused`, `HTTP ${call.status}${refused ? "" : `: ${message.slice(0, 120)}`}`);
   }
 }
 
@@ -278,8 +321,7 @@ if (!root.ok) {
 // grant that is missing; either way anon gets nothing, a 2xx is the leak).
 for (const name of ["residents", ...PUBLIC]) {
   for (const column of ["microchip_number", "microchip_implanted_on"]) {
-    const read = await fetch(`${url}/rest/v1/${name}?select=${column}&limit=1`, { headers });
-    report(!read.ok, `${name}.${column}: anon SELECT is refused`, `HTTP ${read.status}`);
+    await refuseColumns(name, [column], `${name}.${column}: anon SELECT is refused`);
   }
 }
 // What the public may know is that a chip exists (0117): a boolean on the
@@ -299,16 +341,10 @@ for (const name of ["residents", ...PUBLIC]) {
 // precisely because site_content is world-readable. Anon must be refused the
 // table outright, for a read and for a write.
 for (const [method, body] of [["GET"], ["POST", {}], ["PATCH", {}]]) {
-  const call = await fetch(`${url}/rest/v1/fixed_outgoings${method === "GET" ? "?select=label,monthly_amount&limit=1" : ""}`, {
-    method,
-    headers: { ...headers, "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  report(!call.ok, `fixed_outgoings: anon ${method} is refused`, `HTTP ${call.status}`);
+  await refuseMethod("fixed_outgoings", method, method === "GET" ? "?select=label,monthly_amount&limit=1" : "", body);
 }
 for (const name of PUBLIC) {
-  const read = await fetch(`${url}/rest/v1/${name}?select=monthly_amount&limit=1`, { headers });
-  report(!read.ok, `${name}.monthly_amount: no public object carries an amount column`, `HTTP ${read.status}`);
+  await refuseColumns(name, ["monthly_amount"], `${name}.monthly_amount: no public object carries an amount column`);
 }
 
 // The audit log (0121) holds whole before/after copies of resident, medical
@@ -316,12 +352,7 @@ for (const name of PUBLIC) {
 // API. Anon must be refused every method; staff, volunteer and doctor logins are
 // asserted in scripts/check-audit-log.mjs.
 for (const [method, body] of [["GET"], ["POST", {}], ["PATCH", {}], ["DELETE"]]) {
-  const call = await fetch(`${url}/rest/v1/audit_log${method === "GET" ? "?select=old_row,new_row&limit=1" : ""}`, {
-    method,
-    headers: { ...headers, "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  report(!call.ok, `audit_log: anon ${method} is refused`, `HTTP ${call.status}`);
+  await refuseMethod("audit_log", method, method === "GET" ? "?select=old_row,new_row&limit=1" : "", body);
 }
 
 // The social media library (0223). A meme can be made from a medical or sad photo, with a joke that needs context,
@@ -329,18 +360,12 @@ for (const [method, body] of [["GET"], ["POST", {}], ["PATCH", {}], ["DELETE"]])
 // tables, and no public view may carry a meme or a share column (a 2xx on a missing column would be the leak).
 for (const table of ["memes", "meme_residents", "social_shares", "reels", "reel_residents"]) {
   for (const [method, body] of [["GET"], ["POST", {}], ["PATCH", {}], ["DELETE"]]) {
-    const call = await fetch(`${url}/rest/v1/${table}${method === "GET" ? "?select=id&limit=1" : `?${noRow}`}`, {
-      method,
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    report(!call.ok, `${table}: anon ${method} is refused`, `HTTP ${call.status}`);
+    await refuseMethod(table, method, method === "GET" ? "?select=id&limit=1" : `?${noRow}`, body);
   }
 }
 for (const name of PUBLIC) {
   for (const column of ["caption_en", "post_url"]) {
-    const read = await fetch(`${url}/rest/v1/${name}?select=${column}&limit=1`, { headers });
-    report(!read.ok, `${name}.${column}: no public object carries a meme or share column`, `HTTP ${read.status}`);
+    await refuseColumns(name, [column], `${name}.${column}: no public object carries a meme or share column`);
   }
 }
 
@@ -356,12 +381,7 @@ for (const name of PUBLIC) {
     ["PATCH", `?${noRow}`, {}],
     ["DELETE", `?${noRow}`],
   ]) {
-    const call = await fetch(`${url}/rest/v1/${table}${path}`, {
-      method,
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    report(!call.ok, `${table}: anon ${method} is refused`, `HTTP ${call.status}`);
+    await refuseMethod(table, method, path, body);
   }
   const insert = await fetch(`${url}/rest/v1/${table}`, {
     method: "POST",
@@ -393,8 +413,7 @@ for (const name of PUBLIC) {
   report(!forged.ok && !(await forged.text()).includes("desexing_drive_not_open"), `${table}: anon cannot set status`, `HTTP ${forged.status}`);
 }
 for (const name of PUBLIC) {
-  const read = await fetch(`${url}/rest/v1/${name}?select=owner_name,owner_phone,owner_email&limit=1`, { headers });
-  report(!read.ok, `${name}.owner_*: no public object carries a sign-up person column`, `HTTP ${read.status}`);
+  await refuseColumns(name, ["owner_name", "owner_phone", "owner_email"], `${name}.owner_*: no public object carries a sign-up person column`);
 }
 
 // Animal reports (0372) hold a reporter's own contact. anon may INSERT named columns and nothing else. The insert is proven
@@ -408,12 +427,7 @@ for (const name of PUBLIC) {
     ["PATCH", `?${noRow}`, {}],
     ["DELETE", `?${noRow}`],
   ]) {
-    const call = await fetch(`${url}/rest/v1/${table}${path}`, {
-      method,
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    report(!call.ok, `${table}: anon ${method} is refused`, `HTTP ${call.status}`);
+    await refuseMethod(table, method, path, body);
   }
   const insert = await fetch(`${url}/rest/v1/${table}`, {
     method: "POST",

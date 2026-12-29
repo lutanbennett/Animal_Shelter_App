@@ -522,6 +522,9 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.TEST_SUPABASE_SERVICE_ROLE_KEY }}
       # The shelter the test project stands for; the check sends it as x-shelter-id (scripts/lib/shelter-env.mjs, #ujqr5).
       DEV_SHELTER_ID: ${{ vars.TEST_SHELTER_ID }}
+      # Lets the check read anon's grants once instead of being refused several hundred times a run (#sblog). Without it,
+      # or if it is refused, every refusal is tried over HTTP as before.
+      CATALOGUE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       # Full history so every origin/* branch is present: a public view created
       # by another unmerged branch is told apart from an unlisted one of ours by

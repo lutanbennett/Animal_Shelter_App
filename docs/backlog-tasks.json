@@ -3742,8 +3742,7 @@
   {
    "id": "t1",
    "text": "Find which checks cause the refused requests on test, and make them send far fewer without dropping any check",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-29"
   },
   {
    "id": "t2",
@@ -3774,8 +3773,7 @@
    "id": "t5",
    "text": "Measure again after a week. Done when a full month is on course to stay under 1 GB in each organisation",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "sblog.t1"
+   "since": "2026-12-28"
   }
  ],
  "almut": [
