@@ -1,6 +1,7 @@
 "use client";
 
-import { labelOr } from "@/lib/i18n/labels";
+import { projectFolderDriveName } from "@/lib/google/drive-names";
+import { folderDisplayName } from "../FolderGrid";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, Folder, FolderInput } from "lucide-react";
@@ -8,7 +9,6 @@ import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
-import { projectCategoryLabel } from "@/lib/i18n/enum-labels";
 import { PROJECT_CATEGORIES, type ProjectFolder } from "@/lib/projects/queries";
 import { moveProjectFolder } from "../actions";
 
@@ -66,7 +66,7 @@ function MoveFolderDialogBody({ folder, allFolders, onClose, onMoved }: MoveFold
       items.sort((a, b) =>
         depth === 0
           ? (categoryOrder.get(a.name) ?? 99) - (categoryOrder.get(b.name) ?? 99)
-          : a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+          : projectFolderDriveName(a.name, a.project_date).localeCompare(projectFolderDriveName(b.name, b.project_date), undefined, { sensitivity: "base" }),
       );
       for (const item of items) {
         const isSelf = item.id === folder.id;
@@ -123,9 +123,7 @@ function MoveFolderDialogBody({ folder, allFolders, onClose, onMoved }: MoveFold
                   {depth > 0 && <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0 opacity-60" />}
                   <Folder aria-hidden="true" className="h-4 w-4 shrink-0" />
                   <span className="truncate">
-                    {depth === 0
-                      ? projectCategoryLabel(t, item.name)
-                      : labelOr(item.labels, "name", locale, item.name)}
+                    {folderDisplayName(item, locale, t)}
                   </span>
                   {isCurrent && (
                     <span className={`ml-auto shrink-0 text-xs ${active ? "opacity-80" : "text-muted"}`}>

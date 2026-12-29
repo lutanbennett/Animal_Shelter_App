@@ -433,6 +433,14 @@ export function formatMonthYear(value: string, locale: Locale = "en") {
   return `${month} ${year}`;
 }
 
+/** A project's date as saved: a month and year when only the month is known (the stored 1st is never shown), else the day. */
+export function formatProjectDate(value: string, precision: "day" | "month", locale: Locale = "en") {
+  return precision === "month" ? formatMonthYear(value, locale) : formatDate(value, locale);
+}
+
+/** The same date for a machine (<time dateTime>, JSON-LD): YYYY-MM when only the month is known. */
+export const projectDateIso = (value: string, precision: "day" | "month") => (precision === "month" ? value.slice(0, 7) : value);
+
 /** A sum in any currency, with its symbol; whole amounts carry no decimals. */
 export function formatCurrency(amount: number, currency: string, locale: Locale = "en") {
   return money(amount, locale, currency, Number.isInteger(amount) ? 0 : 2, 2);

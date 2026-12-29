@@ -71,9 +71,11 @@ export function withoutCollision(name: string, taken: Iterable<string>): string 
 }
 
 /**
- * A project space's Drive folder name (#pjdat): `YYYY-MM-DD name` when it has a date, the name alone when not
- * (the twelve categories, and folders made before the date was asked). The slash rule is drive.ts's job.
+ * A project space's folder name (#pjdat, #pjmon), in Drive and on screen: `YYYY-MM name` when it has a date, the name
+ * alone when not (the twelve categories, and folders made before the date was asked). The day is never in the name, so
+ * a date known only to the month needs none invented. file_index (0663) builds the same string in SQL. The slash rule
+ * is drive.ts's job.
  */
 export function projectFolderDriveName(name: string, projectDate: string | null | undefined): string {
-  return projectDate ? `${projectDate} ${name.trim()}` : name;
+  return projectDate ? `${projectDate.slice(0, 7)} ${name.trim()}` : name;
 }

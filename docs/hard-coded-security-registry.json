@@ -1030,6 +1030,11 @@
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
       {
+        "migration": "0663_project_date_precision.sql",
+        "item": "grant to anon",
+        "reason": "0663 restates the public_projects grant to anon that 0600 already holds, only appending a project_date_precision column (day or month) to the view; nothing newly granted. There is no card for a visitor reading the public website. docs/decisions/2026-12-29-project-date-month.md"
+      },
+      {
         "migration": "0600_drop_th_columns.sql",
         "item": "function public.my_permissions definer",
         "reason": "Re-declared only to stop returning role.name_th, a column 0600 drops; the Thai name was already in role.labels. Cells, is_admin and who may call it are unchanged; it grants nothing. docs/decisions/2026-12-22-drop-th-columns.md"

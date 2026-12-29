@@ -151,7 +151,7 @@ export default async function WebsitePage({
       (async () => {
         const summary = await supabase
           .from("project_folder_summary")
-          .select("id, name, top_level_category, project_date, photo_count, thumbnail_drive_file_id")
+          .select("id, name, top_level_category, project_date, project_date_precision, photo_count, thumbnail_drive_file_id")
           .eq("is_public", true)
           .not("parent_folder_id", "is", null)
           .order("updated_at", { ascending: false })

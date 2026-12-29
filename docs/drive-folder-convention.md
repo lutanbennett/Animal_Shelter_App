@@ -14,7 +14,7 @@ Residents/<Name> (<code>)/
   Photos/<category>/<year>           the day is in the file name
   Medical/<year>/<MMDD>              blood tests and procedures together, by the day they happened
   Adoption updates/<yyyymmdd>
-Projects/<category>/…                the seeded categories keep their names (below)
+Projects/<category>/…                the seeded categories keep their names (below); a dated project is `YYYY-MM name`
   Events/<year>/<date title>         an event is a project: a start and a finish
   Community Outreach/<yyyy-mm>       outreach visits
 Finances/

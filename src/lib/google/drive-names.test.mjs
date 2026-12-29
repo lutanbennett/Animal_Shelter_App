@@ -36,6 +36,6 @@ test("collisions", () => {
 });
 
 test("a project folder is named from its date, or its name alone", () => {
-  assert.equal(projectFolderDriveName("Temple dogs", "2026-12-17"), "2026-12-17 Temple dogs");
+  assert.equal(projectFolderDriveName("Temple dogs", "2026-12-17"), "2026-12 Temple dogs");
   assert.equal(projectFolderDriveName("Rescues", null), "Rescues");
 });

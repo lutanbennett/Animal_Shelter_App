@@ -1,6 +1,6 @@
 "use client";
 
-import { labelIn, labelOr, labelValuesOf } from "@/lib/i18n/labels";
+import { labelIn, labelValuesOf } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
@@ -24,7 +24,7 @@ import type { TranslationRow } from "@/lib/translations/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { projectCategoryLabel } from "@/lib/i18n/enum-labels";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatProjectDate } from "@/lib/format";
 import type { ProjectFolder, ProjectFolderPath, ProjectPhoto } from "@/lib/projects/queries";
 import {
   deleteProjectFolder,
@@ -34,7 +34,7 @@ import {
 import { FolderGrid, folderDisplayName } from "../FolderGrid";
 import { MoveFolderDialog } from "./MoveFolderDialog";
 import { PhotoSection } from "./PhotoSection";
-import { DateInput } from "@/components/DateInput";
+import { ProjectDateInput } from "../ProjectDateInput";
 
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -53,7 +53,7 @@ function Breadcrumb({ path }: { path: ProjectFolderPath }) {
           <Link href={`/projects/${crumb.id}`} className="hover:text-foreground hover:underline">
             {i === 0
               ? projectCategoryLabel(t, crumb.name)
-              : labelOr(crumb.labels, "name", locale, crumb.name)}
+              : folderDisplayName(crumb, locale, t)}
           </Link>
         </span>
       ))}
@@ -204,7 +204,7 @@ export function FolderView({
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
                 <span className="flex items-center gap-1">
                   <CalendarDays aria-hidden="true" className="h-4 w-4" />
-                  {folder.project_date ? formatDate(folder.project_date, locale) : info.noDate}
+                  {folder.project_date ? formatProjectDate(folder.project_date, folder.project_date_precision, locale) : info.noDate}
                 </span>
                 <span className="flex items-center gap-1">
                   <MapPin aria-hidden="true" className="h-4 w-4" />
@@ -275,10 +275,7 @@ export function FolderView({
                     <textarea name="summary" defaultValue={folder.summary ?? ""} rows={5} className={inputClass} />
                     <span className="font-normal">{info.summaryHint}</span>
                   </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-                    {info.date}
-                    <DateInput name="projectDate" required defaultValue={folder.project_date ?? ""} className={inputClass} />
-                  </label>
+                  <ProjectDateInput defaultDate={folder.project_date} defaultPrecision={folder.project_date_precision} className={inputClass} />
                   <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                     {info.location}
                     <input name="location" defaultValue={folder.location ?? ""} maxLength={200} className={inputClass} />
@@ -335,11 +332,7 @@ export function FolderView({
 
             {parent && (
               <Link href={`/projects/${parent.id}`} className="inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground md:min-h-0">
-                {t.projects.backToParent(
-                  path.length === 2
-                    ? projectCategoryLabel(t, parent.name)
-                    : labelOr(parent.labels, "name", locale, parent.name),
-                )}
+                {t.projects.backToParent(folderDisplayName(parent, locale, t))}
               </Link>
             )}
           </aside>
