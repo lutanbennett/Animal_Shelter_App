@@ -21,5 +21,25 @@ export const WORKER_WRITER_STALE_HOURS = 3;
 export const DAILY_WORKER_WRITERS: readonly string[] = ["merch-supplier-emails", "report-photo-retention", "staged-orphan-sweep", "drive-links", "storage-recount"];
 /** One failed run is a blip (a slow answer, a deploy); this many in a row is a fault. */
 export const WORKER_WRITER_RED_AFTER = 2;
+/** A job that has not really run for this long is being skipped, however often it is meant to run (#stkjb t3). */
+export const WORKER_WRITER_OVERDUE_HOURS = 48;
+
+/**
+ * What is wrong with a Worker writer, from its newest recorded run (undefined: it has none). A tick where the job stands
+ * aside records nothing (worker/writer-runs.mjs), so a job skipped every time shows only as an old row or no row at all.
+ * No row has no age to measure, so it is "overdue" at once.
+ */
+export function writerProblem(
+  name: string,
+  row: { last_outcome: string; last_ran_at: string; fail_runs: number } | undefined,
+  now: number,
+): "overdue" | "failed" | "stale" | null {
+  if (!row) return "overdue";
+  if (row.last_outcome === "failed" && row.fail_runs >= WORKER_WRITER_RED_AFTER) return "failed";
+  const hours = (now - Date.parse(row.last_ran_at)) / 3_600_000;
+  if (hours > WORKER_WRITER_OVERDUE_HOURS) return "overdue";
+  return hours > (DAILY_WORKER_WRITERS.includes(name) ? CRON_STALE_HOURS : WORKER_WRITER_STALE_HOURS) ? "stale" : null;
+}
+
 /** One missed night is not an incident; two is. */
 export const CRON_STALE_HOURS = 48;

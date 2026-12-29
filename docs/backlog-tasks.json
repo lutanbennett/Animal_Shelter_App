@@ -2727,7 +2727,7 @@
   {
    "id": "t3",
    "text": "Show a warning on System status when a job has been skipped for more than two days, so this can't go unnoticed again",
-   "state": "buildable",
+   "done": "2026-12-29",
    "since": "2026-12-28",
    "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
   }

@@ -11,7 +11,7 @@ import { type UpsFacts, askPiAboutUps, judgeUps, notOnPi, readNutVars, unreadabl
 import { sharedFeedFetch } from "./pi-feed";
 import { shelterTag } from "./health-feed";
 import { askPiAboutJob, BACKUP_SPEC, BACKUP_STATUS_NAME, CLONE_SPEC, MIRROR_DEST_DEFAULT, MIRROR_SPEC, type PiJobFacts, type PiJobJudgement, SPARE_CLONE_STATUS_DEFAULT, notOnPi as piJobNotOnPi, readPiJob } from "./pi-jobs";
-import { CRON_STALE_HOURS, DAILY_WORKER_WRITERS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, WORKER_WRITER_RED_AFTER, WORKER_WRITER_STALE_HOURS } from "./scheduled-jobs";
+import { CRON_STALE_HOURS, EXPECTED_CRON_JOBS, EXPECTED_WORKER_WRITERS, writerProblem } from "./scheduled-jobs";
 import { type CheckOutcome, type CheckResult, cached, runCheck } from "./run";
 import { type CredentialFacts, checkCredentialExpiry } from "./credentials";
 import { dumpTime } from "../../../scripts/lib/backup-prune.mjs";
@@ -478,7 +478,7 @@ export async function checkCredentials(): Promise<CheckOutcome<CredentialFacts>>
 
 export type CronJobFact = {
   name: string;
-  problem: "missing" | "inactive" | "failed" | "neverRun" | "stale" | null;
+  problem: "missing" | "inactive" | "failed" | "neverRun" | "stale" | "overdue" | null;
   lastRanAt: string | null;
   /** pg_cron's return message for the last run (for the purge, its select result); null if it never ran. */
   lastMessage: string | null;
@@ -531,17 +531,7 @@ export async function checkCronJobs(): Promise<CheckOutcome<CronJobsFacts>> {
   // not configured must not stay red for ever. A run that reported `skipped` (deliberately not configured) is healthy.
   for (const name of EXPECTED_WORKER_WRITERS) {
     const r = writerRows.find((x) => x.job === name);
-    const base = { name, lastRanAt: r?.last_ran_at ?? null, lastMessage: r?.last_detail ?? null };
-    if (!r) {
-      jobs.push({ ...base, problem: "neverRun" });
-      continue;
-    }
-    if (r.last_outcome === "failed" && r.fail_runs >= WORKER_WRITER_RED_AFTER) {
-      jobs.push({ ...base, problem: "failed" });
-      continue;
-    }
-    const age = Date.now() - Date.parse(r.last_ran_at);
-    jobs.push({ ...base, problem: age > (DAILY_WORKER_WRITERS.includes(name) ? CRON_STALE_HOURS : WORKER_WRITER_STALE_HOURS) * 3_600_000 ? "stale" : null });
+    jobs.push({ name, lastRanAt: r?.last_ran_at ?? null, lastMessage: r?.last_detail ?? null, problem: writerProblem(name, r, Date.now()) });
   }
   const facts = { jobs };
   const red = jobs.filter((j) => j.problem === "missing" || j.problem === "inactive" || j.problem === "failed");
