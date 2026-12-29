@@ -99,7 +99,7 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         </Suspense>
         {shelterId && (
           <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
-            <Recipients shelterId={shelterId} />
+            <Recipients shelterId={shelterId} isAdmin={perms?.isAdmin === true} />
           </Suspense>
         )}
       </section>
@@ -133,8 +133,8 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
 }
 
 /** #almut: who the alerts above are mailed to. The page's gate is Admin only, and so is the save. */
-async function Recipients({ shelterId }: { shelterId: string }) {
-  return <AlertRecipients people={await adminAlertPeople(shelterId)} save={saveAdminAlertMail} canChange />;
+async function Recipients({ shelterId, isAdmin }: { shelterId: string; isAdmin: boolean }) {
+  return <AlertRecipients people={await adminAlertPeople(shelterId)} save={saveAdminAlertMail} canChange={isAdmin} />;
 }
 
 async function CalendarChanges({ t, locale, canVisits = false }: { t: T; locale: Locale; canVisits?: boolean }) {
