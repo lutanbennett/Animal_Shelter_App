@@ -129,7 +129,7 @@ Manual verification by: n/a: the manual list is empty; screenshots were looked a
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: at PR creation
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Checklist pasted into the PR — n/a: the plan is committed on this branch and shows in the PR diff
+- [ ] Handed to the production release manager — pending: the release manager reads this plan at release
 
 Result: pass
