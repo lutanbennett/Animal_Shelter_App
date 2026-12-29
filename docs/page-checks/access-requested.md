@@ -74,3 +74,5 @@ requester, that's a backend problem"*.
 failed request says so instead of claiming it was logged (wording ours). Driven on dev with a disposable login holding no role:
 no row before, one pending row after three loads; once declined, the page says it was not approved and the row stays declined.
 Not driven: the ended-access wording (unchanged) and the failed-write wording.
+
+Then, on refusals: *"Add ask again - limit of three times per day"*, *"per email address"*. Built.

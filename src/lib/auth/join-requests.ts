@@ -1,3 +1,4 @@
+import { todayIso } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -74,4 +75,45 @@ export async function recordJoinRequest(userId: string, shelterId: string | null
     .upsert({ user_id: userId, shelter_id: shelterId }, { onConflict: "user_id,shelter_id", ignoreDuplicates: true });
   if (error) console.error("join-requests.recordJoinRequest", error.message);
   return !error;
+}
+
+/** Ask again, after a refusal: this many a day for one email address (Lutan, 2026-12-29). */
+export const ASK_AGAIN_PER_DAY = 3;
+
+/**
+ * The count lives on the login's app_metadata (one login per email address), which only the service role can write, so it
+ * needs no column. The day is the shelter's day.
+ */
+async function askAgainToday(userId: string): Promise<{ day: string; count: number } | null> {
+  const { data, error } = await createAdminClient().auth.admin.getUserById(userId);
+  if (error || !data.user) return null;
+  const day = todayIso();
+  const held = data.user.app_metadata?.access_asks as { day?: unknown; count?: unknown } | undefined;
+  return { day, count: held?.day === day && typeof held.count === "number" ? held.count : 0 };
+}
+
+export async function askAgainLeft(userId: string): Promise<number> {
+  const today = await askAgainToday(userId);
+  return today ? Math.max(0, ASK_AGAIN_PER_DAY - today.count) : 0;
+}
+
+/** Reopen this login's declined request here. "limit" when today's are used up; a request that is not declined is untouched. */
+export async function reopenJoinRequest(userId: string, shelterId: string): Promise<"ok" | "limit" | "failed"> {
+  const today = await askAgainToday(userId);
+  if (!today) return "failed";
+  if (today.count >= ASK_AGAIN_PER_DAY) return "limit";
+  const admin = createAdminClient();
+  // Counted first: a count that could not be written must not give a free ask.
+  const counted = await admin.auth.admin.updateUserById(userId, {
+    app_metadata: { access_asks: { day: today.day, count: today.count + 1 } },
+  });
+  if (counted.error) return "failed";
+  const { error } = await admin
+    .from("shelter_access_requests")
+    .update({ declined_at: null, declined_by: null, requested_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("shelter_id", shelterId)
+    .not("declined_at", "is", null);
+  if (error) console.error("join-requests.reopenJoinRequest", error.message);
+  return error ? "failed" : "ok";
 }

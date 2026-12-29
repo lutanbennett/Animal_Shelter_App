@@ -9865,6 +9865,9 @@ const en = {
     /** The request could not be written, so the page must not say it was. */
     failedTitle: "Your request was not logged",
     failedBody: "Something went wrong. Reload this page to try again, or contact your shelter administrator.",
+    askAgain: "Ask again",
+    asking: "Asking...",
+    askLimit: "You have asked three times today. Please try again tomorrow, or contact your shelter administrator.",
     signedInAs: (email: string) => `Signed in as ${email}`,
   },
 

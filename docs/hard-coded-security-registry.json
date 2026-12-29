@@ -169,7 +169,7 @@
   "serviceRoleSites": [
     {
       "file": "src/lib/auth/join-requests.ts",
-      "for": "Second-shelter join requests (#rqoth t3): reads shelter_access_requests (0567), which no client role holds a grant on, for the acting shelter and for the signed-in login own row; /access-requested writes that login own pending row on arrival.",
+      "for": "Second-shelter join requests (#rqoth t3): reads shelter_access_requests (0567), which no client role holds a grant on, for the acting shelter and for the signed-in login own row; /access-requested writes that login own pending row on arrival, reopens it on Ask again, and counts those in the login app_metadata.",
       "guard": "Listing is called only from the Security page, after requireAdminUser() and the authenticator step, and names the acting shelter. The own-row read and write take the signed-in user id from auth.getUser() and the shelter from the server, never the browser; the page writes only where the login holds no role at that shelter. Grants nothing: an administrator must still approve."
     },
     {

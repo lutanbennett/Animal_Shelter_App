@@ -397,7 +397,7 @@ const manual: Manual = {
           title: "Asking to join another shelter",
           path: "Sign-in page",
           intro:
-            "If you already have a login at one shelter and also work at another, you do not need a second account. Open the other shelter’s sign-in page, and sign in as you always do. Signing in there logs your request to join. Nothing changes at your first shelter. If an admin denies the request, it is not sent again by signing in.",
+            "If you already have a login at one shelter and also work at another, you do not need a second account. Open the other shelter’s sign-in page, and sign in as you always do. Signing in there logs your request to join. Nothing changes at your first shelter. If an admin denies the request, signing in again does not send it: press Ask again on that page (up to three times a day).",
           steps: [
             "Open the sign-in page of the shelter you want to join and sign in.",
             "The page thanks you and says your request has been logged. There is nothing to press.",

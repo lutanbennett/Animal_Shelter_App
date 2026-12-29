@@ -11,7 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { SignOutButton } from "../login/SignOutButton";
-import { ownJoinRequestState, recordJoinRequest } from "@/lib/auth/join-requests";
+import { AskAgain } from "./AskAgain";
+import { askAgainLeft, ownJoinRequestState, recordJoinRequest } from "@/lib/auth/join-requests";
 import { forgetWaitingAccessRequests } from "@/lib/status/access-requests";
 import { ADOPTER_PATH, loadAdopterScope } from "@/lib/adopter/scope";
 
@@ -25,7 +26,7 @@ export const metadata: Metadata = { robots: { index: false } };
  * used to claim the login was already on the Security list, which stopped being true with CR-02 (2026-12-25), and the
  * only thing that asked was a button under that claim. The words do not explain how the request travels.
  *
- * A login whose role here was archived is not a new request, and a declined one is not reopened. An adopter is not asking
+ * A login whose role here was archived is not a new request, and a declined one is reopened only by pressing Ask again (three a day). An adopter is not asking
  * to be staff and is sent to its own page. What the login holds comes from `my_shelters()`, about `auth.uid()` only.
  */
 export default async function AccessRequestedPage() {
@@ -55,6 +56,7 @@ export default async function AccessRequestedPage() {
     asked = "pending";
     forgetWaitingAccessRequests();
   }
+  const left = asked === "declined" ? await askAgainLeft(user.id) : 0;
   const { title, body } = here
     ? { title: a.withdrawnTitle, body: a.withdrawnBody(shelterEmail) }
     : asked === "pending"
@@ -77,6 +79,12 @@ export default async function AccessRequestedPage() {
           <p className="text-center text-sm text-muted">{body}</p>
           {user.email && <p className="text-center text-sm text-muted">{a.signedInAs(user.email)}</p>}
         </div>
+        {asked === "declined" &&
+          (left > 0 ? (
+            <AskAgain label={a.askAgain} sending={a.asking} failed={a.failedBody} />
+          ) : (
+            <p className="text-center text-sm text-muted">{a.askLimit}</p>
+          ))}
         {shelterEmail && (
           <p className="text-center text-sm">
             <a href={`mailto:${shelterEmail}`} className="font-medium text-primary hover:underline">
