@@ -18,7 +18,7 @@ import { EARLY_SUBMIT_GUARD } from "@/lib/early-submit-guard";
 import { PhotoStorageProvider } from "@/components/PhotoStorage";
 import { photoStorage } from "@/lib/google/photo-storage";
 import { loadPermissions } from "@/lib/permissions/load";
-import { shelterNames, shelterRegionOfRequest } from "@/lib/shelter-settings";
+import { shelterLanguagesOfRequest, shelterNames, shelterRegionOfRequest } from "@/lib/shelter-settings";
 import { proseRegion } from "@/lib/i18n/shelter-prose";
 import { HoldingBanner } from "./HoldingBanner";
 import { RecentVisitRecorder } from "./RecentVisitRecorder";
@@ -98,7 +98,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Independent reads, started together (each is cached per request, so getT() on the page shares them).
-  const [locale, units, names, regionRead] = await Promise.all([getLocale(), loadUnitList(), shelterNames(), shelterRegionOfRequest()]);
+  const [locale, units, names, regionRead, languages] = await Promise.all([getLocale(), loadUnitList(), shelterNames(), shelterRegionOfRequest(), shelterLanguagesOfRequest()]);
   const region = proseRegion(regionRead);
   // The person's colour theme, from their own user_metadata, rendered into
   // the HTML so the first paint is already theirs (src/lib/theme/themes.ts).
@@ -125,7 +125,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: EARLY_SUBMIT_GUARD }} />
         <HydrationMark />
-        <I18nProvider locale={locale} units={units} shelterNames={names} region={region}>
+        <I18nProvider locale={locale} units={units} shelterNames={names} region={region} languages={languages}>
           <ConfirmProvider>
           <PhotoStorageProvider usable={storageUsable} holding={storageHolding} canConnect={canConnectStorage}>
           {/* Signed-in pages only, never the public website (#pirdo). */}

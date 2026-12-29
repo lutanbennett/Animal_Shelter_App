@@ -25,7 +25,7 @@ export async function LockedLanding() {
   return (
     <main data-public-site className="flex flex-1 items-center justify-center bg-background px-4 py-12">
       <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
-        <LanguageSwitcher />
+        <LanguageSwitcher place="website" />
         <PuppyConstruction className="w-64 max-w-full" />
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold text-foreground">{t.header.appName}</h1>

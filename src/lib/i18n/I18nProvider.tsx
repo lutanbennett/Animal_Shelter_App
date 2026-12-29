@@ -2,14 +2,17 @@
 
 import { createContext, use, useContext, useMemo, type ReactNode } from "react";
 import type { Dictionary } from "./dictionaries/en";
-import type { Locale } from "./locales";
+import { locales, type Locale } from "./locales";
+import type { ShelterLanguageLists } from "@/lib/shelter-settings";
 import { getDictionary } from "./get-dictionary";
 import { unitNameMap, type UnitRow } from "@/lib/unit-list";
 import { fillShelterNames, THAI_PROSE, type ProseRegion } from "./shelter-prose";
 import { SHELTER_TIME_ZONE } from "@/lib/format";
 import { DEFAULT_SHELTER_NAMES, type ShelterNames } from "@/lib/shelter-names-default";
 
-type I18nContextValue = { locale: Locale; t: Dictionary; units: UnitRow[]; shelterNames: ShelterNames; region: ProseRegion };
+type I18nContextValue = { locale: Locale; t: Dictionary; units: UnitRow[]; shelterNames: ShelterNames; region: ProseRegion; languages: ShelterLanguageLists };
+
+const ALL_LANGUAGES: ShelterLanguageLists = { app: [...locales], website: [...locales] };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
@@ -49,6 +52,7 @@ export function I18nProvider({
   units,
   shelterNames = DEFAULT_SHELTER_NAMES,
   region = THAI_PROSE,
+  languages = ALL_LANGUAGES,
   children,
 }: {
   locale: Locale;
@@ -58,6 +62,8 @@ export function I18nProvider({
   units: UnitRow[];
   /** The shelter's tax name, rate and currency (plain values, so they cross the boundary): the words fill through {tax} and {money}, and money forms read `region.currencyCode`. */
   region?: ProseRegion;
+  /** Which language buttons this shelter's app and website draw (0658). */
+  languages?: ShelterLanguageLists;
   children: ReactNode;
 }) {
   const dictionary = use(loadDictionary(locale));
@@ -67,8 +73,8 @@ export function I18nProvider({
     const names = { displayName, shortName };
     const named = fillShelterNames(dictionary, names, { taxName, taxRate, currencyCode });
     const t = { ...named, enums: { ...named.enums, unitNames: unitNameMap(units, locale) } };
-    return { locale, t, units, shelterNames: names, region: { taxName, taxRate, currencyCode, timeZone } };
-  }, [locale, dictionary, units, displayName, shortName, taxName, taxRate, currencyCode, timeZone]);
+    return { locale, t, units, shelterNames: names, region: { taxName, taxRate, currencyCode, timeZone }, languages };
+  }, [languages, locale, dictionary, units, displayName, shortName, taxName, taxRate, currencyCode, timeZone]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

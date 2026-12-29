@@ -9,6 +9,7 @@ import { hasTwoStep } from "@/lib/auth/two-step";
 import { isProductAdmin } from "@/lib/auth/product-admin";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { defaultLocale, locales } from "@/lib/i18n/locales";
 import { createClient } from "@/lib/supabase/server";
 import { createAuthLogin, deleteAuthLogin } from "@/lib/platform/create-login";
 import { sampleContent } from "../../../scripts/lib/trial-sample-content.mjs";
@@ -655,6 +656,26 @@ export async function setShelterRegion(
     if (error) {
       const msg = shelterError(e, error.code, e.badRegion, e.badRegion, "saving the country, tax and currency");
       return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setRegion", error, t.common);
+    }
+    revalidatePath("/platform");
+    return { ok: true };
+  });
+}
+
+/** A shelter's two language lists (0658): which buttons its app and its website draw. */
+export async function setShelterLanguages(shelterId: string, app: string[], website: string[], requestId: string | null): Promise<ActionResult> {
+  const { t } = await getT();
+  const e = t.admin.productAdmin.errors;
+  const supabase = await createClient();
+  return runWriteAction("productAdmin.setShelterLanguages", write(t), { id: requestId, action: "productAdmin.setShelterLanguages", db: supabase }, async () => {
+    if (!(await isProductAdmin())) return { ok: false, error: e.notProductAdmin };
+    if (!(await hasTwoStep())) return { ok: false, error: e.needsTwoStep };
+    if (!UUID.test(shelterId)) return { ok: false, error: e.badHost };
+    const known = (list: string[]) => locales.filter((l) => l === defaultLocale || list.includes(l));
+    const { error } = await supabase.rpc("product_admin_set_shelter_languages", { p_shelter: shelterId, p_app: known(app), p_website: known(website) });
+    if (error) {
+      const msg = shelterError(e, error.code, e.badHost, e.badHost, "saving the languages");
+      return msg ? { ok: false, error: msg } : databaseFailure("productAdmin.setShelterLanguages", error, t.common);
     }
     revalidatePath("/platform");
     return { ok: true };

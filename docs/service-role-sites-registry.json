@@ -677,6 +677,11 @@
       "reason": "shelterRegionOfRequest(): reads country, tax, currency and zone of the acting shelter row, .eq(id, actingShelterId()), once per request for the words and money on a page (#regst t2, t3); shelters is a tenant table no login can read, so the service role is the only reader. No shelter answers the Thai values."
     },
     {
+      "id": "src/lib/shelter-settings.ts#actingShelterKey#3",
+      "classification": "filtered",
+      "reason": "shelterLanguagesOfRequest(): reads app_languages and website_languages of the acting shelter row, .eq(id, actingShelterId()), to draw its language buttons, signed out included (#lngav); shelters is a tenant table no login can read. No shelter offers every language."
+    },
+    {
       "id": "src/lib/auth/shelter-sign-in-providers.ts#shelterSignInChoice",
       "classification": "filtered",
       "reason": "Reads sign_in_providers of the acting shelter row, .eq(id, actingShelterId()), for the signed-out login page (#prvpk); shelters is a tenant table no login can read, so the service role is the only reader."

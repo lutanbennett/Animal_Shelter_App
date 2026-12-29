@@ -13,6 +13,7 @@ import { Health } from "../admin/status/health-tiles";
 import { Alerts } from "../admin/status/alert-tile";
 import { ShelterHealthCards } from "./ShelterHealthCards";
 import type { RegionRow, CountryRow } from "./RegionForm";
+import type { LanguagesRow } from "./LanguagesForm";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow, type StorageRow } from "./ProductAdminPanel";
 
 /**
@@ -46,7 +47,7 @@ export default async function PlatformPage() {
     );
   }
 
-  const [shelters, people, twoStep, database, enquiries, mine, storage, regions, countries, paid] = await Promise.all([
+  const [shelters, people, twoStep, database, enquiries, mine, storage, regions, countries, paid, languages] = await Promise.all([
     supabase.rpc("product_admin_shelters"),
     supabase.rpc("product_admin_people"),
     hasTwoStep(),
@@ -63,9 +64,10 @@ export default async function PlatformPage() {
     supabase.rpc("product_admin_countries"),
     // #pdunt: the paid-until date per shelter (0641). Empty for anyone but a product administrator; it decides nothing.
     supabase.rpc("product_admin_shelter_paid_until"),
+    supabase.rpc("product_admin_shelter_languages"),
   ]);
   // A failed read must not draw an empty console (CR-30).
-  for (const r of [enquiries, shelters, mine, storage, regions, countries, people, paid]) if (r.error) throw new Error(r.error.message);
+  for (const r of [enquiries, shelters, mine, storage, regions, countries, people, paid, languages]) if (r.error) throw new Error(r.error.message);
 
   const paidUntil = new Map(((paid.data ?? []) as { shelter_id: string; paid_until: string }[]).map((r) => [r.shelter_id, r.paid_until]));
 
@@ -86,6 +88,7 @@ export default async function PlatformPage() {
         shelters={((shelters.data ?? []) as ShelterRow[]).map((s) => ({ ...s, paid_until: paidUntil.get(s.id) ?? null }))}
         regions={(regions.data ?? []) as RegionRow[]}
         countries={(countries.data ?? []) as CountryRow[]}
+        languages={(languages.data ?? []) as LanguagesRow[]}
         storage={(storage.data ?? []) as StorageRow[]}
         people={((people.data ?? []) as { kind: string; shelter_id: string | null; user_id: string; email: string | null }[]).map(
           (p): PersonRow => ({ kind: p.kind, shelterId: p.shelter_id, userId: p.user_id, email: p.email }),
