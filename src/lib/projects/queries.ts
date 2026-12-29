@@ -1,5 +1,6 @@
 import { type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { projectFolderDriveName } from "@/lib/google/drive-names";
 
 /**
  * The twelve fixed categories under /Projects/, in the order the shelter
@@ -33,6 +34,8 @@ export type ProjectFolder = {
   labels: Labels;
   summary: string | null;
   project_date: string | null;
+  /** 'month' when only the month and year are known; project_date then holds the 1st (0663). */
+  project_date_precision: "day" | "month";
   location: string | null;
   is_public: boolean;
   cover_attachment_id: string | null;
@@ -55,10 +58,10 @@ export type ProjectPhoto = {
 };
 
 /** A folder's ancestors root-first, then itself — the breadcrumb. */
-export type ProjectFolderPath = Pick<ProjectFolder, "id" | "name" | "labels">[];
+export type ProjectFolderPath = Pick<ProjectFolder, "id" | "name" | "labels" | "parent_folder_id" | "project_date">[];
 
 const SUMMARY_COLUMNS =
-  "id, parent_folder_id, top_level_category, name, labels, summary, project_date, location, is_public, cover_attachment_id, drive_folder_id, created_at, updated_at, child_count, photo_count, thumbnail_drive_file_id";
+  "id, parent_folder_id, top_level_category, name, labels, summary, project_date, project_date_precision, location, is_public, cover_attachment_id, drive_folder_id, created_at, updated_at, child_count, photo_count, thumbnail_drive_file_id";
 
 /** The category rows, in the shelter's order. */
 export async function loadProjectCategories(
@@ -119,7 +122,7 @@ export async function loadProjectPhotos(
   return { photos: data ?? [], error: error?.message ?? null };
 }
 
-type PathRow = { id: string; name: string; labels: Labels; parent_folder_id: string | null };
+type PathRow = { id: string; name: string; labels: Labels; parent_folder_id: string | null; project_date: string | null };
 
 /**
  * Walks up from a folder to its category, one query per level. Trees are
@@ -136,13 +139,13 @@ export async function loadProjectFolderPath(
   for (let depth = 0; cursor && depth < 32; depth += 1) {
     const result: { data: PathRow[] | null } = await supabase
       .from("project_folders")
-      .select("id, name, labels, parent_folder_id")
+      .select("id, name, labels, parent_folder_id, project_date")
       .eq("id", cursor)
       .limit(1)
       .returns<PathRow[]>();
     const row = result.data?.[0];
     if (!row) break;
-    path.unshift({ id: row.id, name: row.name, labels: row.labels });
+    path.unshift({ id: row.id, name: row.name, labels: row.labels, parent_folder_id: row.parent_folder_id, project_date: row.project_date });
     cursor = row.parent_folder_id;
   }
   return path;
@@ -166,14 +169,15 @@ export async function loadAllProjectFolders(
 
 /** "Events / 2026 Fun Run / Day 1" — a folder's path as text. */
 export function projectFolderPathLabel(
-  all: Pick<ProjectFolder, "id" | "name" | "parent_folder_id">[],
+  all: Pick<ProjectFolder, "id" | "name" | "parent_folder_id" | "project_date">[],
   id: string,
 ): string[] {
   const byId = new Map(all.map((f) => [f.id, f]));
   const names: string[] = [];
   let cursor = byId.get(id);
   for (let depth = 0; cursor && depth < 32; depth += 1) {
-    names.unshift(cursor.name);
+    // A category keeps its plain name; anything under it starts with its month, as in Drive.
+    names.unshift(cursor.parent_folder_id ? projectFolderDriveName(cursor.name, cursor.project_date) : cursor.name);
     cursor = cursor.parent_folder_id ? byId.get(cursor.parent_folder_id) : undefined;
   }
   return names;

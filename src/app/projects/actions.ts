@@ -62,12 +62,18 @@ function revalidateFolder(folderId: string | null, parentId: string | null) {
   if (parentId) revalidatePath(`/projects/${parentId}`);
 }
 
-/** The submitted project date as YYYY-MM-DD, or null when missing or not a real day. */
-function readProjectDate(formData: FormData): string | null {
+/** The submitted date: a full day, or a month and year (stored as the 1st, 0663). Null when missing or not real. */
+function readProjectDate(formData: FormData): { date: string; precision: "day" | "month" } | null {
+  if (str(formData, "projectDatePrecision") === "month") {
+    const month = Number(str(formData, "projectMonth"));
+    const year = Number(str(formData, "projectYear"));
+    if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(year) || year < 1900 || year > 2100) return null;
+    return { date: `${year}-${String(month).padStart(2, "0")}-01`, precision: "month" };
+  }
   const value = str(formData, "projectDate");
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const day = new Date(value);
-  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) ? value : null;
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value) ? { date: value, precision: "day" } : null;
 }
 
 /** The folder's stored labels, read first so saving the Thai name keeps every other language. */
@@ -103,7 +109,8 @@ export async function createProjectFolder(
         top_level_category: "Miscellaneous",
         parent_folder_id: parentId,
         name,
-        project_date: projectDate,
+        project_date: projectDate.date,
+        project_date_precision: projectDate.precision,
         labels: withLabelValues(null, "name", labelValuesFromForm(formData, "name")),
         created_by: user?.id ?? null,
       })
@@ -176,7 +183,8 @@ export async function updateProjectFolderInfo(
       .update({
         labels: withLabelValues(current, "name", labelValuesFromForm(formData, "name")),
         summary: str(formData, "summary"),
-        project_date: projectDate,
+        project_date: projectDate.date,
+        project_date_precision: projectDate.precision,
         location: str(formData, "location"),
         ...(canPublish ? { is_public: formData.get("isPublic") === "on" } : {}),
       })
@@ -190,7 +198,7 @@ export async function updateProjectFolderInfo(
 
     // The Drive folder is named from the date, so a changed date renames it.
     const driveWarning =
-      before?.project_date === projectDate ? null : await syncProjectFolderRename(supabase, t, folderId);
+      before?.project_date === projectDate.date ? null : await syncProjectFolderRename(supabase, t, folderId);
     revalidateFolder(folderId, row.parent_folder_id);
     return { ok: true, driveWarning };
   });

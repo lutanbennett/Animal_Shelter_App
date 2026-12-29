@@ -3826,7 +3826,7 @@
   {
    "id": "t1",
    "text": "Let a project's date be just a month and year, and start the folder name with it, the same way in Google Drive, on the Files page and in Projects",
-   "state": "buildable",
+   "done": "2026-12-29",
    "since": "2026-12-29",
    "detail": "A full day already saved must not be lost; only the name drops it. The public Our work page shows project_date too, so a month-only date must not appear there as the 1st."
   },
@@ -3835,7 +3835,6 @@
    "text": "Give the two older projects their dates (Doi Suthep October 2022, Sanpakwan caged dogs 3 August 2026) and rename all three folders. Take \"October 2022\" out of the Doi Suthep name, as the front of the name will say it",
    "state": "buildable",
    "since": "2026-12-29",
-   "blockedBy": "pjmon.t1",
    "detail": "Sanpakwan's date is Lutan's, 2026-12-29, and matches the photo file names (20260803)."
   }
  ],

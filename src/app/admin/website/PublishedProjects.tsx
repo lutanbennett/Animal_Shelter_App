@@ -10,7 +10,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { projectCategoryLabel } from "@/lib/i18n/enum-labels";
-import { formatDate } from "@/lib/format";
+import { formatProjectDate } from "@/lib/format";
 import { unpublishProject } from "./actions";
 
 export type PublishedProjectRow = {
@@ -20,6 +20,7 @@ export type PublishedProjectRow = {
   labels: { name?: { th?: string } } | null;
   top_level_category: string;
   project_date: string | null;
+  project_date_precision: "day" | "month";
   photo_count: number;
   thumbnail_drive_file_id: string | null;
 };
@@ -91,7 +92,7 @@ export function PublishedProjects({ projects, canOpenProject = false, canEdit = 
                   <span className="truncate text-xs text-muted">
                     {[
                       projectCategoryLabel(t, project.top_level_category),
-                      project.project_date ? formatDate(project.project_date, locale) : null,
+                      project.project_date ? formatProjectDate(project.project_date, project.project_date_precision, locale) : null,
                       t.ourWork.photoCount(project.photo_count),
                     ]
                       .filter(Boolean)

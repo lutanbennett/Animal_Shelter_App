@@ -3,7 +3,7 @@ import { PublicPhoto } from "@/components/PublicPhoto";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { Locale } from "@/lib/i18n/locales";
 import { projectCategoryLabel } from "@/lib/i18n/enum-labels";
-import { formatDate } from "@/lib/format";
+import { formatProjectDate, projectDateIso } from "@/lib/format";
 import {
   publicProjectText,
   summaryLead,
@@ -54,10 +54,10 @@ export function ProjectCard({
       <div className="flex flex-1 flex-col gap-1 p-4">
         {project.project_date && (
           <time
-            dateTime={project.project_date}
+            dateTime={projectDateIso(project.project_date, project.project_date_precision)}
             className="text-xs font-medium uppercase tracking-wide text-muted"
           >
-            {formatDate(project.project_date, locale)}
+            {formatProjectDate(project.project_date, project.project_date_precision, locale)}
           </time>
         )}
         <h2 className="text-base font-semibold text-foreground group-hover:text-primary">
