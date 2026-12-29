@@ -24,12 +24,24 @@ which is why they exceed the 8 s statement limit. Alone, one check took 0.25 to 
 
 ## Not done
 - **Rewriting the two functions in plpgsql** (to keep plans between calls): measured, no gain (slightly slower), dropped.
-- **Asking once per page** (the t7 wording). Each picture is its own request to `/api/photos`, so one ask per page needs either the page handing the
-  route a saved answer (a second place deciding permission, and a withdrawn picture could still be served) or the server holding concurrent requests
-  to send together (works only where one process serves them all, and 48 ids in one call still costs about 48 checks of database time). The index removes
-  the main cost without either. If production's average is still over 0.3 s under a full page, this is the next thing to do.
+- **Asking once per page** was left out of the first PR (2927) and built in the second: see below.
+
+## One ask per page (0662, decided with Lutan's yes, carried by the planner, 2026-12-29)
+`drive_file_access_many(ids)` answers a list. Its two halves, `public_drive_files` and `can_see_drive_files`, are the single functions' own branches
+with `= id` turned into `= any(ids)`, and the single functions now ask them for a list of one, so the deciding tables are named in one place.
+**A later migration that adds a table must edit the list function, not the single one.**
+
+Each picture is still its own request, so `src/lib/photos/access-batch.ts` groups the requests of one login and shelter that are waiting at the same
+moment (20 ms, then whatever arrives while the question is out). Nothing is remembered: no saved answer, no signed link, so a withdrawn picture is
+refused on the next ask as before. Keyed by the login's own access token. On a Cloudflare Worker (requests cannot share I/O) each file is asked alone.
+
+Measured on dev, management login, 5,000 extra attachments, database time, rolled back, three runs: 48 one at a time 1.9 to 2.3 s; 48 in one ask
+60 to 74 ms. Through `next dev`'s photo route with 48 requested at once (48 extra rows): 6 to 12 asks instead of 48, no single asks, 163 to 332 ms
+each in the database, PC load 100%. Total page times there are dominated by Drive failing on made-up files, so they say nothing about the page.
 
 ## Proof the answer never changes
+For 0662 the old one-file bodies were kept under other names inside a rolled-back transaction and compared with the new ones for every id and login: zero differences, and a copy with a table left out showed 32 and 58. `check-drive-file-access.mjs` now also compares the list ask with the single ask.
+
 `node scripts/check-drive-file-access.mjs` passed before and after: every id, every role login, signed out, another shelter, zero disagreements. Before
 the index it needed a retry because one query ran past the Management API's 60 s limit. `supabase/harness/0661_drive_file_index_harness.sql` fails if the index goes.
 
