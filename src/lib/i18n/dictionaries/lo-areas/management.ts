@@ -668,6 +668,7 @@ const management: Record<string, string> = {
   "management.cashflow.vsActual.noForecast": "ບໍ່ມີການຄາດການ",
   "management.cashflow.vsActual.noBills": "ບໍ່ມີໃບບິນ",
   "management.cashflow.vsActual.couldntLoad": "ໂຫລດໃບບິນບໍ່ໄດ້",
+  "management.cashflow.vsActual.couldntLoadForecast": "ໂຫລດການຄາດການບໍ່ໄດ້",
   "management.cashflow.vetCostUnset": "ບໍ່ໄດ້ຕັ້ງຕົວເລກການກວດຢູ່ຄລີນິກປົກກະຕິ ແລະ ມີໃບແຈ້ງໜີ້ບັນທຶກໜ້ອຍເກີນກວ່າຈະຫາສະເລ່ຍ, ຈຶ່ງບໍ່ຄິດຄ່າໃຊ້ຈ່າຍການກວດທີ່ບໍ່ມີຄ່າໃຊ້ຈ່າຍຂອງຕົນເອງ.",
   "management.cashflow.vetNoteLink": "ປ່ຽນໃນການຕັ້ງຄ່າເວັບໄຊ",
   "management.fixedOutgoings.title": "ລາຍຈ່າຍຄົງທີ່",
