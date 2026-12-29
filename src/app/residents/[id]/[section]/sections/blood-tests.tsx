@@ -87,8 +87,8 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
           />
         </div>
       )}
-      {/* #cbcch t5: the same read the page itself asks, so only a login whose cards read blood tests gets it. */}
-      {can(perms, "medical.blood_tests", "read") && <BloodTrends tests={tests ?? []} values={valueRows ?? []} />}
+      {/* #cbcch t5: no gate of its own, the section page has already refused a login that cannot read medical.blood_tests. */}
+      <BloodTrends tests={tests ?? []} values={valueRows ?? []} />
       <BloodTestList
         residentId={id}
         bloodTests={bloodTests}
