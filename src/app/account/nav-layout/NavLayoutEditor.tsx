@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Copy, FolderInput, type LucideIcon } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -76,6 +76,7 @@ export function NavLayoutEditor({
           ]
             .sort((a, b) => a.at - b.at)
             .filter((i, n, all) => all.findIndex((o) => o.label === i.label) === n);
+          if (!here.length) return null;
           return (
             <section
               key={hub.key}
@@ -127,19 +128,21 @@ export function NavLayoutEditor({
                         {isReplica ? <span className="ml-1 text-muted">({n.replica})</span> : null}
                       </span>
                       {!isReplica && others.length > 0 ? (
-                        <IconSelect
+                        <IconPicker
                           icon={FolderInput}
                           label={`${n.moveTo}: ${item.label}`}
                           heading={n.moveTo}
+                          cancel={t.common.cancel}
                           hubs={others}
                           onPick={(to) => commit(moveItem(layout, defaults, item.path, to))}
                         />
                       ) : null}
                       {others.length > 0 ? (
-                        <IconSelect
+                        <IconPicker
                           icon={Copy}
                           label={`${n.replicate}: ${item.label}`}
                           heading={n.replicate}
+                          cancel={t.common.cancel}
                           hubs={others}
                           onPick={(to) => commit(replicateItem(layout, defaults, item.path, to))}
                         />
@@ -189,22 +192,48 @@ export function NavLayoutEditor({
   );
 }
 
-/** An icon that opens the phone's or computer's own list of boxes: the real <select> lies over the icon, unseen. */
-function IconSelect({ icon: Icon, label, heading, hubs, onPick }: { icon: LucideIcon; label: string; heading: string; hubs: { key: HubKey; title: string }[]; onPick: (to: HubKey) => void }) {
+/** An icon that opens a pop-up listing the boxes a page can go to, empty ones included. */
+function IconPicker({ icon: Icon, label, heading, cancel, hubs, onPick }: { icon: LucideIcon; label: string; heading: string; cancel: string; hubs: { key: HubKey; title: string }[]; onPick: (to: HubKey) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const choice = "flex min-h-11 w-full items-center justify-center rounded border border-border px-3 text-sm text-foreground hover:bg-surface-hover";
   return (
-    <span title={heading} className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border bg-surface text-foreground focus-within:ring-2 focus-within:ring-primary hover:bg-surface-hover">
-      <Icon aria-hidden="true" className="h-5 w-5" />
-      <select
+    <>
+      <button
+        type="button"
+        title={heading}
         aria-label={label}
-        value=""
-        onChange={(e) => e.target.value && onPick(e.target.value as HubKey)}
-        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-border bg-surface text-foreground hover:bg-surface-hover"
       >
-        <option value="">{heading}…</option>
-        {hubs.map((h) => (
-          <option key={h.key} value={h.key}>{h.title}</option>
-        ))}
-      </select>
-    </span>
+        <Icon aria-hidden="true" className="h-5 w-5" />
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label={label}
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+        className="m-auto w-72 max-w-[90vw] rounded-lg border border-border bg-surface p-0 text-foreground backdrop:bg-black/50"
+      >
+        <div className="flex flex-col gap-2 p-4">
+          <h2 className="text-center text-base font-semibold">{label}</h2>
+          {hubs.map((h) => (
+            <button
+              key={h.key}
+              type="button"
+              className={choice}
+              onClick={() => {
+                dialog.current?.close();
+                onPick(h.key);
+              }}
+            >
+              {h.title}
+            </button>
+          ))}
+          <button type="button" className={`${choice} text-muted`} onClick={() => dialog.current?.close()}>
+            {cancel}
+          </button>
+        </div>
+      </dialog>
+    </>
   );
 }

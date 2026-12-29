@@ -66,3 +66,5 @@ Asked what he would change: *"No change"*. The suggestions above are then put to
   link for a login without the left-hand menu. The address still opens: `roles.show_menu` is layout, not a card, so it may not
   refuse a page (CLAUDE.md, hard-coded security).
 - *"Yes, but rather than words for replicate and move can we use icons"*. Built: a folder icon (move) and a two-pages icon (copy).
+- Asked about empty boxes: *"Rather than having the section can it be a pop up for the move to"*. Built: empty boxes are
+  not drawn; move and copy open a pop-up listing the sections, empty ones included.
