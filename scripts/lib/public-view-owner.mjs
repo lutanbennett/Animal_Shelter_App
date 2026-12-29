@@ -16,12 +16,22 @@ import { execFileSync } from "node:child_process";
 
 const SAFE_NAME = /^[a-z0-9_]+$/;
 
+// Exit 1 is `git grep` finding nothing. Anything else is git failing to answer, which throws: the classifiers turn that
+// into "own", so a ref git could not read never counts as "this branch has nothing".
 function git(args, cwd) {
   try {
-    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return ""; // no match (exit 1) or no git: both mean "no proof"
+    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 });
+  } catch (e) {
+    if (args[0] === "grep" && e.status === 1) return "";
+    throw e;
   }
+}
+
+function otherBranches(cwd) {
+  return git(["for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"], cwd)
+    .split("\n")
+    .map((b) => b.trim())
+    .filter((b) => b && b !== "origin" && b !== "origin/HEAD" && b !== "origin/main");
 }
 
 function creates(ref, name, cwd) {
@@ -39,18 +49,64 @@ function creates(ref, name, cwd) {
 export function viewCreators(name, cwd = process.cwd()) {
   if (!SAFE_NAME.test(name)) return { own: ["(unrecognised name)"], foreign: [] };
   const own = ["HEAD", "origin/main"].filter((ref) => creates(ref, name, cwd));
-  const branches = git(["for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"], cwd)
-    .split("\n")
-    .map((b) => b.trim())
-    .filter((b) => b && b !== "origin" && b !== "origin/HEAD" && b !== "origin/main");
-  return { own, foreign: branches.filter((b) => creates(b, name, cwd)) };
+  return { own, foreign: otherBranches(cwd).filter((b) => creates(b, name, cwd)) };
 }
 
 /** "foreign" only with proof and no own creator; everything else is "own". */
 export function classifyUnlistedView(name, cwd) {
-  const { own, foreign } = viewCreators(name, cwd);
-  if (own.length === 0 && foreign.length > 0) return { kind: "foreign", branches: foreign };
-  return { kind: "own", refs: own };
+  return classify(viewCreators, name, cwd);
+}
+
+function classify(find, name, cwd) {
+  let found;
+  try {
+    found = find(name, cwd);
+  } catch {
+    return { kind: "own", refs: ["(git could not answer)"] };
+  }
+  if (found.own.length === 0 && found.foreign.length > 0) return { kind: "foreign", branches: found.foreign };
+  return { kind: "own", refs: found.own };
+}
+
+/** The statements of the migrations on `ref` that mention `name`, comments removed, lower case. */
+function statementsNaming(ref, name, cwd) {
+  const mentions = git(["grep", "-l", "-i", "-E", `(^|[^a-z0-9_])${name}([^a-z0-9_]|$)`, ref, "--", "supabase/migrations"], cwd);
+  return mentions
+    .split("\n")
+    .filter(Boolean)
+    .flatMap((spec) =>
+      git(["show", spec.trim()], cwd)
+        .replace(/\/\*[\s\S]*?\*\//g, " ")
+        .replace(/--.*$/gm, " ")
+        .toLowerCase()
+        .split(";")
+        .map((s) => s.trim()),
+    );
+}
+
+/** Is this a `grant execute on function … name … to … anon|public`? A grant made any other way is no proof. */
+function grantsAnon(statement, name) {
+  const m = statement.match(/^grant\s+(?:execute|all(?:\s+privileges)?)\s+on\s+(?:function|routine)s?\s+([\s\S]+?)\s+to\s+([\s\S]+)$/);
+  if (!m || !/(^|[^a-z0-9_."])"?(anon|public)"?([^a-z0-9_."]|$)/.test(m[2])) return false;
+  let list = m[1];
+  while (/\([^()]*\)/.test(list)) list = list.replace(/\([^()]*\)/g, ""); // argument lists hold commas of their own
+  return list.split(",").some((f) => f.trim().replace(/"/g, "").replace(/^public\./, "") === name);
+}
+
+/**
+ * For a function, main or this branch owns it if their migrations create it (or rename to it, or grant it); another
+ * branch counts only when its migration grants it to anon (#pvfnc).
+ */
+export function functionGranters(name, cwd = process.cwd()) {
+  if (!SAFE_NAME.test(name)) return { own: ["(unrecognised name)"], foreign: [] };
+  const makes = new RegExp(`(create\\s+(or\\s+replace\\s+)?function\\s+("?public"?\\.)?"?${name}"?\\s*\\(|rename\\s+to\\s+"?${name}"?$)`);
+  const own = ["HEAD", "origin/main"].filter((ref) => statementsNaming(ref, name, cwd).some((s) => makes.test(s) || grantsAnon(s, name)));
+  if (own.length) return { own, foreign: [] };
+  return { own, foreign: otherBranches(cwd).filter((b) => statementsNaming(b, name, cwd).some((s) => grantsAnon(s, name))) };
+}
+
+export function classifyUnlistedFunction(name, cwd) {
+  return classify(functionGranters, name, cwd);
 }
 
 /**
