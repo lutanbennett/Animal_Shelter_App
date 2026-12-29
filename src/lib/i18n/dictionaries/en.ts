@@ -6475,6 +6475,7 @@ const en = {
         noForecast: "no forecast",
         noBills: "no bills",
         couldntLoad: "Couldn't load the bills",
+        couldntLoadForecast: "Couldn't load the forecast",
       },
       vetCostActual: (amount: string, n: number) =>
         `Costed at ${amount} a visit, the average of ${n} invoiced visits; a booked visit with its own cost uses that instead.`,

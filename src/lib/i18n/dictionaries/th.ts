@@ -6291,6 +6291,7 @@ const th: Dictionary = {
         noForecast: "ไม่มีประมาณการ",
         noBills: "ไม่มีบิล",
         couldntLoad: "โหลดบิลไม่ได้",
+        couldntLoadForecast: "โหลดการคาดการณ์ไม่ได้",
       },
       vetCostActual: (amount: string, n: number) =>
         `คิดที่ ${amount} ต่อครั้ง ซึ่งเป็นค่าเฉลี่ยของ ${n} ครั้งที่มีใบแจ้งหนี้ การนัดที่มีค่าใช้จ่ายจริงบันทึกไว้จะใช้ค่านั้นแทน`,

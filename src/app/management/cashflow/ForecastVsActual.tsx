@@ -4,7 +4,7 @@ import type { VsActualMonth } from "@/lib/management/forecast-vs-actual";
 import { VS_ACTUAL_MONTHS } from "@/lib/management/forecast-vs-actual";
 
 /** Forecast against billed, per complete past month (#9b0vq a). The page draws it only for a login holding reports.expenses. */
-export async function ForecastVsActual({ months, error }: { months: VsActualMonth[]; error?: string }) {
+export async function ForecastVsActual({ months, error }: { months: VsActualMonth[]; error?: "forecast" | "bills" }) {
   const { t, locale, region } = await getT();
   const v = t.management.cashflow.vsActual;
   const baht = (n: number) => formatBaht(n, locale, region.currencyCode);
@@ -15,7 +15,7 @@ export async function ForecastVsActual({ months, error }: { months: VsActualMont
       </h2>
       {error ? (
         <p className="text-sm text-danger">
-          {v.couldntLoad}: {error}
+          {error === "forecast" ? v.couldntLoadForecast : v.couldntLoad}
         </p>
       ) : (
         <>
