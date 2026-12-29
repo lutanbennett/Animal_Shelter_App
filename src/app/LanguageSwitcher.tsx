@@ -26,9 +26,19 @@ const TONES = {
   },
 } as const;
 
-export function LanguageSwitcher({ tone = "app" }: { tone?: keyof typeof TONES }) {
+const BUTTON_LABELS: Record<Locale, string> = { en: "EN", th: "ไทย", lo: "ລາວ" };
+
+/** `place` says which of the shelter's two lists to draw from (0658); it follows the tone unless a caller says otherwise. */
+export function LanguageSwitcher({
+  tone = "app",
+  place = tone === "site" ? "website" : "app",
+}: {
+  tone?: keyof typeof TONES;
+  place?: "app" | "website";
+}) {
   const style = TONES[tone];
-  const { locale } = useI18n();
+  const { locale, languages } = useI18n();
+  const offered = languages[place];
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -43,41 +53,23 @@ export function LanguageSwitcher({ tone = "app" }: { tone?: keyof typeof TONES }
     });
   }
 
+  // English alone needs no switcher. A person still on a language since switched off keeps the way back.
+  if (offered.length < 2 && offered.includes(locale)) return null;
+
   return (
     <div className={`flex items-center rounded-full border ${style.group}`}>
-      <button
-        type="button"
-        disabled={isPending}
-        onClick={() => handleChange("en")}
-        aria-pressed={locale === "en"}
-        className={`transition disabled:opacity-50 ${style.button} ${
-          locale === "en" ? style.on : style.off
-        }`}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        disabled={isPending}
-        onClick={() => handleChange("th")}
-        aria-pressed={locale === "th"}
-        className={`transition disabled:opacity-50 ${style.button} ${
-          locale === "th" ? style.on : style.off
-        }`}
-      >
-        ไทย
-      </button>
-      <button
-        type="button"
-        disabled={isPending}
-        onClick={() => handleChange("lo")}
-        aria-pressed={locale === "lo"}
-        className={`transition disabled:opacity-50 ${style.button} ${
-          locale === "lo" ? style.on : style.off
-        }`}
-      >
-        ລາວ
-      </button>
+      {offered.map((key) => (
+        <button
+          key={key}
+          type="button"
+          disabled={isPending}
+          onClick={() => handleChange(key)}
+          aria-pressed={locale === key}
+          className={`transition disabled:opacity-50 ${style.button} ${locale === key ? style.on : style.off}`}
+        >
+          {BUTTON_LABELS[key]}
+        </button>
+      ))}
     </div>
   );
 }

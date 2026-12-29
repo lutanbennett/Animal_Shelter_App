@@ -10,6 +10,7 @@ import { lineLink } from "@/lib/site/content";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ShelterAccess } from "./ShelterAccess";
+import { LanguagesForm, type LanguagesRow } from "./LanguagesForm";
 import { RegionForm, type RegionRow, type CountryRow } from "./RegionForm";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -233,6 +234,7 @@ export function ProductAdminPanel({
   shelters,
   regions,
   countries,
+  languages,
   storage,
   people,
   myShelters,
@@ -247,6 +249,7 @@ export function ProductAdminPanel({
   shelters: ShelterRow[];
   regions: RegionRow[];
   countries: CountryRow[];
+  languages: LanguagesRow[];
   storage: StorageRow[];
   people: PersonRow[];
   /**
@@ -1534,6 +1537,7 @@ export function ProductAdminPanel({
               {note(`names:${s.id}`)}
             </form>
             <RegionForm key={s.id} shelterId={s.id} region={regions.find((r) => r.shelter_id === s.id)} countries={countries} canWrite={canWrite} />
+            <LanguagesForm key={`lang:${s.id}`} shelterId={s.id} row={languages.find((r) => r.shelter_id === s.id)} canWrite={canWrite} />
             </>
             )}
 

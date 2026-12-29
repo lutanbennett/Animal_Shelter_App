@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { chooseMailLogo } from "@/lib/mail-logo";
 import { publicSiteStateFor } from "@/lib/public-site";
+import { locales, type Locale } from "@/lib/i18n/locales";
 import { decideRootFolder } from "@/lib/google/shelter-drive-decide";
 import { FALLBACK_REGION, regionFromRows, type ShelterRegion } from "@/lib/region";
 import { DEFAULT_SHELTER_NAMES, PRODUCT_NAMES, namesFromRow, type ShelterNames } from "@/lib/shelter-names-default";
@@ -65,6 +66,27 @@ export const shelterRegionOfRequest = cache(async (): Promise<ShelterRegion> => 
     return { ...regionFromRows(data, country), isFallback: false };
   } catch {
     return FALLBACK_REGION;
+  }
+});
+
+/** Which languages the app and the public website each offer a button for (0658). */
+export type ShelterLanguageLists = { app: Locale[]; website: Locale[] };
+const EVERY_LANGUAGE: ShelterLanguageLists = { app: [...locales], website: [...locales] };
+
+/**
+ * The two lists of the shelter being served, read once per request with the admin client so a signed-out visitor gets them
+ * too. No shelter (the product host), no request or a failed read offers every language, as before #lngav.
+ */
+export const shelterLanguagesOfRequest = cache(async (): Promise<ShelterLanguageLists> => {
+  try {
+    const shelterId = await actingShelterId();
+    if (!shelterId) return EVERY_LANGUAGE;
+    const { data, error } = await createAdminClient({ shelterId }).from("shelters").select("app_languages, website_languages").eq("id", shelterId).maybeSingle();
+    if (error || !data) return EVERY_LANGUAGE;
+    const known = (list: unknown) => locales.filter((l) => Array.isArray(list) && list.includes(l));
+    return { app: known(data.app_languages), website: known(data.website_languages) };
+  } catch {
+    return EVERY_LANGUAGE;
   }
 });
 
