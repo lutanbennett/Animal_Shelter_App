@@ -53,3 +53,13 @@ text. The cause was not looked into. A run while other streams were building (CP
 4. Replace the bare "!" error with the usual "something went wrong" words. (UI)
 5. Make the email link a full-height (44 px) target. (sizing)
 6. iPad: the language buttons are 36 px high, the same shared-component finding as on the residents list. (sizing)
+
+## With Lutan (pgchk.t125, 2026-12-29)
+
+His words: *"ok this seems a bit useless, it says no request made to administrator so you have to talk to your administrator
+anyway, what's the point of this page if it doesn't request access"*
+
+Read from the code after that: since CR-02 (2026-12-25) a login with no role anywhere is **not** on any shelter's Security
+list. Only a row in `shelter_access_requests` is listed and counted, and only the *Ask to join* button writes one. So the
+page's "your account now shows on this shelter's list" is **false**, and suggestion 1 above (hide the button for that state)
+is **wrong**: it would leave no way to ask. What to build is put to him; not yet answered.
