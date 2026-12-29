@@ -2967,7 +2967,7 @@ const manual: Manual = {
           activity: "reference.origins",
           path: "Origins",
           steps: [
-            "The places groups of animals came from. An origin is made when an animal is registered, so a misspelt one is fixed here: open it, change the Name, Date or Story and press Save.",
+            "The places groups of animals came from. An origin is made when an animal is registered, so a misspelt one is fixed here: press its card to open it, change the Name, Date or Story and press Save.",
             "Add a photo or Add a video to keep the rescue footage with the origin. It shows on this page only, never on an animal's own gallery, and nothing here is public. Remove takes one out.",
           ],
         },
