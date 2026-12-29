@@ -38,3 +38,7 @@ Site: **test**, Admin, 3 rounds, **three builds running** (CPU 27%).
 1. Replace the row of chips with a drop-down of roles, so the tiles are at the top however many roles there are. (UI / sizing)
 2. A pressed chip should show it was pressed. (speed, shared)
 3. Translate or remove the English "can and cannot do" link once the draft is signed. (UI)
+
+## Talked through with Lutan (2026-12-29)
+
+1. Replace the row of role names with a drop-down above the tiles. Agreed. Nothing else to change.

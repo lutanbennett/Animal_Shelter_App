@@ -56,3 +56,10 @@ Times in milliseconds. No search or filter.
 3. Make Unpin 44 px on phone and iPad. (sizing)
 4. Phone, Admin: the six section cards are half the page's length; shorter sentences, or none. (sizing)
 5. About 885 KB is downloaded on a first visit, as on other pages. (speed)
+
+## Talked through with Lutan (2026-12-29)
+
+1. Admin home, phone: hide the six section cards' sentences. Agreed.
+2. A pressed tile or link shows a spinner. Agreed (all tile pages).
+3. Tiles with a waiting count moved to the top: **no**. "Given the ordering is set by admin for each role this is not going to work."
+4. Nothing of his own to add.
