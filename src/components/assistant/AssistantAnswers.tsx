@@ -300,7 +300,10 @@ function FindEnclosureBody({ answer }: { answer: FindEnclosureAnswer }) {
         </ul>
       )}
       {answer.total > answer.enclosures.length && (
-        <p className="text-muted">{a.freeMore(answer.total - answer.enclosures.length)}</p>
+        <p className="text-muted">
+          {a.freeMore(answer.total - answer.enclosures.length)}{" "}
+          <Link href="/enclosures" className="inline-flex min-h-11 items-center text-primary underline">{a.freeAll}</Link>
+        </p>
       )}
       {answer.unknownCapacity > 0 && (
         <p className="text-muted">{a.freeUnknownCapacity(answer.unknownCapacity)}</p>

@@ -42,3 +42,4 @@ Site: **test**, Admin, 3 rounds, **three builds running** (CPU 27%).
 ## Talked through with Lutan (2026-12-29)
 
 1. Replace the row of role names with a drop-down above the tiles. Agreed. Nothing else to change.
+2. His addition: "Make it very clear which role is being edited". Built as a highlighted banner naming the role, at the top with the drop-down (the page only shows a role home; it edits nothing).

@@ -1,5 +1,5 @@
 // #hmexm: Home shows the assistant's typing box and answers, not the "try something like" list.
-// The panel and /assistant keep the list.
+// The panel and /assistant offer it in a popup behind a lightbulb (#pgchk t125).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,11 +10,11 @@ test("Home turns the examples off", () => {
   assert.match(read("../../app/home/AdminHome.tsx"), /<AssistantConversation context=\{context\} showExamples=\{false\} \/>/);
 });
 
-test("the list is drawn only when showExamples, which defaults to on", () => {
+test("the suggestions are offered only when showExamples, which defaults to on", () => {
   const view = read("./AssistantConversation.tsx");
   assert.match(view, /showExamples = true,/);
-  assert.match(view, /\{showExamples && turns\.length === 0 && \(/);
-  assert.equal(view.match(/a\.tryTitle/g)?.length, 1);
+  assert.match(view, /\{showExamples && <AssistantSuggestions /);
+  assert.doesNotMatch(view, /a\.tryTitle/);
 });
 
 test("the header panel and the assistant page keep the examples", () => {

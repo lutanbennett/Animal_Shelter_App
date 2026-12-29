@@ -54,7 +54,7 @@ export default async function AdminPage() {
         </Suspense>
       )}
 
-      <SectionTiles tiles={tiles} />
+      <SectionTiles tiles={tiles} compactOnPhone />
     </main>
   );
 }
