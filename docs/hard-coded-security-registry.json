@@ -1455,6 +1455,11 @@
         "reason": "Same cron-only retention job as 0385 (execute revoked from public, anon and authenticated), redefined only so each retention_runs row is stamped with the shelter it ran for, taken from the shelters table, now that shelter_id is NOT NULL. It decides no one access."
       },
       {
+        "migration": "0666_drive_link_check_in_parts.sql",
+        "item": "policy public.drive_link_progress.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; the table is service role only, so no login reads or writes it. No card could apply."
+      },
+      {
         "migration": "0641_shelter_paid_until.sql",
         "item": "policy public.shelter_paid_until.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; no login holds a policy on this table, so a shelter login reads nothing. docs/decisions/2026-12-26-paid-until-schema.md"

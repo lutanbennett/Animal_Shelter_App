@@ -9441,6 +9441,7 @@ const th: Dictionary = {
         uploadLink: "อัปโหลดรูปภาพ",
         selected: "เลือกแล้ว",
         selectAriaLabel: (name: string) => `ใช้ ${name} เป็นรูปโปรไฟล์`,
+        loadFailed: "โหลดรูปภาพไม่ได้",
       },
       saving: "กำลังบันทึก...",
       notAuthorized: "คุณแก้ไขข้อมูลสัตว์ไม่ได้ ต้องมีสิทธิ์ \"ข้อมูล ที่อยู่ และประวัติของสัตว์\"",

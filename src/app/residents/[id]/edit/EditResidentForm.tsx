@@ -16,6 +16,8 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { RESIDENT_SIZES, sizeLabel } from "@/lib/i18n/enum-labels";
 import { BLOOD_TEST_INTERVALS } from "@/lib/residents/blood-test-interval";
 import type { PhotoRow } from "@/components/PhotoGallery";
+import { isVideoFile } from "@/lib/photos/is-video";
+import { PickerImage } from "./PickerImage";
 import type { EnclosureOption, ZoneOption } from "@/lib/enclosures/options";
 import {
   EnclosurePicker,
@@ -111,6 +113,8 @@ export function EditResidentForm({
     undefined,
   );
   const { t } = useI18n();
+  // A video is never a profile picture, so it is not offered.
+  const pictures = photos.filter((photo) => !isVideoFile(photo));
   const [profilePhotoId, setProfilePhotoId] = useState(
     resident.profile_photo_drive_file_id ?? "",
   );
@@ -163,7 +167,7 @@ export function EditResidentForm({
           {t.residents.edit.sections.photo}
         </legend>
         <input type="hidden" name="profilePhotoDriveFileId" value={profilePhotoId} />
-        {photos.length === 0 ? (
+        {pictures.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">
             {t.residents.edit.photo.noPhotos}{" "}
             <Link
@@ -176,11 +180,11 @@ export function EditResidentForm({
         ) : (
           <>
             <p className="text-sm text-muted">{t.residents.edit.photo.hint}</p>
-            {photos.some((photo) => isMedicalFolder(photo.sub_folder)) && (
+            {pictures.some((photo) => isMedicalFolder(photo.sub_folder)) && (
               <p className="text-xs text-muted">{t.photos.medicalNotProfile}</p>
             )}
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-              {photos.map((photo) => {
+              {pictures.map((photo) => {
                 const isSelected = photo.drive_file_id === profilePhotoId;
                 const label = photo.file_name ?? t.photos.photoFallback;
                 // Never on the website, so never offered (the action refuses it too).
@@ -202,10 +206,11 @@ export function EditResidentForm({
                           : "border-border hover:border-primary/60"
                     }`}
                   >
-                    <img
+                    <PickerImage
+                      key={photo.drive_file_id}
                       src={driveImageUrl(photo.drive_file_id, 400)}
                       alt={label}
-                      className="h-full w-full object-cover transition group-hover:brightness-90"
+                      failedText={t.residents.edit.photo.loadFailed}
                     />
                     {isSelected && (
                       <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">

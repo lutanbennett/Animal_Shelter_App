@@ -9701,6 +9701,7 @@ const en = {
         uploadLink: "Upload photos",
         selected: "Selected",
         selectAriaLabel: (name: string) => `Use ${name} as profile photo`,
+        loadFailed: "Picture could not load",
       },
       saving: "Saving...",
       notAuthorized: "You can't edit resident details: it needs the permission \"A resident's details, housing and history\".",
