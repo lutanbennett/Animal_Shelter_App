@@ -3825,11 +3825,11 @@
   },
   {
    "id": "t2",
-   "text": "Give the two older projects their month and rename all three folders. Take \"October 2022\" out of the Doi Suthep name, as the front of the name will say it. Sanpakwan caged dogs keeps its plain name until Lutan says roughly when it was",
+   "text": "Give the two older projects their dates (Doi Suthep October 2022, Sanpakwan caged dogs 3 August 2026) and rename all three folders. Take \"October 2022\" out of the Doi Suthep name, as the front of the name will say it",
    "state": "buildable",
    "since": "2026-12-29",
    "blockedBy": "pjmon.t1",
-   "detail": "The month for Sanpakwan was asked on 2026-12-29 and not answered; it does not hold up the other two."
+   "detail": "Sanpakwan's date is Lutan's, 2026-12-29, and matches the photo file names (20260803)."
   }
  ]
 }
