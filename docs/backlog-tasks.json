@@ -3608,15 +3608,13 @@
   {
    "id": "t3",
    "text": "Turn a sentence into filters without AI, on bills first: dates, amounts, categories, suppliers and animals",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "done": "2026-12-30"
   },
   {
    "id": "t4",
    "text": "The same on residents: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\".",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "onebx.t3"
+   "since": "2026-12-28"
   },
   {
    "id": "t8",

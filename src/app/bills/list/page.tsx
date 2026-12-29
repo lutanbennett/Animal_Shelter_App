@@ -4,11 +4,12 @@ import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { DateInput } from "@/components/DateInput";
 import { billDateText } from "@/lib/bills/date-precision";
-import { formatBahtExact } from "@/lib/format";
+import { formatBahtExact, formatDate } from "@/lib/format";
 import { billDateRangeFilter } from "@/lib/bills/date-range";
 import { allRows } from "@/lib/bills/export";
 import { kindWithChildren, type SearchKind } from "@/lib/bills/list-search";
 import { labelOr } from "@/lib/i18n/labels";
+import { readSentence } from "./ask";
 import { loadListExtras, searchHits, LIST_COLUMNS, type ListBill } from "./rows";
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
@@ -18,7 +19,7 @@ const SHOWN = 50;
  * /bills/list — every bill, one row each (#blrow t2). A row is a plain link to /bills/<id>, where the bill is read and acted on.
  * The whole page asks bills.all, the activity the bills policies, save_bill() and /bills/export ask; no control here needs more.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; category?: string; page?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; category?: string; page?: string; said?: string }> }) {
   const query = await searchParams;
   // Addresses saved before each bill had a page (#blrow) named the bill on the list.
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.bill ?? "")) redirect(`/bills/${query.bill}`);
@@ -46,9 +47,29 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const rangeFrom = (pageNo - 1) * SHOWN;
   const filtered = !!(fSupplier || fFrom || fTo || fMin || fMax || fAnimal || fWords || fCategory);
   // One box: invoice number, supplier, animal, category or words on a line. `words` (More filters) narrows to line words alone.
-  const search = (query.q ?? "").trim().slice(0, 60);
+  const typed = (query.q ?? "").trim().slice(0, 200);
+  // #onebx t3: the sentence the filters came from, kept so what was not understood stays said.
+  const said = (query.said ?? "").trim().slice(0, 200);
   const kindsResult = await supabase.from("bill_kinds").select("id, parent_id, label, labels").order("sort").returns<SearchKind[]>();
   const kinds = kindsResult.data ?? [];
+
+  // #onebx t3: a sentence only sets the filters below; a plain name or number is searched as it is.
+  let search = typed.slice(0, 60);
+  let unread: string[] = [];
+  let askError: string | null = null;
+  let asked: URLSearchParams | null = null;
+  try {
+    const read = typed || said ? await readSentence(supabase, kinds, typed || said) : null;
+    if (read && !read.sentence) search = typed ? read.term.slice(0, 60) : "";
+    else if (read && read.sentence && typed) {
+      const id = (kind: string) => read.found.find((f) => f.kind === kind)?.id;
+      asked = new URLSearchParams({ said: typed });
+      for (const [k, v] of Object.entries({ from: read.from, to: read.to, min: read.min, max: read.max, category: id("category"), supplier: id("supplier"), animal: id("animal"), why, queue: queueOnly ? "1" : "" })) if (v) asked.set(k, v);
+    } else if (read && read.sentence) unread = read.unread;
+  } catch (e) {
+    askError = e instanceof Error ? e.message : String(e);
+  }
+  if (asked) redirect(`/bills/list?${asked}`);
 
   // A line filter needs its own inner embed of the lines (a bill with no matching line drops out), apart from the lines that are drawn.
   const lineEmbeds = (fAnimal ? ", hit_animal:bill_lines!bill_lines_bill_fkey!inner(id)" : "") + (fCategory ? ", hit_kind:bill_lines!bill_lines_bill_fkey!inner(id)" : "");
@@ -101,9 +122,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
     total = result.count ?? bills.length;
     billsError = result.error?.message ?? null;
   }
-  const pageHref = (p: number) => {
+  const pageHref = (p: number, without: string[] = []) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ q: search, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords, category: fCategory })) if (v) u.set(k, v);
+    for (const [k, v] of Object.entries({ q: search, said, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords, category: fCategory })) if (v && !without.includes(k)) u.set(k, v);
     if (p > 1) u.set("page", String(p));
     const qs = u.toString();
     return qs ? `/bills/list?${qs}` : "/bills/list";
@@ -112,11 +133,25 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   // The list's own query string, so the bill page's "back" link returns to the same filters.
   const here = pageHref(pageNo).split("?")[1] ?? "";
 
-  const loadError = billsError ?? kindsResult.error?.message ?? error;
+  const loadError = askError ?? billsError ?? kindsResult.error?.message ?? error;
   const categoryName = (k: SearchKind) => labelOr(k.labels, "label", locale, k.label);
   const categories = kinds
     .filter((k) => !k.parent_id)
     .flatMap((top) => [{ id: top.id, name: categoryName(top) }, ...kinds.filter((k) => k.parent_id === top.id).map((k) => ({ id: k.id, name: `${categoryName(top)} › ${categoryName(k)}` }))]);
+
+  // #onebx t3: what is narrowing the list, each part with a link that takes it off.
+  const day = (d: string) => formatDate(d, locale);
+  const money = (n: number) => formatBahtExact(n, locale, region.currencyCode);
+  const chips: { label: string; drop: string[] }[] = [];
+  if (fCategory) chips.push({ label: categories.find((x) => x.id === fCategory)?.name ?? b.filterCategory, drop: ["category"] });
+  if (fSupplier) chips.push({ label: supplierName.get(fSupplier) ?? b.filterSupplier, drop: ["supplier"] });
+  if (fAnimal) chips.push({ label: residents.find((x) => x.id === fAnimal)?.name ?? b.filterAnimal, drop: ["animal"] });
+  if (fFrom || fTo) chips.push({ label: fFrom && fTo ? (fFrom === fTo ? day(fFrom) : `${day(fFrom)} – ${day(fTo)}`) : fFrom ? b.chipFrom(day(fFrom)) : b.chipUntil(day(fTo)), drop: ["from", "to", "undated"] });
+  // Both ends of the filter are included, so "over 1,000" is held as 1000.01 and "under" as .99.
+  const satang = (v: string) => Math.round(Number(v) * 100);
+  if (fMin) chips.push({ label: satang(fMin) % 100 === 1 ? b.chipOver(money((satang(fMin) - 1) / 100)) : b.chipAtLeast(money(Number(fMin))), drop: ["min"] });
+  if (fMax) chips.push({ label: satang(fMax) % 100 === 99 ? b.chipUnder(money((satang(fMax) + 1) / 100)) : b.chipAtMost(money(Number(fMax))), drop: ["max"] });
+  if (fWords) chips.push({ label: fWords, drop: ["words"] });
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -129,14 +164,14 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         {t.bills.general.backToBills}
       </Link>
       <Link href="/bills/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{b.addForVisit}</Link>
-      <form method="get" action="/bills/list" role="search" className="flex flex-col gap-2">
+      <form key={pageHref(1)} method="get" action="/bills/list" role="search" className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
             {b.findByInvoice}
-            <input type="search" name="q" defaultValue={search} placeholder={b.searchHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
+            <input type="search" name="q" defaultValue={typed} placeholder={b.searchHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
           </label>
           <button type="submit" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.findButton}</button>
-          {(search || filtered) && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
+          {(search || said || filtered) && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
         </div>
         {why && <input type="hidden" name="why" value={why} />}
         {queueOnly && <input type="hidden" name="queue" value="1" />}
@@ -188,6 +223,25 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           </div>
         </details>
       </form>
+      {(chips.length > 0 || said) && (
+        <div className="flex flex-col gap-2" role="status">
+          {said && <p className="break-words text-sm text-muted">{b.youAsked(said)}</p>}
+          {chips.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-2" aria-label={b.showing}>
+              <li className="text-sm text-muted">{b.showing}</li>
+              {chips.map((c) => (
+                <li key={c.drop[0]}>
+                  <Link href={pageHref(1, c.drop)} aria-label={b.chipRemove(c.label)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-3 text-sm text-foreground hover:bg-surface-hover">
+                    {c.label}
+                    <span aria-hidden="true">✕</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {unread.length > 0 && <p className="break-words text-sm text-danger">{b.notUnderstood(unread.map((u) => `“${u}”`).join(", "))}</p>}
+        </div>
+      )}
       <div className="flex flex-wrap gap-2" role="group">
         <Link href="/bills/list" aria-current={!queueOnly && !why} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly && !why ? "border-primary text-primary" : "border-border text-muted"}`}>
           {t.bills.general.queueAll}
