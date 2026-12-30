@@ -14,6 +14,9 @@ import { exitWith } from "./lib/exit.mjs";
 
 // path -> why it is not a hub tile. A reason is required.
 const ACCEPTED = {
+  "/admin/immunization-types": "gathered onto Medical settings (/admin/medical-settings), which is the tile; this page links to it (#mrhub t6)",
+  "/admin/procedure-types": "gathered onto Medical settings (/admin/medical-settings), which is the tile; this page links to it (#mrhub t6)",
+  "/admin/blood-test-types": "gathered onto Medical settings (/admin/medical-settings), which is the tile; this page links to it (#mrhub t6)",
   "/admin/setup": "Admin only (#stadm); reached by the Set up your shelter link on the Settings landing, drawn for Admin, which holds no cards",
   "/admin/setup/import/zones": "reached from Set up your shelter (a link on its zones step), not a Settings tile (#bulku)",
   "/admin/setup/import/enclosures": "reached from Set up your shelter (a link on its enclosures step), not a Settings tile (#bulku)",

@@ -29,6 +29,7 @@ const write = (t: Dictionary): WriteMessages => ({
 
 function revalidateBloodTestTypePages() {
   revalidatePath("/admin/blood-test-types");
+  revalidatePath("/admin/medical-settings");
   // The blood test form's picker and the tab's blood_test_types(name) embeds
   // read this table too.
   revalidatePath("/blood-tests/new");

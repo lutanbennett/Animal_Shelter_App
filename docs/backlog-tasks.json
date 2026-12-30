@@ -3889,8 +3889,8 @@
   {
    "id": "t6",
    "text": "Medical settings: vaccination, procedure and blood test types together on one page, adding included",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "done": "2026-12-30"
   },
   {
    "id": "t7",

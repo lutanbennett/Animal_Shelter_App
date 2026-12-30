@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Vaccination, procedure and blood test types are now together on one Medical settings page, where you can also add new ones.", cards: ["edit_reference_types"] },
   { text: "A new Medicines and food page shows what needs ordering, how much is left, how long it lasts, which animals are on each medicine or food and the expected cost, with a page for each one.", cards: ["view_medical", "medical_records", "record_vet_care", "medicine_forecast", "food_forecast", "correct_stock", "diet_settings"] },
   { text: "On a phone, the photo on an animal's page now sits at the top beside the name instead of halfway down.", cards: ["view_residents"] },
   { text: "The top of an animal's page is simpler: one Share button, one date (Since, when the animal arrived) and \"Size not set\" on its own. The microchip is recorded in Edit resident details, and the page shows the number when there is one.", cards: ["view_residents"] },
