@@ -70,7 +70,7 @@ const manual: Manual = {
             "Forgotten your password? Tap Forgot password? under the Sign in button, enter your email, and follow the link in the message to choose a new one — it's valid for an hour. If you were given a temporary password and it's lost, ask an admin to issue another instead.",
             "To change your password at any time, tap your name at the top of the screen and choose Your name and password. You'll be asked for your current password first, and once it's changed every other phone or computer signed in as you is signed out — you stay signed in on this one. If you've forgotten the current one, sign out and use Forgot password? instead.",
             "The top of every screen shows who is signed in — your name and your role, such as \"Noi · Volunteer\". Tap it to see the email address of the account, change your name (under Your name and password), or sign out. If your account has no name yet, the email is shown instead; add one under Your name and password so people can tell you from someone with the same first name.",
-            "New here and don't have an account? Tap Request access, then Continue with Google and choose your account. Your request is logged and an administrator approves or denies it. Once approved, sign in again.",
+            "New here and don't have an account? Tap Request access, then Continue with Google and choose your account. Your request is logged and an administrator approves or denies it. Once approved, sign in again. No Google account? Email the shelter at the address on that page and an administrator can create a login for you.",
           ],
           screenshot: {
             src: "/manual/login.png",
