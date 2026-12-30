@@ -76,7 +76,7 @@ export function NavLinks({
   const { open, setOpen } = useMobileNav();
   const openSet = new Set(openPaths);
   // Links the registry pins outside the subject headings; the login's own cards (openPaths) decide whether each is drawn.
-  const fixedLinks = (slot: "lead" | "footer"): NavItem[] =>
+  const fixedLinks = (slot: "tasks" | "lead" | "footer"): NavItem[] =>
     ROUTES.filter((r) => r.sidebar === slot && openSet.has(r.path)).map((r) => ({ href: r.path, label: r.label(t), icon: r.icon }));
 
   // Grouped by how often each link is reached for (agreed with the user
@@ -112,6 +112,8 @@ export function NavLinks({
               },
             ]
           : []),
+      // What is waiting (#onelk), directly under My tasks, for whoever opens it.
+      ...fixedLinks("tasks"),
       // The fixed links the registry marks `sidebar: "lead"` (Residents), drawn for whoever opens them.
       ...fixedLinks("lead"),
       // Resident care: the cards that used to sit on the Residents page, directly under Residents. Drawn only when this login
