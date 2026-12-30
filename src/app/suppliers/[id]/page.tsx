@@ -105,7 +105,9 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
         owed={owed}
         deliveries={deliveries}
         visits={visits}
-        links={{ bills: can(perms, "bills.all"), clinic: showVisits, visit: can(perms, "medical.visits", "read") }}
+        canBills={can(perms, "bills.all")}
+        canClinic={showVisits}
+        canOpenVisits={can(perms, "medical.visits", "read")}
       />
 
       {canEdit && (

@@ -24,7 +24,8 @@ export async function supplierSpend(supabase: Supabase, supplierId: string) {
       allRowsResult<never>((from, to) => supabase.rpc("expense_report", { p_from, p_to }).range(from, to)),
       allRowsResult<never>((from, to) => supabase.rpc("expense_month_only", { p_from, p_to }).range(from, to)),
     ]);
-    if (days.error) throw new Error(days.error.message);
+    // The database's own sentence is for the log (cause), not the page.
+    if (days.error) throw new Error("could not read the expenses", { cause: days.error });
     const rows = [...((days.data ?? []) as SpendRow[]), ...(months.error ? [] : ((months.data ?? []) as SpendRow[]))];
     return rows.filter((r) => r.supplier_id === supplierId).reduce((n, r) => n + Number(r.amount ?? r.total ?? 0), 0);
   };
@@ -40,7 +41,7 @@ type OwedRow = { bill_id: string; bill_date: string | null; bill_period: string 
  */
 export async function supplierOwed(supabase: Supabase, supplierName: string) {
   const { data, error } = await supabase.rpc("bills_owed");
-  if (error) throw new Error(error.message);
+  if (error) throw new Error("could not read the supplier's figures", { cause: error });
   const rows = ((data ?? []) as OwedRow[]).filter((r) => r.supplier_name === supplierName);
   return { rows, total: rows.reduce((n, r) => n + Math.round(Number(r.amount) * 100), 0) / 100 };
 }
@@ -62,7 +63,7 @@ export async function supplierDeliveries(supabase: Supabase, supplierId: string,
     supabase.from("stock_diet_types").select("id, name, labels").returns<Item[]>(),
   ]);
   const failed = receipts.error ?? medications.error ?? diets.error;
-  if (failed) throw new Error(failed.message);
+  if (failed) throw new Error("could not read the deliveries", { cause: failed });
   const names = new Map([...(medications.data ?? []), ...(diets.data ?? [])].map((i) => [i.id, labelOr(i.labels, "name", locale, i.name)]));
   return (receipts.data ?? []).map((r) => ({
     ...r,
@@ -82,6 +83,6 @@ export async function supplierVisits(supabase: Supabase, supplierId: string) {
     .order("appointment_date", { ascending: false })
     .limit(LATEST)
     .returns<Visit[]>();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error("could not read the supplier's figures", { cause: error });
   return { rows: data ?? [], count: count ?? (data ?? []).length };
 }

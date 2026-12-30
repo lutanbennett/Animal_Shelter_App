@@ -19,7 +19,9 @@ export function HubParts({
   owed,
   deliveries,
   visits,
-  links,
+  canBills,
+  canClinic,
+  canOpenVisits,
 }: {
   t: Dictionary;
   locale: Locale;
@@ -29,7 +31,9 @@ export function HubParts({
   owed: Awaited<ReturnType<typeof supplierOwed>> | null;
   deliveries: Awaited<ReturnType<typeof supplierDeliveries>> | null;
   visits: Awaited<ReturnType<typeof supplierVisits>> | null;
-  links: { bills: boolean; clinic: boolean; visit: boolean };
+  canBills: boolean;
+  canClinic: boolean;
+  canOpenVisits: boolean;
 }) {
   const h = t.supplierHub;
   const figures = [
@@ -64,7 +68,7 @@ export function HubParts({
           <h2 className="text-lg font-semibold text-foreground">{h.spent}</h2>
           <p className="text-sm text-muted">{h.spentNote}</p>
           {more(`/management/expenses?year=${spend.year}&by=supplier`, h.toExpenses)}
-          {links.bills && more(`/bills/list?supplier=${supplierId}`, h.toBills)}
+          {canBills && more(`/bills/list?supplier=${supplierId}`, h.toBills)}
         </section>
       )}
 
@@ -124,7 +128,7 @@ export function HubParts({
                 const text = [formatDate(v.appointment_date, locale), v.residents?.name ?? v.residents?.resident_code, v.reason, appointmentStatusLabel(t, v.status)].filter(Boolean).join(" · ");
                 return (
                   <li key={v.id}>
-                    {links.visit ? (
+                    {canOpenVisits ? (
                       <Link href={`/clinic-visits/${v.id}`} className="flex min-h-11 items-center px-3 py-2 text-sm text-foreground hover:bg-surface-hover">
                         {text}
                       </Link>
@@ -136,7 +140,7 @@ export function HubParts({
               })}
             </ul>
           )}
-          {links.clinic && more(`/clinics/${supplierId}`, h.toClinic)}
+          {canClinic && more(`/clinics/${supplierId}`, h.toClinic)}
         </section>
       )}
     </>
