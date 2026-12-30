@@ -4,7 +4,11 @@
  * What it cannot read is returned in `unread` and is never guessed.
  */
 /** `word`: a word of the page's own ("profile pictures"), so typing just that is a filter, not a name to search for. */
-export type Named = { kind: string; id: string; names: string[]; word?: boolean };
+/**
+ * `part`: the head words of a place ("zone", "โซน"). Some of its name beside one of them finds it, so "middle zone" finds
+ * "Middle Zone - Green". A part that fits several places is refused unless the page takes several of that kind (`many`).
+ */
+export type Named = { kind: string; id: string; names: string[]; word?: boolean; part?: string[] };
 
 export type ReadOptions = {
   today: string;
@@ -16,6 +20,10 @@ export type ReadOptions = {
   signal?: RegExp;
   /** false where the page has no amount filter: a number is then left as not understood. */
   amounts?: boolean;
+  /** false where the page has no date filter: a date is then left as not understood. */
+  dates?: boolean;
+  /** The kinds the page can take more than one of. */
+  many?: string[];
 };
 
 export type Parsed =
@@ -27,7 +35,7 @@ export type Parsed =
       to?: string;
       min?: string;
       max?: string;
-      /** One per kind at most. */
+      /** One per kind at most, unless the kind is in `many`. */
       found: { kind: string; id: string }[];
       unread: string[];
     };
@@ -202,7 +210,18 @@ function variants(name: string): string[] {
   return [...new Set([full, short])].filter((v) => v.length >= 2);
 }
 
-export function parseSentence(input: string, { today, named, filler, thaiFiller = THAI_FILLER, signal = SIGNAL, amounts: withAmounts = true }: ReadOptions): Parsed {
+/** "middle zone", "zone middle", "โซนกลาง": each run of the name's own words beside each head word. */
+function partPhrases(name: string, heads: string[]): string[] {
+  let rest = name.toLowerCase();
+  for (const head of heads) rest = THAI.test(head) ? rest.split(head).join(" ") : rest.replace(new RegExp(`(?<![a-z])${esc(head)}(?![a-z])`, "g"), " ");
+  const words = rest.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  const runs = words.flatMap((_, i) => words.slice(i).map((__, n) => words.slice(i, i + n + 1).join(" ")));
+  // The whole name without its punctuation ("front zone white"), so the colour still picks one of two front zones.
+  const bare = name.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).join(" ");
+  return [bare].concat(runs.flatMap((run) => heads.flatMap((head) => (THAI.test(head) ? [`${head}${run}`, `${head} ${run}`] : [`${run} ${head}`, `${head} ${run}`]))));
+}
+
+export function parseSentence(input: string, { today, named, filler, thaiFiller = THAI_FILLER, signal = SIGNAL, amounts: withAmounts = true, dates: withDates = true, many = [] }: ReadOptions): Parsed {
   const skip = filler ? new Set(filler) : FILLER;
   const pageWords = new Set(named.filter((n) => n.word).flatMap((n) => n.names.flatMap(variants)));
   const text = input.replace(/\s+/g, " ").trim();
@@ -212,6 +231,14 @@ export function parseSentence(input: string, { today, named, filler, thaiFiller 
   if (number && !new RegExp(`^${YEAR}$`).test(number[1])) return direct(number[1]);
   const names = new Map<string, Set<string>>();
   for (const n of named) for (const name of n.names) for (const v of variants(name)) names.set(v, (names.get(v) ?? new Set()).add(`${n.kind}:${n.id}`));
+  // Parts of place names, never over a full name.
+  const full = new Set(names.keys());
+  for (const n of named)
+    for (const phrase of n.part ? n.names.flatMap((name) => partPhrases(name, n.part!)) : []) {
+      if (full.has(phrase)) continue;
+      names.set(phrase, (names.get(phrase) ?? new Set()).add(`${n.kind}:${n.id}`));
+      if (n.word) pageWords.add(phrase);
+    }
   // Rule 5: one word, or exactly a name, is searched as it stands.
   if (!text || (!pageWords.has(lower) && (names.has(lower) || (!THAI.test(text) && !text.includes(" "))))) return direct();
 
@@ -225,9 +252,9 @@ export function parseSentence(input: string, { today, named, filler, thaiFiller 
   };
   // A name holding a number ("7-Eleven") is taken before the numbers are read.
   readNames((n) => /\d/.test(n));
-  const points = readDates(t, today);
+  const points = withDates ? readDates(t, today) : [];
   const amounts = withAmounts ? readAmounts(t) : [];
-  t.each(`(?<![\\d,.])(?:(?:${NOT_WORD_BEFORE}(?:in\\s+)?year|ปี|พ\\.ศ\\.)\\s*)?(${YEAR})(?![\\d/]|,\\d|\\s*(?:บาท|baht|thb|฿))`, (m) => void points.push({ at: m.index, end: m.index + m[0].length, y: toCE(+m[1]) }));
+  if (withDates) t.each(`(?<![\\d,.])(?:(?:${NOT_WORD_BEFORE}(?:in\\s+)?year|ปี|พ\\.ศ\\.)\\s*)?(${YEAR})(?![\\d/]|,\\d|\\s*(?:บาท|baht|thb|฿))`, (m) => void points.push({ at: m.index, end: m.index + m[0].length, y: toCE(+m[1]) }));
   readNames((n) => !/\d/.test(n));
 
   const unread: { at: number; text: string }[] = [];
@@ -248,10 +275,12 @@ export function parseSentence(input: string, { today, named, filler, thaiFiller 
   const found: { kind: string; id: string }[] = [];
   for (const h of hits.sort((a, b) => a.at - b.at)) {
     if (isNegated(h.at, h.end)) continue;
-    const [kind, id] = [...h.keys][0].split(":");
+    const keys = [...h.keys].map((key) => key.split(":") as [string, string]);
+    const [first, firstId] = keys[0];
+    const several = many.includes(first) && keys.every(([kind]) => kind === first);
     // Two things by one name, or a second one of a kind the list can only take once.
-    if (h.keys.size > 1 || found.some((f) => f.kind === kind && f.id !== id)) refuse(h.at, h.end);
-    else if (!found.some((f) => f.kind === kind)) found.push({ kind, id });
+    if (!several && (keys.length > 1 || found.some((f) => f.kind === first && f.id !== firstId))) refuse(h.at, h.end);
+    else for (const [kind, id] of keys) if (!found.some((f) => f.kind === kind && f.id === id)) found.push({ kind, id });
   }
 
   let from: string | undefined;

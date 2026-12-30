@@ -23,10 +23,11 @@ import {
   STATUS_CHIPS,
   type StatusChip,
 } from "@/lib/residents/list-view";
-import { nextSort, sortParams, SORT_KEYS, type ListSort, type SortKey } from "@/lib/residents/sort";
+import { nextSort, parseSort, sortParams, SORT_KEYS, type ListSort, type SortKey } from "@/lib/residents/sort";
 import { PAGE_SIZE, pageCount, pageRange, parsePage } from "@/lib/residents/paging";
 import { PlaceZoneChips } from "@/components/PlaceZoneChips";
 import { ResidentsTable, type ResidentRow } from "./ResidentsTable";
+import { readSentence } from "./ask";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { labelIn } from "@/lib/i18n/labels";
@@ -79,9 +80,28 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   }
   const canRegister = chipQuery ? can(await loadPermissions(), "resident.register") : false;
 
+  // #onebx t4: a sentence only sets the filters below, by redirecting to their address; a plain name, ID or chip is
+  // searched as it is. `said` keeps what was asked, so what was not understood stays said.
+  const said = typeof searchParams.said === "string" ? searchParams.said.trim().slice(0, 200) : "";
+  const asking = q && !chipQuery ? q.slice(0, 200) : said;
+  const read = asking ? await readSentence(supabase, asking) : null;
+  if (q && !chipQuery && read?.sentence) {
+    const f = read.filters;
+    const asked = buildHref(parseSort(searchParams), {
+      zones: f.zones,
+      q: "",
+      enclosure: f.enclosure,
+      all: f.all,
+      noChip: f.noChip,
+      status: STATUS_CHIPS.find((s) => s.toLowerCase() === f.status) ?? null,
+      unallocated: f.unallocated,
+    });
+    redirect(`${asked}${asked.includes("?") ? "&" : "?"}said=${encodeURIComponent(asking)}`);
+  }
+
   const page = parsePage(searchParams.page);
   const view = await resolveListView(supabase, searchParams);
-  const { sort, zones, physicalZones, enclosures, enclosuresIn, zoneIds, unallocated, enclosureId, showAll, noChip, status, chippedIds, filters } = view;
+  const { sort, zones, physicalZones, allEnclosures, enclosures, enclosuresIn, zoneIds, unallocated, enclosureId, showAll, noChip, status, chippedIds, filters } = view;
 
   // An old ?place= link, an off-site zone's own id or the Lifecycle zone's is read as the chips
   // that mean the same (resolveListView), and the URL is tidied to them (2026-10-08).
@@ -136,17 +156,20 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
     });
   }
 
+  /** Keeps what was asked on a link that changes the order or the page, not the filters. */
+  const withSaid = (href: string) => (said ? `${href}${href.includes("?") ? "&" : "?"}said=${encodeURIComponent(said)}` : href);
+
   /** The heading click: that column A to Z, or the same column reversed; every filter kept. */
   const sortLinks = Object.fromEntries(
     SORT_KEYS.map((key) => [
       key,
-      buildHref(nextSort(sort, key), { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated }),
+      withSaid(buildHref(nextSort(sort, key), { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated })),
     ]),
   ) as Record<SortKey, string>;
 
   /** This list at another page: every filter and the sort kept. */
   function pageHref(n: number) {
-    const base = buildHref(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated });
+    const base = withSaid(buildHref(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated }));
     if (n <= 1) return base;
     return base + (base.includes("?") ? "&" : "?") + `page=${n}`;
   }
@@ -210,6 +233,15 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
     ...(status ? [{ key: "status", label: t.residents.list.statusFilter[status], href: statusHref(null) }] : []),
     ...(noChip ? [{ key: "nochip", label: t.residents.list.noMicrochip, href: noChipHref(false) }] : []),
   ].map((tag) => ({ ...tag, removeLabel: t.common.removeFilter(tag.label) }));
+  // What the sentence asked for that was not applied: words nobody could read, and filters the list cannot combine.
+  const unread = read?.sentence && said ? read.unread : [];
+  const clash = (read?.sentence && said ? read.filters.clash : []).map((c) =>
+    c.kind === "status"
+      ? t.residents.list.statusFilter[STATUS_CHIPS.find((s) => s.toLowerCase() === c.id)!]
+      : (allEnclosures.filter((e) => e.id === c.id).map((e) => placeName(locale, e.name, labelIn(e.labels, "name", locale)))[0] ?? t.residents.list.enclosure),
+  );
+  const quoted = (parts: string[]) => parts.map((p) => `“${p}”`).join(", ");
+  const warning = [unread.length ? t.residents.list.notUnderstood(quoted(unread)) : "", clash.length ? t.residents.list.cannotCombine(quoted(clash)) : ""].filter(Boolean).join(" ");
   const pages = pageCount(total);
   // A page past the end (a stale link, a filter that narrowed the list) goes to the last page, not an empty list.
   if (!error && page > pages) redirect(pageHref(pages));
@@ -303,7 +335,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         </p>
       )}
 
-      {/* The search box is always in sight; everything else folds into Advanced filters (#onebx t10). t4's sentence box takes this place. */}
+      {/* The search box is always in sight and also takes a sentence (#onebx t4); everything else folds into Advanced filters (t10). */}
       <form id="resident-search" key={formKey} className="flex flex-wrap items-end gap-2" method="get" role="search">
         {/* Keep the zones and deceased toggle when the form is submitted. */}
         {zoneIds.length > 0 && <input type="hidden" name="zone" value={zoneIds.join(",")} />}
@@ -330,7 +362,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.filter}>
           {t.residents.list.filter}
         </ActionButton>
-        {(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status) && (
+        {(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status || said) && (
           <Link href="/residents" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
             {t.residents.list.clear}
           </Link>
@@ -423,7 +455,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         </div>
       </AdvancedFilters>
 
-      <FilterTags label={t.common.showing} tags={tags} />
+      <FilterTags label={t.common.showing} tags={tags} note={said ? t.residents.list.youAsked(said) : null} warning={warning || null} />
 
       {error && (
         <p className="text-sm text-danger">
