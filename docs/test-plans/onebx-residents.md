@@ -11,7 +11,7 @@
 | PR | not open at this commit |
 | Tested by / date | Claude / 2026-12-30 |
 | Carries a migration? | no |
-| Tested at SHA | b99365b6d |
+| Tested at SHA | a2d59fe1d |
 
 ## 1. Scope and risk
 
@@ -22,8 +22,17 @@
 
 ## 2. Automated gates
 
-- [ ] `node scripts/worktree.mjs sync` — pending: run after this commit
-- [ ] `node scripts/gates.mjs` — pending: run after the sync; output goes in the PR body
+- [x] `node scripts/worktree.mjs sync` — `origin/main` already up to date
+- [x] `node scripts/gates.mjs`
+
+```
+=== gates: typecheck exited 0 after 218s
+=== gates: lint exited 0 after 228s
+=== gates: test exited 0 after 166s
+=== gates: build exited 0 after 255s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -64,7 +73,7 @@
 - [x] The pages nearest the change still work (/residents, /management/files with a sentence, /enclosures)
 - [x] Shared reader checked: All bills and Files unit tests pass
 - [ ] Every fault leaves a test — n/a: no fault fixed; new behaviour is tested in `src/lib/residents/sentence-words.test.mjs`
-- [ ] Nothing merged from main was broken — pending: the gates after the sync
+- [ ] Nothing merged from main was broken — n/a: the sync brought nothing in
 
 ## 7. Documentation
 
