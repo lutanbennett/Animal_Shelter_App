@@ -88,19 +88,20 @@ async function attach(supabase: SupabaseClient, rows: ReelRow[]): Promise<ReelDe
  * Read: the page asks canBrowseReels() before calling this, and RLS would answer nothing anyway (reel_residents_select_perm).
  * Shaped like loadResidentMemes in src/lib/memes/queries.ts.
  */
-export async function loadResidentReels(supabase: SupabaseClient, residentId: string): Promise<ReelSummary[]> {
+export async function loadResidentReels(supabase: SupabaseClient, residentId: string, limit: number): Promise<{ items: ReelSummary[]; total: number }> {
   const { data: links } = await supabase.from("reel_residents").select("reel_id").eq("resident_id", residentId).returns<{ reel_id: string }[]>();
   const ids = (links ?? []).map((l) => l.reel_id);
-  if (ids.length === 0) return [];
-  const { data } = await supabase
+  if (ids.length === 0) return { items: [], total: 0 };
+  const { data, count } = await supabase
     .from("reels")
-    .select(REEL_COLUMNS)
+    .select(REEL_COLUMNS, { count: "exact" })
     .in("id", ids)
     .eq("archived", false)
     .order("date_taken", { ascending: false })
     .order("created_at", { ascending: false })
+    .limit(limit)
     .returns<ReelRow[]>();
-  return attach(supabase, data ?? []);
+  return { items: await attach(supabase, data ?? []), total: count ?? 0 };
 }
 
 /** Every reel that is not archived, newest date taken first. Filtering happens in the page: the library is small. */

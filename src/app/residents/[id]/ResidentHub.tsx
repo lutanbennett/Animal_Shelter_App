@@ -32,6 +32,7 @@ import {
 } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { PhotoViewer, type ViewerPhoto } from "@/components/PhotoViewer";
+import { loadViewerPhotos } from "./viewer-photos";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import {
   statusLabel,
@@ -97,23 +98,12 @@ export type ResidentStatus = {
   zone_colour: string | null;
 };
 
-export type ImmunizationRecordRow = {
-  id: string;
-  date_administered: string;
-  immunization_types: { name: string } | null;
-};
-
 export type MissingImmunizationRow = {
   immunization_type_id: string;
   immunization_type_name: string;
 };
 
-export type ClinicVisitRow = {
-  id: string;
-  appointment_date: string;
-  status: string;
-  reason: string | null;
-};
+export type ScheduledVisitRow = { appointment_date: string; status: string };
 
 export type PrescriptionRow = {
   id: string;
@@ -193,9 +183,10 @@ export function ResidentHub({
   carerName,
   hospitalPreviousEnclosureName,
   placementHistoryCount,
-  immunizationRecords,
+  immunizationRecordCount,
   missingMandatoryImmunizations,
-  clinicVisits,
+  scheduledVisits: scheduled,
+  visitCount,
   prescriptions,
   diets,
   weightEntries,
@@ -209,11 +200,9 @@ export function ResidentHub({
   now,
   originStory = null,
   shareOrigin,
-  otherPhotos,
   backHref,
 }: {
   /** The resident's non-medical photos (page.tsx filters), for the header's photo viewer. */
-  otherPhotos: ViewerPhoto[];
   backHref: string;
   resident: Resident;
   status: ResidentStatus | null;
@@ -248,20 +237,22 @@ export function ResidentHub({
   /** Where the resident was before going into hospital, while they're there. */
   hospitalPreviousEnclosureName: string | null;
   placementHistoryCount: number;
-  immunizationRecords: ImmunizationRecordRow[];
+  immunizationRecordCount: number;
   missingMandatoryImmunizations: MissingImmunizationRow[];
-  clinicVisits: ClinicVisitRow[];
+  scheduledVisits: ScheduledVisitRow[];
+  /** Every visit not cancelled. */
+  visitCount: number;
   prescriptions: PrescriptionRow[];
   diets: DietRow[];
   weightEntries: WeightRow[];
-  procedures: ProcedureRow[];
-  bloodTests: BloodTestRow[];
+  procedures: { count: number; latest: ProcedureRow | null };
+  bloodTests: { count: number; latest: BloodTestRow | null };
   photoCount: number;
   /** Sponsorship drives for this resident (0210); null when this login may not run them. */
   appeals: { count: number; latestId: string | null; latestStatus: AppealStatus | null } | null;
   /** Memes featuring this resident (0223), newest first; null when this login may not browse the library. */
-  memes: { id: string; drive_file_id: string; title: string; platforms: Platform[] }[] | null;
-  reels: { id: string; description: string; date_taken: string; platforms: Platform[] }[] | null;
+  memes: { total: number; shown: { id: string; drive_file_id: string; title: string; platforms: Platform[] }[] } | null;
+  reels: { total: number; shown: { id: string; description: string; date_taken: string; platforms: Platform[] }[] } | null;
   adoptionUpdates: AdoptionUpdatesSummary;
   /** Tagged residents in this resident's own notes, by column (behaviour_notes, ...). */
   noteTags: Record<string, NoteTag[]>;
@@ -284,6 +275,13 @@ export function ResidentHub({
 
   const base = `/residents/${resident.id}`;
   const [viewerOpen, setViewerOpen] = useState(false);
+  // The other pictures are read the first time the viewer opens (#pgown t4). Null = not read yet; a failed read
+  // leaves the viewer with the profile photo alone and is tried again on the next open.
+  const [otherPhotos, setOtherPhotos] = useState<ViewerPhoto[] | null>(null);
+  const openViewer = () => {
+    setViewerOpen(true);
+    if (!otherPhotos) loadViewerPhotos(resident.id).then((list) => list && setOtherPhotos(list), () => {});
+  };
   const photoButtonRef = useRef<HTMLButtonElement>(null);
   const closeViewer = useCallback(() => {
     setViewerOpen(false);
@@ -294,9 +292,9 @@ export function ResidentHub({
     ? [
         {
           drive_file_id: resident.profile_photo_drive_file_id,
-          file_name: otherPhotos.find((p) => p.drive_file_id === resident.profile_photo_drive_file_id)?.file_name ?? null,
+          file_name: otherPhotos?.find((p) => p.drive_file_id === resident.profile_photo_drive_file_id)?.file_name ?? null,
         },
-        ...otherPhotos.filter((p) => p.drive_file_id !== resident.profile_photo_drive_file_id),
+        ...(otherPhotos ?? []).filter((p) => p.drive_file_id !== resident.profile_photo_drive_file_id),
       ]
     : [];
 
@@ -376,7 +374,7 @@ export function ResidentHub({
   const immunizationValue =
     missingCount > 0
       ? t.residents.hub.immunizationsMissing(missingCount)
-      : t.residents.hub.immunizationsRecorded(immunizationRecords.length);
+      : t.residents.hub.immunizationsRecorded(immunizationRecordCount);
   const immunizationDetail =
     missingCount > 0
       ? missingMandatoryImmunizations
@@ -387,7 +385,6 @@ export function ResidentHub({
 
   // Clinic visits — genuinely computable overdue/upcoming from real dates.
   const nowMs = new Date(now).getTime();
-  const scheduled = clinicVisits.filter((a) => a.status === "scheduled");
   const upcoming = scheduled
     .filter((a) => new Date(a.appointment_date).getTime() >= nowMs)
     .sort(
@@ -410,7 +407,7 @@ export function ResidentHub({
     ? t.residents.hub.vetNext(formatDate(upcoming[0].appointment_date, locale))
     : overdue.length > 0
       ? t.residents.hub.vetPastDue
-      : t.residents.hub.vetTotalVisits(clinicVisits.filter((a) => a.status !== "cancelled").length);
+      : t.residents.hub.vetTotalVisits(visitCount);
 
   // Prescriptions
   const today = todayIso(new Date(now));
@@ -450,8 +447,8 @@ export function ResidentHub({
     : t.residents.hub.weightNotRecorded;
 
   // Procedures / blood tests — simple counts for now.
-  const latestProcedure = procedures[0];
-  const latestBloodTest = bloodTests[0];
+  const latestProcedure = procedures.latest;
+  const latestBloodTest = bloodTests.latest;
 
   // All but behaviour notes are public (on /adopt) and carry a translation
   // row; behaviour notes are staff-only and don't.
@@ -494,7 +491,7 @@ export function ResidentHub({
               <button
                 ref={photoButtonRef}
                 type="button"
-                onClick={() => setViewerOpen(true)}
+                onClick={openViewer}
                 aria-label={t.residents.hub.viewPhotoLarge(displayName)}
                 className="shrink-0 rounded-lg max-sm:self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
@@ -835,11 +832,11 @@ export function ResidentHub({
                   {t.memes.hub.open}
                 </Link>
               </div>
-              {memes.length === 0 ? (
+              {memes.total === 0 ? (
                 <p className="text-sm text-muted">{t.memes.hub.none}</p>
               ) : (
                 <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {memes.slice(0, 6).map((meme) => (
+                  {memes.shown.map((meme) => (
                     <li key={meme.id}>
                       <Link href={`/memes/${meme.id}`} className="flex flex-col gap-1 rounded focus:outline-none focus:ring-2 focus:ring-primary/40">
                         <img
@@ -855,7 +852,7 @@ export function ResidentHub({
                   ))}
                 </ul>
               )}
-              {memes.length > 6 && <p className="text-xs text-muted">{t.memes.hub.more(memes.length - 6)}</p>}
+              {memes.total > memes.shown.length && <p className="text-xs text-muted">{t.memes.hub.more(memes.total - memes.shown.length)}</p>}
             </div>
           )}
 
@@ -869,11 +866,11 @@ export function ResidentHub({
                   {t.reels.hub.open}
                 </Link>
               </div>
-              {reels.length === 0 ? (
+              {reels.total === 0 ? (
                 <p className="text-sm text-muted">{t.reels.hub.none}</p>
               ) : (
                 <ul className="flex flex-col gap-1">
-                  {reels.slice(0, 6).map((reel) => (
+                  {reels.shown.map((reel) => (
                     <li key={reel.id}>
                       <Link href={`/reels/${reel.id}`} className="flex flex-col gap-0.5 rounded focus:outline-none focus:ring-2 focus:ring-primary/40">
                         <span className="line-clamp-1 text-sm text-foreground">{reel.description.split("\n")[0] || formatDate(reel.date_taken, locale)}</span>
@@ -884,7 +881,7 @@ export function ResidentHub({
                   ))}
                 </ul>
               )}
-              {reels.length > 6 && <p className="text-xs text-muted">{t.reels.hub.more(reels.length - 6)}</p>}
+              {reels.total > reels.shown.length && <p className="text-xs text-muted">{t.reels.hub.more(reels.total - reels.shown.length)}</p>}
             </div>
           )}
         </section>
@@ -965,7 +962,7 @@ export function ResidentHub({
                 <StatCard
                   title={t.residents.hub.procedures}
                   icon={SECTION_ICONS.procedures}
-                  value={`${procedures.length}`}
+                  value={`${procedures.count}`}
                   detail={
                     latestProcedure
                       ? t.residents.hub.proceduresLast(
@@ -988,7 +985,7 @@ export function ResidentHub({
                 <StatCard
                   title={t.residents.hub.bloodTests}
                   icon={SECTION_ICONS["blood-tests"]}
-                  value={`${bloodTests.length}`}
+                  value={`${bloodTests.count}`}
                   detail={`${
                     latestBloodTest
                       ? t.residents.hub.bloodTestsLast(
