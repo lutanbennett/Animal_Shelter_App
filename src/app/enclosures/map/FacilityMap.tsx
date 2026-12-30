@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
+import { usePressNav } from "@/components/usePressNav";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { ActionLink } from "@/components/ActionLink";
@@ -79,7 +80,7 @@ type Item = {
 export function FacilityMap({ data, canOpenMaintenance = false }: { data: FacilityMapData; /** maintenance.jobs read. Defaults to false. */ canOpenMaintenance?: boolean }) {
   const { t, locale } = useI18n();
   const m = t.enclosures.map;
-  const router = useRouter();
+  const { pressed, go } = usePressNav();
 
   const planOf = useMemo(() => new Map(data.plans.filter((p) => p.zone_id).map((p) => [p.zone_id!, p])), [data.plans]);
   const overview = data.plans.find((p) => p.kind === "overview") ?? null;
@@ -231,11 +232,12 @@ export function FacilityMap({ data, canOpenMaintenance = false }: { data: Facili
               item={item}
               plan={plan}
               selected={item.id === pickedId}
+              pressed={item.id === pressed}
               onPick={() => {
                 if (item.kind !== "zone") return setPickedId(item.id);
                 const target = planOf.get(item.id);
                 if (target) goTo(target);
-                else router.push(`/enclosures?zone=${item.id}`);
+                else go(`/enclosures?zone=${item.id}`, item.id);
               }}
               ariaLabel={
                 item.kind === "room"
@@ -307,12 +309,14 @@ function MapShape({
   item,
   plan,
   selected,
+  pressed,
   onPick,
   ariaLabel,
 }: {
   item: Item;
   plan: MapPlan;
   selected: boolean;
+  pressed: boolean;
   onPick: () => void;
   ariaLabel: string;
 }) {
@@ -330,6 +334,7 @@ function MapShape({
       tabIndex={0}
       aria-label={ariaLabel}
       aria-current={selected ? "true" : undefined}
+      data-pressed={pressed || undefined}
       className="cursor-pointer outline-none [&:focus-visible>polygon:first-child]:stroke-[5]"
       onClick={onPick}
       onKeyDown={(e) => {
@@ -379,6 +384,15 @@ function MapShape({
           ))}
         </g>
       ) : null}
+      {/* The spinner for a press that opens a page, above the zone's name so it covers nothing. */}
+      {pressed && (
+        <g transform={`translate(${cx} ${cy * k - 5.5})`} className="pointer-events-none" data-link-pending-shape aria-hidden="true">
+          <circle r={2.6} className="fill-white" />
+          <g className="animate-spin" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+            <LoaderCircle x={-2} y={-2} width={4} height={4} className="text-primary" />
+          </g>
+        </g>
+      )}
     </g>
   );
 }

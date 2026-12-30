@@ -670,9 +670,20 @@ body {
   padding: 1px;
   pointer-events: none;
 }
+tr[data-pressed] {
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+g[data-pressed] > polygon:first-child {
+  stroke: var(--primary);
+  stroke-width: 5;
+}
 [data-link-pending][data-sentence] {
   display: none;
 }
+/* The same look for something pressed that is not a link (usePressNav): a drop-down here, a table row and a map area below. */
+select[data-pressed],
 a:not([class*="after:inset-0"]):has(> [data-link-pending]),
 a[class*="after:inset-0"]:has(> [data-link-pending])::after {
   box-shadow: inset 0 0 0 2px var(--primary);

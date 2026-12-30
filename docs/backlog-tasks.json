@@ -3803,15 +3803,14 @@
   {
    "id": "t2",
    "text": "Do the same for things that open a page without a normal link: table rows such as the residents list, areas on the shelter map, and the sort and home-screen drop-downs",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "done": "2026-12-30"
   },
   {
    "id": "t3",
    "text": "Add an automatic check so a new page cannot leave it out",
    "state": "buildable",
-   "since": "2026-12-30",
-   "blockedBy": "prsfb.t2"
+   "since": "2026-12-30"
   }
  ],
  "pgown": [
@@ -3928,27 +3927,6 @@
    "state": "buildable",
    "since": "2026-12-30",
    "blockedBy": "omail.t2"
-  }
- ],
- "anhdr": [
-  {
-   "id": "t1",
-   "text": "Links and words: one small Share button for the social media link instead of the two link boxes; one date, \"Since\", showing when the animal arrived; \"Size not set\" on its own, still a link to Edit for anyone who can edit",
-   "done": "2026-12-30",
-   "since": "2026-12-30",
-   "detail": "An animal that has died shows no \"Since\" today, only when it passed; keep its arrival date visible beside that."
-  },
-  {
-   "id": "t2",
-   "text": "Record chip moves into Edit resident details, and the header shows the chip number only when there is one. A login whose cards record chips but do not edit animals keeps the button",
-   "done": "2026-12-30",
-   "since": "2026-12-30"
-  },
-  {
-   "id": "t3",
-   "text": "On a phone, put the photo at the top beside the name, so it does not float halfway down with empty space above it. Show Lutan before it is merged",
-   "state": "buildable",
-   "since": "2026-12-30"
   }
  ],
  "slwpg": [
