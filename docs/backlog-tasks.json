@@ -1927,9 +1927,8 @@
   {
    "id": "t8",
    "text": "Add to that page: animals in care, arrivals, adoptions and deaths this month; people using the app and records added, week by week; overdue vaccinations and blood tests; adoption enquiries and donations received, as counts with no amounts. Needs a small migration",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "The migration goes first, as its own PR. Counts only: no names, no amounts of money, nothing from inside a shelter's records."
+   "done": "2026-12-30",
+   "detail": "The migration goes first, as its own PR. Counts only: no names, no amounts of money, nothing from inside a shelter's records. BUILT 2026-12-30 WITHOUT THE ADOPTION ENQUIRY COUNT: nothing stores an adoption enquiry (the public page offers phone, LINE and email)."
   },
   {
    "id": "t5",
