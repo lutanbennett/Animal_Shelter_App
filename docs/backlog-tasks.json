@@ -3784,8 +3784,7 @@
   {
    "id": "t4",
    "text": "Animal page: load just the count and the latest for each card, and the picture list only when the viewer is opened",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-31"
   },
   {
    "id": "t5",
