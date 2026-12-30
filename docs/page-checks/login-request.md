@@ -30,5 +30,10 @@ Site: **test** (signed out, no card). Rounds: 3. Another stream's build was seen
 1. The shelter's email link is 18 px tall; give it a 44 px target and say what it is (the unused "Email the shelter" text exists).
 2. About 900 KB for a sign-in screen, as on /login (mostly scripts).
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2026-12-30)
+Shown to him on: phone / iPad / PC. Asked first what he would change.
+
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Should there be a place to type your email address? | Lutan | "some staff may not have google email addresses" | answered by the next row |
+| Say "No Google account? Email the shelter and we will set one up for you", address easy to tap (an administrator can already create such a login) | stream | Yes, add that wording | yes: English, Thai, Lao, manual; link measured 44 px at 375, 768 and 1440 |

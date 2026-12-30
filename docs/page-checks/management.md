@@ -35,5 +35,10 @@ over 3 samples; **a build was seen on this PC**, so "usable" is inflated.
    Sterilisation drives, and possibly a home tile, lead to it. Decide whether it stays.
 2. On a phone it is a very long scroll.
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2026-12-30)
+Shown to him on: phone / iPad / PC. Asked first what he would change.
+
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| What would you change? | Lutan | "A lot of this will be solved by the backlog item to create hubs for various topics" | n/a |
+| Remove the old page, which no menu links to | stream | No: "there is a new task to look at adding hubs similar to the resident hubs ... which should reduce the navigation substantially" (#mrhub) | no change |
