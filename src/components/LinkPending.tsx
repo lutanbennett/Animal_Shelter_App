@@ -2,6 +2,7 @@
 
 // eslint-disable-next-line no-restricted-imports -- the hook, not the Link
 import { useLinkStatus } from "next/link";
+import type { Ref } from "react";
 import { LoaderCircle } from "lucide-react";
 
 /**
@@ -26,9 +27,14 @@ function mark(marker: HTMLSpanElement | null) {
  */
 export function LinkPending() {
   const { pending } = useLinkStatus();
-  return pending ? (
-    <span ref={mark} data-pending data-link-pending aria-hidden="true">
+  return pending ? <PressedMark ref={mark} /> : null;
+}
+
+/** The spinner on its own, for something pressed that is not a link (usePressNav). Its parent must be positioned. */
+export function PressedMark({ ref }: { ref?: Ref<HTMLSpanElement> }) {
+  return (
+    <span ref={ref} data-pending data-link-pending aria-hidden="true">
       <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
     </span>
-  ) : null;
+  );
 }
