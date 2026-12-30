@@ -396,5 +396,7 @@
   "pjmon": "Year and month on project folders",
   "pvfnc": "public-views skips foreign functions",
   "svwrd": "Shared report views need a card",
-  "onelk": "One waiting link, one status link"
+  "onelk": "One waiting link, one status link",
+  "pgown": "Load only what the page shows",
+  "prsfb": "Every press shows straight away"
 }
