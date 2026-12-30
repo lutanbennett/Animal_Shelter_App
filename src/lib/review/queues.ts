@@ -15,7 +15,7 @@ export const COUNT_KEYS = [
   "website.drafts", "text.review", "medical.triage",
   "bills.review", "bills.slips", "bills.no_supplier",
   "files.held", "uploads.staged", "receipts.not_on_drive",
-  "adoption.news", "documents.awaiting",
+  "adoption.news", "animals.reports", "documents.awaiting",
   "translations.missing", "translations.proposed", "translations.stale",
 ] as const;
 export type CountKey = (typeof COUNT_KEYS)[number];
@@ -54,6 +54,7 @@ export const REVIEW_TILES: ReviewTileDef[] = [
   { id: "uploadsStaged", parts: [{ key: "uploads.staged", needs: [], href: "/uploads/waiting", routeRule: true }] },
   { id: "receipts", parts: [{ key: "receipts.not_on_drive", needs: [{ activity: "donation.receipt" }], href: "/management/donations?show=notondrive" }] },
   { id: "adoptionNews", parts: [{ key: "adoption.news", needs: [{ activity: "resident.adoption_news", level: "read" }], href: "/website-updates" }] },
+  { id: "animalReports", parts: [{ key: "animals.reports", needs: [{ activity: "animal_report.manage", level: "read" }], href: "/management/animal-reports?status=new" }] },
   { id: "awaiting", parts: [{ key: "documents.awaiting", needs: [], href: "/awaiting-documents", awaitingRule: true }] },
   {
     id: "translations",

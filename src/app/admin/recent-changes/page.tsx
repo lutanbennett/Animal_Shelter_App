@@ -1,4 +1,6 @@
 import Link from "@/components/Link";
+import { AdvancedFilters } from "@/components/FoldedBar";
+import { FilterTags } from "@/components/FilterTags";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionLink } from "@/components/ActionLink";
 import { listUsersOfShelter } from "@/lib/auth/access-requests";
@@ -16,7 +18,7 @@ import {
 import { newestIdByRow, undoKind } from "@/lib/audit/undo";
 import { CARDS, isCardKey } from "@/lib/permissions/cards";
 import { UndoButton } from "./UndoButton";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -108,6 +110,17 @@ export default async function RecentChangesPage(props: PageProps<"/admin/recent-
   const filtered = !!(filters.table || filters.actor || filters.from || filters.to || filters.row);
   const field = "rounded border border-border bg-surface px-2 py-1 text-sm max-w-full min-w-0 text-foreground";
 
+  const tags = (
+    [
+      ["table", filters.table ? s.tables[filters.table as keyof typeof s.tables] : ""],
+      ["actor", filters.actor ? (filters.actor === SYSTEM_ACTOR ? s.filters.system : (actorLabel.get(filters.actor) ?? s.unknownUser)) : ""],
+      ["from", filters.from ? `${s.filters.from}: ${formatDate(filters.from, locale)}` : ""],
+      ["to", filters.to ? `${s.filters.to}: ${formatDate(filters.to, locale)}` : ""],
+    ] as const
+  )
+    .filter(([, label]) => label)
+    .map(([key, label]) => ({ key, label, href: link({ [key]: null }), removeLabel: t.common.removeFilter(label) }));
+
   const recordCell = (e: AuditEntry) => {
     const resident = e.table === "residents" ? e.rowId : e.residentId;
     const residentName = resident ? page.residentNames.get(resident) : undefined;
@@ -153,7 +166,9 @@ export default async function RecentChangesPage(props: PageProps<"/admin/recent-
         <p className="text-sm text-muted">{s.subtitle}</p>
       </div>
 
-      <form method="get" className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-col gap-3">
+      <AdvancedFilters label={t.common.advancedFilters} badge={tags.length ? t.common.filtersOn(tags.length) : null}>
+      <form key={link({})} method="get" className="flex flex-wrap items-end gap-3">
         {filters.row && <input type="hidden" name="row" value={filters.row} />}
         <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm text-muted">
           {s.filters.table}
@@ -197,6 +212,9 @@ export default async function RecentChangesPage(props: PageProps<"/admin/recent-
           <ActionLink href="/admin/recent-changes" label={s.filters.clear} icon={ACTION_ICONS.clear} iconOnlyOnMobile={false} />
         )}
       </form>
+      </AdvancedFilters>
+      <FilterTags label={t.common.showing} tags={tags} />
+      </div>
 
       {filters.row && (
         <p className="text-sm text-muted">
