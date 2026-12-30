@@ -394,5 +394,6 @@
   "almut": "Choose who gets alert emails",
   "polsh": "Polish as the next language",
   "pjmon": "Year and month on project folders",
-  "pvfnc": "public-views skips foreign functions"
+  "pvfnc": "public-views skips foreign functions",
+  "svwrd": "Shared report views need a card"
 }
