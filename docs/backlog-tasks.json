@@ -3775,15 +3775,13 @@
   {
    "id": "t2",
    "text": "Take these tiles off the menu pages for anyone who can open What is waiting: Awaiting a document, Documents not yet filed, photos and public text to approve, Updates from the website, Files held. Each list must still open from What is waiting, even when it is empty",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-30"
   },
   {
    "id": "t3",
    "text": "Add Animal reports to What is waiting, then take its tile off in the same way. Needs a small migration, because the counts come from the database",
    "state": "buildable",
    "since": "2026-12-30",
-   "blockedBy": "onelk.t2",
    "detail": "The counts come from public.waiting_counts(); the migration goes first, as its own PR."
   },
   {
