@@ -1,3 +1,4 @@
+import { formatCount } from "@/lib/format-count";
 import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -26,7 +27,7 @@ export async function WaitingOnHome({ perms }: { perms: Permissions }) {
       ) : total === 0 ? (
         <span className="text-sm text-muted">{r.zero}</span>
       ) : (
-        <span className="shrink-0 text-sm text-foreground"><span className="text-2xl font-semibold">{total}</span> {r.waiting}</span>
+        <span className="shrink-0 text-sm text-foreground"><span className="text-2xl font-semibold">{formatCount(total)}</span> {r.waiting}</span>
       )}
     </Link>
   );

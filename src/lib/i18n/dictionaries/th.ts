@@ -7574,7 +7574,7 @@ const th: Dictionary = {
     notListed: "ยังไม่มีรายการให้เปิดดู",
     graph: {
       title: "ที่รอดำเนินการตามเวลา",
-      waitingNow: (n: number) => `รอ ${n} รายการ`,
+      waitingNow: (n: number) => `รอ ${n.toLocaleString("en-US")} รายการ`,
       more: "รอมากขึ้น",
       less: "รอน้อยลง",
       same: "ไม่เปลี่ยนแปลง",
@@ -7583,7 +7583,7 @@ const th: Dictionary = {
       noPct: "ไม่มีเปอร์เซ็นต์ เพราะเริ่มจากศูนย์",
       summary: (now: number, dir: string, pct: string, days: number, from: string, to: string) =>
         `ตอนนี้รอ ${now} รายการ ${dir}${pct ? ` ${pct}` : ""} ในรอบ ${days} วัน ตั้งแต่ ${from} ถึง ${to}`,
-      summaryFew: (now: number) => `ตอนนี้รอ ${now} รายการ ยังมีจำนวนวันไม่พอที่จะบอกทิศทาง`,
+      summaryFew: (now: number) => `ตอนนี้รอ ${now.toLocaleString("en-US")} รายการ ยังมีจำนวนวันไม่พอที่จะบอกทิศทาง`,
       noData: "ยังไม่มีตัวเลข",
       fillsIn: "กราฟจะเพิ่มขึ้นวันละหนึ่งจุด วันที่ไม่มีตัวเลขจะเป็นช่องว่างในเส้น ไม่ใช่ศูนย์",
       couldNotRead: "อ่านตัวเลขไม่ได้ ซึ่งไม่ได้หมายความว่าไม่มีอะไรรอ ลองใหม่อีกครั้ง",

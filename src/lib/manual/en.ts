@@ -1707,9 +1707,9 @@ const manual: Manual = {
             "One page that counts everything in the shelter that is waiting for a person: photos to approve, website changes, public text, medical emails, bills, bills with no supplier, files held for Drive, uploads not yet filed, receipts not on Drive, news from the website, records awaiting a document and translations. It shows how many are waiting, never what is in them.",
           steps: [
             "Open the What is waiting page. You see it when your role holds the What is waiting card.",
-            "Each tile lists its queues with a number. A queue with nothing in it says Nothing waiting; it is never hidden.",
+            "Each tile lists its queues with a number. Tiles with nothing in them are gathered into one Nothing waiting box below the others; they are never hidden.",
             "A queue with no padlock is a link: tap it to open that queue, and the number there is the same one. A padlock means your cards do not open that list. You still see the number, so you can tell the person who can clear it when a queue is growing.",
-            "If a number cannot be counted the line shows a dash and says it could not count. That is never a zero: tap Try again.",
+            "If a number cannot be counted the line shows a dash, and a message at the top says it could not count. That is never a zero: tap Try again.",
             "Each photo line opens its own tab on the approval page (the address ends in ?tab=who and so on), so Refresh and Back keep the tab. Bills with no supplier opens All bills already filtered to those bills. Payment slips opens the slips on Bills. Receipts not yet saved to Drive opens a list on Donations with a Save to Drive now button on each. Uploaded documents not yet filed opens Documents not yet filed.",
           ],
         },
