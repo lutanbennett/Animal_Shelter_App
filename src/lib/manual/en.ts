@@ -694,7 +694,7 @@ const manual: Manual = {
           intro:
             "Anyone who adopted or fosters one of your animals can send you news from your own website, with photos, and without an account — the form sits on the Adopt page and on each animal's own page. What they send does not go anywhere near the animal's record, or your website, until somebody here reads it. This screen is where it waits.",
           steps: [
-            "Each message shows the day it was sent, which animal the sender says it is about, their words, their name and email if they gave any, and the photos that came with it. The form is anonymous on purpose, so \"no name given\" and \"no email given\" are normal.",
+            "Open this screen from What is waiting, on the Updates from the website line, if you can open What is waiting. Each message shows the day it was sent, which animal the sender says it is about, their words, their name and email if they gave any, and the photos that came with it. The form is anonymous on purpose, so \"no name given\" and \"no email given\" are normal.",
             "Which animal is it about? Choose the animal. The list is every resident that has been adopted at some point, including one since returned. The sender's words are only a description, so it is your choice, not theirs — and if they pressed the form on one animal's own page, that animal is already chosen for you.",
             "Put it on the website: tick it to show the news on the animal's public page, and type the words you want shown. What the sender wrote is kept on the record either way and is never published as they typed it — you write what goes public. A first name is optional, one word, never a surname.",
             "Tap Attach to this animal. That one press records the news on the animal, files the photos on their record, and publishes it if you ticked the box. There is no second approval step to find.",
@@ -1201,7 +1201,7 @@ const manual: Manual = {
           intro:
             "A photo filed by someone who may not publish waits here until you have looked at it. Nothing waiting is shown on the website.",
           steps: [
-            "Tap Photos to approve on your home screen. The number on it is how many photos are waiting. You can also reach it from a resident's Photos section, which says when that resident has photos waiting. An Admin has no tile: choose Public face on the home screen, then Photos to approve.",
+            "Tap Photos to approve on your home screen. The number on it is how many photos are waiting. You can also reach it from a resident's Photos section, which says when that resident has photos waiting. If you can open What is waiting, open it and tap a photo line; Public face then has no separate Photos to approve tile.",
             "Each photo is shown large, with the resident's name and code, who added it and when. Look at the picture: is it the right animal, and is there anything in it the shelter would not want to show?",
             "Tap Approve to approve that one photo. It can then be shown on the website, and can be chosen as the resident's profile photo.",
             "To approve several at once, tick the box under each photo you have looked at, then tap the Approve button at the bottom. It asks you to confirm and names the residents. There is no tick-everything button on purpose.",
@@ -1713,6 +1713,7 @@ const manual: Manual = {
             "Each tile lists its queues with a number. Tiles with nothing in them are gathered into one Nothing waiting box below the others; they are never hidden.",
             "A queue with no padlock is a link: tap it to open that queue, and the number there is the same one. A padlock means your cards do not open that list. You still see the number, so you can tell the person who can clear it when a queue is growing.",
             "If a number cannot be counted the line shows a dash, and a message at the top says it could not count. That is never a zero: tap Try again.",
+            "This is where those lists are opened: if you can open What is waiting, the menu pages do not repeat them as separate tiles. An empty list is still listed, under Nothing waiting, and can be opened.",
             "Each photo line opens its own tab on the approval page (the address ends in ?tab=who and so on), so Refresh and Back keep the tab. Bills with no supplier opens All bills already filtered to those bills. Payment slips opens the slips on Bills. Receipts not yet saved to Drive opens a list on Donations with a Save to Drive now button on each. Uploaded documents not yet filed opens Documents not yet filed.",
           ],
         },
@@ -1752,7 +1753,7 @@ const manual: Manual = {
           intro:
             "A bill, a blood test, a clinic visit that has passed, or a resident with no profile photo can be saved before its file exists. This page lists all of them in one place, oldest first, so you can chase the missing files.",
           steps: [
-            "Open the Awaiting a document page. It is there for anyone whose access reads bills, blood tests, clinic visits or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button beside the All bills filters opens the same list.",
+            "Open the Awaiting a document page, from What is waiting if you can open it. It is there for anyone whose access reads bills, blood tests, clinic visits or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button beside the All bills filters opens the same list.",
             "Choose a type, a date range, or type a supplier, an animal's name or an amount in Search, then tap Filter. The address keeps your filter, so you can share the link.",
             "Tap Add the file on a row to open that record. The button only appears where you may add the file.",
             "Once the file is added the record leaves the list by itself. A file held while Google Drive is disconnected is not counted as missing.",
@@ -2814,7 +2815,7 @@ const manual: Manual = {
           intro:
             "Words that will appear on the public website wait here until someone has read them: a resident's story, an adoption update, an appeal, an event.",
           steps: [
-            "Open Public text to approve. It says how many pieces of text are waiting, each with what it is for (Resident, Adoption update, Appeal, Event…) and which field it came from.",
+            "Open Public text to approve, from What is waiting if you can open it. It says how many pieces of text are waiting, each with what it is for (Resident, Adoption update, Appeal, Event…) and which field it came from.",
             "Read it. Tap Approve if it can be shown on the website, or Keep private for words that must never be shown.",
             "Until it is approved, the website does not show those words.",
           ],

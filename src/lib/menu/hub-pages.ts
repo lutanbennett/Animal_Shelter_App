@@ -67,8 +67,10 @@ function opens(perms: Permissions | null | undefined, route: RouteEntry): boolea
 
 /** Whether this login reaches the page from another that links to it (#onelk), so its own tile is not drawn. */
 function replaced(perms: Permissions | null | undefined, route: RouteEntry): boolean {
-  const other = route.replacedBy ? routeFor(route.replacedBy) : undefined;
-  return !!other && opens(perms, other);
+  return [route.replacedBy ?? []].flat().some((path) => {
+    const other = routeFor(path);
+    return !!other && opens(perms, other);
+  });
 }
 
 /** Whether a hub draws this placement for this login. */
