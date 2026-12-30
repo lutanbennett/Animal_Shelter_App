@@ -1,6 +1,8 @@
+import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import { redirect } from "next/navigation";
 import { requireAdminUser } from "@/lib/auth/require-admin";
 import { stepUpHref, hasTwoStep } from "@/lib/auth/two-step";
+import { loadPermissions } from "@/lib/permissions/load";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
@@ -15,6 +17,7 @@ export default async function StocktakingSettingsPage() {
   await requireAdminUser();
   if (!(await hasTwoStep())) redirect(stepUpHref("/admin/stocktaking"));
   const { t } = await getT();
+  const perms = await loadPermissions();
   const switches = await loadStocktakingSwitches(await createClient());
 
   return (
@@ -22,6 +25,7 @@ export default async function StocktakingSettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{t.admin.stocktaking.title}</h1>
         <p className="text-sm text-muted">{t.admin.stocktaking.subtitle}</p>
+        <StockBuyingLink perms={perms} t={t} />
       </div>
       <StocktakingSwitches switches={switches} />
     </main>

@@ -12886,6 +12886,28 @@ const en = {
     settings: "Settings",
     foodSettings: "Name, unit and unit sizes",
   },
+  stockBuying: {
+    title: "Stock and buying",
+    subtitle: "What is running low, the last count, the latest deliveries and what to buy.",
+    couldntLoad: (error: string) => `Couldn't load everything on this page: ${error}`,
+    jobs: "Jobs",
+    runningLow: "Running low",
+    nothingLow: "Nothing is running low.",
+    stocktakingOff: "Stocktaking is switched off.",
+    lastCount: "Last count",
+    lastDelivery: "Last delivery",
+    deliveries: "Latest deliveries",
+    noDeliveries: "No deliveries recorded yet.",
+    toBuy: "What to buy",
+    never: "Never",
+    medicines: "Medicines",
+    food: "Food",
+    uncounted: (n: number, total: number) => `${n} of ${total} not counted yet`,
+    notCountedNote: (n: number) => (n === 1 ? "1 item has never been counted, so it may be missing from this list." : `${n} items have never been counted, so they may be missing from this list.`),
+    toStocktake: "Open the stocktake",
+    toDeliveries: "All deliveries",
+    toPurchasing: "Open Purchasing",
+  },
 };
 
 export type Dictionary = typeof en;

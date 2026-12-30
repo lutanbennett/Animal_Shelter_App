@@ -13,7 +13,7 @@
  * rest, and Settings and Management landing pages with their areas.
  */
 
-import { FolderClock, Plug, ScrollText, Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon, Warehouse } from "lucide-react";
+import { Boxes, FolderClock, Plug, ScrollText, Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon, Warehouse } from "lucide-react";
 import { CONTACT_ICONS, ENCLOSURE_ICONS, NAV_ICONS, SECTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
@@ -305,6 +305,27 @@ export const ROUTES: readonly RouteEntry[] = [
     noHomeTile: true,
     newSince: "2026-12-30",
     hub: { hub: "place", at: 0.5 },
+  },
+  {
+    // Stock and buying (#mrhub t4): the hub over the stocktake, deliveries, purchasing and stock usage. Any one part opens it.
+    path: "/stock-buying",
+    activity: "stock.count",
+    anyOf: [
+      { activity: "stock.delivery" },
+      { activity: "stock.purchasing" },
+      { activity: "stock.medications", level: "read" },
+      { activity: "stock.diets", level: "read" },
+      { activity: "stock.usage" },
+      { activity: "reference.types", level: "edit" },
+    ],
+    icon: Boxes,
+    label: (t) => t.stockBuying.title,
+    device: "any",
+    menu: false,
+    // Reached from Place and things, not a home tile of its own.
+    noHomeTile: true,
+    newSince: "2026-12-30",
+    hub: { hub: "place", at: 1.5 },
   },
   {
     path: "/management/dashboard",
@@ -695,6 +716,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/management/stock-usage",
+    replacedBy: "/stock-buying",
     activity: "stock.usage",
     icon: Scale,
     label: (t) => t.nav.stockUsage,
@@ -1222,6 +1244,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Settings → Units (0252): the units of measure ingredients and medicines are counted in.
     path: "/admin/units",
+    replacedBy: "/stock-buying",
     activity: "reference.types",
     icon: Ruler,
     label: (t) => t.nav.units,
@@ -1274,6 +1297,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/stocktaking",
+    replacedBy: "/stock-buying",
     adminOnly: true,
     icon: ClipboardCheck,
     label: (t) => t.nav.stocktaking,
