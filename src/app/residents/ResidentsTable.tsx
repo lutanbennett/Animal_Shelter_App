@@ -2,7 +2,9 @@
 
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import Link from "@/components/Link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { usePressNav } from "@/components/usePressNav";
+import { PressedMark } from "@/components/LinkPending";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Download, PawPrint, Zap } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
@@ -70,7 +72,7 @@ export function ResidentsTable({
   actions?: { logImmunizations: boolean; bookVisit: boolean; download: boolean };
 }) {
   const { t, locale } = useI18n();
-  const router = useRouter();
+  const { pressed, go } = usePressNav();
   // The list's own filters, carried to the resident so Back to residents returns to the same list.
   const listQuery = useSearchParams().toString();
   const residentHref = (id: string) =>
@@ -151,7 +153,7 @@ export function ResidentsTable({
     const target = event.target as HTMLElement;
     if (target.closest("a, input, button, label")) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    router.push(residentHref(residentId));
+    go(residentHref(residentId), residentId);
   }
 
   const columnName: Record<SortKey, string> = {
@@ -285,16 +287,20 @@ export function ResidentsTable({
         <label htmlFor="sort-by" className="whitespace-nowrap text-sm font-medium text-muted">
           {t.residents.list.table.sortBy}
         </label>
-        <select
-          id="sort-by"
-          value={sort.key}
-          onChange={(event) => router.push(sortLinks[event.target.value as SortKey])}
-          className="min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
-        >
-          {SORT_KEYS.filter((key) => key !== "id").map((key) => (
-            <option key={key} value={key}>{columnName[key]}</option>
-          ))}
-        </select>
+        <span className="relative flex">
+          <select
+            id="sort-by"
+            value={SORT_KEYS.find((key) => pressed === `sort:${key}`) ?? sort.key}
+            onChange={(event) => go(sortLinks[event.target.value as SortKey], `sort:${event.target.value}`)}
+            data-pressed={pressed?.startsWith("sort:") || undefined}
+            className="min-h-11 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground"
+          >
+            {SORT_KEYS.filter((key) => key !== "id").map((key) => (
+              <option key={key} value={key}>{columnName[key]}</option>
+            ))}
+          </select>
+          {pressed?.startsWith("sort:") && <PressedMark />}
+        </span>
         <Link
           href={sortLinks[sort.key]}
           className="inline-flex min-h-11 items-center gap-1 rounded border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
@@ -334,6 +340,7 @@ export function ResidentsTable({
               <tr
                 key={resident.resident_id}
                 onClick={(event) => openResident(event, resident.resident_id)}
+                data-pressed={pressed === resident.resident_id || undefined}
                 // Deceased rows only appear with "Show all" on, and are
                 // dimmed so a list of mostly-living animals still reads at a
                 // glance; the Status column names them outright.
@@ -358,7 +365,8 @@ export function ResidentsTable({
                 <td className="hidden px-2 py-2 lg:px-4 text-muted md:table-cell">
                   {resident.resident_code}
                 </td>
-                <td className="px-2 py-2 lg:px-4 text-foreground">
+                <td className="relative px-2 py-2 lg:px-4 text-foreground">
+                  {pressed === resident.resident_id && <PressedMark />}
                   <Link
                     href={residentHref(resident.resident_id)}
                     className="flex min-h-11 items-center gap-3 hover:text-primary hover:underline"
