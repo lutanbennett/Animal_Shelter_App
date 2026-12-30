@@ -1379,13 +1379,24 @@ const manual: Manual = {
           },
         },
         {
-          id: "kennel-tags",
-          title: "Printing enclosure QR tags",
+          id: "facility-setup",
+          title: "Facility set-up on one page",
           activity: "facility.enclosures",
           activityLevel: "read",
-          path: "Enclosures → Enclosure tags",
+          path: "Place and things → Facility set-up",
           steps: [
-            "Open Enclosures and tap Enclosure tags at the top. It makes a square tag for every enclosure, with its name above a QR code that opens that enclosure.",
+            "Facility set-up shows your zones with their enclosures, how many spaces are free, and buttons to print the QR codes and playing cards. It shows only the parts your cards allow.",
+            "If your cards let you change enclosures, it also shows which enclosures are on the map, with buttons to add or edit zones and enclosures and to edit the map. Tap an enclosure to open it.",
+          ],
+        },
+        {
+          id: "kennel-tags",
+          title: "Printing enclosure QR codes",
+          activity: "facility.enclosures",
+          activityLevel: "read",
+          path: "Enclosures → QR codes",
+          steps: [
+            "Open Enclosures and tap QR codes at the top (or open Facility set-up and tap QR codes). It makes a square tag for every enclosure, with its name above a QR code that opens that enclosure.",
             "Download sheet saves one picture file (SVG) with every tag laid out four across, for printing. Download everything saves a zip with that sheet, one file per tag, a spreadsheet (tags.csv) and a numbered list of the links (typing-list.txt) for whoever makes the plates.",
             "Print at actual size (100%): each plate is 100 mm square. Scan one with a phone before printing or making the rest. A large shelter's sheet is very tall, so a print shop or one file per tag may be easier than a home printer.",
             "Renaming an enclosure changes the name on its next tag, not its link: a tag already on the wall still opens the same enclosure.",

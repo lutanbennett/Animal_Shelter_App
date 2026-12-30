@@ -13,7 +13,7 @@
  * rest, and Settings and Management landing pages with their areas.
  */
 
-import { FolderClock, Plug, ScrollText, Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon } from "lucide-react";
+import { FolderClock, Plug, ScrollText, Inbox, Activity, BookHeart, CalendarClock, LogIn, Scissors, BadgeCheck, Camera, Film, Laugh, ClipboardCheck, HandHeart, PartyPopper, Coins, Globe, Grid3x3, HandCoins, ImagePlus, HeartHandshake, History, LayoutDashboard, Languages, Pill, Receipt, Ruler, Scale, FileText, ShieldCheck, ShoppingBag, ShoppingCart, Truck, Utensils, Stethoscope, type LucideIcon, Warehouse } from "lucide-react";
 import { CONTACT_ICONS, ENCLOSURE_ICONS, NAV_ICONS, SECTION_ICONS, CLINIC_ICONS } from "@/components/hub-icons";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can, type Permissions } from "./can";
@@ -290,6 +290,21 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     hub: { hub: "place", at: 1 },
+  },
+  {
+    // Facility set-up (#mrhub t3): the hub over zones, enclosures, the map status and what is printed. Either part opens it.
+    path: "/facility-setup",
+    activity: "facility.enclosures",
+    level: "read",
+    anyOf: [{ activity: "facility.signage_print", level: "read" }],
+    icon: Warehouse,
+    label: (t) => t.facilitySetup.title,
+    device: "any",
+    menu: false,
+    // Reached from Place and things, not a home tile of its own.
+    noHomeTile: true,
+    newSince: "2026-12-30",
+    hub: { hub: "place", at: 0.5 },
   },
   {
     path: "/management/dashboard",
@@ -853,6 +868,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/enclosures",
+    replacedBy: "/facility-setup",
     activity: "facility.enclosures",
     icon: ENCLOSURE_ICONS.enclosure,
     label: (t) => t.nav.enclosures,
@@ -863,6 +879,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/zones",
+    replacedBy: "/facility-setup",
     activity: "facility.enclosures",
     icon: ENCLOSURE_ICONS.zone,
     label: (t) => t.nav.zones,
@@ -873,6 +890,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/facility-map",
+    replacedBy: "/facility-setup",
     activity: "facility.enclosures",
     icon: ENCLOSURE_ICONS.map,
     label: (t) => t.nav.facilityMap,

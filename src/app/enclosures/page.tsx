@@ -1,3 +1,4 @@
+import { FacilitySetupLink } from "@/app/facility-setup/HubLink";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
@@ -320,6 +321,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
               {t.playingCards.title}
             </Link>
           )}
+          <FacilitySetupLink perms={perms} t={t} />
           {hasMap && <ViewToggle map={showMap} />}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { FacilitySetupLink } from "@/app/facility-setup/HubLink";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { CreateZoneForm } from "./CreateZoneForm";
@@ -6,7 +7,7 @@ import { LargerScreenNotice } from "@/components/LargerScreenNotice";
 import { requirePermission } from "@/lib/permissions/require";
 
 export default async function ZonesPage() {
-  await requirePermission("facility.enclosures", "edit");
+  const { perms } = await requirePermission("facility.enclosures", "edit");
   const { t } = await getT();
 
   const supabase = await createClient();
@@ -22,6 +23,7 @@ export default async function ZonesPage() {
           {t.admin.zones.title}
         </h1>
         <p className="text-sm text-muted">{t.admin.zones.subtitle}</p>
+        <div className="mt-2 flex"><FacilitySetupLink perms={perms} t={t} /></div>
       </div>
 
       <LargerScreenNotice>

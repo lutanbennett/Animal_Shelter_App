@@ -902,12 +902,21 @@ export const ENTRIES = {
   ],
 
   // ── Enclosures ───────────────────────────────────────────────────────────
+  "facility-setup": [
+    {
+      activity: "Check the facility set-up page",
+      needs: "facility.enclosures:read",
+      device: "both",
+      do: "Open Place and things, tap Facility set-up, and look at the figures and the zones.",
+      expect: "Zones, enclosures and spaces free match the Enclosures page, and the QR codes button opens the codes.",
+    },
+  ],
   "kennel-tags": [
     {
-      activity: "Download the kennel QR tags",
+      activity: "Download the enclosure QR codes",
       needs: "facility.enclosures:read",
       device: "desktop",
-      do: "Open Enclosures, tap Kennel tags, then tap Download sheet and Download everything.",
+      do: "Open Enclosures, tap QR codes, then tap Download sheet and Download everything.",
       expect: "A picture file with every tag and a zip arrive. Scanning a printed tag opens that enclosure.",
     },
   ],
