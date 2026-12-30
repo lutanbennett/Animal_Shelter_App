@@ -6,6 +6,7 @@ import { CHECK_SCOPE, parseShelterRowKey } from "@/lib/status/scope";
 import type { HealthCheckKey } from "@/lib/status/health";
 import { renderedBy } from "@/lib/status/runtime";
 import { AlertActions } from "./AlertActions";
+import { alertsCheck } from "./checks";
 import { Tile } from "./health-tiles";
 
 type T = Awaited<ReturnType<typeof getT>>["t"];
@@ -21,7 +22,8 @@ type Locale = Awaited<ReturnType<typeof getT>>["locale"];
  * shelter's admins, so /platform draws the tile without them.
  */
 export async function Alerts({ t, locale, audience }: { t: T; locale: Locale; audience: Audience }) {
-  const r = await runCheck(() => checkAlerts(audience), 5_000);
+  // The shelter's read is shared with the summary line at the top of its System status (#mrhub t7).
+  const r = audience.kind === "shelter" ? await alertsCheck(audience.shelterId, audience.shelterKey) : await runCheck(() => checkAlerts(audience), 5_000);
   const a = t.admin.status.alerts;
   const f = r.facts;
   const titles = t.admin.status.tiles;

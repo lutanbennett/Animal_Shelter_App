@@ -1,18 +1,15 @@
 import type { ReactNode } from "react";
 import { backupTileCase } from "@/lib/status/backup-tile";
 import Link from "@/components/Link";
-import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { formatDate, formatDateTime, shelterDayOf } from "@/lib/format";
 import type { getT } from "@/lib/i18n/get-t";
-import { checkCalendar, type PendingVisit } from "@/lib/clinics/calendar-sync";
-import { isSweepQuiet } from "@/lib/clinics/calendar-quiet";
-import { getDriveClient } from "@/lib/google/drive";
 import { createClient } from "@/lib/supabase/server";
 import { getHealthReport, type CredentialFacts, type PiJobFacts, type UpsFacts } from "@/lib/status/health";
-import { type CheckResult, type CheckState, runCheck } from "@/lib/status/run";
+import { type CheckResult, type CheckState } from "@/lib/status/run";
 import { CHECK_SCOPE } from "@/lib/status/scope";
 import type { HealthCheckKey } from "@/lib/status/health";
 import { MIRROR_WARN_AFTER_HOURS } from "@/lib/status/pi-jobs";
+import { calendarCheck, storageCheck, type StorageUsage } from "./checks";
 
 export type Audience = "shelter" | "platform";
 const forPlatform = (audience: Audience, key: HealthCheckKey) => audience === "platform" && CHECK_SCOPE[key].scope !== "shelter";
@@ -191,20 +188,7 @@ function ageText(t: T, ageDays: number) {
 /** Beside the Drive tile: token works, calendar reachable, visits waiting. Its own check, so an unset calendar never raises an alert. */
 async function CalendarTile({ t, locale, canVisits = false }: { t: T; locale: Locale; canVisits?: boolean }) {
   const x = t.admin.status.tiles.calendar;
-  const result = await runCheck(async () => {
-    const c = await checkCalendar(await actingShelterId());
-    const none = { visits: [] as PendingVisit[], lastSweepAt: null as string | null, quiet: false };
-    if (c.state === "off") return { state: "off" as const, facts: none };
-    // No sweep for a while means nothing is being retried, whatever the visits say.
-    const quiet = isSweepQuiet(c.lastSweepAt);
-    if (c.state === "fail") return { state: "fail" as const, error: c.error, facts: { visits: c.visits, lastSweepAt: c.lastSweepAt, quiet } };
-    // A visit carrying an error is failing, not waiting: say so, and show the error under it.
-    const failing = c.visits.filter((v) => v.error).length;
-    return {
-      state: failing > 0 || quiet ? ("fail" as const) : c.visits.length > 0 ? ("warn" as const) : ("ok" as const),
-      facts: { visits: c.visits, lastSweepAt: c.lastSweepAt, quiet },
-    };
-  });
+  const result = await calendarCheck();
   const visits = result.facts?.visits ?? [];
   const failing = visits.filter((v) => v.error).length;
   const quiet = result.facts?.quiet ?? false;
@@ -255,44 +239,15 @@ const GB = 1024 ** 3;
 const formatSize = (bytes: number) => (bytes >= GB ? formatGb(bytes) : bytes >= 1024 ** 2 ? `${Math.round(bytes / 1024 ** 2)} MB` : `${Math.ceil(bytes / 1024)} KB`);
 const formatGb = (bytes: number) => `${(bytes / GB).toLocaleString("en", { maximumFractionDigits: bytes >= 100 * GB ? 0 : 1 })} GB`;
 
-/** What the last nightly check found dead in Drive (#dlnkc, 0555), on whichever Drive space tile is drawn. */
-async function DeadLinks({ t, locale }: { t: T; locale: Locale }) {
-  const x = t.admin.status.tiles.driveSpace;
-  const supabase = await createClient();
-  const [check, dead] = await Promise.all([
-    supabase.from("drive_link_checks").select("checked_at").maybeSingle(),
-    supabase.from("drive_dead_links").select("id", { count: "exact", head: true }),
-  ]);
-  if (check.error || dead.error) return <p className="text-xs text-danger">{x.deadUnread}</p>;
-  return (
-    <p>
-      {check.data ? x.dead({ count: dead.count ?? 0, date: formatDateTime(check.data.checked_at, locale) }) : x.deadNotChecked}{" "}
-      <Link href="/management/drive-links" className="font-medium text-primary hover:underline">
-        {x.deadOpen}
-      </Link>
-    </p>
-  );
-}
-
-type StorageUsage = { on_platform: boolean; allocation_bytes: number; used_bytes: number; added_30d_bytes: number; counted_at: string | null };
-
 /**
  * A shelter on the platform's storage (#shqta): its own recorded bytes against its own allocation, never the whole
  * account. A gauge for a conversation, not a limit: nothing reads it when uploading, and it raises no alert email.
  */
-async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usage: StorageUsage }) {
+async function AllocationTile({ t, locale, usage, result }: { t: T; locale: Locale; usage: StorageUsage; result: CheckResult<{ percent: number }> }) {
   const x = t.admin.status.tiles.driveSpace;
   const supabase = await createClient();
   const { data: rows } = await supabase.rpc("storage_breakdown");
   const top = ((rows ?? []) as { area: keyof typeof t.management.files.areas; year: number; size_bytes: number }[]).slice(0, 5);
-  const result = await runCheck(async () => {
-    const percent = Math.round((usage.used_bytes / usage.allocation_bytes) * 100);
-    return {
-      state: percent >= 95 ? ("fail" as const) : percent >= 80 ? ("warn" as const) : ("ok" as const),
-      error: percent >= 100 ? x.overAllocation : percent >= 80 ? x.nearAllocation : undefined,
-      facts: { percent },
-    };
-  });
   return (
     <Tile title={x.title} result={result} t={t} locale={locale}>
       <p>{x.allocation({ used: formatSize(usage.used_bytes), allocation: formatSize(usage.allocation_bytes), percent: result.facts?.percent ?? 0 })}</p>
@@ -311,7 +266,6 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
       )}
       <p className="text-xs text-muted">{usage.counted_at ? x.counted({ date: formatDate(shelterDayOf(usage.counted_at), locale) }) : x.notCounted}</p>
       <p className="text-xs text-muted">{x.drift}</p>
-      <DeadLinks t={t} locale={locale} />
     </Tile>
   );
 }
@@ -319,21 +273,8 @@ async function AllocationTile({ t, locale, usage }: { t: T; locale: Locale; usag
 /** How full the shelter's Drive is, so the 1 TB that videos fill is watched. Its own check, like the calendar's: a full disk is amber at 80% and red at 95%, but never raises an alert email. */
 async function DriveSpaceTile({ t, locale }: { t: T; locale: Locale }) {
   const x = t.admin.status.tiles.driveSpace;
-  const supabase = await createClient();
-  const { data: rows } = await supabase.rpc("storage_usage");
-  const own = (rows as StorageUsage[] | null)?.[0];
-  if (own?.on_platform) return <AllocationTile t={t} locale={locale} usage={own} />;
-  const result = await runCheck(async () => {
-    // The query failing must not fall through to the whole account's figures.
-    if (!own) throw new Error(x.unknownStorage);
-    const { usage, limit } = await getDriveClient().getStorageQuota();
-    const percent = limit ? Math.round((usage / limit) * 100) : 0;
-    return {
-      state: percent >= 95 ? ("fail" as const) : percent >= 80 ? ("warn" as const) : ("ok" as const),
-      error: percent >= 80 ? x.nearlyFull : undefined,
-      facts: { usage, limit, percent },
-    };
-  });
+  const { allocation, result } = await storageCheck(t);
+  if (allocation) return <AllocationTile t={t} locale={locale} usage={allocation} result={result} />;
   const f = result.facts;
   return (
     <Tile title={x.title} result={result} t={t} locale={locale}>
@@ -344,7 +285,6 @@ async function DriveSpaceTile({ t, locale }: { t: T; locale: Locale }) {
             ? x.ok({ used: formatGb(f.usage), limit: formatGb(f.limit), percent: f.percent })
             : x.unlimited({ used: formatGb(f.usage) })}
       </p>
-      <DeadLinks t={t} locale={locale} />
     </Tile>
   );
 }

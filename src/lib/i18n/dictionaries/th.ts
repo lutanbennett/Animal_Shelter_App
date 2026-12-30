@@ -2955,6 +2955,19 @@ const th: Dictionary = {
       checkedAt: (v: { time: string | number }) =>
         `ตรวจสอบเมื่อ ${v.time}`,
       states: { ok: "ปกติ", warn: "ควรตรวจดู", fail: "ใช้งานไม่ได้", off: "ไม่ได้ใช้งาน" },
+      areasHeading: "ส่วนต่างๆ",
+      summary: {
+        clear: "ทุกอย่างที่ตรวจแล้วใช้งานได้ ไม่มีอะไรต้องดู",
+        attention: (v: { count: number }) => `มี ${v.count} รายการที่ต้องดู:`,
+      },
+      areas: {
+        open: (v: { name: string }) => `เปิด${v.name}`,
+        held: (v: { count: number }) => (v.count === 0 ? "ไม่มีไฟล์ที่รอ Google Drive" : `มีไฟล์ ${v.count} ไฟล์ที่รอ Google Drive`),
+        heldUnread: "นับไฟล์ที่พักไว้ไม่ได้",
+        calendar: { ok: "ปฏิทินใช้งานได้", warn: "มีการนัดที่รอส่งไปยังปฏิทิน", fail: "ปฏิทินใช้งานไม่ได้", off: "ไม่ได้ใช้ปฏิทิน" },
+        assistant: (v: { count: number; days: number }) => `มี ${v.count} คำขอที่ผู้ช่วยช่วยไม่ได้ใน ${v.days} วันที่ผ่านมา`,
+        assistantUnread: "นับบันทึกผู้ช่วยไม่ได้",
+      },
       healthHeading: "สุขภาพระบบ",
       usageHeading: "การใช้งาน",
       periodLabel: "ช่วงเวลา",
@@ -3123,7 +3136,6 @@ const th: Dictionary = {
           dead: (v: { count: number; date: string }) => `ไฟล์ที่หายใน Drive: ${v.count} รายการ ตรวจเมื่อ ${v.date}`,
           deadNotChecked: "ไฟล์ที่หายใน Drive: ยังไม่ได้ตรวจ",
           deadUnread: "อ่านผลการตรวจไฟล์ที่หายไม่ได้",
-          deadOpen: "ลิงก์ Drive",
           notCounted: "ยังไม่ได้นับครบทั้งหมด: รวมเฉพาะไฟล์ที่อัปโหลดหลังเริ่มบันทึกขนาด",
           drift: "ทุกคืนระบบจะอ่านโฟลเดอร์ Drive และแก้ตัวเลขให้ถูกต้อง จึงรวมไฟล์ที่เพิ่มหรือลบนอกแอปด้วย",
           nearAllocation: "ใกล้เต็มพื้นที่ที่จัดสรร ยังอัปโหลดได้ตามปกติ ติดต่อเราเรื่องเพิ่มพื้นที่หรือการเก็บถาวร",
