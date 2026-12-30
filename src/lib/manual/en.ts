@@ -1718,7 +1718,7 @@ const manual: Manual = {
           opensRoute: "/review",
           path: "What is waiting",
           intro:
-            "One page that counts everything in the shelter that is waiting for a person: photos to approve, website changes, public text, medical emails, bills, bills with no supplier, files held for Drive, uploads not yet filed, receipts not on Drive, news from the website, records awaiting a document and translations. It shows how many are waiting, never what is in them.",
+            "One page that counts everything in the shelter that is waiting for a person: photos to approve, website changes, public text, medical emails, bills, bills with no supplier, files held for Drive, uploads not yet filed, receipts not on Drive, news from the website, reports of animals from the public, records awaiting a document and translations. It shows how many are waiting, never what is in them.",
           steps: [
             "Tap What is waiting in the left menu, under My tasks. You see it when your role holds the What is waiting card.",
             "Each tile lists its queues with a number. Tiles with nothing in them are gathered into one Nothing waiting box below the others; they are never hidden.",
@@ -1922,6 +1922,7 @@ const manual: Manual = {
           intro:
             "Anyone can use the website's Report an animal page to tell the shelter about a stray, an injured animal, a welfare concern or a lost pet. Each report lands here for you to read and deal with. The page has no photo upload yet.",
           steps: [
+            "Open this from What is waiting, on the Reports of animals to look at line, if you can open What is waiting; the line counts reports still marked New, and the All button shows the rest. Otherwise use the Animal reports tile.",
             "The list shows newest first: what it is about, the kind of animal, when it came in, what the person wrote, where the animal is and how to reach them. The buttons along the top show only one status at a time.",
             "Every report starts as New. Ring or write to the person yourself using the phone or email they gave: there is no reply button here.",
             "Set the status to In progress while someone is dealing with it, Resolved when it is finished, or Dismissed for a report that is a mistake or a repeat, then press Save. Nothing is ever deleted from this screen.",

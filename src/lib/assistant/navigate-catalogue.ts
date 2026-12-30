@@ -77,6 +77,7 @@ export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[] }> = {
   "uploads.staged": { en: "Uploads waiting", words: ["uploads waiting", "staged uploads"] },
   "receipts.not_on_drive": { en: "Receipts with missing files", words: ["receipt attachments", "donation receipt files", "receipts with missing files", "missing receipts", "receipts not on drive", "ใบเสร็จที่ไม่มีไฟล์"] },
   "adoption.news": { en: "Adoption news to approve", words: ["adoption news", "adopter updates"] },
+  "animals.reports": { en: "Animal reports to look at", words: ["animal reports", "new animal reports", "reports from the public", "รายงานสัตว์"] },
   "documents.awaiting": { en: "Documents awaiting", words: ["documents awaiting", "awaiting documents"] },
   "translations.missing": { en: "Missing translations", words: ["missing translations"] },
   "translations.proposed": { en: "Proposed translations", words: ["proposed translations", "translations to approve"] },
