@@ -11,7 +11,7 @@ import { canOpen, routeFor } from "@/lib/permissions/routes";
 
 /** The keys public.waiting_counts() returns that the hub draws. The two overlap.* keys are for a roll-up (#dhlth) and are ignored here. */
 export const COUNT_KEYS = [
-  "photos.residents", "photos.who", "photos.events", "photos.projects",
+  "photos.residents", "photos.who", "photos.events", "photos.projects", "photos.origins",
   "website.drafts", "text.review", "medical.triage",
   "bills.review", "bills.slips", "bills.no_supplier",
   "files.held", "uploads.staged", "receipts.not_on_drive",
@@ -38,7 +38,7 @@ export type ReviewTileDef = { id: string; parts: ReviewPart[] };
 const photos = (key: CountKey, tab: string): ReviewPart => ({ key, needs: [{ activity: "photos.approve" }], href: `/photos/approve?tab=${tab}` });
 
 export const REVIEW_TILES: ReviewTileDef[] = [
-  { id: "photos", parts: [photos("photos.residents", "residents"), photos("photos.who", "who"), photos("photos.events", "events"), photos("photos.projects", "projects")] },
+  { id: "photos", parts: [photos("photos.residents", "residents"), photos("photos.who", "who"), photos("photos.events", "events"), photos("photos.projects", "projects"), photos("photos.origins", "origins")] },
   { id: "website", parts: [{ key: "website.drafts", needs: [{ activity: "website.approve" }, { activity: "photos.approve" }], href: "/photos/approve?tab=website" }] },
   { id: "text", parts: [{ key: "text.review", needs: [{ activity: "text.approve" }], href: "/text/approve" }] },
   { id: "medical", parts: [{ key: "medical.triage", needs: [{ activity: "medical.triage" }], href: "/medical/triage" }] },

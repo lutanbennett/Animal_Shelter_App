@@ -182,18 +182,63 @@ export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promis
   }));
 }
 
-export type WaitingCounts = { residents: number; who: number; events: number; projects: number };
+/** One photo or video filed on an origin, waiting (0674). Approving it puts it on the website page of every listed animal from that origin. */
+export type WaitingOriginMedia = {
+  id: string;
+  driveFileId: string;
+  uploadedAt: string;
+  addedBy: string;
+  isVideo: boolean;
+  /** Null when this login may approve but not read origins. */
+  originName: string | null;
+};
+
+export async function loadWaitingOriginMedia(supabase: SupabaseClient): Promise<WaitingOriginMedia[]> {
+  const { data, error: readError } = await supabase
+    .from("attachments")
+    .select("id, drive_file_id, uploaded_at, owner_id, uploaded_by, media_kind")
+    .eq("owner_type", "group_origin")
+    .is("approved_at", null)
+    .is("private_only_at", null)
+    .order("uploaded_at", { ascending: true })
+    .returns<{ id: string; drive_file_id: string; uploaded_at: string; owner_id: string; uploaded_by: string | null; media_kind: string | null }[]>();
+  // A failed read is not an empty approval queue (CR-30).
+  if (readError) throw new Error(readError.message);
+  const rows = data ?? [];
+  if (rows.length === 0) return [];
+
+  const [{ data: origins }, users] = await Promise.all([
+    supabase
+      .from("group_origins")
+      .select("id, name")
+      .in("id", [...new Set(rows.map((r) => r.owner_id))])
+      .returns<{ id: string; name: string }[]>(),
+    loadAppUsersById(supabase, rows.flatMap((r) => (r.uploaded_by ? [r.uploaded_by] : []))),
+  ]);
+  const names = new Map((origins ?? []).map((o) => [o.id, o.name]));
+
+  return rows.map((r) => ({
+    id: r.id,
+    driveFileId: r.drive_file_id,
+    uploadedAt: r.uploaded_at,
+    addedBy: r.uploaded_by ? appUserLabel(users.get(r.uploaded_by)) : "—",
+    isVideo: r.media_kind === "video",
+    originName: names.get(r.owner_id) ?? null,
+  }));
+}
+
+export type WaitingCounts = { residents: number; who: number; events: number; projects: number; origins: number };
 
 /** How many photos wait in each list, without loading any of them. Each count carries its own error. */
 export async function countWaitingByKind(supabase: SupabaseClient) {
-  const ofOwner = (owner: "resident" | "event" | "project") =>
+  const ofOwner = (owner: "resident" | "event" | "project" | "group_origin") =>
     supabase
       .from("attachments")
       .select("id", { count: "exact", head: true })
       .eq("owner_type", owner)
       .is("approved_at", null)
       .is("private_only_at", null);
-  const [residents, who, events, projects] = await Promise.all([
+  const [residents, who, events, projects, origins] = await Promise.all([
     ofOwner("resident"),
     // Photos tagged to an enclosure wait too (0218).
     supabase.from("pending_photos").select("id", { count: "exact", head: true }),
@@ -201,10 +246,12 @@ export async function countWaitingByKind(supabase: SupabaseClient) {
     ofOwner("event"),
     // And photos filed in a project folder (0316).
     ofOwner("project"),
+    // And photos and videos filed on an origin (0674).
+    ofOwner("group_origin"),
   ]);
   return {
-    error: residents.error ?? who.error ?? events.error ?? projects.error,
-    counts: { residents: residents.count ?? 0, who: who.count ?? 0, events: events.count ?? 0, projects: projects.count ?? 0 } as WaitingCounts,
+    error: residents.error ?? who.error ?? events.error ?? projects.error ?? origins.error,
+    counts: { residents: residents.count ?? 0, who: who.count ?? 0, events: events.count ?? 0, projects: projects.count ?? 0, origins: origins.count ?? 0 } as WaitingCounts,
   };
 }
 
@@ -212,5 +259,5 @@ export async function countWaitingByKind(supabase: SupabaseClient) {
 export async function countPhotosWaiting(supabase: SupabaseClient, perms: Permissions | null): Promise<number | undefined> {
   if (!canApprovePhotos(perms)) return undefined;
   const { counts } = await countWaitingByKind(supabase);
-  return counts.residents + counts.who + counts.events + counts.projects;
+  return counts.residents + counts.who + counts.events + counts.projects + counts.origins;
 }

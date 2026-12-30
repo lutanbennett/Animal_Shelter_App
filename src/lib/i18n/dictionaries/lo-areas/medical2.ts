@@ -181,6 +181,7 @@ const medical2: Record<string, string> = {
   "review.parts.photos.who": "ໃຜຢູ່ໃນຮູບ",
   "review.parts.photos.events": "ຮູບງານ",
   "review.parts.photos.projects": "ຮູບໂຄງການ",
+  "review.parts.photos.origins": "ຮູບ ແລະ ວິດີໂອຈາກແຫຼ່ງທີ່ມາ",
   "review.parts.website.drafts": "ການປ່ຽນແປງເວັບໄຊທີ່ຕ້ອງອະນຸມັດ",
   "review.parts.text.review": "ຂໍ້ຄວາມສາທາລະນະທີ່ຕ້ອງອະນຸມັດ",
   "review.parts.medical.triage": "ອີເມວການແພດ",

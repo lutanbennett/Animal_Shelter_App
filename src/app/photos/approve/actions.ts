@@ -222,13 +222,13 @@ export async function removeWaitingPhoto(attachmentId: string, requestId: string
 
 /**
  * Answers "Private only" for the photos named (0318): looked at and refused, so the photo leaves every queue and never
- * reaches the website. Works for the three kinds that ride attachments (resident, event, project). Asks photos.approve,
+ * reaches the website. Works for the kinds that ride attachments (resident, event, project, origin). Asks photos.approve,
  * as can_approve_photos() does in the database; the trigger stamps who and when and clears a Public ok if there was one.
  * `private_only_at` is the only column written (`approval` is generated from it).
  */
 export async function markPhotosPrivateOnly(
   ids: string[],
-  kind: "resident" | "event" | "project",
+  kind: "resident" | "event" | "project" | "group_origin",
   requestId: string,
 ): Promise<ActionResult<{ marked: number }>> {
   const { t } = await getT();
@@ -255,6 +255,67 @@ export async function markPhotosPrivateOnly(
     revalidateQueue();
     if (kind === "event") revalidatePath("/management/events", "layout");
     if (kind === "project") revalidatePath("/projects", "layout");
+    if (kind === "group_origin") revalidatePath("/admin/origins", "layout");
     return { ok: true, marked: data?.length ?? 0 };
+  });
+}
+
+/** Approves waiting origin photos and videos (0674). Asks photos.approve, as can_approve_photos() does in the database. */
+export async function approveOriginMedia(ids: string[], requestId: string): Promise<ActionResult<{ approved: number }>> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction<{ approved: number }>("photos.approveOrigin", write(t), { id: requestId, action: "photos.approveOrigin", db: supabase }, async () => {
+    const perms = await loadPermissions();
+    if (!can(perms, "photos.approve")) return { ok: false, error: t.photoApproval.errors.notAllowed };
+    const chosen = [...new Set(ids)];
+    if (chosen.length === 0) return { ok: false, error: t.photoApproval.errors.nothingChosen };
+    if (chosen.length > MAX_BATCH) return { ok: false, error: t.photoApproval.errors.tooMany(MAX_BATCH) };
+
+    const { data, error } = await supabase
+      .from("attachments")
+      .update({ approved_at: new Date().toISOString() })
+      .in("id", chosen)
+      .eq("owner_type", "group_origin")
+      .is("approved_at", null)
+      .select("id")
+      .returns<{ id: string }[]>();
+    if (error) return { ok: false, error: t.photoApproval.origins.approveFailed };
+
+    revalidateQueue();
+    revalidatePath("/admin/origins", "layout");
+    return { ok: true, approved: data?.length ?? 0 };
+  });
+}
+
+/** Removes an origin photo or video that is still waiting; a stale page can never remove one already approved. Drive's bin keeps it 30 days. */
+export async function removeWaitingOriginMedia(attachmentId: string, requestId: string): Promise<ActionResult<{ driveWarning?: string }>> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction<{ driveWarning?: string }>("photos.removeWaitingOrigin", write(t), { id: requestId, action: "photos.removeWaitingOrigin", db: supabase }, async () => {
+    const perms = await loadPermissions();
+    if (!can(perms, "photos.approve")) return { ok: false, error: t.photoApproval.errors.notAllowed };
+
+    const { data: waiting } = await supabase
+      .from("attachments")
+      .select("id, drive_file_id")
+      .eq("id", attachmentId)
+      .eq("owner_type", "group_origin")
+      .is("approved_at", null)
+      .returns<{ id: string; drive_file_id: string }[]>();
+    const row = waiting?.[0];
+    if (!row) return { ok: false, error: t.photoApproval.origins.notWaiting };
+
+    const { error } = await supabase.from("attachments").delete().eq("id", row.id).eq("owner_type", "group_origin").is("approved_at", null);
+    if (error) return { ok: false, error: t.photoApproval.origins.removeFailed };
+
+    let driveWarning: string | undefined;
+    try {
+      await getDriveClient().trashFile(row.drive_file_id);
+    } catch {
+      driveWarning = t.photoApproval.driveLeftBehind;
+    }
+    revalidateQueue();
+    revalidatePath("/admin/origins", "layout");
+    return { ok: true, driveWarning };
   });
 }

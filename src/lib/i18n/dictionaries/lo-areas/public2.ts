@@ -232,6 +232,8 @@ export const public2Fns: Record<string, (...a: never[]) => string> = {
   "adopt.originStory.link": (name: string) => `${name} ມາຈາກໃສ`,
   "adopt.originStory.heading": (name: string) => `${name} ມາຈາກໃສ`,
   "adopt.originStory.back": (name: string) => `ກັບໄປ ${name}`,
+  "adopt.originStory.photoAlt": (name: string) => `ຮູບຈາກບ່ອນທີ່ ${name} ມາ`,
+  "adopt.originStory.videoAlt": (name: string) => `ວິດີໂອຈາກບ່ອນທີ່ ${name} ມາ`,
   "adopt.media.heading": (name: string) => `ຮູບ ແລະ ວິດີໂອຂອງ ${name}`,
   "adopt.media.back": (name: string) => `ກັບໄປ ${name}`,
   "adopt.media.seeAll": (n: number) => `ເບິ່ງຮູບ ແລະ ວິດີໂອທັງໝົດ (${n})`,
