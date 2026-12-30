@@ -40,7 +40,7 @@ const SRC = join(ROOT, "src");
 /** Call sites whose URL is only known at run time. key: "<repo path>:<callee>". */
 const UNRESOLVED_OK = {
   "src/lib/content/public-bytes.ts:fetch": "the Worker's ASSETS binding, server only: the I18nProvider reaches it through get-dictionary.ts inside typeof window === undefined, so the browser build drops it",
-  "src/app/UploadCentreSheet.tsx:fetch": "url chosen in the component from fixed same-origin /api routes (/api/bills/new, /api/residents/<id>/photos, /api/photos/shelter/<id>)",
+  "src/app/AddFileForm.tsx:fetch": "url chosen in the component from fixed same-origin /api routes (/api/bills/new, /api/residents/<id>/photos, /api/photos/shelter/<id>)",
   "src/lib/uploads/resumable-video.ts:fetch": "Drive resumable session URL returned by our server; host pinned by security-headers.test.mjs",
   "src/components/AttachmentUploader.tsx:xhr.open": "uploadUrl prop: a same-origin /api route chosen by each caller",
   "src/components/PhotoUploader.tsx:xhr.open": "uploadUrl built from props: a same-origin /api route",

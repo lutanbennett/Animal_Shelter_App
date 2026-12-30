@@ -1,5 +1,11 @@
 // LAO MACHINE DRAFT: no Lao speaker has read it. Assistant, meme library, Shelter Friends (#mulng t13).
 const social: Record<string, string> = {
+  "assistant.attach.open": "ແນບໄຟລ໌",
+  "assistant.attach.photo": "ຖ່າຍຮູບ",
+  "assistant.attach.files": "ເລືອກໄຟລ໌",
+  "assistant.attach.title": "ໄຟລ໌ທີ່ຈະເພີ່ມ",
+  "assistant.attach.animal": "ສັດໂຕໃດ?",
+  "assistant.attach.chooseAnimal": "ເລືອກສັດ",
   "assistant.pageTitle": "ຜູ້ຊ່ວຍ",
   "assistant.pageSubtitle": "ຖາມຄຳຖາມ ຫຼື ບອກວ່າເກີດຫຍັງຂຶ້ນດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ. ຈະບໍ່ບັນທຶກຫຍັງຈົນກວ່າທ່ານຈະຢືນຢັນ.",
   "assistant.pageSubtitleAsk": "ຖາມເລື່ອງຕ່າງໆຂອງສູນດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ.",

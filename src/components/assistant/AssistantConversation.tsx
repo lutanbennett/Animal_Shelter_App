@@ -32,6 +32,8 @@ import { AssistantCard, recordLowRisk, type AssistantOutcome } from "./Assistant
 import { AssistantAnswer } from "./AssistantAnswers";
 import { AssistantDetails } from "./AssistantDetails";
 import { AssistantInput } from "./AssistantInput";
+import { AttachButton } from "./AttachButton";
+import { requestAttach } from "@/lib/uploads/attach-handoff";
 import {
   AssistantMessageList,
   AssistantTurn,
@@ -156,11 +158,14 @@ export function AssistantConversation({
   context,
   autoFocus = false,
   showExamples = true,
+  onLeave,
 }: {
   context: AssistantContext;
   autoFocus?: boolean;
   /** False on Home, which shows the typing box and answers only (#hmexm). */
   showExamples?: boolean;
+  /** The slide-over closes itself when an attached file takes the person to another page. */
+  onLeave?: () => void;
 }) {
   const { t, locale } = useI18n();
   const a = t.assistant;
@@ -498,6 +503,19 @@ export function AssistantConversation({
       )}
 
       <AssistantInput
+        attach={
+          context.canAttach ? (
+            <AttachButton
+              onFiles={(files) =>
+                requestAttach({
+                  files,
+                  residents: context.residents.map((r) => ({ id: r.id, name: r.name, thai_name: r.thaiName, current_status: r.status, code: r.code })),
+                  onLeave,
+                })
+              }
+            />
+          ) : undefined
+        }
         onSend={submit}
         value={text}
         onValueChange={setText}
