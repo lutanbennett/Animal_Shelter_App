@@ -1,10 +1,10 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { labelDisplay, labelValuesOf } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
 import Link from "@/components/Link";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -38,7 +38,7 @@ export function IngredientDetail({
 }) {
   const { t } = useI18n();
   const confirm = useConfirm();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const m = t.management.diets;
   const i = t.admin.diets.ingredientBook;
   const [fields, setFields] = useState<DietDefinitionFields>({
@@ -73,7 +73,7 @@ export function IngredientDetail({
         setMessage({ ok: false, text: result.error });
         return;
       }
-      router.push("/admin/diets/ingredients");
+      move.push("/admin/diets/ingredients");
     });
   }
 

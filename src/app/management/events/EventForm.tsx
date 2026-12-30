@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -47,6 +48,7 @@ export function EventForm({
   const { t } = useI18n();
   const f = t.eventsAdmin.form;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [fields, setFields] = useState<EventFields>(initial);
   const [pending, startTransition] = useTransition();
   // One per action: a request id kept from an unknown save must never reach another action.
@@ -72,7 +74,7 @@ export function EventForm({
         if (!result.ok) return setError(result.error);
         // The event is saved from here on: failed artwork is said on its page, never by losing the event.
         const problem = artwork ? await attachArtwork(result.id, artwork) : null;
-        router.push(`/management/events/${result.id}${problem ? `?artwork=${problem}` : ""}`);
+        move.push(`/management/events/${result.id}${problem ? `?artwork=${problem}` : ""}`);
         return;
       }
       const result = await saveEventCall((requestId) => saveEvent(eventId!, fields, requestId));

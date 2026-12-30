@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import { LabelInputs } from "@/components/LabelInputs";
 import type { LabelValues } from "@/lib/i18n/labels";
@@ -15,6 +16,7 @@ import { roleKeyFromName } from "./role-key";
  */
 export function CreateRoleForm({ labels }: { labels: { open: string; heading: string; name: string; keyIs: string; keyNeedsLatin: string; noCards: string; submit: string; cancel: string } }) {
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -39,7 +41,7 @@ export function CreateRoleForm({ labels }: { labels: { open: string; heading: st
         startTransition(async () => {
           const result = await writeCreate((requestId) => createRole(name, nameLabels, requestId));
           if (!result.ok) { setError(result.error); return; }
-          router.push(`/admin/who-does-what?role=${result.key}`);
+          move.push(`/admin/who-does-what?role=${result.key}`);
           router.refresh();
         });
       }}

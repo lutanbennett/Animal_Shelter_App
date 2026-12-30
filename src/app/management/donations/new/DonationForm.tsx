@@ -1,7 +1,7 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { ResidentPicker, type ResidentOption } from "@/components/ResidentPicker";
@@ -61,7 +61,7 @@ export function DonationForm({
 }) {
   const { t, locale, region } = useI18n();
   const f = t.donations.form;
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [supporters, setSupporters] = useState(initialSupporters);
@@ -178,7 +178,7 @@ export function DonationForm({
         return;
       }
       const notice = result.savedToDrive ? "issued" : "notOnDrive";
-      router.push(`/management/donations/${result.donationId}?receipt=${result.receiptId}&notice=${notice}`);
+      move.push(`/management/donations/${result.donationId}?receipt=${result.receiptId}&notice=${notice}`);
     });
   }
 

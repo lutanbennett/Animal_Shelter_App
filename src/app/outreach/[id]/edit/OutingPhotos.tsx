@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ActionButton } from "@/components/ActionButton";
@@ -26,6 +27,7 @@ export function OutingPhotos({ outingId, photos, canMakeMeme = false }: { outing
   const deleteOutingWrite = useWriteCall();
   const o = t.outreach;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -129,7 +131,7 @@ export function OutingPhotos({ outingId, photos, canMakeMeme = false }: { outing
           disabled={pending}
           onClick={() =>
             void confirm({ body: o.deleteConfirm, confirmLabel: o.delete }).then((ok) => {
-              if (ok) run(() => deleteOutingWrite((id) => deleteOuting(outingId, id)), () => router.push("/outreach"));
+              if (ok) run(() => deleteOutingWrite((id) => deleteOuting(outingId, id)), () => move.push("/outreach"));
             })
           }
         >

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Film } from "lucide-react";
@@ -61,6 +62,7 @@ export function ReelForm({
   const { t } = useI18n();
   const f = t.reels.form;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const updateWrite = useWriteCall();
   const [description, setDescription] = useState(initial.description);
   const [dateTaken, setDateTaken] = useState(initial.dateTaken);
@@ -100,7 +102,7 @@ export function ReelForm({
       }
       setRows(next);
       if (failed) return setError(f.rowsSomeFailed(failed));
-      router.push("/reels");
+      move.push("/reels");
       router.refresh();
     });
   }
@@ -160,7 +162,7 @@ export function ReelForm({
         setRetrying(false);
         if (result.error || !result.reelId) return setError(result.error ?? f.errors.saveFailed);
         // A reel whose tags could not be linked is saved; say so on the way past rather than hide it.
-        router.push(`/reels/${result.reelId}${result.linkFailed ? "?links=failed" : ""}`);
+        move.push(`/reels/${result.reelId}${result.linkFailed ? "?links=failed" : ""}`);
         return;
       }
       const data = new FormData();
@@ -172,7 +174,7 @@ export function ReelForm({
         return updateReel(reelId!, data);
       });
       if (!result.ok) return setError(result.error);
-      router.push(`/reels/${reelId}`);
+      move.push(`/reels/${reelId}`);
       router.refresh();
     });
   }

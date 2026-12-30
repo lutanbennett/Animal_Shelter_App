@@ -1,7 +1,7 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { DateInput } from "@/components/DateInput";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
@@ -14,7 +14,7 @@ const field = "w-full rounded border border-border bg-background px-2 py-2 text-
 
 /** The one form a person (and later a model) fills: which of four, which resident, and what the record needs. */
 export function TriageForm({ id, s, residents, bloodTypes, procedureTypes, clinics }: { id: string; s: Words; residents: Option[]; bloodTypes: Option[]; procedureTypes: Option[]; clinics: Option[] }) {
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const write = useWriteCall();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +46,7 @@ export function TriageForm({ id, s, residents, bloodTypes, procedureTypes, clini
       setError(null);
       const r = await write(run);
       if (!r.ok) setError("error" in r && r.error ? r.error : "");
-      else router.push("/medical/triage");
+      else move.push("/medical/triage");
     });
 
   return (

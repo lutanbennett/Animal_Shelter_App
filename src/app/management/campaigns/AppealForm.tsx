@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -37,6 +38,7 @@ export function AppealForm({
   const { t, locale, region } = useI18n();
   const f = t.appealsAdmin.form;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [fields, setFields] = useState<AppealFields>(initial);
   const [pending, startTransition] = useTransition();
   // One per action: a request id kept from an unknown save must never reach another action.
@@ -61,7 +63,7 @@ export function AppealForm({
       if (mode === "new") {
         const result = await createAppealCall((requestId) => createAppeal(fields, requestId));
         if (!result.ok) return setError(result.error);
-        router.push(`/management/campaigns/${result.id}`);
+        move.push(`/management/campaigns/${result.id}`);
         return;
       }
       const result = await saveAppealCall((requestId) => saveAppeal(appealId!, fields, requestId));

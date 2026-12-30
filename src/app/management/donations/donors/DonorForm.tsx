@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -16,6 +17,7 @@ export function DonorForm({ id, initial, archived = false }: { id?: string; init
   const { t } = useI18n();
   const f = t.donations.donors.form;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [fields, setFields] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -38,7 +40,7 @@ export function DonorForm({ id, initial, archived = false }: { id?: string; init
       } else {
         const r = await createCall((requestId) => createSupporter(fields, requestId));
         if (!r.ok) return setError(r.error);
-        router.push(`/management/donations/donors/${r.supporter.id}`);
+        move.push(`/management/donations/donors/${r.supporter.id}`);
       }
     });
   }

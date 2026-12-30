@@ -1,9 +1,9 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { labelDisplay, labelValuesOf } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -263,7 +263,7 @@ export function RecipeDetail({
 }) {
   const { t } = useI18n();
   const confirm = useConfirm();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const r = t.admin.diets.recipes;
   const b = t.admin.diets.book;
   const [message, setMessage] = useState<string | null>(null);
@@ -302,7 +302,7 @@ export function RecipeDetail({
     if (!(await confirm({ body: r.deleteConfirm(recipe.name), confirmLabel: t.common.delete }))) return;
     run(
       () => writeDelete((requestId) => deleteRecipe(recipe.id, requestId)),
-      () => router.push("/admin/diets"),
+      () => move.push("/admin/diets"),
     );
   }
 

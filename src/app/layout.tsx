@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { AppHeader } from "./AppHeader";
 import { NavPane } from "./NavPane";
+import { MoveAfterSaveProvider } from "@/components/MoveAfterSave";
 import { MobileNavProvider } from "./MobileNavContext";
 import { PublicPathGate } from "./PublicPathGate";
 import { getChosenLocale, getLocale } from "@/lib/i18n/get-locale";
@@ -132,6 +133,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {user ? <PublicPathGate><PiLostNotice /></PublicPathGate> : null}
           {isAdminLogin ? <RecentVisitRecorder /> : null}
           {user && storageHolding ? <HoldingBanner /> : null}
+          <MoveAfterSaveProvider>
+
           <MobileNavProvider>
             <PublicPathGate>
               <AppHeader />
@@ -149,6 +152,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </div>
           </MobileNavProvider>
+
+          </MoveAfterSaveProvider>
           </PhotoStorageProvider>
           </ConfirmProvider>
         </I18nProvider>

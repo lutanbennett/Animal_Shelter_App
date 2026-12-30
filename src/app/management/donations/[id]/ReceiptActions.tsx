@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -204,6 +205,7 @@ export function IssueReceipt({ donationId, defaultCountry, again }: { donationId
   const { t } = useI18n();
   const d = t.donations.detail;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [country, setCountry] = useState<ReceiptCountry>(defaultCountry);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -218,7 +220,7 @@ export function IssueReceipt({ donationId, defaultCountry, again }: { donationId
         setError(result.error);
         return;
       }
-      router.replace(`/management/donations/${donationId}?receipt=${result.receiptId}&notice=${result.savedToDrive ? "issued" : "notOnDrive"}`);
+      move.replace(`/management/donations/${donationId}?receipt=${result.receiptId}&notice=${result.savedToDrive ? "issued" : "notOnDrive"}`);
       router.refresh();
     });
   }
