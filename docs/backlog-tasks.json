@@ -152,40 +152,6 @@
    "since": "2026-12-26"
   }
  ],
- "9b0vq": [
-  {
-   "id": "t1",
-   "done": "2026-12-24",
-   "text": "Wait for the 1,133 categorised bills to be loaded - that is #blimp's import, not #bcats, which is ticked",
-   "since": "2026-12-09"
-  },
-  {
-   "id": "t2",
-   "done": "2026-12-24",
-   "text": "Then forecast against actuals, and a per-clinic visit average",
-   "since": "2026-12-09"
-  },
-  {
-   "id": "t4",
-   "text": "Open Money, Cashflow on the live site and choose a six-month window: the \"Forecast against what was billed\" table should load. The fix went live in 0.63.1 and the forecast now takes 1.5 seconds in the database",
-   "state": "lutan",
-   "since": "2026-12-29",
-   "detail": "FIXED IN CODE 2026-12-28 (0655; 1.9 s to 0.3 s for one month on dev), NOT YET SEEN ON PRODUCTION: after the release, open /management/cashflow and a six-month window there, then tick. Seen by the planner on production 2026-12-28 in Lutan's Chrome (read only); the rest of /management/cashflow loaded. Dev has too few bills to show it, so reproduce with a realistic count. Same family as the bills-list speed fix (#bslow). || STILL FAILING ON PRODUCTION 2026-12-29, AFTER 0.63.0 (0655 applied): seen in Lutan's Chrome, same message. MEASURED THERE, read only, as a signed-in Admin: cashflow_forecast() for the six past months 12.7 s then 11.9 s, for 30 days 4.3 s; the limit is 8 s. THE CAUSE: cashflow_forecast() calls diet_forecast() once per month, and diet_forecast() takes 1.7 s however short the period (1 month 1.69 s, 6 months 1.76 s). Everything else is small: medication 0.12 s, vaccinations 0.03 s, visit costs 0.75 s for all 246. stock_diet_forecast() does the six months in 0.14 s, so compare the two. The bills are not involved, so \"Couldn't load the bills\" is the wrong message too. Prove it on production's figures, not dev's: 0655 looked fixed on dev. || 2026-12-29: 0660 makes item_latest_delivery_cost fetch every delivery line's amount in one call (receipt_line_costs()) instead of one per line; on seeded dev, six months went from 10.2 s to 1.8 s with identical answers; not yet read on production. || RELEASED 2026-12-30 in 0.63.1. Read in production's database as Admin: six past months 9.7 s to 1.5 s, under the 8 s limit. The page itself has not been opened there, so still open."
-  },
-  {
-   "id": "t5",
-   "text": "Forecast utilities from the utility bills already loaded (for example a recent average per meter), so the cashflow forecast includes electricity and water without anyone typing them into Fixed outgoings; the typed list stays for costs with no bill",
-   "detail": "Found 2026-12-28: src/lib/management/cashflow.ts reads no bills at all, and production's Fixed outgoings list is empty, so the forecast shows no rent or utilities. Asked by Lutan: \"why dont you have utilities costs?\". Document-first: the bills are already here.",
-   "done": "2026-12-28",
-   "since": "2026-12-28"
-  },
-  {
-   "id": "t3",
-   "text": "Judge the vet estimate and the diet quantities on production: keep one average across all clinics, no per-clinic average (Lutan, 2026-12-28)",
-   "done": "2026-12-28",
-   "detail": "Read from the database because the page's table times out (t4). 165 billed visits, 149 at one clinic. Food forecast 58,539 baht for 30 days, against food bills of 65,397 in September and 54,023 in October; whether November's bills are all loaded was not checked."
-  }
- ],
  "ainav": [
   {
    "id": "t1",
@@ -1393,62 +1359,6 @@
    "state": "parked",
    "since": "2026-12-24",
    "detail": "Lutan, 2026-12-24: deposits go in as standalone rows unless they can be matched. READ ON PRODUCTION 2026-12-27: none of the deposit bills is linked to a final bill (deposit_bill_id is empty on every line)."
-  }
- ],
- "phorg": [
-  {
-   "id": "t1",
-   "text": "Cache the unsized original on disk for a public file",
-   "detail": "docs/decisions/2026-12-13-unsized-original-on-disk.md. Proved on dev with PHOTO_CACHE_DIR set.",
-   "done": "2026-12-13"
-  },
-  {
-   "id": "t2",
-   "text": "Decide whether /api/shelter-logo may be edge-cached while a website is locked",
-   "detail": "Yes; already shipped by the 2026-12-12 Worker cache, recorded in the 2026-12-13 decision.",
-   "done": "2026-12-13"
-  },
-  {
-   "id": "t3",
-   "text": "Open the 0.60.0 release email in a mail program on the PC and say whether the logo appears at once",
-   "since": "2026-12-13",
-   "detail": "URL half proved on test for the logo (repeat 0.12-0.15 s, edge HIT). Left: after a production release, open a status-alert mail in a desktop client and see the logo render at once. ANSWERED BY LUTAN 2026-12-24, on the PC with the 0.60.0 release email: the logo shows straight away.",
-   "done": "2026-12-24"
-  },
-  {
-   "id": "t4",
-   "text": "ALREADY DONE, MEASURED 2026-12-17: Give the test Pi's photo cache folder back to lutan: sudo chown -R lutan:lutan /home/lutan/photo-cache-test (it is owned by root, so test never writes its disk cache)",
-   "since": "2026-12-13",
-   "detail": "READ ON THE PI 2026-12-17 (ssh lanna-pi-mesh, ls -ld): /home/lutan/photo-cache-test is drwxr-xr-x lutan lutan, holding 46 entries and last written 13 December. So it is not merely owned correctly - test IS writing its disk cache. Nothing was left for him to do, and the task had been pointed at him since 2026-12-13.",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t5",
-   "since": "2026-12-21",
-   "text": "Each picture runs a slow permission check in the database, on production too: make it cheap before the old bills bring hundreds more pictures",
-   "detail": "RAISED BY LUTAN 2026-12-21 as a design concern: \"if it is slowing down test won't it also slow down production\". YES, MEASURED ON PRODUCTION the same hour, read-only, since 2026-11-14: is_public_drive_file 531 calls signed in at 168 ms on average (1,331 ms worst), 314 signed out at 136 ms; can_see_drive_file 136 at 47 ms. Few calls so far, so nobody is slowed today; the cost is per picture and grows with the pictures on a page. WHY, read from the code: (1) is_public_drive_file (0441) asks sixteen public views in turn, and a staff picture is in none, so all sixteen are run every time; (2) serve-photo.ts then asks can_see_drive_file as well, one after the other; (3) a staff picture is sent no-store, so every look asks again. PROPOSED: find the file by its id first in the tables that hold it and only then ask whether that row is public; make one call answer both questions; keep the answer exactly the same, proved by comparing old and new for every file on dev, by card, signed out and for another shelter. A migration. NOT proposed: letting the browser keep staff pictures, which would change who can see a withdrawn one. MEASURED ON DEV 2026-12-21, 01:45, under load, from pg_stat_statements: is_public_drive_file one caller 7,808 calls at 442 ms on average, another 122,793 calls at 35 ms (the biggest user of database time there by far); can_see_drive_file 4,686 at 239 ms. A bills page with many pictures asks once per picture, four or five at a time, and that slowed the shared dev database until CI timed out on two PRs. NOT MEASURED ON PRODUCTION: do that first, read-only, the same table. Then look at why one caller costs twelve times the other (row policies run for a signed-in login, not for the trusted one, is a guess), and whether a list page could ask once for all its pictures. Until then, a driven browser proof on a page with pictures blocks /api/photos and /api/documents.",
-   "done": "2026-12-21"
-  },
-  {
-   "id": "t6",
-   "text": "After the release that carries 0592, measure on production that opening a picture is quicker: pg_stat_statements for drive_file_access, is_public_drive_file and can_see_drive_file",
-   "state": "buildable",
-   "since": "2026-12-21",
-   "detail": "Method in docs/decisions/2026-12-21-picture-check-speed.md. Also worth a look for the planner: 4 Drive-file-id columns that neither function asks (listed in scripts/check-drive-file-access.mjs as NOT ESTABLISHED), and whether a list page could ask once for all its pictures. || READ 2026-12-28, INCONCLUSIVE: pg_stat_statements accumulates since 2026-11-14 and 0592 applied 2026-12-21, so before/after are mixed. drive_file_access shows two shapes: 1,082 calls mean 2,325 ms (max 7,977) and 136 calls mean 271 ms; is_public_drive_file 139-168 ms; can_see_drive_file 47 ms. Fits slow-before/fast-after but unproven; a clean reading needs a stats reset then a read days later. || MEASURED 2026-12-29, AND IT IS SLOW. drive_file_access() did not exist before 0592, so every call is since the fix: signed in, 1,141 calls averaging 2.3 s (worst 8.0 s); signed out, 142 averaging 0.28 s. On its own, signed in, it takes 0.17 to 0.20 s (public check 0.12 to 0.14, staff check 0.07 to 0.12, 0.06 of that reading the whole attachments table, which has no index on drive_file_id in use). So the likely cause is many pictures asking at once on one page; not proven.",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t7",
-   "text": "Open Panda (R-0002), Edit, and choose a profile picture on the live site: every picture should show within about 5 seconds and none should fail. The fix went live in 0.63.1; checking who may see 50 of her pictures now takes 0.17 seconds",
-   "state": "lutan",
-   "since": "2026-12-29",
-   "detail": "Added with Lutan's yes 2026-12-29. The figures are in t6. Start by loading a page of many pictures at once, as the check takes only 0.2 s alone. attachments is read whole each time (no index on drive_file_id in use), and a list page could ask once for all its pictures. The answer must never change: scripts/check-drive-file-access.mjs proves it. pg_stat_statements adds up since 2026-11-14, so measure the new calls only: note calls and total time just before the release and take them away. || MEASURED ON PRODUCTION 2026-12-29 after Lutan's report that Panda's edit page (R-0002) took almost half an hour and some pictures never came. drive_file_access() signed in: 0.2 to 0.45 s alone, 4 to 7 s each with 12 at once. The page asks for 48 at once; the statement limit is 8 s, and src/lib/photos/drive-access.ts turns an error into 'none', so the picture gets a 404 and is never asked for again. His two screenshots, 2 minutes apart, show 5 of 24 tiles loaded and no change; the database finished only 9 checks between two readings around then, averaging 3.7 s. The timeouts themselves were not seen: the log service returned nothing. NOT the cause: picture size. The picker already asks for w=400, all 48 files are on the Pi's mirror, and shrinking 46 of them there took 1.5 s in all (61 MB to 1.5 MB), so a stored second copy is not needed. BEFORE AND AFTER: about 9 pictures now, all 46 that can show afterwards (the other two are videos, see t8). If the page is still slow after this, look for a second cause before ticking. Permission must still be decided by the database for each file. || BUILT 2026-12-29 (migration 0661): an index on attachments.drive_file_id, the main cause; then one ask per page (migration 0662, src/lib/photos/access-batch.ts; docs/decisions/2026-12-29-picture-check-index.md). Not ticked: the production reading after the release decides. || RELEASED 2026-12-30 in 0.63.1. Read in production's database: permission for 50 of Panda's pictures in one ask takes 0.17 s. Her edit page has not been opened on production, so still open."
-  },
-  {
-   "id": "t8",
-   "text": "Profile picture picker: load pictures only as you scroll to them, try again when one fails and say so if it still can't load, and leave out videos. Correct the two Panda videos saved as photos, and stop it happening again",
-   "done": "2026-12-30",
-   "detail": "Added with Lutan's yes 2026-12-29. The picker is src/app/residents/[id]/edit/EditResidentForm.tsx: its img has no loading='lazy' and no onError, so a failed tile looks the same as one still loading. On production two .mp4 files are held in attachments with media_kind 'photo', both on Panda; no other owner has one. How they were saved that way is not established. PhotoGallery.tsx and ResidentHub.tsx already load lazily. || BUILT 2026-12-30: cause was website-updates attach calling record_attachment without p_media_kind. The two Panda rows on production are still to be corrected by the planner (the query is in the PR)."
   }
  ],
  "bbase": [
@@ -2765,15 +2675,14 @@
   {
    "id": "t8",
    "text": "Check /login/request and /management",
-   "state": "buildable",
+   "done": "2026-12-30",
    "since": "2026-12-28",
    "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t9",
    "text": "Check /my and /no-access",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-30",
    "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
   },
   {
@@ -3786,19 +3695,6 @@
    "detail": "Dashboard: enable the Log volume control feature preview, then Project Settings, Logs, Errors Only, Save changes. In beta; Free-plan availability is not stated. Saves only about a third on test today, because a refused request counts as an error."
   }
  ],
- "almut": [
-  {
-   "id": "t1",
-   "text": "Add the switch \"Gets system alerts by email\" for each Admin, on unless turned off, and leave anyone switched off out of the alert and test mails. Never let the last person be switched off without saying nobody will be told",
-   "done": "2026-12-30"
-  },
-  {
-   "id": "t2",
-   "text": "Ready now, on System status: turn the switch off for lannacareforanimals@gmail.com, press Send a test alert, and check the yellow has cleared",
-   "state": "lutan",
-   "since": "2026-12-29"
-  }
- ],
  "polsh": [
   {
    "id": "t1",
@@ -3990,6 +3886,30 @@
    "since": "2026-12-30",
    "blockedBy": "onelk.t4",
    "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
+  }
+ ],
+ "omail": [
+  {
+   "id": "t1",
+   "text": "Send everything through Resend from one shared piece of code, with the shelter's name as the sender: release notes, trial notices, system alerts and merch supplier emails join the sign-in and invitation emails already there. Done when a real one of each kind arrives from the test system",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "The free plan holds one domain, cooperjaidee.org, which the sign-in emails already send from. Incoming mail counts towards Resend's limits only if it is received there, and it is not."
+  },
+  {
+   "id": "t2",
+   "text": "Show on System status how many emails went out today, with a warning before the limit of 100",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "omail.t1",
+   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account."
+  },
+  {
+   "id": "t3",
+   "text": "After a release proves it, remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "omail.t2"
   }
  ]
 }

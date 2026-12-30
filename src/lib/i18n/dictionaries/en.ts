@@ -1093,7 +1093,7 @@ const en = {
       title: "Request access",
       intro: "To ask for access, continue with your Google account. An administrator will review your request.",
       inAppBody: "Google doesn’t allow sign-in inside LINE, Messenger and similar apps. To ask for access, open this page in Chrome or your phone’s own browser.",
-      contactEmail: "Email the shelter",
+      contactEmail: "No Google account? Email the shelter and we will set one up for you.",
       backToLogin: "Back to sign in",
     },
     /** The landing page a signed-out visitor sees while the public site is locked. */

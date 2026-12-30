@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Home } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
+import { SignOutButton } from "@/app/login/SignOutButton";
 import { getT } from "@/lib/i18n/get-t";
 import { DEFAULT_SIGNED_IN_PATH } from "@/lib/auth/next-path";
 import { entersApp } from "@/lib/permissions/can";
@@ -23,8 +24,8 @@ export default async function NoAccessPage() {
   const n = t.noAccess;
   // Home only for a login whose cards open the app. While the website is off
   // a login whose cards open nothing also lands here (src/lib/public-site.ts),
-  // and for it Home would only come straight back; the header's Sign out is
-  // its way on.
+  // and for it Home would only come straight back; Sign out, here and in the
+  // header, is its way on.
   const showHome = entersApp(perms);
   // The two readers are told apart by what the login can reach, never a role.
   const title = showHome ? n.pageTitle : n.nothingTitle;
@@ -45,6 +46,11 @@ export default async function NoAccessPage() {
           variant="primary"
           iconOnlyOnMobile={false}
         />
+      </div>
+      )}
+      {!showHome && (
+      <div>
+        <SignOutButton className="min-h-11 rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover" />
       </div>
       )}
     </main>

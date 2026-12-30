@@ -70,7 +70,6 @@
   "pacon": "Platform console redesign session",
   "y1dqu": "Platform translations queue and cards",
   "u2bo6": "Machine translation model comparison",
-  "9b0vq": "Cashflow forecast versus actuals",
   "z04wr": "Run our own AI model",
   "cjred": "Front door for non-admin login",
   "plsso": "Platform sign-in own domain",
@@ -273,7 +272,6 @@
   "blimp": "Importer for the 1,100 bills",
   "bkind": "Bill category without delivery",
   "tnstl": "Shelter lookup cache TTL",
-  "phorg": "Original-size photos never cached",
   "bbase": "Base data before the bills upload",
   "subrb": "Suburb on a supplier branch",
   "emhld": "Hold files while Drive is disconnected",
@@ -391,7 +389,6 @@
   "rsrcp": "Fix the README restore recipe",
   "cbcch": "Chart blood test results",
   "sblog": "Keep Supabase logs under limit",
-  "almut": "Choose who gets alert emails",
   "polsh": "Polish as the next language",
   "pjmon": "Year and month on project folders",
   "pvfnc": "public-views skips foreign functions",
@@ -399,5 +396,6 @@
   "onelk": "One waiting link, one status link",
   "pgown": "Load only what the page shows",
   "prsfb": "Every press shows straight away",
-  "mrhub": "More hubs like the resident hub"
+  "mrhub": "More hubs like the resident hub",
+  "omail": "One service for sending email"
 }
