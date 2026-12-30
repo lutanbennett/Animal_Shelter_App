@@ -5165,6 +5165,7 @@ const en = {
       invoiceNumberShown: (n: string) => `Invoice no. ${n}`,
       findByInvoice: "Search bills",
       searchHint: "Name or number, or ask: fuel bills last month",
+      followHint: "Narrow this list, or type: start again",
       youAsked: (text: string) => `You asked: ${text}`,
       chipFrom: (date: string) => `From ${date}`,
       chipUntil: (date: string) => `Up to ${date}`,
@@ -9171,6 +9172,7 @@ const en = {
       pageTitle: "Residents",
       search: "Search",
       searchPlaceholder: "Name, ID, chip, or ask: middle zone, need a rabies shot",
+      followHint: "Narrow this list, or type: start again",
       records: {
         kind: { vax: "vaccination records", blood: "blood test records", meds: "medication records", kg: "weight records", weighed: "weight records", visit: "clinic visit records" },
         denied: (kinds: string) => `Your cards do not open ${kinds}, so that part was not used.`,

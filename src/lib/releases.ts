@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "On Residents and All bills, your next sentence now narrows or changes the list you are looking at, and \"start again\" clears it. No AI is used.", cards: ["view_residents", "bills"] },
   { text: "Photos and videos of where animals were rescued from can now go on the website, on the Where they came from page. Each one waits in Photos to approve, under Origin media, and nothing is public until someone approves it. Ones added earlier are waiting there too.", cards: ["approve_photos", "edit_origins"] },
   { text: "Photos to approve and Settings, Website now load a tab when you first open it, so the page no longer fetches the tabs you have not looked at. What you have typed stays when you switch tabs.", cards: ["approve_photos", "approve_website", "website", "website_photos"] },
   { text: "The assistant has a paperclip: take a photo or choose files, say what they are, and press Save. It offers the same kinds of file as Add a file.", cards: ["assistant"] },
