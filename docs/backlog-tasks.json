@@ -3561,15 +3561,13 @@
   {
    "id": "t9",
    "text": "Follow-ups: the next sentence narrows or changes the list being looked at, and \"start again\" clears it. Without AI, on residents and bills",
-   "state": "buildable",
-   "since": "2026-12-29"
+   "done": "2026-12-31"
   },
   {
    "id": "t5",
    "text": "Test 40 real sentences in both languages, Lutan's two examples and some follow-ups among them, and record how many are right",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "onebx.t9"
+   "since": "2026-12-28"
   },
   {
    "id": "t6",
