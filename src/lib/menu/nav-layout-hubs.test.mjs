@@ -66,8 +66,8 @@ test("the Suppliers tile opens the suppliers list, with its sentence, not the ad
 });
 
 test("a login that opens What is waiting gets no hub tile for its lists; one that cannot keeps them (#onelk t2)", () => {
-  const lists = ["/awaiting-documents", "/uploads/waiting", "/photos/approve", "/text/approve", "/website-updates"];
-  const held = ["bills", "approve_photos", "approve_text", "adoption_news", "view_residents"];
+  const lists = ["/awaiting-documents", "/uploads/waiting", "/photos/approve", "/text/approve", "/website-updates", "/management/animal-reports"];
+  const held = ["bills", "approve_photos", "approve_text", "adoption_news", "view_residents", "review_animal_reports"];
   const login = (cards) => ({ isAdmin: false, cards, cells: Object.fromEntries(cards.flatMap((c) => CARDS[c].bundle).map((b) => [b.activity, 2])) });
   const drawn = (p) => ["residents", "publicFace"].flatMap((h) => hubPageTiles(p, h, t).map((x) => x.href));
   const without = drawn(login(held));

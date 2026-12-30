@@ -3771,30 +3771,6 @@
    "detail": "Needs a migration. Policy saved_dashboard_views_select in 0618; 0622 carded the other three."
   }
  ],
- "onelk": [
-  {
-   "id": "t1",
-   "text": "Put What is waiting in the left menu, under My tasks, and take its tile off The shelter page",
-   "done": "2026-12-30"
-  },
-  {
-   "id": "t2",
-   "text": "Take these tiles off the menu pages for anyone who can open What is waiting: Awaiting a document, Documents not yet filed, photos and public text to approve, Updates from the website, Files held. Each list must still open from What is waiting, even when it is empty",
-   "done": "2026-12-30"
-  },
-  {
-   "id": "t3",
-   "text": "Add Animal reports to What is waiting, then take its tile off in the same way. Needs a small migration, because the counts come from the database",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "The counts come from public.waiting_counts(); the migration goes first, as its own PR."
-  },
-  {
-   "id": "t4",
-   "text": "Make System status the one link for dead Drive links, Files held, Google connection and the assistant log: link to each from that page, and take their tiles off The shelter page for anyone who can open System status",
-   "done": "2026-12-30"
-  }
- ],
  "prsfb": [
   {
    "id": "t1",

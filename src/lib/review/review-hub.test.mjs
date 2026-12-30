@@ -28,13 +28,13 @@ test("an error, a null answer or a non-number is a failure for every part", () =
 test("the tiles list exactly the counted keys, once each, and name no role", () => {
   const keys = REVIEW_TILES.flatMap((t) => t.parts.map((p) => p.key));
   assert.deepEqual([...keys].sort(), [...COUNT_KEYS].sort());
-  assert.equal(REVIEW_TILES.length, 12);
-  assert.equal(COUNT_KEYS.length, 18);
+  assert.equal(REVIEW_TILES.length, 13);
+  assert.equal(COUNT_KEYS.length, 19);
   assert.doesNotMatch(readFileSync(new URL("./queues.ts", import.meta.url), "utf8"), /roleKey|role\.key|"volunteer"|"management"|"doctor"/);
 });
 
 test("the counted keys equal the keys the migration's function returns", () => {
-  const sql = readFileSync(new URL("../../../supabase/migrations/0585_review_hub_counts.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../../../supabase/migrations/0671_waiting_counts_animal_reports.sql", import.meta.url), "utf8");
   const body = sql.slice(sql.indexOf("create or replace function private.waiting_counts_for"), sql.indexOf("revoke all on function private.waiting_counts_for"));
   const found = new Set([...body.matchAll(/select '([a-z_.]+)'(?:::text)?,|union all select '([a-z_.]+)',|\('(translations\.[a-z]+)',/g)].map((m) => m[1] || m[2] || m[3]).filter((k) => !k.startsWith("overlap.")));
   assert.deepEqual([...found].sort(), [...COUNT_KEYS].sort());

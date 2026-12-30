@@ -611,6 +611,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Reports of animals from the public form (0372). Asks animal_report.manage; its card is review_animal_reports.
     path: "/management/animal-reports",
+    replacedBy: "/review",
     activity: "animal_report.manage",
     level: "read",
     icon: HandHeart,
