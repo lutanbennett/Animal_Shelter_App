@@ -3935,15 +3935,6 @@
    "blockedBy": "omail.t2"
   }
  ],
- "rjerl": [
-  {
-   "id": "t1",
-   "text": "Let record_recurring_job() accept a job done before its date, and let the screen offer Done early. Done when a job finished early is recorded and its next date follows",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "Needs a migration: the refusal is in 0353."
-  }
- ],
  "anhdr": [
   {
    "id": "t1",

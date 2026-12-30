@@ -197,7 +197,6 @@ const en = {
     "website.draft_table_invalid": () => "That part of the website cannot be proposed as a change. Reload the page and try again.",
     "website.draft_key_not_allowed": () => "That change includes a setting the website form does not offer, so it was not proposed. Reload the page and try again.",
     "recurring_job.not_on_that_date": (p: Record<string, string>) => `This job does not fall on ${p.date}.`,
-    "recurring_job.done_before_its_day": () => "A job cannot be marked done before its day. It can be skipped ahead.",
     "recurring_job.reassign_not_allowed": () => "Your access does not include handing recurring jobs to someone else.",
     "recurring_job.date_already_marked": () => "That date has already been marked done or skipped.",
     "recurring_job.cannot_sign_in": () => "A job can only be handed to someone who can still sign in.",
@@ -10075,7 +10074,8 @@ const en = {
       markedSkipped: (title: string) => `“${title}” skipped.`,
       handedToYou: "handed to you",
       handedToYouBecause: (note: string) => `handed to you: ${note}`,
-      notYet: "Can be marked done on the day",
+      doneEarly: "Done early",
+      notNext: "Only the next date can be marked done early",
       cannotDo: "you can't be given this job — ask someone who can set up recurring jobs to reassign it",
       waitingConfirm: {
         title: (waitingFor: string) => `“${waitingFor}” is still open`,

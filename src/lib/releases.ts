@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "The search box on Residents now also takes a sentence in English or Thai, such as \"show me all residents in the middle zone\" or \"residents with no microchip\", and sets the filters for you. Part of a zone's name is enough, here and on the Files page.", cards: ["view_residents"] },
+  { text: "A recurring job done before its day can now be recorded: press Done early on its next date on My tasks.", cards: ["my_tasks"] },
   { text: "On the CooperJaidee console, a new Shelter status button shows every shelter side by side: what is waiting, storage, account, people and system. The graphs, health checks and alerts have moved there from the console home, and each shelter's card now shows how full its storage is.", admin: true },
   "Whatever you press that opens another page (the menu, buttons, back links and cards) now lights up at once and shows a small spinner until the page arrives.",
   { text: "The Files page has a new box, Ask for files: type what you want in English or Thai, such as \"profile pictures in Zone 1\", and it sets the filters for you. On All bills, \"from last month\" now means last month only.", cards: ["browse_files", "bills"] },
