@@ -9,6 +9,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { lineLink } from "@/lib/site/content";
 import { TemporaryPasswordNotice } from "@/components/TemporaryPasswordNotice";
 import { ACTION_ICONS } from "@/components/hub-icons";
+import { StoragePie } from "./StoragePie";
 import { ShelterAccess } from "./ShelterAccess";
 import { LanguagesForm, type LanguagesRow } from "./LanguagesForm";
 import { RegionForm, type RegionRow, type CountryRow } from "./RegionForm";
@@ -710,6 +711,8 @@ export function ProductAdminPanel({
     );
   };
 
+  const pie = (s: ShelterRow) => <StoragePie store={storage.find((r) => r.shelter_id === s.id)} driveStatus={s.drive_status} w={p.shelterStatus.storageWords} />;
+
   /* ----------------------------------------------------------------------------------------------- landing: one card per shelter */
   const card = (s: ShelterRow) => {
     const st = cardState(s, siteOf(s));
@@ -730,6 +733,7 @@ export function ProductAdminPanel({
           <>
             <p className="text-sm text-muted">{p.closedCardNote}</p>
             <dl>{paidRow(s)}</dl>
+            {pie(s)}
             {canWrite && (
               <div>
                 <ActionButton icon={ACTION_ICONS.add} variant="primary" compact disabled={pending} onClick={() => setArchived(s, false)}>
@@ -784,6 +788,7 @@ export function ProductAdminPanel({
               </div>
               {paidRow(s)}
             </dl>
+            {pie(s)}
             <div>
               <ActionButton icon={ACTION_ICONS.edit} variant="primary" compact onClick={() => {
                   setTab("summary");

@@ -1,7 +1,4 @@
-import { AlertRecipients } from "@/app/admin/status/AlertRecipients";
-import { Pencil, RefreshCw } from "lucide-react";
-import { platformAlertPeople } from "@/lib/status/alerts";
-import { saveProductAlertMail } from "./actions";
+import { Activity, Pencil, RefreshCw } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { stepUpHref, hasTwoStep } from "@/lib/auth/two-step";
@@ -12,10 +9,6 @@ import { isPlatformHostname, platformHost, requestHost } from "@/lib/site-hosts"
 import { createClient } from "@/lib/supabase/server";
 import { checkDatabase } from "@/lib/status/health";
 import { runCheck } from "@/lib/status/run";
-import { Suspense } from "react";
-import { Health } from "../admin/status/health-tiles";
-import { Alerts } from "../admin/status/alert-tile";
-import { ShelterHealthCards } from "./ShelterHealthCards";
 import type { RegionRow, CountryRow } from "./RegionForm";
 import type { LanguagesRow } from "./LanguagesForm";
 import { ProductAdminPanel, type EnquiryRow, type PersonRow, type ShelterRow, type StorageRow } from "./ProductAdminPanel";
@@ -38,7 +31,7 @@ export default async function PlatformPage() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { t, locale } = await getT();
+  const { t } = await getT();
   if (!(await isProductAdmin())) {
     // #cjred: a signed-in login that is not on the list is told where to go, and nothing about what is here.
     return (
@@ -81,6 +74,10 @@ export default async function PlatformPage() {
         <h1 className="text-2xl font-semibold text-foreground">{t.admin.productAdmin.title}</h1>
         <p className="max-w-prose text-sm text-muted">{t.admin.productAdmin.subtitle}</p>
         <div className="mt-3 flex flex-wrap gap-2">
+          <a href="/platform/status" className="inline-flex min-h-11 items-center gap-2 rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover">
+            <Activity aria-hidden="true" className="h-4 w-4 shrink-0" />
+            {t.admin.productAdmin.shelterStatus.title}
+          </a>
           <a href="/platform/content" className="inline-flex min-h-11 items-center gap-2 rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover">
             <Pencil aria-hidden="true" className="h-4 w-4 shrink-0" />
             {t.admin.productAdmin.content.link}
@@ -115,33 +112,6 @@ export default async function PlatformPage() {
         consoleHost={platformHost()}
         siteFloor={deploymentSiteState()}
       />
-      <Suspense fallback={<p className="text-sm text-muted">{t.review.graph.loading}</p>}>
-        <ShelterHealthCards t={t} locale={locale} shelters={(shelters.data ?? []) as { id: string; name: string; archived_at: string | null; is_trial?: boolean | null }[]} />
-      </Suspense>
-      {/* #stspl: the plumbing every shelter shares. A shelter's own System status shows only what it can act on; these
-          tiles are here because only the people who run the platform can fix them. The page's gate above is unchanged. */}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-foreground">{t.admin.status.healthHeading}</h2>
-        <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
-          <Health t={t} locale={locale} audience="platform" />
-        </Suspense>
-      </section>
-      {/* #sccs7: the one place every open alert belongs, from the system and from every shelter. A shelter's own System
-          status names only its own; this page is behind the product-administrator gate above, unchanged. */}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-foreground">{t.admin.status.alerts.heading}</h2>
-        <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
-          <Alerts t={t} locale={locale} audience={{ kind: "platform" }} />
-        </Suspense>
-        <Suspense fallback={<p className="text-sm text-muted">{t.admin.status.checking}</p>}>
-          <ProductRecipients canChange={twoStep} />
-        </Suspense>
-      </section>
     </main>
   );
-}
-
-/** #almut: which product administrators the system alerts are mailed to. The page's gate has already passed. */
-async function ProductRecipients({ canChange }: { canChange: boolean }) {
-  return <AlertRecipients people={await platformAlertPeople()} save={saveProductAlertMail} canChange={canChange} />;
 }
