@@ -266,7 +266,8 @@ const PINNED = {
   "/management/merch-shop/order/[id]": { guards: ['requirePermission("merch.manage", "read")'], decides: ["merch.manage"] },
   "/management/suppliers/new": { guards: ['requirePermission("suppliers.directory", "edit")'], decides: [] },
   "/management/suppliers/[id]/branches": { guards: ['requirePermission("suppliers.directory", "edit")'], decides: [] },
-  "/suppliers/[id]": { guards: ['requirePermission("suppliers.directory", "read")'], decides: ["suppliers.directory", "friends.manage"] },
+  // The supplier hub (#mrhub t5): each part also asks its source page's activity.
+  "/suppliers/[id]": { guards: ['requirePermission("suppliers.directory", "read")'], decides: ["bills.all", "bills.reimburse", "clinics.list:read", "friends.manage", "medical.visits:read", "reports.expenses:read", "stock.delivery", "suppliers.directory"] },
   "/management/shelter-friends/[id]": { guards: ['requirePermission("friends.manage")'], decides: ["friends.manage"] },
   "/management/shelter-friends/new": { guards: ['requirePermission("friends.manage")'], decides: ["suppliers.directory"] },
   "/management/expenses/deposits": { guards: ['requirePermission("reports.expenses", "read")'], decides: ["bills.all", "bills.deposit_close"] },

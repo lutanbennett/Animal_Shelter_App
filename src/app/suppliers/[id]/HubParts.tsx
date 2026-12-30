@@ -33,8 +33,8 @@ export function HubParts({
 }) {
   const h = t.supplierHub;
   const figures = [
-    spend && { label: h.spentIn(formatYear(spend.year, locale)), value: formatBaht(spend.thisYear, locale, currency) },
-    spend && { label: h.spentIn(formatYear(spend.year - 1, locale)), value: formatBaht(spend.lastYear, locale, currency) },
+    spend && { label: h.spentIn(String(formatYear(spend.year, locale))), value: formatBaht(spend.thisYear, locale, currency) },
+    spend && { label: h.spentIn(String(formatYear(spend.year - 1, locale))), value: formatBaht(spend.lastYear, locale, currency) },
     owed && { label: h.owed, value: formatBahtExact(owed.total, locale, currency) },
     deliveries && { label: h.lastDelivery, value: deliveries[0] ? formatDate(deliveries[0].received_at, locale) : h.never },
     visits && { label: h.visits, value: String(visits.count) },

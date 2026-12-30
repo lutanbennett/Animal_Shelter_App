@@ -18,10 +18,11 @@ export const LATEST = 5;
 export async function supplierSpend(supabase: Supabase, supplierId: string) {
   const year = Number(todayIso().slice(0, 4));
   const yearTotal = async (y: number) => {
-    const range = { p_from: `${y}-01-01`, p_to: `${y}-12-31` };
+    const p_from = `${y}-01-01`;
+    const p_to = `${y}-12-31`;
     const [days, months] = await Promise.all([
-      allRowsResult<never>((from, to) => supabase.rpc("expense_report", range).range(from, to)),
-      allRowsResult<never>((from, to) => supabase.rpc("expense_month_only", range).range(from, to)),
+      allRowsResult<never>((from, to) => supabase.rpc("expense_report", { p_from, p_to }).range(from, to)),
+      allRowsResult<never>((from, to) => supabase.rpc("expense_month_only", { p_from, p_to }).range(from, to)),
     ]);
     if (days.error) throw new Error(days.error.message);
     const rows = [...((days.data ?? []) as SpendRow[]), ...(months.error ? [] : ((months.data ?? []) as SpendRow[]))];
