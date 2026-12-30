@@ -624,7 +624,7 @@ const manual: Manual = {
             "The hub is the resident's front page: who they are, where they are, and a card for each part of their record that your cards let you read. Every card is a link to the full list behind it.",
           steps: [
             "Top: profile photo, name, ID, species, sex, age, status, and Since with the date they arrived (the date of each move is on the Housing page). The microchip number shows when one is recorded. The pencil opens Edit resident details.",
-            "Share: passes on the link to this resident's public card — photo, name, age, sex, temperament and bio, with a link to the adoption profile when the resident is shown on the public site. The address for the RFID card by the kennel is copied from the residents list, which has a copy icon on every row.",
+            "Share: passes on the link to this resident's public card — photo, name, age, sex, temperament and bio, with a link to the adoption profile when the resident is shown on the public site. The address for the RFID card by the kennel is in the chip list you download from the Playing cards page.",
             "Housing & Status: current enclosure (or hospital / carer) and the actions that apply right now — Move enclosure, Send to hospital, Foster / adopt, and so on.",
             "Photos: the Google Drive gallery for this resident.",
             "Adoption updates: news from the adopter — how many updates there are and the latest. It appears on any resident who has been adopted, including one since returned to the shelter. See Adoption updates below.",
@@ -1396,9 +1396,9 @@ const manual: Manual = {
           title: "Printing the residents' playing cards",
           activity: "facility.signage_print",
           activityLevel: "read",
-          path: "Enclosures → Playing cards",
+          path: "Residents → Actions → Playing cards, or Enclosures → Playing cards",
           steps: [
-            "Open Enclosures and tap Playing cards at the top. Tick the animals you want. The search box finds them by name or code.",
+            "Open Residents, tap Actions, then Playing cards (or open Enclosures and tap Playing cards at the top). Tick the animals you want. The search box finds them by name or code.",
             "Only animals with a photo approved for the website are listed, because a card needs one. A line under the list says how many are not shown. If you search for one of them, the page tells you it has no photo.",
             "Each chosen animal shows its card as it will print: photo, name and Thai name, sex, year of birth (Western and Thai, marked ~ because it is worked out from an estimated age) and the temperament note. Tap another picture to change the photo. Only photos approved for the website are offered.",
             "Read the notes under each card. A description with no approved translation yet prints in the one language it has, and a note too long for the card is cut off.",
