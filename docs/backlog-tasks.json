@@ -3911,5 +3911,22 @@
    "since": "2026-12-30",
    "blockedBy": "omail.t2"
   }
+ ],
+ "thscr": [
+  {
+   "id": "t1",
+   "text": "Stop the public home page's header row running off the edge in Thai at iPad-sideways width when signed in, and check logins with cards too",
+   "state": "buildable",
+   "since": "2026-12-30"
+  }
+ ],
+ "rjerl": [
+  {
+   "id": "t1",
+   "text": "Let record_recurring_job() accept a job done before its date, and let the screen offer Done early. Done when a job finished early is recorded and its next date follows",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "Needs a migration: the refusal is in 0353."
+  }
  ]
 }
