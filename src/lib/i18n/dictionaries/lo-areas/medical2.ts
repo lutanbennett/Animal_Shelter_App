@@ -212,8 +212,6 @@ const medical2: Record<string, string> = {
   "review.graph.retry": "ລອງໃໝ່",
   "review.graph.trial": "ທົດລອງ",
   "review.graph.closed": "ປິດແລ້ວ",
-  "review.graph.showQueues": "ສິ່ງທີ່ລໍຖ້າ ແຍກຕາມລາຍການ",
-  "review.graph.hideQueues": "ເຊື່ອງລາຍການ",
   "review.graph.loading": "ກຳລັງອ່ານຕົວເລກ…",
   "review.graph.openWaiting": "ເປີດ ສິ່ງທີ່ລໍຖ້າ",
   "review.graph.statusHeading": "ສິ່ງທີ່ລໍຖ້າຕາມເວລາ",

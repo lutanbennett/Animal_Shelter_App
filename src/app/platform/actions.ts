@@ -87,7 +87,7 @@ export async function saveProductAlertMail(userId: string, on: boolean, confirme
     if (!people.some((p) => p.userId === userId)) return { ok: false, error: e.badId };
     if (!on && !confirmedLast && wouldLeaveNobody(people, userId)) return { ok: false, error: t.admin.status.alertRecipients.lastBody };
     await setPlatformAlertMail(userId, on);
-    revalidatePath("/platform");
+    revalidatePath("/platform/status");
     return { ok: true };
   });
 }
