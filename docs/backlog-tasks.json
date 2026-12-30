@@ -3912,14 +3912,6 @@
    "blockedBy": "omail.t2"
   }
  ],
- "thscr": [
-  {
-   "id": "t1",
-   "text": "Stop the public home page's header row running off the edge in Thai at iPad-sideways width when signed in, and check logins with cards too",
-   "state": "buildable",
-   "since": "2026-12-30"
-  }
- ],
  "rjerl": [
   {
    "id": "t1",

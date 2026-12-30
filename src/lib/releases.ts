@@ -75,6 +75,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "The residents list no longer has the On-site / Off-site column, so names and enclosures have more room. The Off-site chip still finds animals away from the shelter.", cards: ["view_residents"] },
   { text: "On a phone or iPad, My tasks now starts with Coming up folded away, so overdue and today's jobs are what you see first. Tap it to open.", cards: ["my_tasks", "do_maintenance"] },
   "On an iPad, the small buttons and links are now as tall as they are on a phone.",
+  "On an iPad held sideways, the top of the public website no longer runs off the edge when you are signed in.",
 ];
 
 /** Newest first. */
