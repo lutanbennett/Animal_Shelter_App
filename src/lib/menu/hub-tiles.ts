@@ -6,7 +6,7 @@
 
 import type { SectionTile } from "@/components/SectionTiles";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import { canOpen, ROUTES, type Section } from "@/lib/permissions/routes";
+import { canOpen, replacedByWaiting, ROUTES, type Section } from "@/lib/permissions/routes";
 import type { Permissions } from "@/lib/permissions/can";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 
@@ -15,6 +15,7 @@ export function hubTiles(perms: Permissions | null | undefined, section: Section
     .sort((a, b) => a.spec.at - b.spec.at)
     // Who does what opens on the roles.view activity (the Who does what card), asked through its own function.
     .filter(({ route }) => (route.path === WHO_DOES_WHAT_PATH ? opensWhoDoesWhat(perms) : canOpen(perms, route)))
+    .filter(({ route }) => !replacedByWaiting(perms, route.path))
     .map(({ route, spec }) => ({
       href: route.path,
       label: (spec.label ?? route.label)(t),

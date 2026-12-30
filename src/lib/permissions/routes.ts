@@ -114,7 +114,7 @@ export type RouteEntry = {
    * A page that links to this one (#onelk): a login that opens it gets no hub tile for this page, and a login that cannot keeps
    * the tile. Layout only; this page's own guard is unchanged.
    */
-  replacedBy?: string;
+  replacedBy?: string | readonly string[];
   /**
    * No card carries a home tile for this page, so the section's menu entry is its only way in even when it is the section's one
    * page (see offersSection). /awaiting-documents (#nodoc t47).
@@ -526,6 +526,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // animal it is about, decide whether it goes on the website. Asks resident.adoption_news, the activity the
     // adoption-update save itself asks, so the inbox cannot offer a press the record would refuse.
     path: "/website-updates",
+    replacedBy: "/review",
     activity: "resident.adoption_news",
     level: "read",
     jobLevel: "edit",
@@ -540,6 +541,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Photos filed by a login that may not publish wait here for one that may (0217); approving is the activity the database checks.
     path: "/photos/approve",
+    replacedBy: "/review",
     activity: "photos.approve",
     icon: BadgeCheck,
     label: (t) => t.photoApproval.title,
@@ -600,6 +602,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Public text waiting for a reader (0345): the approve_text card. Asks text.approve, the activity the database checks.
     path: "/text/approve",
+    replacedBy: "/review",
     activity: "text.approve",
     icon: BadgeCheck,
     label: (t) => t.textApproval.title,
@@ -1009,6 +1012,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // Documents uploaded and stored but not yet filed (#rvhub t5). document_uploads has no card of its own: its read policy asks the type's own
     // activity (0551), so the page opens for a login holding any of them and the database shows only the types its cards read.
     path: "/uploads/waiting",
+    replacedBy: "/review",
     activity: "bills.all",
     anyOf: [
       { activity: "bills.record" },
@@ -1030,6 +1034,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
     // types; the page guards with requireRoute, so this list is the one list. Under Operations: it is daily follow-up work.
     path: "/awaiting-documents",
+    replacedBy: "/review",
     activity: "bills.all",
     anyOf: [
       { activity: "medical.blood_tests", level: "read" },
@@ -1191,7 +1196,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/held-files",
-    replacedBy: "/admin/status",
+    replacedBy: ["/admin/status", "/review"],
     adminOnly: true,
     icon: FolderClock,
     label: (t) => t.nav.heldFiles,
@@ -1262,6 +1267,15 @@ export function canOpen(perms: Permissions | null | undefined, route: RouteEntry
   if (route.alsoActivity && can(perms, route.alsoActivity as LevelKey)) return true;
   if (route.anyOf?.some((o) => can(perms, o.activity as LevelKey, o.level))) return true;
   return can(perms, route.activity as LevelKey, route.level);
+}
+
+/**
+ * Whether What is waiting stands in for this page's tile (#onelk t2): the page names /review in replacedBy and this login opens
+ * /review (the card holding hub.waiting). Layout only. The section landings and their group tiles ask this; the hubs ask replacedBy.
+ */
+export function replacedByWaiting(perms: Permissions | null | undefined, path: string): boolean {
+  const review = routeFor("/review");
+  return !!review && canOpen(perms, review) && [routeFor(path)?.replacedBy ?? []].flat().includes("/review");
 }
 
 /** The entries this person may open, in registry order; the caller groups and sorts. */

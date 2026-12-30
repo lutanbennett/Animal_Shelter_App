@@ -1,6 +1,7 @@
 import "server-only";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { Permissions } from "@/lib/permissions/can";
+import { replacedByWaiting } from "@/lib/permissions/routes";
 import { loadCardsByRole } from "@/lib/home/roles";
 import { cardTilesFor, type HomeTile } from "@/lib/home/tiles";
 
@@ -31,7 +32,7 @@ export async function landingGroupTiles(perms: Permissions, section: "operations
     const asRole: Permissions = { ...perms, role: { ...perms.role, key } };
     const door = cardTilesFor(home.cards, asRole, t, undefined, [{ ...group, label: "" }]).find((x) => x.inside);
     for (const tile of door?.inside ?? []) {
-      if (seen.has(tile.href)) continue;
+      if (seen.has(tile.href) || replacedByWaiting(perms, tile.href)) continue;
       seen.add(tile.href);
       tiles.push(tile);
     }
