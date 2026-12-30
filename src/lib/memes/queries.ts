@@ -148,22 +148,23 @@ export async function loadMeme(supabase: SupabaseClient, id: string): Promise<Me
  * The memes featuring one resident, newest first, for the resident's page. Only for a login holding social.library at
  * Read: the page asks canBrowseMemes() before calling this, and RLS would answer nothing anyway.
  */
-export async function loadResidentMemes(supabase: SupabaseClient, residentId: string): Promise<MemeSummary[]> {
+export async function loadResidentMemes(supabase: SupabaseClient, residentId: string, limit: number): Promise<{ items: MemeSummary[]; total: number }> {
   const { data: links } = await supabase
     .from("meme_residents")
     .select("meme_id")
     .eq("resident_id", residentId)
     .returns<{ meme_id: string }[]>();
   const ids = (links ?? []).map((l) => l.meme_id);
-  if (ids.length === 0) return [];
-  const { data } = await supabase
+  if (ids.length === 0) return { items: [], total: 0 };
+  const { data, count } = await supabase
     .from("memes")
-    .select(MEME_COLUMNS)
+    .select(MEME_COLUMNS, { count: "exact" })
     .in("id", ids)
     .eq("archived", false)
     .order("created_at", { ascending: false })
+    .limit(limit)
     .returns<MemeRow[]>();
-  return attach(supabase, data ?? []);
+  return { items: await attach(supabase, data ?? []), total: count ?? 0 };
 }
 
 /** Every tag in use on a non-archived meme, A to Z, for the filter and the tag suggestions. */
