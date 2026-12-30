@@ -71,6 +71,7 @@ export async function createImmunizationType(
     if (error) return refuse(error.message);
 
     revalidatePath("/admin/immunization-types");
+    revalidatePath("/admin/medical-settings");
     return { ok: true, success: t.admin.immunizationTypes.createdType(name) };
   });
 }
@@ -129,6 +130,7 @@ export async function updateImmunizationType(
 
     if (error) return refuse(error.message);
     revalidatePath("/admin/immunization-types");
+    revalidatePath("/admin/medical-settings");
     return { ok: true };
   });
 }
@@ -145,6 +147,7 @@ export async function deleteImmunizationType(id: string, requestId: string): Pro
 
     if (error) return refuse(error.message);
     revalidatePath("/admin/immunization-types");
+    revalidatePath("/admin/medical-settings");
     return { ok: true };
   });
 }
