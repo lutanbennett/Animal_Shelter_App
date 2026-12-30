@@ -7,6 +7,7 @@ import { loadEnclosureOptions, type EnclosureOption, type ZoneOption } from "@/l
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { LevelKey } from "@/lib/permissions/catalogue";
 import { NOT_DECEASED } from "@/lib/residents/status";
+import { offeredTypes, residentPhotoFolders, type DocumentType } from "@/lib/uploads/document-types";
 import { loadCarerOptions, type CarerOption } from "@/lib/contacts/carers";
 import { loadDoctorNamesByClinic, type DoctorNamesByClinic } from "@/lib/clinics/doctors";
 import { DRAFT_KINDS, toolNeeds } from "./llm-tools";
@@ -74,6 +75,8 @@ export type AssistantContext = {
    * absent reads as no.
    */
   toolCards: Readonly<Record<string, boolean>>;
+  /** What the paperclip may file (#updct t4): offeredTypes() for this login, as Add a file has it. All empty draws no paperclip. */
+  upload: { neutralTypes: DocumentType[]; residentTypes: DocumentType[]; photoFolders: string[] };
   error: string | null;
 };
 
@@ -107,7 +110,7 @@ type ListRow = {
 export function emptyAssistantContext(
   error: string | null = null,
 ): AssistantContext {
-  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, canListEnclosures: false, navPages: [], toolCards: {}, error };
+  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, canListEnclosures: false, navPages: [], toolCards: {}, upload: { neutralTypes: [], residentTypes: [], photoFolders: [] }, error };
 }
 
 /**
@@ -244,6 +247,11 @@ export async function loadAssistantContext(
     canListEnclosures: can(perms, "facility.enclosures"),
     navPages: await buildNavCatalogue(perms),
     toolCards,
+    upload: {
+      neutralTypes: offeredTypes(perms, false),
+      residentTypes: offeredTypes(perms, true),
+      photoFolders: [...residentPhotoFolders(perms)],
+    },
     error:
       listResult.error?.message ??
       clinicsResult.error?.message ??

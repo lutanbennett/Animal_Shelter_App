@@ -32,6 +32,8 @@ import { AssistantCard, recordLowRisk, type AssistantOutcome } from "./Assistant
 import { AssistantAnswer } from "./AssistantAnswers";
 import { AssistantDetails } from "./AssistantDetails";
 import { AssistantInput } from "./AssistantInput";
+import { AttachButton } from "./AttachButton";
+import { AttachCard } from "./AttachCard";
 import {
   AssistantMessageList,
   AssistantTurn,
@@ -156,16 +158,21 @@ export function AssistantConversation({
   context,
   autoFocus = false,
   showExamples = true,
+  onLeave,
 }: {
   context: AssistantContext;
   autoFocus?: boolean;
   /** False on Home, which shows the typing box and answers only (#hmexm). */
   showExamples?: boolean;
+  /** The slide-over closes itself when an attached file takes the person to another page. */
+  onLeave?: () => void;
 }) {
   const { t, locale } = useI18n();
   const a = t.assistant;
   const router = useRouter();
   const [text, setText] = useState("");
+  // The files picked with the paperclip; the key starts a new form for each pick.
+  const [picked, setPicked] = useState<{ key: number; files: File[] } | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   // Turn ids are also field ids inside the cards, so they have to be
   // unique for the life of the conversation — a counter, not a clock.
@@ -497,7 +504,25 @@ export function AssistantConversation({
         ) : null,
       )}
 
+      {picked && (
+        <AttachCard
+          key={picked.key}
+          files={picked.files}
+          context={context}
+          onClose={() => setPicked(null)}
+          onLeave={() => {
+            setPicked(null);
+            onLeave?.();
+          }}
+        />
+      )}
+
       <AssistantInput
+        attach={
+          context.upload.residentTypes.length > 0 ? (
+            <AttachButton onFiles={(files) => setPicked((p) => ({ key: (p?.key ?? 0) + 1, files }))} />
+          ) : undefined
+        }
         onSend={submit}
         value={text}
         onValueChange={setText}

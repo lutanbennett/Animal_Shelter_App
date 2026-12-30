@@ -7198,6 +7198,14 @@ const en = {
   },
 
   assistant: {
+    attach: {
+      open: "Attach a file",
+      photo: "Take a photo",
+      files: "Choose files",
+      title: "Files to add",
+      animal: "Which animal?",
+      chooseAnimal: "Choose an animal",
+    },
     pageTitle: "Assistant",
     pageSubtitle: "Ask a question or tell it what happened, in your own words. Nothing is saved until you confirm.",
     pageSubtitleAsk: "Ask a question about the shelter in your own words.",
