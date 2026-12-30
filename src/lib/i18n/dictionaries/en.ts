@@ -7782,7 +7782,7 @@ const en = {
     notListed: "No list for this yet",
     graph: {
       title: "Waiting over time",
-      waitingNow: (n: number) => `${n} waiting`,
+      waitingNow: (n: number) => `${n.toLocaleString("en-US")} waiting`,
       more: "More waiting",
       less: "Less waiting",
       same: "No change",
@@ -7791,7 +7791,7 @@ const en = {
       noPct: "no percentage, as it started at none",
       summary: (now: number, dir: string, pct: string, days: number, from: string, to: string) =>
         `${now} waiting now. ${dir}${pct ? `, ${pct}` : ""}, over ${days} days from ${from} to ${to}.`,
-      summaryFew: (now: number) => `${now} waiting now. Not enough days yet to show which way it is going.`,
+      summaryFew: (now: number) => `${now.toLocaleString("en-US")} waiting now. Not enough days yet to show which way it is going.`,
       noData: "No numbers yet",
       fillsIn: "The graph fills in one day at a time. A day with no number is a gap in the line, not a zero.",
       couldNotRead: "Couldn't read the numbers. This is not the same as nothing waiting. Try again.",
