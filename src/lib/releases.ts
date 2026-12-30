@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The search box on Residents also finds animals by their records: \"residents who need a rabies shot\", blood tests due, who is on medication, weight and clinic visits. Each only works if your cards let you see that record, and it says so if not.", cards: ["view_residents"] },
   "The Data explorer's filters and charts, and the project folder search, now light up and show a small spinner while the new results load.",
   { text: "A new Stock and buying page shows what is running low, the last count, the latest deliveries and what to buy, with links to the stocktake, deliveries and Purchasing.", cards: ["do_stocktaking", "record_delivery", "do_purchasing", "medicine_forecast", "food_forecast", "correct_stock"] },
   { text: "A supplier's page now shows what has been spent with them, bills someone paid and has not been paid back for, the latest deliveries and, for a vet, clinic visits, each with a link to the full list.", cards: ["suppliers"] },
