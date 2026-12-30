@@ -46,8 +46,10 @@ register(
 );
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
 const env = loadEnv("test");
-const { scriptShelterId } = await import(pathToFileURL(join(root, "scripts/lib/shelter-env.mjs")).href);
+const { requireShelter } = await import(pathToFileURL(join(root, "scripts/lib/shelter-env.mjs")).href);
 const ref = projectRef(env);
+const SHELTER = await requireShelter(env);
+if (!SHELTER) { console.log("Set DEV_SHELTER_ID (or DEV_SHELTER_KEY): the checks act as one shelter."); process.exit(1); }
 const { receiptIssuer } = await import(pathToFileURL(join(root, "src/lib/donations/issuer.ts")).href);
 const want = (c) => JSON.stringify(receiptIssuer(c)).replaceAll("'", "''");
 if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the dev project`);
@@ -80,12 +82,13 @@ const want_ = (c) => wantContent(c.donor, [...c.lines].sort((a, b) => a[2] - b[2
 
 // Every real donation on dev, read now and built by the app's own function.
 const real = await query(
-  "select d.id, d.donor_name, coalesce((select json_agg(json_build_object('description', l.description, 'amount', l.amount::text) order by l.position) from donation_lines l where l.donation_id = d.id), '[]') as lines from donations d order by d.created_at",
+  "select d.id, d.donor_name, coalesce((select json_agg(json_build_object('description', l.description, 'amount', l.amount::text) order by l.position) from donation_lines l where l.donation_id = d.id), '[]') as lines from donations d where d.shelter_id = '" + SHELTER + "' order by d.created_at",
 );
 if (!Array.isArray(real.body)) { console.log(real.res.status, JSON.stringify(real.body).slice(0, 2000)); process.exit(1); }
 
 const sql = `
 begin;
+select set_config('request.headers', json_build_object('x-shelter-id', '${SHELTER}')::text, true);
 create function pg_temp.q(p_uid uuid, p_expr text, p_pgrole text default 'authenticated') returns text language plpgsql as $f$
 declare v text;
 begin

@@ -27,7 +27,7 @@ register(
 );
 const imp = (p) => import(pathToFileURL(join(root, p)).href);
 const { deviceFrom } = await imp("src/lib/home/device.ts");
-const { homeTilesFor, MANUAL_HREF, RELEASES_HREF } = await imp("src/lib/home/tiles.ts");
+const { homeTilesFor, MANUAL_HREF, RELEASES_HREF, PASSWORD_HREF } = await imp("src/lib/home/tiles.ts");
 const { ROUTES, canOpen } = await imp("src/lib/permissions/routes.ts");
 const { ACTIVITIES } = await imp("src/lib/permissions/catalogue.ts");
 const { parsePermissions } = await imp("src/lib/permissions/can.ts");
