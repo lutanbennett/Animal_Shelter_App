@@ -255,26 +255,29 @@
    "done": "2026-12-22"
   }
  ],
- "fchat": [
-  {
-   "id": "t2",
-   "text": "Wait for #fbrow stage 3, whose index this would run against - ANSWERED: stage 3 of the file browser was ruled out for good on 2026-12-19 and never carried the index; the index shipped with stage 2",
-   "done": "2026-12-24"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "text": "Turn a sentence into a filter on the Files page without AI, using the sentence reader built for the bills list (#onebx t3), with a test proving a login holding only the browse card gets an empty list",
-   "since": "2026-12-10"
-  }
- ],
  "updct": [
   {
-   "id": "t1",
-   "state": "parked",
-   "text": "Parked by Lutan until a facility has actually tried the new door",
-   "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
-   "since": "2026-12-09"
+   "id": "t4",
+   "text": "Attach files in the assistant: a paperclip to take a photo or choose files, one or several, with the same choices Add a file has today. The filled-in form always shows, and nothing is saved until the person presses Save",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "No AI needed. Reuse the parts behind Add a file (src/app/UploadCentreSheet.tsx, src/lib/uploads/document-types.ts, /api/uploads/stage) and offer only the types offeredTypes() gives the login. Still record chosen_type in document_uploads: it is the baseline for judging the AI later."
+  },
+  {
+   "id": "t5",
+   "text": "Use the words typed with the files: fill in the animal, date, clinic and amount without AI, and ask when more than one animal matches",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "updct.t4",
+   "detail": "src/lib/search/sentence.ts already reads dates, amounts and names without AI (#onebx t3). Try it with the words of the 30 December example: \"It's from Siri Hospital. 28/10/26 Chao Guay 2\"; three animals share that name."
+  },
+  {
+   "id": "t6",
+   "text": "Remove the Add a file button once the Director has used the new way for two weeks. First check that everyone who files photos or receipts holds the Assistant card",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "updct.t5",
+   "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what."
   },
   {
    "id": "t2",
@@ -283,6 +286,21 @@
    "blockedBy": "z04wr.t11",
    "since": "2026-12-10",
    "detail": "CORRECTED 2026-12-20: the task used to read \"which #z04wr's runbook still does not name\". The runbook NAMES FOUR vision candidates (V1-V4, docs/self-hosted-model-runbook.md from line 65), added by #z04wr t3, which is ticked. What is still open is which one is CHOSEN, and that is #z04wr t7 (score real documents) - so this waits on t7's result, not on the runbook."
+  },
+  {
+   "id": "t3",
+   "text": "Read a whole message at once, sent by email or to the assistant: match its photos, payment slip and words to one bill, and offer the vet visit or hospital stay for a person to confirm. It builds on t4 and t5. Test it on the real example of 30 December first",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "updct.t2",
+   "detail": "Lutan, 2026-12-30: \"these are good examples of what the director will load in using the assistant / email\". The example was one message holding a faded receipt, a bank slip, a typed list of the items and a short note giving the clinic, the date and the animal. It must: see one bill, not several; take the clinic, date and animal from the words where the receipt cannot be read; check that the receipt and the slip agree on the total and file the slip as the payment; pick the right animal when several share a name, or ask; and save nothing until a person confirms. The photos and the right answer are on Lutan's PC in the main checkout, .local/message-example-siri-2026-12-30-FINANCIAL-DATA, and must never be committed."
+  },
+  {
+   "id": "t1",
+   "state": "parked",
+   "text": "The ordinary upload buttons, on an animal's page, Bills and elsewhere: remove any the shelter no longer needs. Parked by Lutan until the shelter has tried the new way",
+   "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
+   "since": "2026-12-09"
   }
  ],
  "stgor": [
@@ -3523,6 +3541,13 @@
    "detail": "Found 2026-12-30: the link is /bills/export?list=bills and src/app/bills/export/route.ts reads only `list`, so filters are ignored. Residents already downloads the filtered list. Each button still shows only if the login's cards allow it."
   },
   {
+   "id": "t13",
+   "text": "Residents: add Playing cards to the Actions bar, for people whose cards let them print them, and remove the copy icon at the end of each row",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "Lutan, 2026-12-30: playing cards are about animals, so their link belongs here too. It opens the same page as today, /enclosures/playing-cards, and shows only for facility.signage_print. The row's copy icon copies the card link, which the playing cards page already lists for writing the chips."
+  },
+  {
    "id": "t4",
    "text": "Residents: turn a sentence into filters, as on All bills: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\"",
    "state": "buildable",
@@ -3773,15 +3798,14 @@
   {
    "id": "t1",
    "text": "Build the highlight and spinner into the app's shared link, so the left menu, buttons, back links and cards all get it, new ones included. A link inside a sentence gets the highlight only",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "done": "2026-12-30"
   },
   {
    "id": "t2",
    "text": "Do the same for things that open a page without a normal link: table rows such as the residents list, areas on the shelter map, and the sort and home-screen drop-downs",
    "state": "buildable",
-   "since": "2026-12-30",
-   "blockedBy": "prsfb.t1"
+   "since": "2026-12-30"
   },
   {
    "id": "t3",
@@ -3847,11 +3871,11 @@
   },
   {
    "id": "t3",
-   "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and its tags",
+   "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and what is printed for them: the enclosure QR codes and the playing cards",
    "state": "buildable",
    "since": "2026-12-30",
    "blockedBy": "mrhub.t1",
-   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags."
+   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags. Lutan, 2026-12-30, on keeping playing cards here as well as on Residents: \"it is a physical thing the playing cards that helps in setting up the facility\"."
   },
   {
    "id": "t4",
@@ -3881,6 +3905,12 @@
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
+  },
+  {
+   "id": "t8",
+   "text": "Rename Kennel tags to \"QR codes\" on the Enclosures page, the page itself and the manual, so it is easy to find. The Playing cards link beside it stays until the facility set-up hub replaces both",
+   "state": "buildable",
+   "since": "2026-12-30"
   }
  ],
  "omail": [
@@ -3914,6 +3944,27 @@
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "Needs a migration: the refusal is in 0353."
+  }
+ ],
+ "anhdr": [
+  {
+   "id": "t1",
+   "text": "Links and words: one small Share button for the social media link instead of the two link boxes; one date, \"Since\", showing when the animal arrived; \"Size not set\" on its own, still a link to Edit for anyone who can edit",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "An animal that has died shows no \"Since\" today, only when it passed; keep its arrival date visible beside that."
+  },
+  {
+   "id": "t2",
+   "text": "Record chip moves into Edit resident details, and the header shows the chip number only when there is one. A login whose cards record chips but do not edit animals keeps the button",
+   "state": "buildable",
+   "since": "2026-12-30"
+  },
+  {
+   "id": "t3",
+   "text": "On a phone, put the photo at the top beside the name, so it does not float halfway down with empty space above it. Show Lutan before it is merged",
+   "state": "buildable",
+   "since": "2026-12-30"
   }
  ]
 }

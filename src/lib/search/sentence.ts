@@ -3,7 +3,20 @@
  * matched against names the caller supplies (categories, suppliers, animals). Pure, so #fchat can reuse it.
  * What it cannot read is returned in `unread` and is never guessed.
  */
-export type Named = { kind: string; id: string; names: string[] };
+/** `word`: a word of the page's own ("profile pictures"), so typing just that is a filter, not a name to search for. */
+export type Named = { kind: string; id: string; names: string[]; word?: boolean };
+
+export type ReadOptions = {
+  today: string;
+  named: Named[];
+  /** Words this page can ignore, instead of the bills list's. */
+  filler?: string[];
+  thaiFiller?: string[];
+  /** What makes words with no date in them a request, instead of the bills list's command words. */
+  signal?: RegExp;
+  /** false where the page has no amount filter: a number is then left as not understood. */
+  amounts?: boolean;
+};
 
 export type Parsed =
   /** A plain name or number, to be searched directly. */
@@ -189,7 +202,9 @@ function variants(name: string): string[] {
   return [...new Set([full, short])].filter((v) => v.length >= 2);
 }
 
-export function parseSentence(input: string, { today, named }: { today: string; named: Named[] }): Parsed {
+export function parseSentence(input: string, { today, named, filler, thaiFiller = THAI_FILLER, signal = SIGNAL, amounts: withAmounts = true }: ReadOptions): Parsed {
+  const skip = filler ? new Set(filler) : FILLER;
+  const pageWords = new Set(named.filter((n) => n.word).flatMap((n) => n.names.flatMap(variants)));
   const text = input.replace(/\s+/g, " ").trim();
   const lower = text.toLowerCase();
   const direct = (term = text): Parsed => ({ sentence: false, term });
@@ -198,7 +213,7 @@ export function parseSentence(input: string, { today, named }: { today: string; 
   const names = new Map<string, Set<string>>();
   for (const n of named) for (const name of n.names) for (const v of variants(name)) names.set(v, (names.get(v) ?? new Set()).add(`${n.kind}:${n.id}`));
   // Rule 5: one word, or exactly a name, is searched as it stands.
-  if (!text || names.has(lower) || (!THAI.test(text) && !text.includes(" "))) return direct();
+  if (!text || (!pageWords.has(lower) && (names.has(lower) || (!THAI.test(text) && !text.includes(" "))))) return direct();
 
   const t = new Text(text);
   const hits: { at: number; end: number; keys: Set<string> }[] = [];
@@ -211,7 +226,7 @@ export function parseSentence(input: string, { today, named }: { today: string; 
   // A name holding a number ("7-Eleven") is taken before the numbers are read.
   readNames((n) => /\d/.test(n));
   const points = readDates(t, today);
-  const amounts = readAmounts(t);
+  const amounts = withAmounts ? readAmounts(t) : [];
   t.each(`(?<![\\d,.])(?:(?:${NOT_WORD_BEFORE}(?:in\\s+)?year|ปี|พ\\.ศ\\.)\\s*)?(${YEAR})(?![\\d/]|,\\d|\\s*(?:บาท|baht|thb|฿))`, (m) => void points.push({ at: m.index, end: m.index + m[0].length, y: toCE(+m[1]) }));
   readNames((n) => !/\d/.test(n));
 
@@ -266,7 +281,9 @@ export function parseSentence(input: string, { today, named }: { today: string; 
     } else {
       const s = span(a, recentYear(a, today));
       if (s) {
-        if (["since", "from", "starting", "ตั้งแต่"].includes(word)) range = [s[0], undefined];
+        // "from last month" is that month; "since last month" runs on to today.
+        if (word === "from" && a.range) range = s;
+        else if (["since", "from", "starting", "ตั้งแต่"].includes(word)) range = [s[0], undefined];
         else if (["after", "หลัง", "หลังจาก"].includes(word)) range = [addDays(s[1], 1), undefined];
         else if (["before", "ก่อน"].includes(word)) range = [undefined, addDays(s[0], -1)];
         else if (["until", "till", "up to", "to", "ถึง", "จนถึง"].includes(word)) range = [undefined, s[1]];
@@ -315,8 +332,8 @@ export function parseSentence(input: string, { today, named }: { today: string; 
   };
   for (const w of words) {
     let word = w[0];
-    if (THAI.test(word)) for (const f of THAI_FILLER) word = word.split(f).join("");
-    if (!word || FILLER.has(word) || /^[-–]$/.test(word)) {
+    if (THAI.test(word)) for (const f of thaiFiller) word = word.split(f).join("");
+    if (!word || skip.has(word) || /^[-–]$/.test(word)) {
       close();
       continue;
     }
@@ -332,7 +349,7 @@ export function parseSentence(input: string, { today, named }: { today: string; 
 
   const understood = found.length > 0 || dated || min !== undefined || max !== undefined;
   // With nothing that asks a question, it is words to look for, as before.
-  if (!SIGNAL.test(lower) && !dated && min === undefined && max === undefined) return direct();
-  if (!understood && !unread.length && !SIGNAL.test(lower)) return direct();
+  if (!signal.test(lower) && !dated && min === undefined && max === undefined) return direct();
+  if (!understood && !unread.length && !signal.test(lower)) return direct();
   return { sentence: true, from, to, min, max, found, unread: unread.sort((a, b) => a.at - b.at).map((u) => u.text).filter(Boolean) };
 }

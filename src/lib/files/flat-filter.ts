@@ -11,7 +11,12 @@ export const OWNER_TYPES = [
 ] as const;
 const CATEGORIES = ["Shelter", "Medical", "Foster", "Adoption"];
 
-export type FlatFilter = { q: string; category: string; month: string; type: string };
+/** `from`, `to`, `area`, `zone`, `animal` and `profile` are what a sentence can set (#fchat) as well as the older four. */
+export type FlatFilter = { q: string; category: string; month: string; type: string; from: string; to: string; area: string; zone: string; animal: string; profile: string };
+
+const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const realDay = (v: string) => (DAY.test(v) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v) ? v : "");
 
 export function parseFlatFilter(params: Record<string, string | string[] | undefined>): FlatFilter {
   const one = (k: string) => {
@@ -23,6 +28,12 @@ export function parseFlatFilter(params: Record<string, string | string[] | undef
     category: CATEGORIES.includes(one("category")) ? one("category") : "",
     month: /^\d{4}-(0[1-9]|1[0-2])$/.test(one("month")) ? one("month") : "",
     type: (OWNER_TYPES as readonly string[]).includes(one("type")) ? one("type") : "",
+    from: realDay(one("from")),
+    to: realDay(one("to")),
+    area: one("area") === "bills" ? "bills" : "",
+    zone: ID.test(one("zone")) ? one("zone") : "",
+    animal: ID.test(one("animal")) ? one("animal") : "",
+    profile: one("profile") === "1" ? "1" : "",
   };
 }
 
@@ -32,12 +43,15 @@ export function parseFlatFilter(params: Record<string, string | string[] | undef
  */
 export function monthClause(month: string): string {
   const [y, m] = month.split("-").map(Number);
-  const first = `${month}-01`;
-  const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
-  return [
-    `and(date_taken.gte.${first},date_taken.lt.${next})`,
-    `and(date_taken.is.null,uploaded_at.gte.${shelterMidnight(first).toISOString()},uploaded_at.lt.${shelterMidnight(next).toISOString()})`,
-  ].join(",");
+  return daysClause(`${month}-01`, new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10));
+}
+
+/** Both days included; either may be empty, not both. */
+export function daysClause(from: string, to: string): string {
+  const next = to && new Date(Date.parse(`${to}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const taken = [from && `date_taken.gte.${from}`, next && `date_taken.lt.${next}`];
+  const uploaded = [from && `uploaded_at.gte.${shelterMidnight(from).toISOString()}`, next && `uploaded_at.lt.${shelterMidnight(next).toISOString()}`];
+  return [`and(${taken.filter(Boolean).join(",")})`, `and(date_taken.is.null,${uploaded.filter(Boolean).join(",")})`].join(",");
 }
 
 /**
@@ -56,5 +70,8 @@ export function applyFlatFilter<Q>(query: Q, f: FlatFilter): Q {
   else if (f.category) q = q.ilike("category", f.category);
   if (f.month) q = q.or(monthClause(f.month));
   if (f.type) q = q.eq("owner_type", f.type);
+  if (f.from || f.to) q = q.or(daysClause(f.from, f.to));
+  if (f.area) q = q.eq("area", f.area);
+  // zone, animal and profile need the residents the asker can read: src/app/management/files/ask.ts.
   return q as unknown as Q;
 }

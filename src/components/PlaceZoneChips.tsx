@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from "react";
 import Link from "@/components/Link";
-import { LinkPending } from "@/components/LinkPending";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { placeName } from "@/lib/enclosures/names";
 import { labelIn, type Labels } from "@/lib/i18n/labels";
@@ -85,7 +84,6 @@ export function PlaceZoneChips({
         className={chipClass(noneActive)}
       >
         {t.enclosures.allZones}
-        <LinkPending />
       </Link>
       {zones.map((zone) => {
         const chip = zoneChip(zone.colour, zone.active);
@@ -99,7 +97,6 @@ export function PlaceZoneChips({
           >
             {zone.active && chip.style && <Check aria-hidden="true" className="h-4 w-4 shrink-0" />}
             {placeName(locale, zone.name, labelIn(zone.labels, "name", locale))}
-            <LinkPending />
           </Link>
         );
       })}
@@ -110,7 +107,6 @@ export function PlaceZoneChips({
           className={chipClass(extra.active)}
         >
           {extra.label}
-          <LinkPending />
         </Link>
       )}
     </div>

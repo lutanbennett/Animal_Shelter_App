@@ -14,7 +14,6 @@
   "kbase": "AI knowledge repository as we build",
   "onbwz": "Onboarding wizard for a new shelter",
   "adnav": "Group the admin navigation",
-  "fchat": "Ask the files page in words",
   "clmod": "Calendar half and Testing mode",
   "pivrs": "Version endpoint reports the Pi",
   "mwind": "Any stream's merge moves main",
@@ -399,5 +398,6 @@
   "mrhub": "More hubs like the resident hub",
   "omail": "One service for sending email",
   "thscr": "Thai home page scrolls sideways",
-  "rjerl": "Recurring job done early"
+  "rjerl": "Recurring job done early",
+  "anhdr": "Simpler header on animal page"
 }
