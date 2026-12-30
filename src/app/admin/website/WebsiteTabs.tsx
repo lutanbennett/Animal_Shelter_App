@@ -4,9 +4,8 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { SITE_PAGE_SLUGS } from "@/lib/site/pages";
 import { useKeptTabs } from "@/lib/use-kept-tabs";
+import { WEBSITE_TABS, type WebsiteTab } from "./tabs";
 
-export const WEBSITE_TABS = ["home", "contact", "pages", "donate", "gallery", "projects"] as const;
-export type WebsiteTab = (typeof WEBSITE_TABS)[number];
 
 function isTab(value: string | null, shown: readonly WebsiteTab[]): value is WebsiteTab {
   return (shown as readonly string[]).includes(value ?? "");

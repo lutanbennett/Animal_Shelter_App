@@ -18,7 +18,8 @@ import { SHELTER_STATS_COLUMNS, type ImpactBaselineRow, type ShelterStats } from
 import type { LiveSwitchRow } from "./ImpactBaselines";
 import { DonationChannels } from "./DonationChannels";
 import { CHANNEL_COLUMNS, type DonationChannelRow } from "@/lib/site/donation-channels";
-import { WebsiteTabs, WEBSITE_TABS, type WebsiteTab } from "./WebsiteTabs";
+import { WebsiteTabs } from "./WebsiteTabs";
+import { WEBSITE_TABS, type WebsiteTab } from "./tabs";
 import { PageCards, type PageEditorMeta } from "./PageCards";
 import { PublishedProjects, type PublishedProjectRow } from "./PublishedProjects";
 import Link from "@/components/Link";
