@@ -1,7 +1,9 @@
 "use client";
 
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { PressedMark } from "@/components/LinkPending";
+import { usePressNav } from "@/components/usePressNav";
 import { explorerQuery, type ChartType, type ExplorerState } from "@/lib/explorer/spec";
 
 export type Bucket = { bucket: string; value: number; count: number };
@@ -15,9 +17,9 @@ const COLOURS = ["var(--primary)", "var(--success)", "var(--danger)", "var(--mut
 export function ExplorerChart({ chart, buckets, label, empty, valueHeading, state, selected }: {
   chart: ChartType; buckets: Bucket[]; label: string; empty: string; valueHeading: string; state?: ExplorerState; selected?: string;
 }) {
-  const router = useRouter();
+  const { pressed, go } = usePressNav();
   const path = usePathname();
-  const onSelect = state ? (bucket: string) => router.replace(`${path}?${explorerQuery({ ...state, sel: bucket === state.sel ? "" : bucket, page: 1 })}`) : undefined;
+  const onSelect = state ? (bucket: string) => go(`${path}?${explorerQuery({ ...state, sel: bucket === state.sel ? "" : bucket, page: 1 })}`, bucket, { replace: true }) : undefined;
   const sel = onSelect ? { onClick: (d: { bucket?: string; payload?: { bucket?: string } }) => onSelect(String(d.payload?.bucket ?? d.bucket)) } : {};
 
   const lineSel = onSelect ? { style: { cursor: "pointer" }, onClick: (s: { activeLabel?: string | number }) => { if (s?.activeLabel != null) onSelect(String(s.activeLabel)); } } : {};
@@ -29,8 +31,8 @@ export function ExplorerChart({ chart, buckets, label, empty, valueHeading, stat
         <thead><tr className="border-b border-border text-left text-muted"><th className="py-1 pr-4">&nbsp;</th><th className="py-1 text-right">{valueHeading}</th></tr></thead>
         <tbody>
           {buckets.map((b) => (
-            <tr key={b.bucket} className={"border-b border-border " + (selected === b.bucket ? "bg-surface font-medium" : "")}>
-              <td className="py-1 pr-4">{onSelect ? <button type="button" className="min-h-11 text-left text-primary underline" aria-pressed={selected === b.bucket} onClick={() => onSelect(b.bucket)}>{b.bucket}</button> : b.bucket}</td>
+            <tr key={b.bucket} data-pressed={pressed === b.bucket || undefined} className={"border-b border-border " + (selected === b.bucket ? "bg-surface font-medium" : "")}>
+              <td className="py-1 pr-4">{onSelect ? <button type="button" className="relative min-h-11 pr-6 text-left text-primary underline" aria-pressed={selected === b.bucket} onClick={() => onSelect(b.bucket)}>{b.bucket}{pressed === b.bucket && <PressedMark />}</button> : b.bucket}</td>
               <td className="py-1 text-right tabular-nums">{b.value.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</td>
             </tr>
           ))}
@@ -41,7 +43,8 @@ export function ExplorerChart({ chart, buckets, label, empty, valueHeading, stat
 
   const axes = (<><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" /><XAxis dataKey="bucket" tick={{ fontSize: 12 }} /><YAxis tick={{ fontSize: 12 }} /><Tooltip /></>);
   return (
-    <div role="img" aria-label={label} className="h-80 w-full">
+    <div role="img" aria-label={label} className="relative h-80 w-full">
+      {pressed !== null && <PressedMark />}
       <ResponsiveContainer width="100%" height="100%">
         {chart === "donut" ? (
           <PieChart>
