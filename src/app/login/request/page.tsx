@@ -39,11 +39,12 @@ export default async function RequestAccessPage() {
         </div>
         <OAuthButtons inAppBrowser={inAppBrowser} inAppBody={r.inAppBody} google={offered.google} microsoft={offered.azure} />
         {email && (
-          <p className="text-center text-sm">
-            <a href={`mailto:${email}`} className="font-medium text-primary hover:underline">
+          <div className="flex flex-col items-center text-center text-sm">
+            <p className="text-muted">{r.contactEmail}</p>
+            <a href={`mailto:${email}`} className="flex min-h-11 items-center break-all font-medium text-primary hover:underline">
               {email}
             </a>
-          </p>
+          </div>
         )}
         <Link
           href="/login"

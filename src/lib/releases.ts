@@ -67,9 +67,12 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The Request access page now says what to do without a Google account: email the shelter, whose address is easier to tap.",
   { text: "On the CooperJaidee console, Edit the product site's words and photos and Refresh UAT from production are now buttons.", admin: true },
   "On an iPad or a computer, every button on the menu pages (Money, Residents, Settings and the rest) is now the same size.",
   { text: "The residents list no longer has the On-site / Off-site column, so names and enclosures have more room. The Off-site chip still finds animals away from the shelter.", cards: ["view_residents"] },
+  { text: "On a phone or iPad, My tasks now starts with Coming up folded away, so overdue and today's jobs are what you see first. Tap it to open.", cards: ["my_tasks", "do_maintenance"] },
+  "On an iPad, the small buttons and links are now as tall as they are on a phone.",
 ];
 
 /** Newest first. */
