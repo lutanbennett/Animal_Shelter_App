@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { useId, useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, Check, Clock, Hourglass, MessageSquarePlus, SkipForward, Undo2, UserPlus, Users } from "lucide-react";
+import { CalendarClock, Check, ChevronDown, ChevronRight, Clock, Hourglass, MessageSquarePlus, SkipForward, Undo2, UserPlus, Users } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { ENCLOSURE_ICONS, NAV_ICONS } from "@/components/hub-icons";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -324,6 +324,9 @@ function Section({
 }) {
   const { t } = useI18n();
   const meta = SOURCE_META[section.source];
+  // Coming up starts folded on a phone or iPad; on a PC (wide, with a mouse) it is always shown.
+  const [laterOpen, setLaterOpen] = useState(false);
+  const laterId = useId();
   const Icon = meta.icon;
 
   const groups = useMemo(() => {
@@ -343,7 +346,7 @@ function Section({
           <span className="text-sm font-normal text-muted">({section.tasks.length})</span>
         </h2>
         {(!meta.managersOnly || canManage) && (
-          <Link href={meta.href} className="text-sm font-medium text-primary hover:underline">
+          <Link href={meta.href} className="text-sm font-medium text-primary hover:underline pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
             {t.my.openFullList[section.source]}
           </Link>
         )}
@@ -354,10 +357,33 @@ function Section({
         if (tasks.length === 0) return null;
         return (
           <div key={bucket} className="flex flex-col gap-2">
-            <h3 className={`text-sm font-semibold ${BUCKET_TONE[bucket].heading}`}>
+            <h3
+              className={`text-sm font-semibold ${BUCKET_TONE[bucket].heading} ${bucket === "later" ? "hidden lg:pointer-fine:block" : ""}`}
+            >
               {t.my.buckets[bucket]} <span className="font-normal text-muted">({tasks.length})</span>
             </h3>
-            <ul className="flex flex-col gap-2">
+            {bucket === "later" && (
+              <h3 className="text-sm font-semibold lg:pointer-fine:hidden">
+                <button
+                  type="button"
+                  aria-expanded={laterOpen}
+                  aria-controls={laterId}
+                  onClick={() => setLaterOpen((open) => !open)}
+                  className={`flex min-h-11 w-full items-center gap-2 text-left ${BUCKET_TONE[bucket].heading}`}
+                >
+                  {laterOpen ? (
+                    <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                  ) : (
+                    <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                  )}
+                  {t.my.buckets[bucket]} <span className="font-normal text-muted">({tasks.length})</span>
+                </button>
+              </h3>
+            )}
+            <ul
+              id={bucket === "later" ? laterId : undefined}
+              className={`flex-col gap-2 ${bucket === "later" && !laterOpen ? "hidden lg:pointer-fine:flex" : "flex"}`}
+            >
               {tasks.map((task) => (
                 <li key={task.key}>
                   <TaskRow
@@ -401,7 +427,7 @@ function TaskRow({
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-start gap-2">
           {task.href ? (
-            <Link href={task.href} className="font-medium leading-snug text-foreground hover:underline">
+            <Link href={task.href} className="font-medium leading-snug text-foreground hover:underline pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center">
               {task.title}
             </Link>
           ) : (
@@ -463,7 +489,7 @@ function TaskRow({
                 role="radio"
                 aria-checked={active}
                 onClick={() => onStatus(task, status)}
-                className={`flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition md:min-h-0 md:px-2.5 ${
+                className={`flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition md:min-h-0 md:px-2.5 md:pointer-coarse:min-h-11 ${
                   active ? tone.badge : "border-border text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
               >

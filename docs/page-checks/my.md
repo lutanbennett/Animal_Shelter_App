@@ -30,10 +30,17 @@ Site: test (deployed, dev data). Card: `my_tasks`. Rounds: 3. Machine load: cpu 
 ## Feel
 - Something useful straight away: nothing until the server answers (byte and done arrive together).
 - Page jumps: none.
-- A press responds: not yet pressed.
+- A press responds: Coming up opens at once (no server round trip).
 
 ## Sizing and speed suggestions
 1. Phone-size (44 px) buttons on both iPad sizes, as agreed for the residents list ("on every page").
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2026-12-30)
+Shown to him on: phone / iPad / PC. Asked first what he would change: "Nothing of my own".
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Phone-size buttons on both iPads | stream | Yes | yes: ActionButton and ActionLink (every page), /my status pills and links |
+| Remove the greyed Done on jobs not yet due | stream | No: "I should be able to mark a job as done at any time (Early on time or late)" | no: the database refuses early Done (`record_recurring_job`); offered as a task, he said yes |
+| Fold Coming up closed on phone and iPad, open on PC | stream | Yes | yes |
+
+After: at 375 and 1024 with a touch screen, no control on the page under 44 px, no sideways scroll, Coming up opens on a press; at 1440 with a mouse the sizes are as before.

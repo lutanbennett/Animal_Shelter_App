@@ -12,8 +12,8 @@ const VARIANT_CLASSES = {
  * The `<button>` twin of ActionLink: an icon and the word, for an action that
  * does something in place (Save, Add, Issue password) rather than going to
  * another page. The word always shows: icon-only is kept for actions repeated
- * on every row, which use RowActionButton. 44 px tall on phones, 36 px with a
- * mouse. Submit buttons pass `type="submit"`.
+ * on every row, which use RowActionButton. 44 px tall on phones and touch screens,
+ * 36 px with a mouse. Submit buttons pass `type="submit"`.
  */
 export function ActionButton({
   icon: Icon,
@@ -33,7 +33,7 @@ export function ActionButton({
       type={type}
       {...buttonProps}
       data-action="ActionButton"
-      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded font-medium transition disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9 ${
+      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded font-medium transition disabled:cursor-not-allowed disabled:opacity-50 md:min-h-9 md:pointer-coarse:min-h-11 ${
         compact ? "px-2 py-1 text-xs" : "px-4 py-2 text-sm"
       } ${VARIANT_CLASSES[variant]}`}
     >

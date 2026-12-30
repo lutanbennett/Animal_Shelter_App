@@ -27,5 +27,9 @@ Not timed: `time-pages.mjs` reports that no card "opens" this page (it is where 
 ## Sizing and speed suggestions
 1. Home button 44 px on both iPad sizes.
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2026-12-30)
+Shown to him on: phone / iPad / PC. Asked first what he would change: "Nothing of my own".
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Phone-size Home button on iPads | stream | Yes | yes |
+| Sign out button for a login with no cards | stream | Yes | yes; pressed on dev, lands on /login |
