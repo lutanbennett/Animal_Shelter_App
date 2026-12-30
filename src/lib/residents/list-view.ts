@@ -8,6 +8,7 @@ import { OFFSITE, parseZoneIds, readZonePick, zoneIdsOf } from "@/lib/enclosures
 import { DECEASED, NOT_DECEASED, UNASSIGNED } from "@/lib/residents/status";
 import { DB_ORDER, parseSort, sortByPlace } from "@/lib/residents/sort";
 import { PAGE_SIZE, readAllRows } from "@/lib/residents/paging";
+import { loadRecordFilters, type RecordMatch } from "@/lib/residents/record-filters";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -59,6 +60,8 @@ export type Filters = {
    * enclosure yet ('Unassigned'). Picked with zones, it adds to them, as another zone would.
    */
   unallocated: boolean;
+  /** #onebx t8: who the record filters leave in (or, `exclude`, take out); null when there are none. */
+  records?: RecordMatch | null;
 };
 
 export function applyFilters<
@@ -68,7 +71,7 @@ export function applyFilters<
     in(column: string, values: readonly string[]): Q;
     not(column: string, operator: string, value: string): Q;
   },
->(query: Q, { q, zoneIds: onSiteIds, offsiteZoneIds, enclosureId, chippedIds, status, unallocated }: Filters): Q {
+>(query: Q, { q, zoneIds: onSiteIds, offsiteZoneIds, enclosureId, chippedIds, status, unallocated, records }: Filters): Q {
   const zoneIds = [...onSiteIds, ...offsiteZoneIds];
   let next = query;
   if (q) {
@@ -96,6 +99,10 @@ export function applyFilters<
   }
   if (chippedIds?.length) {
     next = next.not("resident_id", "in", `(${chippedIds.join(",")})`);
+  }
+  if (records) {
+    if (!records.exclude) next = next.in("resident_id", records.ids);
+    else if (records.ids.length) next = next.not("resident_id", "in", `(${records.ids.join(",")})`);
   }
   return next;
 }
@@ -186,6 +193,7 @@ export async function resolveListView(supabase: Supabase, searchParams: Params) 
         return (chipped.data ?? []).map((row) => row.id);
       })()
     : null;
+  const record = await loadRecordFilters(supabase, searchParams);
   const sort = parseSort(searchParams);
   // Position in the shelter's own order, for the columns the database cannot rank (sortByPlace).
   const ranks = {
@@ -200,9 +208,10 @@ export async function resolveListView(supabase: Supabase, searchParams: Params) 
     chippedIds,
     status,
     unallocated,
+    records: record.match,
   };
 
-  return { q, sort, ranks, zones, physicalZones, allEnclosures, enclosures, enclosuresIn, zoneIds, unallocated, enclosureId, showAll, noChip, status, chippedIds, filters };
+  return { q, sort, ranks, zones, physicalZones, allEnclosures, enclosures, enclosuresIn, zoneIds, unallocated, enclosureId, showAll, noChip, status, chippedIds, filters, records: record.applied, denied: record.denied };
 }
 
 export type ListView = Awaited<ReturnType<typeof resolveListView>>;
