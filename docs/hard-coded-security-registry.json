@@ -1145,6 +1145,11 @@
         "reason": "Counts only, and grants nothing: it returns a queue key and a whole number per queue for the shelter it is handed, and no login can call it (revoked from public, anon and authenticated). Its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting'), the activity of the review_hub card. docs/decisions/2026-12-20-review-hub-shape.md. Re-declared in 0591 only to scope its joins by shelter and count prose drafts as proposed (docs/decisions/2026-12-21-translation-counts.md)"
       },
       {
+        "migration": "0671_waiting_counts_animal_reports.sql",
+        "item": "function private.waiting_counts_for definer",
+        "reason": "Counts only, and grants nothing: as 0659, with one key added, animals.reports (animal reports with status new). Still revoked from public, anon and authenticated; its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting')."
+      },
+      {
         "migration": "0659_origin_website_story.sql",
         "item": "function private.waiting_counts_for definer",
         "reason": "Counts only, and grants nothing: as 0643, with one line added so the public text queue also counts origin stories waiting for approval. Still revoked from public, anon and authenticated; its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting')."
