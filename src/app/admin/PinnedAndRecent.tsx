@@ -1,5 +1,4 @@
 import Link from "@/components/Link";
-import { LinkPending } from "@/components/LinkPending";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { cardTile, OUTSIDE_REGISTRY } from "@/lib/home/tiles";
@@ -54,7 +53,6 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
                 <Link href={tile.href} className="flex min-w-0 items-center gap-2 text-foreground lg:hover:underline">
                   <tile.icon aria-hidden="true" className="h-6 w-6 shrink-0 text-primary lg:h-4 lg:w-4" />
                   <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{tile.label}</span>
-                  <LinkPending />
                 </Link>
               ) : (
                 <span className="min-w-0 text-sm text-danger [overflow-wrap:anywhere]">{p.gone(name)}</span>
@@ -85,7 +83,6 @@ export async function PinnedAndRecent({ perms }: { perms: Permissions }) {
                 <Link href={path} className="flex items-center gap-2 rounded-xl border border-border bg-surface p-3 font-medium text-foreground hover:bg-surface-hover lg:min-h-11 lg:border-0 lg:bg-transparent lg:p-0 lg:hover:underline xl:min-h-8">
                   <Icon aria-hidden="true" className="h-6 w-6 shrink-0 text-primary lg:h-4 lg:w-4" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
-                  <LinkPending />
                 </Link>
               </li>
             ))}

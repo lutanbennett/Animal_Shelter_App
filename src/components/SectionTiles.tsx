@@ -1,5 +1,4 @@
 import Link from "@/components/Link";
-import { LinkPending } from "@/components/LinkPending";
 import { PhoneAccordion } from "@/components/PhoneAccordion";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
@@ -88,7 +87,6 @@ function TileGrid({ tiles, newMark, compactOnPhone }: { tiles: SectionTile[]; ne
                 className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5"
               />
             )}
-            <LinkPending />
           </span>
           {description && <p className={`text-xs text-muted${compactOnPhone ? " hidden md:block" : ""}`}>{description}</p>}
         </Link>

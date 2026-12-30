@@ -8,7 +8,6 @@ import { chipFromSearch } from "@/lib/residents/microchip";
 import { FocusSearch } from "./FocusSearch";
 import { AdvancedFilters } from "@/components/FoldedBar";
 import { FilterTags } from "@/components/FilterTags";
-import { LinkPending } from "@/components/LinkPending";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
 import { OFFSITE, tidiedQuery, toggleZone, zoneChipOrder } from "@/lib/enclosures/place";
@@ -406,7 +405,6 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
             {showAll
               ? t.residents.list.hideDeceased
               : t.residents.list.showAllDeceased}
-            <LinkPending />
           </Link>
           {/* One at a time; tapping the one that is on takes it off. */}
           {STATUS_CHIPS.map((s) => (
@@ -417,12 +415,10 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
               className={toggleChip(status === s)}
             >
               {t.residents.list.statusFilter[s]}
-              <LinkPending />
             </Link>
           ))}
           <Link href={noChipHref(!noChip)} className={toggleChip(noChip)}>
             {t.residents.list.noMicrochip}
-            <LinkPending />
           </Link>
         </div>
       </AdvancedFilters>

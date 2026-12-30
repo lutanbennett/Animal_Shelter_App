@@ -1,5 +1,4 @@
 import Link from "@/components/Link";
-import { LinkPending } from "@/components/LinkPending";
 import type { HomeTile } from "@/lib/home/tiles";
 
 /**
@@ -23,9 +22,6 @@ export function HomeTiles({ tiles }: { tiles: HomeTile[] }) {
             {badge ? (
               <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-medium text-white">{badge}</span>
             ) : null}
-            <span className="absolute right-2 top-2">
-              <LinkPending />
-            </span>
           </Link>
         </li>
       ))}
