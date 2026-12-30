@@ -14,7 +14,7 @@ import { SECTION_READS } from "@/lib/residents/section-reads";
 import { getT } from "@/lib/i18n/get-t";
 import { loadMentions, loadNoteTags, loadSourceLabels, noteKey } from "@/lib/note-tags/load";
 import { MentionedIn } from "./MentionedIn";
-import { isMedicalFolder } from "@/lib/google/drive-client";
+import { todayIso } from "@/lib/format";
 import { canBrowseMemes, loadResidentMemes } from "@/lib/memes/queries";
 import { canBrowseReels, loadResidentReels } from "@/lib/reels/queries";
 import type { AppealStatus } from "@/lib/appeals/state";
@@ -22,14 +22,13 @@ import { localLabel } from "@/lib/translations/labels";
 import {
   ResidentHub,
   type BloodTestRow,
-  type ImmunizationRecordRow,
   type MissingImmunizationRow,
   type DietRow,
   type PrescriptionRow,
   type ProcedureRow,
   type Resident,
   type ResidentStatus,
-  type ClinicVisitRow,
+  type ScheduledVisitRow,
   type WeightRow,
 } from "./ResidentHub";
 
@@ -60,15 +59,20 @@ export default async function ResidentPage(
     Object.entries(SECTION_READS).map(([section, activity]) => [section, can(perms, activity, "read")]),
   ) as Record<keyof typeof SECTION_READS, boolean>;
 
+  // One clock for the queries and the cards: a current prescription or diet has no end date, or one not yet past.
+  const now = new Date();
+  const current = `end_date.is.null,end_date.gte.${todayIso(now)}`;
+
   const [
     residentResult,
     listViewResult,
     currentStateResult,
     currentPlacementResult,
     placementCountResult,
-    immunizationRecordsResult,
+    immunizationCountResult,
     missingMandatoryResult,
-    clinicVisitsResult,
+    scheduledVisitsResult,
+    visitCountResult,
     prescriptionsResult,
     dietsResult,
     weightResult,
@@ -121,13 +125,12 @@ export default async function ResidentPage(
       .from("placement_history")
       .select("id", { count: "exact", head: true })
       .eq("resident_id", id),
+    // #pgown t4: each card reads what it shows (a count, the latest, or the current ones), not the whole history.
     when(show.immunizations, supabase
       .from("immunization_records")
-      .select("id, date_administered, immunization_types:picker_immunization_types(name, labels)")
+      .select("id", { count: "exact", head: true })
       .is("archived_at", null)
-      .eq("resident_id", id)
-      .order("date_administered", { ascending: false })
-      .returns<ImmunizationRecordRow[]>()),
+      .eq("resident_id", id)),
     when(show.immunizations, supabase
       .from("immunization_compliance")
       .select("immunization_type_id, immunization_type_name")
@@ -135,22 +138,31 @@ export default async function ResidentPage(
       .returns<MissingImmunizationRow[]>()),
     when(show["clinic-visits"], supabase
       .from("clinic_visits")
-      .select("id, appointment_date, status, reason")
+      .select("appointment_date, status")
       .is("archived_at", null)
       .eq("resident_id", id)
-      .order("appointment_date", { ascending: false })
-      .returns<ClinicVisitRow[]>()),
+      .eq("status", "scheduled")
+      .order("appointment_date", { ascending: true })
+      .returns<ScheduledVisitRow[]>()),
+    when(show["clinic-visits"], supabase
+      .from("clinic_visits")
+      .select("id", { count: "exact", head: true })
+      .is("archived_at", null)
+      .eq("resident_id", id)
+      .neq("status", "cancelled")),
     when(show.prescriptions, supabase
       .from("prescriptions")
       .select("id, start_date, end_date, medication:picker_medications(name, labels)")
       .is("archived_at", null)
       .eq("resident_id", id)
+      .or(current)
       .order("start_date", { ascending: false })
       .returns<PrescriptionRow[]>()),
     when(show.diet, supabase
       .from("resident_diets")
       .select("id, start_date, end_date, diet_types:diets(name, labels)")
       .eq("resident_id", id)
+      .or(current)
       .order("start_date", { ascending: false })
       .returns<DietRow[]>()),
     when(show.weight, supabase
@@ -159,18 +171,21 @@ export default async function ResidentPage(
       .is("archived_at", null)
       .eq("resident_id", id)
       .order("date", { ascending: false })
+      .limit(2)
       .returns<WeightRow[]>()),
     when(show.procedures, supabase
       .from("procedures")
-      .select("id, date, procedure_types(name, labels)")
+      .select("id, date, procedure_types(name, labels)", { count: "exact" })
       .eq("resident_id", id)
       .order("date", { ascending: false })
+      .limit(1)
       .returns<ProcedureRow[]>()),
     when(show["blood-tests"], supabase
       .from("blood_tests")
-      .select("id, date")
+      .select("id, date", { count: "exact" })
       .eq("resident_id", id)
       .order("date", { ascending: false })
+      .limit(1)
       .returns<BloodTestRow[]>()),
     supabase
       .from("attachments")
@@ -180,10 +195,11 @@ export default async function ResidentPage(
     // Newest first; the card shows how many and the latest (0097).
     supabase
       .from("adoption_updates")
-      .select("id, received_on, channel")
+      .select("id, received_on, channel", { count: "exact" })
       .eq("resident_id", id)
       .order("received_on", { ascending: false })
       .order("created_at", { ascending: false })
+      .limit(1)
       .returns<{ id: string; received_on: string; channel: string }[]>(),
     supabase
       .from("placement_history")
@@ -255,14 +271,15 @@ export default async function ResidentPage(
   // A failed read shows no card rather than failing the record.
   let appealsSummary: { count: number; latestId: string | null; latestStatus: AppealStatus | null } | null = null;
   if (can(perms, "appeal.run")) {
-    const { data, error } = await supabase
+    const { data, count, error } = await supabase
       .from("appeals")
-      .select("id, status")
+      .select("id, status", { count: "exact" })
       .eq("resident_id", id)
       .order("created_at", { ascending: false })
+      .limit(1)
       .returns<{ id: string; status: AppealStatus }[]>();
     if (error) console.error("resident hub: appeals read failed", error);
-    else appealsSummary = { count: data.length, latestId: data[0]?.id ?? null, latestStatus: data[0]?.status ?? null };
+    else appealsSummary = { count: count ?? data.length, latestId: data[0]?.id ?? null, latestStatus: data[0]?.status ?? null };
   }
 
   // The memes featuring this resident (0223): only for a login holding social.library at Read. Many roles can open
@@ -298,25 +315,9 @@ export default async function ResidentPage(
     }
   }
 
-  const memes = canBrowseMemes(perms) ? await loadResidentMemes(supabase, id) : null;
+  const memes = canBrowseMemes(perms) ? await loadResidentMemes(supabase, id, 6) : null;
   // The reels featuring this resident (0322): the activity the reel_residents policy asks, social.library at Read.
-  const reels = canBrowseReels(perms) ? await loadResidentReels(supabase, id) : null;
-
-  // The header photo's viewer: the same attachments the Photos tab lists, minus the Medical
-  // folder (isMedicalFolder, the rule the profile-photo and appeal code use). A failed read
-  // leaves the viewer with the profile photo alone.
-  const { data: photoRows } = resident.profile_photo_drive_file_id
-    ? await supabase
-        .from("attachments")
-        .select("drive_file_id, file_name, sub_folder")
-        .eq("owner_type", "resident")
-        .eq("owner_id", id)
-        .order("uploaded_at", { ascending: true })
-        .returns<{ drive_file_id: string; file_name: string | null; sub_folder: string | null }[]>()
-    : { data: null };
-  const otherPhotos = (photoRows ?? [])
-    .filter((p) => !isMedicalFolder(p.sub_folder))
-    .map((p) => ({ drive_file_id: p.drive_file_id, file_name: p.file_name }));
+  const reels = canBrowseReels(perms) ? await loadResidentReels(supabase, id, 6) : null;
 
   const inviteNotice = inviteFlag === "no_email" ? t.residents.rehome.invite.noEmail : inviteFlag === "failed" ? t.residents.rehome.invite.failed : null;
   return (
@@ -325,7 +326,6 @@ export default async function ResidentPage(
     <ResidentHub
       originStory={originStory}
       backHref={residentsListHref(listParam)}
-      otherPhotos={otherPhotos}
       resident={resident}
       status={listViewResult.data?.[0] ?? null}
       isDeceased={currentState?.is_deceased ?? false}
@@ -363,10 +363,7 @@ export default async function ResidentPage(
           : null
       }
       placementHistoryCount={placementCountResult.count ?? 0}
-      immunizationRecords={(immunizationRecordsResult.data ?? []).map((r) => ({
-        ...r,
-        immunization_types: local(r.immunization_types),
-      }))}
+      immunizationRecordCount={immunizationCountResult.count ?? 0}
       missingMandatoryImmunizations={missing.map((m) => ({
         ...m,
         immunization_type_name: localLabel(
@@ -375,21 +372,32 @@ export default async function ResidentPage(
           labelIn(missingTh.find((x) => x.id === m.immunization_type_id)?.labels, "name", locale),
         ),
       }))}
-      clinicVisits={clinicVisitsResult.data ?? []}
+      scheduledVisits={scheduledVisitsResult.data ?? []}
+      visitCount={visitCountResult.count ?? 0}
       prescriptions={(prescriptionsResult.data ?? []).map((p) => ({ ...p, medication: local(p.medication) }))}
       diets={(dietsResult.data ?? []).map((d) => ({ ...d, diet_types: local(d.diet_types) }))}
       weightEntries={weightResult.data ?? []}
-      procedures={(proceduresResult.data ?? []).map((p) => ({ ...p, procedure_types: local(p.procedure_types) }))}
-      bloodTests={bloodTestsResult.data ?? []}
+      procedures={{
+        count: proceduresResult.count ?? 0,
+        latest: (proceduresResult.data ?? []).map((p) => ({ ...p, procedure_types: local(p.procedure_types) }))[0] ?? null,
+      }}
+      bloodTests={{ count: bloodTestsResult.count ?? 0, latest: bloodTestsResult.data?.[0] ?? null }}
       photoCount={attachmentsCountResult.count ?? 0}
       appeals={appealsSummary}
       memes={
-        memes &&
-        memes.map((m) => ({ id: m.id, drive_file_id: m.drive_file_id, title: m.title, platforms: m.platforms }))
+        memes && {
+          total: memes.total,
+          shown: memes.items.map((m) => ({ id: m.id, drive_file_id: m.drive_file_id, title: m.title, platforms: m.platforms })),
+        }
       }
-      reels={reels && reels.map((r) => ({ id: r.id, description: r.description, date_taken: r.date_taken, platforms: r.platforms }))}
+      reels={
+        reels && {
+          total: reels.total,
+          shown: reels.items.map((r) => ({ id: r.id, description: r.description, date_taken: r.date_taken, platforms: r.platforms })),
+        }
+      }
       adoptionUpdates={{
-        count: adoptionUpdatesResult.data?.length ?? 0,
+        count: adoptionUpdatesResult.count ?? 0,
         latest: adoptionUpdatesResult.data?.[0] ?? null,
         everAdopted: (adoptCountResult.count ?? 0) > 0,
         canAdd:
@@ -397,7 +405,7 @@ export default async function ResidentPage(
       }}
       noteTags={ownNoteTags}
       mentionedIn={<MentionedIn mentions={mentions} />}
-      now={new Date().toISOString()}
+      now={now.toISOString()}
       shareOrigin={shareOrigin}
     />
     </>

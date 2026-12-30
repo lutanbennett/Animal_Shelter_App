@@ -3953,7 +3953,7 @@ const th: Dictionary = {
         } },
       saved: "บันทึกแล้ว",
       errors: { nameRequired: "แหล่งที่มาต้องมีชื่อ", dateInvalid: "วันที่ไม่ถูกต้อง", notAllowed: "บัญชีนี้แก้แหล่งที่มาไม่ได้" },
-      media: { title: "ภาพและวิดีโอ", empty: "ยังไม่มีภาพหรือวิดีโอ", addPhoto: "เพิ่มภาพ", addVideo: "เพิ่มวิดีโอ", uploading: "กำลังอัปโหลด…", remove: "ลบ", removeConfirm: "ลบรายการนี้ออกจากแหล่งที่มา?", note: "แสดงเฉพาะหน้านี้ ไม่แสดงในแกลเลอรีของสัตว์แต่ละตัว และไม่มีอะไรที่นี่เป็นสาธารณะ" },
+      media: { title: "ภาพและวิดีโอ", empty: "ยังไม่มีภาพหรือวิดีโอ", addPhoto: "เพิ่มภาพ", addVideo: "เพิ่มวิดีโอ", uploading: "กำลังอัปโหลด…", remove: "ลบ", removeConfirm: "ลบรายการนี้ออกจากแหล่งที่มา?", note: "ไม่แสดงในแกลเลอรีของสัตว์แต่ละตัว ทุกรายการเป็นส่วนตัวจนกว่าจะมีผู้อนุมัติในหน้าภาพที่รออนุมัติ รายการที่อนุมัติแล้วจะอยู่บนเว็บไซต์ ในหน้าของสัตว์ทุกตัวจากแหล่งที่มานี้ที่อยู่บนเว็บไซต์", onWebsite: "อนุมัติให้ขึ้นเว็บไซต์แล้ว", keptPrivate: "เก็บเป็นส่วนตัว", waiting: "รออนุมัติ" },
     },
     procedureTypes: {
       title: "ประเภทหัตถการ",
@@ -7634,7 +7634,7 @@ const th: Dictionary = {
     title: "สิ่งที่รอดำเนินการ",
     intro: "ทุกอย่างในศูนย์พักพิงที่กำลังรอให้คนดำเนินการ รูปแม่กุญแจหมายถึงบัตรสิทธิ์ของคุณเปิดรายการนั้นไม่ได้ แต่ยังเห็นจำนวนที่รออยู่",
     tiles: {"photos":"รูปที่รออนุมัติ","website":"การเปลี่ยนแปลงเว็บไซต์","text":"ข้อความสาธารณะ","medical":"เอกสารการแพทย์","bills":"บิล","billsNoSupplier":"บิลที่ยังไม่ระบุผู้ขาย","filesHeld":"ไฟล์ที่พักไว้รอ Drive","uploadsStaged":"เอกสารที่ยังไม่ได้บันทึกเข้าระเบียน","receipts":"ใบเสร็จที่ยังไม่อยู่ใน Drive","adoptionNews":"ข่าวจากเว็บไซต์","animalReports":"รายงานสัตว์","awaiting":"รอเอกสาร","translations":"คำแปล"},
-    parts: {"photos.residents":"รูปผู้พักอาศัย","photos.who":"ใครอยู่ในรูป","photos.events":"รูปกิจกรรม","photos.projects":"รูปโครงการ","website.drafts":"การเปลี่ยนแปลงเว็บไซต์ที่รออนุมัติ","text.review":"ข้อความสาธารณะที่รออนุมัติ","medical.triage":"อีเมลการแพทย์","bills.review":"บิลที่รอตรวจ","bills.slips":"สลิปการชำระเงินที่รอบิล","bills.no_supplier":"บิลที่ยังไม่ระบุผู้ขาย","files.held":"ไฟล์ที่พักไว้จนกว่า Google Drive จะกลับมาใช้ได้","uploads.staged":"เอกสารที่อัปโหลดแล้วแต่ยังไม่ได้บันทึกเข้าระเบียน","receipts.not_on_drive":"ใบเสร็จที่ยังไม่ได้บันทึกลง Drive","adoption.news":"ข่าวจากเว็บไซต์","animals.reports":"รายงานสัตว์ที่รอการตรวจสอบ","documents.awaiting":"รอเอกสาร","translations.missing":"ยังไม่มี","translations.proposed":"มีข้อเสนอ","translations.stale":"ล้าสมัย"},
+    parts: {"photos.residents":"รูปผู้พักอาศัย","photos.who":"ใครอยู่ในรูป","photos.events":"รูปกิจกรรม","photos.projects":"รูปโครงการ","photos.origins":"ภาพและวิดีโอจากแหล่งที่มา","website.drafts":"การเปลี่ยนแปลงเว็บไซต์ที่รออนุมัติ","text.review":"ข้อความสาธารณะที่รออนุมัติ","medical.triage":"อีเมลการแพทย์","bills.review":"บิลที่รอตรวจ","bills.slips":"สลิปการชำระเงินที่รอบิล","bills.no_supplier":"บิลที่ยังไม่ระบุผู้ขาย","files.held":"ไฟล์ที่พักไว้จนกว่า Google Drive จะกลับมาใช้ได้","uploads.staged":"เอกสารที่อัปโหลดแล้วแต่ยังไม่ได้บันทึกเข้าระเบียน","receipts.not_on_drive":"ใบเสร็จที่ยังไม่ได้บันทึกลง Drive","adoption.news":"ข่าวจากเว็บไซต์","animals.reports":"รายงานสัตว์ที่รอการตรวจสอบ","documents.awaiting":"รอเอกสาร","translations.missing":"ยังไม่มี","translations.proposed":"มีข้อเสนอ","translations.stale":"ล้าสมัย"},
     waiting: "รอ",
     zero: "ไม่มีรายการที่รอ",
     couldNotCount: "นับไม่ได้ ลองใหม่อีกครั้ง",
@@ -8218,7 +8218,7 @@ const th: Dictionary = {
     } as Record<string, string>,
   },
   photoApproval: {
-    tabs: { residents: "รูปผู้พักอาศัย", who: "ใครอยู่ในรูป", events: "รูปกิจกรรม", projects: "รูปโครงการ", website: "การเปลี่ยนแปลงหน้าเว็บ" },
+    tabs: { residents: "รูปผู้พักอาศัย", who: "ใครอยู่ในรูป", events: "รูปกิจกรรม", projects: "รูปโครงการ", origins: "สื่อจากแหล่งที่มา", website: "การเปลี่ยนแปลงหน้าเว็บ" },
     website: {
       empty: "ไม่มีการเปลี่ยนแปลงเว็บไซต์ที่รออยู่",
       published: "เผยแพร่แล้ว เว็บไซต์แสดงตามนี้",
@@ -8266,6 +8266,16 @@ const th: Dictionary = {
       removeFailed: "ไม่สามารถลบรูปได้ ไม่มีอะไรถูกเปลี่ยนแปลง ลองอีกครั้ง",
     },
     /** รูปที่ใส่ในโฟลเดอร์โครงการ (0316) */
+    origins: {
+      heading: (n: number) => `ภาพและวิดีโอจากแหล่งที่มารออยู่ ${n} รายการ`,
+      intro: "ภาพหรือวิดีโอที่อนุมัติแล้วจะแสดงบนเว็บไซต์ ในหน้าของสัตว์ทุกตัวจากแหล่งที่มานั้นที่อยู่บนเว็บไซต์",
+      anOrigin: "แหล่งที่มา",
+      removeBody: (title: string) => `ภาพหรือวิดีโอใน ${title} จะถูกลบ`,
+      photoAlt: (title: string) => `ภาพรออนุมัติ: ${title}`,
+      approveFailed: "อนุมัติไม่สำเร็จ ไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้ง",
+      notWaiting: "รายการนั้นได้รับอนุมัติหรือถูกลบไปแล้ว โปรดรีเฟรชหน้า",
+      removeFailed: "ลบไม่สำเร็จ ไม่มีอะไรเปลี่ยนแปลง ลองอีกครั้ง",
+    },
     projects: {
       heading: (n: number) => `รูปโครงการรออนุมัติ ${n} รูป`,
       aProject: "โฟลเดอร์โครงการ",
@@ -10947,6 +10957,8 @@ const th: Dictionary = {
       link: (name: string) => `${name} มาจากไหน`,
       heading: (name: string) => `${name} มาจากไหน`,
       back: (name: string) => `กลับไปที่ ${name}`,
+      photoAlt: (name: string) => `ภาพจากที่ที่ ${name} มา`,
+      videoAlt: (name: string) => `วิดีโอจากที่ที่ ${name} มา`,
     },
     adoptNav: "รับเลี้ยง",
     ourWorkNav: "ผลงานของเรา",

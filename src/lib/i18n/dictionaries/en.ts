@@ -4101,7 +4101,7 @@ const en = {
         } },
       saved: "Saved.",
       errors: { nameRequired: "An origin needs a name.", dateInvalid: "The date isn't a valid date.", notAllowed: "This login can't change origins." },
-      media: { title: "Photos and videos", empty: "No photos or videos yet.", addPhoto: "Add a photo", addVideo: "Add a video", uploading: "Uploading…", remove: "Remove", removeConfirm: "Remove this from the origin?", note: "These show on this page only, never on an animal's own gallery. Nothing here is public." },
+      media: { title: "Photos and videos", empty: "No photos or videos yet.", addPhoto: "Add a photo", addVideo: "Add a video", uploading: "Uploading…", remove: "Remove", removeConfirm: "Remove this from the origin?", note: "These never show on an animal's own gallery. Each one is private until someone approves it in Photos to approve; an approved one is on the website, on the page of every listed animal from this origin.", onWebsite: "Approved for the website", keptPrivate: "Kept private", waiting: "Waiting for approval" },
     },
     procedureTypes: {
       title: "Procedure Types",
@@ -7842,7 +7842,7 @@ const en = {
     title: "What is waiting",
     intro: "Everything in the shelter that is waiting for a person. A padlock means your cards do not open that list, but you can still see how many are waiting.",
     tiles: {"photos":"Photos to approve","website":"Website changes","text":"Public text","medical":"Medical documents","bills":"Bills","billsNoSupplier":"Bills without a supplier","filesHeld":"Files held for Drive","uploadsStaged":"Uploads not yet filed","receipts":"Receipts not on Drive","adoptionNews":"News from the website","animalReports":"Animal reports","awaiting":"Awaiting a document","translations":"Translations"},
-    parts: {"photos.residents":"Resident photos","photos.who":"Who's in the photo","photos.events":"Event photos","photos.projects":"Project photos","website.drafts":"Website changes to approve","text.review":"Public text to approve","medical.triage":"Medical emails","bills.review":"Bills to check","bills.slips":"Payment slips waiting for a bill","bills.no_supplier":"Bills with no supplier","files.held":"Files held until Google Drive is back","uploads.staged":"Uploaded documents not yet filed","receipts.not_on_drive":"Receipts not yet saved to Drive","adoption.news":"Updates from the website","animals.reports":"Reports of animals to look at","documents.awaiting":"Awaiting a document","translations.missing":"Missing","translations.proposed":"Proposed","translations.stale":"Out of date"},
+    parts: {"photos.residents":"Resident photos","photos.who":"Who's in the photo","photos.events":"Event photos","photos.projects":"Project photos","photos.origins":"Origin photos and videos","website.drafts":"Website changes to approve","text.review":"Public text to approve","medical.triage":"Medical emails","bills.review":"Bills to check","bills.slips":"Payment slips waiting for a bill","bills.no_supplier":"Bills with no supplier","files.held":"Files held until Google Drive is back","uploads.staged":"Uploaded documents not yet filed","receipts.not_on_drive":"Receipts not yet saved to Drive","adoption.news":"Updates from the website","animals.reports":"Reports of animals to look at","documents.awaiting":"Awaiting a document","translations.missing":"Missing","translations.proposed":"Proposed","translations.stale":"Out of date"},
     waiting: "waiting",
     zero: "Nothing waiting",
     couldNotCount: "Couldn't count. Try again.",
@@ -8426,7 +8426,7 @@ const en = {
     } as Record<string, string>,
   },
   photoApproval: {
-    tabs: { residents: "Resident photos", who: "Who's in the photo", events: "Event photos", projects: "Project photos", website: "Page changes" },
+    tabs: { residents: "Resident photos", who: "Who's in the photo", events: "Event photos", projects: "Project photos", origins: "Origin media", website: "Page changes" },
     website: {
       empty: "No website changes are waiting.",
       published: "Published. The website now shows it.",
@@ -8477,6 +8477,16 @@ const en = {
       removeFailed: "The photo could not be removed. Nothing was changed. Try again.",
     },
     /** Photos filed in a project folder (0316), waiting in the same queue. */
+    origins: {
+      heading: (n: number) => (n === 1 ? "1 origin photo or video waiting" : `${n} origin photos and videos waiting`),
+      intro: "An approved photo or video goes on the website, on the page of every listed animal from that origin.",
+      anOrigin: "An origin",
+      removeBody: (title: string) => `The photo or video in ${title} will be deleted.`,
+      photoAlt: (title: string) => `Photo waiting for approval: ${title}`,
+      approveFailed: "It could not be approved. Nothing was changed. Try again.",
+      notWaiting: "That one was already approved or removed. Refresh the page.",
+      removeFailed: "It could not be removed. Nothing was changed. Try again.",
+    },
     projects: {
       heading: (n: number) => (n === 1 ? "1 project photo waiting" : `${n} project photos waiting`),
       aProject: "A project folder",
@@ -11257,6 +11267,8 @@ const en = {
       link: (name: string) => `Where ${name} came from`,
       heading: (name: string) => `Where ${name} came from`,
       back: (name: string) => `Back to ${name}`,
+      photoAlt: (name: string) => `Photo from where ${name} came from`,
+      videoAlt: (name: string) => `Video from where ${name} came from`,
     },
     adoptNav: "Adopt",
     ourWorkNav: "Our work",
