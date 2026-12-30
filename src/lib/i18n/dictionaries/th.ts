@@ -1473,7 +1473,7 @@ const th: Dictionary = {
         peopleCount: (n: number, admins: number) => `คนที่เข้าใช้ได้ ${n} คน เป็น Admin ${admins} คน`,
         peopleNeedsStepUp: "การนับผู้ที่เข้าใช้ได้ต้องผ่านการลงชื่อเข้าใช้ขั้นที่สองก่อน",
         animals: "สัตว์",
-        activity: "การใช้งาน",
+        appUse: "การใช้งาน",
         thisMonth: "สัตว์เข้าใหม่ การรับเลี้ยง และการเสียชีวิต นับเฉพาะเดือนนี้จนถึงวันนี้",
         inCare: "สัตว์ในความดูแล",
         arrivals: "เข้าใหม่เดือนนี้",

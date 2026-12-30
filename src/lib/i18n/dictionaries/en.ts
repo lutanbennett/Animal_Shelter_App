@@ -1592,7 +1592,7 @@ const en = {
         peopleCount: (n: number, admins: number) => `${n === 1 ? "person has" : "people have"} access, ${admins} as Admin`,
         peopleNeedsStepUp: "Counting who has access needs the second sign-in step.",
         animals: "Animals",
-        activity: "Activity",
+        appUse: "Activity",
         thisMonth: "Arrivals, adoptions and deaths are for this month so far.",
         inCare: "Animals in care",
         arrivals: "Arrivals this month",

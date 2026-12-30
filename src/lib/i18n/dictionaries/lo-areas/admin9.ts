@@ -371,7 +371,7 @@ const admin9: Record<string, string> = {
   "admin.productAdmin.healthShelterPart": "ສູນນີ້",
   "admin.productAdmin.healthSystemPart": "ທັງລະບົບ, ຄືກັນສຳລັບທຸກສູນ",
   "admin.productAdmin.shelterStatus.animals": "ສັດ",
-  "admin.productAdmin.shelterStatus.activity": "ການໃຊ້ງານ",
+  "admin.productAdmin.shelterStatus.appUse": "ການໃຊ້ງານ",
   "admin.productAdmin.shelterStatus.thisMonth": "ສັດເຂົ້າໃໝ່, ການຮັບລ້ຽງ ແລະ ການຕາຍ ນັບສະເພາະເດືອນນີ້ຮອດມື້ນີ້",
   "admin.productAdmin.shelterStatus.inCare": "ສັດໃນການດູແລ",
   "admin.productAdmin.shelterStatus.arrivals": "ເຂົ້າໃໝ່ເດືອນນີ້",

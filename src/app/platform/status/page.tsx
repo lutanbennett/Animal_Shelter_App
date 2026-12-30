@@ -66,7 +66,7 @@ export default async function ShelterStatusPage() {
   const sections = [
     ["waiting", s.waiting],
     ["animals", s.animals],
-    ["activity", s.activity],
+    ["activity", s.appUse],
     ["storage", s.storage],
     ["account", s.account],
     ["people", s.people],
@@ -116,7 +116,7 @@ export default async function ShelterStatusPage() {
         />
       </Section>
 
-      <Section id="activity" title={s.activity} note={s.activityNote}>
+      <Section id="activity" title={s.appUse} note={s.activityNote}>
         {figures === null ? (
           <p role="alert" className="text-sm text-danger">{t.review.graph.couldNotRead}</p>
         ) : (
