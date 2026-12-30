@@ -138,6 +138,6 @@ Manual verification by: pending: Thai wording and a real phone
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: the release manager's pre-deploy pass
 
 Result: pass
