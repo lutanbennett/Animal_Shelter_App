@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ChevronDown, ListFilter, type LucideIcon } from "lucide-react";
+import { ChevronDown, ListFilter, Zap, type LucideIcon } from "lucide-react";
 
 /**
  * A full-width bar that folds its contents away (#onebx t10, t11). The contents stay in the page while folded, so
@@ -41,6 +41,16 @@ export function FoldedBar({
         {children}
       </div>
     </div>
+  );
+}
+
+/** An "Actions" bar with nothing that opens it but a press (#onebx t12). Residents drives FoldedBar itself, to follow its ticks. */
+export function ActionsBar({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <FoldedBar label={label} badge={null} icon={Zap} open={open} onToggle={() => setOpen(!open)}>
+      {children}
+    </FoldedBar>
   );
 }
 

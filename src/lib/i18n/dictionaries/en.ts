@@ -3,6 +3,9 @@ const en = {
     /** The folded bar on a list page (#onebx t10) and its badge. */
     advancedFilters: "Advanced filters",
     filtersOn: (n: number) => `${n} on`,
+    actionsBar: "Actions",
+    showing: "Showing:",
+    removeFilter: (part: string) => `Remove ${part}`,
     opensInNewTab: "opens in a new tab",
     yes: "Yes",
     no: "No",
@@ -5117,8 +5120,6 @@ const en = {
       findByInvoice: "Search bills",
       searchHint: "Name or number, or ask: fuel bills last month",
       youAsked: (text: string) => `You asked: ${text}`,
-      showing: "Showing:",
-      chipRemove: (part: string) => `Remove ${part}`,
       chipFrom: (date: string) => `From ${date}`,
       chipUntil: (date: string) => `Up to ${date}`,
       chipOver: (amount: string) => `Over ${amount}`,
@@ -9152,7 +9153,6 @@ const en = {
       },
       /** With the zone chips: at the shelter, no enclosure yet (current_status 'Unassigned'). */
       unallocatedFilter: "Unallocated",
-      actionsBar: "Actions",
       showAllDeceased: "Show all",
       noMicrochip: "No microchip",
       hideDeceased: "Hide deceased",

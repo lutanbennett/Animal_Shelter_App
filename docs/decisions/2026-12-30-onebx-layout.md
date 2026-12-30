@@ -14,3 +14,11 @@
 
 The bar no longer opens by itself on a laptop or when a saved address has a filter on: the badge says so
 (Lutan, 2026-12-30: "starts closed on every device").
+
+## Added the same day (t10 reworded, t12)
+
+- `FilterTags` draws what is narrowing either list, under the Advanced filters bar. All bills' queue and no-invoice
+  pills are tags too.
+- All bills' Actions bar holds Download, Awaiting documents and Add a bill; all sit on a page that asks `bills.all`.
+- The filters are read and applied by `src/lib/bills/list-filters.ts`, used by the list and by
+  `/bills/export?list=bills`, so the two cannot disagree. Voided bills are still left out of the file.

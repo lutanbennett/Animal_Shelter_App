@@ -3509,14 +3509,21 @@
   },
   {
    "id": "t10",
-   "text": "One layout for Residents and All bills: the search box, always visible, then a folded bar called \"Advanced filters\", then the list. The bar starts closed on every device and shows how many filters are on. It replaces \"Search and filters\" on Residents and \"More filters\" on All bills",
-   "done": "2026-12-30"
+   "text": "One layout, the same on Residents and All bills: the search box, always visible; a folded bar called \"Advanced filters\"; a folded bar called \"Actions\" (t11, t12); then the list. Every filter chip goes inside Advanced filters. The bar starts closed on every device and shows how many filters are on, and what is narrowing the list stays visible as small tags that can be removed. It replaces \"Search and filters\" on Residents and \"More filters\" on All bills",
+   "done": "2026-12-30",
+   "detail": "The chips on All bills today: All bills, No supplier yet, No invoice by reason, Imported (history), Declared: never coming. On Residents: the zone and status chips. Use one shared component for both, so they cannot drift apart: src/app/residents/FilterPanel.tsx is the bar to start from."
   },
   {
    "id": "t11",
    "text": "Residents: fold Download spreadsheet, Log immunizations, Book clinic visit and New resident into an \"Actions\" bar. It opens by itself when animals are ticked and shows how many",
    "done": "2026-12-30",
    "detail": "Lutan, 2026-12-30: \"the action buttons could be minimised into an accordion too\". His iPad screenshot shows \"immunizations\" spilling out of its button. Each button still shows only if the login's cards allow it."
+  },
+  {
+   "id": "t12",
+   "text": "All bills: fold Download, Add a bill and Awaiting a document into an \"Actions\" bar, the same as Residents. Download gives the bills being shown, as Residents does, not every bill",
+   "done": "2026-12-30",
+   "detail": "Found 2026-12-30: the link is /bills/export?list=bills and src/app/bills/export/route.ts reads only `list`, so filters are ignored. Residents already downloads the filtered list. Each button still shows only if the login's cards allow it."
   },
   {
    "id": "t4",
@@ -3555,7 +3562,7 @@
   },
   {
    "id": "t7",
-   "text": "Give every other list page with filters the same layout as Residents and All bills. That includes enclosures, donors, files, the merch shop, vet costs, records waiting for a document, recent changes and the vet's list",
+   "text": "Give every other list page with filters the same layout as Residents and All bills. That includes enclosures, donors, files, the merch shop, vet costs, records waiting for a document, recent changes and the vet's list. Any download or print button goes into an \"Actions\" bar there too",
    "state": "buildable",
    "since": "2026-12-28",
    "detail": "Lutan's decision of 2026-12-30, so there is no list to bring him first. Donors and contacts stay off the AI step (t6) until the privacy page covers it. #fchat owns the sentence search on the Files page."

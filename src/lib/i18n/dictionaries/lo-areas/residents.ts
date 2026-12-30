@@ -23,7 +23,7 @@ const residents: Record<string, string> = {
   "residents.list.statusOnly.Deceased": "ສະແດງສະເພາະສັດທີ່ຕາຍແລ້ວ",
   "residents.list.unallocatedFilter": "ຍັງບໍ່ໄດ້ຈັດສັນ",
   "residents.list.showAllDeceased": "ສະແດງທັງໝົດ",
-  "residents.list.actionsBar": "ການດຳເນີນການ",
+  "common.actionsBar": "ການດຳເນີນການ",
   "residents.list.table.noPhoto": "ບໍ່ມີຮູບໂປຣໄຟລ໌",
   "residents.list.noMicrochip": "ບໍ່ມີໄມໂຄຣຊິບ",
   "residents.list.hideDeceased": "ເຊື່ອມສັດທີ່ຕາຍແລ້ວ",

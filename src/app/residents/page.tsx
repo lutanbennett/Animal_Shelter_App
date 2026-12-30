@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { chipFromSearch } from "@/lib/residents/microchip";
 import { FocusSearch } from "./FocusSearch";
 import { AdvancedFilters } from "@/components/FoldedBar";
+import { FilterTags } from "@/components/FilterTags";
 import { LinkPending } from "@/components/LinkPending";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
@@ -194,6 +195,22 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   const activeFilters = zoneIds.length + [unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
   // Remounts the fields after a chip or Clear, which navigate on the client, instead of leaving their old values.
   const formKey = `${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}`;
+  // The same filters as tags, in sight while the bar is folded; each link takes that one off.
+  const zoneName = new Map(physicalZones.map((z) => [z.id, placeName(locale, z.name, labelIn(z.labels, "name", locale))]));
+  const tags = [
+    ...zoneIds.map((id) => ({ key: id, label: id === OFFSITE ? t.enclosures.offsiteChip : (zoneName.get(id) ?? id), href: hrefFor(toggleZone(zoneIds, id)) })),
+    ...(unallocated ? [{ key: "unallocated", label: t.residents.list.unallocatedFilter, href: hrefFor(zoneIds, false) }] : []),
+    ...(enclosureId
+      ? [{
+          key: "enclosure",
+          label: enclosures.filter((e) => e.id === enclosureId).map((e) => placeName(locale, e.name, labelIn(e.labels, "name", locale)))[0] ?? t.residents.list.enclosure,
+          href: buildHref(sort, { zones: zoneIds, q, enclosure: "", all: showAll, noChip, status, unallocated }),
+        }]
+      : []),
+    ...(showAll ? [{ key: "all", label: t.residents.list.showAllDeceased, href: toggleHref(false) }] : []),
+    ...(status ? [{ key: "status", label: t.residents.list.statusFilter[status], href: statusHref(null) }] : []),
+    ...(noChip ? [{ key: "nochip", label: t.residents.list.noMicrochip, href: noChipHref(false) }] : []),
+  ].map((tag) => ({ ...tag, removeLabel: t.common.removeFilter(tag.label) }));
   const pages = pageCount(total);
   // A page past the end (a stale link, a filter that narrowed the list) goes to the last page, not an empty list.
   if (!error && page > pages) redirect(pageHref(pages));
@@ -409,6 +426,8 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
           </Link>
         </div>
       </AdvancedFilters>
+
+      <FilterTags label={t.common.showing} tags={tags} />
 
       {error && (
         <p className="text-sm text-danger">

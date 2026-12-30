@@ -218,7 +218,7 @@ export function ResidentsTable({
     <div className="flex flex-col gap-3">
       {hasActions && (
         <FoldedBar
-          label={t.residents.list.actionsBar}
+          label={t.common.actionsBar}
           badge={selected.size > 0 ? t.residents.list.selectedCount(selected.size) : null}
           icon={Zap}
           open={actionsOpen}

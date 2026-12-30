@@ -67,7 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
-  { text: "Residents and All bills now look the same: the search box at the top, then an Advanced filters bar that starts closed and says how many filters are on. On Residents the Download, Log immunizations, Book clinic visit and New resident buttons sit in an Actions bar that opens when you tick animals.", cards: ["view_residents", "bills"] },
+  { text: "Residents and All bills now look the same: the search box at the top, then an Advanced filters bar that starts closed and says how many filters are on. On Residents the Download, Log immunizations, Book clinic visit and New resident buttons sit in an Actions bar that opens when you tick animals. All bills has an Actions bar too, and its Download now gives just the bills being shown. What is narrowing either list shows as small tags you can remove.", cards: ["view_residents", "bills"] },
   "What is waiting is easier to read: queues with nothing in them are gathered into one box, big numbers have commas, a pressed line shows a spinner, and a counting error is said once at the top instead of on every line.",
   "On an animal's edit page, the pictures for choosing a profile photo now open in a popup when you press Change picture, so the rest of the form is in view straight away.",
   "The Request access page now says what to do without a Google account: email the shelter, whose address is easier to tap.",

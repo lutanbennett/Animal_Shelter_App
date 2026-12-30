@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Feature | One filter layout for Residents and All bills; Actions bar on Residents |
-| Backlog item | `docs/backlog.md` → `#onebx` t10, t11 |
+| Backlog item | `docs/backlog.md` → `#onebx` t10, t11, t12 |
 | Branch / worktree | `claude/onebx-layout` @ `C:\Development\Animal_Shelter_onebx-layout` |
 | Dev server | `http://localhost:3002` |
 | PR | opened after this commit |
@@ -15,8 +15,8 @@
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence: Residents and All bills share a search box, a closed "Advanced filters" bar and the list, and Residents' buttons fold into an "Actions" bar (matches t10, t11)
-- [x] Files touched: `src/components/FoldedBar.tsx` (new), `src/app/residents/`, `src/app/bills/list/page.tsx`, dictionaries, manual, release notes
+- [x] Change is described in one sentence: Residents and All bills share a search box, a closed "Advanced filters" bar and the list, and Residents' buttons fold into an "Actions" bar plus removable tags on both and an Actions bar with a filtered Download on All bills (matches t10, t11 and t12 as reworded on main, 2026-12-30)
+- [x] Files touched: `src/components/FoldedBar.tsx` (new), `src/app/residents/`, `src/app/bills/list/page.tsx`, `src/app/bills/export/route.ts`, `src/lib/bills/list-filters.ts`, `FilterTags.tsx`, dictionaries, manual, release notes
 - [x] Cards affected: layout only; each button keeps its existing gate. Admin sees all; signed-out public unaffected
 - [x] Out of scope: the sentence box on Residents (t4), and what the parser makes of a sentence (t3, unchanged)
 
@@ -42,6 +42,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 4. Functional checks
 
 - [x] Happy path: both bars open and close; a chip inside Advanced filters leaves it open; enclosure and search submit together; the sentence "bills over 1,000 from last month" and a Thai fuel sentence became filters
+- [x] Download follows the list: unfiltered 1220 rows; `min=1000`, `queue=1`, `why=any`, `q=fuel` each gave a smaller file; `words=diesel` matched nothing on screen and gave no rows. Removing a tag changed the address and the list
 - [ ] Data persists — n/a: nothing is written
 - [ ] Create / edit / delete — n/a: no writes
 - [ ] Empty state — n/a: the lists' empty states are unchanged
@@ -77,7 +78,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 7. Documentation
 
-- [x] Tasks t10 and t11 ticked in `docs/backlog-tasks.json`
+- [x] Tasks t10, t11 and t12 ticked in `docs/backlog-tasks.json`
 - [x] Decision file `docs/decisions/2026-12-30-onebx-layout.md`
 - [ ] `README.md` — n/a: nothing it describes changed
 - [x] **Release notes.** A line in `unreleased`, tagged by card
