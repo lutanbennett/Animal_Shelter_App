@@ -10,12 +10,13 @@ import { forecastWindows, parseCustomWindow } from "@/lib/management/forecast-wi
 import { loadMedicationStock } from "@/lib/management/medication-stock-load";
 import { loadDietStock } from "@/lib/management/diet-stock-load";
 import { loadFoodPeople, loadMedicinePeople } from "@/lib/management/item-people";
-import { receivedSinceCount } from "@/lib/management/purchasing";
-import { attentionFor, type Attention } from "@/lib/management/reorder";
+import type { Attention } from "@/lib/management/reorder";
+import { stockAttention } from "@/lib/management/stock-attention";
 import { STOCK_RATE_DAYS } from "@/lib/management/stock";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
 import { can } from "@/lib/permissions/can";
 import { requireRoute } from "@/lib/permissions/require";
+import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import { StockRows, type HubRow } from "./StockRows";
 
 /**
@@ -58,29 +59,21 @@ export default async function MedicinesFoodPage(props: PageProps<"/medicines-foo
       : null,
   ]);
 
+  const attention = stockAttention(meds, foods, switches, rateWindow);
   const soon: string[] = [];
   const below: string[] = [];
   let toReorder = 0;
   let cost30 = 0;
-  const flag = (name: string, attention: Attention) => {
-    if (!attention) return;
+  const flag = (name: string, a: Attention | undefined) => {
+    if (!a) return;
     toReorder += 1;
-    (attention === "soon" ? soon : below).push(name);
+    (a === "soon" ? soon : below).push(name);
   };
-
-  const medReceived = meds
-    ? receivedSinceCount(meds.receipts.data, new Map((meds.medicationsResult.data ?? []).map((r) => [r.id, r.stock_counted_at])))
-    : new Map<string, number>();
-  const foodReceived = foods
-    ? receivedSinceCount(foods.receipts.data, new Map((foods.typesResult.data ?? []).map((r) => [r.id, r.stock_counted_at])))
-    : new Map<string, number>();
 
   const medicineRows: HubRow[] = meds
     ? meds.medications.map((x) => {
         const unit = doseUnitLabel(t, x.dose_unit);
-        if (switches.medical) {
-          flag(x.name, attentionFor(x.stock, x.stockReading, x.safetyStock, x.forecast[rateWindow]?.quantity ?? 0, medReceived.get(x.id) ?? 0));
-        }
+        flag(x.name, attention.medicines.get(x.id));
         cost30 += (x.forecast[rateWindow]?.quantity ?? 0) * (x.shownCost ?? 0);
         return {
           id: x.id,
@@ -108,9 +101,7 @@ export default async function MedicinesFoodPage(props: PageProps<"/medicines-foo
   const foodRows: HubRow[] = foods
     ? foods.dietTypes.map((x) => {
         const unit = dietUnitLabel(t, x.unit);
-        if (switches.food) {
-          flag(x.name, attentionFor(x.stock, x.stockReading, x.safetyStock, x.forecast[rateWindow]?.quantity ?? 0, foodReceived.get(x.id) ?? 0));
-        }
+        flag(x.name, attention.food.get(x.id));
         cost30 += x.forecast[rateWindow]?.cost ?? 0;
         return {
           id: x.id,
@@ -168,6 +159,7 @@ export default async function MedicinesFoodPage(props: PageProps<"/medicines-foo
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{m.title}</h1>
         <p className="text-sm text-muted">{m.subtitle}</p>
+        <StockBuyingLink perms={perms} t={t} />
       </div>
 
       {errors.length > 0 && <p className="text-sm text-danger">{m.couldntLoad(errors.join("; "))}</p>}

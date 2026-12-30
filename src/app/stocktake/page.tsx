@@ -1,3 +1,4 @@
+import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import Link from "@/components/Link";
 import { allRowsResult } from "@/lib/bills/export";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
@@ -104,6 +105,7 @@ export default async function StocktakePage(props: PageProps<"/stocktake">) {
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{s.title}</h1>
         <p className="text-sm text-muted">{s.subtitle}</p>
+        <StockBuyingLink perms={perms} t={t} />
         {/* Volunteers count but don't record deliveries (0096). */}
         {can(perms, "stock.delivery") && (
           <Link

@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "The Data explorer's filters and charts, and the project folder search, now light up and show a small spinner while the new results load.",
+  { text: "A new Stock and buying page shows what is running low, the last count, the latest deliveries and what to buy, with links to the stocktake, deliveries and Purchasing.", cards: ["do_stocktaking", "record_delivery", "do_purchasing", "medicine_forecast", "food_forecast", "correct_stock"] },
   { text: "A supplier's page now shows what has been spent with them, bills someone paid and has not been paid back for, the latest deliveries and, for a vet, clinic visits, each with a link to the full list.", cards: ["suppliers"] },
   { text: "Enclosures, Donors, Vet care per animal, Records waiting for their document, Recent changes, merchandise orders and My patients now look like Residents: an Advanced filters bar that starts closed, and any print or download button in an Actions bar. Playing cards is no longer on the Enclosures page; open it from Residents or Facility set-up.", cards: ["enclosures"] },
   { text: "Playing cards is now in the Actions bar on Residents. The copy icon at the end of each row has gone: the card links are in the chip list on the Playing cards page.", cards: ["print_signage"] },
