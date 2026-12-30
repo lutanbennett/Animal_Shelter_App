@@ -21,5 +21,13 @@ pending
 ## Feel
 pending
 
-## What Lutan said about the UI
-Waiting for Lutan.
+## Sizing and speed suggestions
+1. The counts failed once on the 1024 Thai pass while two other streams were building; not reproduced since.
+
+## What Lutan said about the UI (2026-12-30)
+Shown to him on: phone / iPad / PC. Asked first what he would change: "Nothing to change". Then asked point by point.
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Gather empty queues into one "Nothing waiting" box | stream | Yes | yes |
+| Say a counting error once, a dash on each line | stream | Yes | yes |
+| Commas in big numbers | stream | Yes | yes |

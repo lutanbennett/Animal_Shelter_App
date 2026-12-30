@@ -18,5 +18,11 @@ pending
 ## Feel
 pending
 
-## What Lutan said about the UI
-Waiting for Lutan.
+## Sizing and speed suggestions
+1. None beyond the point below.
+
+## What Lutan said about the UI (2026-12-30)
+Shown to him on: phone / iPad / PC. Asked first what he would change: "Nothing to change". Then asked point by point.
+| Point | Raised by | His answer | Built? |
+|---|---|---|---|
+| Phone: hide tile sentences or fold headings, as Settings does | stream | No, leave as is | no change |
