@@ -25,7 +25,7 @@ export function useKeptTabs({
 }): Kept {
   const router = useRouter();
   const pathname = usePathname();
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const [kept, setKept] = useState<Kept>(() => ({ [loaded]: { node: panel, version: versions[loaded] ?? 0 } }));
 
   // Taking the server's newest content while rendering (React's "adjust state on a prop change"), so it is never a frame late.
@@ -44,7 +44,5 @@ export function useKeptTabs({
     startTransition(() => router.replace(`${pathname}${url.search}${url.hash}`, { scroll: false }));
   }, [active, missing, pathname, router]);
 
-  // `pending` is read so the transition keeps the old screen up while the new tab loads.
-  void pending;
   return kept;
 }

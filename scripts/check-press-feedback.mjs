@@ -21,6 +21,7 @@ export const ALLOWED_MOVES = {
   "src/app/admin/website/PageCards.tsx": [1, "forwards an old #page link on arrival; nothing is pressed"],
   "src/app/medical/ScanCardButton.tsx": [1, "a card held to the phone, not a press on the screen"],
   "src/components/assistant/AssistantConversation.tsx": [2, "answers a typed sentence; the reply says it is opening the page"],
+  "src/lib/use-kept-tabs.ts": [1, "loads the tab just chosen (#pgown t3); the tab has already switched and says Loading"],
   "src/components/MoveAfterSave.tsx": [2, "the shared way after a save"],
   "src/components/usePressNav.ts": [2, "the shared way itself"],
 };
