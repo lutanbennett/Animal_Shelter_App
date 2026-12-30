@@ -1,74 +1,83 @@
-# Planner handover — edition `816`, 2026-12-29
+# Planner handover — edition `817`, 2026-12-30
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `815`.** The epic rule, the bring-forward exception, the one-migration-per-batch rule and gates-once are unchanged. Everything in `815` and earlier stands unless this edition says otherwise.
+**A delta against `816`.** The epic rule, the bring-forward exception, one migration per batch and gates-once are unchanged. Everything in `816` and earlier stands unless this edition says otherwise.
 
 ## Streams covered
 
-Plan 30 batch 3 and plan 31 batches 1 and 2, plus cbcch-chart from batch 3, which merged before this edition was written. Every figure was read on 2026-12-29 from the PR's `stream-usage:` comment. All ran on `claude-sonnet-5-6` at `low`.
+Plan 31 batches 3 and 4, plan 32 batches 1 to 4, plan 33 batches 1 to 3: **25 planned streams**, well past nine (this edition was overdue). Every figure was read on 2026-12-30 from the PR's `stream-usage:` comment. All ran on `claude-sonnet-5-6` at `low`; none compacted. Plan 33 batch 4 (mrhub-shape, anhdr-header, onelk-tiles) is running and counts towards `818`.
 
-| Stream | PR | tokens | band (brief) |
-|---|---|---|---|
-| sblog-live | #2914 | 206,269 | 146–175k@sonnet-5-5 (band does not apply) |
-| ostry-story | #2915 | 301,796 | 200–270k@sonnet-5-5 (band does not apply) |
-| pgchk-t5 | #2917 | 288,216 (rescoped) | 145–215k@sonnet-5-5 (band does not apply) |
-| cbcch-loader | #2921 | 214,000 | 200–260k@sonnet-5-6, **in** |
-| cfbil-diet | #2922 | 236,247 | 220–290k@sonnet-5-6, **in** |
-| cbcch-form | #2923 | 279,193 (rescoped: matched the loader's names) | 200–260k@sonnet-5-6 |
-| pgchk-ui1 | #2925 | 229,261 (compacted, rescoped: not a reading) | 260–330k@sonnet-5-6 |
-| phorg-check | #2927, #2929 | 249,538 then 286,078 (rescoped: t7 reworded mid-flight) | 220–290k@sonnet-5-6 |
-| onebx-bills | #2926 | 258,006 | 200–260k@sonnet-5-6, **in** |
-| lngav-console | #2928 | 224,175 | 180–240k@sonnet-5-6, **in** |
-| cbcch-chart | #2931 | 238,279 | 220–290k@sonnet-5-6, **in** |
+| Stream | PR | tokens | band (brief) | |
+|---|---|---|---|---|
+| pjmon-month | #2933 | 298,366 | 230-300k | in |
+| lngav-buttons | #2934 | 247,393 | 200-260k | in |
+| pgchk-t7 | #2935 | 247,007 | 260-330k | under |
+| pgchk-ui2 | #2936 | 285,655 | 260-330k | in |
+| pgchk-t6 | #2938 | 275,891 | 260-330k | in |
+| phorg-picker | #2941 | 239,028 | 200-260k | in |
+| pvfnc-funcs | #2942 | 220,701 | 200-260k | in |
+| stkjb-parts | #2940, #2943 | 239,463 | 220-300k | in |
+| almut-switch | #2944, #2946 | 266,601 | 220-300k | in |
+| onebx-sentence | #2945 | 236,585 | 200-260k | in |
+| ldres-script | #2947 | 193,729 | 200-260k | under |
+| undef-rule | #2948 | 204,587 | 180-230k | in |
+| y1dqu-schema | #2949 | 248,537 | 220-300k | in |
+| pgchk-t9 | #2953 | 249,537 | 260-330k | under |
+| pgchk-t8 | #2954 | 232,620 | 260-330k | under |
+| pgchk-t10 | #2956 | 261,044 | 260-330k | in |
+| onelk-links | #2957 | 225,160 | 200-260k | in |
+| thscr-header | #2958 | 188,814 | 180-230k | in |
+| onebx-layout | #2959 | 258,079 | 220-300k | in |
+| fchat-sentence | #2960 | 289,547 | 200-260k | **over** |
+| prsfb-spinner | #2961 | 224,097 | 220-300k | in |
+| shstat-console | #2962 | 308,936 | 260-330k | in |
+| rjerl-early | #2963 | 215,949 | 220-300k | under |
+| onebx-residents | #2964 | 240,911 | 200-260k | in |
+| mrhub-status | #2965 | 251,824 | 200-260k | in |
 
-- **The first bands labelled `@sonnet-5-6` held: five clean readings, all five inside.** Ordinary streams priced at 200–260k read 214–258k. A schema PR with one reader (cfbil) read 236k against 220–290k.
-- **The floor (`tokens − messages`) reads 110.8–115.3k** across the eleven, against 111.9–113.4k in `815`.
-- **Not yet in the skill's table.** Re-banding to sonnet-5-6 is still owed (below). Use the plan-31 bands meanwhile: ordinary 200–260k, schema with readers 220–300k, page check with Lutan 260–330k.
-- **The counter for `817` starts at 0.** pjmon-month and lngav-buttons (plan 31 batch 3) are running and count towards `817`. cbcch-chart is covered here.
+- **19 in, 5 under, 1 over.** The one over, fchat-sentence (290k against 200–260k), added Lao and changed what "last month" means on All bills as well: scope, not briefing.
+- **Page checks with Lutan came in under their 260–330k band four times out of six** (232–262k for t7, t8, t9, t10). **Lower that row to 230–300k.**
+- **The floor (`tokens − messages`) reads 110.1–111.7k** across the 25, against 110.8–115.3k in `816`.
+- onebx-layout was rescoped; its figure is not a band reading.
+- **Not planned, so not counted:** origins-icon, photo-list-speed, menu-tile-size and profile-photo-popup (built in the Backlog session on opus-5-6/medium), and the release's own PRs.
 
 ## Where things stand
 
-- **Plan 31 (agreed 2026-12-29, "Yes, all twelve"; restructured the same day, below).** Batches 1 and 2 merged. Batch 3: cbcch-chart merged (#2931); pjmon-month (port 3002, carries **0663**) and lngav-buttons (3005) are running.
-- **Batch 4 is next: pgchk-ui2 (#pgchk t125, part 2: Admin, Assistant, Home, Home for each role), pgchk-t6, pgchk-t7, started together with Lutan in each.** t7 was not in the agreed twelve; it was added because batch 4 needs a third task. **Tell him at setup.**
-- Mode: **he starts each batch**; he has said "start the streams" for every batch today, and the planner started them with the dials set.
-- **Not reached today:** #almut t1, #stkjb t2, #y1dqu t3+t4, #ostry t7 (no migration slot); #gotxt t3 (quiet PC); #drtre t3 (his decision); #phorg t8 (added today, the profile picture picker; Speed epic, next plan).
+- **Plan 33** (agreed 2026-12-30; **brought forward by Lutan**: *"for the next plan day can we add in the additional hubs for subjects work and any UI based work that is queued up"*). Batches 1 to 3 merged (#2957–#2965). **Batch 4 is running:** mrhub-shape (port 3009; draws the medicines-and-food and facility set-up hubs **with Lutan in the session**, builds nothing), anhdr-header (3010; #anhdr t1+t2), onelk-tiles (3011; #onelk t2). No migrations.
+- **PAGE REVIEWS ARE ON HOLD** (Lutan, 2026-12-30): *"lets hold off on the page review this round as I'd like to clear the backlog UI items first so we are looking at the latest iteration when reviewing the pages"*. pgchk t12 and t13 wait. **The next plan's fourth batch is not page checks until the queued UI items are cleared.** He kept the hub drawing in batch 4.
+- **Queued UI work, next in line:** #prsfb t2 (feedback on table rows, map areas, drop-downs), #onebx t13 (playing cards in the Residents Actions bar), #anhdr t3 (phone photo, show him first), #onelk t3 (Animal reports into What is waiting; **migration**), #mrhub t2/t3 once t1 is agreed.
+- Mode: **he starts each batch**, and asked the planner to start the sessions for every batch today.
 
-## Decisions taken in this stretch
+## Filed with his yes this stretch
 
-- **Page checks are now a FOURTH BATCH of three, run all at once with Lutan** (2026-12-29: *"3 batches of streams and then a 4th batch of 3 of these items"*, *"All three at once"*, *"That way I can block out time for reviews rather than having them block work that you can get on with"*). Batches 1–3 carry no #pgchk task. It is in `.claude/skills/plan-day/SKILL.md` (#2924). **It replaces "one #pgchk per batch".**
-- **The UI part of every page check is a conversation with Lutan in the stream** (`docs/page-checks/README.md`, #2920). After pgchk-ui1 he said: *"definitely a human collaborating for UI is important, a lot of things were fixed"*.
-- **#phorg t7 reworded** (Backlog session, his yes): ask once per page for all its pictures; done when all of Panda's pictures show on her edit page within 5 s on production. **#phorg t8 added** (the profile picture picker).
-- **#pvfnc filed with his yes:** `public-views` should skip an anon function only another stream's unmerged migration grants, as it already does for views; and "no answer" is not "public".
+- **#svwrd** (Security): any signed-in login, even one with no card, can read a shelter's shared saved report views (`0618` select policy; `0622` carded the rest). Needs a migration.
+- **#thscr** (Public website): Thai header overflow at 1024 wide. Fixed by #2958.
+- **#rjerl** (Codebase): mark a recurring job Done early. Done by #2963 (0670).
+- **#slwpg** (Speed): All bills and Awaiting a document took about 8 s to open on test, Translations 3–4 s. Measure first.
 
 ## Production
 
-- **A release now carries 0651–0662**, and pjmon-month adds 0663 (production read in `815`: 651 applied, 0651–0657 pending; 0658–0662 merged since). **0656 and 0658 must reach production before their code** (from `815`). **0657 must reach production before cbcch-form's code** (#2923).
-- **Owed by the planner after the next release:**
-  - #9b0vq t4: open `/management/cashflow` with a six-month window on production (0660, #2922).
-  - #phorg t7: read the permission check's average and Panda's edit page on production (0661, 0662).
-- **Still Lutan's:** the production Worker deploy with `--secrets`, the phfst-cache deploys, the post-release checks from `815`. #drtre t3 is still held for his decision.
-- **pgchk-ui1 left two checks a person must do after the release:** the Password page with a real Google sign-in (only the name box shows), and the keyboard staying down on a real phone.
-
-## Incident worth knowing
-
-- **2026-12-29: one stream's dev migration turned every other PR red.** phorg-check applied 0662 to the shared dev database before its PR; `public-views` failed #2926 and #2928 on two new anon functions. Fixed when #2929 merged with the functions listed. **The skip for a foreign branch's views (#dtmdv) never covered functions; that is #pvfnc.** Until it is built: a stream whose migration adds anything anon can reach applies it to dev just before its PR and merges quickly, and the others wait, sync and let CI re-run.
-- **Streams ended turns "waiting" on gates or a check four times today** (cbcch-form, pgchk-ui1, lngav-console, pjmon-month). Nothing wakes them; each needed a planner nudge. Block I already says it; it is not being obeyed under load.
+- **0663–0670 are merged since the 0.63.1 release.** 0670 (#2963) must reach production before its code; the stream said so.
+- **Owed by the planner after the next release:** #almut t2 (turn off the alert switch for the shelter Gmail, send a test alert); read stkjb's first Drive link result; fix the Panda .mp4 `media_kind`; #9b0vq t4; #phorg t7's production read.
+- **Unanswered from almut (#2946):** which emails the switch stops. Built as "stop the system-broken ones"; the planner recommends keeping it.
+- **Still Lutan's:** the production Worker deploy.
 
 ## Asked or offered, and not answered
 
-- **Findings from streams, not filed. Offer each to him one at a time; file nothing without his yes.** Everything under this heading in `815` stands, except: **the password page's bills subtitle is FIXED** (#2925). New:
-  - Blood tests have no edit screen, so a typed value cannot be corrected (#2923).
-  - `check-audit-undo.mjs` fails in its own setup on dev: `user_roles.shelter_id` is empty (#2923).
-  - `scripts/pi/check-self-update.mjs` fails on Windows (missing temp file); passes in CI (#2923).
-  - CI's `changes` job hit its five-minute limit once (#2923).
-  - `set_shelter_languages()` / `get_shelter_languages()` are unused since #2928; removing them is a migration.
-  - A white cell reported as a percentage by one lab and a count by another charts as two lines (#2931; fits #cbcch t6).
-  - Renaming a project's Drive folder when its date changes: pjmon-month will report whether the app does it.
+- **Findings from streams, not filed. Offer each one at a time; file nothing without his yes.** Everything in `816` stands. New:
+  - A zone only matches by its full name on Files (#2960); #2964 fixed partial names on Residents and Files.
+  - "photos", "documents", "videos" don't narrow Files by type; species ("dogs") isn't a filter anywhere (#2960, #2964).
+  - "last month" isn't understood on Residents (#2964).
+  - Presses with no feedback yet (#2961): code-driven moves, table rows, drop-downs, filter buttons, plain links. Belongs under #prsfb t2.
+  - Dev sign-ins bounced to login after ~10 s, also on an unchanged page (#2960, #2962); cause unknown.
+  - Save allocation on the console showed nothing and didn't save in an automated browser (#2962).
+  - The Windows exit code 127 in load-residents refusals; `check-donation-receipts-schema` fails 3 of 69 checks (receipt_issuer 42501 for TH/US/FR); 369 translations rows with no shelter on dev.
+  - "bills over 1,000 from last month" is settled by #2960: last month now means the previous calendar month only.
 
 ## Owed by the planner
 
-- **`/clean-streams`:** the cbcch-chart, lngav-console, onebx-bills and phorg-check folders, pgchk-ui1's if Release has not removed it, then batch 3's.
-- **Republish the backlog page** (`bills-tally`, `gen-backlog.mjs`, the grep check, then the existing artifact): owed since `815`.
-- **Re-band on sonnet-5-6** in the skill's table, from the five in-band readings above and `815`'s.
-- **Next morning:** measure pjmon-month and lngav-buttons from their PR comments.
+- **`/clean-streams`:** every merged stream's folder since `816` (check each `stream-usage:` comment first; all 25 above have one).
+- **Republish the backlog page**: owed since `815`.
+- **Re-band on sonnet-5-6** in the skill's table, from these 25 and `816`'s.
+- **Rewrite `.plan-day.md`** for plan 33 (it holds notes appended, not a rewrite).
