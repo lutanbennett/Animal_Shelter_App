@@ -3783,8 +3783,7 @@
   {
    "id": "t3",
    "text": "Photos to approve and Settings, Website: load a tab when it is first opened, then keep it so typing is not lost. The tabs on Photos to approve still show their counts",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-31"
   },
   {
    "id": "t4",
