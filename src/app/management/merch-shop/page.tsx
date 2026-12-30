@@ -1,5 +1,7 @@
 import { intlTag } from "@/lib/format";
 import Link from "@/components/Link";
+import { AdvancedFilters } from "@/components/FoldedBar";
+import { FilterTags } from "@/components/FilterTags";
 import { MerchFormGate, MerchPhotoField } from "@/components/MerchPhotoField";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
@@ -194,33 +196,40 @@ async function Orders({
     ["paid", m.state.paid],
     ["cancelled", m.state.cancelled],
   ];
+  const stateLabel = states.find(([v]) => v === state && v)?.[1];
   return (
     <section className="flex flex-col gap-3">
-      <form method="get" className="flex flex-wrap items-end gap-2">
+      <form method="get" role="search" className="flex flex-col gap-3">
         <input type="hidden" name="tab" value="orders" />
-        <label className="flex flex-col text-xs text-muted">
-          {m.search}
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder={m.searchPlaceholder}
-            className={inputClass}
-          />
-        </label>
-        <label className="flex flex-col text-xs text-muted">
-          {m.colState}
-          <select name="state" defaultValue={state} className={inputClass}>
-            {states.map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className={buttonClass}>
-          {m.searchButton}
-        </button>
+        <div key={q} className="flex flex-wrap items-end gap-2">
+          <label className="flex min-w-0 flex-1 basis-56 flex-col text-xs text-muted">
+            {m.search}
+            <input type="search" name="q" defaultValue={q} placeholder={m.searchPlaceholder} className={inputClass} />
+          </label>
+          <button type="submit" className={`min-h-11 ${buttonClass}`}>
+            {m.searchButton}
+          </button>
+        </div>
+        <AdvancedFilters label={t.common.advancedFilters} badge={stateLabel ? t.common.filtersOn(1) : null}>
+          <label key={state} className="flex max-w-xs flex-col text-xs text-muted">
+            {m.colState}
+            <select name="state" defaultValue={state} className={inputClass}>
+              {states.map(([v, label]) => (
+                <option key={v} value={v}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" className={`min-h-11 w-fit ${buttonClass}`}>
+            {m.searchButton}
+          </button>
+        </AdvancedFilters>
       </form>
+      <FilterTags
+        label={t.common.showing}
+        tags={stateLabel ? [{ key: "state", label: stateLabel, href: `/management/merch-shop?${new URLSearchParams(q ? { tab: "orders", q } : { tab: "orders" })}`, removeLabel: t.common.removeFilter(stateLabel) }] : []}
+      />
       {error && <p className="text-sm text-danger">{m.err.failed}</p>}
       {!error && !data?.length && (
         <p className="text-sm text-muted">{m.noOrders}</p>

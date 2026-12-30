@@ -1,3 +1,4 @@
+import { ActionsBar } from "@/components/FoldedBar";
 import { FacilitySetupLink } from "@/app/facility-setup/HubLink";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
@@ -301,6 +302,17 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
     };
   }
 
+  // Printing the QR codes is this screen's one action; this page asks facility.enclosures read, as the codes page does.
+  const actions = (
+    <ActionsBar label={t.common.actionsBar}>
+      <div className="flex flex-wrap gap-2 lg:justify-end">
+        <Link href="/enclosures/tags" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
+          {t.enclosures.tagsTitle}
+        </Link>
+      </div>
+    </ActionsBar>
+  );
+
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -311,23 +323,16 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
           <p className="text-sm text-muted">{t.enclosures.pageSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {can(perms, "facility.enclosures", "read") && (
-            <Link href="/enclosures/tags" className="inline-flex min-h-11 items-center text-sm font-medium underline">
-              {t.enclosures.tagsTitle}
-            </Link>
-          )}
-          {can(perms, "facility.signage_print", "read") && (
-            <Link href="/enclosures/playing-cards" className="inline-flex min-h-11 items-center text-sm font-medium underline">
-              {t.playingCards.title}
-            </Link>
-          )}
           <FacilitySetupLink perms={perms} t={t} />
           {hasMap && <ViewToggle map={showMap} />}
         </div>
       </div>
 
       {mapData ? (
-        <FacilityMap data={mapData} canOpenMaintenance={canFilterMaintenance} />
+        <>
+          {actions}
+          <FacilityMap data={mapData} canOpenMaintenance={canFilterMaintenance} />
+        </>
       ) : (
         <>
       <EnclosureFilters
@@ -338,6 +343,7 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
         maintOpen={maintOpen}
         canFilterMaintenance={canFilterMaintenance}
       />
+      {actions}
 
       {enclosuresResult.error && (
         <p className="text-sm text-danger">

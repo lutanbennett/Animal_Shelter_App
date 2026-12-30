@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "@/components/Link";
+import { AdvancedFilters } from "@/components/FoldedBar";
+import { FilterTags } from "@/components/FilterTags";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 export type VetListRow = {
   id: string;
@@ -22,6 +25,7 @@ export default function VetList({ rows, words }: { rows: VetListRow[]; words: Wo
   const [query, setQuery] = useState("");
   const [shelter, setShelter] = useState("");
   const [clinic, setClinic] = useState("");
+  const { t } = useI18n();
 
   const shelters = [...new Map(rows.map((r) => [r.shelterId, r.shelter])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
   // A clinic is one shelter's own record, so its label carries the shelter: the same name at two shelters stays two choices.
@@ -35,12 +39,18 @@ export default function VetList({ rows, words }: { rows: VetListRow[]; words: Wo
   const shown = rows.filter(
     (r) => (!shelter || r.shelterId === shelter) && (!clinic || r.clinics.some((c) => c.id === clinic)) && (!needle || r.search.includes(needle)),
   );
+  const tag = (key: string, label: string, onRemove: () => void) => ({ key, label, onRemove, removeLabel: t.common.removeFilter(label) });
+  const tags = [
+    ...(shelter ? [tag("shelter", shelters.find(([id]) => id === shelter)?.[1] ?? "", () => { setShelter(""); setClinic(""); })] : []),
+    ...(clinic ? [tag("clinic", clinics.find(([id]) => id === clinic)?.[1] ?? "", () => setClinic(""))] : []),
+  ];
   const field = "border-border bg-background rounded-md border px-3 py-2 text-sm";
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={words.search} aria-label={words.search} className={`${field} min-w-48 flex-1`} />
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={words.search} aria-label={words.search} className={`${field} w-full`} />
+      <AdvancedFilters label={t.common.advancedFilters} badge={tags.length ? t.common.filtersOn(tags.length) : null}>
+        <div className="flex flex-wrap gap-2">
         <select
           value={shelter}
           onChange={(e) => {
@@ -61,7 +71,9 @@ export default function VetList({ rows, words }: { rows: VetListRow[]; words: Wo
             <option key={id} value={id}>{name}</option>
           ))}
         </select>
-      </div>
+        </div>
+      </AdvancedFilters>
+      <FilterTags label={t.common.showing} tags={tags} />
       {shown.length === 0 ? (
         <p>{words.noMatches}</p>
       ) : (

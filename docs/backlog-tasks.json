@@ -3588,8 +3588,7 @@
   {
    "id": "t7",
    "text": "Give every other list page with filters the same layout as Residents and All bills. That includes enclosures, donors, files, the merch shop, vet costs, records waiting for a document, recent changes and the vet's list. Any download or print button goes into an \"Actions\" bar there too",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-30",
    "detail": "Lutan's decision of 2026-12-30, so there is no list to bring him first. Donors and contacts stay off the AI step (t6) until the privacy page covers it. #fchat owns the sentence search on the Files page."
   }
  ],

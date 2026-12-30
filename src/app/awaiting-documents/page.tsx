@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { requireRoute } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatDate } from "@/lib/format";
+import { FilterTags } from "@/components/FilterTags";
 import { AwaitingFilters } from "@/components/AwaitingFilters";
 import { AWAITING_TYPES, PAGE_SIZE, addLinkFor, likeTerm, readFilter, type AwaitingRow } from "@/lib/awaiting/access";
 
@@ -37,13 +38,20 @@ export default async function AwaitingDocumentsPage({ searchParams }: { searchPa
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const typeLabels: Record<string, string> = { bills: a.types.bills, ...Object.fromEntries(AWAITING_TYPES.map((k) => [k, a.types[k]])) };
-  const href = (page: number) => {
+  const href = (page: number, without = "") => {
     const p = new URLSearchParams();
-    for (const k of ["type", "from", "to", "q"] as const) if (f[k]) p.set(k, f[k]);
+    for (const k of ["type", "from", "to", "q"] as const) if (f[k] && k !== without) p.set(k, f[k]);
     if (page > 1) p.set("page", String(page));
     const s = p.toString();
     return `/awaiting-documents${s ? `?${s}` : ""}`;
   };
+
+  const tags = (["type", "from", "to"] as const)
+    .filter((k) => f[k])
+    .map((k) => {
+      const label = k === "type" ? (typeLabels[f.type] ?? f.type) : k === "from" ? t.bills.entry.chipFrom(formatDate(f.from, locale)) : t.bills.entry.chipUntil(formatDate(f.to, locale));
+      return { key: k, label, href: href(1, k), removeLabel: t.common.removeFilter(label) };
+    });
 
   return (
     <main className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4 p-4 sm:p-6">
@@ -54,8 +62,10 @@ export default async function AwaitingDocumentsPage({ searchParams }: { searchPa
       <AwaitingFilters
         action="/awaiting-documents"
         values={f}
+        bar={{ label: t.common.advancedFilters, badge: tags.length ? t.common.filtersOn(tags.length) : null }}
         labels={{ type: a.filterType, allTypes: a.allTypes, types: typeLabels, from: a.from, to: a.to, search: a.search, searchHint: a.searchHint, apply: a.apply, clear: a.clear }}
       />
+      <FilterTags label={t.common.showing} tags={tags} />
       {error && <p className="text-sm text-danger">{error.message}</p>}
       <p className="text-sm text-muted">{a.showing(total)}</p>
       {rows.length === 0 && !error && <p className="text-sm text-muted">{a.none}</p>}
