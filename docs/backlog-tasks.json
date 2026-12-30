@@ -2562,15 +2562,6 @@
    "detail": "Keep the sentences, so the AI can be measured on the same ones later."
   }
  ],
- "undef": [
-  {
-   "id": "t1",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "text": "Turn on the rule for worker/, logo-worker/ and scripts/, and repair the one script it finds",
-   "detail": "ESLint no-undef in eslint.config.mjs, for .mjs files, with Node and Worker globals. Repair SHELTER in scripts/check-donation-receipts-schema.mjs (lines 94 and 104). Done when putting back #2810's mistake makes lint fail."
-  }
- ],
  "lngav": [
   {
    "id": "t1",
