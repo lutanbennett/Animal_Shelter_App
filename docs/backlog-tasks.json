@@ -3521,6 +3521,13 @@
    "detail": "Found 2026-12-30: the link is /bills/export?list=bills and src/app/bills/export/route.ts reads only `list`, so filters are ignored. Residents already downloads the filtered list. Each button still shows only if the login's cards allow it."
   },
   {
+   "id": "t13",
+   "text": "Residents: add Playing cards to the Actions bar, for people whose cards let them print them, and remove the copy icon at the end of each row",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "Lutan, 2026-12-30: playing cards are about animals, so their link belongs here too. It opens the same page as today, /enclosures/playing-cards, and shows only for facility.signage_print. The row's copy icon copies the card link, which the playing cards page already lists for writing the chips."
+  },
+  {
    "id": "t4",
    "text": "Residents: turn a sentence into filters, as on All bills: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\"",
    "state": "buildable",
@@ -3845,11 +3852,11 @@
   },
   {
    "id": "t3",
-   "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and its tags",
+   "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and what is printed for them: the enclosure QR codes and the playing cards",
    "state": "buildable",
    "since": "2026-12-30",
    "blockedBy": "mrhub.t1",
-   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags."
+   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags. Lutan, 2026-12-30, on keeping playing cards here as well as on Residents: \"it is a physical thing the playing cards that helps in setting up the facility\"."
   },
   {
    "id": "t4",
@@ -3879,6 +3886,12 @@
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
+  },
+  {
+   "id": "t8",
+   "text": "Rename Kennel tags to \"QR codes\" on the Enclosures page, the page itself and the manual, so it is easy to find. The Playing cards link beside it stays until the facility set-up hub replaces both",
+   "state": "buildable",
+   "since": "2026-12-30"
   }
  ],
  "omail": [
@@ -3912,6 +3925,27 @@
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "Needs a migration: the refusal is in 0353."
+  }
+ ],
+ "anhdr": [
+  {
+   "id": "t1",
+   "text": "Links and words: one small Share button for the social media link instead of the two link boxes; one date, \"Since\", showing when the animal arrived; \"Size not set\" on its own, still a link to Edit for anyone who can edit",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "An animal that has died shows no \"Since\" today, only when it passed; keep its arrival date visible beside that."
+  },
+  {
+   "id": "t2",
+   "text": "Record chip moves into Edit resident details, and the header shows the chip number only when there is one. A login whose cards record chips but do not edit animals keeps the button",
+   "state": "buildable",
+   "since": "2026-12-30"
+  },
+  {
+   "id": "t3",
+   "text": "On a phone, put the photo at the top beside the name, so it does not float halfway down with empty space above it. Show Lutan before it is merged",
+   "state": "buildable",
+   "since": "2026-12-30"
   }
  ]
 }
