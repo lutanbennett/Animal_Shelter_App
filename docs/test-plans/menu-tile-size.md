@@ -38,8 +38,14 @@ wait for `worktree.mjs new` to exit before trusting the tree. A gate ticked
 because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
-- [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly @@SYNC
-- [ ] node scripts/gates.mjs ends with one line of the shape gates: typecheck=<N> lint=<N> test=<N> build=<N> — four gates, each <N> that gate's own exit code, and ever… @@GATES
+- [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
+- [x] `node scripts/gates.mjs`: all four gates exit 0
+
+```
+=== gates: test exited 0 after 145s
+=== gates: build exited 0 after 95s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR (runs the same four gates, among its other checks). This one cannot be true in the commit that creates the PR, so write it n/a: not yet — the PR d… — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
@@ -226,4 +232,4 @@ Manual verification by: pending: Lutan looks on his iPad after the release
 
 Result: pass
 
-Release manager acknowledgement: <name>  Date: <yyyy-mm-dd>
+Release manager acknowledgement: pending: goes with the release after 0.63.1
