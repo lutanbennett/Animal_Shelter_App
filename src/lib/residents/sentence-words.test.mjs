@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readResidentsWords, residentsFilters } from "./sentence-words.ts";
+import { readResidentsWords, recordParams, residentsFilters } from "./sentence-words.ts";
 
 const zone = (id, ...names) => ({ kind: "zone", id, names, word: true, part: ["zone", "โซน"] });
 const named = [
@@ -57,3 +57,39 @@ test("an enclosure outside the zone asked for is said", () => {
 });
 for (const plain of ["Lucky", "R-0042", "Big Lucky", "แพนด้า บราวน์"])
   test(`searched directly: ${plain}`, () => assert.equal(read(plain).sentence, false));
+
+// #onebx t8: the records attached to each animal.
+const RAB = "11111111-1111-1111-1111-111111111111";
+const AMOX = "22222222-2222-2222-2222-222222222222";
+const withRecords = [
+  ...named,
+  { kind: "vaxtype", id: RAB, names: ["Rabies"], word: true, part: ["shot", "vaccine", "vaccination", "วัคซีน"] },
+  { kind: "med", id: AMOX, names: ["Amoxicillin"] },
+];
+const rec = (text, want, unread = []) =>
+  test(`record: ${text}`, () => {
+    const got = readResidentsWords(text, { today: "2026-12-30", named: withRecords });
+    assert.equal(got.sentence, true, "read as a sentence");
+    assert.deepEqual(recordParams(got), want);
+    assert.deepEqual(got.unread, unread);
+  });
+
+rec("residents who need a rabies shot", { vax: `due:${RAB}` });
+rec("show residents overdue for rabies vaccination", { vax: `overdue:${RAB}` });
+rec("vaccinations due", { vax: "due" });
+rec("who has never had a rabies shot", { vax: `none:${RAB}` });
+rec("สัตว์ที่ครบกำหนดฉีดวัคซีน", { vax: "due" });
+rec("blood tests due", { blood: "due" });
+rec("residents with overdue blood tests", { blood: "overdue" });
+rec("residents on medication", { meds: "on" });
+rec("residents on amoxicillin", { meds: `on:${AMOX}` });
+rec("residents with no medication", { meds: "none" });
+rec("residents over 20 kg", { kg: "gt:20" });
+rec("dogs under 10kg", { kg: "lt:10" }, ["dogs"]);
+rec("residents between 10 and 20 kg", { kg: "bt:10:20" });
+rec("residents not weighed in the last 3 months", { weighed: "none:2026-10-01:2026-12-30" });
+rec("residents seen by a vet last month", { visit: "yes:2026-11-01:2026-11-30" });
+rec("residents with no vet visit since June", { visit: "none:2026-06-01:" });
+rec("residents in the middle zone who need a rabies shot", { vax: `due:${RAB}` });
+rec("show residents that are due", {}, ["due"]);
+test("a name alone is still searched", () => assert.equal(read("Due").sentence, false));

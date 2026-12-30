@@ -27,6 +27,10 @@ import { PAGE_SIZE, pageCount, pageRange, parsePage } from "@/lib/residents/pagi
 import { PlaceZoneChips } from "@/components/PlaceZoneChips";
 import { ResidentsTable, type ResidentRow } from "./ResidentsTable";
 import { readSentence } from "./ask";
+import { formatDate } from "@/lib/format";
+import { recordName } from "@/lib/residents/record-filters";
+import { recordTag } from "@/lib/residents/record-tags";
+import type { RecordParams } from "@/lib/residents/sentence-words";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { labelIn } from "@/lib/i18n/labels";
@@ -39,8 +43,9 @@ function buildHref(sort: ListSort, params: {
   noChip: boolean;
   status: StatusChip | null;
   unallocated: boolean;
+  records?: RecordParams;
 }) {
-  const search = new URLSearchParams();
+  const search = new URLSearchParams(Object.entries(params.records ?? {}));
   if (params.zones.length) search.set("zone", params.zones.join(","));
   if (params.unallocated) search.set("unallocated", "1");
   if (params.q) search.set("q", params.q);
@@ -94,6 +99,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
       noChip: f.noChip,
       status: STATUS_CHIPS.find((s) => s.toLowerCase() === f.status) ?? null,
       unallocated: f.unallocated,
+      records: read.records,
     });
     redirect(`${asked}${asked.includes("?") ? "&" : "?"}said=${encodeURIComponent(asking)}`);
   }
@@ -101,6 +107,9 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   const page = parsePage(searchParams.page);
   const view = await resolveListView(supabase, searchParams);
   const { sort, zones, physicalZones, allEnclosures, enclosures, enclosuresIn, zoneIds, unallocated, enclosureId, showAll, noChip, status, chippedIds, filters } = view;
+  // The record filters in force, as the address carries them: every link below keeps them.
+  const records: RecordParams = Object.fromEntries(view.records.map((r) => [r.kind, r.value]));
+  const build = (nextSort: ListSort, params: Parameters<typeof buildHref>[1]) => buildHref(nextSort, { records, ...params });
 
   // An old ?place= link, an off-site zone's own id or the Lifecycle zone's is read as the chips
   // that mean the same (resolveListView), and the URL is tidied to them (2026-10-08).
@@ -115,7 +124,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
    * still applies: the enclosure only if it is under the new chips.
    */
   function hrefFor(nextZones: string[], nextUnallocated = unallocated) {
-    return buildHref(sort, {
+    return build(sort, {
       zones: nextZones,
       q,
       enclosure: enclosuresIn(nextZones, nextUnallocated).some((e) => e.id === enclosureId)
@@ -134,17 +143,17 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
    * the deceased sit in the Lifecycle pseudo-zone, so with a zone picked it would show none of them.
    */
   function toggleHref(all: boolean) {
-    return buildHref(sort, { zones: [], q, enclosure: "", all, noChip, status, unallocated: false });
+    return build(sort, { zones: [], q, enclosure: "", all, noChip, status, unallocated: false });
   }
 
   /** The same list with "No microchip" flipped, other filters kept. */
   function noChipHref(next: boolean) {
-    return buildHref(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip: next, status, unallocated });
+    return build(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip: next, status, unallocated });
   }
 
   /** A status chip picked (or, null, taken off); on, it clears the zones, Unallocated and enclosure. */
   function statusHref(next: StatusChip | null) {
-    return buildHref(sort, {
+    return build(sort, {
       zones: [],
       q,
       enclosure: "",
@@ -162,13 +171,13 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   const sortLinks = Object.fromEntries(
     SORT_KEYS.map((key) => [
       key,
-      withSaid(buildHref(nextSort(sort, key), { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated })),
+      withSaid(build(nextSort(sort, key), { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated })),
     ]),
   ) as Record<SortKey, string>;
 
   /** This list at another page: every filter and the sort kept. */
   function pageHref(n: number) {
-    const base = withSaid(buildHref(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated }));
+    const base = withSaid(build(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated }));
     if (n <= 1) return base;
     return base + (base.includes("?") ? "&" : "?") + `page=${n}`;
   }
@@ -202,7 +211,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
             .from(listTable as "resident_list_view")
             .select(idColumn, { count: "exact", head: true })
             .eq("current_status", s),
-          { q, zoneIds: [], offsiteZoneIds: [], enclosureId: "", chippedIds, status: null, unallocated: false },
+          { q, zoneIds: [], offsiteZoneIds: [], enclosureId: "", chippedIds, status: null, unallocated: false, records: filters.records },
         );
         return { status: s, count: count ?? 0 };
       }),
@@ -212,9 +221,9 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   const { error, rows: residents, total } = residentsResult;
   const photos = await loadListPhotos(supabase, residents.map((r) => r.resident_id));
   // What is on inside the Advanced filters bar; the search box is always in sight, so it does not count.
-  const activeFilters = zoneIds.length + [unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
+  const activeFilters = zoneIds.length + view.records.length + [unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
   // Remounts the fields after a chip or Clear, which navigate on the client, instead of leaving their old values.
-  const formKey = `${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}`;
+  const formKey = `${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}|${JSON.stringify(records)}`;
   // The same filters as tags, in sight while the bar is folded; each link takes that one off.
   const zoneName = new Map(physicalZones.map((z) => [z.id, placeName(locale, z.name, labelIn(z.labels, "name", locale))]));
   const tags = [
@@ -224,12 +233,21 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
       ? [{
           key: "enclosure",
           label: enclosures.filter((e) => e.id === enclosureId).map((e) => placeName(locale, e.name, labelIn(e.labels, "name", locale)))[0] ?? t.residents.list.enclosure,
-          href: buildHref(sort, { zones: zoneIds, q, enclosure: "", all: showAll, noChip, status, unallocated }),
+          href: build(sort, { zones: zoneIds, q, enclosure: "", all: showAll, noChip, status, unallocated }),
         }]
       : []),
     ...(showAll ? [{ key: "all", label: t.residents.list.showAllDeceased, href: toggleHref(false) }] : []),
     ...(status ? [{ key: "status", label: t.residents.list.statusFilter[status], href: statusHref(null) }] : []),
     ...(noChip ? [{ key: "nochip", label: t.residents.list.noMicrochip, href: noChipHref(false) }] : []),
+    ...view.records.map((r) => {
+      const rest = { ...records };
+      delete rest[r.kind];
+      return {
+        key: r.kind,
+        label: recordTag(t.residents.list.records, r, recordName(r, locale), (d) => formatDate(d, locale)),
+        href: build(sort, { zones: zoneIds, q, enclosure: enclosureId, all: showAll, noChip, status, unallocated, records: rest }),
+      };
+    }),
   ].map((tag) => ({ ...tag, removeLabel: t.common.removeFilter(tag.label) }));
   // What the sentence asked for that was not applied: words nobody could read, and filters the list cannot combine.
   const unread = read?.sentence && said ? read.unread : [];
@@ -239,7 +257,13 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
       : (allEnclosures.filter((e) => e.id === c.id).map((e) => placeName(locale, e.name, labelIn(e.labels, "name", locale)))[0] ?? t.residents.list.enclosure),
   );
   const quoted = (parts: string[]) => parts.map((p) => `“${p}”`).join(", ");
-  const warning = [unread.length ? t.residents.list.notUnderstood(quoted(unread)) : "", clash.length ? t.residents.list.cannotCombine(quoted(clash)) : ""].filter(Boolean).join(" ");
+  // A record the login's cards do not open is said, and left off (#onebx t8).
+  const denied = [...new Set(view.denied.map((kind) => t.residents.list.records.kind[kind]))];
+  const warning = [
+    denied.length ? t.residents.list.records.denied(denied.join(", ")) : "",
+    unread.length ? t.residents.list.notUnderstood(quoted(unread)) : "",
+    clash.length ? t.residents.list.cannotCombine(quoted(clash)) : "",
+  ].filter(Boolean).join(" ");
   const pages = pageCount(total);
   // A page past the end (a stale link, a filter that narrowed the list) goes to the last page, not an empty list.
   if (!error && page > pages) redirect(pageHref(pages));
@@ -341,7 +365,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         {showAll && <input type="hidden" name="all" value="1" />}
         {noChip && <input type="hidden" name="nochip" value="1" />}
         {status && <input type="hidden" name="status" value={status.toLowerCase()} />}
-        {Object.entries(sortParams(sort)).map(([name, value]) => (
+        {Object.entries({ ...records, ...sortParams(sort) }).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1 md:max-w-md">
@@ -360,7 +384,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.filter}>
           {t.residents.list.filter}
         </ActionButton>
-        {(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status || said) && (
+        {(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status || view.records.length > 0 || said) && (
           <Link href="/residents" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
             {t.residents.list.clear}
           </Link>
