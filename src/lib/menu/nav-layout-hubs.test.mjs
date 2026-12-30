@@ -55,3 +55,10 @@ test("a dismissed flag stays dismissed, and an old page is not new", () => {
   assert.equal(isNewPage(fresh, EMPTY_LAYOUT, [], day), true);
   assert.ok(ROUTES.find((r) => r.path === fresh.path)?.newSince);
 });
+
+test("the Suppliers tile opens the suppliers list, with its sentence, not the address of one supplier's page", () => {
+  const real = new Proxy({}, { get: (_, k) => (k === "nav" ? new Proxy({}, { get: (_, n) => (typeof n === "string" ? n : undefined) }) : deep()) });
+  const hrefs = hubPageTiles({ isAdmin: true }, "money", real, undefined).map((x) => x.href);
+  assert.ok(hrefs.includes("/management/suppliers"), hrefs.join(" "));
+  assert.ok(!hrefs.includes("/suppliers"));
+});

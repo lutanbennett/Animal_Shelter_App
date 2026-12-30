@@ -3594,6 +3594,19 @@
    "done": "2026-12-30"
   },
   {
+   "id": "t10",
+   "text": "One layout for Residents and All bills: the search box, always visible, then a folded bar called \"Advanced filters\", then the list. The bar starts closed on every device and shows how many filters are on. It replaces \"Search and filters\" on Residents and \"More filters\" on All bills",
+   "state": "buildable",
+   "since": "2026-12-30"
+  },
+  {
+   "id": "t11",
+   "text": "Residents: fold Download spreadsheet, Log immunizations, Book clinic visit and New resident into an \"Actions\" bar. It opens by itself when animals are ticked and shows how many",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "Lutan, 2026-12-30: \"the action buttons could be minimised into an accordion too\". His iPad screenshot shows \"immunizations\" spilling out of its button. Each button still shows only if the login's cards allow it."
+  },
+  {
    "id": "t4",
    "text": "The same on residents: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\".",
    "state": "buildable",
@@ -3630,10 +3643,11 @@
   },
   {
    "id": "t7",
-   "text": "Go through the other lists, such as donations, suppliers, contacts, enclosures, files and the merch shop, and bring Lutan the ones worth a chat of their own",
+   "text": "Give every other list page with filters the same layout as Residents and All bills. That includes enclosures, donors, files, the merch shop, vet costs, records waiting for a document, recent changes and the vet's list",
    "state": "buildable",
    "since": "2026-12-28",
-   "blockedBy": "onebx.t5"
+   "blockedBy": "onebx.t10",
+   "detail": "Lutan's decision of 2026-12-30, so there is no list to bring him first. Donors and contacts stay off the AI step (t6) until the privacy page covers it. #fchat owns the sentence search on the Files page."
   }
  ],
  "voice": [
@@ -3816,6 +3830,44 @@
    "state": "buildable",
    "since": "2026-12-29",
    "detail": "Sanpakwan's date is Lutan's, 2026-12-29, and matches the photo file names (20260803)."
+  }
+ ],
+ "svwrd": [
+  {
+   "id": "t1",
+   "text": "Decide which card lets a login read a shelter's shared saved report views, then make the select policy ask it. Done when a login with no card reads no shared view",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "Needs a migration. Policy saved_dashboard_views_select in 0618; 0622 carded the other three."
+  }
+ ],
+ "onelk": [
+  {
+   "id": "t1",
+   "text": "Put What is waiting in the left menu, under My tasks, and take its tile off The shelter page",
+   "state": "buildable",
+   "since": "2026-12-30"
+  },
+  {
+   "id": "t2",
+   "text": "Take these tiles off the menu pages for anyone who can open What is waiting: Awaiting a document, Documents not yet filed, photos and public text to approve, Updates from the website, Files held. Each list must still open from What is waiting, even when it is empty",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "onelk.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Add Animal reports to What is waiting, then take its tile off in the same way. Needs a small migration, because the counts come from the database",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "onelk.t2",
+   "detail": "The counts come from public.waiting_counts(); the migration goes first, as its own PR."
+  },
+  {
+   "id": "t4",
+   "text": "Make System status the one link for dead Drive links, Files held, Google connection and the assistant log: link to each from that page, and take their tiles off The shelter page for anyone who can open System status",
+   "state": "buildable",
+   "since": "2026-12-30"
   }
  ]
 }
