@@ -222,6 +222,9 @@ for (const r of ROUTES) {
 // person (the decision file lists every one).
 const FULL = "requireFullResident()";
 const PINNED = {
+  // One medicine or food of the hub (#mrhub t2): opens as the hub does; each section asks its own activity.
+  "/medicines-food/medicine/[id]": { guards: ["if (!stockRead && !who && !settings) refuseFor(perms)"], decides: ["medical.prescriptions:read", "stock.medications", "stock.medications:read"] },
+  "/medicines-food/food/[id]": { guards: ["if (!stockRead && !who && !settings) refuseFor(perms)"], decides: ["diets.settings", "medical.diet:read", "stock.diets", "stock.diets:read"] },
   "/vet/[id]": { guards: ['requirePermission("vet.patients", "read")'], decides: [] },
   "/medical/triage/[id]": { guards: ['requirePermission("medical.triage")'], decides: [] },
   // Add and edit pages under a registered list. Every one writes, so every one is at Edit.

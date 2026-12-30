@@ -262,7 +262,14 @@ function MedicationRowItem({
   );
 }
 
-export function MedicationsTable({ medications }: { medications: MedicationDefinitionRow[] }) {
+export function MedicationsTable({
+  medications,
+  mergeCandidates = medications,
+}: {
+  medications: MedicationDefinitionRow[];
+  /** Where merge targets come from, when the table shows only some rows (the medicine page shows one). */
+  mergeCandidates?: MedicationDefinitionRow[];
+}) {
   const { t } = useI18n();
   const m = t.management.medications;
 
@@ -282,7 +289,7 @@ export function MedicationsTable({ medications }: { medications: MedicationDefin
             <MedicationRowItem
               key={medication.id}
               medication={medication}
-              mergeTargets={medications.filter(
+              mergeTargets={mergeCandidates.filter(
                 (row) => row.id !== medication.id && row.dose_unit === medication.dose_unit,
               )}
             />
