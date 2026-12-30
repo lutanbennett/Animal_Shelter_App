@@ -13,7 +13,6 @@ import { placeName } from "@/lib/enclosures/names";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { ZoneName } from "@/components/ZoneName";
 import { statusLabel } from "@/lib/i18n/enum-labels";
-import { residentPlace } from "@/lib/residents/place";
 import { ADOPTED, DECEASED } from "@/lib/residents/status";
 import { residentTagPath } from "@/lib/tags/links";
 import { driveImageUrl } from "@/lib/google/drive-client";
@@ -147,11 +146,6 @@ export function ResidentsTable({
     if (target.closest("a, input, button, label")) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     router.push(residentHref(residentId));
-  }
-
-  function whereLabel(status: string | null) {
-    const where = residentPlace(status);
-    return where ? t.enclosures.hub[where] : t.common.dash;
   }
 
   const columnName: Record<SortKey, string> = {
@@ -317,7 +311,6 @@ export function ResidentsTable({
               {sortHeading("enclosure", "hidden md:table-cell")}
               {sortHeading("zone", "hidden lg:table-cell")}
               {sortHeading("status", "hidden md:table-cell")}
-              {sortHeading("location", "hidden lg:table-cell")}
               {/* Copy link (for the RFID card) and edit. The copy button
                   stays on phones: NFC cards are usually written from one. */}
               <th className="w-20 px-2 py-2" />
@@ -401,12 +394,6 @@ export function ResidentsTable({
                     ? statusLabel(t, resident.current_status)
                     : t.common.dash}
                 </td>
-                <td className="hidden px-2 py-2 lg:px-4 text-muted lg:table-cell">
-                  {/* The place the On-site / Off-site filter uses, so the
-                      two agree: Unassigned is on site, Hospital and Fostered
-                      off it, Adopted and Deceased neither. */}
-                  {whereLabel(resident.current_status)}
-                </td>
                 <td className="w-20 px-2 py-2 text-right whitespace-nowrap">
                   <CopyTagLink
                     path={residentTagPath(resident.resident_code)}
@@ -418,7 +405,7 @@ export function ResidentsTable({
             ))}
             {residents.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-muted">
+                <td colSpan={7} className="px-4 py-6 text-center text-muted">
                   {t.residents.list.table.noMatches}
                 </td>
               </tr>

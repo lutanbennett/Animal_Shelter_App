@@ -29,8 +29,8 @@ export type SectionTile = {
  * target per destination the matching nav group lists, in the same order.
  * One column on a phone, two from `sm` and three from `lg`.
  *
- * ONE SIZE from `md` up (Lutan, 2026-12-30): `min-h-33` is the height of a tile
- * with a four-line sentence, the longest there is, so tiles match across rows,
+ * ONE SIZE from `md` up (Lutan, 2026-12-30): `min-h-35` holds a name on two
+ * lines with a three-line sentence, the tallest there is, so tiles match across rows,
  * headings and pages. `auto-rows-fr` keeps a page even if one ever needs more.
  *
  * Tiles that name a `group` are drawn under its heading, groups in the order
@@ -67,7 +67,7 @@ function TileGrid({ tiles, newMark, compactOnPhone }: { tiles: SectionTile[]; ne
         <div key={href} className="relative">
         <Link
           href={href}
-          className="group flex h-full flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition hover:bg-surface-hover md:min-h-33"
+          className="group flex h-full flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition hover:bg-surface-hover md:min-h-35"
         >
           <span className={`flex items-center gap-2${isNew && newMark ? " pr-20" : ""}`}>
             <Icon

@@ -31,6 +31,8 @@ export function parentOf(key: HubPageKey): HubKey | undefined {
 const SUB_PAGES: ReadonlySet<string> = new Set([
   "/bills/new", "/bills/settings", "/bills/import", "/bills/utilities", "/bills/vet-costs",
   "/enclosures/playing-cards", "/management/suppliers/remembered-names",
+  // One supplier's page. Its bare address only forwards to the list, and drawing it hid the list's own tile and sentence.
+  "/suppliers",
 ]);
 
 type Placed = { route: RouteEntry; at: number; sub?: SubHubKey; hub: HubKey };
