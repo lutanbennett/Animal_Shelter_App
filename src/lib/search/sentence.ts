@@ -24,6 +24,10 @@ export type ReadOptions = {
   dates?: boolean;
   /** The kinds the page can take more than one of. */
   many?: string[];
+  /** #onebx t9: the sentence follows a list already filtered, so a lone name narrows it. */
+  follow?: boolean;
+  /** The sentence began "only", "and" …: it is about the list, so what cannot be read is said, not searched. */
+  led?: boolean;
 };
 
 export type Parsed =
@@ -221,7 +225,7 @@ function partPhrases(name: string, heads: string[]): string[] {
   return [bare].concat(runs.flatMap((run) => heads.flatMap((head) => (THAI.test(head) ? [`${head}${run}`, `${head} ${run}`] : [`${run} ${head}`, `${head} ${run}`]))));
 }
 
-export function parseSentence(input: string, { today, named, filler, thaiFiller = THAI_FILLER, signal = SIGNAL, amounts: withAmounts = true, dates: withDates = true, many = [] }: ReadOptions): Parsed {
+export function parseSentence(input: string, { today, named, filler, thaiFiller = THAI_FILLER, signal = SIGNAL, amounts: withAmounts = true, dates: withDates = true, many = [], follow = false, led = false }: ReadOptions): Parsed {
   const skip = filler ? new Set(filler) : FILLER;
   const pageWords = new Set(named.filter((n) => n.word).flatMap((n) => n.names.flatMap(variants)));
   const text = input.replace(/\s+/g, " ").trim();
@@ -240,7 +244,7 @@ export function parseSentence(input: string, { today, named, filler, thaiFiller 
       if (n.word) pageWords.add(phrase);
     }
   // Rule 5: one word, or exactly a name, is searched as it stands.
-  if (!text || (!pageWords.has(lower) && (names.has(lower) || (!THAI.test(text) && !text.includes(" "))))) return direct();
+  if (!text || (!follow && !pageWords.has(lower) && (names.has(lower) || (!THAI.test(text) && !text.includes(" "))))) return direct();
 
   const t = new Text(text);
   const hits: { at: number; end: number; keys: Set<string> }[] = [];
@@ -377,8 +381,12 @@ export function parseSentence(input: string, { today, named, filler, thaiFiller 
   close();
 
   const understood = found.length > 0 || dated || min !== undefined || max !== undefined;
+  const asks = signal.test(lower) || dated || min !== undefined || max !== undefined;
+  const result: Parsed = { sentence: true, from, to, min, max, found, unread: unread.sort((a, b) => a.at - b.at).map((u) => u.text).filter(Boolean) };
+  // A follow-up: something read with nothing left over, or plainly about the list. Anything else is a name, as before.
+  if (follow) return led || asks || (understood && !unread.length) ? result : direct();
   // With nothing that asks a question, it is words to look for, as before.
   if (!signal.test(lower) && !dated && min === undefined && max === undefined) return direct();
   if (!understood && !unread.length && !signal.test(lower)) return direct();
-  return { sentence: true, from, to, min, max, found, unread: unread.sort((a, b) => a.at - b.at).map((u) => u.text).filter(Boolean) };
+  return result;
 }

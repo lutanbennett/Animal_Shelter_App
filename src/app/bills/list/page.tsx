@@ -11,6 +11,7 @@ import { applyBillFilters, billLineEmbeds, parseBillFilters } from "@/lib/bills/
 import { allRows } from "@/lib/bills/export";
 import { type SearchKind } from "@/lib/bills/list-search";
 import { labelOr } from "@/lib/i18n/labels";
+import { isStartAgain, mergeBills } from "@/lib/search/follow-up";
 import { readSentence } from "./ask";
 import { loadListExtras, searchHits, LIST_COLUMNS, type ListBill } from "./rows";
 
@@ -21,7 +22,7 @@ const SHOWN = 50;
  * /bills/list — every bill, one row each (#blrow t2). A row is a plain link to /bills/<id>, where the bill is read and acted on.
  * The whole page asks bills.all, the activity the bills policies, save_bill() and /bills/export ask; no control here needs more.
  */
-export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; category?: string; page?: string; said?: string }> }) {
+export default async function BillListPage({ searchParams }: { searchParams: Promise<{ queue?: string; q?: string; why?: string; bill?: string; supplier?: string; from?: string; to?: string; undated?: string; min?: string; max?: string; animal?: string; words?: string; category?: string; page?: string; said?: string; next?: string; prev?: string }> }) {
   const query = await searchParams;
   // Addresses saved before each bill had a page (#blrow) named the bill on the list.
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.bill ?? "")) redirect(`/bills/${query.bill}`);
@@ -39,6 +40,10 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const typed = (query.q ?? "").trim().slice(0, 200);
   // #onebx t3: the sentence the filters came from, kept so what was not understood stays said.
   const said = (query.said ?? "").trim().slice(0, 200);
+  // #onebx t9: "start again" empties the list's filters; a sentence typed over a filtered list (next=1) narrows it.
+  if (isStartAgain(typed)) redirect("/bills/list");
+  const prev = (query.prev ?? "").trim().slice(0, 60);
+  const follow = query.next === "1" && !!typed && typed !== prev;
   const kindsResult = await supabase.from("bill_kinds").select("id, parent_id, label, labels").order("sort").returns<SearchKind[]>();
   const kinds = kindsResult.data ?? [];
 
@@ -48,13 +53,22 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   let askError: string | null = null;
   let asked: URLSearchParams | null = null;
   try {
-    const read = typed || said ? await readSentence(supabase, kinds, typed || said) : null;
-    if (read && !read.sentence) search = typed ? read.term.slice(0, 60) : "";
-    else if (read && read.sentence && typed) {
+    // With said= and no next=, the address already holds the filters, and q is the name search a follow-up kept.
+    const landed = !!said && !query.next;
+    const sentence = landed ? said : typed;
+    const read = sentence ? await readSentence(supabase, kinds, sentence, landed || follow) : null;
+    if (landed) {
+      search = typed;
+      if (read?.sentence) unread = read.unread;
+    } else if (read && !read.sentence) search = typed ? read.term.slice(0, 60) : "";
+    else if (read && read.sentence && typed === prev) search = prev;
+    else if (read && read.sentence) {
       const id = (kind: string) => read.found.find((f) => f.kind === kind)?.id;
+      const fresh = { from: read.from, to: read.to, min: read.min, max: read.max, category: id("category"), supplier: id("supplier"), animal: id("animal") };
+      const next = follow ? mergeBills({ from: fFrom, to: fTo, min: fMin, max: fMax, category: fCategory, supplier: fSupplier, animal: fAnimal }, fresh) : fresh;
       asked = new URLSearchParams({ said: typed });
-      for (const [k, v] of Object.entries({ from: read.from, to: read.to, min: read.min, max: read.max, category: id("category"), supplier: id("supplier"), animal: id("animal"), why, queue: queueOnly ? "1" : "" })) if (v) asked.set(k, v);
-    } else if (read && read.sentence) unread = read.unread;
+      for (const [k, v] of Object.entries({ ...next, q: follow ? prev : "", words: follow ? fWords : "", undated: follow && fUndated ? "1" : "", why, queue: queueOnly ? "1" : "" })) if (v) asked.set(k, v);
+    }
   } catch (e) {
     askError = e instanceof Error ? e.message : String(e);
   }
@@ -120,6 +134,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   const day = (d: string) => formatDate(d, locale);
   const money = (n: number) => formatBahtExact(n, locale, region.currencyCode);
   const chips: { label: string; drop: string[] }[] = [];
+  const narrowing = !!(search || said || filtered || why || queueOnly);
   if (fCategory) chips.push({ label: categories.find((x) => x.id === fCategory)?.name ?? b.filterCategory, drop: ["category"] });
   if (fSupplier) chips.push({ label: supplierName.get(fSupplier) ?? b.filterSupplier, drop: ["supplier"] });
   if (fAnimal) chips.push({ label: residents.find((x) => x.id === fAnimal)?.name ?? b.filterAnimal, drop: ["animal"] });
@@ -129,6 +144,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   if (fMin) chips.push({ label: satang(fMin) % 100 === 1 ? b.chipOver(money((satang(fMin) - 1) / 100)) : b.chipAtLeast(money(Number(fMin))), drop: ["min"] });
   if (fMax) chips.push({ label: satang(fMax) % 100 === 99 ? b.chipUnder(money((satang(fMax) + 1) / 100)) : b.chipAtMost(money(Number(fMax))), drop: ["max"] });
   if (fWords) chips.push({ label: fWords, drop: ["words"] });
+  if (search && (chips.length > 0 || said)) chips.unshift({ label: `“${search}”`, drop: ["q"] });
   if (queueOnly) chips.push({ label: t.bills.general.queueFilter, drop: ["queue"] });
   if (why) chips.push({ label: why === "any" ? t.bills.general.whyFilterAny : why === "history" ? t.bills.general.whyFilterHistory : t.bills.general.whyFilterDeclared, drop: ["why"] });
 
@@ -151,13 +167,15 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
             {b.findByInvoice}
-            <input type="search" name="q" defaultValue={typed} placeholder={b.searchHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
+            <input type="search" name="q" defaultValue={typed} placeholder={narrowing ? b.followHint : b.searchHint} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40" />
           </label>
           <button type="submit" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">{b.findButton}</button>
           {(search || said || filtered) && <Link href="/bills/list" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">{b.findClear}</Link>}
         </div>
         {why && <input type="hidden" name="why" value={why} />}
         {queueOnly && <input type="hidden" name="queue" value="1" />}
+        {narrowing && <input type="hidden" name="next" value="1" />}
+        {narrowing && search && <input type="hidden" name="prev" value={search} />}
         </div>
         <AdvancedFilters label={t.common.advancedFilters} badge={chips.length > 0 ? t.common.filtersOn(chips.length) : null}>
           <div key={pageHref(1)}>

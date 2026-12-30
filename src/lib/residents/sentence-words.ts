@@ -57,12 +57,12 @@ function takeKg(text: string): { text: string; kg?: string } {
 
 export type ResidentsRead = Parsed & { kg?: string };
 
-export function readResidentsWords(input: string, { today, named }: { today: string; named: Named[] }): ResidentsRead {
+export function readResidentsWords(input: string, { today, named, follow, led }: { today: string; named: Named[]; follow?: boolean; led?: boolean }): ResidentsRead {
   // "not weighed", "not seen by a vet": what follows a "not" is refused by the reader, so it is said as "never".
   const { text, kg } = takeKg(input.replace(/(?<![a-z])not\s+(?:been\s+)?(?=weighed|seen|visited|vaccinated)/gi, "never "));
   const all = [...WORDS, ...MODIFIERS, ...named];
   const read = (names: Named[], dates: boolean) =>
-    parseSentence(text, { today, named: names, filler: FILLER, thaiFiller: THAI_FILLER, signal: SIGNAL, amounts: false, dates, many: ["zone"] });
+    parseSentence(text, { today, named: names, filler: FILLER, thaiFiller: THAI_FILLER, signal: SIGNAL, amounts: false, dates, many: ["zone"], follow, led });
   let got = read(all, true);
   if (!got.sentence) return got;
   const records = new Set(got.found.flatMap((f) => (f.kind === "record" ? [f.id] : f.kind === "med" ? ["meds"] : f.kind === "vaxtype" ? ["vax"] : [])));

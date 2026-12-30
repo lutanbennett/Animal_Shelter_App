@@ -27,6 +27,8 @@ import { PAGE_SIZE, pageCount, pageRange, parsePage } from "@/lib/residents/pagi
 import { PlaceZoneChips } from "@/components/PlaceZoneChips";
 import { ResidentsTable, type ResidentRow } from "./ResidentsTable";
 import { readSentence } from "./ask";
+import { isStartAgain, mergeResidents, type PlaceSet } from "@/lib/search/follow-up";
+import { RECORD_PARAMS } from "@/lib/residents/sentence-words";
 import { formatDate } from "@/lib/format";
 import { recordName } from "@/lib/residents/record-filters";
 import { recordTag } from "@/lib/residents/record-tags";
@@ -87,21 +89,37 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   // #onebx t4: a sentence only sets the filters below, by redirecting to their address; a plain name, ID or chip is
   // searched as it is. `said` keeps what was asked, so what was not understood stays said.
   const said = typeof searchParams.said === "string" ? searchParams.said.trim().slice(0, 200) : "";
-  const asking = q && !chipQuery ? q.slice(0, 200) : said;
-  const read = asking ? await readSentence(supabase, asking) : null;
-  if (q && !chipQuery && read?.sentence) {
-    const f = read.filters;
+  // #onebx t9: "start again" empties the list's filters; a sentence typed over a filtered list (next=1) narrows it.
+  if (isStartAgain(q)) redirect("/residents");
+  const prev = typeof searchParams.prev === "string" ? searchParams.prev.trim() : "";
+  const next = searchParams.next === "1";
+  // With said= and no next=, q is the name search a follow-up kept, not something newly typed.
+  const typed = chipQuery || q === prev || (said && !next) ? "" : q.slice(0, 200);
+  const follow = next && !!typed;
+  const asking = typed || said;
+  const read = asking ? await readSentence(supabase, asking, follow || asking === said) : null;
+  if (typed && read?.sentence) {
+    let f: PlaceSet = { ...read.filters, records: read.records };
+    if (follow) {
+      const now = await resolveListView(supabase, { ...searchParams, q: prev });
+      const kept = Object.fromEntries(RECORD_PARAMS.flatMap((k) => (typeof searchParams[k] === "string" ? [[k, searchParams[k]]] : [])));
+      f = mergeResidents(
+        { zones: now.zoneIds, enclosure: now.enclosureId, status: now.status?.toLowerCase() ?? "", unallocated: now.unallocated, all: now.showAll, noChip: now.noChip, records: kept },
+        f,
+        read.zoneOf,
+      );
+    }
     const asked = buildHref(parseSort(searchParams), {
       zones: f.zones,
-      q: "",
+      q: follow ? prev : "",
       enclosure: f.enclosure,
       all: f.all,
       noChip: f.noChip,
       status: STATUS_CHIPS.find((s) => s.toLowerCase() === f.status) ?? null,
       unallocated: f.unallocated,
-      records: read.records,
+      records: f.records,
     });
-    redirect(`${asked}${asked.includes("?") ? "&" : "?"}said=${encodeURIComponent(asking)}`);
+    redirect(`${asked}${asked.includes("?") ? "&" : "?"}said=${encodeURIComponent(typed)}`);
   }
 
   const page = parsePage(searchParams.page);
@@ -223,10 +241,12 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
   // What is on inside the Advanced filters bar; the search box is always in sight, so it does not count.
   const activeFilters = zoneIds.length + view.records.length + [unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
   // Remounts the fields after a chip or Clear, which navigate on the client, instead of leaving their old values.
-  const formKey = `${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}|${JSON.stringify(records)}`;
+  const formKey = `${said}|${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}|${JSON.stringify(records)}`;
+  const narrowing = Boolean(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status || view.records.length > 0 || said);
   // The same filters as tags, in sight while the bar is folded; each link takes that one off.
   const zoneName = new Map(physicalZones.map((z) => [z.id, placeName(locale, z.name, labelIn(z.labels, "name", locale))]));
   const tags = [
+    ...(q && !chipQuery && (said || activeFilters > 0) ? [{ key: "q", label: `“${q}”`, href: build(sort, { zones: zoneIds, q: "", enclosure: enclosureId, all: showAll, noChip, status, unallocated }) }] : []),
     ...zoneIds.map((id) => ({ key: id, label: id === OFFSITE ? t.enclosures.offsiteChip : (zoneName.get(id) ?? id), href: hrefFor(toggleZone(zoneIds, id)) })),
     ...(unallocated ? [{ key: "unallocated", label: t.residents.list.unallocatedFilter, href: hrefFor(zoneIds, false) }] : []),
     ...(enclosureId
@@ -368,6 +388,8 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         {Object.entries({ ...records, ...sortParams(sort) }).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
+        {narrowing && <input type="hidden" name="next" value="1" />}
+        {narrowing && q && <input type="hidden" name="prev" value={q} />}
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1 md:max-w-md">
           <label htmlFor="q" className="text-sm font-medium text-muted">
             {t.residents.list.search}
@@ -376,7 +398,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
             id="q"
             name="q"
             defaultValue={q}
-            placeholder={t.residents.list.searchPlaceholder}
+            placeholder={narrowing ? t.residents.list.followHint : t.residents.list.searchPlaceholder}
             className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
           />
           <FocusSearch inputId="q" />
@@ -384,7 +406,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.filter}>
           {t.residents.list.filter}
         </ActionButton>
-        {(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status || view.records.length > 0 || said) && (
+        {narrowing && (
           <Link href="/residents" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
             {t.residents.list.clear}
           </Link>
