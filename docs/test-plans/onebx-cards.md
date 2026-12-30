@@ -11,10 +11,10 @@
 | Backlog item | `docs/backlog.md` → `#onebx` t13 |
 | Branch / worktree | `claude/onebx-cards` @ `C:\Development\Animal_Shelter_onebx-cards` |
 | Dev server | `http://localhost:3002` |
-| PR | to be opened |
+| PR | https://github.com/lutanbennett/Animal_Shelter_App/pull/2973 |
 | Tested by / date | Claude, 2026-12-30 |
 | Carries a migration? | yes / no |
-| Tested at SHA | aad7b009c |
+| Tested at SHA | de1d4a6bb |
 
 ## 1. Scope and risk
 
