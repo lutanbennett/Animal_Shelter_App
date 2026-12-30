@@ -92,14 +92,14 @@ export function MicrochipLine({
   number,
   implantedOn,
   canEdit,
-  nudge,
+  quiet,
 }: {
   residentId: string;
   number: string | null;
   implantedOn: string | null;
   canEdit: boolean;
-  /** Shown instead of "not recorded" when there is no chip, e.g. the ready-for-adoption nudge. */
-  nudge?: string | null;
+  /** The resident hub: the number alone, with no implant date and no "not recorded" line. */
+  quiet?: boolean;
 }) {
   const { t, locale } = useI18n();
   const h = t.residents.hub;
@@ -123,11 +123,9 @@ export function MicrochipLine({
       {number ? (
         <>
           {h.microchip}: <span className="font-mono text-foreground">{number}</span>
-          {implantedOn && ` · ${h.microchipImplanted(formatDate(implantedOn, locale))}`}
+          {!quiet && implantedOn && ` · ${h.microchipImplanted(formatDate(implantedOn, locale))}`}
         </>
-      ) : nudge ? (
-        <span className="text-xs text-warning">{nudge}</span>
-      ) : (
+      ) : quiet ? null : (
         <span>{h.chipForm.noChip}</span>
       )}
       {canEdit && (

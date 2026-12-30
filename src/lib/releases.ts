@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The top of an animal's page is simpler: one Share button, one date (Since, when the animal arrived) and \"Size not set\" on its own. The microchip is recorded in Edit resident details, and the page shows the number when there is one.", cards: ["view_residents"] },
   { text: "System status now starts with one line saying whether anything needs attention, then a card for each area (Drive links, Files held, Google connection and the Assistant log) with its current figure.", admin: true },
   { text: "The search box on Residents now also takes a sentence in English or Thai, such as \"show me all residents in the middle zone\" or \"residents with no microchip\", and sets the filters for you. Part of a zone's name is enough, here and on the Files page.", cards: ["view_residents"] },
   { text: "A recurring job done before its day can now be recorded: press Done early on its next date on My tasks.", cards: ["my_tasks"] },

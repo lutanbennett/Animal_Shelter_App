@@ -210,7 +210,7 @@ export default async function ResidentPage(
     currentState?.current_status === "Hospitalised"
       ? currentState.active_hospital_previous_enclosure
       : null;
-  const [carerResult, previousEnclosureResult, translations, tagOrigin, shareOrigin] = await Promise.all([
+  const [carerResult, previousEnclosureResult, translations, shareOrigin] = await Promise.all([
     carerId
       ? supabase
           .from(contactRelation(perms))
@@ -356,7 +356,6 @@ export default async function ResidentPage(
       canManageTranslations={can(perms, "translations.manage")}
       canSetMicrochip={can(perms, "resident.microchip")}
       translations={Array.from(translations.values())}
-      currentPlacementSince={currentPlacementResult.data?.[0]?.start_date ?? null}
       carerName={carerResult?.data?.[0]?.name ?? null}
       hospitalPreviousEnclosureName={
         previousEnclosureResult?.data?.[0]
@@ -399,7 +398,6 @@ export default async function ResidentPage(
       noteTags={ownNoteTags}
       mentionedIn={<MentionedIn mentions={mentions} />}
       now={new Date().toISOString()}
-      tagOrigin={tagOrigin}
       shareOrigin={shareOrigin}
     />
     </>

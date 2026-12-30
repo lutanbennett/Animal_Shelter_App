@@ -296,7 +296,6 @@ export const residents2Fns: Record<string, (...a: never[]) => string> = {
   "residents.hub.dietsActive": (n: number) => `${n} ປັດຈຸບັນ`,
   "residents.hub.passed": (date: string) => `ຕາຍ ${date}`,
   "residents.hub.since": (date: string) => `ຕັ້ງແຕ່ ${date}`,
-  "residents.hub.intake": (date: string) => `ຮັບເຂົ້າ ${date}`,
   "residents.hub.immunizationsMissing": (n: number) => `ຂາດ ${n}`,
   "residents.hub.immunizationsRecorded": (n: number) => `ບັນທຶກແລ້ວ ${n}`,
   "residents.hub.vetOverdue": (n: number) => `ເກີນກຳນົດ ${n}`,
