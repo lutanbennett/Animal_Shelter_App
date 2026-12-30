@@ -1,5 +1,4 @@
 import Link from "@/components/Link";
-import { LinkPending } from "@/components/LinkPending";
 import { Lock } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { formatCount } from "@/lib/format-count";
@@ -37,7 +36,6 @@ export function ReviewTile({ name, parts, r, quiet = false }: { name: string; pa
                   <span className="text-sm text-foreground"><span className="text-2xl font-semibold">{formatCount(n)}</span> {r.waiting}</span>
                 )}
                 {!p.open && p.href !== null && <Lock aria-hidden="true" className="h-4 w-4 text-muted" />}
-                {p.open && p.href && <LinkPending />}
               </span>
             </>
           );

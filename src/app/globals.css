@@ -650,3 +650,31 @@ body {
     transform: none;
   }
 }
+
+/* A pressed link (#prsfb, src/components/LinkPending.tsx): highlighted at once, with a spinner in its top right
+   corner that takes no room, so nothing moves. In the base layer so a link's own position utility wins. A card whose
+   link is stretched over it (`after:inset-0`) is left unpositioned, so the card is what lights up and holds the spinner. */
+@layer base {
+  a:not([class*="after:inset-0"]):has(> [data-link-pending]) {
+    position: relative;
+  }
+}
+[data-link-pending] {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  display: flex;
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--primary);
+  padding: 1px;
+  pointer-events: none;
+}
+[data-link-pending][data-sentence] {
+  display: none;
+}
+a:not([class*="after:inset-0"]):has(> [data-link-pending]),
+a[class*="after:inset-0"]:has(> [data-link-pending])::after {
+  box-shadow: inset 0 0 0 2px var(--primary);
+  background-image: linear-gradient(color-mix(in srgb, var(--primary) 14%, transparent), color-mix(in srgb, var(--primary) 14%, transparent));
+}
