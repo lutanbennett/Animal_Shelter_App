@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "On an iPad or a computer, every button on the menu pages (Money, Residents, Settings and the rest) is now the same size.",
   { text: "System status now lists each Admin with a switch, Gets system alerts by email. Turning someone off stops the alert and test mails to them and nothing else; the platform console has the same switch for product administrators.", admin: true },
   { text: "On All bills you can now type a question such as \"fuel bills between 1 Oct and 31 Dec\", in English or Thai. The list shows what it understood, each part can be removed, and it says what it could not read. No AI is used.", cards: ["bills"] },
   { text: "The nightly check for files missing from Google Drive now works through them in small parts, so it finishes and shows its result however many files there are.", cards: ["drive_links"] },

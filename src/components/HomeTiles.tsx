@@ -9,7 +9,7 @@ import type { HomeTile } from "@/lib/home/tiles";
  */
 export function HomeTiles({ tiles }: { tiles: HomeTile[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {tiles.map(({ href, label, icon: Icon, badge }, i) => (
         <li key={`${href}-${i}`} className="min-w-0">
           <Link
