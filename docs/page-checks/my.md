@@ -13,7 +13,7 @@ Login for sizing: cards `my_tasks` + `do_maintenance` on dev, with made-up recur
 ## Card gating
 | Control | Activity its action asks | Drawn for a read-only card? |
 |---|---|---|
-| Add a note, Skip, Done | `record_recurring_job()` (own or any; `recurring.do_own` / `recurring.do_any`) | shown only for jobs on the login's own list (the loader); see note |
+| Add a note, Skip, Done | `record_recurring_job()` (own or any; `recurring.do_own` / `recurring.do_any`) | no (gated in this PR; before, drawn for any app login with a job) |
 | Undo (Done today, recurring) | `recurring.do_own` or `recurring.do_any` | no |
 | Status pills | `maintenance.progress` | no |
 | Undo (Done today, maintenance) | `maintenance.progress` | no |

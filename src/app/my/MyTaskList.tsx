@@ -254,6 +254,7 @@ export function MyTaskList({
               section={section}
               today={today}
               canManage={canManage}
+              canRecordRecurring={canRecordRecurring}
               onStatus={changeStatus}
               onRecord={record}
             />
@@ -313,12 +314,14 @@ function Section({
   section,
   today,
   canManage,
+  canRecordRecurring,
   onStatus,
   onRecord,
 }: {
   section: MyTaskSection;
   today: string;
   canManage: boolean;
+  canRecordRecurring: boolean;
   onStatus: (task: MyTask, status: MaintenanceStatus) => void;
   onRecord: (task: MyTask, outcome: Outcome, note: string | null) => void;
 }) {
@@ -390,6 +393,7 @@ function Section({
                     task={task}
                     today={today}
                     edge={BUCKET_TONE[bucket].edge}
+                    canRecordRecurring={canRecordRecurring}
                     onStatus={onStatus}
                     onRecord={onRecord}
                   />
@@ -407,12 +411,14 @@ function TaskRow({
   task,
   today,
   edge,
+  canRecordRecurring,
   onStatus,
   onRecord,
 }: {
   task: MyTask;
   today: string;
   edge: string;
+  canRecordRecurring: boolean;
   onStatus: (task: MyTask, status: MaintenanceStatus) => void;
   onRecord: (task: MyTask, outcome: Outcome, note: string | null) => void;
 }) {
@@ -501,7 +507,7 @@ function TaskRow({
         </div>
       )}
 
-      {task.action?.kind === "recurringOutcome" && (
+      {task.action?.kind === "recurringOutcome" && canRecordRecurring && (
         <RecurringButtons task={task} canMarkDone={task.action.canMarkDone} onRecord={onRecord} />
       )}
     </div>
