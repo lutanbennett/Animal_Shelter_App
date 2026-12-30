@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "System status now starts with one line saying whether anything needs attention, then a card for each area (Drive links, Files held, Google connection and the Assistant log) with its current figure.", admin: true },
   { text: "On the CooperJaidee console, a new Shelter status button shows every shelter side by side: what is waiting, storage, account, people and system. The graphs, health checks and alerts have moved there from the console home, and each shelter's card now shows how full its storage is.", admin: true },
   "Whatever you press that opens another page (the menu, buttons, back links and cards) now lights up at once and shows a small spinner until the page arrives.",
   { text: "The Files page has a new box, Ask for files: type what you want in English or Thai, such as \"profile pictures in Zone 1\", and it sets the filters for you. On All bills, \"from last month\" now means last month only.", cards: ["browse_files", "bills"] },

@@ -6,7 +6,9 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { getT } from "@/lib/i18n/get-t";
 import { getWaitingAccessRequests } from "@/lib/status/access-requests";
 import { loadCalendarChanges } from "@/lib/status/calendar-changes";
-import { runCheck } from "@/lib/status/run";
+import { Areas } from "./areas";
+import { unassignedPhotosCheck } from "./checks";
+import { Summary } from "./summary";
 
 import { Health, Tile } from "./health-tiles";
 import { Alerts } from "./alert-tile";
@@ -15,13 +17,10 @@ import { saveAdminAlertMail } from "./actions";
 import { adminAlertPeople } from "@/lib/google/shelter-drive-tokens";
 import { WaitingTrend } from "./WaitingTrend";
 import { USAGE_PERIODS, getUsageReport, parsePeriod, type UsagePeriod } from "@/lib/status/usage";
-import { createClient } from "@/lib/supabase/server";
-import { countStalePending } from "@/lib/photos/pending";
 import { CheckNowButton } from "./CheckNowButton";
 import { requireAdminUser } from "@/lib/auth/require-admin";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
-import { canOpen, routeFor } from "@/lib/permissions/routes";
 
 type T = Awaited<ReturnType<typeof getT>>["t"];
 type Locale = Awaited<ReturnType<typeof getT>>["locale"];
@@ -58,21 +57,26 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         <CheckNowButton />
       </div>
 
-      {/* #onelk: the one link to these pages (their hub tiles are off for whoever opens this page). Each is drawn by its own page's rule. */}
-      <nav aria-label={s.title} className="flex flex-wrap gap-2">
-        {["/management/drive-links", "/admin/held-files", "/admin/google-connection", "/admin/assistant"].map((path) => {
-          const route = routeFor(path);
-          if (!route || !canOpen(perms, route)) return null;
-          return (
-            <Link key={path} href={path} className="inline-flex min-h-11 items-center gap-2 rounded border border-border bg-surface px-3 py-1 text-sm font-medium text-primary hover:bg-surface-hover md:min-h-0">
-              <route.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
-              {route.label(t)}
-            </Link>
-          );
-        })}
-      </nav>
+      <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
+        <Summary t={t} shelterId={shelterId} shelterKey={shelterKey} />
+      </Suspense>
 
+      {/* #onelk: these cards are the one link to those pages (their hub tiles are off for whoever opens this page). */}
       <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{s.areasHeading}</h2>
+        <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
+          <Areas t={t} locale={locale} perms={perms} />
+        </Suspense>
+      </section>
+
+      <section id="health" className="flex scroll-mt-4 flex-col gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{s.healthHeading}</h2>
+        <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
+          <Health t={t} locale={locale} canVisits={canVisits} audience="shelter" shelterKey={shelterKey} />
+        </Suspense>
+      </section>
+
+      <section id="access-requests" className="flex scroll-mt-4 flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{s.accessRequests.heading}</h2>
         <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
           <AccessRequests t={t} locale={locale} />
@@ -86,7 +90,7 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         </Suspense>
       </section>
 
-      <section className="flex flex-col gap-3">
+      <section id="unassigned-photos" className="flex scroll-mt-4 flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{s.unassignedPhotos.heading}</h2>
         <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
           <UnassignedPhotos t={t} locale={locale} canApprove={canApprove} />
@@ -100,14 +104,7 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         </Suspense>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-foreground">{s.healthHeading}</h2>
-        <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
-          <Health t={t} locale={locale} canVisits={canVisits} audience="shelter" shelterKey={shelterKey} />
-        </Suspense>
-      </section>
-
-      <section className="flex flex-col gap-3">
+      <section id="alerts" className="flex scroll-mt-4 flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{s.alerts.heading}</h2>
         <Suspense fallback={<p className="text-sm text-muted">{s.checking}</p>}>
           <Alerts t={t} locale={locale} audience={{ kind: "shelter", shelterId, shelterKey }} />
@@ -210,12 +207,7 @@ async function AccessRequests({ t, locale }: { t: T; locale: Locale }) {
  * while any wait: it needs a person, nothing is broken. Not part of the health report, so no alert mail.
  */
 async function UnassignedPhotos({ t, locale, canApprove = false }: { t: T; locale: Locale; canApprove?: boolean }) {
-  const supabase = await createClient();
-  const r = await runCheck(async () => {
-    const stale = await countStalePending(supabase);
-    if (stale.error) return { state: "fail" as const, error: stale.error };
-    return { state: stale.count > 0 ? ("warn" as const) : ("ok" as const), facts: stale };
-  }, 5_000);
+  const r = await unassignedPhotosCheck();
   const a = t.admin.status.unassignedPhotos;
   const f = r.facts;
   return (

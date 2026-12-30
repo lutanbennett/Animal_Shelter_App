@@ -3095,6 +3095,19 @@ const en = {
       checkedAt: (v: { time: string | number }) =>
         `Checked ${v.time}`,
       states: { ok: "OK", warn: "Look at this", fail: "Not working", off: "Not in use" },
+      areasHeading: "Areas",
+      summary: {
+        clear: "Everything checked is working. Nothing needs attention.",
+        attention: (v: { count: number }) => (v.count === 1 ? "1 thing needs attention:" : `${v.count} things need attention:`),
+      },
+      areas: {
+        open: (v: { name: string }) => `Open ${v.name}`,
+        held: (v: { count: number }) => (v.count === 0 ? "Nothing is waiting for Google Drive." : `${v.count} file${v.count === 1 ? "" : "s"} waiting for Google Drive.`),
+        heldUnread: "The held files could not be counted.",
+        calendar: { ok: "The calendar is working.", warn: "Visits are waiting to reach the calendar.", fail: "The calendar is not working.", off: "The calendar is not in use." },
+        assistant: (v: { count: number; days: number }) => `${v.count} request${v.count === 1 ? "" : "s"} it could not help with in the last ${v.days} days.`,
+        assistantUnread: "The assistant log could not be counted.",
+      },
       healthHeading: "Health",
       usageHeading: "Usage",
       periodLabel: "Period",
@@ -3266,7 +3279,6 @@ const en = {
           dead: (v: { count: number; date: string }) => `Missing files in Drive: ${v.count}, checked ${v.date}.`,
           deadNotChecked: "Missing files in Drive: not checked yet.",
           deadUnread: "The missing-file check could not be read.",
-          deadOpen: "Drive links",
           notCounted: "Not a full count yet: only files uploaded since sizes started being recorded are included.",
           drift: "Each night the Drive folder is read and this figure is put right, so files added or removed outside the app are included.",
           nearAllocation: "Close to the allocation. Uploads carry on as normal; talk to us about more space or archiving.",
