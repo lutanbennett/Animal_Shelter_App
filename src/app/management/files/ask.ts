@@ -16,7 +16,7 @@ export async function fileNames(supabase: Supabase): Promise<Named[]> {
     allRows<{ id: string; name: string | null; thai_name: string | null }>((from, to) => supabase.from("residents").select("id, name, thai_name").order("id").range(from, to)),
   ]);
   return [
-    ...zones.map((z) => ({ kind: "zone", id: z.id, names: words(z.name, ...Object.values(z.labels?.name ?? {})) })),
+    ...zones.map((z) => ({ kind: "zone", id: z.id, names: words(z.name, ...Object.values(z.labels?.name ?? {})), part: ["zone", "โซน"] })),
     ...residents.map((r) => ({ kind: "animal", id: r.id, names: words(r.name, r.thai_name) })),
   ];
 }

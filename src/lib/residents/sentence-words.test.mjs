@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readResidentsWords, residentsFilters } from "./sentence-words.ts";
+
+const zone = (id, ...names) => ({ kind: "zone", id, names, word: true, part: ["zone", "โซน"] });
+const named = [
+  zone("mid", "Middle Zone - Green", "โซนกลาง"),
+  zone("fw", "Front Zone - White"),
+  zone("fb", "Front Zone - Blue"),
+  { kind: "enclosure", id: "e1", names: ["Puppy 1"], word: true, part: ["enclosure", "คอก"] },
+];
+const inZone = new Map([["e1", "fw"]]);
+const read = (text) => readResidentsWords(text, { today: "2026-12-30", named });
+const is = (text, want, unread = []) =>
+  test(text, () => {
+    const got = read(text);
+    assert.equal(got.sentence, true, "read as a sentence");
+    const filters = residentsFilters(got, inZone);
+    delete filters.clash;
+    const on = Object.fromEntries(Object.entries(filters).filter(([, v]) => (Array.isArray(v) ? v.length : v)));
+    assert.deepEqual(on, want);
+    assert.deepEqual(got.unread, unread);
+  });
+
+is("show me all residents in the middle zone", { zones: ["mid"] });
+is("middle zone", { zones: ["mid"] });
+is("Middle Zone - Green", { zones: ["mid"] });
+is("residents in zone middle", { zones: ["mid"] });
+is("front zone", { zones: ["fw", "fb"] });
+is("show residents in front zone white", { zones: ["fw"] });
+is("middle zone and front zone blue", { zones: ["mid", "fb"] });
+is("แสดงสัตว์ในโซนกลาง", { zones: ["mid"] });
+is("residents with no microchip", { noChip: true });
+is("show residents without a microchip in the middle zone", { zones: ["mid"], noChip: true });
+is("สัตว์ที่ไม่มีไมโครชิป", { noChip: true });
+is("show adopted residents", { status: "adopted" });
+is("adopted", { status: "adopted" });
+is("สัตว์ที่เสียชีวิตแล้ว", { status: "deceased" });
+is("show all residents including deceased", { all: true });
+is("residents in puppy 1", { enclosure: "e1" });
+is("residents in enclosure puppy 1", { enclosure: "e1" });
+is("off-site residents", { zones: ["offsite"] });
+is("show residents not adopted", {}, ["not adopted"]);
+is("show all dogs in the middle zone", { zones: ["mid"] }, ["dogs"]);
+is("show residents from last month", {}, ["last month"]);
+is("show all residents", {});
+
+test("a status beside a zone is said, not applied", () => {
+  const { status, clash } = residentsFilters(read("adopted residents in the middle zone"), inZone);
+  assert.equal(status, "");
+  assert.deepEqual(clash, [{ kind: "status", id: "adopted" }]);
+});
+test("an enclosure outside the zone asked for is said", () => {
+  const { enclosure, clash } = residentsFilters(read("residents in puppy 1 in the middle zone"), inZone);
+  assert.equal(enclosure, "");
+  assert.deepEqual(clash, [{ kind: "enclosure", id: "e1" }]);
+});
+for (const plain of ["Lucky", "R-0042", "Big Lucky", "แพนด้า บราวน์"])
+  test(`searched directly: ${plain}`, () => assert.equal(read(plain).sentence, false));
