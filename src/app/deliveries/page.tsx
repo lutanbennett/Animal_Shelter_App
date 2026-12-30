@@ -1,3 +1,4 @@
+import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
@@ -162,6 +163,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{d.title}</h1>
         <p className="hidden text-sm text-muted md:block">{d.subtitle}</p>
+        <StockBuyingLink perms={perms} t={t} />
         {canUseBills(perms) && (
           <Link
             href="/bills"

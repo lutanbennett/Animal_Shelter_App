@@ -1,3 +1,4 @@
+import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import Link from "@/components/Link";
 import { allRowsResult } from "@/lib/bills/export";
 import { Truck } from "lucide-react";
@@ -500,6 +501,7 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{u.title}</h1>
         <p className="text-sm text-muted">{u.subtitle}</p>
+        <StockBuyingLink perms={perms} t={t} />
       </div>
 
       <div role="note" className="rounded border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
