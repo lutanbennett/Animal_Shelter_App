@@ -3860,8 +3860,8 @@
   {
    "id": "t5",
    "text": "Turn the supplier page into a hub: what has been spent, bills owed, the latest deliveries, and clinic visits if it is a vet",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "done": "2026-12-30"
   },
   {
    "id": "t6",

@@ -12,22 +12,28 @@ import { requirePermission } from "@/lib/permissions/require";
 import { SHELTER_FRIEND_COLUMNS, type ShelterFriend } from "@/lib/shelter-friends/friends";
 import { SUPPLIER_COLUMNS, type Supplier } from "@/lib/suppliers/suppliers";
 import { FriendTag } from "@/components/FriendTag";
+import { HubParts } from "./HubParts";
+import { supplierDeliveries, supplierOwed, supplierSpend, supplierVisits } from "./hub-data";
 
 /**
  * A supplier's own page (0338): the link the translation queue and the Suppliers list use. Read opens it
  * (suppliers.directory at read). Archive and Restore are drawn only when the login holds suppliers.directory at edit, the
  * activity archiveSupplier and restoreSupplier ask; the Shelter Friend tag opens the profile only with friends.manage, the one that
  * page asks. Editing the details is on the list (Management → Suppliers), which asks edit.
+ *
+ * It is also the supplier's hub (#mrhub t5). Each part asks the activity its source page asks and nothing is loaded for a
+ * part the login cannot open: spend reports.expenses (Expenses), bills owed bills.reimburse (/bills/owed), deliveries
+ * stock.delivery (/deliveries), and for a vet clinic visits clinics.list (/clinics/<id>).
  */
 export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) {
   const { id } = await props.params;
   const { supabase, perms } = await requirePermission("suppliers.directory", "read");
-  const { t, locale } = await getT();
+  const { t, locale, region } = await getT();
   const s = t.management.suppliers;
   const a = t.contacts.archive;
 
   const [supplierResult, friendResult] = await Promise.all([
-    supabase.from("suppliers").select(SUPPLIER_COLUMNS).eq("id", id).limit(1).returns<Supplier[]>(),
+    supabase.from("suppliers").select(`${SUPPLIER_COLUMNS}, is_vet`).eq("id", id).limit(1).returns<(Supplier & { is_vet: boolean })[]>(),
     // Its Shelter Friend profile, if any (0336); friends.view or friends.manage reads it (0155).
     supabase.from("shelter_friends").select(SHELTER_FRIEND_COLUMNS).eq("supplier_id", id).limit(1).returns<ShelterFriend[]>(),
   ]);
@@ -43,6 +49,15 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
   const canEdit = can(perms, "suppliers.directory", "edit");
   const canManageFriend = can(perms, "friends.manage");
   const intro = canEdit ? s.pageIntroEdit : s.pageIntro;
+
+  // /clinics/<id> opens only for a vet (is_vet).
+  const showVisits = supplier.is_vet && can(perms, "clinics.list", "read");
+  const [spend, owed, deliveries, visits] = await Promise.all([
+    can(perms, "reports.expenses", "read") ? supplierSpend(supabase, id) : null,
+    can(perms, "bills.reimburse") ? supplierOwed(supabase, supplier.name) : null,
+    can(perms, "stock.delivery") ? supplierDeliveries(supabase, id, locale) : null,
+    showVisits ? supplierVisits(supabase, id) : null,
+  ]);
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -80,6 +95,20 @@ export default async function SupplierPage(props: PageProps<"/suppliers/[id]">) 
           <p className="whitespace-pre-line text-foreground">{supplier.notes}</p>
         </div>
       )}
+
+      <HubParts
+        t={t}
+        locale={locale}
+        currency={region.currencyCode}
+        supplierId={id}
+        spend={spend}
+        owed={owed}
+        deliveries={deliveries}
+        visits={visits}
+        canBills={can(perms, "bills.all")}
+        canClinic={showVisits}
+        canOpenVisits={can(perms, "medical.visits", "read")}
+      />
 
       {canEdit && (
         <div>
