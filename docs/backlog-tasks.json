@@ -3887,5 +3887,29 @@
    "blockedBy": "onelk.t4",
    "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
   }
+ ],
+ "omail": [
+  {
+   "id": "t1",
+   "text": "Send everything through Resend from one shared piece of code, with the shelter's name as the sender: release notes, trial notices, system alerts and merch supplier emails join the sign-in and invitation emails already there. Done when a real one of each kind arrives from the test system",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "The free plan holds one domain, cooperjaidee.org, which the sign-in emails already send from. Incoming mail counts towards Resend's limits only if it is received there, and it is not."
+  },
+  {
+   "id": "t2",
+   "text": "Show on System status how many emails went out today, with a warning before the limit of 100",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "omail.t1",
+   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account."
+  },
+  {
+   "id": "t3",
+   "text": "After a release proves it, remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "omail.t2"
+  }
  ]
 }
