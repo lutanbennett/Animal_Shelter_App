@@ -900,8 +900,21 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "settings", at: 2, group: (t) => t.admin.landing.groups.facility, description: (t) => t.admin.landing.tiles.facilityMap, phoneNote: true }],
   },
   {
+    // Medical settings (#mrhub t6): the three medical type lists, with adding and editing, on one page. All three pages ask reference.types.
+    path: "/admin/medical-settings",
+    activity: "reference.types",
+    icon: Stethoscope,
+    label: (t) => t.nav.medicalSettings,
+    device: "any",
+    menu: false,
+    newSince: "2026-12-30",
+    hub: { hub: "residents", at: 2, sub: "medical" },
+    tiles: [{ section: "settings", at: 3, group: (t) => t.admin.landing.groups.medical, description: (t) => t.medicalSettings.subtitle }],
+  },
+  {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/immunization-types/new",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.immunizations,
     label: (t) => t.nav.immunizationTypesNew,
@@ -911,17 +924,18 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/immunization-types",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.immunizations,
     label: (t) => t.nav.immunizationTypes,
     device: "any",
     menu: false,
     hub: { hub: "residents", at: 2, sub: "medical" },
-    tiles: [{ section: "settings", at: 3, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.immunizationTypes, phoneNote: true }],
   },
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/procedure-types/new",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.procedures,
     label: (t) => t.nav.procedureTypesNew,
@@ -931,17 +945,18 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/procedure-types",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.procedures,
     label: (t) => t.nav.procedureTypes,
     device: "any",
     menu: false,
     hub: { hub: "residents", at: 3, sub: "medical" },
-    tiles: [{ section: "settings", at: 4, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.procedureTypes }],
   },
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/blood-test-types/new",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS["blood-tests"],
     label: (t) => t.nav.bloodTestTypesNew,
@@ -951,13 +966,13 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/blood-test-types",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS["blood-tests"],
     label: (t) => t.nav.bloodTestTypes,
     device: "any",
     menu: false,
     hub: { hub: "residents", at: 4, sub: "medical" },
-    tiles: [{ section: "settings", at: 5, group: (t) => t.admin.landing.groups.medical, description: (t) => t.admin.landing.tiles.bloodTestTypes }],
   },
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
