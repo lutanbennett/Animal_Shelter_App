@@ -3756,15 +3756,13 @@
   {
    "id": "t1",
    "text": "Put What is waiting in the left menu, under My tasks, and take its tile off The shelter page",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-30"
   },
   {
    "id": "t2",
    "text": "Take these tiles off the menu pages for anyone who can open What is waiting: Awaiting a document, Documents not yet filed, photos and public text to approve, Updates from the website, Files held. Each list must still open from What is waiting, even when it is empty",
    "state": "buildable",
-   "since": "2026-12-30",
-   "blockedBy": "onelk.t1"
+   "since": "2026-12-30"
   },
   {
    "id": "t3",
@@ -3777,8 +3775,7 @@
   {
    "id": "t4",
    "text": "Make System status the one link for dead Drive links, Files held, Google connection and the assistant log: link to each from that page, and take their tiles off The shelter page for anyone who can open System status",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-30"
   }
  ],
  "prsfb": [
@@ -3892,7 +3889,6 @@
    "text": "Give System status its hub layout: health at the top, then each area with its state",
    "state": "buildable",
    "since": "2026-12-30",
-   "blockedBy": "onelk.t4",
    "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
   }
  ],

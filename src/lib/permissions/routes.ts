@@ -108,8 +108,13 @@ export type RouteEntry = {
    * Registering the page for the menu must not change who may do such a job (src/lib/recurring-jobs/eligibility.ts).
    */
   jobForAnyone?: true;
-  /** A fixed sidebar link outside the subject headings: "lead" among the daily links, "footer" pinned at the bottom. Layout only. */
-  sidebar?: "lead" | "footer";
+  /** A fixed sidebar link outside the subject headings: "tasks" directly under My tasks, "lead" among the daily links, "footer" pinned at the bottom. Layout only. */
+  sidebar?: "tasks" | "lead" | "footer";
+  /**
+   * A page that links to this one (#onelk): a login that opens it gets no hub tile for this page, and a login that cannot keeps
+   * the tile. Layout only; this page's own guard is unchanged.
+   */
+  replacedBy?: string;
   /**
    * No card carries a home tile for this page, so the section's menu entry is its only way in even when it is the section's one
    * page (see offersSection). /awaiting-documents (#nodoc t47).
@@ -707,6 +712,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // What the nightly check found dead in Drive (0555, #dlnkc). Card drive_links.
     path: "/management/drive-links",
+    replacedBy: "/admin/status",
     activity: "files.dead_links",
     level: "read",
     icon: FileText,
@@ -996,7 +1002,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: true,
     section: "operations",
-    hub: { hub: "shelter", at: 0 },
+    sidebar: "tasks",
     tiles: [{ section: "operations", at: 10, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.review }],
   },
   {
@@ -1185,6 +1191,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/held-files",
+    replacedBy: "/admin/status",
     adminOnly: true,
     icon: FolderClock,
     label: (t) => t.nav.heldFiles,
@@ -1195,6 +1202,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/google-connection",
+    replacedBy: "/admin/status",
     adminOnly: true,
     icon: Plug,
     label: (t) => t.nav.googleConnection,
@@ -1236,6 +1244,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/assistant",
+    replacedBy: "/admin/status",
     adminOnly: true,
     icon: ScrollText,
     label: (t) => t.nav.assistantLog,

@@ -67,6 +67,8 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "What is waiting is now in the left menu, under My tasks, instead of a tile on The shelter page.", cards: ["review_hub"] },
+  { text: "System status now links to Drive links, Files held for Google Drive, Google connection and the Assistant log, and their tiles have left The shelter page.", admin: true },
   "What is waiting is easier to read: queues with nothing in them are gathered into one box, big numbers have commas, a pressed line shows a spinner, and a counting error is said once at the top instead of on every line.",
   "On an animal's edit page, the pictures for choosing a profile photo now open in a popup when you press Change picture, so the rest of the form is in view straight away.",
   "The Request access page now says what to do without a Google account: email the shelter, whose address is easier to tap.",

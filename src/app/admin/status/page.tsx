@@ -21,6 +21,7 @@ import { CheckNowButton } from "./CheckNowButton";
 import { requireAdminUser } from "@/lib/auth/require-admin";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
+import { canOpen, routeFor } from "@/lib/permissions/routes";
 
 type T = Awaited<ReturnType<typeof getT>>["t"];
 type Locale = Awaited<ReturnType<typeof getT>>["locale"];
@@ -56,6 +57,20 @@ export default async function SystemStatusPage(props: PageProps<"/admin/status">
         </div>
         <CheckNowButton />
       </div>
+
+      {/* #onelk: the one link to these pages (their hub tiles are off for whoever opens this page). Each is drawn by its own page's rule. */}
+      <nav aria-label={s.title} className="flex flex-wrap gap-2">
+        {["/management/drive-links", "/admin/held-files", "/admin/google-connection", "/admin/assistant"].map((path) => {
+          const route = routeFor(path);
+          if (!route || !canOpen(perms, route)) return null;
+          return (
+            <Link key={path} href={path} className="inline-flex min-h-11 items-center gap-2 rounded border border-border bg-surface px-3 py-1 text-sm font-medium text-primary hover:bg-surface-hover md:min-h-0">
+              <route.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+              {route.label(t)}
+            </Link>
+          );
+        })}
+      </nav>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-foreground">{s.accessRequests.heading}</h2>
