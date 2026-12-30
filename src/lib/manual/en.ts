@@ -2129,6 +2129,7 @@ const manual: Manual = {
           intro:
             "With the Medicine forecast card you can read the Medication stock page and its forecast, and change nothing. The steps below are for a login that can change it.",
           steps: [
+            "The Stock and buying page, under Place and things, shows what is running low, the last count, the latest deliveries and what to buy. It shows only the parts your cards allow.",
             "The Medicines and food page puts medicines and foods on one screen: what needs ordering, how much is left and how long it lasts, which animals are on each, and the expected cost. Tap a name for its own page. It shows only the parts your cards allow.",
             "Medications live on two pages. the Medications page is the list itself, changed by a login whose cards include the setup lists: names, units, merging duplicates, and the units each one is bought and counted in. the Medication stock page is what changes day to day: how much is in the cupboard, the price, when to reorder, the label photo and the forecast. Each page has a link to the other at the top, shown when your cards open both.",
             "On the Medications page, the table is the product list the prescription form offers. Add one with its name and unit (tablet vs suspension are two medications), and its strength if you know it (400 mg in one tablet); rename or fix a unit with Edit. That unit is the medication's base unit: doses, prescriptions and the forecast stay in it. A new medication is not priced: set its price on Medication stock.",

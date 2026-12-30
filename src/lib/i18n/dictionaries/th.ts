@@ -12536,6 +12536,28 @@ const th: Dictionary = {
     settings: "การตั้งค่า",
     foodSettings: "ชื่อ หน่วย และขนาดหน่วย",
   },
+  stockBuying: {
+    title: "สต็อกและการสั่งซื้อ",
+    subtitle: "ของที่ใกล้หมด การนับครั้งล่าสุด การรับของล่าสุด และของที่ต้องซื้อ",
+    couldntLoad: (error: string) => `โหลดข้อมูลในหน้านี้ได้ไม่ครบ: ${error}`,
+    jobs: "งาน",
+    runningLow: "ใกล้หมด",
+    nothingLow: "ไม่มีของที่ใกล้หมด",
+    stocktakingOff: "ปิดการนับสต็อกอยู่",
+    lastCount: "นับครั้งล่าสุด",
+    lastDelivery: "รับของครั้งล่าสุด",
+    deliveries: "การรับของล่าสุด",
+    noDeliveries: "ยังไม่มีการบันทึกรับของ",
+    toBuy: "ของที่ต้องซื้อ",
+    never: "ยังไม่เคย",
+    medicines: "ยา",
+    food: "อาหาร",
+    uncounted: (n: number, total: number) => `ยังไม่ได้นับ ${n} จาก ${total} รายการ`,
+    notCountedNote: (n: number) => `มี ${n} รายการที่ยังไม่เคยนับ จึงอาจไม่อยู่ในรายการนี้`,
+    toStocktake: "เปิดหน้านับสต็อก",
+    toDeliveries: "การรับของทั้งหมด",
+    toPurchasing: "เปิดหน้าการสั่งซื้อ",
+  },
 };
 
 export default th;
