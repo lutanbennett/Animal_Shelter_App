@@ -134,6 +134,15 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // Plain .mjs is outside TypeScript, so nothing else notices a name that
+    // was never created (#2810 read an undefined list in worker/index.mjs and
+    // every gate passed). The Node and browser/Worker globals come from
+    // eslint-config-next; a Worker-only one such as HTMLRewriter would need
+    // declaring here.
+    files: ["worker/**/*.mjs", "logo-worker/**/*.mjs", "scripts/**/*.mjs"],
+    rules: { "no-undef": "error" },
+  },
+  {
     // CommonJS by definition (Node `-r` preload scripts); `require` is the
     // only import there is. Without this, `npm run lint` — and CI — fail on
     // scripts/win-junction-symlinks.cjs.
