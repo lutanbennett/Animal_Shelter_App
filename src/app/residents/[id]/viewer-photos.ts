@@ -1,4 +1,5 @@
 "use server";
+// write-requests: read-only -- loadViewerPhotos only selects the resident's attachments for the photo viewer and hands them back.
 
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/permissions/require";
