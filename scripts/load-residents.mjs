@@ -1,9 +1,14 @@
 // exit-ok: every process.exit precedes the database section; none after the marked line
 // Bulk-load residents into one environment's database from a reviewed CSV.
 //
-//   node scripts/load-residents.mjs --file residents.csv                       # dry run against dev
-//   node scripts/load-residents.mjs --file residents.csv --env production      # dry run against production
-//   node scripts/load-residents.mjs --file residents.csv --env production --apply
+//   node scripts/load-residents.mjs --file residents.csv --shelter lannacare --as you@example.org                    # dry run against dev
+//   node scripts/load-residents.mjs --file residents.csv --shelter lannacare --as you@example.org --env production    # dry run against production
+//   node scripts/load-residents.mjs --file residents.csv --shelter lannacare --as you@example.org --env production --apply
+//
+// --shelter is the shelter's key (or id) and --as is the email of the person loading; both are required.
+// record_intake() takes the shelter from the x-shelter-id header and asks has_permission('resident.register')
+// of a signed-in person, so the script sets both inside its transaction. The person needs that card in that
+// shelter, and is recorded as the author of every row.
 //
 // Why this exists: the first two bulk loads (the Brown zone's 38 dogs and the
 // Blue zone's 62, both 2026-10-04) were done with a throwaway script written
@@ -40,7 +45,7 @@
 //   zone                     only needed when two zones share an enclosure name
 //   enclosure                enclosure name; blank means Lifecycle/Unassigned
 //   intake date              yyyy-mm-dd or d/m/yyyy; blank means --intake-date
-//   diet                     diet type name; blank means --diet, itself the standard diet
+//   diet                     diet name (Settings -> Diets); blank means --diet, itself the shelter's standard diet
 //   notes                    note on the intake placement
 //   bio, temperament, past story, behaviour
 //   ready for adoption       boolean, default false
@@ -75,13 +80,11 @@
 // `hold` if it is the same. It never refuses: "Noon" and "Noon (Daeng)" can be
 // two dogs. The exact-name refusal above is separate and unchanged.
 //
-// Known limitation: rows load with created_by null, because record_intake
-// takes the author from auth.uid() and the Management API has no user. Both
-// earlier loads did the same. The audit trail therefore shows these rows as
-// having no author; the intake date and this script's receipt are the record.
+// Everything it checks (names, duplicates, enclosures, diets) is read from the named shelter only.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
+import { resolveShelter, scriptShelterHeaders, scriptShelterId } from "./lib/shelter-env.mjs";
 import { insideRepoMessage } from "./lib/outside-repo.mjs";
 import { parseCsvObjects } from "./lib/csv.mjs";
 import { nearMatchReason } from "../src/lib/residents/near-names.ts";
@@ -106,6 +109,8 @@ const defaultSpecies = value("--species", "Dog");
 const sizeFromWeight = flag("--size-from-weight");
 const allowNameClash = flag("--allow-name-clash");
 const receiptPath = value("--receipt");
+const shelterArg = value("--shelter");
+const personEmail = value("--as");
 
 // The repo is public and a receipt holds real resident rows, so --receipt may not point into any checkout (#r7q41).
 const refusal = receiptPath ? insideRepoMessage("--receipt", receiptPath) : null;
@@ -114,6 +119,14 @@ if (refusal) {
   process.exit(2);
 }
 
+if (!shelterArg || shelterArg.startsWith("--")) {
+  console.error("--shelter <key|id> is required: the one shelter these residents are loaded into.");
+  process.exit(2);
+}
+if (!personEmail || personEmail.startsWith("--")) {
+  console.error("--as <email> is required: the person loading. record_intake() asks for their permission and records them as the author.");
+  process.exit(2);
+}
 if (!file) {
   console.error("--file <csv> is required. See the header of this script for the columns.");
   process.exit(2);
@@ -401,16 +414,42 @@ console.log(`\n${file} → ${envName} (${projectRef})`);
 console.log(`  ${rawRows.length} row(s) read, ${rows.length} to load, ${held.length} held.`);
 if (ignoredColumns.length) console.log(`  columns ignored: ${ignoredColumns.join(", ")}`);
 
+const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
+
 // Everything past here talks to the database, and process.exit() trips a libuv
 // assertion on Windows while fetch still holds a socket (the same note was on
 // the retired AppSheet importer). So the rest sets process.exitCode and returns instead.
 await run();
 
 async function run() {
+// The --shelter given here beats any DEV_SHELTER_ID / SHELTER_ID in the environment's file: the load goes where it says.
+const prefix = envName === "test" ? "DEV_SHELTER" : "SHELTER";
+delete env[`${prefix}_ID`];
+delete env[`${prefix}_KEY`];
+env[/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(shelterArg) ? `${prefix}_ID` : `${prefix}_KEY`] = shelterArg;
+try {
+  await resolveShelter(env, envName);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 2;
+  return;
+}
+const shelterId = scriptShelterId(env, envName);
+
+const people = await query(`select id from auth.users where lower(email) = lower(${q(personEmail)})`);
+if (people.length !== 1) {
+  console.error(`No one signs in to the ${envName} database with the --as email given. Nothing was sent.`);
+  process.exitCode = 2;
+  return;
+}
+const personId = people[0].id;
+const mine = (alias) => `${alias}.shelter_id = ${q(shelterId)}::uuid`;
+console.log(`  shelter: ${shelterArg} (${shelterId})`);
+
 const [reference] = await query(`select json_build_object(
-  'zones', coalesce((select json_agg(json_build_object('id', id, 'name', name)) from zones), '[]'::json),
-  'enclosures', coalesce((select json_agg(json_build_object('id', e.id, 'name', e.name, 'zone', z.name)) from enclosures e join zones z on z.id = e.zone_id), '[]'::json),
-  'diets', coalesce((select json_agg(json_build_object('id', t.id, 'name', t.name, 'standard', exists (select 1 from diets d where d.name = t.name and d.is_standard))) from diet_types t), '[]'::json),
+  'zones', coalesce((select json_agg(json_build_object('id', z.id, 'name', z.name)) from zones z where ${mine("z")}), '[]'::json),
+  'enclosures', coalesce((select json_agg(json_build_object('id', e.id, 'name', e.name, 'zone', z.name)) from enclosures e join zones z on z.id = e.zone_id where ${mine("e")}), '[]'::json),
+  'diets', coalesce((select json_agg(json_build_object('id', d.id, 'name', d.name, 'standard', d.is_standard)) from diets d where ${mine("d")}), '[]'::json),
   'residents', coalesce((select json_agg(json_build_object(
     'code', r.resident_code,
     'name', r.name,
@@ -424,7 +463,7 @@ const [reference] = await query(`select json_build_object(
               where p.resident_id = r.id and p.end_date is null
               order by p.start_date desc, p.created_at desc
               limit 1)))
-    from residents r), '[]'::json)
+    from residents r where ${mine("r")}), '[]'::json)
 ) as data`);
 
 const { zones, enclosures, diets, residents } = reference.data;
@@ -436,13 +475,13 @@ const dietByName = new Map(diets.map((d) => [d.name.toLowerCase(), d]));
 for (const row of rows) {
   if (row.dietName) {
     const hit = dietByName.get(row.dietName.toLowerCase());
-    if (!hit) fail(row.where, `no diet type called "${row.dietName}"`);
+    if (!hit) fail(row.where, `no diet called "${row.dietName}" in this shelter`);
     else row.dietId = hit.id;
   } else if (standardDiet) {
     row.dietId = standardDiet.id;
     row.dietName = standardDiet.name;
   } else {
-    fail(row.where, "no diet given and the database has no standard diet — pass --diet <name>");
+    fail(row.where, "no diet given and this shelter has no standard diet — pass --diet <name>");
   }
 }
 
@@ -467,7 +506,7 @@ for (const row of rows) {
     );
   }
 }
-if (!zones.length) fail("database", "no zones — is this the right project?");
+if (!zones.length) fail("database", "this shelter has no zones — is this the right shelter?");
 
 // Name clashes with what is already there.
 const clashes = rows.filter((row) => existingNames.has(row.name.toLowerCase()));
@@ -542,7 +581,6 @@ console.log(`  with a weight: ${rows.filter((r) => r.weightKg !== null).length} 
 // The transaction
 // ---------------------------------------------------------------------------
 
-const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const num = (v) => (v === null || v === undefined ? "null" : String(v));
 const bool = (v) => (v === null || v === undefined ? "null" : v ? "true" : "false");
 const cast = (v, type) => (v === null || v === undefined ? "null" : `${q(v)}::${type}`);
@@ -568,7 +606,7 @@ const calls = rows.map(
     p_new_origin_name => ${q(row.origin)},
     p_weight_kg => ${num(row.weightKg)},
     p_size => ${cast(row.size, "resident_size")},
-    p_diet_id => (select d.id from diets d join diet_types t on t.name = d.name where t.id = ${q(row.dietId)}::uuid),
+    p_diet_id => ${q(row.dietId)}::uuid,
     p_good_with_dogs => ${cast(row.goodWithDogs, "compatibility")},
     p_good_with_cats => ${cast(row.goodWithCats, "compatibility")},
     p_good_with_children => ${cast(row.goodWithChildren, "compatibility")},
@@ -605,6 +643,9 @@ ${calls.join("\n")}
     and not exists (select 1 from resident_diets d where d.resident_id = r.id);
   if v_bad > 0 then raise exception '% resident(s) without a diet', v_bad; end if;
 
+  select count(*) into v_bad from residents r where r.id = any(v_ids) and r.shelter_id is distinct from ${q(shelterId)}::uuid;
+  if v_bad > 0 then raise exception '% resident(s) not in the named shelter', v_bad; end if;
+
   select count(*) into v_bad from weight w where w.resident_id = any(v_ids);
   if v_bad <> ${withWeight} then raise exception 'expected ${withWeight} weight record(s), found %', v_bad; end if;
 
@@ -612,7 +653,10 @@ ${calls.join("\n")}
   if v_bad > 0 then raise exception '% resident(s) without a code', v_bad; end if;
 end $$;`;
 
-const transaction = `begin;\n${block}\n${apply ? "commit" : "rollback"};`;
+// The header and the person, for this transaction only: what a signed-in request from that shelter would carry.
+const session = `select set_config('request.headers', ${q(JSON.stringify(scriptShelterHeaders(env, envName)))}, true),
+  set_config('request.jwt.claims', ${q(JSON.stringify({ sub: personId, role: "authenticated" }))}, true);`;
+const transaction = `begin;\n${session}\n${block}\n${apply ? "commit" : "rollback"};`;
 
 process.stdout.write(`\n${apply ? "Loading into" : "Dry run against"} ${envName} (${projectRef}) … `);
 try {
@@ -640,7 +684,7 @@ if (!apply) {
 const names = rows.map((r) => q(r.name)).join(", ");
 const created = await query(`select resident_code, name, intake_date::text as intake_date
   from residents
-  where name in (${names}) and created_at >= now() - interval '15 minutes'
+  where name in (${names}) and shelter_id = ${q(shelterId)}::uuid and created_at >= now() - interval '15 minutes'
   order by resident_code`);
 
 console.log(`\nLoaded ${rows.length} resident(s):`);
