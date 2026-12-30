@@ -7,6 +7,7 @@ import { WaitingGraph } from "@/components/WaitingGraph";
 import { isProductAdmin } from "@/lib/auth/product-admin";
 import { hasTwoStep, stepUpHref } from "@/lib/auth/two-step";
 import { formatDate } from "@/lib/format";
+import { figuresFrom, type ShelterFigures } from "@/lib/health/figures";
 import { readAllCounts, readAllHistories } from "@/lib/health/waiting-reads";
 import { getT } from "@/lib/i18n/get-t";
 import type { Locale } from "@/lib/i18n/locales";
@@ -40,10 +41,11 @@ export default async function ShelterStatusPage() {
   const p = t.admin.productAdmin;
   const s = p.shelterStatus;
 
-  const [list, storage, paid, twoStep] = await Promise.all([
+  const [list, storage, paid, figureRows, twoStep] = await Promise.all([
     supabase.rpc("product_admin_shelters"),
     supabase.rpc("product_admin_storage"),
     supabase.rpc("product_admin_shelter_paid_until"),
+    supabase.rpc("product_admin_shelter_figures"),
     hasTwoStep(),
   ]);
   // A failed read must not draw an empty page (CR-30).
@@ -57,8 +59,14 @@ export default async function ShelterStatusPage() {
   const stores = (storage.data ?? []) as StorageRow[];
   const paidUntil = new Map(((paid.data ?? []) as { shelter_id: string; paid_until: string }[]).map((r) => [r.shelter_id, r.paid_until]));
 
+  // A failed read says so in the sections that use it; it is never drawn as zeros.
+  if (figureRows.error) console.error(`shelter status: figures: ${figureRows.error.code} ${figureRows.error.message}`);
+  const figures = figureRows.error ? null : figuresFrom(figureRows.data as Parameters<typeof figuresFrom>[0]);
+
   const sections = [
     ["waiting", s.waiting],
+    ["animals", s.animals],
+    ["activity", s.activity],
     ["storage", s.storage],
     ["account", s.account],
     ["people", s.people],
@@ -92,6 +100,30 @@ export default async function ShelterStatusPage() {
         )}
       </Section>
 
+      <Section id="animals" title={s.animals} note={s.thisMonth}>
+        <Figures
+          shelters={shelters}
+          t={t}
+          figures={figures}
+          rows={[
+            ["animals.in_care", s.inCare],
+            ["animals.arrivals", s.arrivals],
+            ["animals.adoptions", s.adoptions],
+            ["animals.deaths", s.deaths],
+            ["health.vaccinations", s.overdueVaccinations],
+            ["health.blood_tests", s.overdueBloodTests],
+          ]}
+        />
+      </Section>
+
+      <Section id="activity" title={s.activity} note={s.activityNote}>
+        {figures === null ? (
+          <p role="alert" className="text-sm text-danger">{t.review.graph.couldNotRead}</p>
+        ) : (
+          <Activity t={t} locale={locale} shelters={shelters} figures={figures} />
+        )}
+      </Section>
+
       <Section id="storage" title={s.storage}>
         <Cards shelters={shelters} t={t}>
           {(x) => <StoragePie store={stores.find((r) => r.shelter_id === x.id)} driveStatus={x.drive_status} w={s.storageWords} />}
@@ -100,7 +132,7 @@ export default async function ShelterStatusPage() {
 
       <Section id="account" title={s.account}>
         <Suspense fallback={<p className="text-sm text-muted">{p.hostChecking}</p>}>
-          <Account t={t} locale={locale} shelters={shelters} paidUntil={paidUntil} />
+          <Account t={t} locale={locale} shelters={shelters} paidUntil={paidUntil} figures={figures} />
         </Suspense>
       </Section>
 
@@ -223,7 +255,7 @@ async function Waiting({ t, locale, shelters }: { t: T; locale: Locale; shelters
 }
 
 /** Paid until, trial end and whether the website answers (the console's own probe, run here once for every address). */
-async function Account({ t, locale, shelters, paidUntil }: { t: T; locale: Locale; shelters: Shelter[]; paidUntil: Map<string, string> }) {
+async function Account({ t, locale, shelters, paidUntil, figures }: { t: T; locale: Locale; shelters: Shelter[]; paidUntil: Map<string, string>; figures: Map<string, ShelterFigures> | null }) {
   const p = t.admin.productAdmin;
   const s = p.shelterStatus;
   const siteHost = (x: Shelter) => x.primary_host ?? x.hosts?.[0] ?? null;
@@ -238,10 +270,62 @@ async function Account({ t, locale, shelters, paidUntil }: { t: T; locale: Local
           <dl className="flex flex-col gap-1 text-sm">
             <Row k={p.paidUntilLabel} v={day ? formatDate(day, locale) : "—"} />
             <Row k={s.trialEnds} v={x.is_trial && x.trial_ends_at ? formatDate(x.trial_ends_at.slice(0, 10), locale) : s.notTrial} />
+            <Row k={s.donations} v={String(figures?.get(x.id)?.counts["account.donations"] ?? "—")} />
             <Row k={p.websiteLabel} v={!host ? p.websiteNone : !answer ? p.hostNotChecked : answer.answers ? `✓ ${p.hostAnswers}` : `✗ ${p.hostSilent}`} tone={answer ? (answer.answers ? "text-success" : "text-danger") : undefined} />
           </dl>
         );
       }}
+    </Cards>
+  );
+}
+
+/** One number per line. A missing figure is a dash, never a zero. */
+function Figures({ shelters, t, figures, rows }: { shelters: Shelter[]; t: T; figures: Map<string, ShelterFigures> | null; rows: [string, string][] }) {
+  if (figures === null) return <p role="alert" className="text-sm text-danger">{t.review.graph.couldNotRead}</p>;
+  return (
+    <Cards shelters={shelters} t={t}>
+      {(x) => (
+        <dl className="flex flex-col gap-1 text-sm">
+          {rows.map(([key, label]) => (
+            <div key={key} className="flex justify-between gap-2">
+              <dt className="text-muted">{label}</dt>
+              <dd className="tabular-nums text-foreground">{figures.get(x.id)?.counts[key] ?? "—"}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </Cards>
+  );
+}
+
+/** Week by week. Each of the two bars is on one scale across every shelter, so lengths compare; the number is always beside it. */
+function Activity({ t, locale, shelters, figures }: { t: T; locale: Locale; shelters: Shelter[]; figures: Map<string, ShelterFigures> }) {
+  const s = t.admin.productAdmin.shelterStatus;
+  const series = [
+    ["activity.people", s.peopleUsing],
+    ["activity.records", s.records],
+  ] as const;
+  const max = (key: string) => Math.max(1, ...shelters.flatMap((x) => figures.get(x.id)?.weeks[key]?.map((w) => w.n) ?? []));
+  return (
+    <Cards shelters={shelters} t={t}>
+      {(x) =>
+        series.map(([key, label]) => (
+          <div key={key} className="flex flex-col gap-1 text-sm">
+            <h4 className="font-medium text-foreground">{label}</h4>
+            <ul className="flex flex-col gap-1">
+              {(figures.get(x.id)?.weeks[key] ?? []).map((w) => (
+                <li key={w.week} className="grid grid-cols-[7rem_1fr_3rem] items-center gap-2">
+                  <span className="text-muted">{formatDate(w.week, locale)}</span>
+                  <span aria-hidden="true" className="h-1.5 rounded bg-border">
+                    <span className="block h-full rounded bg-primary" style={{ width: `${(w.n / max(key)) * 100}%` }} />
+                  </span>
+                  <span className="text-right tabular-nums text-foreground">{w.n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </Cards>
   );
 }
