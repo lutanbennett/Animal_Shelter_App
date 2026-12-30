@@ -11,12 +11,12 @@
 | PR | opened after this plan |
 | Tested by / date | Claude, 2026-12-30 |
 | Carries a migration? | no |
-| Tested at SHA | ac3ac7a1e |
+| Tested at SHA | 1b915afe9 |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence: the assistant gets a paperclip (take a photo or choose files) that opens the Add a file form, nothing stored before Save
-- [x] Files touched: `src/app/AddFileForm.tsx` (form moved out of `UploadCentreSheet.tsx`), `src/components/assistant/`, `src/lib/assistant/data.ts`, `src/lib/uploads/resident-path.ts`, dictionaries, manual, release note
+- [x] Files touched: `src/app/AddFileForm.tsx` (form moved out of `UploadCentreSheet.tsx`), `UploadCentreSheet.tsx` (opens for the paperclip), `src/components/assistant/`, `src/lib/assistant/data.ts`, `src/lib/uploads/resident-path.ts` and `attach-handoff.ts`, `worker/csp-client-fetch.test.mjs` (moved allow-list entry), two-language baseline (one line), dictionaries, manual, release note
 - [x] Cards affected: any login with the assistant card and at least one card that lets it file something (the same question `/api/uploads/stage` asks, via `offeredTypes()`); Admin the same; signed out unaffected
 - [x] Out of scope written down: the Add a file button stays (t6); reading the words typed with the files is t5
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs`:
 
 ```
-=== gates: typecheck exited 0 after 17s
-=== gates: lint exited 0 after 147s
-=== gates: test exited 0 after 129s
-=== gates: build exited 0 after 108s
+=== gates: typecheck exited 0 after 30s
+=== gates: lint exited 0 after 190s
+=== gates: test exited 0 after 194s
+=== gates: build exited 0 after 146s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -49,7 +49,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 ## 4. Functional checks
 
-- [x] Happy path: headless Chrome on dev, two files attached, "A bill or receipt", Save; both filed to the Bills inbox. From the slide-over, a blood-work report for a chosen animal opened the blood test form with the file attached and the panel closed
+- [x] Happy path: headless Chrome on dev, two files attached, "A bill or receipt", Save; both filed to the Bills inbox. From the slide-over, a blood-work report for a chosen animal opened the blood test form with the file attached and the panel closed. Re-run after the form moved into the header sheet
 - [x] Data persists: two `document_uploads` rows read back with the service role, `chosen_type=general_bill`, `record_kind=bills_inbox`, a `record_id`; no upload request was made before Save
 - [ ] Create / edit / delete — n/a: the feature only creates; the sheet's "wrong type" discard is unchanged code
 - [ ] Empty state — n/a: no list is added; with no files picked there is no form
