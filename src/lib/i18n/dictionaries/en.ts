@@ -9125,7 +9125,10 @@ const en = {
     list: {
       pageTitle: "Residents",
       search: "Search",
-      searchPlaceholder: "Name, ID or chip number",
+      searchPlaceholder: "Name, ID, chip, or ask: middle zone, no microchip",
+      youAsked: (text: string) => `You asked: ${text}`,
+      notUnderstood: (parts: string) => `Not understood, so not used: ${parts}`,
+      cannotCombine: (parts: string) => `Cannot be combined with the rest, so not used: ${parts}`,
       chipNotFound: (digits: string) => `No resident has microchip ${digits}.`,
       chipNewResident: "New resident with this chip",
       enclosure: "Enclosure",

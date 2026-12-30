@@ -8900,7 +8900,10 @@ const th: Dictionary = {
     list: {
       pageTitle: "สัตว์ในความดูแล",
       search: "ค้นหา",
-      searchPlaceholder: "ชื่อ รหัส หรือเลขไมโครชิป",
+      searchPlaceholder: "ชื่อ รหัส ชิป หรือถาม: โซนกลาง ไม่มีไมโครชิป",
+      youAsked: (text: string) => `คุณถามว่า: ${text}`,
+      notUnderstood: (parts: string) => `ไม่เข้าใจ จึงไม่ได้ใช้: ${parts}`,
+      cannotCombine: (parts: string) => `ใช้ร่วมกับตัวกรองอื่นไม่ได้ จึงไม่ได้ใช้: ${parts}`,
       chipNotFound: (digits: string) => `ไม่มีสัตว์ตัวใดใช้ไมโครชิป ${digits}`,
       chipNewResident: "เพิ่มสัตว์ใหม่ด้วยชิปนี้",
       enclosure: "กรง",
