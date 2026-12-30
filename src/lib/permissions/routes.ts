@@ -301,9 +301,10 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.facilitySetup.title,
     device: "any",
     menu: false,
+    // Reached from Place and things, not a home tile of its own.
+    noHomeTile: true,
     newSince: "2026-12-30",
     hub: { hub: "place", at: 0.5 },
-    tiles: [{ section: "operations", at: 0.5, group: (t) => t.operations.landing.groups.place, description: (t) => t.facilitySetup.subtitle }],
   },
   {
     path: "/management/dashboard",

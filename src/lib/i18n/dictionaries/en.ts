@@ -424,6 +424,7 @@ const en = {
       "/bills/utilities": "Utility bills month by month.",
       "/bills/vet-costs": "What veterinary care has cost, per resident.",
       "/bills/import": "Add many bills at once from a spreadsheet.",
+      "/facility-setup": "Zones and enclosures, the spaces free, the map and what is printed and put up.",
       "/bills/settings": "The places, accounts and kinds bills are filed under.",
       "/admin/setup/import/zones": "Bring in your zones from a spreadsheet.",
       "/admin/setup/import/enclosures": "Bring in your enclosures from a spreadsheet.",
