@@ -7,16 +7,19 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 
 /**
  * A small form that rises from the bottom of a phone screen and sits centred on a computer
- * (Settings → Diets: Add a diet, Add ingredient, Add an ingredient). Escape or a tap outside closes it.
+ * (Settings → Diets: Add a diet, Add ingredient, Add an ingredient; an animal's profile picture). Escape or a tap outside closes it.
  */
 export function Sheet({
   open,
   title,
+  wide = false,
   onClose,
   children,
 }: {
   open: boolean;
   title: string;
+  /** Room for a grid of pictures. */
+  wide?: boolean;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -42,7 +45,7 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex max-h-[92dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-lg border border-border bg-surface p-5 shadow-xl sm:rounded-lg"
+        className={`flex max-h-[92dvh] w-full ${wide ? "max-w-3xl" : "max-w-md"} flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-lg border border-border bg-surface p-5 shadow-xl sm:rounded-lg`}
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold text-foreground">{title}</h2>

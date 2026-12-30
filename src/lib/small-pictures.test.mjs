@@ -55,3 +55,11 @@ test("a bill's thumbnails ask for a small copy, and nothing else is rewritten", 
     assert.equal(smallPhotoUrl(other, 160), other);
   }
 });
+
+test("the edit page asks for the choice of pictures only when the popup opens", () => {
+  const form = source("app/residents/[id]/edit/EditResidentForm.tsx");
+  const popup = form.slice(form.indexOf("<Sheet "), form.indexOf("</Sheet>"));
+  assert.match(popup, /open=\{choosing\}/);
+  assert.match(popup, /pictures\.map\(/);
+  assert.equal(form.match(/pictures\.map\(/g)?.length, 1, "the grid is drawn in the popup and nowhere else");
+});
