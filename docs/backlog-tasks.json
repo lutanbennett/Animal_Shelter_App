@@ -257,11 +257,27 @@
  ],
  "updct": [
   {
-   "id": "t1",
-   "state": "parked",
-   "text": "Parked by Lutan until a facility has actually tried the new door",
-   "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
-   "since": "2026-12-09"
+   "id": "t4",
+   "text": "Attach files in the assistant: a paperclip to take a photo or choose files, one or several, with the same choices Add a file has today. The filled-in form always shows, and nothing is saved until the person presses Save",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "No AI needed. Reuse the parts behind Add a file (src/app/UploadCentreSheet.tsx, src/lib/uploads/document-types.ts, /api/uploads/stage) and offer only the types offeredTypes() gives the login. Still record chosen_type in document_uploads: it is the baseline for judging the AI later."
+  },
+  {
+   "id": "t5",
+   "text": "Use the words typed with the files: fill in the animal, date, clinic and amount without AI, and ask when more than one animal matches",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "updct.t4",
+   "detail": "src/lib/search/sentence.ts already reads dates, amounts and names without AI (#onebx t3). Try it with the words of the 30 December example: \"It's from Siri Hospital. 28/10/26 Chao Guay 2\"; three animals share that name."
+  },
+  {
+   "id": "t6",
+   "text": "Remove the Add a file button once the Director has used the new way for two weeks. First check that everyone who files photos or receipts holds the Assistant card",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "updct.t5",
+   "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what."
   },
   {
    "id": "t2",
@@ -273,11 +289,18 @@
   },
   {
    "id": "t3",
-   "text": "Read a whole message at once, sent by email or to the assistant: match its photos, payment slip and words to one bill, and offer the vet visit or hospital stay for a person to confirm. Test it on the real example of 30 December first",
+   "text": "Read a whole message at once, sent by email or to the assistant: match its photos, payment slip and words to one bill, and offer the vet visit or hospital stay for a person to confirm. It builds on t4 and t5. Test it on the real example of 30 December first",
    "state": "buildable",
    "since": "2026-12-30",
    "blockedBy": "updct.t2",
    "detail": "Lutan, 2026-12-30: \"these are good examples of what the director will load in using the assistant / email\". The example was one message holding a faded receipt, a bank slip, a typed list of the items and a short note giving the clinic, the date and the animal. It must: see one bill, not several; take the clinic, date and animal from the words where the receipt cannot be read; check that the receipt and the slip agree on the total and file the slip as the payment; pick the right animal when several share a name, or ask; and save nothing until a person confirms. The photos and the right answer are on Lutan's PC in the main checkout, .local/message-example-siri-2026-12-30-FINANCIAL-DATA, and must never be committed."
+  },
+  {
+   "id": "t1",
+   "state": "parked",
+   "text": "The ordinary upload buttons, on an animal's page, Bills and elsewhere: remove any the shelter no longer needs. Parked by Lutan until the shelter has tried the new way",
+   "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
+   "since": "2026-12-09"
   }
  ],
  "stgor": [
