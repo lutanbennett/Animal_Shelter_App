@@ -98,6 +98,8 @@ export async function loadMyRecurringTasks(
   // filtered by role, or the link changed since) keeps its place on the list,
   // since it is still theirs to skip or pass back, but loses its link and
   // says to ask management to reassign it.
+  // Done early is offered on a job's next date only, so a whole week of a daily job cannot be ticked off at once.
+  const nextAhead = new Set<string>();
   const tasks: MyTask[] = open
     .sort(
       (a, b) =>
@@ -105,7 +107,11 @@ export async function loadMyRecurringTasks(
         timeOfDayRank(a.job.time_of_day) - timeOfDayRank(b.job.time_of_day) ||
         a.job.title.localeCompare(b.job.title),
     )
-    .map((o) => ({
+    .map((o) => {
+      const early = o.occurs_on > today;
+      const canMarkDone = !early || !nextAhead.has(o.job.id);
+      if (early) nextAhead.add(o.job.id);
+      return {
       key: `recurring:${o.job.id}:${o.occurs_on}`,
       source: "recurring",
       title: o.job.title,
@@ -129,10 +135,11 @@ export async function loadMyRecurringTasks(
         kind: "recurringOutcome",
         jobId: o.job.id,
         occursOn: o.occurs_on,
-        // record_recurring_job refuses "done" before the day; skipping ahead is allowed.
-        canMarkDone: o.occurs_on <= today,
+        canMarkDone,
+        early,
       },
-    }));
+    };
+    });
 
   return { ...section, tasks };
 }

@@ -611,7 +611,6 @@ export const filesFns: Record<string, (...a: never[]) => string> = {
   "refusals.website.draft_table_invalid": () => "ສ່ວນນັ້ນຂອງເວັບໄຊສະເໜີການປ່ຽນແປງບໍ່ໄດ້. ໂຫຼດໜ້າຄືນ ແລ້ວລອງໃໝ່.",
   "refusals.website.draft_key_not_allowed": () => "ການປ່ຽນແປງນັ້ນມີການຕັ້ງຄ່າທີ່ແບບຟອມເວັບໄຊບໍ່ໄດ້ສະເໜີ, ຈຶ່ງບໍ່ໄດ້ສະເໜີ. ໂຫຼດໜ້າຄືນ ແລ້ວລອງໃໝ່.",
   "refusals.recurring_job.not_on_that_date": (p: Record<string, string>) => `ວຽກນີ້ບໍ່ຕົກໃນວັນທີ ${p.date}.`,
-  "refusals.recurring_job.done_before_its_day": () => "ໝາຍວ່າວຽກສຳເລັດກ່ອນຮອດມື້ບໍ່ໄດ້. ຂ້າມລ່ວງໜ້າໄດ້.",
   "refusals.recurring_job.reassign_not_allowed": () => "ສິດຂອງທ່ານບໍ່ລວມການສົ່ງຕໍ່ວຽກທີ່ເກີດຊ້ຳໃຫ້ຄົນອື່ນ.",
   "refusals.recurring_job.date_already_marked": () => "ວັນທີນັ້ນຖືກໝາຍວ່າສຳເລັດ ຫຼື ຂ້າມແລ້ວ.",
   "refusals.recurring_job.cannot_sign_in": () => "ສົ່ງຕໍ່ວຽກໄດ້ສະເພາະໃຫ້ຄົນທີ່ຍັງເຂົ້າລະບົບໄດ້.",
