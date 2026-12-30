@@ -1055,6 +1055,16 @@
         "reason": "Returns one IANA zone name for the caller's own shelter (current_shelter_id()), falling back to Asia/Bangkok. Reads a setting, grants no access and no row; definer only so a signed-out visitor on a shelter site can ask without a read on shelters. docs/decisions/2026-12-21-time-zone-step-3.md"
       },
       {
+        "migration": "0672_shelter_figures.sql",
+        "item": "function public.product_admin_shelter_figures definer",
+        "reason": "Gated on is_product_admin() (0411), as the Shelter status page is. Returns a shelter id, a figure key, a week and a whole number: counts only, no row, name or amount. docs/decisions/2026-12-30-shelter-status-figures.md"
+      },
+      {
+        "migration": "0673_shelter_figures_every_shelter.sql",
+        "item": "function public.product_admin_shelter_figures definer",
+        "reason": "Gated on is_product_admin() (0411), as the Shelter status page is. Returns a shelter id, a figure key, a week and a whole number: counts only, no row, name or amount. docs/decisions/2026-12-30-shelter-status-figures.md"
+      },
+      {
         "migration": "0588_shelter_health_counts.sql",
         "item": "function private.waiting_total definer",
         "reason": "Counts only: one whole number for the shelter it is handed. No login can call it (revoked from public, anon and authenticated); callers are record_waiting_totals() (service role only) and nothing else. Grants no access. docs/decisions/2026-12-20-shelter-health-counts.md"
