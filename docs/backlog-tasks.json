@@ -283,6 +283,14 @@
    "blockedBy": "z04wr.t11",
    "since": "2026-12-10",
    "detail": "CORRECTED 2026-12-20: the task used to read \"which #z04wr's runbook still does not name\". The runbook NAMES FOUR vision candidates (V1-V4, docs/self-hosted-model-runbook.md from line 65), added by #z04wr t3, which is ticked. What is still open is which one is CHOSEN, and that is #z04wr t7 (score real documents) - so this waits on t7's result, not on the runbook."
+  },
+  {
+   "id": "t3",
+   "text": "Read a whole message at once, sent by email or to the assistant: match its photos, payment slip and words to one bill, and offer the vet visit or hospital stay for a person to confirm. Test it on the real example of 30 December first",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "updct.t2",
+   "detail": "Lutan, 2026-12-30: \"these are good examples of what the director will load in using the assistant / email\". The example was one message holding a faded receipt, a bank slip, a typed list of the items and a short note giving the clinic, the date and the animal. It must: see one bill, not several; take the clinic, date and animal from the words where the receipt cannot be read; check that the receipt and the slip agree on the total and file the slip as the payment; pick the right animal when several share a name, or ask; and save nothing until a person confirms. The photos and the right answer are on Lutan's PC in the main checkout, .local/message-example-siri-2026-12-30-FINANCIAL-DATA, and must never be committed."
   }
  ],
  "stgor": [
