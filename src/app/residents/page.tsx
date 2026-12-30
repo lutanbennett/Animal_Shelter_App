@@ -11,7 +11,6 @@ import { FilterTags } from "@/components/FilterTags";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
 import { OFFSITE, tidiedQuery, toggleZone, zoneChipOrder } from "@/lib/enclosures/place";
-import { getTagOrigin } from "@/lib/tags/origin";
 import { DECEASED } from "@/lib/residents/status";
 import { exportFilename } from "@/lib/residents/export";
 import { loadListPhotos } from "@/lib/residents/list-photos";
@@ -193,8 +192,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
     .select(idColumn, { count: "exact", head: true })
     .eq("current_status", DECEASED);
 
-  const [tagOrigin, residentsResult, deceased, statusMatches] = await Promise.all([
-    getTagOrigin(),
+  const [residentsResult, deceased, statusMatches] = await Promise.all([
     listPage<ResidentRow>(supabase, view, page),
     applyFilters(deceasedCountQuery, filters),
     Promise.all(
@@ -466,11 +464,12 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
       <ResidentsTable
         residents={residents}
         photos={photos}
-        tagOrigin={tagOrigin}
         sort={sort}
         sortLinks={sortLinks}
         exportHref={exportHref}
         canRegister={can(perms, "resident.register")}
+        // Same rule as the playing cards page asks (#onebx t13).
+        canPrintCards={can(perms, "facility.signage_print", "read")}
         actions={{
           logImmunizations: can(perms, "medical.immunizations", "edit"),
           bookVisit: can(perms, "visit.book"),

@@ -6,10 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { usePressNav } from "@/components/usePressNav";
 import { PressedMark } from "@/components/LinkPending";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Download, PawPrint, Zap } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, PawPrint, Printer, Zap } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
 import { FoldedBar } from "@/components/FoldedBar";
-import { CopyTagLink } from "@/components/CopyTagLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { placeName } from "@/lib/enclosures/names";
@@ -17,7 +16,6 @@ import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { ZoneName } from "@/components/ZoneName";
 import { statusLabel } from "@/lib/i18n/enum-labels";
 import { ADOPTED, DECEASED } from "@/lib/residents/status";
-import { residentTagPath } from "@/lib/tags/links";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { SORT_KEYS, type ListSort, type SortKey } from "@/lib/residents/sort";
 
@@ -46,19 +44,17 @@ function fullName(resident: Pick<ResidentRow, "name" | "thai_name">) {
 export function ResidentsTable({
   residents,
   photos,
-  tagOrigin,
   sort,
   sortLinks,
   exportHref,
   exportFilename,
   canRegister,
   actions = { logImmunizations: true, bookVisit: true, download: true },
+  canPrintCards = false,
 }: {
   residents: ResidentRow[];
   /** Profile photo by resident id (src/lib/residents/list-photos.ts); no entry means none. */
   photos: Record<string, string>;
-  /** Origin for each row's RFID-card link (src/lib/tags/origin.ts). */
-  tagOrigin: string | null;
   /** The order the list is in (?sort= and ?dir=). */
   sort: ListSort;
   /** Where a click on each heading goes: that column A to Z, or the same one reversed, every filter kept. */
@@ -69,6 +65,7 @@ export function ResidentsTable({
   exportFilename: string;
   /** Which of the list's buttons this login may use; each target page refuses the rest, so they are not offered. */
   canRegister: boolean;
+  canPrintCards?: boolean;
   actions?: { logImmunizations: boolean; bookVisit: boolean; download: boolean };
 }) {
   const { t, locale } = useI18n();
@@ -82,7 +79,7 @@ export function ResidentsTable({
   const [actionsChosen, setActionsChosen] = useState<boolean | null>(null);
   if (selected.size === 0 && actionsChosen === false) setActionsChosen(null);
   const actionsOpen = actionsChosen ?? selected.size > 0;
-  const hasActions = actions.download || actions.logImmunizations || actions.bookVisit || canRegister;
+  const hasActions = actions.download || actions.logImmunizations || actions.bookVisit || canPrintCards || canRegister;
   const [downloading, setDownloading] = useState<string | null>(null);
   // How many ticked residents the last change of filters took out of the list (and so unticked).
   const [dropped, setDropped] = useState(0);
@@ -249,6 +246,12 @@ export function ResidentsTable({
             }
             icon={SECTION_ICONS["clinic-visits"]}
           />}
+          {canPrintCards && <ActionLink
+            href="/enclosures/playing-cards"
+            iconOnlyOnMobile={false}
+            label={t.playingCards.title}
+            icon={Printer}
+          />}
           {canRegister && <ActionLink
             href="/residents/new"
             iconOnlyOnMobile={false}
@@ -330,9 +333,6 @@ export function ResidentsTable({
               {sortHeading("enclosure", "hidden md:table-cell")}
               {sortHeading("zone", "hidden lg:table-cell")}
               {sortHeading("status", "hidden md:table-cell")}
-              {/* Copy link (for the RFID card) and edit. The copy button
-                  stays on phones: NFC cards are usually written from one. */}
-              <th className="w-20 px-2 py-2" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -415,18 +415,11 @@ export function ResidentsTable({
                     ? statusLabel(t, resident.current_status)
                     : t.common.dash}
                 </td>
-                <td className="w-20 px-2 py-2 text-right whitespace-nowrap">
-                  <CopyTagLink
-                    path={residentTagPath(resident.resident_code)}
-                    origin={tagOrigin}
-                    name={fullName(resident)}
-                  />
-                </td>
               </tr>
             ))}
             {residents.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-muted">
+                <td colSpan={6} className="px-4 py-6 text-center text-muted">
                   {t.residents.list.table.noMatches}
                 </td>
               </tr>
