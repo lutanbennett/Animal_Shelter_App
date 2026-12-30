@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A supplier's page now shows what has been spent with them, bills someone paid and has not been paid back for, the latest deliveries and, for a vet, clinic visits, each with a link to the full list.", cards: ["suppliers"] },
   { text: "Playing cards is now in the Actions bar on Residents. The copy icon at the end of each row has gone: the card links are in the chip list on the Playing cards page.", cards: ["print_signage"] },
   { text: "Vaccination, procedure and blood test types are now together on one Medical settings page, where you can also add new ones.", cards: ["edit_reference_types"] },
   { text: "A new Medicines and food page shows what needs ordering, how much is left, how long it lasts, which animals are on each medicine or food and the expected cost, with a page for each one.", cards: ["view_medical", "medical_records", "record_vet_care", "medicine_forecast", "food_forecast", "correct_stock", "diet_settings"] },

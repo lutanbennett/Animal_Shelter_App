@@ -22,6 +22,7 @@ import { BillTotalsLine } from "./BillTotalsLine";
 import { PromoteOffers } from "./PromoteOffers";
 import { moneyTotals, type MoneyRow } from "@/lib/management/delivery-money";
 import { canUseBills } from "@/lib/bills/access";
+import { FilterTags } from "@/components/FilterTags";
 
 /**
  * /deliveries — record a delivery of one medication or food, and see (and
@@ -77,6 +78,17 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     redirect(`/deliveries/new${qs.size ? `?${qs}` : ""}`);
   }
 
+  // ?supplier= narrows the recent list to one supplier's lines (the supplier hub links here, #mrhub t5).
+  const only = typeof searchParams.supplier === "string" && /^[0-9a-f-]{36}$/i.test(searchParams.supplier) ? searchParams.supplier : null;
+  const recentReceipts = () => {
+    const q = supabase
+      .from("stock_receipts")
+      .select(
+        "id, item_kind, medication_id, diet_type_id, delivery_id, description, promoted_medication_id, promoted_diet_type_id, quantity, unit, received_at, supplier_id, note, recorded_by, entered",
+      );
+    return (only ? q.eq("supplier_id", only) : q).order("received_at", { ascending: false }).limit(RECENT).returns<ReceiptRow[]>();
+  };
+
   const [medicationResult, dietResult, countsResult, suppliersResult, receiptsResult, conversionsResult] = await Promise.all([
     supabase.from("stock_medications").select("id, name, labels, unit:dose_unit, label_drive_file_id").order("name").returns<ItemRow[]>(),
     supabase.from("stock_diet_types").select("id, name, labels, unit").order("name").returns<ItemRow[]>(),
@@ -92,14 +104,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
       .select("id, name, archived_at")
       .order("name")
       .returns<{ id: string; name: string; archived_at: string | null }[]>(),
-    supabase
-      .from("stock_receipts")
-      .select(
-        "id, item_kind, medication_id, diet_type_id, delivery_id, description, promoted_medication_id, promoted_diet_type_id, quantity, unit, received_at, supplier_id, note, recorded_by, entered",
-      )
-      .order("received_at", { ascending: false })
-      .limit(RECENT)
-      .returns<ReceiptRow[]>(),
+    recentReceipts(),
     supabase.from("item_unit_conversions").select(CONVERSION_COLUMNS).returns<ConversionRow[]>(),
   ]);
 
@@ -187,6 +192,12 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
 
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{d.recent.title}</h2>
+        {only && (
+          <FilterTags
+            label={t.common.showing}
+            tags={[{ key: "supplier", label: t.supplierHub.onlySupplier(supplierName.get(only) ?? "—"), href: "/deliveries", removeLabel: t.common.removeFilter(supplierName.get(only) ?? "—") }]}
+          />
+        )}
         {offers.length > 0 && (mayPromote.medication || mayPromote.diet) && (
           <PromoteOffers offers={offers} mayMedication={mayPromote.medication} mayDiet={mayPromote.diet} />
         )}
