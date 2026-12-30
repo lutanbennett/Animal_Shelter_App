@@ -3223,16 +3223,14 @@
    "text": "Check /admin/diets/ingredients/[id] and /admin/enclosures",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built.",
-   "blockedBy": "mrhub.t3"
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
   },
   {
    "id": "t85",
    "text": "Check /admin/facility-map and /admin/google-connection",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built.",
-   "blockedBy": "mrhub.t3"
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
   },
   {
    "id": "t86",
@@ -3344,8 +3342,7 @@
    "text": "Check /admin/who-does-what/simulate and /admin/zones",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built.",
-   "blockedBy": "mrhub.t3"
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
   },
   {
    "id": "t102",
@@ -3869,9 +3866,9 @@
   {
    "id": "t3",
    "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and what is printed for them: the enclosure QR codes and the playing cards",
-   "state": "buildable",
    "since": "2026-12-30",
-   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags. Lutan, 2026-12-30, on keeping playing cards here as well as on Residents: \"it is a physical thing the playing cards that helps in setting up the facility\". SHAPE AGREED 2026-12-30 (docs/decisions/2026-12-30-mrhub-shape.md): summary line, figures, print links, then zones with their enclosures; the map editor and the daily Enclosures screen stay as their own screens."
+   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags. Lutan, 2026-12-30, on keeping playing cards here as well as on Residents: \"it is a physical thing the playing cards that helps in setting up the facility\". SHAPE AGREED 2026-12-30 (docs/decisions/2026-12-30-mrhub-shape.md): summary line, figures, print links, then zones with their enclosures; the map editor and the daily Enclosures screen stay as their own screens.",
+   "done": "2026-12-30"
   },
   {
    "id": "t4",
@@ -3901,8 +3898,8 @@
   {
    "id": "t8",
    "text": "Rename Kennel tags to \"QR codes\" on the Enclosures page, the page itself and the manual, so it is easy to find. The Playing cards link beside it stays until the facility set-up hub replaces both",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "done": "2026-12-30"
   }
  ],
  "omail": [
