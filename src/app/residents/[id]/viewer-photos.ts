@@ -1,17 +1,17 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { requireFullResident } from "@/lib/residents/who-and-where";
+import { requirePermission } from "@/lib/permissions/require";
 import { isMedicalFolder } from "@/lib/google/drive-client";
 import type { ViewerPhoto } from "@/components/PhotoViewer";
 
 /**
  * The header photo's viewer, read when it is first opened (#pgown t4): the same attachments the Photos tab lists,
- * minus the Medical folder (isMedicalFolder, the rule the profile-photo and appeal code use). The same guard as the
+ * minus the Medical folder (isMedicalFolder, the rule the profile-photo and appeal code use). The same ask as the
  * resident page, and RLS on attachments as before. Null when the read fails.
  */
 export async function loadViewerPhotos(residentId: string): Promise<ViewerPhoto[] | null> {
-  await requireFullResident();
+  await requirePermission("resident.record", "read");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("attachments")
