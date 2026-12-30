@@ -4,6 +4,7 @@ import { hubPageTiles, opensAnyInHub } from "./hub-pages.ts";
 import { moveItem, replicateItem, EMPTY_LAYOUT } from "./nav-layout.ts";
 import { defaultHomes } from "./hub-pages.ts";
 import { hubTiles } from "./hub-tiles.ts";
+import { CARDS } from "../permissions/cards.ts";
 
 // A login whose cards open nothing: a layout can place a page anywhere and it still draws nothing (layout never grants).
 const nobody = { isAdmin: false, cells: {}, cards: [] };
@@ -66,11 +67,11 @@ test("the Suppliers tile opens the suppliers list, with its sentence, not the ad
 
 test("a login that opens What is waiting gets no hub tile for its lists; one that cannot keeps them (#onelk t2)", () => {
   const lists = ["/awaiting-documents", "/uploads/waiting", "/photos/approve", "/text/approve", "/website-updates"];
-  const held = ["bills.all", "photos.approve", "text.approve", "resident.adoption_news"];
-  const login = (keys) => ({ isAdmin: false, cards: [], cells: Object.fromEntries(keys.map((k) => [k, 2])) });
+  const held = ["bills", "approve_photos", "approve_text", "adoption_news", "view_residents"];
+  const login = (cards) => ({ isAdmin: false, cards, cells: Object.fromEntries(cards.flatMap((c) => CARDS[c].bundle).map((b) => [b.activity, 2])) });
   const drawn = (p) => ["residents", "publicFace"].flatMap((h) => hubPageTiles(p, h, t).map((x) => x.href));
   const without = drawn(login(held));
-  const with_ = drawn(login([...held, "hub.waiting"]));
+  const with_ = drawn(login([...held, "review_hub"]));
   for (const path of lists) {
     assert.ok(without.includes(path), path + " stays");
     assert.ok(!with_.includes(path), path + " goes");
@@ -79,6 +80,6 @@ test("a login that opens What is waiting gets no hub tile for its lists; one tha
   const landing = (p) => ["operations", "management"].flatMap((s) => hubTiles(p, s, t).map((x) => x.href));
   for (const path of ["/awaiting-documents", "/text/approve", "/website-updates"]) {
     assert.ok(landing(login(held)).includes(path), path + " stays on its landing");
-    assert.ok(!landing(login([...held, "hub.waiting"])).includes(path), path + " leaves its landing");
+    assert.ok(!landing(login([...held, "review_hub"])).includes(path), path + " leaves its landing");
   }
 });
