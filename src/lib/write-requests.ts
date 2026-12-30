@@ -217,6 +217,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/management/translations",
   "/manual",
   "/medical/diets",
+  "/medical-settings",
   "/medicines-food/food/[id]",
   "/medicines-food/medicine/[id]",
   "/medical/photos",

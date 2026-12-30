@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { createImmunizationType } from "./actions";
 
-export function CreateImmunizationTypeForm() {
+export function CreateImmunizationTypeForm({ idPrefix = "" }: { idPrefix?: string }) {
   const [state, onSubmit, pending] = useWriteForm(
     createImmunizationType,
     undefined,
@@ -20,27 +20,27 @@ export function CreateImmunizationTypeForm() {
       className="flex flex-wrap items-end gap-3 rounded border border-border bg-surface p-4"
     >
       <div className="flex flex-col gap-1">
-        <label htmlFor="name" className="text-sm font-medium text-muted">
+        <label htmlFor={`${idPrefix}name`} className="text-sm font-medium text-muted">
           {t.admin.immunizationTypes.createForm.name}
         </label>
         <input
-          id="name"
+          id={`${idPrefix}name`}
           name="name"
           required
           placeholder={t.admin.immunizationTypes.createForm.namePlaceholder}
           className="w-48 rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
         />
       </div>
-      <LabelInputs column="name" label={t.common.name} idPrefix="new" />
+      <LabelInputs column="name" label={t.common.name} idPrefix={`${idPrefix}new`} />
       <div className="flex flex-col gap-1">
         <label
-          htmlFor="intervalMonths"
+          htmlFor={`${idPrefix}intervalMonths`}
           className="text-sm font-medium text-muted"
         >
           {t.admin.immunizationTypes.createForm.intervalMonths}
         </label>
         <input
-          id="intervalMonths"
+          id={`${idPrefix}intervalMonths`}
           name="intervalMonths"
           type="number"
           min={1}
@@ -52,11 +52,11 @@ export function CreateImmunizationTypeForm() {
         </span>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor="cost" className="text-sm font-medium text-muted">
+        <label htmlFor={`${idPrefix}cost`} className="text-sm font-medium text-muted">
           {t.admin.immunizationTypes.createForm.cost}
         </label>
         <input
-          id="cost"
+          id={`${idPrefix}cost`}
           name="cost"
           type="number"
           min={0}

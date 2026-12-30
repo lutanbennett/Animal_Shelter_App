@@ -202,6 +202,7 @@ const PAGES = [
   "/admin/blood-test-types",
   "/admin/facility-map",
   "/admin/immunization-types",
+  "/medical-settings",
   "/admin/procedure-types",
   "/admin/recent-changes",
   "/admin/role-draft",

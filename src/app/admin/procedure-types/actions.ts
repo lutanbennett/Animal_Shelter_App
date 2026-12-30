@@ -29,6 +29,7 @@ const write = (t: Dictionary): WriteMessages => ({
 
 function revalidateProcedureTypePages() {
   revalidatePath("/admin/procedure-types");
+  revalidatePath("/medical-settings");
   // The procedure form's picker and the hub's procedure_types(name) embeds
   // read this table too.
   revalidatePath("/procedures/new");

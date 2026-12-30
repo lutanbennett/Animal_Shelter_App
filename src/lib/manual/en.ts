@@ -2945,8 +2945,9 @@ const manual: Manual = {
           id: "immunization-types",
           title: "Immunization types",
           activity: "reference.types",
-          path: "Immunization Types",
+          path: "Medical settings",
           steps: [
+            "Settings → Medical settings holds the vaccination, procedure and blood test types on one page. Open Add under a list to add a type; rename, merge or delete it in the list itself.",
             "Add each vaccine with how many months until it must be repeated (leave blank for a one-off) and whether it's mandatory.",
             "Mandatory types are what the resident hub checks when it says \"2 missing\"; the repeat interval sets the next-due date when a dose is logged.",
           ],
@@ -2959,7 +2960,7 @@ const manual: Manual = {
           id: "procedure-types",
           title: "Procedure types",
           activity: "reference.types",
-          path: "Procedure Types",
+          path: "Medical settings",
           steps: [
             "The list the procedure form offers — X-ray, ultrasound, teeth cleaning, nail clipping. A type can be added inline when logging a procedure, so this is where duplicates and misspellings get tidied up.",
             "Rename a type in place, or Merge… a duplicate into the one to keep — its procedures move across. A type with logged procedures can't be deleted; merge it instead.",
@@ -2984,7 +2985,7 @@ const manual: Manual = {
           id: "blood-test-types",
           title: "Blood test types",
           activity: "reference.types",
-          path: "Blood Test Types",
+          path: "Medical settings",
           steps: [
             "The panels the blood test form offers — CBC, Blood Chemistry Panel, Thyroid Panel, Heartworm Test, Tick Borne Disease Panel, Cortisol Test, Urinary Analysis. Add one here when the clinic starts running a new panel; the form defaults to CBC.",
             "Rename a type in place, or Merge… a duplicate into the one to keep — its blood tests move across. A type with logged blood tests can't be deleted; merge it instead.",
