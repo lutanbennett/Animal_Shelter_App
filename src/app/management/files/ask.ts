@@ -28,12 +28,19 @@ const CHUNK = 100;
  * and asked for in chunks, so no address carries hundreds of them. Returns the ids of one page and the total.
  */
 export async function residentMatches(supabase: Supabase, filter: FlatFilter, from: number, size: number): Promise<{ ids: string[]; total: number }> {
-  const residents = await allRows<{ id: string; profile_photo_drive_file_id: string | null }>((a, b) => {
+  let residents = await allRows<{ id: string; profile_photo_drive_file_id: string | null }>((a, b) => {
     let q = supabase.from("residents").select("id, profile_photo_drive_file_id");
-    if (filter.zone) q = q.eq("current_zone_id", filter.zone);
     if (filter.animal) q = q.eq("id", filter.animal);
     return q.order("id").range(a, b);
   });
+  // Where an animal is now is on the current-state view, not the resident's own row.
+  if (filter.zone) {
+    const there = await allRows<{ resident_id: string }>((a, b) =>
+      supabase.from("resident_current_state").select("resident_id").eq("current_zone_id", filter.zone).order("resident_id").range(a, b),
+    );
+    const ids = new Set(there.map((r) => r.resident_id));
+    residents = residents.filter((r) => ids.has(r.id));
+  }
   const column = filter.profile ? "drive_file_id" : "group_id";
   const values = filter.profile ? words(...residents.map((r) => r.profile_photo_drive_file_id)) : residents.map((r) => r.id);
   const found: { id: string; uploaded_at: string }[] = [];

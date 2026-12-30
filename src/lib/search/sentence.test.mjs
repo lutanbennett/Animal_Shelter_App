@@ -59,3 +59,6 @@ is("บิลยกเว้นค่าไฟ", {}, [], ["ยกเว้นค
 for (const plain of ["Panda", "แพนด้า", "PTT Station", "INV-0042", "2568", "dog food", "fuel", "Lucky Panda"])
   test(`searched directly: ${plain}`, () => assert.deepEqual(read(plain), { sentence: false, term: plain }));
 test("an invoice number after its words is searched alone", () => assert.deepEqual(read("invoice no. INV-0042"), { sentence: false, term: "INV-0042" }));
+
+is("fuel bills from last month", { from: "2026-11-01", to: "2026-11-30" }, ["fuel"]);
+is("fuel bills since last month", { from: "2026-11-01" }, ["fuel"]);

@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The Files page has a new box, Ask for files: type what you want in English or Thai, such as \"profile pictures in Zone 1\", and it sets the filters for you. On All bills, \"from last month\" now means last month only.", cards: ["browse_files", "bills"] },
   { text: "Residents and All bills now look the same: the search box at the top, then an Advanced filters bar that starts closed and says how many filters are on. On Residents the Download, Log immunizations, Book clinic visit and New resident buttons sit in an Actions bar that opens when you tick animals. All bills has an Actions bar too, and its Download now gives just the bills being shown. What is narrowing either list shows as small tags you can remove.", cards: ["view_residents", "bills"] },
   { text: "What is waiting is now in the left menu, under My tasks, instead of a tile on The shelter page.", cards: ["review_hub"] },
   { text: "System status now links to Drive links, Files held for Google Drive, Google connection and the Assistant log, and their tiles have left The shelter page.", admin: true },
