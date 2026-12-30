@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "What is waiting is easier to read: queues with nothing in them are gathered into one box, big numbers have commas, a pressed line shows a spinner, and a counting error is said once at the top instead of on every line.",
+  "On an animal's edit page, the pictures for choosing a profile photo now open in a popup when you press Change picture, so the rest of the form is in view straight away.",
   "The Request access page now says what to do without a Google account: email the shelter, whose address is easier to tap.",
   { text: "On the CooperJaidee console, Edit the product site's words and photos and Refresh UAT from production are now buttons.", admin: true },
   "On an iPad or a computer, every button on the menu pages (Money, Residents, Settings and the rest) is now the same size.",

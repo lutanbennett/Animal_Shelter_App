@@ -729,7 +729,7 @@ const manual: Manual = {
           path: "Resident hub → pencil icon",
           steps: [
             "Tap the pencil next to the resident's name.",
-            "Change identity fields, adoption flags, bio and background, or pick a different profile photo from their gallery.",
+            "Change identity fields, adoption flags, bio and background, or press Change picture to choose a different profile photo from their gallery. Nothing changes until you save the form.",
             "The Adoption section also has the two lines written for their public page: the Hook line, one sentence shown under their name (up to 120 characters), and Ideal home, a short paragraph on the home they would thrive in (up to 600). Both are optional — until they are filled in the page simply leaves them out — and both go to Translations like the bio.",
             "Housing on this form lets you record a move at the same time as saving; the dedicated actions on the hub do the same thing with more guidance.",
             "Tap Save changes.",

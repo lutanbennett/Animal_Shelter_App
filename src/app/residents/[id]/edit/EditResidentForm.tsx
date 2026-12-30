@@ -6,10 +6,10 @@ import { labelValuesOf } from "@/lib/i18n/labels";
 import { type Labels } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
 import Link from "@/components/Link";
-import { Check } from "lucide-react";
+import { Check, Image as ImageIcon, PawPrint } from "lucide-react";
 import { updateResident } from "./actions";
 import { driveImageUrl, isMedicalFolder } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -18,6 +18,7 @@ import { BLOOD_TEST_INTERVALS } from "@/lib/residents/blood-test-interval";
 import type { PhotoRow } from "@/components/PhotoGallery";
 import { isVideoFile } from "@/lib/photos/is-video";
 import { PickerImage } from "./PickerImage";
+import { Sheet } from "@/app/admin/diets/Sheet";
 import type { EnclosureOption, ZoneOption } from "@/lib/enclosures/options";
 import {
   EnclosurePicker,
@@ -118,6 +119,8 @@ export function EditResidentForm({
   const [profilePhotoId, setProfilePhotoId] = useState(
     resident.profile_photo_drive_file_id ?? "",
   );
+  const [choosing, setChoosing] = useState(false);
+  const closeChooser = useCallback(() => setChoosing(false), []);
 
   // Pre-select the current enclosure so saving without touching this
   // section records no move. A Lifecycle pseudo-enclosure isn't in the
@@ -179,54 +182,82 @@ export function EditResidentForm({
           </p>
         ) : (
           <>
-            <p className="text-sm text-muted">{t.residents.edit.photo.hint}</p>
-            {pictures.some((photo) => isMedicalFolder(photo.sub_folder)) && (
-              <p className="text-xs text-muted">{t.photos.medicalNotProfile}</p>
-            )}
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-              {pictures.map((photo) => {
-                const isSelected = photo.drive_file_id === profilePhotoId;
-                const label = photo.file_name ?? t.photos.photoFallback;
-                // Never on the website, so never offered (the action refuses it too).
-                const isMedical = isMedicalFolder(photo.sub_folder) && !isSelected;
-                return (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    disabled={isMedical}
-                    title={isMedical ? t.photos.medicalNotProfile : undefined}
-                    onClick={() => setProfilePhotoId(photo.drive_file_id)}
-                    aria-pressed={isSelected}
-                    aria-label={t.residents.edit.photo.selectAriaLabel(label)}
-                    className={`group relative aspect-square overflow-hidden rounded-lg border bg-surface-hover ${
-                      isSelected
-                        ? "border-primary ring-2 ring-primary/50"
-                        : isMedical
-                          ? "cursor-not-allowed border-border opacity-50"
-                          : "border-border hover:border-primary/60"
-                    }`}
-                  >
-                    <PickerImage
-                      key={photo.drive_file_id}
-                      src={driveImageUrl(photo.drive_file_id, 400)}
-                      alt={label}
-                      failedText={t.residents.edit.photo.loadFailed}
-                    />
-                    {isSelected && (
-                      <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-                        <Check aria-hidden="true" className="h-3 w-3" />
-                        {t.residents.edit.photo.selected}
-                      </span>
-                    )}
-                    {isMedical && (
-                      <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[10px] text-white">
-                        {t.photos.medicalTile}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-4">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-hover">
+                {profilePhotoId ? (
+                  <PickerImage
+                    key={profilePhotoId}
+                    src={driveImageUrl(profilePhotoId, 400)}
+                    alt={t.residents.edit.sections.photo}
+                    failedText={t.residents.edit.photo.loadFailed}
+                  />
+                ) : (
+                  <PawPrint aria-hidden="true" className="h-8 w-8 text-muted" />
+                )}
+              </div>
+              <div className="flex flex-col items-start gap-2">
+                <ActionButton icon={ImageIcon} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+                  {profilePhotoId ? t.residents.edit.photo.change : t.residents.edit.photo.choose}
+                </ActionButton>
+                {profilePhotoId !== (resident.profile_photo_drive_file_id ?? "") && (
+                  <p role="status" className="text-sm text-muted">{t.residents.edit.photo.saveToKeep}</p>
+                )}
+              </div>
             </div>
+            {/* The pictures are only asked for once this opens: Lutan, 2026-12-30, they pushed the form off the screen. */}
+            <Sheet open={choosing} wide title={t.residents.edit.photo.choose} onClose={closeChooser}>
+              <p className="text-sm text-muted">{t.residents.edit.photo.hint}</p>
+              {pictures.some((photo) => isMedicalFolder(photo.sub_folder)) && (
+                <p className="text-xs text-muted">{t.photos.medicalNotProfile}</p>
+              )}
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                {pictures.map((photo) => {
+                  const isSelected = photo.drive_file_id === profilePhotoId;
+                  const label = photo.file_name ?? t.photos.photoFallback;
+                  // Never on the website, so never offered (the action refuses it too).
+                  const isMedical = isMedicalFolder(photo.sub_folder) && !isSelected;
+                  return (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      disabled={isMedical}
+                      title={isMedical ? t.photos.medicalNotProfile : undefined}
+                      onClick={() => {
+                        setProfilePhotoId(photo.drive_file_id);
+                        setChoosing(false);
+                      }}
+                      aria-pressed={isSelected}
+                      aria-label={t.residents.edit.photo.selectAriaLabel(label)}
+                      className={`group relative aspect-square overflow-hidden rounded-lg border bg-surface-hover ${
+                        isSelected
+                          ? "border-primary ring-2 ring-primary/50"
+                          : isMedical
+                            ? "cursor-not-allowed border-border opacity-50"
+                            : "border-border hover:border-primary/60"
+                      }`}
+                    >
+                      <PickerImage
+                        key={photo.drive_file_id}
+                        src={driveImageUrl(photo.drive_file_id, 400)}
+                        alt={label}
+                        failedText={t.residents.edit.photo.loadFailed}
+                      />
+                      {isSelected && (
+                        <span className="absolute left-1.5 top-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
+                          <Check aria-hidden="true" className="h-3 w-3" />
+                          {t.residents.edit.photo.selected}
+                        </span>
+                      )}
+                      {isMedical && (
+                        <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[10px] text-white">
+                          {t.photos.medicalTile}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </Sheet>
           </>
         )}
       </fieldset>
