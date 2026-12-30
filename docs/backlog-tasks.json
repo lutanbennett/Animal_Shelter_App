@@ -1906,8 +1906,7 @@
   {
    "id": "t7",
    "text": "A Shelter status page, opened by a button on the console home page. One section for each subject, the shelters side by side in it: Waiting (graph, trend and a bar for each type of item), Storage (how full the allowance is), Account (paid until, trial end, website answers), People (how many have access), System (health checks and alerts). The graph, health and alerts move here from the bottom of the home page",
-   "state": "buildable",
-   "since": "2026-12-30",
+   "done": "2026-12-30",
    "detail": "Lutan, 2026-12-30: \"a link on the home page that takes me to a system wide shelter by shelter status. It should be arranged by subject matter with visuals for usage, items waiting etc (all shelter based stats that are useful at a dashboard glance\". Every figure in this task is one the console can already read. Counts only, never a row; product administrators only."
   },
   {
@@ -1915,7 +1914,6 @@
    "text": "Add to that page: animals in care, arrivals, adoptions and deaths this month; people using the app and records added, week by week; overdue vaccinations and blood tests; adoption enquiries and donations received, as counts with no amounts. Needs a small migration",
    "state": "buildable",
    "since": "2026-12-30",
-   "blockedBy": "dhlth.t7",
    "detail": "The migration goes first, as its own PR. Counts only: no names, no amounts of money, nothing from inside a shelter's records."
   },
   {
@@ -2512,8 +2510,7 @@
   {
    "id": "t2",
    "text": "Add the pie chart to each shelter's card: used against allowance, with the figures beside it (such as 1.2 GB of 60 GB, 2%). Amber at 80% and red at 95%, the same as System status. A shelter with no storage connected says \"No storage connected\"; one using its own Google storage shows only the amount used. Done when every shelter's storage can be seen without opening its settings, on a computer and a phone",
-   "state": "buildable",
-   "since": "2026-12-27",
+   "done": "2026-12-30",
    "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
   },
   {

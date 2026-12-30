@@ -199,7 +199,7 @@ async function Waiting({ t, locale, shelters }: { t: T; locale: Locale; shelters
                 {keys.map((k) => (
                   <li key={k} className="flex flex-col">
                     <span className="flex justify-between gap-2 text-foreground">
-                      <span>{parts[k]}</span>
+                      <span>{k.startsWith("translations.") ? `${t.review.tiles.translations}: ${parts[k]}` : parts[k]}</span>
                       <span className="tabular-nums">{c[k] ?? 0}</span>
                     </span>
                     <span aria-hidden="true" className="h-1.5 rounded bg-border">

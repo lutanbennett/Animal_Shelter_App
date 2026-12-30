@@ -380,11 +380,8 @@ const admin9: Record<string, string> = {
   "admin.productAdmin.shelterStatus.system": "ລະບົບ",
   "admin.productAdmin.shelterStatus.trialEnds": "ທົດລອງໃຊ້ຮອດ",
   "admin.productAdmin.shelterStatus.notTrial": "ບໍ່ແມ່ນການທົດລອງ",
-  "admin.productAdmin.shelterStatus.peopleCount": (n: number, admins: number) => `ຄົນທີ່ເຂົ້າໃຊ້ໄດ້ ${n} ຄົນ, ເປັນ Admin ${admins} ຄົນ`,
   "admin.productAdmin.shelterStatus.peopleNeedsStepUp": "ການນັບຜູ້ທີ່ເຂົ້າໃຊ້ໄດ້ຕ້ອງຜ່ານຂັ້ນຕອນເຂົ້າສູ່ລະບົບທີສອງກ່ອນ.",
   "admin.productAdmin.shelterStatus.storageWords.none": "ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ບ່ອນເກັບຂໍ້ມູນ",
-  "admin.productAdmin.shelterStatus.storageWords.ownUsed": (used: string) => `ໃຊ້ໄປ ${used} (ບ່ອນເກັບ Google ຂອງສູນເອງ)`,
-  "admin.productAdmin.shelterStatus.storageWords.ofAllocation": (used: string, allocation: string, percent: number) => `${used} ຈາກ ${allocation} (${percent}%)`,
   "admin.productAdmin.healthDatabase": "ຖານຂໍ້ມູນ",
   "admin.productAdmin.healthOk": "ເຮັດວຽກ",
   "admin.productAdmin.healthWarn": "ຊ້າ ຫຼື ຜິດປົກກະຕິ",
@@ -470,6 +467,9 @@ const admin9: Record<string, string> = {
 export default admin9;
 
 export const admin9Fns = {
+  "admin.productAdmin.shelterStatus.peopleCount": (n: number, admins: number) => `ຄົນທີ່ເຂົ້າໃຊ້ໄດ້ ${n} ຄົນ, ເປັນ Admin ${admins} ຄົນ`,
+  "admin.productAdmin.shelterStatus.storageWords.ownUsed": (used: string) => `ໃຊ້ໄປ ${used} (ບ່ອນເກັບ Google ຂອງສູນເອງ)`,
+  "admin.productAdmin.shelterStatus.storageWords.ofAllocation": (used: string, allocation: string, percent: number) => `${used} ຈາກ ${allocation} (${percent}%)`,
   "admin.productAdmin.content.saved": (n: number) => `ບັນທຶກ ${n} ແຖວແລ້ວ.`,
   "admin.productAdmin.content.changedCount": (n: number) => `ປ່ຽນ ${n} ແຖວ`,
   "admin.productAdmin.content.photoBoxFeature": (name: string) => `ກ່ອງຮູບ: ເທິງສຸດຂອງໜ້າ ${name}`,
