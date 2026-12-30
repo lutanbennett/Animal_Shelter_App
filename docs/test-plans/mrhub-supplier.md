@@ -11,7 +11,7 @@
 | PR | see GitHub |
 | Tested by / date | Claude / 2026-12-30 |
 | Carries a migration? | no |
-| Tested at SHA | f41b81342 |
+| Tested at SHA | fa67a0734 |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with every gate `0`
 
 ```
-=== gates: typecheck exited 0 after 22s
-=== gates: lint exited 0 after 256s
-=== gates: test exited 0 after 180s
-=== gates: build exited 0 after 107s
+=== gates: typecheck exited 0 after 15s
+=== gates: lint exited 0 after 104s
+=== gates: test exited 0 after 96s
+=== gates: build exited 0 after 78s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
