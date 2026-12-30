@@ -1,3 +1,4 @@
+import { FacilitySetupLink } from "@/app/facility-setup/HubLink";
 import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
@@ -34,6 +35,7 @@ export default async function KennelTagsPage({ searchParams }: { searchParams: P
       <Link href="/enclosures" className="text-sm text-muted">
         ← {t.enclosures.pageTitle}
       </Link>
+      <div className="flex"><FacilitySetupLink perms={perms} t={t} /></div>
       <h1 className="text-2xl font-semibold text-foreground">{t.enclosures.tagsTitle}</h1>
       <p className="max-w-prose text-sm text-muted">{t.enclosures.tagsIntro}</p>
       <p className="max-w-prose text-sm text-muted">{t.enclosures.tagsVisitor}</p>

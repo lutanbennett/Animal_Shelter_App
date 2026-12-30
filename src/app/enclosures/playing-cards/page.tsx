@@ -1,3 +1,4 @@
+import { FacilitySetupLink } from "@/app/facility-setup/HubLink";
 import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -72,6 +73,7 @@ export default async function PlayingCardsPage() {
           ← {t.enclosures.pageTitle}
         </Link>
       )}
+      <div className="flex"><FacilitySetupLink perms={perms} t={t} /></div>
       <h1 className="text-2xl font-semibold text-foreground">{t.playingCards.title}</h1>
       <p className="max-w-prose text-sm text-muted">{t.playingCards.intro}</p>
       {can(perms, "facility.enclosures", "read") && (
