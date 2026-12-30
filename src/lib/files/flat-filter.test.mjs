@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { monthClause, parseFlatFilter } from "./flat-filter.ts";
 
 test("junk in the address is ignored", () => {
-  assert.deepEqual(parseFlatFilter({ category: "x", month: "2026-13", type: "nope", q: "  a " }), { q: "a", category: "", month: "", type: "" });
+  assert.deepEqual(parseFlatFilter({ category: "x", month: "2026-13", type: "nope", q: "  a " }), { q: "a", category: "", month: "", type: "", from: "", to: "", area: "", zone: "", animal: "", profile: "" });
 });
 
 test("December runs to the first of January", () => {

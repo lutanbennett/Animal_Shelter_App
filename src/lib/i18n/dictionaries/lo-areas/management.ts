@@ -1043,6 +1043,11 @@ const management: Record<string, string> = {
 export default management;
 
 export const managementFns = {
+  "management.files.youAsked": (text: string) => `ທ່ານຖາມວ່າ: ${text}`,
+  "management.files.notUnderstood": (parts: string) => `ບໍ່ເຂົ້າໃຈ ຈຶ່ງບໍ່ໄດ້ໃຊ້: ${parts}`,
+  "management.files.fromDay": (d: string) => `ຕັ້ງແຕ່ ${d}`,
+  "management.files.toDay": (d: string) => `ຫາ ${d}`,
+  "management.files.zone": (name: string) => `ໃນ ${name}`,
   "management.recurringJobs.confirmDelete": (title: string) => `ລຶບ “${title}”? ຍົກເລີກບໍ່ໄດ້. ວຽກທີ່ເຄີຍຖືກໝາຍວ່າສຳເລັດ ຫຼື ຂ້າມ ລຶບບໍ່ໄດ້ — ໃຫ້ຢຸດຊົ່ວຄາວແທນ.`,
   "management.recurringJobs.strandedBanner": (n: number) => `ມີ ${n} ວຽກທີ່ເປີດໃຊ້ ບໍ່ມີໃຜເຮັດໄດ້ — ຜູ້ຮັບມອບໝາຍອອກໝົດແລ້ວ, ຫຼື ບໍ່ມີໃຜຖືກມອບໝາຍ. ແກ້ໄຂວຽກ, ຫຼື ໃຊ້ ມອບຕໍ່ ຂ້າງລຸ່ມ.`,
   "management.recurringJobs.cannotDoBanner": (n: number) => `ມີ ${n} ວຽກຢູ່ກັບຄົນທີ່ບົດບາດຮັບວຽກນີ້ບໍ່ໄດ້ — ໝໍ, ຫຼື ຄົນທີ່ເປີດໜ້າທີ່ເຮັດວຽກນີ້ບໍ່ໄດ້. ແກ້ໄຂວຽກ, ຫຼື ໃຊ້ ມອບຕໍ່ ຂ້າງລຸ່ມ.`,
