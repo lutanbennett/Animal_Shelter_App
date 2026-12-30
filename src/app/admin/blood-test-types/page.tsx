@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { BloodTestTypesTable } from "./BloodTestTypesTable";
 import { loadBloodTestTypes } from "./load";
-import { MedicalSettingsLink } from "@/app/medical-settings/HubLink";
+import { MedicalSettingsLink } from "@/app/admin/medical-settings/HubLink";
 import { requirePermission } from "@/lib/permissions/require";
 
 export default async function BloodTestTypesPage() {

@@ -883,7 +883,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     // Medical settings (#mrhub t6): the three medical type lists, with adding and editing, on one page. All three pages ask reference.types.
-    path: "/medical-settings",
+    path: "/admin/medical-settings",
     activity: "reference.types",
     icon: Stethoscope,
     label: (t) => t.nav.medicalSettings,
@@ -896,7 +896,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/immunization-types/new",
-    replacedBy: "/medical-settings",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.immunizations,
     label: (t) => t.nav.immunizationTypesNew,
@@ -906,7 +906,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/immunization-types",
-    replacedBy: "/medical-settings",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.immunizations,
     label: (t) => t.nav.immunizationTypes,
@@ -917,7 +917,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/procedure-types/new",
-    replacedBy: "/medical-settings",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.procedures,
     label: (t) => t.nav.procedureTypesNew,
@@ -927,7 +927,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/procedure-types",
-    replacedBy: "/medical-settings",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS.procedures,
     label: (t) => t.nav.procedureTypes,
@@ -938,7 +938,7 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     // Add one (#fmspl t5): the form that sat above the list. The create action asks reference.types, so the page does.
     path: "/admin/blood-test-types/new",
-    replacedBy: "/medical-settings",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS["blood-tests"],
     label: (t) => t.nav.bloodTestTypesNew,
@@ -948,7 +948,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/admin/blood-test-types",
-    replacedBy: "/medical-settings",
+    replacedBy: "/admin/medical-settings",
     activity: "reference.types",
     icon: SECTION_ICONS["blood-tests"],
     label: (t) => t.nav.bloodTestTypes,

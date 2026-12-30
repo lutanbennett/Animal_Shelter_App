@@ -4,7 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { ImmunizationTypesTable } from "./ImmunizationTypesTable";
 import { LargerScreenNotice } from "@/components/LargerScreenNotice";
 import { loadImmunizationTypes } from "./load";
-import { MedicalSettingsLink } from "@/app/medical-settings/HubLink";
+import { MedicalSettingsLink } from "@/app/admin/medical-settings/HubLink";
 import { requirePermission } from "@/lib/permissions/require";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
 

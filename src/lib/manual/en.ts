@@ -2947,7 +2947,7 @@ const manual: Manual = {
           activity: "reference.types",
           path: "Medical settings",
           steps: [
-            "Settings → Medical settings holds the vaccination, procedure and blood test types on one page. Open Add under a list to add a type; rename, merge or delete it in the list itself.",
+            "Medical settings holds the vaccination, procedure and blood test types on one page. Open Add under a list to add a type; rename, merge or delete it in the list itself.",
             "Add each vaccine with how many months until it must be repeated (leave blank for a one-off) and whether it's mandatory.",
             "Mandatory types are what the resident hub checks when it says \"2 missing\"; the repeat interval sets the next-due date when a dose is logged.",
           ],

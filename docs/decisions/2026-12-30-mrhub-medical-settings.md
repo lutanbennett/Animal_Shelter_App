@@ -2,7 +2,7 @@
 
 No shape was drawn for this one; the layout follows the medicines-and-food hub (#2972). Choices:
 
-- **Address `/medical-settings`.** The vaccination, procedure and blood test lists, each with an Add form folded under it,
+- **Address `/admin/medical-settings`.** The vaccination, procedure and blood test lists, each with an Add form folded under it,
   and the same rename, edit, merge and delete tables as before. A line says which vaccination types have no price.
 - **One gate.** All three old pages and their actions ask `reference.types` edit, so the new page does; there is no
   per-part hiding to draw.
