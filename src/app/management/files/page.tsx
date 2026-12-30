@@ -1,5 +1,5 @@
 import Link from "@/components/Link";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { ArrowUp, ChevronRight, Folder } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
@@ -8,7 +8,14 @@ import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { driveDocumentUrl, driveImageUrl, videoUrl } from "@/lib/google/drive-client";
 import { fileKind } from "@/lib/uploads/file-kind";
 import { PHOTO_CATEGORIES } from "@/lib/google/drive-client";
-import { OWNER_TYPES, applyFlatFilter, parseFlatFilter } from "@/lib/files/flat-filter";
+import { OWNER_TYPES, applyFlatFilter, parseFlatFilter, type FlatFilter } from "@/lib/files/flat-filter";
+import { filterParams, readFilesWords } from "@/lib/files/sentence-words";
+import { AdvancedFilters } from "@/components/FoldedBar";
+import { FilterTags } from "@/components/FilterTags";
+import { DateInput } from "@/components/DateInput";
+import { todayIso } from "@/lib/format";
+import type { Named } from "@/lib/search/sentence";
+import { fileNames, residentMatches } from "./ask";
 
 /**
  * Management → Files (#fbrow, stage 1): browse the DATABASE INDEX (file_index, 0494) by the record each file hangs off, never the
@@ -23,6 +30,8 @@ import { OWNER_TYPES, applyFlatFilter, parseFlatFilter } from "@/lib/files/flat-
  *
  * Stage 2: `?view=all` is one flat list across every folder, narrowed by name, category, month and kind (src/lib/files/flat-filter.ts).
  * The search form is a plain GET, so the filters live in the address and a filtered view can be linked and reloaded.
+ *
+ * #fchat t3: the sentence box (`?ask=`) only turns words into those same address filters, without AI, and redirects.
  */
 
 /** The top levels are whatever file_index_areas emits (0568, #fpnav): the page holds no list of areas. Only the words for them are here. */
@@ -91,9 +100,31 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
 
   const flat = one(params.view) === "all";
   const filter = parseFlatFilter(params);
-  const flatHref = (n: number) => {
+
+  // #fchat t3: the sentence, and the names it is read against, under this login's cards.
+  const asked = (one(params.ask) ?? "").trim().slice(0, 200);
+  const said = (one(params.said) ?? "").trim().slice(0, 200);
+  let named: Named[] = [];
+  let askFailed = false;
+  if (asked || said || filter.zone || filter.animal) {
+    try {
+      named = await fileNames(supabase);
+    } catch {
+      askFailed = true;
+    }
+  }
+  if (asked && !askFailed) {
+    const read = readFilesWords(asked, { today: todayIso(), named });
+    const q = new URLSearchParams({ view: "all", ...(read.sentence ? { said: asked, ...filterParams(read) } : { q: read.term.slice(0, 100) }) });
+    redirect(`/management/files?${q}`);
+  }
+  const reread = said ? readFilesWords(said, { today: todayIso(), named }) : null;
+  const unread = reread?.sentence ? reread.unread : [];
+
+  const flatHref = (n: number, without?: keyof FlatFilter) => {
     const q = new URLSearchParams({ view: "all" });
-    for (const [k, v] of Object.entries(filter)) if (v) q.set(k, v);
+    for (const [k, v] of Object.entries(filter)) if (v && k !== without) q.set(k, v);
+    if (said) q.set("said", said);
     if (n > 1) q.set("page", String(n));
     return `/management/files?${q}`;
   };
@@ -178,23 +209,35 @@ ${details}`} className={TILE}>
   if (flat) {
     perPage = FILES_PER_PAGE;
     const from = (page - 1) * FILES_PER_PAGE;
-    const res = await applyFlatFilter(
-      supabase
-        .from("file_index")
-        .select("id, owner_type, category, date_taken, uploaded_at, uploaded_by, file_name, media_kind, drive_file_id, group_name", {
-          count: "exact",
-        }),
-      filter,
-    )
-      .order("uploaded_at", { ascending: false })
-      .order("id")
-      .range(from, from + FILES_PER_PAGE - 1)
-      .returns<(FileRow & { group_name: string | null })[]>();
-    // A page past the end (an old link) goes back to the first: PostgREST answers PGRST103 and gives no count.
-    if (res.error?.code === "PGRST103") redirect(flatHref(1));
-    failed = !!res.error;
-    total = res.count ?? 0;
-    const files = res.data ?? [];
+    const columns = "id, owner_type, category, date_taken, uploaded_at, uploaded_by, file_name, media_kind, drive_file_id, group_name";
+    let files: (FileRow & { group_name: string | null })[] = [];
+    if (filter.zone || filter.animal || filter.profile) {
+      try {
+        const match = await residentMatches(supabase, filter, from, FILES_PER_PAGE);
+        total = match.total;
+        if (!match.ids.length && total) redirect(flatHref(1));
+        if (match.ids.length) {
+          const res = await supabase.from("file_index").select(columns).in("id", match.ids).returns<typeof files>();
+          failed = !!res.error;
+          const byId = new Map((res.data ?? []).map((x) => [x.id, x]));
+          files = match.ids.flatMap((id) => byId.get(id) ?? []);
+        }
+      } catch (e) {
+        unstable_rethrow(e);
+        failed = true;
+      }
+    } else {
+      const res = await applyFlatFilter(supabase.from("file_index").select(columns, { count: "exact" }), filter)
+        .order("uploaded_at", { ascending: false })
+        .order("id")
+        .range(from, from + FILES_PER_PAGE - 1)
+        .returns<typeof files>();
+      // A page past the end (an old link) goes back to the first: PostgREST answers PGRST103 and gives no count.
+      if (res.error?.code === "PGRST103") redirect(flatHref(1));
+      failed = !!res.error;
+      total = res.count ?? 0;
+      files = res.data ?? [];
+    }
     nothing = !files.length;
     body = (
       <>
@@ -283,6 +326,23 @@ ${details}`} className={TILE}>
   if (!flat && area && groupName && (group || year)) path.push({ name: groupName, href: year ? href(area, undefined, 1, year) : href(area, group) });
   const up = path.at(-2);
 
+  const nameOf = (kind: string, id: string) => named.find((n) => n.kind === kind && n.id === id)?.names[0] ?? p.unnamed;
+  const tagText: [keyof FlatFilter, string][] = [
+    ["q", `${p.search}: ${filter.q}`],
+    ["category", filter.category === "Medical" ? p.medicalAll : (p.categories as Record<string, string>)[filter.category]],
+    ["month", `${p.month}: ${filter.month}`],
+    ["type", (p.types as Record<string, string>)[filter.type]],
+    ["from", p.fromDay(filter.from ? formatDate(filter.from) : "")],
+    ["to", p.toDay(filter.to ? formatDate(filter.to) : "")],
+    ["area", p.areas.bills],
+    ["zone", filter.zone ? p.zone(nameOf("zone", filter.zone)) : ""],
+    ["animal", filter.animal ? nameOf("animal", filter.animal) : ""],
+    ["profile", p.profilePictures],
+  ];
+  const tags = tagText
+    .filter(([k]) => filter[k])
+    .map(([k, label]) => ({ key: k, label, href: flatHref(1, k), removeLabel: t.common.removeFilter(label) }));
+
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 p-4">
       <h1 className="text-2xl font-semibold">{p.title}</h1>
@@ -312,10 +372,28 @@ ${details}`} className={TILE}>
           </ol>
         </nav>
       </div>
+      <form key={said} method="get" action="/management/files" className="flex flex-wrap items-end gap-2 text-sm">
+        <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 font-medium text-muted">
+          {p.ask}
+          <input type="search" name="ask" defaultValue={said} placeholder={p.askHint} maxLength={200} className={`w-full text-foreground ${FIELD}`} />
+        </label>
+        <button type="submit" className="min-h-11 rounded border border-border px-4 hover:bg-surface-hover">{p.askButton}</button>
+      </form>
+      {askFailed && <p role="alert" className="text-danger">{p.failed}</p>}
       {flat ? (
-        // Keyed by the filter so the fields refill when the address changes without a full load.
+        <>
+        <AdvancedFilters label={t.common.advancedFilters} badge={tags.length ? t.common.filtersOn(tags.length) : null}>
+        {/* Keyed by the filter so the fields refill when the address changes without a full load. */}
         <form key={flatHref(1)} method="get" action="/management/files" className="flex flex-wrap items-end gap-2 text-sm">
           <input type="hidden" name="view" value="all" />
+          {/* Set by a sentence; kept when the fields are changed, and taken off by their tags. */}
+          {(["area", "zone", "animal", "profile"] as const).map((k) => filter[k] && <input key={k} type="hidden" name={k} value={filter[k]} />)}
+          {([["from", p.dateFrom], ["to", p.dateTo]] as const).map(([k, label]) => (
+            <label key={k} className="flex flex-col gap-1">
+              {label}
+              <DateInput name={k} defaultValue={filter[k]} className={FIELD} />
+            </label>
+          ))}
           <label className="flex flex-col gap-1">
             {p.search}
             <input type="search" name="q" defaultValue={filter.q} className={FIELD} />
@@ -346,6 +424,14 @@ ${details}`} className={TILE}>
           <Link href="/management/files?view=all" className="py-2 underline">{p.clear}</Link>
           <p className="basis-full text-xs text-muted">{p.filterNote}</p>
         </form>
+        </AdvancedFilters>
+        <FilterTags
+          note={said ? p.youAsked(said) : null}
+          label={t.common.showing}
+          tags={tags}
+          warning={unread.length ? p.notUnderstood(unread.map((u) => `“${u}”`).join(", ")) : null}
+        />
+        </>
       ) : (
         <Link href="/management/files?view=all" className="inline-block text-sm underline">{p.allFilesLink}</Link>
       )}

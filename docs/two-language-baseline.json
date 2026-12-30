@@ -5,7 +5,7 @@
   "platform_content.th"
  ],
  "files": {
-  "src/app/LanguageSwitcher.tsx": 3,
+  "src/app/LanguageSwitcher.tsx": 1,
   "src/app/about/Registration.tsx": 1,
   "src/app/admin/blood-test-types/BloodTestTypesTable.tsx": 1,
   "src/app/admin/diets/IngredientDetail.tsx": 1,
@@ -71,6 +71,7 @@
   "src/app/management/campaigns/new/page.tsx": 4,
   "src/app/management/clinics/ClinicsTable.tsx": 1,
   "src/app/management/donations/new/page.tsx": 1,
+  "src/app/management/files/ask.ts": 2,
   "src/app/management/health-schedule/page.tsx": 1,
   "src/app/management/prescription-exceptions/page.tsx": 3,
   "src/app/management/shelter-friends/[id]/page.tsx": 1,

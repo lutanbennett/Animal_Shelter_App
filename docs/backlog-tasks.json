@@ -255,19 +255,6 @@
    "done": "2026-12-22"
   }
  ],
- "fchat": [
-  {
-   "id": "t2",
-   "text": "Wait for #fbrow stage 3, whose index this would run against - ANSWERED: stage 3 of the file browser was ruled out for good on 2026-12-19 and never carried the index; the index shipped with stage 2",
-   "done": "2026-12-24"
-  },
-  {
-   "id": "t3",
-   "state": "buildable",
-   "text": "Turn a sentence into a filter on the Files page without AI, using the sentence reader built for the bills list (#onebx t3), with a test proving a login holding only the browse card gets an empty list",
-   "since": "2026-12-10"
-  }
- ],
  "updct": [
   {
    "id": "t1",
