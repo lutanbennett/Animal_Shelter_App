@@ -420,7 +420,7 @@ const manual: Manual = {
             "If a job says “your role isn't given this job”, it was given to you by mistake — the screen it is done on is not one your cards open. Its title doesn't link anywhere, because the page may only refuse you. Ask whoever sets up recurring jobs to give it to someone else; you can still skip a date meanwhile.",
             "Tap Done when you have done it, or Skip when it isn't happening this time (for example the shelter is closed). To leave a note with it — what was short, why it was skipped — tap Add a note first. Either way the row leaves the list, with Undo in case it was the wrong one.",
             "A job that is waiting for another one shows “Waiting for …”, for example ordering medication waiting for the stocktake the same morning. It goes away as soon as that job is marked done or skipped. You can still mark it done if you have done it anyway.",
-            "A date nobody marked stays on the list as overdue, with how many days late it is, until someone marks it done or skipped. Dates ahead can be skipped but not marked done before their day.",
+            "A date nobody marked stays on the list as overdue, with how many days late it is, until someone marks it done or skipped. If you do a job before its day, tap Done early on its next date: it is recorded as done today and leaves the list, and the following date comes up as usual. Only the next date of a job can be done early; any date ahead can be skipped.",
             "If a date was handed to you because someone is off, it says “handed to you”, with the reason. It is only that date; the job goes back to its usual person afterwards.",
           ],
           callouts: [

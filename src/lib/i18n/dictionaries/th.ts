@@ -180,7 +180,6 @@ const th: Dictionary = {
     "website.draft_table_invalid": () => "ส่วนนี้ของเว็บไซต์เสนอเป็นการเปลี่ยนแปลงไม่ได้ โปรดโหลดหน้านี้ใหม่แล้วลองอีกครั้ง",
     "website.draft_key_not_allowed": () => "การเปลี่ยนแปลงนี้มีการตั้งค่าที่แบบฟอร์มเว็บไซต์ไม่มีให้ จึงไม่ได้เสนอ โปรดโหลดหน้านี้ใหม่แล้วลองอีกครั้ง",
     "recurring_job.not_on_that_date": (p: Record<string, string>) => `งานนี้ไม่ตรงกับวันที่ ${p.date}`,
-    "recurring_job.done_before_its_day": () => "ทำเครื่องหมายว่าเสร็จก่อนถึงวันของงานไม่ได้ แต่ข้ามล่วงหน้าได้",
     "recurring_job.reassign_not_allowed": () => "สิทธิ์ของคุณไม่รวมการมอบหมายงานประจำให้คนอื่น",
     "recurring_job.date_already_marked": () => "วันนั้นถูกทำเครื่องหมายว่าเสร็จหรือข้ามไปแล้ว",
     "recurring_job.cannot_sign_in": () => "มอบหมายงานได้เฉพาะผู้ที่ยังเข้าสู่ระบบได้",
@@ -9798,7 +9797,8 @@ const th: Dictionary = {
       markedSkipped: (title: string) => `ข้าม “${title}” แล้ว`,
       handedToYou: "มอบให้คุณทำแทน",
       handedToYouBecause: (note: string) => `มอบให้คุณทำแทน: ${note}`,
-      notYet: "ทำเครื่องหมายว่าเสร็จได้ในวันนั้น",
+      doneEarly: "เสร็จก่อนกำหนด",
+      notNext: "ทำเครื่องหมายว่าเสร็จก่อนกำหนดได้เฉพาะครั้งถัดไป",
       cannotDo: "คุณรับงานนี้ไม่ได้ — ขอให้ผู้ที่ตั้งค่างานประจำได้มอบหมายใหม่",
       waitingConfirm: {
         title: (waitingFor: string) => `“${waitingFor}” ยังไม่เสร็จ`,
