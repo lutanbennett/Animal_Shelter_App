@@ -264,12 +264,12 @@ export async function PublicHeader({
           {n.hiddenBanner}
         </p>
       )}
-      <div className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 lg:h-[88px] lg:px-8 xl:px-16">
+      <div className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 lg:h-[88px] lg:gap-3 xl:gap-4 lg:px-8 xl:px-16">
         <SpringMotion />
         <NavTrail />
         {brand}
 
-        <nav aria-label={n.label} className="hidden items-center gap-6 text-[17px] font-semibold lg:flex xl:gap-8">
+        <nav aria-label={n.label} className="hidden items-center gap-4 text-[15px] font-semibold lg:flex xl:gap-8 xl:text-[17px]">
           {entries.map((entry) =>
             entry.kind === "link" ? (
               <Link
@@ -288,14 +288,15 @@ export async function PublicHeader({
           )}
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex">
+        {/* 1024 to 1279 (an iPad held sideways) is tighter here and in the menu: signed in, the usual spacing ran off the edge (#thscr). */}
+        <div className="hidden items-center gap-3 lg:flex xl:gap-5">
           <LanguageSwitcher tone="site" />
           {account}
           {donate && (
             <Link
               href={donate.href}
               aria-current={donate.current ? "page" : undefined}
-              className={`${donateClass} h-12 px-[26px] text-[17px]`}
+              className={`${donateClass} h-12 px-[18px] text-base xl:px-[26px] xl:text-[17px]`}
             >
               {donate.label}
             </Link>

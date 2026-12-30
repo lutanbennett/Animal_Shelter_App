@@ -68,6 +68,8 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "Residents and All bills now look the same: the search box at the top, then an Advanced filters bar that starts closed and says how many filters are on. On Residents the Download, Log immunizations, Book clinic visit and New resident buttons sit in an Actions bar that opens when you tick animals. All bills has an Actions bar too, and its Download now gives just the bills being shown. What is narrowing either list shows as small tags you can remove.", cards: ["view_residents", "bills"] },
+  { text: "What is waiting is now in the left menu, under My tasks, instead of a tile on The shelter page.", cards: ["review_hub"] },
+  { text: "System status now links to Drive links, Files held for Google Drive, Google connection and the Assistant log, and their tiles have left The shelter page.", admin: true },
   "What is waiting is easier to read: queues with nothing in them are gathered into one box, big numbers have commas, a pressed line shows a spinner, and a counting error is said once at the top instead of on every line.",
   "On an animal's edit page, the pictures for choosing a profile photo now open in a popup when you press Change picture, so the rest of the form is in view straight away.",
   "The Request access page now says what to do without a Google account: email the shelter, whose address is easier to tap.",
@@ -76,6 +78,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "The residents list no longer has the On-site / Off-site column, so names and enclosures have more room. The Off-site chip still finds animals away from the shelter.", cards: ["view_residents"] },
   { text: "On a phone or iPad, My tasks now starts with Coming up folded away, so overdue and today's jobs are what you see first. Tap it to open.", cards: ["my_tasks", "do_maintenance"] },
   "On an iPad, the small buttons and links are now as tall as they are on a phone.",
+  "On an iPad held sideways, the top of the public website no longer runs off the edge when you are signed in.",
 ];
 
 /** Newest first. */

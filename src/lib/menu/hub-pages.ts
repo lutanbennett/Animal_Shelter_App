@@ -7,7 +7,7 @@
 
 import type { SectionTile } from "@/components/SectionTiles";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
-import { canOpen, HUBS, ROUTES, SUB_HUBS, type HubKey, type HubPlacement, type RouteEntry, type SubHubKey } from "@/lib/permissions/routes";
+import { canOpen, HUBS, ROUTES, routeFor, SUB_HUBS, type HubKey, type HubPlacement, type RouteEntry, type SubHubKey } from "@/lib/permissions/routes";
 import type { Permissions } from "@/lib/permissions/can";
 import { WHO_DOES_WHAT_PATH, opensWhoDoesWhat } from "@/lib/permissions/who-does-what";
 import { SECTION_ICONS } from "@/components/hub-icons";
@@ -35,7 +35,7 @@ const SUB_PAGES: ReadonlySet<string> = new Set([
   "/suppliers",
 ]);
 
-type Placed = { route: RouteEntry; at: number; sub?: SubHubKey; hub: HubKey };
+type Placed = { route: RouteEntry; at: number; sub?: SubHubKey; hub: HubKey; own: boolean };
 
 /** Where a login's layout puts a moved page's original, and how far down a replica sits: after every page the registry places. */
 const LATE = 10000;
@@ -51,7 +51,8 @@ function placements(layout: NavLayout = EMPTY_LAYOUT): Placed[] {
     const moved = layout.moved[route.path];
     const list: HubPlacement[] = own.map((p, i) => (i === 0 && moved ? { hub: moved, at: LATE } : p));
     const replicas: HubPlacement[] = (layout.replicas[route.path] ?? []).map((hub, i) => ({ hub, at: LATE + 1 + i }));
-    return [...list, ...replicas].map((p) => ({ route, at: p.at, sub: p.sub, hub: p.hub }));
+    // `own`: a place the registry gave it. A moved or copied one is the person's own choice.
+    return [...list.map((p) => ({ p, own: !(moved && p.at === LATE) })), ...replicas.map((p) => ({ p, own: false }))].map(({ p, own }) => ({ route, at: p.at, sub: p.sub, hub: p.hub, own }));
   });
 }
 
@@ -64,9 +65,20 @@ function opens(perms: Permissions | null | undefined, route: RouteEntry): boolea
   return route.path === WHO_DOES_WHAT_PATH ? opensWhoDoesWhat(perms) : canOpen(perms, route);
 }
 
+/** Whether this login reaches the page from another that links to it (#onelk), so its own tile is not drawn. */
+function replaced(perms: Permissions | null | undefined, route: RouteEntry): boolean {
+  const other = route.replacedBy ? routeFor(route.replacedBy) : undefined;
+  return !!other && opens(perms, other);
+}
+
+/** Whether a hub draws this placement for this login. */
+function draws(perms: Permissions | null | undefined, p: Placed): boolean {
+  return opens(perms, p.route) && !(p.own && replaced(perms, p.route));
+}
+
 /** Whether this login opens at least one page under the hub or sub-hub (what its page asks). */
 export function opensAnyInHub(perms: Permissions | null | undefined, key: HubPageKey, layout?: NavLayout): boolean {
-  return placements(layout).some((p) => (key in SUB_HUBS ? p.sub === key : p.hub === key) && opens(perms, p.route));
+  return placements(layout).some((p) => (key in SUB_HUBS ? p.sub === key : p.hub === key) && draws(perms, p));
 }
 
 /** A page's tile: the sentence it already had on a landing; a page that never had one is drawn with its label alone. */
@@ -89,7 +101,7 @@ export function hubPageTiles(perms: Permissions | null | undefined, key: HubPage
     .filter((p) => (isSub ? p.sub === key : p.hub === key && !p.sub))
     // A page with no sentence of its own is still a tile (label only) unless it is a sub-page reached from its parent page.
     .filter((p) => isSub || p.route.tiles?.length || !SUB_PAGES.has(p.route.path))
-    .filter((p) => opens(perms, p.route))
+    .filter((p) => draws(perms, p))
     .sort((a, b) => a.at - b.at);
   const seen = new Set<string>();
   const tiles: SectionTile[] = [];
@@ -132,7 +144,7 @@ export function layoutEditorRows(perms: Permissions, t: Dictionary, layout: NavL
     const label = (spec?.label ?? route.label)(t);
     const touched = !!layout.moved[route.path] || !!layout.replicas[route.path];
     const drawn = !!route.tiles?.length || !SUB_PAGES.has(route.path);
-    if (route.hub && (touched || (drawn && !route.hub.sub))) items.push({ path: route.path, label, at: route.hub.at });
+    if (route.hub && (touched || (drawn && !route.hub.sub && !replaced(perms, route)))) items.push({ path: route.path, label, at: route.hub.at });
     if (!drawn) continue;
     for (const also of route.alsoHubs ?? []) if (!also.sub) fixed.push({ hub: also.hub, path: route.path, label, at: also.at });
   }
