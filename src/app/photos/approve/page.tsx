@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
@@ -5,7 +6,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { loadWebsiteDrafts } from "@/lib/website/drafts";
 import { PortalTabs, type PortalTab } from "./PortalTabs";
 import { WebsiteDraftQueue } from "./WebsiteDraftQueue";
-import { loadWaitingEventPhotos, loadWaitingProjectPhotos, loadWaitingPhotos } from "@/lib/photos/approval";
+import { countWaitingByKind, loadWaitingEventPhotos, loadWaitingProjectPhotos, loadWaitingPhotos } from "@/lib/photos/approval";
 import { loadPendingPhotos } from "@/lib/photos/pending";
 import { loadPickableResidents } from "@/lib/medical/residents";
 import { ApproveQueue } from "./ApproveQueue";
@@ -29,38 +30,43 @@ export default async function ApprovePhotosPage({ searchParams }: { searchParams
   const supabase = await createClient();
   const showPhotos = can(perms, "photos.approve");
   const showWebsite = can(perms, "website.approve");
-  const [photos, pending, eventPhotos, projectPhotos, drafts, { residents, error }] = await Promise.all([
-    showPhotos ? loadWaitingPhotos(supabase) : [],
-    showPhotos ? loadPendingPhotos(supabase) : [],
-    showPhotos ? loadWaitingEventPhotos(supabase) : [],
-    showPhotos ? loadWaitingProjectPhotos(supabase) : [],
-    showWebsite ? loadWebsiteDrafts(supabase) : [],
-    showPhotos ? loadPickableResidents(supabase) : { residents: [], error: null },
+  // The tabs carry counts; only the open tab's list is loaded (#pgown t3).
+  const [waiting, drafted] = await Promise.all([
+    showPhotos ? countWaitingByKind(supabase) : null,
+    showWebsite ? supabase.from("website_drafts").select("id", { count: "exact", head: true }) : null,
   ]);
+  // A failed count is not an empty approval queue (CR-30).
+  const countError = waiting?.error ?? drafted?.error;
+  if (countError) throw new Error(countError.message);
+
+  const tabs: PortalTab[] = [];
+  if (waiting) {
+    const { counts } = waiting;
+    tabs.push({ key: "residents", label: t.photoApproval.tabs.residents, count: counts.residents });
+    tabs.push({ key: "who", label: t.photoApproval.tabs.who, count: counts.who });
+    tabs.push({ key: "events", label: t.photoApproval.tabs.events, count: counts.events });
+    tabs.push({ key: "projects", label: t.photoApproval.tabs.projects, count: counts.projects });
+  }
+  if (drafted) tabs.push({ key: "website", label: t.photoApproval.tabs.website, count: drafted.count ?? 0 });
+
+  const open = tabs.find((x) => x.key === tab) ?? tabs.find((x) => x.count > 0) ?? tabs[0];
   // Changing the resident of a waiting photo is managing it (the database asks photos.resident_manage).
   const canManage = can(perms, "photos.resident_manage");
 
-  const tabs: PortalTab[] = [];
-  if (showPhotos) {
-    tabs.push({
-      key: "residents",
-      label: t.photoApproval.tabs.residents,
-      count: photos.length,
-      content: (
-        <ApproveQueue photos={photos} canRemove={canManage} canReassign={canManage} residents={residents} loadError={error} othersWaiting={pending.length > 0} />
-      ),
-    });
-    tabs.push({
-      key: "who",
-      label: t.photoApproval.tabs.who,
-      count: pending.length,
-      content: <PendingQueue photos={pending} residents={residents} loadError={error} />,
-    });
-    tabs.push({ key: "events", label: t.photoApproval.tabs.events, count: eventPhotos.length, content: <EventPhotoQueue photos={eventPhotos} /> });
-    tabs.push({ key: "projects", label: t.photoApproval.tabs.projects, count: projectPhotos.length, content: <ProjectPhotoQueue photos={projectPhotos} canApprove={showPhotos} /> });
-  }
-  if (showWebsite) {
-    tabs.push({ key: "website", label: t.photoApproval.tabs.website, count: drafts.length, content: <WebsiteDraftQueue drafts={drafts} canDecide={showWebsite} /> });
+  let panel: ReactNode = null;
+  if (open?.key === "residents") {
+    const [photos, { residents, error }] = await Promise.all([loadWaitingPhotos(supabase), loadPickableResidents(supabase)]);
+    const who = tabs.find((x) => x.key === "who")?.count ?? 0;
+    panel = <ApproveQueue photos={photos} canRemove={canManage} canReassign={canManage} residents={residents} loadError={error} othersWaiting={who > 0} />;
+  } else if (open?.key === "who") {
+    const [pending, { residents, error }] = await Promise.all([loadPendingPhotos(supabase), loadPickableResidents(supabase)]);
+    panel = <PendingQueue photos={pending} residents={residents} loadError={error} />;
+  } else if (open?.key === "events") {
+    panel = <EventPhotoQueue photos={await loadWaitingEventPhotos(supabase)} />;
+  } else if (open?.key === "projects") {
+    panel = <ProjectPhotoQueue photos={await loadWaitingProjectPhotos(supabase)} canApprove={showPhotos} />;
+  } else if (open?.key === "website") {
+    panel = <WebsiteDraftQueue drafts={await loadWebsiteDrafts(supabase)} canDecide={showWebsite} />;
   }
 
   return (
@@ -69,7 +75,7 @@ export default async function ApprovePhotosPage({ searchParams }: { searchParams
         <h1 className="text-2xl font-semibold text-foreground">{t.photoApproval.title}</h1>
         <p className="text-base text-muted">{t.photoApproval.intro}</p>
       </div>
-      <PortalTabs tabs={tabs} initialKey={typeof tab === "string" ? tab : undefined} />
+      {open && <PortalTabs tabs={tabs} loadedKey={open.key} panel={panel} />}
     </main>
   );
 }

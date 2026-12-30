@@ -182,32 +182,35 @@ export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promis
   }));
 }
 
+export type WaitingCounts = { residents: number; who: number; events: number; projects: number };
+
+/** How many photos wait in each list, without loading any of them. Each count carries its own error. */
+export async function countWaitingByKind(supabase: SupabaseClient) {
+  const ofOwner = (owner: "resident" | "event" | "project") =>
+    supabase
+      .from("attachments")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_type", owner)
+      .is("approved_at", null)
+      .is("private_only_at", null);
+  const [residents, who, events, projects] = await Promise.all([
+    ofOwner("resident"),
+    // Photos tagged to an enclosure wait too (0218).
+    supabase.from("pending_photos").select("id", { count: "exact", head: true }),
+    // And photos filed on a fundraising event (0314).
+    ofOwner("event"),
+    // And photos filed in a project folder (0316).
+    ofOwner("project"),
+  ]);
+  return {
+    error: residents.error ?? who.error ?? events.error ?? projects.error,
+    counts: { residents: residents.count ?? 0, who: who.count ?? 0, events: events.count ?? 0, projects: projects.count ?? 0 } as WaitingCounts,
+  };
+}
+
 /** The count on the home tile; undefined for a login that cannot approve, so no tile is drawn for it. */
 export async function countPhotosWaiting(supabase: SupabaseClient, perms: Permissions | null): Promise<number | undefined> {
   if (!canApprovePhotos(perms)) return undefined;
-  const [{ count }, { count: pending }, { count: events }, { count: projects }] = await Promise.all([
-    supabase
-      .from("attachments")
-      .select("id", { count: "exact", head: true })
-      .eq("owner_type", "resident")
-      .is("approved_at", null)
-      .is("private_only_at", null),
-    // Photos tagged to an enclosure wait too (0218): one tile counts every kind.
-    supabase.from("pending_photos").select("id", { count: "exact", head: true }),
-    // And photos filed on a fundraising event (0314).
-    supabase
-      .from("attachments")
-      .select("id", { count: "exact", head: true })
-      .eq("owner_type", "event")
-      .is("approved_at", null)
-      .is("private_only_at", null),
-    // And photos filed in a project folder (0316).
-    supabase
-      .from("attachments")
-      .select("id", { count: "exact", head: true })
-      .eq("owner_type", "project")
-      .is("approved_at", null)
-      .is("private_only_at", null),
-  ]);
-  return (count ?? 0) + (pending ?? 0) + (events ?? 0) + (projects ?? 0);
+  const { counts } = await countWaitingByKind(supabase);
+  return counts.residents + counts.who + counts.events + counts.projects;
 }

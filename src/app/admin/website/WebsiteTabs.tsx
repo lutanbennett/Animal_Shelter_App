@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { SITE_PAGE_SLUGS } from "@/lib/site/pages";
+import { useKeptTabs } from "@/lib/use-kept-tabs";
 
 export const WEBSITE_TABS = ["home", "contact", "pages", "donate", "gallery", "projects"] as const;
 export type WebsiteTab = (typeof WEBSITE_TABS)[number];
@@ -24,27 +26,37 @@ function tabFromLocation(shown: readonly WebsiteTab[]): WebsiteTab {
 }
 
 /**
- * The tab strip and its panels. Every panel stays mounted (the inactive
- * ones are `hidden`) so text typed in one tab is not lost by looking at
- * another. The chosen tab lives in the URL as ?tab=, pushed to history so
+ * The tab strip and its panels. Only the open tab is loaded (#pgown t3); a
+ * tab is fetched when first opened and then stays mounted (the inactive ones
+ * are `hidden`) so text typed in one is not lost by looking at another. The
+ * chosen tab lives in the URL as ?tab=, pushed to history so
  * Back and a reload land where the person was.
  */
 export function WebsiteTabs({
   labels,
-  panels,
+  panel,
   ariaLabel,
-  initial,
+  loaded,
   tabs: shown = WEBSITE_TABS,
 }: {
   /** The tabs this login may use (the others are not drawn); every tab by default. */
   tabs?: readonly WebsiteTab[];
-  /** ?tab= as the server saw it, so the right panel is in the first paint. */
-  initial?: string;
+  /** The tab the server rendered into `panel`, so the right one is in the first paint. */
+  loaded: WebsiteTab;
   labels: Record<WebsiteTab, string>;
-  panels: Record<WebsiteTab, ReactNode>;
+  panel: ReactNode;
   ariaLabel: string;
 }) {
-  const [active, setActive] = useState<WebsiteTab>(isTab(initial ?? null, shown) ? (initial as WebsiteTab) : shown[0]);
+  const { t } = useI18n();
+  const [active, setActive] = useState<WebsiteTab>(loaded);
+  const kept = useKeptTabs({ active, loaded, panel });
+  const arrived = Boolean(kept[active]);
+
+  // A #page-slug link lands on a tab that is still loading: scroll to the card once it is there.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (arrived && id) document.getElementById(id)?.scrollIntoView();
+  }, [arrived]);
 
   useEffect(() => {
     const sync = () => setActive(tabFromLocation(shown));
@@ -111,7 +123,7 @@ export function WebsiteTabs({
           hidden={active !== tab}
           className="flex flex-col gap-6"
         >
-          {panels[tab]}
+          {kept[tab]?.node ?? (active === tab ? <p role="status" className="text-sm text-muted">{t.common.loading}</p> : null)}
         </div>
       ))}
     </div>
