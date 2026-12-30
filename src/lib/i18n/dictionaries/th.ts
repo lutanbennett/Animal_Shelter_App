@@ -9006,7 +9006,6 @@ const th: Dictionary = {
       seeAllPhotos: "ดูรูปทั้งหมด",
       microchip: "ไมโครชิป",
       microchipImplanted: (date: string) => `ฝังชิปเมื่อ ${date}`,
-      microchipNudge: "พร้อมหาบ้านแล้วแต่ยังไม่มีหมายเลขไมโครชิป ผู้รับเลี้ยงต่างประเทศจะต้องใช้",
       chipForm: {
         noChip: "ยังไม่ได้บันทึกไมโครชิป",
         record: "บันทึกชิป",
@@ -9032,6 +9031,7 @@ const th: Dictionary = {
       noPhoto: "ยังไม่มีรูปภาพ",
       speciesUnknown: "ยังไม่มีข้อมูลชนิด/สายพันธุ์",
       sizeNotSet: "ยังไม่ได้กำหนดขนาดตัว — แก้ไขข้อมูลสัตว์เพื่อเลือก",
+      sizeMissing: "ยังไม่ได้กำหนดขนาดตัว",
       diet: "อาหาร",
       dietsActive: (n: number) => `${n} รายการปัจจุบัน`,
       noCurrentDiets: "ยังไม่มีการบันทึกอาหารปัจจุบัน",
@@ -9039,7 +9039,6 @@ const th: Dictionary = {
       readyForAdoption: "พร้อมรับเลี้ยง",
       passed: (date: string) => `เสียชีวิตเมื่อ ${date}`,
       since: (date: string) => `ตั้งแต่ ${date}`,
-      intake: (date: string) => `รับเข้าเมื่อ ${date}`,
       overview: "ภาพรวม",
       medical: "การแพทย์",
       generalInformation: "ข้อมูลทั่วไป",
@@ -11149,7 +11148,6 @@ const th: Dictionary = {
 
   tagLinks: {
     enclosureLabel: "ลิงก์สำหรับ QR code ของกรงนี้",
-    residentLabel: "ลิงก์สำหรับบัตร RFID ของสัตว์ตัวนี้",
     shareLabel: "ลิงก์สำหรับแชร์ (โซเชียลมีเดีย ข้อความ)",
     copy: "คัดลอกลิงก์",
     copied: "คัดลอกแล้ว",

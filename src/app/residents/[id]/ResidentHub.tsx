@@ -44,9 +44,9 @@ import {
 import { residentText } from "@/lib/residents/labels";
 import { MEDICAL_SECTIONS, type HubSectionKey } from "@/lib/residents/section-reads";
 import type { AdoptionProfile } from "@/components/AdoptionProfileFields";
-import { CopyTagLink } from "@/components/CopyTagLink";
 import { ZoneName } from "@/components/ZoneName";
 import { MicrochipLine } from "@/components/MicrochipForm";
+import { ShareButton } from "@/components/ShareButton";
 import { TranslationPanel } from "@/components/TranslationPanel";
 import { placeName } from "@/lib/enclosures/names";
 import { residentTagPath } from "@/lib/tags/links";
@@ -190,7 +190,6 @@ export function ResidentHub({
   translations,
   noteTags,
   mentionedIn,
-  currentPlacementSince,
   carerName,
   hospitalPreviousEnclosureName,
   placementHistoryCount,
@@ -208,7 +207,6 @@ export function ResidentHub({
   reels,
   adoptionUpdates,
   now,
-  tagOrigin,
   originStory = null,
   shareOrigin,
   otherPhotos,
@@ -246,7 +244,6 @@ export function ResidentHub({
   canSetMicrochip: boolean;
   /** The resident's rows in `translations` (bio, temperament, past story). */
   translations: TranslationRow[];
-  currentPlacementSince: string | null;
   carerName: string | null;
   /** Where the resident was before going into hospital, while they're there. */
   hospitalPreviousEnclosureName: string | null;
@@ -272,8 +269,6 @@ export function ResidentHub({
   mentionedIn: ReactNode;
   /** Server-computed timestamp (ISO string) — avoids calling Date.now() during render. */
   now: string;
-  /** Origin for the RFID-card link (src/lib/tags/origin.ts). */
-  tagOrigin: string | null;
   /** The resident's origin, when it has a story and the login may open it (#ostry t3). */
   originStory?: { id: string; name: string } | null;
   shareOrigin: string | null;
@@ -304,6 +299,8 @@ export function ResidentHub({
         ...otherPhotos.filter((p) => p.drive_file_id !== resident.profile_photo_drive_file_id),
       ]
     : [];
+
+  const chipHere = canSetMicrochip && !canEditResident && !isDeceased;
 
   // Housing & status. A hospitalised resident is off-site in medical care,
   // and a fostered or adopted one is living with a carer, so the card says
@@ -576,52 +573,36 @@ export function ResidentHub({
               <p className="text-xs text-warning">
                 {canEditResident ? (
                   <Link href={`/residents/${resident.id}/edit`} className="underline">
-                    {t.residents.hub.sizeNotSet}
+                    {t.residents.hub.sizeMissing}
                   </Link>
                 ) : (
-                  t.residents.hub.sizeNotSet
+                  t.residents.hub.sizeMissing
                 )}
               </p>
             )}
-            {/* A deceased record is closed (0026), so no pencil; the
-                function would refuse it anyway. */}
-            {(resident.microchip_number || waitingForHome || canSetMicrochip) && (
+            {/* The number only when there is one. Recording and correcting it
+                is in Edit; a login that records chips but cannot edit keeps
+                the button here. A deceased record is closed (0026). */}
+            {(resident.microchip_number || chipHere) && (
               <MicrochipLine
                 residentId={resident.id}
                 number={resident.microchip_number}
                 implantedOn={resident.microchip_implanted_on}
-                canEdit={canSetMicrochip && !isDeceased}
-                nudge={
-                  waitingForHome ? t.residents.hub.microchipNudge : null
-                }
+                canEdit={chipHere}
+                quiet
               />
             )}
             <p className="text-sm text-muted">
               {formatAge(t, resident.estimated_age_years, resident.age_estimated_on)}
-              {resident.intake_date &&
-                ` · ${t.residents.hub.intake(formatDate(resident.intake_date, locale))}`}
             </p>
-            {/* The address for the RFID card on the kennel: the R-code,
-                not the id, so the card outlives any restructuring. */}
-            <div className="mt-2 w-full sm:w-80">
-              <CopyTagLink
-                field
+            {/* The link to pass on. The RFID card's address is copied from the
+                residents list. */}
+            <div className="mt-1">
+              <ShareButton
+                title={displayName}
                 path={residentTagPath(resident.resident_code)}
-                origin={tagOrigin}
-                name={displayName}
-                label={t.tagLinks.residentLabel}
+                origin={shareOrigin}
               />
-              {shareOrigin !== tagOrigin && (
-                <div className="mt-2">
-                  <CopyTagLink
-                    field
-                    path={residentTagPath(resident.resident_code)}
-                    origin={shareOrigin}
-                    name={displayName}
-                    label={t.tagLinks.shareLabel}
-                  />
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -641,9 +622,9 @@ export function ResidentHub({
               {t.residents.hub.passed(formatDate(dateOfDeath, locale))}
             </span>
           )}
-          {!isDeceased && currentPlacementSince && (
+          {resident.intake_date && (
             <span className="rounded-full bg-surface-hover px-3 py-1 text-xs text-muted">
-              {t.residents.hub.since(formatDate(currentPlacementSince, locale))}
+              {t.residents.hub.since(formatDate(resident.intake_date, locale))}
             </span>
           )}
         </div>

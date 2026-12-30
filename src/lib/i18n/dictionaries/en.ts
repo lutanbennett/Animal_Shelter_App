@@ -9261,7 +9261,6 @@ const en = {
       seeAllPhotos: "See all photos",
       microchip: "Microchip",
       microchipImplanted: (date: string) => `implanted ${date}`,
-      microchipNudge: "Ready for adoption but no microchip number recorded. Overseas adopters will need one.",
       chipForm: {
         noChip: "No microchip recorded",
         record: "Record chip",
@@ -9287,6 +9286,7 @@ const en = {
       noPhoto: "No photo yet",
       speciesUnknown: "Species/breed not recorded",
       sizeNotSet: "Size not set — edit the resident to choose one",
+      sizeMissing: "Size not set",
       diet: "Diet",
       dietsActive: (n: number) => `${n} current`,
       noCurrentDiets: "No current diet recorded",
@@ -9294,7 +9294,6 @@ const en = {
       readyForAdoption: "Ready for adoption",
       passed: (date: string) => `Passed ${date}`,
       since: (date: string) => `Since ${date}`,
-      intake: (date: string) => `Intake ${date}`,
       overview: "Overview",
       medical: "Medical",
       generalInformation: "General Information",
@@ -11484,7 +11483,6 @@ const en = {
   /** The copyable addresses for enclosure QR codes and resident RFID cards. */
   tagLinks: {
     enclosureLabel: "Link for this enclosure's QR code",
-    residentLabel: "Link for this resident's RFID card",
     shareLabel: "Link to share (social media, messages)",
     copy: "Copy link",
     copied: "Copied",

@@ -169,7 +169,6 @@ const core: Record<string, string> = {
   "validation.pattern": "ເບິ່ງບໍ່ຖືກຕ້ອງ. ກວດ ແລ້ວລອງໃໝ່.",
   "validation.invalid": "ເບິ່ງບໍ່ຖືກຕ້ອງ. ກວດ ແລ້ວລອງໃໝ່.",
   "tagLinks.enclosureLabel": "ລິ້ງສຳລັບລະຫັດ QR ຂອງຄອກນີ້",
-  "tagLinks.residentLabel": "ລິ້ງສຳລັບບັດ RFID ຂອງສັດໂຕນີ້",
   "tagLinks.shareLabel": "ລິ້ງແບ່ງປັນ (ສື່ສັງຄົມ, ຂໍ້ຄວາມ)",
   "tagLinks.copy": "ສຳເນົາລິ້ງ",
   "tagLinks.copied": "ສຳເນົາແລ້ວ",
