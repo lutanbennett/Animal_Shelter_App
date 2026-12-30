@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { readAllRows } from "@/lib/residents/paging";
+import { vaccineRows, type Dose, type VaccineType } from "@/lib/residents/vaccine-due";
 import { SECTION_READS } from "@/lib/residents/section-reads";
 import { RECORD_PARAMS } from "@/lib/residents/sentence-words";
 import type { createClient } from "@/lib/supabase/server";
@@ -55,13 +56,19 @@ async function matching(supabase: Supabase, kind: Kind, value: string): Promise<
       });
       return { found: ids(rows), negate: true };
     }
-    type V = Row & { is_overdue: boolean; next_due_date: string | null };
-    const rows = await readAllRows<V>((from, to) => {
-      let q = supabase.from("vaccination_due").select("resident_id, is_overdue, next_due_date");
-      if (a) q = q.eq("immunization_type_id", a);
-      return q.order("resident_id").order("immunization_type_id").range(from, to).returns<V[]>();
-    });
-    return { found: ids(rows.filter(due)), negate: false };
+    // Not the vaccination_due view: it gives no rows without reference.types (vaccine-due.ts).
+    const [types, live, doses] = await Promise.all([
+      supabase.from("picker_immunization_types").select("id, is_mandatory, interval_months").returns<VaccineType[]>(),
+      readAllRows<Row>((from, to) =>
+        supabase.from("resident_list_view").select("resident_id").not("current_status", "in", "(Deceased,Adopted)").order("resident_id").range(from, to).returns<Row[]>(),
+      ),
+      readAllRows<Dose>((from, to) =>
+        supabase.from("immunization_records").select("resident_id, immunization_type_id, date_administered").is("archived_at", null).order("id").range(from, to).returns<Dose[]>(),
+      ),
+    ]);
+    if (types.error) throw new Error(`Residents list: could not read vaccine types: ${types.error.message}`);
+    const asked = types.data.filter((t) => !a || t.id === a);
+    return { found: ids(vaccineRows(live.map((r) => r.resident_id), asked, doses, today).filter(due)), negate: false };
   }
 
   if (kind === "blood") {

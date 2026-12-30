@@ -3560,16 +3560,13 @@
   {
    "id": "t8",
    "text": "Residents: also find them by the records attached to each animal: vaccinations due or overdue by type, blood tests due, medication, weight and clinic visits. Each part works only if the person's cards let them see that record, and it says so if not. Done when \"residents who need a rabies shot\" lists the same animals as the vaccinations-due page",
-   "state": "buildable",
-   "since": "2026-12-29",
-   "detail": "The database already answers the two due questions per live resident: the views vaccination_due and blood_test_next_due."
+   "done": "2026-12-30"
   },
   {
    "id": "t9",
    "text": "Follow-ups: the next sentence narrows or changes the list being looked at, and \"start again\" clears it. Without AI, on residents and bills",
    "state": "buildable",
-   "since": "2026-12-29",
-   "blockedBy": "onebx.t8"
+   "since": "2026-12-29"
   },
   {
    "id": "t5",
