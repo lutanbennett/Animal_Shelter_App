@@ -11,14 +11,16 @@ import { ProcedureTypesTable } from "@/app/admin/procedure-types/ProcedureTypesT
 import { LargerScreenNotice } from "@/components/LargerScreenNotice";
 import { getT } from "@/lib/i18n/get-t";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
-import { requireRoute } from "@/lib/permissions/require";
+import { requirePermission } from "@/lib/permissions/require";
+import { createClient } from "@/lib/supabase/server";
 
 /**
  * Medical settings (#mrhub t6): the vaccination, procedure and blood test type lists on one page, each with its add form.
- * All three lists and their actions ask reference.types edit, as the route does, so there is no per-part gate to draw.
+ * All three lists and their actions ask reference.types edit, as the route and this page do, so there is no per-part gate to draw.
  */
 export default async function MedicalSettingsPage() {
-  const { supabase } = await requireRoute("/medical-settings");
+  await requirePermission("reference.types", "edit");
+  const supabase = await createClient();
   const { t } = await getT();
   const m = t.medicalSettings;
 
