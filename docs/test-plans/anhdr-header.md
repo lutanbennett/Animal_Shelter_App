@@ -110,6 +110,8 @@ gates: typecheck=0 lint=0 test=0 build=0
 |---|---|---|---|
 | | | | |
 
+Added after the first run, at Lutan's request: the header no longer shows the chip's implant date. Checked by a driven read of a chipped animal; typecheck re-run, the full gates re-run by CI.
+
 ## Left for manual verification
 
 | # | What to check | Where |

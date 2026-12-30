@@ -98,7 +98,7 @@ export function MicrochipLine({
   number: string | null;
   implantedOn: string | null;
   canEdit: boolean;
-  /** With no chip, show only the button and no "not recorded" line (the resident hub). */
+  /** The resident hub: the number alone, with no implant date and no "not recorded" line. */
   quiet?: boolean;
 }) {
   const { t, locale } = useI18n();
@@ -123,7 +123,7 @@ export function MicrochipLine({
       {number ? (
         <>
           {h.microchip}: <span className="font-mono text-foreground">{number}</span>
-          {implantedOn && ` · ${h.microchipImplanted(formatDate(implantedOn, locale))}`}
+          {!quiet && implantedOn && ` · ${h.microchipImplanted(formatDate(implantedOn, locale))}`}
         </>
       ) : quiet ? null : (
         <span>{h.chipForm.noChip}</span>
