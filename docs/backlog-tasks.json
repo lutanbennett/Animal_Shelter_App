@@ -167,10 +167,10 @@
   },
   {
    "id": "t4",
-   "text": "Make the cashflow page's \"Forecast against what was billed\" table load on production, and any window of about four months or more: the forecast takes 12 seconds and the database stops it at 8. Done when it opens there",
-   "state": "buildable",
+   "text": "Open Money, Cashflow on the live site and choose a six-month window: the \"Forecast against what was billed\" table should load. The fix went live in 0.63.1 and the forecast now takes 1.5 seconds in the database",
+   "state": "lutan",
    "since": "2026-12-29",
-   "detail": "FIXED IN CODE 2026-12-28 (0655; 1.9 s to 0.3 s for one month on dev), NOT YET SEEN ON PRODUCTION: after the release, open /management/cashflow and a six-month window there, then tick. Seen by the planner on production 2026-12-28 in Lutan's Chrome (read only); the rest of /management/cashflow loaded. Dev has too few bills to show it, so reproduce with a realistic count. Same family as the bills-list speed fix (#bslow). || STILL FAILING ON PRODUCTION 2026-12-29, AFTER 0.63.0 (0655 applied): seen in Lutan's Chrome, same message. MEASURED THERE, read only, as a signed-in Admin: cashflow_forecast() for the six past months 12.7 s then 11.9 s, for 30 days 4.3 s; the limit is 8 s. THE CAUSE: cashflow_forecast() calls diet_forecast() once per month, and diet_forecast() takes 1.7 s however short the period (1 month 1.69 s, 6 months 1.76 s). Everything else is small: medication 0.12 s, vaccinations 0.03 s, visit costs 0.75 s for all 246. stock_diet_forecast() does the six months in 0.14 s, so compare the two. The bills are not involved, so \"Couldn't load the bills\" is the wrong message too. Prove it on production's figures, not dev's: 0655 looked fixed on dev. || 2026-12-29: 0660 makes item_latest_delivery_cost fetch every delivery line's amount in one call (receipt_line_costs()) instead of one per line; on seeded dev, six months went from 10.2 s to 1.8 s with identical answers; not yet read on production."
+   "detail": "FIXED IN CODE 2026-12-28 (0655; 1.9 s to 0.3 s for one month on dev), NOT YET SEEN ON PRODUCTION: after the release, open /management/cashflow and a six-month window there, then tick. Seen by the planner on production 2026-12-28 in Lutan's Chrome (read only); the rest of /management/cashflow loaded. Dev has too few bills to show it, so reproduce with a realistic count. Same family as the bills-list speed fix (#bslow). || STILL FAILING ON PRODUCTION 2026-12-29, AFTER 0.63.0 (0655 applied): seen in Lutan's Chrome, same message. MEASURED THERE, read only, as a signed-in Admin: cashflow_forecast() for the six past months 12.7 s then 11.9 s, for 30 days 4.3 s; the limit is 8 s. THE CAUSE: cashflow_forecast() calls diet_forecast() once per month, and diet_forecast() takes 1.7 s however short the period (1 month 1.69 s, 6 months 1.76 s). Everything else is small: medication 0.12 s, vaccinations 0.03 s, visit costs 0.75 s for all 246. stock_diet_forecast() does the six months in 0.14 s, so compare the two. The bills are not involved, so \"Couldn't load the bills\" is the wrong message too. Prove it on production's figures, not dev's: 0655 looked fixed on dev. || 2026-12-29: 0660 makes item_latest_delivery_cost fetch every delivery line's amount in one call (receipt_line_costs()) instead of one per line; on seeded dev, six months went from 10.2 s to 1.8 s with identical answers; not yet read on production. || RELEASED 2026-12-30 in 0.63.1. Read in production's database as Admin: six past months 9.7 s to 1.5 s, under the 8 s limit. The page itself has not been opened there, so still open."
   },
   {
    "id": "t5",
@@ -291,13 +291,6 @@
  ],
  "fchat": [
   {
-   "id": "t1",
-   "state": "event",
-   "text": "Wait for the interim model on Cloudflare (#z04wr t21) to answer in the live app",
-   "blockedBy": "z04wr.t21",
-   "since": "2026-12-10"
-  },
-  {
    "id": "t2",
    "text": "Wait for #fbrow stage 3, whose index this would run against - ANSWERED: stage 3 of the file browser was ruled out for good on 2026-12-19 and never carried the index; the index shipped with stage 2",
    "done": "2026-12-24"
@@ -305,8 +298,7 @@
   {
    "id": "t3",
    "state": "buildable",
-   "text": "Then turn a sentence into a filter, with a test proving a login holding only the browse card gets an empty list",
-   "blockedBy": "fchat.t1",
+   "text": "Turn a sentence into a filter on the Files page without AI, using the sentence reader built for the bills list (#onebx t3), with a test proving a login holding only the browse card gets an empty list",
    "since": "2026-12-10"
   }
  ],
@@ -1447,10 +1439,10 @@
   },
   {
    "id": "t7",
-   "text": "Make pictures open quickly for people who are signed in: ask the database once for all the pictures on a page, not once for each. Done when all of Panda's pictures show on her edit page within 5 seconds on production, none fail, and the check averages under 0.3 seconds",
-   "state": "buildable",
+   "text": "Open Panda (R-0002), Edit, and choose a profile picture on the live site: every picture should show within about 5 seconds and none should fail. The fix went live in 0.63.1; checking who may see 50 of her pictures now takes 0.17 seconds",
+   "state": "lutan",
    "since": "2026-12-29",
-   "detail": "Added with Lutan's yes 2026-12-29. The figures are in t6. Start by loading a page of many pictures at once, as the check takes only 0.2 s alone. attachments is read whole each time (no index on drive_file_id in use), and a list page could ask once for all its pictures. The answer must never change: scripts/check-drive-file-access.mjs proves it. pg_stat_statements adds up since 2026-11-14, so measure the new calls only: note calls and total time just before the release and take them away. || MEASURED ON PRODUCTION 2026-12-29 after Lutan's report that Panda's edit page (R-0002) took almost half an hour and some pictures never came. drive_file_access() signed in: 0.2 to 0.45 s alone, 4 to 7 s each with 12 at once. The page asks for 48 at once; the statement limit is 8 s, and src/lib/photos/drive-access.ts turns an error into 'none', so the picture gets a 404 and is never asked for again. His two screenshots, 2 minutes apart, show 5 of 24 tiles loaded and no change; the database finished only 9 checks between two readings around then, averaging 3.7 s. The timeouts themselves were not seen: the log service returned nothing. NOT the cause: picture size. The picker already asks for w=400, all 48 files are on the Pi's mirror, and shrinking 46 of them there took 1.5 s in all (61 MB to 1.5 MB), so a stored second copy is not needed. BEFORE AND AFTER: about 9 pictures now, all 46 that can show afterwards (the other two are videos, see t8). If the page is still slow after this, look for a second cause before ticking. Permission must still be decided by the database for each file. || BUILT 2026-12-29 (migration 0661): an index on attachments.drive_file_id, the main cause; then one ask per page (migration 0662, src/lib/photos/access-batch.ts; docs/decisions/2026-12-29-picture-check-index.md). Not ticked: the production reading after the release decides."
+   "detail": "Added with Lutan's yes 2026-12-29. The figures are in t6. Start by loading a page of many pictures at once, as the check takes only 0.2 s alone. attachments is read whole each time (no index on drive_file_id in use), and a list page could ask once for all its pictures. The answer must never change: scripts/check-drive-file-access.mjs proves it. pg_stat_statements adds up since 2026-11-14, so measure the new calls only: note calls and total time just before the release and take them away. || MEASURED ON PRODUCTION 2026-12-29 after Lutan's report that Panda's edit page (R-0002) took almost half an hour and some pictures never came. drive_file_access() signed in: 0.2 to 0.45 s alone, 4 to 7 s each with 12 at once. The page asks for 48 at once; the statement limit is 8 s, and src/lib/photos/drive-access.ts turns an error into 'none', so the picture gets a 404 and is never asked for again. His two screenshots, 2 minutes apart, show 5 of 24 tiles loaded and no change; the database finished only 9 checks between two readings around then, averaging 3.7 s. The timeouts themselves were not seen: the log service returned nothing. NOT the cause: picture size. The picker already asks for w=400, all 48 files are on the Pi's mirror, and shrinking 46 of them there took 1.5 s in all (61 MB to 1.5 MB), so a stored second copy is not needed. BEFORE AND AFTER: about 9 pictures now, all 46 that can show afterwards (the other two are videos, see t8). If the page is still slow after this, look for a second cause before ticking. Permission must still be decided by the database for each file. || BUILT 2026-12-29 (migration 0661): an index on attachments.drive_file_id, the main cause; then one ask per page (migration 0662, src/lib/photos/access-batch.ts; docs/decisions/2026-12-29-picture-check-index.md). Not ticked: the production reading after the release decides. || RELEASED 2026-12-30 in 0.63.1. Read in production's database: permission for 50 of Panda's pictures in one ask takes 0.17 s. Her edit page has not been opened on production, so still open."
   },
   {
    "id": "t8",
@@ -2602,25 +2594,24 @@
   {
    "id": "t5",
    "text": "Set Lanna to English and Thai in both lists on production, and check the Lao button has gone from the app, the login page and the website",
-   "state": "buildable",
-   "since": "2026-12-27"
+   "detail": "CHECKED ON PRODUCTION 2026-12-30: both of Lanna's lists hold English and Thai; the login page and the website draw EN and Thai only, and so does the app in Lutan's own screenshot of that morning.",
+   "done": "2026-12-30"
   }
  ],
  "stpie": [
-  {
-   "id": "t1",
-   "text": "Correct the count: recount every shelter's files now, then every night by itself read what is really in each shelter's Drive folder and put the figure right, so files loaded in bulk by script or removed by hand are included. Done when Lanna's figure matches its Drive folder, and still does the morning after a bulk load",
-   "state": "event",
-   "since": "2026-12-28",
-   "detail": "LUTAN, 2026-12-27: \"from time to time scripts will be used to load bulk files, is there a way that we can set a weekly task to read the usage off the drive and true it up\". THEN NIGHTLY, his choice the same day: \"A nightly count may be better - gives us closer to real time\". Show the date of the last count, as the Summary tab does. || The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result. || BUILT 2026-12-28 (docs/decisions/2026-12-28-nightly-storage-recount.md); run once on dev. WAITING ON the next production release: the night after it, and the morning after a bulk load, compare measure-storage.mjs --env production with list-shelters.mjs --env production, then tick."
-  },
   {
    "id": "t2",
    "text": "Add the pie chart to each shelter's card: used against allowance, with the figures beside it (such as 1.2 GB of 60 GB, 2%). Amber at 80% and red at 95%, the same as System status. A shelter with no storage connected says \"No storage connected\"; one using its own Google storage shows only the amount used. Done when every shelter's storage can be seen without opening its settings, on a computer and a phone",
    "state": "buildable",
    "since": "2026-12-27",
-   "blockedBy": "stpie.t1",
    "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
+  },
+  {
+   "id": "t1",
+   "text": "See the nightly storage count put itself right the morning after files are loaded in bulk. The first night's count matched Lanna's Drive folder",
+   "state": "event",
+   "since": "2026-12-28",
+   "detail": "LUTAN, 2026-12-27: \"from time to time scripts will be used to load bulk files, is there a way that we can set a weekly task to read the usage off the drive and true it up\". THEN NIGHTLY, his choice the same day: \"A nightly count may be better - gives us closer to real time\". Show the date of the last count, as the Summary tab does. || The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result. || BUILT 2026-12-28 (docs/decisions/2026-12-28-nightly-storage-recount.md); run once on dev. WAITING ON the next production release: the night after it, and the morning after a bulk load, compare measure-storage.mjs --env production with list-shelters.mjs --env production, then tick. || 2026-12-30: first nightly run on production, 01:00, 1,974 files, 1,501 added. The comparison with Drive has not been made. || COMPARED 2026-12-30: 1,974 files and 2,328.1 MB in the database; 1,974 files and 2,328 MB read straight from Drive the evening before. t2 no longer waits for this, because the figure it draws is right."
   }
  ],
  "phfst": [
@@ -2632,7 +2623,7 @@
   },
   {
    "id": "t2",
-   "text": "Serve public photos through the small program, saved near the visitor for up to a day. It never saves a private photo, and never shows saved photos while a shelter's website is locked. Done when repeat loads on production mostly take under 0.6 seconds, and tests prove both rules",
+   "text": "Once either website opens to the public: Lutan puts the small photo program live, then time repeat loads. Done when they mostly take under 0.6 seconds. It is built and tested; it saves a photo only while the site is open, so it cannot be proved while both sites are locked",
    "state": "event",
    "since": "2026-12-27",
    "detail": "logo-worker/ is the program; add routes for /api/photos/* and /platform/photo/*. Use the per-region copy only, NOT the permanent KV store the logo has: a photo can be taken off the website. Save only an answer marked public, with the host, the size and the WebP choice in the key. The program does not know today whether a site is locked: siteIsOpenForCache() in worker/cache-guard.mjs is how the app's Worker decides. An Admin previewing a locked site gets photos marked public, so those must not be saved for strangers. The product site has a lock of its own since 2026-12-27 (PLATFORM_SITE, docs/decisions/2026-12-27-product-site-lock.md). The production deploy of the program is Lutan's, as #lgcch t8. BUILT 2026-12-28 and deployed to test (claude/phfst-cache): left are the production deploys, the app first and then logo-worker, and timing repeat loads there. || 2026-12-29: 0.63.0 is live, so the app half is done. The program was NOT deployed to production, on purpose: it saves a photo only while the site is open, and /api/site-lock there answers shelter false, platform false (both sites show the under construction page). WAITING ON either website opening. Then Lutan runs the logo-worker deploy, and repeat loads are timed."
@@ -2689,16 +2680,15 @@
   {
    "id": "t1",
    "text": "Stop finished visits blocking the calendar safety net. A visit that is completed and was never in the calendar needs nothing sent, so leave it out of the queue. A visit whose record is locked must not hold up the others, and a failed save must be reported. Done when the waiting count on production falls to zero",
-   "state": "event",
-   "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-28: 144 visits pending, and 'visit(s) wait' has held at 135 to 140 since at least 26 December. 8 of the 12 first in line, and 66 in all, belong to deceased animals. LIKELY CAUSE, from code and data, NOT reproduced: enforce_deceased_lock() refuses the update that stamps calendar_synced_at (it allows only cost and notes on clinic_visits), and write() in syncRowInner (src/lib/clinics/calendar-sync.ts) ignores the error Supabase returns, so the visit counts as done and comes back first next time. Reproduce it on dev first. A change to the lock itself needs a migration; leaving the visits out of the queue may not. Each stuck run also spends about 19 of the 50 requests a tick, which is part of why t2 is starved. BUILT 2026-12-28 (branch claude/stkjb-queue, migration 0653), reproduced on dev: the cause was as stated. WAITING ON THE RELEASE that applies 0653 and deploys. AFTER IT, read production with node scripts/check-production.mjs calendar-pending: tick t1 only when it says no vet visit is waiting. || READ ON PRODUCTION 2026-12-29, after 0.63.0: down from 138 to 2. Both are past visits (7 and 16 December), never sent, with the error 'The calendar is not switched on in this app'. Not zero, so still open; which shelter they belong to is not established."
+   "detail": "READ ON PRODUCTION 2026-12-28: 144 visits pending, and 'visit(s) wait' has held at 135 to 140 since at least 26 December. 8 of the 12 first in line, and 66 in all, belong to deceased animals. LIKELY CAUSE, from code and data, NOT reproduced: enforce_deceased_lock() refuses the update that stamps calendar_synced_at (it allows only cost and notes on clinic_visits), and write() in syncRowInner (src/lib/clinics/calendar-sync.ts) ignores the error Supabase returns, so the visit counts as done and comes back first next time. Reproduce it on dev first. A change to the lock itself needs a migration; leaving the visits out of the queue may not. Each stuck run also spends about 19 of the 50 requests a tick, which is part of why t2 is starved. BUILT 2026-12-28 (branch claude/stkjb-queue, migration 0653), reproduced on dev: the cause was as stated. WAITING ON THE RELEASE that applies 0653 and deploys. AFTER IT, read production with node scripts/check-production.mjs calendar-pending: tick t1 only when it says no vet visit is waiting. || READ ON PRODUCTION 2026-12-29, after 0.63.0: down from 138 to 2. Both are past visits (7 and 16 December), never sent, with the error 'The calendar is not switched on in this app'. Not zero, so still open; which shelter they belong to is not established. || READ AGAIN 2026-12-30, after 0.63.1: the same 2. || SETTLED 2026-12-30: the 2 left are the trial shelter's (trial-1), both long past, and it has no calendar connected, so they can never be sent. Lanna has none waiting.",
+   "done": "2026-12-30"
   },
   {
    "id": "t2",
-   "text": "Make the dead Drive link check work in small parts, remembering where it got to, so it finishes however many files there are. Done when its first full result shows on production",
-   "state": "buildable",
+   "text": "See the dead Drive link check finish on production for the first time. It now works in small parts, live since 0.63.1. Done when its first full result shows",
+   "state": "event",
    "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row."
+   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row. || RELEASED 2026-12-30 in 0.63.1 at 10:11; no result a minute later. A full pass takes 90 minutes to about five hours, so read it after that. || 2026-12-30 10:47: no result and no saved place yet, 36 minutes after the release. If there is still neither by the evening, the check is not starting: look at that first."
   },
   {
    "id": "t3",
@@ -2782,8 +2772,7 @@
   {
    "id": "t9",
    "text": "Check /my and /no-access",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2026-12-30",
    "detail": "Area: Signing in and home. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
   },
   {
@@ -2798,7 +2787,8 @@
    "text": "Check /residents and /residents/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item.",
+   "blockedBy": "onebx.t11"
   },
   {
    "id": "t12",
@@ -3071,7 +3061,8 @@
    "text": "Check /bills/import and /bills/list",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item.",
+   "blockedBy": "onebx.t10"
   },
   {
    "id": "t51",
@@ -3623,7 +3614,7 @@
   },
   {
    "id": "t4",
-   "text": "The same on residents: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\".",
+   "text": "Residents: turn a sentence into filters, as on All bills: status, zone, enclosure and \"no microchip\". Lutan's example: \"show me all residents in the middle zone\"",
    "state": "buildable",
    "since": "2026-12-28"
   },
@@ -3744,7 +3735,7 @@
   },
   {
    "id": "t6",
-   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved. Needs t4 as well as t5",
+   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved.",
    "state": "buildable",
    "since": "2026-12-28"
   },
@@ -3802,7 +3793,7 @@
   },
   {
    "id": "t2",
-   "text": "After the release that carries it: turn the switch off for lannacareforanimals@gmail.com, then press Send a test alert on System status, and check the yellow has cleared",
+   "text": "Ready now, on System status: turn the switch off for lannacareforanimals@gmail.com, press Send a test alert, and check the yellow has cleared",
    "state": "lutan",
    "since": "2026-12-29"
   }
@@ -3943,6 +3934,61 @@
    "text": "Wording: send each page only the words it needs. The biggest job, so try it on one page first and bring Lutan the figures before doing more",
    "state": "buildable",
    "since": "2026-12-30"
+  }
+ ],
+ "mrhub": [
+  {
+   "id": "t1",
+   "text": "Agree the shape: draw the medicines and food hub and the facility set-up hub, and show Lutan both before anything is built",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "detail": "Once the shape is agreed, hold the #pgchk tasks for the pages each hub will replace, so nobody reviews a page that is about to go."
+  },
+  {
+   "id": "t2",
+   "text": "Medicines and food: one page for each medicine or food, showing how much is left, when to reorder, which animals are on it, its cost and its settings",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1",
+   "detail": "Today: /admin/medications, /management/medications and /operations/medication-list for medicines; /admin/diets, /management/diets, /operations/feeding-list and /medical/diets for food. Some are Admin only and some have cards of their own, so each part asks the activity its own page asks now."
+  },
+  {
+   "id": "t3",
+   "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and its tags",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1",
+   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags."
+  },
+  {
+   "id": "t4",
+   "text": "Stock and buying: what is running low, the last count, the latest deliveries and what to buy",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t2",
+   "detail": "Today: /stocktake, /deliveries, /management/stock-usage, /management/purchasing, /admin/stocktaking and /admin/units. After t2, because both show what is left and when to reorder."
+  },
+  {
+   "id": "t5",
+   "text": "Turn the supplier page into a hub: what has been spent, bills owed, the latest deliveries, and clinic visits if it is a vet",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1"
+  },
+  {
+   "id": "t6",
+   "text": "Medical settings: vaccination, procedure and blood test types together on one page, adding included",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1"
+  },
+  {
+   "id": "t7",
+   "text": "Give System status its hub layout: health at the top, then each area with its state",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "onelk.t4",
+   "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
   }
  ]
 }

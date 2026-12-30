@@ -367,6 +367,7 @@ const manual: Manual = {
           path: "My tasks (first in the menu)",
           steps: [
             "My tasks is the page you land on when you sign in or tap Open the app on the public website; get back to it any time from the top of the menu. Every maintenance job you are on that isn't Completed is listed, grouped as Overdue, Due today, Coming up and No due date — most urgent first.",
+            "On a phone or iPad, Coming up starts folded away; tap its heading to open it. On a computer it is always shown.",
             "Each job shows its place, its due date and, when it went to a team, who else is on it. Tap the title to open the job with its photos and details.",
             "Change a job's status with the buttons beside it: Not started, In progress, Blocked or Completed. A job marked Completed leaves the list, with Undo in case you tapped the wrong one.",
             "The number beside My tasks in the menu is how many of your jobs are due today or overdue. It disappears when there are none. On your home screen the My tasks tile shows the same number, and the Maintenance tile shows the share that is maintenance jobs.",
