@@ -67,7 +67,9 @@
     "docs/test-plans/worker-source-maps.md": "Never owed (release manager, 2026-12-28, 0.62.0 cut): a deploy setting.",
     "docs/test-plans/lgcch-logo.md": "Written at the 0.63.0 cut: one note for both, that the shelter's logo loads quickly wherever a page or an email shows it.",
     "docs/test-plans/logo-store.md": "Written at the 0.63.0 cut: one note for both, that the shelter's logo loads quickly wherever a page or an email shows it.",
-    "docs/test-plans/wlcme-video.md": "Answered at the 0.63.0 cut: wlcme t4 shipped in the same release and its own note announces the video."
+    "docs/test-plans/wlcme-video.md": "Answered at the 0.63.0 cut: wlcme t4 shipped in the same release and its own note announces the video.",
+    "docs/test-plans/cbcch-loader.md": "Answered at the 0.63.1 cut: the values it saves show through the form (cbcch-form) and the chart (cbcch-chart), both in the same release with their own notes.",
+    "docs/test-plans/phorg-check.md": "Answered at the 0.63.1 cut: the note PR 2927 wrote (pages with many pictures load faster) covers both halves."
   },
   "waiting": {
     "docs/test-plans/emhld-owner-types.md": "Partly closed at the 0.59.1 cut, and its notes are already written: every path this release switches on (a photo with no resident, a bill photo on the delivery forms, the blood test, procedure and maintenance forms) carries its own note here. What stays greyed is #hldrs, still open.",
