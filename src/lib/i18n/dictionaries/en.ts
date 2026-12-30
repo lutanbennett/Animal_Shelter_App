@@ -9716,6 +9716,9 @@ const en = {
       },
       photo: {
         hint: "Tap a photo to make it the profile photo.",
+        choose: "Choose a profile picture",
+        change: "Change picture",
+        saveToKeep: "Press Save changes at the bottom to keep this picture.",
         noPhotos: "No photos uploaded yet.",
         uploadLink: "Upload photos",
         selected: "Selected",
