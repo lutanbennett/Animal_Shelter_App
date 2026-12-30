@@ -21,6 +21,7 @@ export function AssistantInput({
   value,
   onValueChange,
   highUntilStarted = false,
+  attach,
 }: {
   onSend: (text: string) => void;
   autoFocus?: boolean;
@@ -29,6 +30,8 @@ export function AssistantInput({
   onValueChange?: (text: string) => void;
   /** Nothing said yet: from `md` up the box stays just under the title instead of at the foot (Lutan, 2026-12-29). */
   highUntilStarted?: boolean;
+  /** The paperclip, drawn before the box; absent for a login that can file nothing. */
+  attach?: React.ReactNode;
 }) {
   const { t } = useI18n();
   const a = t.assistant;
@@ -46,6 +49,7 @@ export function AssistantInput({
       }}
       className={`sticky bottom-0 mt-auto flex gap-2 bg-background py-2${highUntilStarted ? " md:mt-0" : ""}`}
     >
+      {attach}
       <input
         type="text"
         value={text}

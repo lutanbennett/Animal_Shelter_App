@@ -7,6 +7,7 @@ import { loadEnclosureOptions, type EnclosureOption, type ZoneOption } from "@/l
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { LevelKey } from "@/lib/permissions/catalogue";
 import { NOT_DECEASED } from "@/lib/residents/status";
+import { mayUploadAnything } from "@/lib/uploads/document-types";
 import { loadCarerOptions, type CarerOption } from "@/lib/contacts/carers";
 import { loadDoctorNamesByClinic, type DoctorNamesByClinic } from "@/lib/clinics/doctors";
 import { DRAFT_KINDS, toolNeeds } from "./llm-tools";
@@ -74,6 +75,8 @@ export type AssistantContext = {
    * absent reads as no.
    */
   toolCards: Readonly<Record<string, boolean>>;
+  /** Draws the paperclip (#updct t4): the question /api/uploads/stage asks. */
+  canAttach: boolean;
   error: string | null;
 };
 
@@ -107,7 +110,7 @@ type ListRow = {
 export function emptyAssistantContext(
   error: string | null = null,
 ): AssistantContext {
-  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, canListEnclosures: false, navPages: [], toolCards: {}, error };
+  return { residents: [], zones: [], enclosures: [], clinics: [], carers: [], immunizationTypes: [], doctors: {}, canAddDoctor: false, medications: [], rounds: [], canAsk: false, canWrite: false, canListEnclosures: false, navPages: [], toolCards: {}, canAttach: false, error };
 }
 
 /**
@@ -244,6 +247,7 @@ export async function loadAssistantContext(
     canListEnclosures: can(perms, "facility.enclosures"),
     navPages: await buildNavCatalogue(perms),
     toolCards,
+    canAttach: mayUploadAnything(perms),
     error:
       listResult.error?.message ??
       clinicsResult.error?.message ??

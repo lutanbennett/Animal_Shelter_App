@@ -143,7 +143,7 @@ export function AssistantPanel() {
               )}
 
               {context ? (
-                <AssistantConversation context={context} autoFocus />
+                <AssistantConversation context={context} autoFocus onLeave={() => setOpen(false)} />
               ) : (
                 !error && <p className="text-sm text-muted">{a.panel.loading}</p>
               )}

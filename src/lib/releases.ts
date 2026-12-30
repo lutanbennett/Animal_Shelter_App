@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The assistant has a paperclip: take a photo or choose files, say what they are, and press Save. It offers the same kinds of file as Add a file.", cards: ["assistant"] },
   { text: "The CooperJaidee console's Shelter status page now also shows, for each shelter, animals in care, this month's arrivals, adoptions, deaths and donations, overdue vaccinations and blood tests, and how much the app was used week by week. Counts only.", admin: true },
   "After you save something that takes you to another page, a spinner now shows at the top of the screen until that page arrives.",
   { text: "The search box on Residents also finds animals by their records: \"residents who need a rabies shot\", blood tests due, who is on medication, weight and clinic visits. Each only works if your cards let you see that record, and it says so if not.", cards: ["view_residents"] },

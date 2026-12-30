@@ -259,16 +259,13 @@
   {
    "id": "t4",
    "text": "Attach files in the assistant: a paperclip to take a photo or choose files, one or several, with the same choices Add a file has today. The filled-in form always shows, and nothing is saved until the person presses Save",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "No AI needed. Reuse the parts behind Add a file (src/app/UploadCentreSheet.tsx, src/lib/uploads/document-types.ts, /api/uploads/stage) and offer only the types offeredTypes() gives the login. Still record chosen_type in document_uploads: it is the baseline for judging the AI later."
+   "done": "2026-12-30"
   },
   {
    "id": "t5",
    "text": "Use the words typed with the files: fill in the animal, date, clinic and amount without AI, and ask when more than one animal matches",
    "state": "buildable",
    "since": "2026-12-30",
-   "blockedBy": "updct.t4",
    "detail": "src/lib/search/sentence.ts already reads dates, amounts and names without AI (#onebx t3). Try it with the words of the 30 December example: \"It's from Siri Hospital. 28/10/26 Chao Guay 2\"; three animals share that name."
   },
   {
