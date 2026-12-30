@@ -2448,6 +2448,86 @@
         "migration": "0618_report_explorer_schema.sql",
         "item": "policy public.saved_dashboard_views.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role, not a login, so it grants no person anything."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_cards.platform_cards_select",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_card_holders.platform_card_holders_select",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_card_holders.platform_card_holders_insert",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_card_holders.platform_card_holders_delete",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_card_holders.platform_card_holders_insert_requires_aal2",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_card_holders.platform_card_holders_delete_requires_aal2",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_wording.platform_wording_select",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_cards.definer_all",
+        "reason": "Policy for the rls_definer role only, the 0375 convention. rls_definer is a NOLOGIN owner role, so it grants no person anything."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_card_holders.definer_all",
+        "reason": "Policy for the rls_definer role only, the 0375 convention. rls_definer is a NOLOGIN owner role, so it grants no person anything."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "policy public.platform_wording.definer_all",
+        "reason": "Policy for the rls_definer role only, the 0375 convention. rls_definer is a NOLOGIN owner role, so it grants no person anything."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "function public.has_platform_card definer",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "function public.holds_platform_translation definer",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "function public.approve_platform_wording definer",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0668_platform_cards_and_wording_review.sql",
+        "item": "function public.correct_platform_wording definer",
+        "reason": "Platform card, not a shelter card (#y1dqu t3): a card held by a person, asked by has_platform_card()/holds_platform_translation(), with is_product_admin() (0411) for the console's list. No role and no shelter row is involved."
+      },
+      {
+        "migration": "0669_platform_card_giving.sql",
+        "item": "function public.product_admin_platform_card_holders definer",
+        "reason": "Gated by is_product_admin() (0411), and aal2 to give. Gives or lists platform cards (0668), which are held by a person; no role and no shelter row is involved."
+      },
+      {
+        "migration": "0669_platform_card_giving.sql",
+        "item": "function public.product_admin_give_platform_card definer",
+        "reason": "Gated by is_product_admin() (0411), and aal2 to give. Gives or lists platform cards (0668), which are held by a person; no role and no shelter row is involved."
       }
     ],
     "stubs": [

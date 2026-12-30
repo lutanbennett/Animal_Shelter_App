@@ -183,6 +183,14 @@ export const ALLOWED = {
     reason:
       "reads auth.users, which a re-owned role is refused (42501), so it stays owned by postgres, as login_display_name does (0425 line 67, precedents 0417 and 0370). Re-owning it would break first login (docs/decisions/2026-11-21-tenancy-catalogue-flags.md).",
   },
+  "function:public.product_admin_platform_card_holders": {
+    reason:
+      "reads auth.users, which a re-owned role is refused, so it stays owned by postgres (0425's precedent). platform_card_holders and platform_cards have no shelter_id. Gated by is_product_admin() (0669, docs/decisions/2026-12-30-platform-cards-and-wording-queue.md).",
+  },
+  "function:public.product_admin_give_platform_card": {
+    reason:
+      "reads auth.users, which a re-owned role is refused, so it stays owned by postgres (0425's precedent). platform_card_holders and platform_cards have no shelter_id. Gated by is_product_admin() (0669, docs/decisions/2026-12-30-platform-cards-and-wording-queue.md).",
+  },
   "function:public.product_admin_set_platform_content": {
     reason:
       "writes public.platform_content, whose only policy is `platform_content_public_view` (for select to rls_definer), so under rls_definer " +
