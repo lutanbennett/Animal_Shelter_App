@@ -624,7 +624,7 @@ const manual: Manual = {
             "The hub is the resident's front page: who they are, where they are, and a card for each part of their record that your cards let you read. Every card is a link to the full list behind it.",
           steps: [
             "Top: profile photo, name, ID, species, sex, age, status, and Since with the date they arrived (the date of each move is on the Housing page). The microchip number shows when one is recorded. The pencil opens Edit resident details.",
-            "Share: passes on the link to this resident's public card — photo, name, age, sex, temperament and bio, with a link to the adoption profile when the resident is shown on the public site. The address for the RFID card by the kennel is in the chip list you download from the Playing cards page.",
+            "Share: passes on the link to this resident's public card — photo, name, age, sex, temperament and bio, with a link to the adoption profile when the resident is shown on the public site. The addresses for the RFID cards are in the chip list you download from the Playing cards page, for the animals you choose there.",
             "Housing & Status: current enclosure (or hospital / carer) and the actions that apply right now — Move enclosure, Send to hospital, Foster / adopt, and so on.",
             "Photos: the Google Drive gallery for this resident.",
             "Adoption updates: news from the adopter — how many updates there are and the latest. It appears on any resident who has been adopted, including one since returned to the shelter. See Adoption updates below.",

@@ -3546,9 +3546,7 @@
   {
    "id": "t13",
    "text": "Residents: add Playing cards to the Actions bar, for people whose cards let them print them, and remove the copy icon at the end of each row",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "Lutan, 2026-12-30: playing cards are about animals, so their link belongs here too. It opens the same page as today, /enclosures/playing-cards, and shows only for facility.signage_print. The row's copy icon copies the card link, which the playing cards page already lists for writing the chips."
+   "done": "2026-12-30"
   },
   {
    "id": "t4",
