@@ -26,9 +26,12 @@ export type FeaturedResidentOption = ResidentOption & {
 export function FeaturedResident({
   featuredResidentId,
   residents,
+  canEdit = false,
 }: {
   featuredResidentId: string | null;
   residents: FeaturedResidentOption[];
+  /** website.content, what setFeaturedResident asks. */
+  canEdit?: boolean;
 }) {
   const { t } = useI18n();
   const [isPending, startTransition] = useTransition();
@@ -100,13 +103,15 @@ export function FeaturedResident({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <ResidentPicker
-          single
-          residents={residents}
-          selectedIds={featured ? [featured.id] : []}
-          onChange={(ids) => save(ids[0] ?? null)}
-          triggerLabel={t.admin.website.featured.selectResident}
-        />
+        {canEdit && (
+          <ResidentPicker
+            single
+            residents={residents}
+            selectedIds={featured ? [featured.id] : []}
+            onChange={(ids) => save(ids[0] ?? null)}
+            triggerLabel={t.admin.website.featured.selectResident}
+          />
+        )}
         {isPending && (
           <span className="text-sm text-muted">{t.common.saving}</span>
         )}

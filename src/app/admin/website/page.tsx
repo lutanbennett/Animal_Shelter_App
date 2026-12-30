@@ -281,6 +281,7 @@ export default async function WebsitePage({
                   <FeaturedResident
                     featuredResidentId={content.featured_resident_id}
                     residents={publicResidents}
+                    canEdit={canContent}
                   />
                   {pairing && <PublicCount inCare={pairing.inCare} isPublic={pairing.isPublic} labels={t.admin.website.impact.publicCount} />}
                   <ImpactBaselines
