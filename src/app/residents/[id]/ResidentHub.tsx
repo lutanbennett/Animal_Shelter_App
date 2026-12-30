@@ -496,7 +496,7 @@ export function ResidentHub({
                 type="button"
                 onClick={() => setViewerOpen(true)}
                 aria-label={t.residents.hub.viewPhotoLarge(displayName)}
-                className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="shrink-0 rounded-lg max-sm:self-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <img
                   src={driveImageUrl(resident.profile_photo_drive_file_id, 160)}
