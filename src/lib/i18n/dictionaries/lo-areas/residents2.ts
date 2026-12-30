@@ -267,7 +267,6 @@ const residents2: Record<string, string> = {
 
 export const residents2Fns: Record<string, (...a: never[]) => string> = {
   "residents.list.chipNotFound": (digits: string) => `ບໍ່ມີສັດທີ່ມີໄມໂຄຣຊິບ ${digits}.`,
-  "residents.list.filtersOn": (n: number) => `ເປີດຢູ່ ${n}`,
   "residents.list.count": (n: number) => `${n} ໂຕ`,
   "residents.list.pageRange": (from: number, to: number, total: number) => `ສະແດງ ${from}–${to} ຈາກ ${total}`,
   "residents.list.pageOf": (page: number, pages: number) => `ໜ້າ ${page} ຈາກ ${pages}`,
@@ -278,6 +277,7 @@ export const residents2Fns: Record<string, (...a: never[]) => string> = {
   "residents.list.statusMatches.Fostered": (n: number) => `ມີສັດທີ່ລ້ຽງຊົ່ວຄາວ ${n} ໂຕກົງກັນ`,
   "residents.list.statusMatches.Hospitalised": (n: number) => `ມີສັດຢູ່ໂຮງໝໍ ${n} ໂຕກົງກັນ`,
   "residents.list.statusMatches.Deceased": (n: number) => `ມີສັດທີ່ຕາຍ ${n} ໂຕກົງກັນ`,
+  "common.filtersOn": (n: number) => `ເປີດຢູ່ ${n}`,
   "residents.list.selectedCount": (n: number) => `ເລືອກ ${n}`,
   "residents.list.selectAllLeftOut": (n: number) => `${n} ໂຕທີ່ຮັບລ້ຽງ ຫຼື ຕາຍ ບໍ່ໄດ້ໝາຍ`,
   "residents.list.selectionDropped": (n: number) => `ສັດທີ່ໝາຍໄວ້ ${n} ໂຕບໍ່ຢູ່ໜ້ານີ້ແລ້ວ, ຈຶ່ງຖືກຍົກເລີກການໝາຍ.`,

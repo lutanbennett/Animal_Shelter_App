@@ -2,6 +2,9 @@ import type { Dictionary } from "./en";
 
 const th: Dictionary = {
   common: {
+    /** The folded bar on a list page (#onebx t10) and its badge. */
+    advancedFilters: "ตัวกรองขั้นสูง",
+    filtersOn: (n: number) => `เปิดอยู่ ${n}`,
     opensInNewTab: "เปิดในแท็บใหม่",
     yes: "ใช่",
     no: "ไม่",
@@ -4958,7 +4961,6 @@ const th: Dictionary = {
       chipAtLeast: (amount: string) => `ตั้งแต่ ${amount} ขึ้นไป`,
       chipAtMost: (amount: string) => `ไม่เกิน ${amount}`,
       notUnderstood: (parts: string) => `ไม่เข้าใจ จึงไม่ได้ใช้: ${parts}`,
-      moreFilters: "ตัวกรองเพิ่มเติม",
       filterCategory: "หมวดหมู่",
       filterAnyCategory: "ทุกหมวดหมู่",
       findButton: "ค้นหา",
@@ -8906,8 +8908,7 @@ const th: Dictionary = {
         Deceased: "แสดงเฉพาะสัตว์ที่เสียชีวิตแล้ว",
       },
       unallocatedFilter: "ยังไม่ระบุกรง",
-      filtersBar: "ค้นหาและตัวกรอง",
-      filtersOn: (n: number) => `เปิดอยู่ ${n}`,
+      actionsBar: "การดำเนินการ",
       showAllDeceased: "แสดงทั้งหมด",
       noMicrochip: "ไม่มีไมโครชิป",
       hideDeceased: "ซ่อนที่เสียชีวิตแล้ว",

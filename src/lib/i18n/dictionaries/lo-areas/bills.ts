@@ -213,7 +213,6 @@ const bills: Record<string, string> = {
   "bills.entry.findByInvoice": "ຊອກໃບບິນ",
   "bills.entry.searchHint": "ຊື່ ຫຼື ເລກທີ",
   "bills.entry.showing": "ກຳລັງສະແດງ:",
-  "bills.entry.moreFilters": "ຕົວກອງເພີ່ມເຕີມ",
   "bills.entry.filterCategory": "ໝວດໝູ່",
   "bills.entry.filterAnyCategory": "ທຸກໝວດໝູ່",
   "bills.entry.findButton": "ຊອກ",

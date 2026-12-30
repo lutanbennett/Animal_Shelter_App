@@ -1,5 +1,8 @@
 const en = {
   common: {
+    /** The folded bar on a list page (#onebx t10) and its badge. */
+    advancedFilters: "Advanced filters",
+    filtersOn: (n: number) => `${n} on`,
     opensInNewTab: "opens in a new tab",
     yes: "Yes",
     no: "No",
@@ -5123,7 +5126,6 @@ const en = {
       chipAtLeast: (amount: string) => `${amount} or more`,
       chipAtMost: (amount: string) => `${amount} or less`,
       notUnderstood: (parts: string) => `Not understood, so not used: ${parts}`,
-      moreFilters: "More filters",
       filterCategory: "Category",
       filterAnyCategory: "Any category",
       findButton: "Find",
@@ -9150,8 +9152,7 @@ const en = {
       },
       /** With the zone chips: at the shelter, no enclosure yet (current_status 'Unassigned'). */
       unallocatedFilter: "Unallocated",
-      filtersBar: "Search and filters",
-      filtersOn: (n: number) => `${n} on`,
+      actionsBar: "Actions",
       showAllDeceased: "Show all",
       noMicrochip: "No microchip",
       hideDeceased: "Hide deceased",

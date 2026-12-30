@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { DateInput } from "@/components/DateInput";
+import { AdvancedFilters } from "@/components/FoldedBar";
 import { billDateText } from "@/lib/bills/date-precision";
 import { formatBahtExact, formatDate } from "@/lib/format";
 import { billDateRangeFilter } from "@/lib/bills/date-range";
@@ -153,6 +154,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   if (fMax) chips.push({ label: satang(fMax) % 100 === 99 ? b.chipUnder(money((satang(fMax) + 1) / 100)) : b.chipAtMost(money(Number(fMax))), drop: ["max"] });
   if (fWords) chips.push({ label: fWords, drop: ["words"] });
 
+  // What is on inside the Advanced filters bar: each chip above the list, plus the pills in the bar.
+  const filtersOn = chips.length + (queueOnly ? 1 : 0) + (why ? 1 : 0);
+
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
       <div>
@@ -164,7 +168,9 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         {t.bills.general.backToBills}
       </Link>
       <Link href="/bills/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{b.addForVisit}</Link>
-      <form key={pageHref(1)} method="get" action="/bills/list" role="search" className="flex flex-col gap-2">
+      {/* Not keyed itself, so the bar stays open when a pill inside it is pressed; the fields are, to follow the address. */}
+      <form method="get" action="/bills/list" role="search" className="flex flex-col gap-3">
+        <div key={pageHref(1)} className="flex flex-col gap-2">
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-medium text-muted">
             {b.findByInvoice}
@@ -175,10 +181,10 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         </div>
         {why && <input type="hidden" name="why" value={why} />}
         {queueOnly && <input type="hidden" name="queue" value="1" />}
-        {/* Open while one of them is set, so a saved address shows what is narrowing the list. */}
-        <details key={String(filtered)} open={filtered}>
-          <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-medium text-primary">{b.moreFilters}</summary>
-          <div className="flex flex-wrap items-end gap-2 pt-2">
+        </div>
+        <AdvancedFilters label={t.common.advancedFilters} badge={filtersOn > 0 ? t.common.filtersOn(filtersOn) : null}>
+          <div key={pageHref(1)}>
+          <div className="flex flex-wrap items-end gap-2">
             <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
               {b.filterCategory}
               <select name="category" defaultValue={fCategory} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
@@ -221,7 +227,21 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
               <input name="words" defaultValue={fWords} className="w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
             </label>
           </div>
-        </details>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group">
+        <Link href="/bills/list" aria-current={!queueOnly && !why} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly && !why ? "border-primary text-primary" : "border-border text-muted"}`}>
+          {t.bills.general.queueAll}
+        </Link>
+        <Link href="/bills/list?queue=1" aria-current={queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
+          {t.bills.general.queueFilter}
+        </Link>
+        {(["any", "history", "declared"] as const).map((w) => (
+          <Link key={w} href={`/bills/list?why=${w}`} aria-current={why === w} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${why === w ? "border-primary text-primary" : "border-border text-muted"}`}>
+            {w === "any" ? t.bills.general.whyFilterAny : w === "history" ? t.bills.general.whyFilterHistory : t.bills.general.whyFilterDeclared}
+          </Link>
+        ))}
+          </div>
+        </AdvancedFilters>
       </form>
       {(chips.length > 0 || said) && (
         <div className="flex flex-col gap-2" role="status">
@@ -242,18 +262,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
           {unread.length > 0 && <p className="break-words text-sm text-danger">{b.notUnderstood(unread.map((u) => `“${u}”`).join(", "))}</p>}
         </div>
       )}
-      <div className="flex flex-wrap gap-2" role="group">
-        <Link href="/bills/list" aria-current={!queueOnly && !why} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${!queueOnly && !why ? "border-primary text-primary" : "border-border text-muted"}`}>
-          {t.bills.general.queueAll}
-        </Link>
-        <Link href="/bills/list?queue=1" aria-current={queueOnly} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${queueOnly ? "border-primary text-primary" : "border-border text-muted"}`}>
-          {t.bills.general.queueFilter}
-        </Link>
-        {(["any", "history", "declared"] as const).map((w) => (
-          <Link key={w} href={`/bills/list?why=${w}`} aria-current={why === w} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${why === w ? "border-primary text-primary" : "border-border text-muted"}`}>
-            {w === "any" ? t.bills.general.whyFilterAny : w === "history" ? t.bills.general.whyFilterHistory : t.bills.general.whyFilterDeclared}
-          </Link>
-        ))}
+      <div className="flex flex-wrap gap-2">
         <Link href="/awaiting-documents?type=bills" className="inline-flex min-h-11 items-center rounded border border-border px-4 text-sm text-foreground hover:bg-surface-hover">
           {t.awaitingDocs.title}
         </Link>

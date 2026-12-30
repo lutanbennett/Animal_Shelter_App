@@ -1,5 +1,6 @@
 // LAO MACHINE DRAFT: no Lao speaker has read it. Shared controls, header, navigation, validation, weight and medical extras, access pages, release notes, manual page, enum labels (#mulng t13).
 const core: Record<string, string> = {
+  "common.advancedFilters": "ຕົວກອງຂັ້ນສູງ",
   "common.photoStorageOff": "ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນເກັບຮູບ, ຈຶ່ງເພີ່ມໄຟລ໌ບໍ່ໄດ້.",
   "common.photoStorageConnect": "ເຊື່ອມບ່ອນເກັບຮູບ",
   "common.videoNeedsDrive": "ເກັບວິດີໂອໄວ້ລໍຖ້າບໍ່ໄດ້. ເພີ່ມມັນຫຼັງຈາກເຊື່ອມ Google Drive ຄືນແລ້ວ.",

@@ -6,7 +6,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { requirePermission } from "@/lib/permissions/require";
 import { chipFromSearch } from "@/lib/residents/microchip";
 import { FocusSearch } from "./FocusSearch";
-import { FilterPanel } from "./FilterPanel";
+import { AdvancedFilters } from "@/components/FoldedBar";
 import { LinkPending } from "@/components/LinkPending";
 import { getT } from "@/lib/i18n/get-t";
 import { placeName } from "@/lib/enclosures/names";
@@ -190,8 +190,10 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
 
   const { error, rows: residents, total } = residentsResult;
   const photos = await loadListPhotos(supabase, residents.map((r) => r.resident_id));
-  const activeFilters =
-    zoneIds.length + [q, unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
+  // What is on inside the Advanced filters bar; the search box is always in sight, so it does not count.
+  const activeFilters = zoneIds.length + [unallocated, enclosureId, showAll, noChip, status].filter(Boolean).length;
+  // Remounts the fields after a chip or Clear, which navigate on the client, instead of leaving their old values.
+  const formKey = `${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}`;
   const pages = pageCount(total);
   // A page past the end (a stale link, a filter that narrowed the list) goes to the last page, not an empty list.
   if (!error && page > pages) redirect(pageHref(pages));
@@ -285,10 +287,41 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         </p>
       )}
 
-      <FilterPanel
-        label={t.residents.list.filtersBar}
-        activeLabel={activeFilters > 0 ? t.residents.list.filtersOn(activeFilters) : null}
-      >
+      {/* The search box is always in sight; everything else folds into Advanced filters (#onebx t10). t4's sentence box takes this place. */}
+      <form id="resident-search" key={formKey} className="flex flex-wrap items-end gap-2" method="get" role="search">
+        {/* Keep the zones and deceased toggle when the form is submitted. */}
+        {zoneIds.length > 0 && <input type="hidden" name="zone" value={zoneIds.join(",")} />}
+        {unallocated && <input type="hidden" name="unallocated" value="1" />}
+        {showAll && <input type="hidden" name="all" value="1" />}
+        {noChip && <input type="hidden" name="nochip" value="1" />}
+        {status && <input type="hidden" name="status" value={status.toLowerCase()} />}
+        {Object.entries(sortParams(sort)).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1 md:max-w-md">
+          <label htmlFor="q" className="text-sm font-medium text-muted">
+            {t.residents.list.search}
+          </label>
+          <input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder={t.residents.list.searchPlaceholder}
+            className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+          />
+          <FocusSearch inputId="q" />
+        </div>
+        <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.filter}>
+          {t.residents.list.filter}
+        </ActionButton>
+        {(q || zoneIds.length > 0 || unallocated || enclosureId || showAll || noChip || status) && (
+          <Link href="/residents" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
+            {t.residents.list.clear}
+          </Link>
+        )}
+      </form>
+
+      <AdvancedFilters label={t.common.advancedFilters} badge={activeFilters > 0 ? t.common.filtersOn(activeFilters) : null}>
         <PlaceZoneChips
           allZonesHref={hrefFor([], false)}
           // The same row as /enclosures: on-site zones, then Off-site for every off-site zone.
@@ -320,64 +353,35 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
           }}
         />
 
-        {/* Keyed on the filters so a chip or Clear, which navigate on the
-            client, remount the inputs instead of leaving their old values. */}
-        <form
-          key={`${zoneIds.join(",")}|${unallocated}|${q}|${enclosureId}|${showAll}|${noChip}|${status}|${sort.key}${sort.dir}`}
-          className="flex flex-wrap items-end gap-3"
-          method="get"
-        >
-          {/* Keep the zones and deceased toggle when the form is submitted. */}
-          {zoneIds.length > 0 && (
-            <input type="hidden" name="zone" value={zoneIds.join(",")} />
-          )}
-          {unallocated && <input type="hidden" name="unallocated" value="1" />}
-          {showAll && <input type="hidden" name="all" value="1" />}
-          {noChip && <input type="hidden" name="nochip" value="1" />}
-          {status && <input type="hidden" name="status" value={status.toLowerCase()} />}
-          {Object.entries(sortParams(sort)).map(([name, value]) => (
-            <input key={name} type="hidden" name={name} value={value} />
-          ))}
-          <div className="flex min-w-0 basis-full flex-col gap-1 md:flex-none md:basis-auto">
-            <label htmlFor="q" className="text-sm font-medium text-muted">
-              {t.residents.list.search}
-            </label>
-            <input
-              id="q"
-              name="q"
-              defaultValue={q}
-              placeholder={t.residents.list.searchPlaceholder}
-              className="w-full rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40 md:w-64"
-            />
-            <FocusSearch inputId="q" />
+
+        <div className="flex flex-wrap items-end gap-3">
+          {/* The enclosure filter is desktop-only; phones browse by zone → enclosure → residents at /enclosures
+              instead. It lists only the enclosures under the zone chips above, and submits with the search form. */}
+          <div className="hidden items-end gap-2 md:flex">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="enclosure" className="text-sm font-medium text-muted">
+                {t.residents.list.enclosure}
+              </label>
+              <select
+                key={formKey}
+                id="enclosure"
+                name="enclosure"
+                form="resident-search"
+                defaultValue={enclosureId}
+                className="w-48 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
+              >
+                <option value="">{t.residents.list.allEnclosures}</option>
+                {enclosures.map((enclosure) => (
+                  <option key={enclosure.id} value={enclosure.id}>
+                    {placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <ActionButton type="submit" form="resident-search" icon={ACTION_ICONS.filter}>
+              {t.residents.list.filter}
+            </ActionButton>
           </div>
-          {/* The enclosure filter is desktop-only; phones browse by
-              zone → enclosure → residents at /enclosures instead. It lists
-              only the enclosures under the zone chips above. */}
-          <div className="hidden flex-col gap-1 md:flex">
-            <label
-              htmlFor="enclosure"
-              className="text-sm font-medium text-muted"
-            >
-              {t.residents.list.enclosure}
-            </label>
-            <select
-              id="enclosure"
-              name="enclosure"
-              defaultValue={enclosureId}
-              className="w-48 rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-            >
-              <option value="">{t.residents.list.allEnclosures}</option>
-              {enclosures.map((enclosure) => (
-                <option key={enclosure.id} value={enclosure.id}>
-                  {placeName(locale, enclosure.name, labelIn(enclosure.labels, "name", locale))}
-                </option>
-              ))}
-            </select>
-          </div>
-          <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.filter}>
-            {t.residents.list.filter}
-          </ActionButton>
           {/* A link, not a checkbox: flipping it changes the list straight
               away rather than waiting for Filter. On phones too — it is the
               only way back to a resident who has died. */}
@@ -399,20 +403,12 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
               <LinkPending />
             </Link>
           ))}
-            <Link href={noChipHref(!noChip)} className={toggleChip(noChip)}>
-              {t.residents.list.noMicrochip}
-              <LinkPending />
-            </Link>
-          {(q || zoneIds.length > 0 || unallocated || enclosureId || noChip || status) && (
-            <Link
-              href="/residents"
-              className="text-sm font-medium text-muted hover:text-foreground"
-            >
-              {t.residents.list.clear}
-            </Link>
-          )}
-        </form>
-      </FilterPanel>
+          <Link href={noChipHref(!noChip)} className={toggleChip(noChip)}>
+            {t.residents.list.noMicrochip}
+            <LinkPending />
+          </Link>
+        </div>
+      </AdvancedFilters>
 
       {error && (
         <p className="text-sm text-danger">
