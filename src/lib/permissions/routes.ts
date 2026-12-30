@@ -450,6 +450,25 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "management", at: 9, group: (t) => t.management.landing.groups.care, description: (t) => t.management.landing.tiles.vets }],
   },
   {
+    // Medicines and food (#mrhub t2): the hub over the two stock pages and the medicine settings. Any one part opens it.
+    path: "/medicines-food",
+    activity: "stock.medications",
+    level: "read",
+    anyOf: [
+      { activity: "stock.diets", level: "read" },
+      { activity: "medical.prescriptions", level: "read" },
+      { activity: "medical.diet", level: "read" },
+      { activity: "diets.settings" },
+    ],
+    icon: Pill,
+    label: (t) => t.nav.medicinesFood,
+    device: "any",
+    menu: false,
+    newSince: "2026-12-30",
+    hub: { hub: "residents", at: 3.5 },
+    tiles: [{ section: "management", at: 9.5, group: (t) => t.management.landing.groups.care, description: (t) => t.medicinesFood.subtitle }],
+  },
+  {
     path: "/operations/medication-list",
     activity: "medical.prescriptions",
     level: "read",
@@ -624,6 +643,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/management/medications",
+    replacedBy: "/medicines-food",
     activity: "stock.medications",
     // Read opens the page (0280): the forecast card holds only that. Every control on it asks edit.
     level: "read",
@@ -636,6 +656,7 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/management/diets",
+    replacedBy: "/medicines-food",
     activity: "stock.diets",
     // Read opens the page (0280): the forecast card holds only that. Every control on it asks edit.
     level: "read",
@@ -935,6 +956,7 @@ export const ROUTES: readonly RouteEntry[] = [
     // the page also asks the item's stock cell (canEditItemSettings), which Admin alone holds with this one.
     // (Settings → Diets was the same until 0340 gave it its own card.)
     path: "/admin/medications",
+    replacedBy: "/medicines-food",
     activity: "reference.types",
     icon: SECTION_ICONS.prescriptions,
     label: (t) => t.nav.medications,

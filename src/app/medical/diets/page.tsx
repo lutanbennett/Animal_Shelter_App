@@ -1,3 +1,4 @@
+import { MedicinesFoodLink } from "@/app/medicines-food/HubLink";
 import { labelIn, labelOr } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "@/components/Link";
@@ -27,7 +28,7 @@ import { requirePermission } from "@/lib/permissions/require";
  * and the meals are the sunrise / moon strip the medication list uses.
  */
 export default async function SpecialDietsPage(props: PageProps<"/medical/diets">) {
-  await requirePermission("medical.diet", "read");
+  const { perms } = await requirePermission("medical.diet", "read");
   // The view is for a login that sees every clinic (0140); a doctor would get an empty page.
   const { t, locale } = await getT();
   const d = t.medicalJobs.diets;
@@ -124,6 +125,9 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
         <h1 className="text-2xl font-semibold text-foreground">{d.title}</h1>
         <p className="text-lg font-medium text-foreground">{d.today(formatDate(list.today, locale))}</p>
         <p className="text-sm text-muted">{d.subtitle}</p>
+        <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+          <MedicinesFoodLink perms={perms} t={t} />
+        </div>
       </div>
 
       <nav aria-label={d.roundLabel} className="flex flex-col gap-2">

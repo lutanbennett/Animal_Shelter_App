@@ -1,3 +1,4 @@
+import { MedicinesFoodLink } from "@/app/medicines-food/HubLink";
 import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "@/components/Link";
@@ -42,7 +43,7 @@ import { requirePermission } from "@/lib/permissions/require";
  * (docs/decisions/2026-10-04-medical-round-screens.md).
  */
 export default async function MedicationListPage(props: PageProps<"/operations/medication-list">) {
-  await requirePermission("medical.prescriptions", "read");
+  const { perms } = await requirePermission("medical.prescriptions", "read");
   // The list's views are for a login that sees every clinic (0136); a doctor would get an empty page.
   const { t, locale } = await getT();
   const m = t.management.medicationList;
@@ -153,6 +154,9 @@ export default async function MedicationListPage(props: PageProps<"/operations/m
         <h1 className="text-2xl font-semibold text-foreground">{m.title}</h1>
         <p className="text-lg font-medium text-foreground">{m.today(formatDate(list.today, locale))}</p>
         <p className="text-sm text-muted">{m.subtitle}</p>
+        <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+          <MedicinesFoodLink perms={perms} t={t} />
+        </div>
       </div>
 
       <nav aria-label={m.roundLabel} className="flex flex-col gap-2">

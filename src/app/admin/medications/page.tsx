@@ -1,3 +1,4 @@
+import { MedicinesFoodLink } from "@/app/medicines-food/HubLink";
 import Link from "@/components/Link";
 import { ActionLink } from "@/components/ActionLink";
 import { Boxes } from "lucide-react";
@@ -61,6 +62,7 @@ export default async function MedicationSettingsPage() {
           (docs/decisions/2026-10-08-cupboard-order-on-the-stock-half.md).
         */}
         <div className="mt-3 flex flex-wrap gap-2">
+          <MedicinesFoodLink perms={perms} t={t} />
           {can(perms, "stock.medications", "read") && (
             <ActionLink href="/management/medications" label={s.stockLink} icon={Boxes} iconOnlyOnMobile={false} />
           )}

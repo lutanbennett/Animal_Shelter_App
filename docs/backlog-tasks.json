@@ -2838,16 +2838,14 @@
    "text": "Check /management/diets and /management/health-schedule",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built.",
-   "blockedBy": "mrhub.t2"
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
   },
   {
    "id": "t30",
    "text": "Check /management/medications and /management/prescription-exceptions",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built.",
-   "blockedBy": "mrhub.t2"
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
   },
   {
    "id": "t31",
@@ -3255,8 +3253,7 @@
    "text": "Check /admin/medications and /admin/medications/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built.",
-   "blockedBy": "mrhub.t2"
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
   },
   {
    "id": "t89",
@@ -3865,9 +3862,9 @@
   {
    "id": "t2",
    "text": "Medicines and food: one page for each medicine or food, showing how much is left, when to reorder, which animals are on it, its cost and its settings",
-   "state": "buildable",
    "since": "2026-12-30",
-   "detail": "Today: /admin/medications, /management/medications and /operations/medication-list for medicines; /admin/diets, /management/diets, /operations/feeding-list and /medical/diets for food. Some are Admin only and some have cards of their own, so each part asks the activity its own page asks now. SHAPE AGREED 2026-12-30 (docs/decisions/2026-12-30-mrhub-shape.md): a hub listing medicines and foods with figures, and a page per item (stock, who is on it, settings); the medication list, feeding list and special diets stay their own screens (\"Yes, keep separate\"); diet recipes stay their own pages."
+   "detail": "Today: /admin/medications, /management/medications and /operations/medication-list for medicines; /admin/diets, /management/diets, /operations/feeding-list and /medical/diets for food. Some are Admin only and some have cards of their own, so each part asks the activity its own page asks now. SHAPE AGREED 2026-12-30 (docs/decisions/2026-12-30-mrhub-shape.md): a hub listing medicines and foods with figures, and a page per item (stock, who is on it, settings); the medication list, feeding list and special diets stay their own screens (\"Yes, keep separate\"); diet recipes stay their own pages.",
+   "done": "2026-12-30"
   },
   {
    "id": "t3",
@@ -3881,7 +3878,6 @@
    "text": "Stock and buying: what is running low, the last count, the latest deliveries and what to buy",
    "state": "buildable",
    "since": "2026-12-30",
-   "blockedBy": "mrhub.t2",
    "detail": "Today: /stocktake, /deliveries, /management/stock-usage, /management/purchasing, /admin/stocktaking and /admin/units. After t2, because both show what is left and when to reorder."
   },
   {

@@ -1,3 +1,4 @@
+import { MedicinesFoodLink } from "@/app/medicines-food/HubLink";
 import { labelDisplay } from "@/lib/i18n/labels";
 import Link from "@/components/Link";
 import { Boxes } from "lucide-react";
@@ -37,6 +38,7 @@ export default async function DietSettingsPage() {
         <h1 className="text-2xl font-semibold text-foreground">{s.title}</h1>
         <p className="text-sm text-muted">{s.subtitle}</p>
         <div className="mt-3 flex flex-wrap gap-2">
+          <MedicinesFoodLink perms={perms} t={t} />
           {stockOpens && <ActionLink href="/management/diets" label={s.stockLink} icon={Boxes} iconOnlyOnMobile={false} />}
         </div>
       </div>

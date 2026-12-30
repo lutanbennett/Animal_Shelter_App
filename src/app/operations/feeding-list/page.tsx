@@ -1,3 +1,4 @@
+import { MedicinesFoodLink } from "@/app/medicines-food/HubLink";
 import { labelIn } from "@/lib/i18n/labels";
 import Image from "next/image";
 import Link from "@/components/Link";
@@ -29,7 +30,7 @@ import { requirePermission } from "@/lib/permissions/require";
  * rounded once, here, when printed (formatAmount). Opens for medical.diet Read, as /medical/diets does.
  */
 export default async function FeedingListPage(props: PageProps<"/operations/feeding-list">) {
-  await requirePermission("medical.diet", "read");
+  const { perms } = await requirePermission("medical.diet", "read");
   // The diet rows are for a login that sees every clinic (0140); a doctor would get an empty page.
   const { t, locale } = await getT();
   const f = t.management.feedingList;
@@ -129,6 +130,9 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
         <h1 className="text-2xl font-semibold text-foreground">{f.title}</h1>
         <p className="text-lg font-medium text-foreground">{f.today(formatDate(list.today, locale))}</p>
         <p className="text-sm text-muted">{f.subtitle}</p>
+        <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+          <MedicinesFoodLink perms={perms} t={t} />
+        </div>
       </div>
 
       <nav aria-label={f.roundLabel} className="flex flex-col gap-2">

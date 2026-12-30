@@ -1,45 +1,20 @@
+import { MedicinesFoodLink } from "@/app/medicines-food/HubLink";
 import { ActionLink } from "@/components/ActionLink";
 import { ArrowLeft, ArrowUpDown, ClipboardCheck, ListChecks, Scale, ShoppingCart, Truck } from "lucide-react";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
-import { DietStockCards, type DietStockRow } from "./DietStockCards";
+import { DietStockCards } from "./DietStockCards";
+import { loadDietStock } from "@/lib/management/diet-stock-load";
 import { ForecastWindowPicker } from "@/components/ForecastWindowPicker";
 import { formatDate } from "@/lib/format";
 import { forecastWindows, parseCustomWindow } from "@/lib/management/forecast-window";
 import { CupboardOrder } from "@/components/CupboardOrder";
-import { STOCK_RATE_DAYS, readStock, stockFiguresOf } from "@/lib/management/stock";
 import { UnitsPanel } from "@/components/UnitsPanel";
 import { dietUnitLabel } from "@/lib/i18n/enum-labels";
-import { effectiveCost, inPurchaseUnit, pricePerPurchaseUnit } from "@/lib/units";
-import { loadConversions, loadDeliveryCosts } from "@/lib/units-server";
-import { loadReceipts } from "@/lib/management/receipts-server";
-import { receivedSinceCount } from "@/lib/management/purchasing";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
 import { moveDietType } from "./actions";
-
-type DietTypeQueryRow = {
-  id: string;
-  name: string;
-  labels: Labels;
-  unit: string;
-  is_standard: boolean;
-  cost_per_unit: number | string;
-  stock_on_hand: number | string | null;
-  stock_counted_at: string | null;
-  reorder_lead_days: number | null;
-  safety_stock: number | string | null;
-  sort_order: number | null;
-};
-
-type ForecastRow = {
-  diet_type_id: string;
-  diet_count: number;
-  resident_count: number;
-  quantity: number | string | null;
-  cost: number | string | null;
-};
 
 /**
  * Management → Diet stock: what is in the cupboard, what it costs, when to
@@ -100,86 +75,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
   const custom = parseCustomWindow(searchParams);
   const windows = forecastWindows(custom && "window" in custom ? custom.window : null);
 
-  const [typesResult, ...forecastResults] = await Promise.all([
-    supabase
-      .from("diet_types")
-      .select(
-        "id, name, labels, unit, cost_per_unit, stock_on_hand, stock_counted_at, reorder_lead_days, safety_stock, sort_order",
-      )
-      // The cupboard order (0161), as the stocktake sheet walks it; name breaks a tie.
-      .order("sort_order", { nullsFirst: false })
-      .order("name")
-      .returns<DietTypeQueryRow[]>(),
-    ...windows.map(async (window) => {
-      const { data, error } = await supabase.rpc("diet_forecast", {
-        p_from: window.from,
-        p_to: window.to,
-      });
-      return { data: (data ?? null) as ForecastRow[] | null, error };
-    }),
-  ]);
-
-  const forecasts = forecastResults.map(
-    (result) => new Map((result.data ?? []).map((row) => [row.diet_type_id, row])),
-  );
-
-  // Days-of-stock reads the fixed 30-day column, never a custom window,
-  // so it means the same thing whatever the picker shows.
-  const rateWindow = windows.findIndex((window) => window.days === STOCK_RATE_DAYS);
-
-  const conversions = await loadConversions(supabase, "diet");
-  const deliveryCosts = await loadDeliveryCosts(supabase, "diet");
-  // A unit's English is its key; what the page shows is the reader's language (0166).
-  const shownUnit = <T extends { unit: string }>(itemId: string, x: T | null): T | null =>
-    x && { ...x, unit: labelOr(conversions.data[itemId]?.find((c) => c.unit === x.unit)?.labels, "unit", locale, x.unit) };
-  // Deliveries since each count are part of the cupboard now (stock.ts), so
-  // days-of-stock agrees with Management → Purchasing.
-  const receipts = await loadReceipts(supabase, "diet");
-  const receivedSince = receivedSinceCount(
-    receipts.data,
-    new Map((typesResult.data ?? []).map((row) => [row.id, row.stock_counted_at])),
-  );
-
-  const dietTypes: DietStockRow[] = (typesResult.data ?? []).map((type) => {
-    // The price actually paid on the latest priced delivery wins; the typed price is the fallback (0199).
-    // diet_forecast prices at the typed figure in SQL, so the baht are worked out here from its quantity.
-    const delivery = deliveryCosts[type.id];
-    const price = effectiveCost(Number(type.cost_per_unit), delivery?.costPerBase);
-    const forecast = forecasts.map((byType) => {
-      const row = byType.get(type.id);
-      const quantity = Number(row?.quantity ?? 0);
-      return {
-        residents: row?.resident_count ?? 0,
-        quantity,
-        cost: price.fromDelivery ? quantity * (price.value ?? 0) : Number(row?.cost ?? 0),
-      };
-    });
-    const stock = stockFiguresOf(type);
-    return {
-      id: type.id,
-      name: labelOr(type.labels, "name", locale, type.name),
-      is_standard: false,
-      unit: type.unit,
-      cost_per_unit: Number(type.cost_per_unit),
-      shownCost: price.value ?? 0,
-      costFromDelivery: price.fromDelivery && delivery ? formatDate(delivery.receivedAt, locale) : null,
-      forecast,
-      stock,
-      stockReading: readStock(
-        stock,
-        forecast[rateWindow]?.quantity ?? 0,
-        undefined,
-        receivedSince.get(type.id) ?? 0,
-      ),
-      purchaseUnit: shownUnit(type.id, inPurchaseUnit(stock.stock_on_hand, conversions.data[type.id] ?? [])),
-      safetyStock: type.safety_stock == null ? null : Number(type.safety_stock),
-      unitOptions: (conversions.data[type.id] ?? []).map((c) => c.unit),
-      unitOptionLabels: Object.fromEntries(
-        (conversions.data[type.id] ?? []).map((c) => [c.unit, labelOr(c.labels, "unit", locale, c.unit)]),
-      ),
-      packPrice: shownUnit(type.id, pricePerPurchaseUnit(price.value, conversions.data[type.id] ?? [])),
-    };
-  });
+  const { dietTypes, typesResult, forecastResults, conversions, receipts } = await loadDietStock(supabase, locale, windows);
 
   const m = t.management.diets;
   const forecastError = forecastResults.find((r) => r.error)?.error;
@@ -195,6 +91,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
         <h1 className="text-2xl font-semibold text-foreground">{m.title}</h1>
         <p className="text-sm text-muted">{m.subtitle}</p>
         <div className="mt-3 flex flex-wrap gap-2">
+          <MedicinesFoodLink perms={perms} t={t} />
           {can(perms, "stock.count") && (
             <ActionLink
               href="/stocktake?tab=diets"
