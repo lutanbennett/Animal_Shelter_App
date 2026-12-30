@@ -134,7 +134,7 @@ Manual verification by: pending: Lutan's look at the page after deploy
 
 - [x] Open defects are fixed or accepted above
 - [x] Checklist is in the PR
-- [ ] Handed to the production release manager. deferred: release manager
+- [ ] Handed to the production release manager. pending: the release
 
 Result: pass
 

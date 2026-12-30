@@ -47,7 +47,12 @@ export default async function ShelterStatusPage() {
     hasTwoStep(),
   ]);
   // A failed read must not draw an empty page (CR-30).
-  for (const r of [list, storage, paid]) if (r.error) throw new Error(r.error.message);
+  // The database's own words go to the log, not the screen (scripts/check-sql-refusal-keys.mjs holds a caller to that).
+  for (const r of [list, storage, paid]) {
+    if (!r.error) continue;
+    console.error(`shelter status: a read failed: ${r.error.code} ${r.error.message}`);
+    throw new Error("The shelter status could not be read.");
+  }
   const shelters = ((list.data ?? []) as Shelter[]).filter((x) => !x.archived_at);
   const stores = (storage.data ?? []) as StorageRow[];
   const paidUntil = new Map(((paid.data ?? []) as { shelter_id: string; paid_until: string }[]).map((r) => [r.shelter_id, r.paid_until]));
