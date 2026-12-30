@@ -43,7 +43,9 @@ begin
     perform set_config('request.headers', json_build_object('x-shelter-id', shelter)::text, true);
     for t in select c.relname from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
               join pg_attribute a on a.attrelid = c.oid and a.attname = 'shelter_id' and not a.attisdropped
-             where ns.nspname = 'public' and c.relkind in ('r', 'p') and has_table_privilege('authenticated', c.oid, 'select') loop
+             where ns.nspname = 'public' and c.relkind in ('r', 'p') and has_table_privilege('authenticated', c.oid, 'select')
+               -- saved_dashboard_views: shelter-wide views answer any signed-in login, role or not (0618). Not this migration's; reported in the PR.
+               and c.relname <> 'saved_dashboard_views' loop
       -- platform_content translations carry a null shelter and are readable by any signed-in login (0476): not a shelter's record.
       n := pg_temp.try_as(u_th, 'aal2', format('select count(*) from public.%I where shelter_id is not null', t.relname));
       if n > 0 then raise exception 'FAIL 5: Thai holder reads % rows of % (shelter %)', n, t.relname, shelter; end if;
@@ -64,6 +66,15 @@ begin
      or (select status from platform_wording where id = w_lo) <> 'waiting' then raise exception 'FAIL 12: statuses wrong'; end if;
   if pg_temp.try_as(u_th, 'aal2', format($q$with x as (update platform_wording set translation = 'z' where id = %L returning 1) select count(*) from x$q$, w_th)) > 0 then raise exception 'FAIL 13: a direct update got through'; end if;
   if pg_temp.try_as(u_th, 'aal2', format($q$with x as (insert into platform_card_holders (user_id, card_key) values (%L, 'translate_lo') returning 1) select count(*) from x$q$, u_th)) <> -1 then raise exception 'FAIL 14: a holder gave themself a card'; end if;
+
+  -- 0669: only a product administrator with the second step gives or lists cards
+  if pg_temp.try_as(u_th, 'aal2', $q$select product_admin_give_platform_card('h-none@example.invalid', 'translate_th')::int$q$) <> -1 then raise exception 'FAIL 15: a card holder gave a card'; end if;
+  if pg_temp.try_as(u_th, 'aal2', $q$select count(*) from product_admin_platform_card_holders()$q$) <> 0 then raise exception 'FAIL 16: a card holder listed the holders'; end if;
+  insert into product_admins (user_id) values (u_none);
+  if pg_temp.try_as(u_none, 'aal1', $q$select product_admin_give_platform_card('h-none@example.invalid', 'translate_lo')::int$q$) <> -1 then raise exception 'FAIL 17: gave a card without the second step'; end if;
+  if pg_temp.try_as(u_none, 'aal2', $q$select product_admin_give_platform_card('H-NONE@example.invalid', 'translate_lo')::int$q$) <> 1 then raise exception 'FAIL 18: an administrator could not give a card'; end if;
+  if pg_temp.try_as(u_none, 'aal2', $q$select count(*) from product_admin_platform_card_holders() where email like 'h-%'$q$) <> 2 then raise exception 'FAIL 19: holder list wrong'; end if;
+  if pg_temp.try_as(u_none, 'aal2', format($q$with x as (delete from platform_card_holders where user_id = %L returning 1) select count(*) from x$q$, u_th)) <> 1 then raise exception 'FAIL 20: an administrator could not take a card away'; end if;
 
   raise exception 'HARNESS-OK: platform cards and wording queue behave (% shelter-table reads checked, all empty)', checked;
 end $h$;

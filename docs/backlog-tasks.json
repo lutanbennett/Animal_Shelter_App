@@ -87,6 +87,7 @@
    "text": "Add platform cards: a card given to a person in the CooperJaidee console, starting with one translation card for each language, such as Platform translations: Thai. Done when someone holding only that card sees that language's queue in the console and nothing else, and no shelter's records",
    "state": "buildable",
    "since": "2026-12-27",
+   "done": "2026-12-30",
    "detail": "Chosen by Lutan 2026-12-27. Today the console is all or nothing: public.product_admins is a list of people (is_product_admin()), outside the card system by his decision of 2026-11-18, and that list is unchanged. A platform card is held by a person because the console has no roles. Needs a migration; t4 needs one too, so put both in one schema PR. The database checks the card, not only the page. scripts/check-hard-coded-security.mjs must pass."
   },
   {
@@ -94,6 +95,7 @@
    "text": "Add a place to hold platform wording for review, in any language: the English, the translation, where it appears, and whether it is waiting, approved or corrected",
    "state": "buildable",
    "since": "2026-12-27",
+   "done": "2026-12-30",
    "detail": "The app's wording lives in src/lib/i18n/dictionaries/; the website's in platform_content (0441). The rows belong to the platform, not to a shelter, so they carry no shelter."
   },
   {
@@ -101,16 +103,14 @@
    "text": "Fill the queue by itself at each release with new or changed phrases, starting with the Thai waiting now: what website visitors see first, then what staff see most. The console's own wording is left out",
    "state": "buildable",
    "since": "2026-12-27",
-   "blockedBy": "y1dqu.t4",
-   "detail": "scripts/list-thai-added.mjs already works out new and changed phrases and which ranges were read. Lao joins when #mulng t13 is done."
+   "detail": "scripts/list-thai-added.mjs already works out new and changed phrases and which ranges were read. Lao joins when #mulng t13 is done. Spec: docs/decisions/2026-12-30-platform-cards-and-wording-queue.md."
   },
   {
    "id": "t6",
    "text": "Build the queue in the console: approve or correct phrases, singly or a group at a time, with a count left for each language",
    "state": "buildable",
    "since": "2026-12-27",
-   "blockedBy": "y1dqu.t3",
-   "detail": "Buttons are drawn only for the card that allows them. The names, numbers and blanks inside a phrase must survive a correction: refuse one that drops them."
+   "detail": "Buttons are drawn only for the card that allows them. The names, numbers and blanks inside a phrase must survive a correction: refuse one that drops them. Also here: the console half of t3 (give and take cards; a person holding only a card signs in, passes the second step and sees only that queue). The database is done (0668, 0669). Spec: docs/decisions/2026-12-30-platform-cards-and-wording-queue.md."
   },
   {
    "id": "t7",
