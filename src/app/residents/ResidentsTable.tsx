@@ -4,8 +4,9 @@ import { labelIn, type Labels } from "@/lib/i18n/labels";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Download, PawPrint } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, PawPrint, Zap } from "lucide-react";
 import { ActionLink } from "@/components/ActionLink";
+import { FoldedBar } from "@/components/FoldedBar";
 import { CopyTagLink } from "@/components/CopyTagLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -75,6 +76,11 @@ export function ResidentsTable({
   const residentHref = (id: string) =>
     listQuery ? `/residents/${id}?list=${encodeURIComponent(listQuery)}` : `/residents/${id}`;
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // The Actions bar: null follows the ticks (open while any resident is ticked), a press overrides until they go.
+  const [actionsChosen, setActionsChosen] = useState<boolean | null>(null);
+  if (selected.size === 0 && actionsChosen === false) setActionsChosen(null);
+  const actionsOpen = actionsChosen ?? selected.size > 0;
+  const hasActions = actions.download || actions.logImmunizations || actions.bookVisit || canRegister;
   const [downloading, setDownloading] = useState<string | null>(null);
   // How many ticked residents the last change of filters took out of the list (and so unticked).
   const [dropped, setDropped] = useState(0);
@@ -201,7 +207,7 @@ export function ResidentsTable({
       onClick={() => setDownloading(downloadName)}
       title={downloadLabel}
       aria-label={downloadLabel}
-      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded border border-border px-2 py-2 lg:px-4 text-sm font-medium text-foreground hover:bg-surface-hover md:min-h-0"
+      className="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded border border-border px-2 py-2 lg:px-4 text-sm font-medium text-foreground hover:bg-surface-hover md:min-h-0"
     >
       <Download aria-hidden="true" className="h-5 w-5 shrink-0 md:h-4 md:w-4" />
       <span>{downloadLabel}</span>
@@ -210,16 +216,16 @@ export function ResidentsTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <p
-          className={`text-sm text-muted ${selected.size > 0 ? "" : "hidden md:block"}`}
+      {hasActions && (
+        <FoldedBar
+          label={t.common.actionsBar}
+          badge={selected.size > 0 ? t.residents.list.selectedCount(selected.size) : null}
+          icon={Zap}
+          open={actionsOpen}
+          onToggle={() => setActionsChosen(!actionsOpen)}
         >
-          {selected.size > 0
-            ? t.residents.list.selectedCount(selected.size)
-            : t.residents.list.selectPrompt}
-          {allTicked && leftOut > 0 && ` · ${t.residents.list.selectAllLeftOut(leftOut)}`}
-        </p>
-        <div className="grid w-full grid-cols-2 gap-2 lg:ml-auto lg:flex lg:w-auto lg:justify-end">
+          {/* One to a row on a narrow phone, so a long label wraps inside its button rather than spilling out. */}
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap lg:justify-end [&>a]:min-w-0 [&>a]:justify-center [&>a]:text-center">
           {actions.download && downloadLink}
           {actions.logImmunizations && <ActionLink
             href={immunizationHref}
@@ -248,8 +254,15 @@ export function ResidentsTable({
             icon={PawPrint}
             variant="primary"
           />}
-        </div>
-      </div>
+          </div>
+        </FoldedBar>
+      )}
+      {selected.size === 0 ? (
+        <p className="hidden text-sm text-muted md:block">{t.residents.list.selectPrompt}</p>
+      ) : (
+        // The Actions badge says how many are ticked; this line only adds who Select all left out.
+        allTicked && leftOut > 0 && <p className="text-sm text-muted">{t.residents.list.selectAllLeftOut(leftOut)}</p>
+      )}
       {dropped > 0 && (
         <p role="status" className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground">
           {t.residents.list.selectionDropped(dropped)}

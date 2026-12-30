@@ -2,6 +2,12 @@ import type { Dictionary } from "./en";
 
 const th: Dictionary = {
   common: {
+    /** The folded bar on a list page (#onebx t10) and its badge. */
+    advancedFilters: "ตัวกรองขั้นสูง",
+    filtersOn: (n: number) => `เปิดอยู่ ${n}`,
+    actionsBar: "การดำเนินการ",
+    showing: "กำลังแสดง:",
+    removeFilter: (part: string) => `เอา ${part} ออก`,
     opensInNewTab: "เปิดในแท็บใหม่",
     yes: "ใช่",
     no: "ไม่",
@@ -4949,8 +4955,6 @@ const th: Dictionary = {
       findByInvoice: "ค้นหาบิล",
       searchHint: "ชื่อหรือเลขที่ หรือถามว่า บิลน้ำมันเดือนที่แล้ว",
       youAsked: (text: string) => `คุณถามว่า: ${text}`,
-      showing: "กำลังแสดง:",
-      chipRemove: (part: string) => `เอา ${part} ออก`,
       chipFrom: (date: string) => `ตั้งแต่ ${date}`,
       chipUntil: (date: string) => `ถึง ${date}`,
       chipOver: (amount: string) => `มากกว่า ${amount}`,
@@ -4958,7 +4962,6 @@ const th: Dictionary = {
       chipAtLeast: (amount: string) => `ตั้งแต่ ${amount} ขึ้นไป`,
       chipAtMost: (amount: string) => `ไม่เกิน ${amount}`,
       notUnderstood: (parts: string) => `ไม่เข้าใจ จึงไม่ได้ใช้: ${parts}`,
-      moreFilters: "ตัวกรองเพิ่มเติม",
       filterCategory: "หมวดหมู่",
       filterAnyCategory: "ทุกหมวดหมู่",
       findButton: "ค้นหา",
@@ -8906,8 +8909,6 @@ const th: Dictionary = {
         Deceased: "แสดงเฉพาะสัตว์ที่เสียชีวิตแล้ว",
       },
       unallocatedFilter: "ยังไม่ระบุกรง",
-      filtersBar: "ค้นหาและตัวกรอง",
-      filtersOn: (n: number) => `เปิดอยู่ ${n}`,
       showAllDeceased: "แสดงทั้งหมด",
       noMicrochip: "ไม่มีไมโครชิป",
       hideDeceased: "ซ่อนที่เสียชีวิตแล้ว",
