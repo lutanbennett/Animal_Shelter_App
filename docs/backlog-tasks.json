@@ -3944,5 +3944,59 @@
    "state": "buildable",
    "since": "2026-12-30"
   }
+ ],
+ "mrhub": [
+  {
+   "id": "t1",
+   "text": "Agree the shape: draw the medicines and food hub and the facility set-up hub, and show Lutan both before anything is built",
+   "state": "buildable",
+   "since": "2026-12-30"
+  },
+  {
+   "id": "t2",
+   "text": "Medicines and food: one page for each medicine or food, showing how much is left, when to reorder, which animals are on it, its cost and its settings",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1",
+   "detail": "Today: /admin/medications, /management/medications and /operations/medication-list for medicines; /admin/diets, /management/diets, /operations/feeding-list and /medical/diets for food. Some are Admin only and some have cards of their own, so each part asks the activity its own page asks now."
+  },
+  {
+   "id": "t3",
+   "text": "Facility set-up: zones with their enclosures, spaces free, whether each is on the map, and its tags",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1",
+   "detail": "Today: /admin/zones, /admin/enclosures, /admin/facility-map, /enclosures/playing-cards and /enclosures/tags."
+  },
+  {
+   "id": "t4",
+   "text": "Stock and buying: what is running low, the last count, the latest deliveries and what to buy",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t2",
+   "detail": "Today: /stocktake, /deliveries, /management/stock-usage, /management/purchasing, /admin/stocktaking and /admin/units. After t2, because both show what is left and when to reorder."
+  },
+  {
+   "id": "t5",
+   "text": "Turn the supplier page into a hub: what has been spent, bills owed, the latest deliveries, and clinic visits if it is a vet",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1"
+  },
+  {
+   "id": "t6",
+   "text": "Medical settings: vaccination, procedure and blood test types together on one page, adding included",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "mrhub.t1"
+  },
+  {
+   "id": "t7",
+   "text": "Give System status its hub layout: health at the top, then each area with its state",
+   "state": "buildable",
+   "since": "2026-12-30",
+   "blockedBy": "onelk.t4",
+   "detail": "onelk.t4 moves the links for dead Drive links, Files held, Google connection and the assistant log onto System status first."
+  }
  ]
 }
