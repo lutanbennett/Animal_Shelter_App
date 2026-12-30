@@ -49,7 +49,8 @@ export function ResidentsTable({
   exportHref,
   exportFilename,
   canRegister,
-  actions = { logImmunizations: true, bookVisit: true, download: true, playingCards: false },
+  actions = { logImmunizations: true, bookVisit: true, download: true },
+  canPrintCards = false,
 }: {
   residents: ResidentRow[];
   /** Profile photo by resident id (src/lib/residents/list-photos.ts); no entry means none. */
@@ -64,7 +65,8 @@ export function ResidentsTable({
   exportFilename: string;
   /** Which of the list's buttons this login may use; each target page refuses the rest, so they are not offered. */
   canRegister: boolean;
-  actions?: { logImmunizations: boolean; bookVisit: boolean; download: boolean; playingCards: boolean };
+  canPrintCards?: boolean;
+  actions?: { logImmunizations: boolean; bookVisit: boolean; download: boolean };
 }) {
   const { t, locale } = useI18n();
   const { pressed, go } = usePressNav();
@@ -77,7 +79,7 @@ export function ResidentsTable({
   const [actionsChosen, setActionsChosen] = useState<boolean | null>(null);
   if (selected.size === 0 && actionsChosen === false) setActionsChosen(null);
   const actionsOpen = actionsChosen ?? selected.size > 0;
-  const hasActions = actions.download || actions.logImmunizations || actions.bookVisit || actions.playingCards || canRegister;
+  const hasActions = actions.download || actions.logImmunizations || actions.bookVisit || canPrintCards || canRegister;
   const [downloading, setDownloading] = useState<string | null>(null);
   // How many ticked residents the last change of filters took out of the list (and so unticked).
   const [dropped, setDropped] = useState(0);
@@ -244,7 +246,7 @@ export function ResidentsTable({
             }
             icon={SECTION_ICONS["clinic-visits"]}
           />}
-          {actions.playingCards && <ActionLink
+          {canPrintCards && <ActionLink
             href="/enclosures/playing-cards"
             iconOnlyOnMobile={false}
             label={t.playingCards.title}

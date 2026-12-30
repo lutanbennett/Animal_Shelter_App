@@ -468,13 +468,13 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
         sortLinks={sortLinks}
         exportHref={exportHref}
         canRegister={can(perms, "resident.register")}
+        // Same rule as the playing cards page asks (#onebx t13).
+        canPrintCards={can(perms, "facility.signage_print", "read")}
         actions={{
           logImmunizations: can(perms, "medical.immunizations", "edit"),
           bookVisit: can(perms, "visit.book"),
           // The export route's own rule: the file needs a read of the record.
           download: can(perms, "resident.record", "read"),
-          // The playing cards page's own rule (#onebx t13).
-          playingCards: can(perms, "facility.signage_print", "read"),
         }}
         exportFilename={exportFilename({ ...filters, showAll, noChip }, 0)}
       />
