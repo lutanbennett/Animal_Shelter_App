@@ -1,4 +1,5 @@
 import { AlertRecipients } from "@/app/admin/status/AlertRecipients";
+import { Pencil, RefreshCw } from "lucide-react";
 import { platformAlertPeople } from "@/lib/status/alerts";
 import { saveProductAlertMail } from "./actions";
 import { headers } from "next/headers";
@@ -79,12 +80,16 @@ export default async function PlatformPage() {
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{t.admin.productAdmin.title}</h1>
         <p className="max-w-prose text-sm text-muted">{t.admin.productAdmin.subtitle}</p>
-        <a href="/platform/content" className="mt-2 inline-block text-sm font-medium text-primary underline">
-          {t.admin.productAdmin.content.link} →
-        </a>
-        <a href="/platform/uat-refresh" className="mt-2 ml-4 inline-block text-sm font-medium text-primary underline">
-          {t.admin.productAdmin.uatRefresh.link} →
-        </a>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href="/platform/content" className="inline-flex min-h-11 items-center gap-2 rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover">
+            <Pencil aria-hidden="true" className="h-4 w-4 shrink-0" />
+            {t.admin.productAdmin.content.link}
+          </a>
+          <a href="/platform/uat-refresh" className="inline-flex min-h-11 items-center gap-2 rounded border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover">
+            <RefreshCw aria-hidden="true" className="h-4 w-4 shrink-0" />
+            {t.admin.productAdmin.uatRefresh.link}
+          </a>
+        </div>
       </div>
       <ProductAdminPanel
         enquiries={(enquiries.data ?? []) as EnquiryRow[]}
