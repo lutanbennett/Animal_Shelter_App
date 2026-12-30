@@ -11,7 +11,7 @@
 | PR | see GitHub |
 | Tested by / date | Claude / 2026-12-30 |
 | Carries a migration? | no |
-| Tested at SHA | fa67a0734 |
+| Tested at SHA | edc974fcd |
 
 ## 1. Scope and risk
 
@@ -26,10 +26,10 @@
 - [x] `node scripts/gates.mjs` ends with every gate `0`
 
 ```
-=== gates: typecheck exited 0 after 15s
-=== gates: lint exited 0 after 104s
-=== gates: test exited 0 after 96s
-=== gates: build exited 0 after 78s
+=== gates: typecheck exited 0 after 52s
+=== gates: lint exited 0 after 99s
+=== gates: test exited 0 after 100s
+=== gates: build exited 0 after 122s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
 
@@ -75,7 +75,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 - [x] /deliveries, /management/suppliers, /bills/list?supplier= load
 - [x] Shared files (dictionaries, deliveries page) checked from the pages above
 - [ ] Every fault leaves a test — n/a: new feature, fixes no fault
-- [x] Nothing merged from `main` during `sync` was broken (only backlog files merged)
+- [x] Nothing merged from `main` during `sync` was broken (later syncs merged sibling streams; one releases.ts conflict kept both lines, gates rerun)
 
 ## 7. Documentation
 
