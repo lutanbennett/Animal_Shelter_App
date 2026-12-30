@@ -508,7 +508,7 @@ function TaskRow({
       )}
 
       {task.action?.kind === "recurringOutcome" && canRecordRecurring && (
-        <RecurringButtons task={task} canMarkDone={task.action.canMarkDone} onRecord={onRecord} />
+        <RecurringButtons task={task} canMarkDone={task.action.canMarkDone} early={task.action.early} onRecord={onRecord} />
       )}
     </div>
   );
@@ -518,10 +518,12 @@ function TaskRow({
 function RecurringButtons({
   task,
   canMarkDone,
+  early,
   onRecord,
 }: {
   task: MyTask;
   canMarkDone: boolean;
+  early: boolean;
   onRecord: (task: MyTask, outcome: Outcome, note: string | null) => void;
 }) {
   const { t } = useI18n();
@@ -547,9 +549,9 @@ function RecurringButtons({
           compact
           onClick={() => send("done")}
           disabled={!canMarkDone}
-          title={canMarkDone ? undefined : r.notYet}
+          title={canMarkDone ? undefined : r.notNext}
         >
-          {r.done}
+          {early && canMarkDone ? r.doneEarly : r.done}
         </ActionButton>
       </div>
       {noteOpen && (

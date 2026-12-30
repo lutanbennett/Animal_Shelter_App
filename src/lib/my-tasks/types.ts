@@ -34,6 +34,8 @@ export type MyTaskAction =
       occursOn: string;
       /** False for a date still ahead: it can be skipped, not done. */
       canMarkDone: boolean;
+      /** The date has not arrived yet, so Done reads "Done early". */
+      early: boolean;
     };
 
 export type MyTask = {
