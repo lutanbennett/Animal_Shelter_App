@@ -1,10 +1,10 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useConfirm } from "@/components/ConfirmProvider";
 import Image from "next/image";
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ExternalLink, Eye, EyeOff } from "lucide-react";
 import { FriendBadge } from "@/components/FriendBadge";
@@ -99,7 +99,7 @@ export function ShelterFriendCard({
   const storage = usePhotoStorage();
   const { t, locale } = useI18n();
   const confirm = useConfirm();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const f = t.shelterFriends;
   const c = f.card;
   const [isPending, startTransition] = useTransition();
@@ -284,7 +284,7 @@ export function ShelterFriendCard({
               onClick={async () => {
                 if (await confirm({ body: c.removeConfirm(contact.name) })) {
                   // The profile this page is about is gone, so back to the list.
-                  run(() => deleteFriendCall((requestId) => deleteFriend(friend.id, requestId)), () => router.push("/management/shelter-friends"));
+                  run(() => deleteFriendCall((requestId) => deleteFriend(friend.id, requestId)), () => move.push("/management/shelter-friends"));
                 }
               }}
             >

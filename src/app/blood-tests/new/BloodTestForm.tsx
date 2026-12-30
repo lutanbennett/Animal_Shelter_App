@@ -1,9 +1,9 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useState, useTransition, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import Link from "@/components/Link";
 import { createBloodTest } from "./actions";
 import { CbcValueFields } from "./CbcValueFields";
@@ -67,7 +67,7 @@ export function BloodTestForm({
   stagedUpload?: { id: string; fileName: string } | null;
 }) {
   const { t, locale } = useI18n();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const [pending, startTransition] = useTransition();
   const [typeId, setTypeId] = useState(() => defaultTypeId(bloodTestTypes));
   const isCbc = bloodTestTypes.find((type) => type.id === typeId)?.isCbc ?? false;
@@ -97,7 +97,7 @@ export function BloodTestForm({
       `/api/blood-tests/${bloodTestId}/attachments`,
       items,
     );
-    if (!failed && held + uploads.heldCount === 0 && !stay) router.push(tabHref);
+    if (!failed && held + uploads.heldCount === 0 && !stay) move.push(tabHref);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -129,7 +129,7 @@ export function BloodTestForm({
       }
       if (uploads.queued.length === 0) {
         if (result.valuesFailed) return;
-        router.push(tabHref);
+        move.push(tabHref);
         return;
       }
       await uploadPending(result.bloodTestId, undefined, result.valuesFailed ?? false);

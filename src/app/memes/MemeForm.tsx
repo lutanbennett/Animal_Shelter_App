@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -53,6 +54,7 @@ export function MemeForm({
   const updateWrite = useWriteCall();
   const f = t.memes.form;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [fields, setFields] = useState<MemeFields>(initial);
   const [file, setFile] = useState<File | null>(null);
   // The chosen file's preview URL, made when the file is picked and released when it is replaced or the form goes.
@@ -100,7 +102,7 @@ export function MemeForm({
             }),
         );
         if (!result.ok) return setError(result.error);
-        router.push(`/memes/${result.id}`);
+        move.push(`/memes/${result.id}`);
         return;
       }
       const result = await updateWrite((id) => {
@@ -108,7 +110,7 @@ export function MemeForm({
         return updateMeme(memeId!, data);
       });
       if (!result.ok) return setError(result.error);
-      router.push(`/memes/${memeId}`);
+      move.push(`/memes/${memeId}`);
       router.refresh();
     });
   }

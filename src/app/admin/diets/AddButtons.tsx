@@ -1,7 +1,7 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -31,14 +31,14 @@ function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
 /** "Add a diet": a small form, then straight to the new recipe's page to add its ingredients. */
 export function AddDietButton() {
   const { t } = useI18n();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const [open, setOpen] = useState(false);
   // useWriteForm, not useKeptForm: these saves are wrapped (Pi failover (D)).
   const [state, onSubmit, pending] = useWriteForm(async (prev: Parameters<typeof createRecipe>[0], data: FormData) => {
     const result = await createRecipe(prev, data);
     if (result?.ok) {
       setOpen(false);
-      router.push(`/admin/diets/${result.id}`);
+      move.push(`/admin/diets/${result.id}`);
     }
     return result;
   }, undefined);
@@ -72,13 +72,13 @@ export function AddDietButton() {
 /** "Add an ingredient": name, what it is bought and counted in; its price stays on Diet stock. */
 export function AddIngredientButton() {
   const { t } = useI18n();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const [open, setOpen] = useState(false);
   const [state, onSubmit, pending] = useWriteForm(async (prev: Parameters<typeof createDietType>[0], data: FormData) => {
     const result = await createDietType(prev, data);
     if (result?.ok) {
       setOpen(false);
-      router.push(`/admin/diets/ingredients/${result.id}`);
+      move.push(`/admin/diets/ingredients/${result.id}`);
     }
     return result;
   }, undefined);

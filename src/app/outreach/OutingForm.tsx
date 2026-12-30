@@ -1,7 +1,7 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -48,7 +48,7 @@ export function OutingForm({
   const createWrite = useWriteCall();
   const updateWrite = useWriteCall();
   const o = t.outreach;
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +107,7 @@ export function OutingForm({
 
   async function uploadPending(outingId: string, items?: PendingFile[]) {
     const { failed } = await uploads.upload(`/api/outreach/${outingId}/photos`, items);
-    if (!failed) router.push("/outreach");
+    if (!failed) move.push("/outreach");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -130,7 +130,7 @@ export function OutingForm({
       }
       setSavedId(result.outingId);
       if (uploads.queued.length === 0) {
-        router.push("/outreach");
+        move.push("/outreach");
         return;
       }
       await uploadPending(result.outingId);

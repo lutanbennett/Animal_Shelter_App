@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useEffect } from "react";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
@@ -21,13 +22,14 @@ export function CreateContactForm({ listHref }: { listHref?: string }) {
   const [state, onSubmit, pending] = useWriteForm(createContact, undefined);
   const { t } = useI18n();
   const router = useRouter();
+  const move = useMoveAfterSave();
   const f = t.management.contacts.createForm;
 
   useEffect(() => {
     if (listHref && state?.ok) {
-      router.push(`${listHref}?added=${encodeURIComponent(state.name ?? "")}`);
+      move.push(`${listHref}?added=${encodeURIComponent(state.name ?? "")}`);
     }
-  }, [listHref, state, router]);
+  }, [listHref, state, router, move]);
 
   return (
     <form

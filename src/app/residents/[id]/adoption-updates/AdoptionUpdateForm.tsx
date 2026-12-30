@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -93,6 +94,7 @@ export function AdoptionUpdateForm({
   const { t } = useI18n();
   const a = t.adoptionUpdates;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const sectionHref = `/residents/${residentId}/adoption-updates`;
 
   const [savedId, setSavedId] = useState<string | null>(update?.id ?? null);
@@ -220,7 +222,7 @@ export function AdoptionUpdateForm({
         router.refresh();
         return;
       }
-      router.push(sectionHref);
+      move.push(sectionHref);
     } catch (err) {
       // The call itself failed (offline); the action returns its own refusals.
       console.error("Saving adoption update failed:", err);

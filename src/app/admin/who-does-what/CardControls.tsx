@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -120,6 +121,7 @@ export function ShowMenuToggle({ roleKey, show, onLabel, offLabel }: { roleKey: 
 /** Delete a role: one press asks, the second does it. The server refuses while a live login holds the role and says who. */
 export function DeleteRoleButton({ roleKey, label, ariaLabel, confirmText, yesLabel, cancelLabel }: { roleKey: string; label: string; ariaLabel: string; confirmText: string; yesLabel: string; cancelLabel: string }) {
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [pending, startTransition] = useTransition();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -141,7 +143,7 @@ export function DeleteRoleButton({ roleKey, label, ariaLabel, confirmText, yesLa
                 startTransition(async () => {
                   const result = await writeDeleteRole((requestId) => deleteRole(roleKey, requestId));
                   if (!result.ok) { setError(result.error); setAsking(false); }
-                  router.replace("/admin/who-does-what");
+                  move.replace("/admin/who-does-what");
                   router.refresh();
                 })
               }

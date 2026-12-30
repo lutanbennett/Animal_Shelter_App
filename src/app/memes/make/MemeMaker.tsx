@@ -1,7 +1,7 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useWriteCall } from "@/lib/use-write-form";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -175,7 +175,7 @@ export function MemeMaker({
   const createWrite = useWriteCall();
   const m = t.memes.maker;
   const f = t.memes.form;
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
@@ -231,9 +231,9 @@ export function MemeMaker({
         return createMeme(data);
       });
       if (!result.ok) return setError(result.error);
-      router.push(`/memes/${result.id}`);
+      move.push(`/memes/${result.id}`);
     });
-  }, [top, bottom, sourceKind, sourceFileId, residentLabel, residentIds, router, m, createWrite]);
+  }, [top, bottom, sourceKind, sourceFileId, residentLabel, residentIds, m, createWrite, move]);
 
   const choice = <T extends string>(label: string, value: T, set: (v: T) => void, options: [T, string][]) => (
     <fieldset className="flex flex-col gap-1">

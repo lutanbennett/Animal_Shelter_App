@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
@@ -39,6 +40,7 @@ export function AppealControls({
   const p = t.appealsAdmin.publish;
   const c = t.appealsAdmin.close;
   const router = useRouter();
+  const afterSave = useMoveAfterSave();
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
   // One per action: a request id kept from an unknown save must never reach another action.
@@ -80,7 +82,7 @@ export function AppealControls({
     startTransition(async () => {
       const result = await deleteDraftAppealCall((requestId) => deleteDraftAppeal(appealId, requestId));
       if (!result.ok) return setMessage({ type: "error", text: result.error });
-      router.push("/management/campaigns");
+      afterSave.push("/management/campaigns");
     });
   }
 

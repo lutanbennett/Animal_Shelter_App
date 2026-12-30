@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import type { Locale } from "@/lib/i18n/locales";
 import { labelOr } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
@@ -118,6 +119,7 @@ export function NewFolderCard({ parentId }: { parentId: string }) {
   const { t } = useI18n();
   const f = t.projects.folders;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -150,7 +152,7 @@ export function NewFolderCard({ parentId }: { parentId: string }) {
             return;
           }
           setOpen(false);
-          if (result.folderId) router.push(`/projects/${result.folderId}`);
+          if (result.folderId) move.push(`/projects/${result.folderId}`);
           else router.refresh();
         });
       }}

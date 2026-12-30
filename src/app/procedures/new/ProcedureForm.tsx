@@ -1,12 +1,12 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { RowActionButton } from "@/components/RowAction";
 import { useState, useTransition, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { createProcedure } from "./actions";
 import {
   FileDropZone,
@@ -65,7 +65,7 @@ export function ProcedureForm({
   preselectedClinicVisitId: string | null;
 }) {
   const { t, locale } = useI18n();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const [pending, startTransition] = useTransition();
   // The one write on this form (procedures.create).
   const save = useWriteCall();
@@ -100,7 +100,7 @@ export function ProcedureForm({
   // Microchipping was just logged by someone who may record the number.
   function finish(typeName: string) {
     if (microchip && isMicrochipping(typeName)) setAskForChip(true);
-    else router.push(tabHref);
+    else move.push(tabHref);
   }
 
   function handleClinicVisitChange(id: string) {
@@ -162,7 +162,7 @@ export function ProcedureForm({
           // The chip went in on the day of the procedure, unless one was
           // already on file with its own date.
           implantedOn={microchip.number ? microchip.implantedOn : saved.date}
-          onDone={() => router.push(tabHref)}
+          onDone={() => move.push(tabHref)}
           cancelLabel={c.promptSkip}
         />
       </section>

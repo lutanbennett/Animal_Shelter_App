@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { DEMO_GUEST_EMAIL } from "@/lib/auth/demo-guest-email";
@@ -16,6 +17,7 @@ export function SignOutButton({
   iconOnPhone?: boolean;
 }) {
   const router = useRouter();
+  const move = useMoveAfterSave();
   const { t } = useI18n();
 
   // whitespace-nowrap: the header gained the assistant button, and at
@@ -31,7 +33,7 @@ export function SignOutButton({
         // The demo guest is one login shared by every visitor (#trial): leaving must end only this browser's visit.
         const { data } = await supabase.auth.getSession();
         await supabase.auth.signOut(data.session?.user.email === DEMO_GUEST_EMAIL ? { scope: "local" } : undefined);
-        router.push("/login");
+        move.push("/login");
         router.refresh();
       }}
       title={iconOnPhone ? t.header.signOut : undefined}

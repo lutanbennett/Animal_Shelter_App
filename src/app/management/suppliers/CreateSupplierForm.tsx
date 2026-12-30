@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useEffect, useState } from "react";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
@@ -22,12 +23,13 @@ export function CreateSupplierForm({ listHref, kinds }: { listHref: string; kind
   const [state, onSubmit, pending] = useWriteForm(createSupplier, undefined);
   const { t } = useI18n();
   const router = useRouter();
+  const move = useMoveAfterSave();
   const f = t.management.contacts.createForm;
   const s = t.management.suppliers.createForm;
 
   useEffect(() => {
-    if (state?.ok) router.push(`${listHref}?added=${encodeURIComponent(state.name ?? "")}${state.kindsFailed ? "&kindsFailed=1" : ""}`);
-  }, [listHref, state, router]);
+    if (state?.ok) move.push(`${listHref}?added=${encodeURIComponent(state.name ?? "")}${state.kindsFailed ? "&kindsFailed=1" : ""}`);
+  }, [listHref, state, router, move]);
 
   const field = (id: string, label: string, width: string, extra: { type?: string; placeholder?: string; hint?: string; required?: boolean; inputMode?: "url" } = {}) => (
     <div className="flex flex-col gap-1">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -18,6 +19,7 @@ export function DriveForm({ mode, driveId, initial }: { mode: "new" | "edit"; dr
   const { t } = useI18n();
   const f = t.desexingAdmin.form;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [fields, setFields] = useState<DriveFields>(initial);
   const [pending, startTransition] = useTransition();
   // One per action: a request id kept from an unknown save must never reach another action.
@@ -42,7 +44,7 @@ export function DriveForm({ mode, driveId, initial }: { mode: "new" | "edit"; dr
       if (mode === "new") {
         const result = await createDriveCall((requestId) => createDrive(fields, requestId));
         if (!result.ok) return setError(result.error);
-        router.push(`/management/sterilisation-drives/${result.id}`);
+        move.push(`/management/sterilisation-drives/${result.id}`);
         return;
       }
       const result = await saveDriveCall((requestId) => saveDrive(driveId!, fields, requestId));
@@ -57,7 +59,7 @@ export function DriveForm({ mode, driveId, initial }: { mode: "new" | "edit"; dr
     startTransition(async () => {
       const result = await deleteDriveCall((requestId) => deleteDrive(driveId!, requestId));
       if (!result.ok) return setError(result.error);
-      router.push("/management/sterilisation-drives");
+      move.push("/management/sterilisation-drives");
     });
   }
 

@@ -1,8 +1,8 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
 import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { FilePlus2, X } from "lucide-react";
@@ -61,7 +61,7 @@ export function UploadCentreSheet({
   const [visitId, setVisitId] = useState("");
   // "I paid for this" on a bill photo (#whopd t4): the person who took it paid with their own money. Starts on their last choice.
   const [iPaid, setIPaid] = useIPaid();
-  const router = useRouter();
+  const move = useMoveAfterSave();
   const register = useWriteCall();
   const wantsStaging = types.some((k) => STAGED_TYPES.includes(k));
 
@@ -120,7 +120,7 @@ export function UploadCentreSheet({
     if (chosen === "blood_work") {
       // The activity's own form opens with the file already on it; its Save files the file by reference.
       setOpen(false);
-      router.push(`/blood-tests/new?residentId=${residentId}&upload=${reg.uploadId}`);
+      move.push(`/blood-tests/new?residentId=${residentId}&upload=${reg.uploadId}`);
       return { file: f, ok: true, uploadId: reg.uploadId, message: "", href: null };
     }
     const res = await fetch(`/api/uploads/${reg.uploadId}/attach`, {

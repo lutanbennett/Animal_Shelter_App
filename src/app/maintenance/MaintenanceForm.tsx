@@ -1,11 +1,11 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { labelIn } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
 import { createMaintenanceJob, updateMaintenanceJob } from "./actions";
 import {
   FileDropZone,
@@ -83,7 +83,7 @@ export function MaintenanceForm({
   const updateWrite = useWriteCall();
   const f = t.maintenance.fields;
   const fm = t.maintenance.form;
-  const router = useRouter();
+  const move = useMoveAfterSave();
 
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -147,7 +147,7 @@ export function MaintenanceForm({
       `/api/maintenance/${jobId}/attachments?phase=before`,
       items,
     );
-    if (!failed && held + uploads.heldCount === 0) router.push(`/maintenance/${jobId}`);
+    if (!failed && held + uploads.heldCount === 0) move.push(`/maintenance/${jobId}`);
   }
 
   // Logging walks through steps (create mode); editing stays one form.
@@ -261,7 +261,7 @@ export function MaintenanceForm({
       setSaved({ jobId: result.jobId, driveWarning: result.driveWarning });
       if (mode === "edit" && result.driveWarning) return; // shown below, with a link on
       if (uploads.queued.length === 0) {
-        router.push(`/maintenance/${result.jobId}`);
+        move.push(`/maintenance/${result.jobId}`);
         return;
       }
       await uploadPending(result.jobId);

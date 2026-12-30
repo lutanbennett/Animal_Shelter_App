@@ -1,5 +1,6 @@
 "use client";
 
+import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { labelIn, labelValuesOf } from "@/lib/i18n/labels";
 import { LabelInputs } from "@/components/LabelInputs";
 import Link from "@/components/Link";
@@ -92,6 +93,7 @@ export function FolderView({
   const f = t.projects.folders;
   const info = t.projects.info;
   const router = useRouter();
+  const move = useMoveAfterSave();
   const [isPending, startTransition] = useTransition();
   // One per action: an id kept from an unknown rename sent to another action is refused by claim_write_request().
   const saveRename = useWriteCall();
@@ -363,7 +365,7 @@ export function FolderView({
             () => saveDelete((requestId) => deleteProjectFolder(folder.id, requestId)),
             (parentId) => {
               setDeleteOpen(false);
-              router.push(parentId ? `/projects/${parentId}` : "/projects");
+              move.push(parentId ? `/projects/${parentId}` : "/projects");
             },
           )
         }

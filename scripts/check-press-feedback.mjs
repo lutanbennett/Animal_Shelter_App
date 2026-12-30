@@ -5,7 +5,7 @@
 // The shared Link shows the pressed state by itself (next/link outside it is already refused by eslint). This finds the
 // two ways round it:
 //   1. a move made by code: router.push / router.replace (or location.assign and friends). A press uses
-//      usePressNav().go instead. A move that is not a press goes in ALLOWED_MOVES with a reason.
+//      usePressNav().go instead, and a move after a save uses useMoveAfterSave(). Anything else goes in ALLOWED_MOVES.
 //   2. a plain <a> to a page of this app. Use @/components/Link. An <a> to a route handler (a download, an export) is
 //      not a page and passes; so does one with `download`.
 // It deliberately does not try to tell a press handler from a save by reading the code: every call is listed or fails.
@@ -16,42 +16,12 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SAVE = "moves on after a save has answered; the form's own button shows the wait";
-
 /** file -> [number of router.push / router.replace calls, why they are not a press with no feedback] */
 export const ALLOWED_MOVES = {
-  "src/app/UploadCentreSheet.tsx": [1, SAVE],
-  "src/app/admin/diets/AddButtons.tsx": [2, SAVE],
-  "src/app/admin/diets/IngredientDetail.tsx": [1, SAVE],
-  "src/app/admin/diets/RecipeDetail.tsx": [1, SAVE],
   "src/app/admin/website/PageCards.tsx": [1, "forwards an old #page link on arrival; nothing is pressed"],
-  "src/app/admin/who-does-what/CardControls.tsx": [1, SAVE],
-  "src/app/admin/who-does-what/CreateRoleForm.tsx": [1, SAVE],
-  "src/app/blood-tests/new/BloodTestForm.tsx": [2, SAVE],
-  "src/app/login/SignOutButton.tsx": [1, "moves on after sign-out has answered"],
-  "src/app/maintenance/MaintenanceForm.tsx": [2, SAVE],
-  "src/app/management/campaigns/AppealControls.tsx": [1, SAVE],
-  "src/app/management/campaigns/AppealForm.tsx": [1, SAVE],
-  "src/app/management/contacts/CreateContactForm.tsx": [1, SAVE],
-  "src/app/management/donations/[id]/ReceiptActions.tsx": [1, SAVE],
-  "src/app/management/donations/donors/DonorForm.tsx": [1, SAVE],
-  "src/app/management/donations/new/DonationForm.tsx": [1, SAVE],
-  "src/app/management/events/EventForm.tsx": [1, SAVE],
-  "src/app/management/shelter-friends/ShelterFriendCard.tsx": [1, SAVE],
-  "src/app/management/sterilisation-drives/DriveForm.tsx": [2, SAVE],
-  "src/app/management/suppliers/CreateSupplierForm.tsx": [1, SAVE],
   "src/app/medical/ScanCardButton.tsx": [1, "a card held to the phone, not a press on the screen"],
-  "src/app/medical/triage/[id]/TriageForm.tsx": [1, SAVE],
-  "src/app/memes/MemeForm.tsx": [2, SAVE],
-  "src/app/memes/make/MemeMaker.tsx": [1, SAVE],
-  "src/app/outreach/OutingForm.tsx": [2, SAVE],
-  "src/app/outreach/[id]/edit/OutingPhotos.tsx": [1, SAVE],
-  "src/app/procedures/new/ProcedureForm.tsx": [2, SAVE],
-  "src/app/projects/FolderGrid.tsx": [1, SAVE],
-  "src/app/projects/[id]/FolderView.tsx": [1, SAVE],
-  "src/app/reels/ReelForm.tsx": [3, SAVE],
-  "src/app/residents/[id]/adoption-updates/AdoptionUpdateForm.tsx": [1, SAVE],
   "src/components/assistant/AssistantConversation.tsx": [2, "answers a typed sentence; the reply says it is opening the page"],
+  "src/components/MoveAfterSave.tsx": [2, "the shared way after a save"],
   "src/components/usePressNav.ts": [2, "the shared way itself"],
 };
 
@@ -143,7 +113,7 @@ export function check(root) {
     if (a.length) anchors[rel(file)] = a;
   }
   return [
-    ...compare(moves, ALLOWED_MOVES, "moves by code", "A press uses usePressNav().go (src/components/usePressNav.ts); if nothing is pressed, list it with a reason."),
+    ...compare(moves, ALLOWED_MOVES, "moves by code", "A press uses usePressNav().go (src/components/usePressNav.ts), a move after a save useMoveAfterSave() (src/components/MoveAfterSave.tsx); otherwise list it with a reason."),
     ...compare(anchors, ALLOWED_ANCHORS, "plain <a> to an app page", "Use Link from @/components/Link."),
   ];
 }
