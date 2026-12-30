@@ -6,13 +6,14 @@ import { requirePermission } from "@/lib/permissions/require";
 import { loadWebsiteDrafts } from "@/lib/website/drafts";
 import { PortalTabs, type PortalTab } from "./PortalTabs";
 import { WebsiteDraftQueue } from "./WebsiteDraftQueue";
-import { countWaitingByKind, loadWaitingEventPhotos, loadWaitingProjectPhotos, loadWaitingPhotos } from "@/lib/photos/approval";
+import { countWaitingByKind, loadWaitingEventPhotos, loadWaitingOriginMedia, loadWaitingProjectPhotos, loadWaitingPhotos } from "@/lib/photos/approval";
 import { loadPendingPhotos } from "@/lib/photos/pending";
 import { loadPickableResidents } from "@/lib/medical/residents";
 import { ApproveQueue } from "./ApproveQueue";
 import { PendingQueue } from "./PendingQueue";
 import { EventPhotoQueue } from "./EventPhotoQueue";
 import { ProjectPhotoQueue } from "./ProjectPhotoQueue";
+import { OriginMediaQueue } from "./OriginMediaQueue";
 
 /**
  * Photos to approve: the resident photos filed by a login that may not publish (0217), waiting for someone who may,
@@ -46,6 +47,7 @@ export default async function ApprovePhotosPage({ searchParams }: { searchParams
     tabs.push({ key: "who", label: t.photoApproval.tabs.who, count: counts.who });
     tabs.push({ key: "events", label: t.photoApproval.tabs.events, count: counts.events });
     tabs.push({ key: "projects", label: t.photoApproval.tabs.projects, count: counts.projects });
+    tabs.push({ key: "origins", label: t.photoApproval.tabs.origins, count: counts.origins });
   }
   if (drafted) tabs.push({ key: "website", label: t.photoApproval.tabs.website, count: drafted.count ?? 0 });
 
@@ -65,6 +67,8 @@ export default async function ApprovePhotosPage({ searchParams }: { searchParams
     panel = <EventPhotoQueue photos={await loadWaitingEventPhotos(supabase)} />;
   } else if (open?.key === "projects") {
     panel = <ProjectPhotoQueue photos={await loadWaitingProjectPhotos(supabase)} canApprove={showPhotos} />;
+  } else if (open?.key === "origins") {
+    panel = <OriginMediaQueue media={await loadWaitingOriginMedia(supabase)} canApprove={showPhotos} />;
   } else if (open?.key === "website") {
     panel = <WebsiteDraftQueue drafts={await loadWebsiteDrafts(supabase)} canDecide={showWebsite} />;
   }

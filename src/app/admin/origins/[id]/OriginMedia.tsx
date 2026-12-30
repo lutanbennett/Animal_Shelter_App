@@ -11,7 +11,7 @@ import { newWriteRequestId } from "@/lib/write-requests";
 import { uploadOriginVideo } from "@/lib/uploads/resumable-video";
 import { removeOriginMedia } from "../actions";
 
-export type OriginMediaItem = { id: string; drive_file_id: string; file_name: string | null; media_kind: string };
+export type OriginMediaItem = { id: string; drive_file_id: string; file_name: string | null; media_kind: string; approval: "public_ok" | "private_only" | null };
 
 /** An origin's photos and videos. Add and Remove are drawn only when canEdit (reference.origins Edit, what the routes and policies ask). */
 export function OriginMedia({ originId, items, canEdit }: { originId: string; items: OriginMediaItem[]; canEdit: boolean }) {
@@ -81,6 +81,7 @@ export function OriginMedia({ originId, items, canEdit }: { originId: string; it
             ) : (
               <img src={driveImageUrl(item.drive_file_id, 400)} alt={item.file_name ?? ""} className="w-full rounded" />
             )}
+            <p className="text-sm text-muted">{item.approval === "public_ok" ? m.onWebsite : item.approval === "private_only" ? m.keptPrivate : m.waiting}</p>
             {canEdit && (
               <ActionButton compact variant="danger" icon={ACTION_ICONS.delete} onClick={() => void remove(item.id)}>{m.remove}</ActionButton>
             )}

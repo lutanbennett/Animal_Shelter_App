@@ -67,6 +67,7 @@ export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[] }> = {
   "photos.who": { en: "People photos to approve", words: ["people photos to approve", "who photos"] },
   "photos.events": { en: "Event photos to approve", words: ["event photos to approve"] },
   "photos.projects": { en: "Project photos to approve", words: ["project photos to approve"] },
+  "photos.origins": { en: "Origin photos and videos to approve", words: ["origin media to approve", "rescue videos to approve"] },
   "website.drafts": { en: "Website drafts to approve", words: ["website drafts", "website to approve"] },
   "text.review": { en: "Text to approve", words: ["text to approve", "wording to approve"] },
   "medical.triage": { en: "Medical triage", words: ["triage", "medical triage", "sick animals"] },

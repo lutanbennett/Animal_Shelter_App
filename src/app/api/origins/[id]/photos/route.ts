@@ -21,7 +21,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /**
  * Adds one picture to an origin's media (0609, #ostry t4). The check is reference.origins at Edit, the activity record_attachment() and
  * the attachments policies ask for owner type 'group_origin', so the route and the database cannot disagree. The file goes to Drive under
- * Projects/Origins/<name>/ and is filed through record_attachment(). Nothing is public: no public view lists this owner type.
+ * Projects/Origins/<name>/ and is filed through record_attachment(). It is born waiting and is public only once approved (public_origin_media, 0674).
  */
 async function handlePost(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const crossSite = refuseCrossSite(request);

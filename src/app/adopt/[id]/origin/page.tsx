@@ -5,19 +5,24 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { isUuid } from "@/lib/tags/links";
 import { loadPublicResident } from "@/lib/residents/public";
-import { loadPublicOriginStory } from "@/lib/residents/origin-story";
+import { loadPublicOriginMedia, loadPublicOriginStory } from "@/lib/residents/origin-story";
 import { localizedField } from "@/lib/translations/localize";
 import { requirePageVisible } from "@/lib/public-page-access";
 import { BackLink } from "../../BackLink";
+import { MediaGrid } from "../../MediaLink";
 import { PublicHeader } from "../../PublicHeader";
 import { PublicFooter } from "../../PublicFooter";
 
-/** /adopt/<resident id>/origin: the approved public story of where this animal came from (#ostry t6). No story, a 404. */
+/** /adopt/<resident id>/origin: the approved public story of where this animal came from (#ostry t6) and its approved photos and videos (t7). Neither, a 404. */
 async function load(id: string) {
   if (!isUuid(id)) return null;
   const supabase = await createClient();
-  const [resident, story] = await Promise.all([loadPublicResident(supabase, id), loadPublicOriginStory(supabase, id)]);
-  return resident && story ? { resident, story } : null;
+  const [resident, story, media] = await Promise.all([
+    loadPublicResident(supabase, id),
+    loadPublicOriginStory(supabase, id),
+    loadPublicOriginMedia(supabase, id),
+  ]);
+  return resident && (story || media.length > 0) ? { resident, story, media } : null;
 }
 
 export async function generateMetadata(props: PageProps<"/adopt/[id]/origin">): Promise<Metadata> {
@@ -32,7 +37,7 @@ export default async function OriginStoryPage(props: PageProps<"/adopt/[id]/orig
   const { id } = await props.params;
   const [{ t, locale }, found] = await Promise.all([getT(), load(id)]);
   if (!found) notFound();
-  const { resident, story } = found;
+  const { resident, story, media } = found;
   const o = t.adopt.originStory;
   return (
     <main className="flex flex-1 flex-col font-site text-site-ink">
@@ -45,9 +50,12 @@ export default async function OriginStoryPage(props: PageProps<"/adopt/[id]/orig
           {o.back(resident.name)}
         </BackLink>
         <h1 className="font-display text-[32px] font-bold leading-tight sm:text-4xl">{o.heading(resident.name)}</h1>
-        <p className="whitespace-pre-line text-[17px] leading-relaxed">
-          {localizedField(locale, story.story, story.translations, "website_story_public")}
-        </p>
+        {story && (
+          <p className="whitespace-pre-line text-[17px] leading-relaxed">
+            {localizedField(locale, story.story, story.translations, "website_story_public")}
+          </p>
+        )}
+        {media.length > 0 && <MediaGrid items={media} photoAlt={o.photoAlt(resident.name)} videoAlt={o.videoAlt(resident.name)} />}
       </div>
       <PublicFooter />
     </main>

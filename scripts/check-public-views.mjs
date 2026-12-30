@@ -173,6 +173,8 @@ const PUBLIC_VIEWS = [
   "public_fundraising_event_photos",
   // 0659. An origin's approved public story, one row per listed resident: no origin name, date or private story.
   "public_origin_stories",
+  // 0674. Approved origin photos and videos for listed residents: a file id, its kind and upload time.
+  "public_origin_media",
 ];
 // No base tables: site_content, site_content_photos and site_pages were
 // readable by anon with select * until 0122, so a new column was public the

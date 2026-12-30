@@ -1415,6 +1415,16 @@
         "reason": "SELECT on the public views public_resident_cards, public_resident_profiles and public_recent_adoptions, each restated with the same grants as before (0217). Nothing is newly granted: anon already read all three. The only change is the profile photo column, which now shows a photo only when it is an approved, non-Medical picture attachment of that resident (0319's test) instead of whenever no bad attachment row matched, so it NARROWS what anon can read. The base table residents is not granted to anon. The existing public-site pattern: it lets anon read what the shelter chose to publish, not do anything. docs/decisions/2026-11-09-profile-photo-fails-open.md."
       },
       {
+        "migration": "0674_origin_media_public.sql",
+        "item": "grant to anon",
+        "reason": "SELECT on the new public view public_origin_media (approved photos and videos of an origin, for residents the website already lists; a file id, its kind and upload time only) and EXECUTE on public_drive_files(text[]), restated with the same grants as 0662 and one branch added for that view. An origin's media is born unapproved and only photos.approve can approve it, so anon reads what the shelter chose to publish. The base tables are not granted to anon. docs/decisions/2026-12-31-origin-media-website.md."
+      },
+      {
+        "migration": "0674_origin_media_public.sql",
+        "item": "function private.waiting_counts_for definer",
+        "reason": "Counts only, and grants nothing: as 0671, with one key added, photos.origins (origin media waiting for approval). Still revoked from public, anon and authenticated; its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting')."
+      },
+      {
         "migration": "0659_origin_website_story.sql",
         "item": "grant to anon",
         "reason": "SELECT on the new public view public_origin_stories: the approved website story of an origin (text_approval = 'public_ok') for residents the website already lists, with its approved translations. No origin name, date or private story. The base table stays closed to anon. The existing public-site pattern: it lets anon read what the shelter chose to publish, not do anything. docs/decisions/2026-12-29-origin-website-story.md."

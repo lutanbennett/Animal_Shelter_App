@@ -426,7 +426,7 @@ const EXEMPT = {
   "/adopt": { public: true, why: "Public website: reads public_resident_profiles, the anonymous tier (§6)." },
   "/adopt/[id]": { public: true, why: "Public website: one public_resident_profiles row." },
   "/adopt/journey/[id]": { public: true, why: "Public website: one recently adopted animal's journey, from public_recent_adoptions, public_resident_cards and public_adoption_updates only." },
-  "/adopt/[id]/origin": { public: true, why: "Public website: the approved story of where a listed animal came from, from public_resident_cards' resident view and public_origin_stories only." },
+  "/adopt/[id]/origin": { public: true, why: "Public website: the approved story, photos and videos of where a listed animal came from, from public_resident_cards' resident view, public_origin_stories and public_origin_media only." },
   "/adopt/media/[id]": { public: true, why: "Public website: every approved photo and video of one animal, from public_resident_photos, public_resident_cards and public_adoption_updates only." },
   "/adopt/stories/[id]": { public: true, why: "Public website: the public_adoption_updates rows an adopter agreed to share about one animal." },
   "/campaigns": { public: true, why: "Public website: reads public_appeals, the anonymous tier (0210); drafts are excluded in SQL." },

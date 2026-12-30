@@ -30,7 +30,7 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
   if (!origin) notFound();
   const { data: media } = await supabase
     .from("attachments")
-    .select("id, drive_file_id, file_name, media_kind")
+    .select("id, drive_file_id, file_name, media_kind, approval")
     .eq("owner_type", "group_origin")
     .eq("owner_id", id)
     .order("uploaded_at")
