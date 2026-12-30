@@ -2697,8 +2697,7 @@
    "text": "Check /residents and /residents/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item.",
-   "blockedBy": "onebx.t11"
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t12",
@@ -2971,8 +2970,7 @@
    "text": "Check /bills/import and /bills/list",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item.",
-   "blockedBy": "onebx.t10"
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t51",
@@ -3512,14 +3510,12 @@
   {
    "id": "t10",
    "text": "One layout for Residents and All bills: the search box, always visible, then a folded bar called \"Advanced filters\", then the list. The bar starts closed on every device and shows how many filters are on. It replaces \"Search and filters\" on Residents and \"More filters\" on All bills",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-30"
   },
   {
    "id": "t11",
    "text": "Residents: fold Download spreadsheet, Log immunizations, Book clinic visit and New resident into an \"Actions\" bar. It opens by itself when animals are ticked and shows how many",
-   "state": "buildable",
-   "since": "2026-12-30",
+   "done": "2026-12-30",
    "detail": "Lutan, 2026-12-30: \"the action buttons could be minimised into an accordion too\". His iPad screenshot shows \"immunizations\" spilling out of its button. Each button still shows only if the login's cards allow it."
   },
   {
@@ -3562,7 +3558,6 @@
    "text": "Give every other list page with filters the same layout as Residents and All bills. That includes enclosures, donors, files, the merch shop, vet costs, records waiting for a document, recent changes and the vet's list",
    "state": "buildable",
    "since": "2026-12-28",
-   "blockedBy": "onebx.t10",
    "detail": "Lutan's decision of 2026-12-30, so there is no list to bring him first. Donors and contacts stay off the AI step (t6) until the privacy page covers it. #fchat owns the sentence search on the Files page."
   }
  ],
