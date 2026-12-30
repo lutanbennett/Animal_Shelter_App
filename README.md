@@ -1082,8 +1082,10 @@ runs the released code.
 - `scripts/pi/` — the Pi origin: one-time `setup.sh`, `deploy-pi.sh`, the
   systemd unit and cloudflared config.
 - `scripts/` — one-off tooling: `apply-migrations.mjs` (migration runner),
-  `load-residents.mjs` (bulk resident loads from a reviewed CSV — dry run by
+  `load-residents.mjs` (bulk resident loads from a reviewed CSV into one named
+  shelter, `--shelter <key|id> --as <email>`, both required — dry run by
   default, `--apply` to write; see
+  `docs/decisions/2026-12-30-bulk-loader-names-shelter-and-person.md` and
   `docs/decisions/2026-10-05-bulk-resident-loader.md`; its run also lists
   possible duplicates of existing residents),
   `correct-resident.mjs` (removes a resident entered twice, keeping the
