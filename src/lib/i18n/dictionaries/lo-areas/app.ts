@@ -178,7 +178,7 @@ const app: Record<string, string> = {
   "login.request.title": "ຂໍສິດເຂົ້າ",
   "login.request.intro": "ຖ້າຢາກຂໍສິດເຂົ້າ, ສືບຕໍ່ດ້ວຍບັນຊີ Google ຂອງທ່ານ. ຜູ້ດູແລລະບົບຈະກວດສອບຄຳຂໍຂອງທ່ານ.",
   "login.request.inAppBody": "Google ບໍ່ອະນຸຍາດໃຫ້ເຂົ້າລະບົບໃນ LINE, Messenger ແລະ ແອັບຄ້າຍກັນ. ຖ້າຈະຂໍສິດ, ເປີດໜ້ານີ້ໃນ Chrome ຫຼື ບຣາວເຊີຂອງໂທລະສັບ.",
-  "login.request.contactEmail": "ສົ່ງອີເມວຫາສູນ",
+  "login.request.contactEmail": "ບໍ່ມີບັນຊີ Google ບໍ? ສົ່ງອີເມວຫາສູນ ແລ້ວພວກເຮົາຈະສ້າງບັນຊີໃຫ້ທ່ານ",
   "login.request.backToLogin": "ກັບໄປໜ້າເຂົ້າລະບົບ",
   "login.locked.title": "ເວັບໄຊຂອງພວກເຮົາກຳລັງສ້າງ",
   "login.locked.body": "ພວກເຮົາກຳລັງຈັດທຳຢູ່, ແລະ ຈະເປີດໃນໄວໆນີ້. ກະລຸນາກັບມາພົບກັບສັດທີ່ກຳລັງຫາບ້ານ.",
