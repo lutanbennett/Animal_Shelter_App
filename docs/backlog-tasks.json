@@ -3770,26 +3770,6 @@
    "detail": "Needs a migration. Policy saved_dashboard_views_select in 0618; 0622 carded the other three."
   }
  ],
- "prsfb": [
-  {
-   "id": "t1",
-   "text": "Build the highlight and spinner into the app's shared link, so the left menu, buttons, back links and cards all get it, new ones included. A link inside a sentence gets the highlight only",
-   "since": "2026-12-30",
-   "done": "2026-12-30"
-  },
-  {
-   "id": "t2",
-   "text": "Do the same for things that open a page without a normal link: table rows such as the residents list, areas on the shelter map, and the sort and home-screen drop-downs",
-   "since": "2026-12-30",
-   "done": "2026-12-30"
-  },
-  {
-   "id": "t3",
-   "text": "Add an automatic check so a new page cannot leave it out",
-   "state": "buildable",
-   "since": "2026-12-30"
-  }
- ],
  "pgown": [
   {
    "id": "t1",
