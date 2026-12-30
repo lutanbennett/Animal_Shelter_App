@@ -8,10 +8,10 @@
 | Backlog item | `docs/backlog.md` → #pgown, task t3 |
 | Branch / worktree | `claude/pgown-tabs` @ `C:\Development\Animal_Shelter_pgown-tabs` |
 | Dev server | `http://localhost:3007` |
-| PR | not yet opened at this commit |
+| PR | https://github.com/lutanbennett/Animal_Shelter_App/pull/2987 |
 | Tested by / date | Claude, 2026-12-31 |
 | Carries a migration? | no |
-| Tested at SHA | 6f8f7de34 |
+| Tested at SHA | d2552c7a6 |
 
 ## 1. Scope and risk
 
@@ -109,6 +109,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 | # | Severity | What | Status |
 |---|---|---|---|
 | 1 | high | Settings, Website failed to load while the tab list sat in a client module | fixed, with a test |
+| 2 | low | CI control-activity: the featured-resident picker was no longer visibly gated | fixed; `node scripts/check-control-activity.mjs` reports 0 findings |
 
 ## Left for manual verification
 
