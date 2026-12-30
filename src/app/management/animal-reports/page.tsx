@@ -1,3 +1,4 @@
+import Link from "@/components/Link";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
@@ -54,9 +55,9 @@ export default async function AnimalReportsPage(props: PageProps<"/management/an
       {sp.ok && <p role="status" className="rounded border border-border bg-surface p-2 text-sm">{s.saved}</p>}
       {sp.err && <p role="alert" className="rounded border border-border bg-surface p-2 text-sm font-semibold">{s.failed}</p>}
       <nav className="flex flex-wrap gap-2">
-        <a href="/management/animal-reports" className={chip(!filter)}>{s.all}</a>
+        <Link href="/management/animal-reports" className={chip(!filter)}>{s.all}</Link>
         {REPORT_STATUSES.map((st) => (
-          <a key={st} href={`/management/animal-reports?status=${st}`} className={chip(filter === st)}>{s.status[st]}</a>
+          <Link key={st} href={`/management/animal-reports?status=${st}`} className={chip(filter === st)}>{s.status[st]}</Link>
         ))}
       </nav>
       {rows.length === 0 ? (

@@ -2,7 +2,8 @@
 
 import { labelIn } from "@/lib/i18n/labels";
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
+import { PressedMark } from "@/components/LinkPending";
+import { usePressNav } from "@/components/usePressNav";
 import { useEffect, useState } from "react";
 import { ChevronRight, Folder, Search, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -16,20 +17,22 @@ import { folderDisplayName } from "./FolderGrid";
  */
 export function FolderSearch({ initialQuery }: { initialQuery: string }) {
   const { t } = useI18n();
-  const router = useRouter();
+  const { pressed, go } = usePressNav();
   const [value, setValue] = useState(initialQuery);
 
   useEffect(() => {
     const trimmed = value.trim();
     if (trimmed === initialQuery) return;
     const handle = setTimeout(() => {
-      router.replace(trimmed ? `/projects?q=${encodeURIComponent(trimmed)}` : "/projects");
+      go(trimmed ? `/projects?q=${encodeURIComponent(trimmed)}` : "/projects", "search", { replace: true });
     }, 300);
     return () => clearTimeout(handle);
-  }, [value, initialQuery, router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `go` is new on every render; only typing should restart the timer
+  }, [value, initialQuery]);
 
   return (
     <div className="relative w-full sm:w-72">
+      {pressed !== null && <PressedMark />}
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
