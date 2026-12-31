@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Logging a Blood Chemistry Panel now has a box for each value, such as kidney and liver results, with its unit and normal range. They are marked, listed and charted on the resident's Blood Tests page the same way as CBC values.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
 ];
 
 /** Newest first. */

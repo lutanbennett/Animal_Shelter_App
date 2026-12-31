@@ -3492,46 +3492,6 @@
    "blockedBy": "voice.t5"
   }
  ],
- "cbcch": [
-  {
-   "id": "t1",
-   "text": "Count the CBC reports on the live system and agree the standard list: 56 records counted, 15 values agreed, and every other printed value is saved too (Lutan, 2026-12-28)",
-   "done": "2026-12-28",
-   "detail": "COUNT DONE 2026-12-28 (planner, production): 79 blood tests on 44 animals, 75 with results typed; by type CBC 56, Blood Chemistry Panel 12, UPCR 4, Urinary Analysis 3, Phenobarbital Level 2, Pancreatitis Test 1, Tick Borne Disease Panel 1. The standard list was agreed with Lutan the same day."
-  },
-  {
-   "id": "t2",
-   "text": "Add the database table for the values. It can hold other panels, such as kidney and liver, later",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t3",
-   "text": "Blood test form: boxes for the CBC values, with anything outside the range marked",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t4",
-   "text": "Make the blood work loader save every value on a CBC report, not only the summary or the 15 standard ones",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t5",
-   "text": "On each animal's page: a table with one column per test date, the 15 standard values first and the rest under \"More\", and a chart for any value with its normal range shaded",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t6",
-   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved. (Saved on production 2026-12-31 by the planner after Lutan checked every test: 1,180 values on 50 tests, 315 typed and 865 read from reports; 2 unreadable lines left blank; 5 CBC tests were not in this plan and still have no values.)",
-   "done": "2026-12-31"
-  },
-  {
-   "id": "t7",
-   "text": "Do the same for the chemistry panel, such as kidney and liver",
-   "state": "buildable",
-   "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-31: 50 CBC tests have values. Five CBC tests have none: three have no report attached (#btchk t3) and two have one (tests fa7d7568 and f0bfdbca), so read those two here as well, once #btchk has confirmed whose they are."
-  }
- ],
  "sblog": [
   {
    "id": "t1",

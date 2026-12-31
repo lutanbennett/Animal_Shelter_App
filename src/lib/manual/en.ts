@@ -1094,10 +1094,10 @@ const manual: Manual = {
           steps: [
             "Pick the test type — CBC is preselected as the routine panel; the list (chemistry, thyroid, heartworm, tick-borne, cortisol, urinalysis) is kept on the Blood Test Types page.",
             "Enter the date of the test and, if it was done at a clinic visit, link the visit.",
-            "For a CBC, type each value from the report with its unit and normal range. A value outside its range is marked Below range or Above range as you type. Leave anything you cannot read empty; Add another value takes anything else the report prints.",
+            "For a CBC or a Blood Chemistry Panel (kidney, liver, protein, sugar and salts), type each value from the report with its unit and normal range. A value outside its range is marked Below range or Above range as you type. Leave anything you cannot read empty; Add another value takes anything else the report prints.",
             "Type the results or the doctor's summary in the notes (optional — you can just attach the scan).",
             "Drop in the lab scan or PDF (several files can go on one test), then tap Save blood test — the files upload as part of the save. A report that arrives later goes in from the row's Attach files link on the Blood Tests page.",
-            "To follow a value over time, open the resident's Blood Tests page: Results over time has a column for each test date, newest first, with More for the values beyond the standard CBC ones. Tap a value's name for its chart, with the normal range shaded.",
+            "To follow a value over time, open the resident's Blood Tests page: Results over time has a column for each test date, newest first, with More for the values beyond the standard CBC and chemistry ones. Tap a value's name for its chart, with the normal range shaded.",
           ],
           screenshot: {
             src: "/manual/blood-test-new.png",
