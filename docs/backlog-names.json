@@ -396,5 +396,11 @@
   "rjerl": "Recurring job done early",
   "anhdr": "Simpler header on animal page",
   "slwpg": "Bills and Translations open slowly",
-  "btchk": "Check every blood test's animal"
+  "btchk": "Check every blood test's animal",
+  "hsvax": "Health schedule shows vaccinations",
+  "phtst": "Photo approval proof runs again",
+  "jyorg": "Journey page keeps the origin",
+  "snmis": "Assistant sentence misses fixed",
+  "xpshr": "Share card opens the explorer",
+  "rcdrv": "Recount reads the Drive helper"
 }

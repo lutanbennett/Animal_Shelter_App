@@ -274,6 +274,12 @@
    "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what. || 2026-12-31: t4 and t5 are built and wait for the release after 0.63.1. The two weeks start once that is live and the Director's login has the Assistant card."
   },
   {
+   "id": "t7",
+   "text": "Add a file: show the clinic visit list's dates as dates, not raw timestamps, and give a failed bill save its own message instead of \"was not filed on the visit\" (stagedNotFiled). Found by #2993; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
    "id": "t2",
    "state": "buildable",
    "text": "Phase 2: have a vision model read the uploaded document, once one is chosen and running",
@@ -3697,6 +3703,18 @@
    "text": "Wording: send each page only the words it needs. The biggest job, so try it on one page first and bring Lutan the figures before doing more",
    "state": "buildable",
    "since": "2026-12-30"
+  },
+  {
+   "id": "t7",
+   "text": "Menu recurring-jobs number: count it without reading up to two years of cover and occurrence rows on every menu page, /home and /my (app/NavPane.tsx, lib/my-tasks/recurring.ts, urgent.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t8",
+   "text": "Admin Home: stop loading the assistant's lists and about 24 setup-fact queries plus a Drive check on every visit (AdminHome.tsx, lib/assistant/data.ts, lib/onboarding/facts.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "omail": [
@@ -3759,6 +3777,54 @@
    "state": "buildable",
    "since": "2026-12-31",
    "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
+  }
+ ],
+ "hsvax": [
+  {
+   "id": "t1",
+   "text": "Let the Health schedule card read vaccination type names for the schedule, with one migration; prove it with a login holding only that card",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "phtst": [
+  {
+   "id": "t1",
+   "text": "Give the harness resident the dev shelter, re-run it to a pass, and check its sibling harnesses for the same missing shelter",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "jyorg": [
+  {
+   "id": "t1",
+   "text": "Show the origin story and approved origin media on the journey page, approved items only, with the same proof as #2989",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "snmis": [
+  {
+   "id": "t1",
+   "text": "Fix the five misses without editing the sentences or their expected places, and report the new score beside the fair before figure",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "xpshr": [
+  {
+   "id": "t1",
+   "text": "Add reports.explorer_share to the explorer route's anyOf and prove it with dev-signin --cards share_explorer_views",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "rcdrv": [
+  {
+   "id": "t1",
+   "text": "Read the folder through driveRootFolderId() (or record the file with a reason if the helper cannot serve a service-role loop), and show the check printing clean",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ]
 }
