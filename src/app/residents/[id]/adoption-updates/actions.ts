@@ -11,16 +11,13 @@ import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { noteTagFailure, syncNoteTagPicks } from "@/lib/note-tags/sync";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { isIsoDate, isFutureDate } from "@/lib/placements/dates";
-import {
-  isAdoptionUpdateChannel,
-} from "@/lib/adoption-updates/options";
+
 
 export type AdoptionUpdateInput = {
   /** YYYY-MM-DD */
   receivedOn: string;
   /** A contacts id, or null when nobody is recorded. */
   senderContactId: string | null;
-  channel: string;
   note: string | null;
   /** The residents picked from the # list in the note; null when the box did not offer tagging (links are left alone). */
   noteTags?: NoteTag[] | null;
@@ -78,7 +75,6 @@ export async function saveAdoptionUpdate(
 
     if (!isIsoDate(input.receivedOn)) return { ok: false, error: e.dateRequired };
     if (isFutureDate(input.receivedOn, new Date())) return { ok: false, error: e.dateInFuture };
-    if (!isAdoptionUpdateChannel(input.channel)) return { ok: false, error: e.channelRequired };
 
     const publicStory = input.publicStory?.trim() || null;
     const publicFirstName = input.publicFirstName?.trim() || null;
@@ -103,7 +99,6 @@ export async function saveAdoptionUpdate(
     const row = {
       received_on: input.receivedOn,
       sender_contact_id: input.senderContactId || null,
-      channel: input.channel,
       note: input.note?.trim() || null,
       share_publicly: input.sharePublicly,
       public_story: publicStory,

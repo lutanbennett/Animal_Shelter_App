@@ -130,7 +130,7 @@ export type BloodTestRow = { id: string; date: string };
 /** The hub's Adoption updates card (0097). */
 export type AdoptionUpdatesSummary = {
   count: number;
-  latest: { received_on: string; channel: string } | null;
+  latest: { received_on: string; channel: string | null } | null;
   /** Has had an Adopt placement, now or before a return to the shelter. */
   everAdopted: boolean;
   /** Admin, management or staff, on a resident who has been adopted. */
@@ -731,9 +731,8 @@ export function ResidentHub({
                   adoptionUpdates.latest
                     ? t.adoptionUpdates.latest(
                         formatDate(adoptionUpdates.latest.received_on, locale),
-                        (t.adoptionUpdates.channels as Record<string, string>)[
-                          adoptionUpdates.latest.channel
-                        ] ?? adoptionUpdates.latest.channel,
+                        adoptionUpdates.latest.channel &&
+                          ((t.adoptionUpdates.channels as Record<string, string>)[adoptionUpdates.latest.channel] ?? adoptionUpdates.latest.channel),
                       )
                     : t.adoptionUpdates.noneYet
                 }
