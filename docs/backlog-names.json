@@ -402,5 +402,6 @@
   "snmis": "Assistant sentence misses fixed",
   "xpshr": "Share card opens the explorer",
   "rcdrv": "Recount reads the Drive helper",
-  "askwd": "Reword the assistant's prompt"
+  "askwd": "Reword the assistant's prompt",
+  "fdrnd": "Round up feeding list amounts"
 }
