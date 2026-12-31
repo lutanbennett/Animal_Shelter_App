@@ -77,3 +77,54 @@ Gone through with him one point at a time. The checks above describe the page **
 7. A small profile photo on each row. In his words, "if it slows down teh page load too much we can revert to a camera mark", or "a camera mark that is green if approved for public and red if photo exists but none approved for public and then no camera for no photos (and this should exclude medical photos)".
 
 After: no sideways scroll at 375, 768, 1024 or 1440. **The photos' effect on load is not measured**: dev has 3 profile photos on the first page, so it cannot show it.
+
+# Re-check of /residents, and /residents/[id] (pgchk.t11)
+
+Checked 2026-12-31 at 25a5d97ea. Screenshots: `.local/page-checks/residents-hub/` (not in the repository). Sizing: `next dev` on this PC,
+dev database, Admin login (it draws every control). Step zero: the list was checked as t1 (above); the resident page had not been.
+
+## Sizing
+| | 375 phone | 768 iPad upright | 1024 iPad sideways | 1440 PC |
+|---|---|---|---|---|
+| Sideways scroll, English / Thai | none / none | none / none | none / none | none / none |
+| Buttons under 44 px | list none; page: Share 38, Overview and Medical tabs 36 | Share 38; header account menu 36 | same | n/a |
+| Seen by eye: list | first resident on the first screen | fits | fits | fits |
+| Seen by eye: resident page | long name takes six lines, so the tabs start far down | **tiles break words** ("Reside / nt", "missin / g") and cut titles ("Housi...") | two tile titles cut | fine |
+
+## Card gating
+| Control | Activity | `view_residents` (read only) | `residents` (edit) |
+|---|---|---|---|
+| New resident | `resident.register` | not drawn | drawn |
+| Edit pencil on the resident page | `resident.record` edit | not drawn | drawn |
+| Foster / adopt, Move | `placement.rehome`, `placement.move` | not drawn | drawn |
+| Record death, medical add buttons, campaign | `placement.death`, `medical.*` edit, `appeal.run` | not drawn | n/a (not in the card) |
+| Share, view photo, tiles (links) | none | drawn | drawn |
+
+Nothing offered to a read-only card would be refused.
+
+## Labels and both languages
+No English left in the Thai screenshots apart from typed data.
+
+## Timings
+Site: test (`test.lannacare.org`, deployed build on the dev database). Card: `residents`. Rounds: 3. Machine load: cpu 13-31%, no build.
+
+| Load | first byte | server done | first paint | usable (median / worst) | jump | HTML KB / all KB |
+|---|---|---|---|---|---|---|
+| list | 1347 | 1352 | 1540 | 3806 / 6344 | 0 | 181 / 910 |
+| resident page | 1379 | 1381 | 1580 | 3263 / 4378 | 0 | 46 / 911 |
+| list, filters and search | 1146 to 1440 | 1148 to 1443 | 1336 to 1648 | 1686 to 3933 / 4193 | 0 | 68 to 185 / about 905 |
+
+An earlier run the same evening, while the dev database was timing out, gave 9279 ms (worst 29653) for the list and showed the offline
+page twice. Read that as the database that evening, not the page.
+
+## Feel
+- Something useful straight away: about 1.5 s to first paint, 3 to 4 s to usable on the test site.
+- Page jumps: no.
+- A press responds: not re-timed; the pressed look and spinner were built after t1.
+
+## Sizing and speed suggestions
+1. iPad upright, resident page: give the tiles one column per group, or the two groups one under the other, so words stop breaking.
+2. Phone: make Share and the Overview / Medical tabs 44 px.
+
+## What Lutan said about the UI
+Waiting: not yet asked and answered.
