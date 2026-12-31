@@ -26,10 +26,14 @@
 - [x] `node scripts/gates.mjs` ends with every gate at 0
 
 ```
-=== gates: build exited 0 after 331s
-
+=== gates: typecheck exited 0 after 70s
+=== gates: lint exited 0 after 112s
+=== gates: test exited 0 after 97s
+=== gates: build exited 0 after 151s
 gates: typecheck=0 lint=0 test=0 build=0
 ```
+
+Run again after merging `origin/main` (one release-note conflict, both lines kept). Test was deployed before that merge, from 5b5eb27c2.
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
