@@ -14,6 +14,7 @@ import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "esbuild";
+import { ledgerFor } from "./lib/storage-ledger.mjs";
 import { loadEnv, parseEnvArg, projectRef } from "./lib/env.mjs";
 import { wrongDatabase } from "./lib/target-db.mjs";
 import { exitWith } from "./lib/exit.mjs";
@@ -162,9 +163,11 @@ async function main() {
     return 0;
   }
   if (value("--confirm") !== String(going.length)) throw new Error(`--apply needs --confirm ${going.length}. Nothing was moved.`);
+  const ledger = ledgerFor(env, null);
   let done = 0;
   for (const p of going) {
     await shelter.drive(`/files/${p.file.id}?supportsAllDrives=true`, { method: "PATCH", body: JSON.stringify({ trashed: true }) });
+    await ledger.forget(p.file.id);
     if (++done % 50 === 0) console.log(`  ${done} moved to the bin`);
   }
   console.log(`Done: ${done} file(s) moved to Drive's bin. The emptied folders are left in place.`);

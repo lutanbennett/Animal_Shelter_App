@@ -25,6 +25,7 @@
 // Prints counts and names, never a token. A file that is not a binary (a Google Doc/Sheet) is listed as skipped, not exported.
 import fs from "node:fs";
 import { loadEnv, projectRef } from "./lib/env.mjs";
+import { ledgerUpsertSql } from "./lib/storage-ledger.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { settleShelterRef, shelterRefKind } from "./lib/shelter-ref.mjs";
 import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
@@ -209,6 +210,8 @@ async function main() {
     if (failed) return 1;
   }
 
+  // Storage ledger (#stkjb t5): the copies are recorded here, not during --apply. Until now the app still serves the old
+  // files, and the remap below renames their rows to the new ids, so rows added earlier would collide with it.
   if (GO_LIVE) {
     if (!newRoot) throw new Error("No new root in the map: run --apply first.");
     const unmapped = [...folders, ...files].filter((x) => !mapped.has(x.id));
@@ -221,6 +224,7 @@ async function main() {
     // ONE request: the remap, the new root and the flip land together or not at all, so no read sees the ids and the account out of step.
     const sql = `select set_config('app.deceased_lock_bypass','on',true);
       ${cols.map(({ t, c }) => `update public."${t}" x set "${c}" = m.t from ${m} where x."${c}" = m.f;`).join("\n")}
+      ${ledgerUpsertSql(row.id, files.map((f) => ({ id: mapped.get(f.id), size: f.size })))}
       update public.shelters set drive_root_folder_id = ${lit(newRoot)}, uses_platform_storage = false where id = ${lit(row.id)};
       update public.shelter_drive_credentials set staged = false, created_at = now(), updated_at = now() where shelter_id = ${lit(row.id)} and staged;`;
     await query(sql);

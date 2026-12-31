@@ -3,6 +3,7 @@
 // put there upload cleanly and the app can never open them. The choice is the app's own (decideCredentials / decideRootFolder).
 // Never prints or returns anything in an error that holds a token or a secret.
 import { register } from "node:module";
+import { ledgerFor } from "./storage-ledger.mjs";
 
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
@@ -19,7 +20,7 @@ export async function shelterDriveAccount({ env, query, shelterId }) {
   const live = await decideCredentials(row.shelter_id ? row : null, row.uses_environment_google);
   const root = decideRootFolder(row.drive_root_folder_id, row.uses_environment_google, env.GOOGLE_DRIVE_ROOT_FOLDER_ID ?? null);
   if (!root) throw new Error("The shelter has no Drive root folder recorded. Nothing was uploaded.");
-  return { source: live.source === "env" ? "environment account" : "the shelter's own account", clientId: live.clientId, clientSecret: live.clientSecret, refreshToken: live.refreshToken, root, account: live.source === "env" ? "the environment's account" : (row.drive_account_email ?? "the shelter's own account") };
+  return { source: live.source === "env" ? "environment account" : "the shelter's own account", clientId: live.clientId, clientSecret: live.clientSecret, refreshToken: live.refreshToken, root, account: live.source === "env" ? "the environment's account" : (row.drive_account_email ?? "the shelter's own account"), ledger: ledgerFor(env, row.id) };
 }
 
 /** shelterDriveAccount() for a shelter named by its key, as a script's --shelter does (#drtre t3). */
@@ -43,8 +44,13 @@ export function readOnlyQuery(env, fetchImpl = fetch) {
   };
 }
 
-/** A small Drive client on ONE account: call(path, init, base), folder(parent, name), upload({ parent, name, mime, bytes }), trash(id). */
+/** A small Drive client on ONE account: call(path, init, base), folder(parent, name), upload({ parent, name, mime, bytes }), trash(id).
+ *  upload and trash keep the storage ledger (account.ledger, set by shelterDriveAccount) and refuse an account without one. */
 export function driveOn(account, fetchImpl = fetch) {
+  const ledger = () => {
+    if (!account.ledger) throw new Error("This Drive account has no storage ledger, so it may only read. Get it from shelterDriveAccount().");
+    return account.ledger;
+  };
   let token, tokenUntil = 0;
   // A Google access token lasts about an hour: renewed a minute early, and once more if Drive still answers 401 (a long loader run).
   async function getToken(force = false) {
@@ -88,14 +94,22 @@ export function driveOn(account, fetchImpl = fetch) {
     return (await call("/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parent] }) })).id;
   }
   async function upload({ parent, name, mime, bytes }) {
+    const books = ledger();
     const boundary = `loader${Date.now()}`;
     const body = Buffer.concat([
       Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent] })}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`),
       bytes,
       Buffer.from(`\r\n--${boundary}--`),
     ]);
-    return (await call("/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body }, "https://www.googleapis.com/upload/drive/v3")).id;
+    const { id } = await call("/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body }, "https://www.googleapis.com/upload/drive/v3");
+    await books.record(id, bytes.length);
+    return id;
   }
-  const trash = (id) => call(`/files/${encodeURIComponent(id)}?fields=id`, { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ trashed: true }) });
+  async function trash(id) {
+    const books = ledger();
+    const done = await call(`/files/${encodeURIComponent(id)}?fields=id`, { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ trashed: true }) });
+    await books.forget(id);
+    return done;
+  }
   return { call, folder, upload, trash, bytes };
 }
