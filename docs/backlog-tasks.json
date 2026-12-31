@@ -3830,5 +3830,30 @@
    "blockedBy": "pjvid.t1",
    "detail": "Once t1 is live. Under Shelter Projects, dated 12 November 2026, private to the shelter; he agreed the name and 2026. Pictures reduced by the app's own rule (longest side 2560). One video, lv_0_20261112234350.mp4, looks like an edited clip. Done by a chat on production, not by a stream."
   }
+ ],
+ "dclck": [
+  {
+   "id": "t1",
+   "text": "List everything the system refuses for a deceased animal, in plain words, with what each refusal protects and a recommendation to keep or loosen it",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Look, change nothing. The lock is enforce_deceased_lock(), enforce_deceased_lock_attachment() and blood_test_values_guard() in the database; read the live versions, they have been widened several times. Include what the screens hide or refuse as well. Earlier rulings: docs/decisions/2026-11-06-deceased-record-widen-app.md, 2026-12-22-visit-before-death.md, 2026-12-24-procedure-on-or-before-death.md."
+  },
+  {
+   "id": "t2",
+   "text": "Go through that list with Lutan and settle which refusals stay. First question: can photos and videos be added, and approved, for an animal that has died? Recommended: yes, both, for anyone whose card allows it",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-31",
+   "blockedBy": "dclck.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Build what was agreed, then approve or leave private Chico's 17 Foster photos, which are stuck in the approval queue until then",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "dclck.t2",
+   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death."
+  }
  ]
 }
