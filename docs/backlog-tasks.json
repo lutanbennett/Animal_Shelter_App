@@ -99,6 +99,13 @@
    "detail": "The app's wording lives in src/lib/i18n/dictionaries/; the website's in platform_content (0441). The rows belong to the platform, not to a shelter, so they carry no shelter."
   },
   {
+   "id": "t7",
+   "text": "Take the CooperJaidee website's translations off the shelter's Translations page, and approve or correct them in the CooperJaidee console instead, on the page where that wording is already edited. Remove the shelter card for approving product translations. Done when nothing about the product site shows in a shelter. Needs a small migration",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "LUTAN 2026-12-31: \"the product translations appear in the shelter, these should be managed and visible in the cooperjaidee console only\". So it no longer waits for the queue (t6); these lines join the queue when that is built. READ THAT DAY: src/app/management/translations/ProductSiteTranslations.tsx draws the list for anyone who can open the shelter's page; /platform/content shows each line's Thai and its state, read only. approve_platform_translation() asks the shelter card (translations.product, 0477), so the console needs its own way to approve. On production nobody holds approve_product_translations and all 332 lines are approved."
+  },
+  {
    "id": "t5",
    "text": "Fill the queue by itself at each release with new or changed phrases, starting with the Thai waiting now: what website visitors see first, then what staff see most. The console's own wording is left out",
    "state": "buildable",
@@ -111,14 +118,6 @@
    "state": "buildable",
    "since": "2026-12-27",
    "detail": "Buttons are drawn only for the card that allows them. The names, numbers and blanks inside a phrase must survive a correction: refuse one that drops them. Also here: the console half of t3 (give and take cards; a person holding only a card signs in, passes the second step and sees only that queue). The database is done (0668, 0669). Spec: docs/decisions/2026-12-30-platform-cards-and-wording-queue.md."
-  },
-  {
-   "id": "t7",
-   "text": "Move the CooperJaidee website's wording into this queue from the shelter's Translations page, and retire the approve product translations card",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "blockedBy": "y1dqu.t6",
-   "detail": "src/app/management/translations/ProductSiteTranslations.tsx and the card approve_product_translations (0477). Read first who holds that card on production, and tell Lutan before it goes."
   },
   {
    "id": "t8",
