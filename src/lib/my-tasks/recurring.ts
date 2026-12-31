@@ -14,6 +14,7 @@ import { canDoJob, needsForLinks } from "@/lib/recurring-jobs/eligibility";
 import { dbRefusal } from "@/lib/db-refusal";
 import { loadEligibility } from "@/lib/recurring-jobs/eligibility-load";
 import type { MyTask, MyTaskSection } from "./types";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * How far ahead /my looks for recurring jobs: the coming week, so Monday's
@@ -47,7 +48,7 @@ async function loadMine(
       .returns<{ job_id: string }[]>(),
   ]);
   if (error) return { open: [], error };
-  if (covered.error) return { open: [], error: covered.error.message };
+  if (covered.error) return { open: [], error: await dbErrorText("my-tasks.recurring", covered.error) };
 
   const ids = new Set([
     ...jobs.filter((job) => job.assignee_ids.includes(userId)).map((job) => job.id),

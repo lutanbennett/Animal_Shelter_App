@@ -5,6 +5,7 @@ import {
   type TranslationRow,
   type TranslationStatus,
 } from "./types";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** Translation rows for some records of one table, keyed by translationKey(). */
 export type TranslationMap = Map<string, TranslationRow>;
@@ -59,7 +60,7 @@ export async function loadTranslationQueue(
   const { data, error } = await query.returns<TranslationQueueRow[]>();
   const order: Record<TranslationStatus, number> = { stale: 0, draft: 1, pending: 2, approved: 3 };
   const rows = (data ?? []).sort((a, b) => order[a.status] - order[b.status]);
-  return { rows, error: error?.message ?? null };
+  return { rows, error: await dbErrorTextOrNull("translations.queries", error) };
 }
 
 export async function countOpenTranslations(supabase: SupabaseClient): Promise<number> {

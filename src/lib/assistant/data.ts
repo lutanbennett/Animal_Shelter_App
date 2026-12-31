@@ -11,6 +11,7 @@ import { mayUploadAnything } from "@/lib/uploads/document-types";
 import { loadCarerOptions, type CarerOption } from "@/lib/contacts/carers";
 import { loadDoctorNamesByClinic, type DoctorNamesByClinic } from "@/lib/clinics/doctors";
 import { DRAFT_KINDS, toolNeeds } from "./llm-tools";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** A resident as the parser matches it and the cards display it. */
 export type AssistantResident = {
@@ -249,12 +250,6 @@ export async function loadAssistantContext(
     toolCards,
     canAttach: mayUploadAnything(perms),
     error:
-      listResult.error?.message ??
-      clinicsResult.error?.message ??
-      stateResult.error?.message ??
-      typesResult.error?.message ??
-      medicationResult.error?.message ??
-      roundResult.error?.message ??
-      options.error,
+      await dbErrorTextOrNull("assistant.data", listResult.error ?? clinicsResult.error ?? stateResult.error ?? typesResult.error ?? medicationResult.error ?? roundResult.error ?? options.error),
   };
 }

@@ -7,6 +7,7 @@ import { isUuid, residentCodeFrom } from "@/lib/tags/links";
 
 import { can } from "@/lib/permissions/can";
 import type { Permissions } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -84,7 +85,7 @@ export async function loadPickableResidents(
     ),
     loadPlaceOrder(supabase),
   ]);
-  if (error) return { residents: [], error: error.message };
+  if (error) return { residents: [], error: await dbErrorText("medical.residents", error) };
   const rows = data && data.length > 0 ? data : await loadWhoRowsDirect(supabase);
   // Zones and enclosures in the shelter's order (Settings → Zones and Enclosures), no place last.
   const residents = [...rows]
@@ -166,7 +167,7 @@ export async function loadOneResident(
     .eq("id", id)
     .limit(1)
     .returns<WhoRow[]>();
-  if (error) return { resident: null, error: error.message };
+  if (error) return { resident: null, error: await dbErrorText("medical.residents", error) };
   return { resident: data?.[0] ? shape(data[0]) : null, error: null };
 }
 

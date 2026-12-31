@@ -3,6 +3,7 @@ import { todayIso } from "@/lib/format";
 import type { createClient } from "@/lib/supabase/server";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { Catalogue } from "./sheets";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -18,7 +19,7 @@ export async function loadImportCatalogue(supabase: Db, perms: Permissions | nul
     supabase.from("picker_diets").select("id, name, is_standard").returns<{ id: string; name: string; is_standard: boolean }[]>(),
     supabase.from("residents").select("id, name, intake_date").returns<{ id: string; name: string; intake_date: string | null }[]>(),
   ]);
-  for (const r of [zones, enclosures, contacts, diets, residents]) if (r.error) return { error: r.error.message };
+  for (const r of [zones, enclosures, contacts, diets, residents]) if (r.error) return { error: await dbErrorText("onboarding.import.load", r.error) };
   return {
     zones: zones.data ?? [],
     enclosures: (enclosures.data ?? []).map((e) => ({ id: e.id, name: e.name, zoneId: e.zone_id, zoneName: e.zones?.name ?? "", protected: e.protected })),

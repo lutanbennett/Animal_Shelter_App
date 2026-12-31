@@ -22,6 +22,7 @@ import { SendNewsSection } from "./SendNewsSection";
 import { requirePageVisible } from "@/lib/public-page-access";
 import { publicAlternates, ogAlternateLocale } from "@/lib/site/alternates";
 import { localizedHref } from "@/lib/public-paths";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [supabase, { t, locale }, origin] = await Promise.all([
@@ -152,7 +153,7 @@ export default async function AdoptPage(props: PageProps<"/adopt">) {
 
         {error && (
           <p className="text-sm text-danger">
-            {t.adopt.couldntLoad}: {error.message}
+            {t.adopt.couldntLoad}: {await dbErrorText("adopt", error)}
           </p>
         )}
 

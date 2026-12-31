@@ -21,6 +21,7 @@ import type {
   WhoDraft,
 } from "@/lib/assistant/types";
 import { addDaysIso, todayIso } from "@/lib/format";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Rows per list in a summary: enough to be useful, short enough to read. */
 const SUMMARY_ROWS = 5;
@@ -241,7 +242,7 @@ async function loadWhere(
     .eq("id", residentId)
     .limit(1)
     .returns<ListRow[]>();
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("assistant.lookups", error) };
   const row = data?.[0];
   if (!row) return { error: t.assistant.lookups.residentNotFound };
 
@@ -298,8 +299,8 @@ async function answerWho(
       .returns<ListRow[]>(),
   ]);
 
-  if (enclosureResult.error) return { error: enclosureResult.error.message };
-  if (occupantsResult.error) return { error: occupantsResult.error.message };
+  if (enclosureResult.error) return { error: await dbErrorText("assistant.lookups", enclosureResult.error) };
+  if (occupantsResult.error) return { error: await dbErrorText("assistant.lookups", occupantsResult.error) };
   const enclosure = enclosureResult.data?.[0];
   if (!enclosure) return { error: t.assistant.lookups.enclosureNotFound };
 
@@ -377,8 +378,8 @@ async function answerDue(
       .returns<JobRow[]>(),
   ]);
 
-  if (visitsResult.error) return { error: visitsResult.error.message };
-  if (jobsResult.error) return { error: jobsResult.error.message };
+  if (visitsResult.error) return { error: await dbErrorText("assistant.lookups", visitsResult.error) };
+  if (jobsResult.error) return { error: await dbErrorText("assistant.lookups", jobsResult.error) };
 
   const nowMs = now.getTime();
   const visits: DueVisit[] = [];
@@ -431,7 +432,7 @@ async function answerCost(
   const words = (draft.item ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return { error: a.costNoItem };
   const diets = await supabase.from("diet_types").select("id, name, unit");
-  if (diets.error) return { error: diets.error.message };
+  if (diets.error) return { error: await dbErrorText("assistant.lookups", diets.error) };
   const found = (diets.data ?? []).filter((d) => words.every((w) => d.name.toLowerCase().includes(w)));
   const exact = found.filter((d) => d.name.toLowerCase() === words.join(" "));
   const food = exact.length === 1 ? exact[0] : found.length === 1 ? found[0] : null;
@@ -451,14 +452,14 @@ async function answerCost(
     .gte("received_at", from)
     .lt("received_at", addDaysIso(today, 1))
     .limit(2000);
-  if (rec.error) return { error: rec.error.message };
+  if (rec.error) return { error: await dbErrorText("assistant.lookups", rec.error) };
   const receipts = rec.data ?? [];
 
   const lines: { stock_receipt_id: string; amount: number | string | null; bill_id: string }[] = [];
   for (let i = 0; i < receipts.length; i += 150) {
     const ids = receipts.slice(i, i + 150).map((r) => r.id);
     const res = await supabase.from("bill_lines").select("stock_receipt_id, amount, bill_id").in("stock_receipt_id", ids);
-    if (res.error) return { error: res.error.message };
+    if (res.error) return { error: await dbErrorText("assistant.lookups", res.error) };
     lines.push(...((res.data ?? []) as typeof lines));
   }
   // A voided bill, or one recorded as a duplicate of another, was not a purchase.
@@ -466,7 +467,7 @@ async function answerCost(
   const billIds = [...new Set(lines.map((l) => l.bill_id))];
   for (let i = 0; i < billIds.length; i += 150) {
     const res = await supabase.from("bills").select("id, voided_at, duplicate_of").in("id", billIds.slice(i, i + 150));
-    if (res.error) return { error: res.error.message };
+    if (res.error) return { error: await dbErrorText("assistant.lookups", res.error) };
     for (const b of res.data ?? []) if (b.voided_at || b.duplicate_of) out.add(b.id);
   }
   const paid = new Map<string, number>();

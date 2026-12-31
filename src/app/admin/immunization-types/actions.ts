@@ -15,6 +15,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { parseBahtAmount } from "@/lib/format";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type ImmunizationTypeFormState = ActionResult<{ success: string }> | undefined;
 
@@ -68,7 +69,7 @@ export async function createImmunizationType(
       cost: cost.value,
     });
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.immunization-types", error));
 
     revalidatePath("/admin/immunization-types");
     revalidatePath("/admin/medical-settings");
@@ -128,7 +129,7 @@ export async function updateImmunizationType(
       })
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.immunization-types", error));
     revalidatePath("/admin/immunization-types");
     revalidatePath("/admin/medical-settings");
     return { ok: true };
@@ -145,7 +146,7 @@ export async function deleteImmunizationType(id: string, requestId: string): Pro
       .delete()
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.immunization-types", error));
     revalidatePath("/admin/immunization-types");
     revalidatePath("/admin/medical-settings");
     return { ok: true };

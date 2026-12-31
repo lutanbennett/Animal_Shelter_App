@@ -10,6 +10,7 @@ import {
   type Decision,
   type ResidentRef,
 } from "./calendar-import-match";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The calendar's other direction: an event the Director typed ("Novel - Blackie") becomes a clinic visit
@@ -118,7 +119,7 @@ export async function createVisits(
       notes: CREATED_NOTE,
       ...(i === 0 ? { calendar_event_id: e.id } : {}),
     });
-    if (error) return { created, error: error.message };
+    if (error) return { created, error: await dbErrorText("clinics.calendar-import", error) };
     created += 1;
   }
   // The visits are saved; the sync now retitles the claimed event and makes the others' events.
@@ -175,6 +176,7 @@ export async function listToConfirm(): Promise<{ items: ConfirmItem[]; refs: Ref
     items.sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""));
     return { items, refs, error: null };
   } catch (err) {
+    // eslint-disable-next-line local/no-raw-error-message -- Google Calendar's own words, not the database's
     return { items: [], refs: empty, error: err instanceof Error ? err.message : String(err) };
   }
 }

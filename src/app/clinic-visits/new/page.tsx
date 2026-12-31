@@ -9,6 +9,7 @@ import { NOT_DECEASED } from "@/lib/residents/status";
 import { loadDoctorNamesByClinic } from "@/lib/clinics/doctors";
 import { bookingReturnPath } from "@/lib/clinics/booking-return";
 import { ClinicVisitForm, type ResidentOption, type ClinicOption } from "./ClinicVisitForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function NewClinicVisitPage(
   props: PageProps<"/clinic-visits/new">,
@@ -70,12 +71,12 @@ export default async function NewClinicVisitPage(
 
       {residentsResult.error && (
         <p className="text-sm text-danger">
-          {t.vetVisits.couldntLoadResidents}: {residentsResult.error.message}
+          {t.vetVisits.couldntLoadResidents}: {await dbErrorText("clinic-visits.new", residentsResult.error)}
         </p>
       )}
       {clinicsResult.error && (
         <p className="text-sm text-danger">
-          {t.vetVisits.couldntLoadVets}: {clinicsResult.error.message}
+          {t.vetVisits.couldntLoadVets}: {await dbErrorText("clinic-visits.new", clinicsResult.error)}
         </p>
       )}
 

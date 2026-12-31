@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { requirePermission } from "@/lib/permissions/require";
 import { LOCATION_COLUMNS, type SupplierLocation } from "@/lib/suppliers/locations";
 import { BranchesManager } from "./BranchesManager";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Management → Suppliers → Branches (0510): the shops or sites of one supplier. Opens for suppliers.directory at edit, the
@@ -39,7 +40,7 @@ export default async function BranchesPage(props: PageProps<"/management/supplie
           {b.back}
         </Link>
       </div>
-      {locations.error && <p className="text-sm text-danger">{locations.error.message}</p>}
+      {locations.error && <p className="text-sm text-danger">{await dbErrorText("management.suppliers.id.branches", locations.error)}</p>}
       {archivedCount > 0 && (
         <Link
           href={showArchived ? `/management/suppliers/${id}/branches` : `/management/suppliers/${id}/branches?archived=1`}

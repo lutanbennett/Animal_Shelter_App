@@ -7,6 +7,7 @@ import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function ContactsAdminPage(
   props: PageProps<"/management/contacts">,
@@ -138,12 +139,12 @@ export default async function ContactsAdminPage(
       <>
         {contactsResult.error && (
           <p className="text-sm text-danger">
-            {t.management.contacts.couldntLoad}: {contactsResult.error.message}
+            {t.management.contacts.couldntLoad}: {await dbErrorText("management.contacts", contactsResult.error)}
           </p>
         )}
         {placementsResult.error && (
           <p className="text-sm text-danger">
-            {t.management.contacts.couldntLoadUsage}: {placementsResult.error.message}
+            {t.management.contacts.couldntLoadUsage}: {await dbErrorText("management.contacts", placementsResult.error)}
           </p>
         )}
 

@@ -1,6 +1,7 @@
 import { type Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { projectFolderDriveName } from "@/lib/google/drive-names";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * The twelve fixed categories under /Projects/, in the order the shelter
@@ -72,7 +73,7 @@ export async function loadProjectCategories(
     .select(SUMMARY_COLUMNS)
     .is("parent_folder_id", null)
     .returns<ProjectFolder[]>();
-  if (error) return { folders: [], error: error.message };
+  if (error) return { folders: [], error: await dbErrorText("projects.queries", error) };
 
   const order = new Map<string, number>(PROJECT_CATEGORIES.map((c, i) => [c, i]));
   const folders = [...(data ?? [])].sort(
@@ -104,7 +105,7 @@ export async function loadProjectChildren(
     .eq("parent_folder_id", parentId)
     .order("name")
     .returns<ProjectFolder[]>();
-  return { folders: data ?? [], error: error?.message ?? null };
+  return { folders: data ?? [], error: await dbErrorTextOrNull("projects.queries", error) };
 }
 
 export async function loadProjectPhotos(
@@ -119,7 +120,7 @@ export async function loadProjectPhotos(
     .order("sort_order", { ascending: true, nullsFirst: false })
     .order("uploaded_at", { ascending: true })
     .returns<ProjectPhoto[]>();
-  return { photos: data ?? [], error: error?.message ?? null };
+  return { photos: data ?? [], error: await dbErrorTextOrNull("projects.queries", error) };
 }
 
 type PathRow = { id: string; name: string; labels: Labels; parent_folder_id: string | null; project_date: string | null };

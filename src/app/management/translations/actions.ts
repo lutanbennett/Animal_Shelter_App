@@ -10,6 +10,7 @@ import { linkTargets, sameLinks } from "@/lib/site/links";
 import { can } from "@/lib/permissions/can";
 import { dbRefusal } from "@/lib/db-refusal";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -139,7 +140,7 @@ export async function approveTranslation(
       .select(ROW_COLUMNS)
       .returns<TranslationRow[]>();
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.translations", error));
     const row = data?.[0];
     // The row was readable a moment ago and the update still matched nothing. Under RLS a refused UPDATE comes back
     // as zero rows and NO error, so this is a refusal, not a missing row — it must not borrow notFound's words.
@@ -191,7 +192,7 @@ export async function clearTranslation(
       .select(ROW_COLUMNS)
       .returns<TranslationRow[]>();
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.translations", error));
     const row = data?.[0];
     // Read a moment ago, and the update matched nothing: a refusal, not a missing row (see approveTranslation).
     if (!row) return refuse(t.translations.errors.saveRefused);

@@ -17,6 +17,7 @@ import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 import type { MaintenancePhase } from "@/lib/maintenance/queries";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -175,7 +176,7 @@ async function handlePost(
       // Best effort.
     }
     return NextResponse.json(
-      { error: insertError?.message ?? (await getT()).t.uploads.errors.couldNotRecordFile },
+      { error: (await dbErrorTextOrNull("api.maintenance.id.attachments", insertError)) ?? (await getT()).t.uploads.errors.couldNotRecordFile },
       { status: 500 },
     );
   }

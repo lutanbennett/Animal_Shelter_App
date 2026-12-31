@@ -9,6 +9,7 @@ import { DietForm, type DietInitial } from "../../DietForm";
 import { canTagNote } from "@/lib/note-tags/can";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
 import { loadDietResident } from "../../resident";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Reached from a row's Edit link on the resident's Diet tab. */
 export default async function EditDietPage(props: PageProps<"/diets/[id]/edit">) {
@@ -59,7 +60,7 @@ export default async function EditDietPage(props: PageProps<"/diets/[id]/edit">)
 
       {dietTypes.error && (
         <p className="text-sm text-danger">
-          {t.diets.couldntLoadDietTypes}: {dietTypes.error.message}
+          {t.diets.couldntLoadDietTypes}: {await dbErrorText("diets.id.edit", dietTypes.error)}
         </p>
       )}
 

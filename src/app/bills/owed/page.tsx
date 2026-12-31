@@ -4,6 +4,7 @@ import { payerKey, toPayees } from "@/lib/bills/payer";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import type { BillPhoto } from "@/components/BillPhotosSection";
 import { OwedView, type OwedBill, type Remittance } from "./OwedView";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +28,12 @@ export default async function OwedPage() {
       .in("owner_id", remittances.map((r) => r.id))
       .order("uploaded_at", { ascending: true })
       .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>();
-    slipError = error?.message ?? null;
+    slipError = await dbErrorTextOrNull("bills.owed", error);
     for (const a of data ?? []) {
       (slips[a.owner_id] ??= []).push({ id: a.id, url: driveImageUrl(a.drive_file_id), name: a.file_name ?? "", isPdf: /\.pdf$/i.test(a.file_name ?? "") });
     }
   }
-  const loadError = owed.error?.message ?? past.error?.message ?? payees.error?.message ?? slipError;
+  const loadError = await dbErrorTextOrNull("bills.owed", owed.error ?? past.error ?? payees.error ?? slipError);
   return (
     <main className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6 p-4 sm:p-6">
       <div>

@@ -9,6 +9,7 @@ import { formDateColumns, type DatePrecision } from "@/lib/bills/date-precision"
 import { payerColumns } from "@/lib/bills/payer";
 import { coversMonthDate, readingClash, readingDate } from "@/lib/bills/utility";
 import { makeTypedReceipt } from "@/lib/bills/typed-receipt";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // The one way the app writes a bill (#bdsln): validate, call save_bill(), then the meter readings. Used by the bill screen
 // and by the Bills inbox when it files a card. It asks bills.all, and bills.correct for an existing bill.
@@ -91,7 +92,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
   const keyOf = new Map<string, string>();
   if (kindIds.length) {
     const { data: ks, error: kErr } = await supabase.from("bill_kinds").select("id, key").in("id", kindIds).returns<{ id: string; key: string }[]>();
-    if (kErr) return { ok: false, error: `${e.failed}: ${kErr.message}` };
+    if (kErr) return { ok: false, error: `${e.failed}: ${await dbErrorText("bills.save", kErr)}` };
     for (const k of ks ?? []) keyOf.set(k.id, k.key);
   }
   const mayBeMinus = (kindId: string) => ["discount", "deposit"].includes(keyOf.get(kindId) ?? "");
@@ -170,7 +171,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
   const oldReadings: string[] = [];
   if (input.id) {
     const { data: old, error } = await supabase.from("meter_readings").select("id, bill_lines!inner(bill_id)").eq("bill_lines.bill_id", input.id).returns<{ id: string }[]>();
-    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    if (error) return { ok: false, error: `${e.failed}: ${await dbErrorText("bills.save", error)}` };
     oldReadings.push(...(old ?? []).map((r) => r.id));
   }
 
@@ -187,7 +188,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       .gte("period_end", `${month}-01`)
       .lte("period_end", readingDate(`${month}-01`)!)
       .returns<{ id: string; period_end: string; bill_lines: { bills: { voided_at: string | null } | null } | null }[]>();
-    if (hErr) { await undoDeliveries(); return { ok: false, error: `${e.failed}: ${hErr.message}` }; }
+    if (hErr) { await undoDeliveries(); return { ok: false, error: `${e.failed}: ${await dbErrorText("bills.save", hErr)}` }; }
     const verdict = readingClash(r.end, (held ?? []).map((h) => ({ id: h.id, period_end: h.period_end, voided: !!h.bill_lines?.bills?.voided_at })), oldReadings);
     const key = `${r.accountId}|${month}`;
     if (verdict.clash || claimed.has(key)) { await undoDeliveries(); return { ok: false, error: t.bills.utilities.readingClash(`${m}/${y}`) }; }
@@ -240,7 +241,7 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       .eq("is_unallocated", false)
       .order("position")
       .returns<{ id: string; position: number }[]>();
-    if (readError) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${readError.message}` };
+    if (readError) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${await dbErrorText("bills.save", readError)}` };
     for (const [i, r] of readings.entries()) {
       if (!r) continue;
       const line = saved?.[i];
@@ -250,14 +251,14 @@ export async function writeBill(input: BillInput, t: Dictionary, cardId?: string
       const { data: row, error: rErr } = await (r.replace ? table.update(values).eq("id", r.replace) : table.insert(values))
         .select("id")
         .single<{ id: string }>();
-      if (rErr) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${rErr.message}` };
+      if (rErr) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${await dbErrorText("bills.save", rErr)}` };
       written.push(row.id);
     }
   }
   const stale = oldReadings.filter((r) => !written.includes(r));
   if (stale.length > 0) {
     const { error: dErr } = await supabase.from("meter_readings").delete().in("id", stale);
-    if (dErr) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${dErr.message}` };
+    if (dErr) return { ok: false, error: `${t.bills.utilities.readingNotSaved}: ${await dbErrorText("bills.save", dErr)}` };
   }
   return { ok: true, id: id as string };
 }

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Outreach visits: dogs the shelter helps without taking in (0169, the
@@ -53,7 +54,7 @@ export async function loadPlaces(supabase: SupabaseClient) {
     .is("archived_at", null)
     .order("name")
     .returns<CommunityPlace[]>();
-  return { places: data ?? [], error: error?.message ?? null };
+  return { places: data ?? [], error: await dbErrorTextOrNull("outreach.outings", error) };
 }
 
 /** Newest visit first. RLS (community.outings, Read) decides who gets rows at all. */
@@ -65,7 +66,7 @@ export async function loadOutings(supabase: SupabaseClient, limit = 100) {
     .order("recorded_at", { ascending: false })
     .limit(limit)
     .returns<Outing[]>();
-  return { outings: data ?? [], error: error?.message ?? null };
+  return { outings: data ?? [], error: await dbErrorTextOrNull("outreach.outings", error) };
 }
 
 export async function loadOuting(supabase: SupabaseClient, id: string) {

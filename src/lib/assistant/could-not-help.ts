@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SHELTER_TIME_ZONE, shelterMidnight } from "@/lib/format";
 import { toCsv } from "@/lib/csv";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Reading back the assistant's could-not-help rows: the `unmatched` ones (no parser placed the
@@ -86,7 +87,7 @@ export async function loadCouldNotHelp(
   if (f.from) q = q.gte("created_at", shelterMidnight(f.from).toISOString());
   if (f.to) q = q.lt("created_at", shelterMidnight(nextDay(f.to)).toISOString());
   const { data, error } = await q.returns<CouldNotHelpRow[]>();
-  return { rows: data ?? [], error: error?.message ?? null };
+  return { rows: data ?? [], error: await dbErrorTextOrNull("assistant.could-not-help", error) };
 }
 
 function nextDay(day: string): string {

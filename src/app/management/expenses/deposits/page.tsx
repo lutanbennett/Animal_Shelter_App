@@ -7,6 +7,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { CloseDeposit } from "./CloseDeposit";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type OpenDeposit = {
   bill_id: string;
@@ -58,10 +59,10 @@ export default async function OpenDepositsPage() {
         <h1 className="text-2xl font-semibold text-foreground">{c.title}</h1>
         <p className="text-sm text-muted">{c.subtitle}</p>
       </div>
-      {kindsResult?.error && <p className="text-sm text-danger">{kindsResult.error.message}</p>}
+      {kindsResult?.error && <p className="text-sm text-danger">{await dbErrorText("management.expenses.deposits", kindsResult.error)}</p>}
       {error ? (
         <p className="text-sm text-danger">
-          {c.couldntLoad}: {error.message}
+          {c.couldntLoad}: {await dbErrorText("management.expenses.deposits", error)}
         </p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted">{c.nothing}</p>

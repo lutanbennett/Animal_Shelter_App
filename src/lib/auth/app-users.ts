@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isTestLogin } from "./test-login";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** A row of the `app_users` view (0055, 0063): a login that holds a role. */
 export type AppUser = {
@@ -44,7 +45,7 @@ export async function loadAssignableUsers(supabase: SupabaseClient) {
     .is("archived_at", null)
     .returns<AppUser[]>();
   const users = (data ?? []).filter((u) => !isTestLogin(u)).sort((a, b) => appUserLabel(a).localeCompare(appUserLabel(b)));
-  return { users, error: error?.message ?? null };
+  return { users, error: await dbErrorTextOrNull("auth.app-users", error) };
 }
 
 /** Labels for a set of login ids, for display where the view can't be embedded. */

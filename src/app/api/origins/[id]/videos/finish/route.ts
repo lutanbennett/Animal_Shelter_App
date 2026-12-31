@@ -9,6 +9,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { getDriveClient } from "@/lib/google/drive";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Step 3 of an origin's video upload (0609, #ostry t4), the origin twin of /api/residents/[id]/videos/finish: Drive has the whole file
@@ -78,7 +79,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     .update({ media_kind: "video", duration_ms: duration })
     .eq("id", attachmentId)
     .eq("shelter_id", shelterId);
-  if (kindError) return NextResponse.json({ error: kindError.message }, { status: 500 });
+  if (kindError) return NextResponse.json({ error: await dbErrorText("api.origins.id.videos.finish", kindError) }, { status: 500 });
 
   await admin
     .from("video_uploads")

@@ -6,6 +6,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { CARER_CONTACT_TYPE } from "@/lib/contacts/carers";
 import { isFutureDate, isIsoDate, placementStartAfter, placementStartDate } from "./dates";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Names of the Lifecycle pseudo-enclosures for residents living with a carer. */
 export const FOSTERED_ENCLOSURE = "Fostered";
@@ -134,10 +135,10 @@ export async function rehomeResident(
         : Promise.resolve({ data: null, error: null }),
     ]);
 
-  if (targetResult.error) return { error: targetResult.error.message };
-  if (currentResult.error) return { error: currentResult.error.message };
-  if (stateResult.error) return { error: stateResult.error.message };
-  if (carerResult.error) return { error: carerResult.error.message };
+  if (targetResult.error) return { error: await dbErrorText("placements.rehome", targetResult.error) };
+  if (currentResult.error) return { error: await dbErrorText("placements.rehome", currentResult.error) };
+  if (stateResult.error) return { error: await dbErrorText("placements.rehome", stateResult.error) };
+  if (carerResult.error) return { error: await dbErrorText("placements.rehome", carerResult.error) };
 
   const target = targetResult.data?.[0];
   if (!target) return { error: errors.enclosureNotFound(KIND_ENCLOSURE[input.kind]) };
@@ -197,7 +198,7 @@ export async function rehomeResident(
       email: input.newCarer.email,
       line_id: input.newCarer.lineId,
     });
-    if (error) return { error: error.message };
+    if (error) return { error: await dbErrorText("placements.rehome", error) };
     carerId = newId;
   }
 
@@ -214,7 +215,7 @@ export async function rehomeResident(
     notes: input.notes,
     created_by: user?.id ?? null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("placements.rehome", error) };
 
   // An adopted resident is no longer waiting for a home. Death clears the
   // flag in a trigger (0002); adoption never did, so the hub kept its green
@@ -281,9 +282,9 @@ export async function returnResidentToShelter(
       .returns<{ current_status: string | null; is_deceased: boolean }[]>(),
   ]);
 
-  if (targetResult.error) return { error: targetResult.error.message };
-  if (currentResult.error) return { error: currentResult.error.message };
-  if (stateResult.error) return { error: stateResult.error.message };
+  if (targetResult.error) return { error: await dbErrorText("placements.rehome", targetResult.error) };
+  if (currentResult.error) return { error: await dbErrorText("placements.rehome", currentResult.error) };
+  if (stateResult.error) return { error: await dbErrorText("placements.rehome", stateResult.error) };
 
   const target = targetResult.data?.[0];
   if (!target) return { error: errors.enclosureNotFound };
@@ -318,7 +319,7 @@ export async function returnResidentToShelter(
     notes: input.notes,
     created_by: user?.id ?? null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("placements.rehome", error) };
 
   return { ok: true, id: placementId };
 }

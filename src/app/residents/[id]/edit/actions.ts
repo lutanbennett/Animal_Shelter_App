@@ -24,6 +24,7 @@ import { refreshDeceasedArchiveIfNeeded } from "@/lib/archive/refresh-deceased-a
 import { setResidentProfilePhoto } from "@/lib/residents/profile-photo";
 import { noteTagFailure, syncNoteTags, syncNoteTagsOrMessage } from "@/lib/note-tags/sync";
 import { type Labels, readCurrentLabels } from "@/lib/i18n/labels";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type EditResidentState = ActionRefusal | undefined;
 
@@ -215,7 +216,7 @@ export async function updateResident(
     if (error) {
       return {
         ok: false,
-        error: isDuplicateChipError(error) ? t.residents.new.errors.microchipDuplicate : error.message,
+        error: isDuplicateChipError(error) ? t.residents.new.errors.microchipDuplicate : await dbErrorText("residents.id.edit", error),
       };
     }
     if (!updated?.[0]) return { ok: false, error: t.residents.edit.errors.notFound };
@@ -304,7 +305,7 @@ async function updateDeceasedResident(
     .eq("id", residentId)
     .select("id")
     .returns<{ id: string }[]>();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: await dbErrorText("residents.id.edit", error) };
   if (!updated?.[0]) return { ok: false, error: t.residents.edit.errors.notFound };
 
   const tagFailure = await syncResidentNoteTags(supabase, t, residentId, formData);

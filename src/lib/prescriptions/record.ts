@@ -11,6 +11,7 @@ import { parseStrength } from "@/lib/prescriptions/dose";
 import { dayBefore, overlappingCourses, type Course } from "@/lib/prescriptions/courses";
 import { loadReportSource } from "@/lib/prescriptions/source";
 import { MAX_DOSES_PER_DAY, parseScheduleForm, type RxSchedule } from "@/lib/prescriptions/schedule";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The prescription write, and the checks around it, moved out of src/app/prescriptions/actions.ts.
@@ -46,11 +47,11 @@ export function revalidateResidentPages(residentId: string) {
  * only lists visits on or before today, but a second tab or a stale page
  * still reaches the trigger — this turns its refusal into a sentence.
  */
-export function writeError(t: Dictionary, error: { code?: string; message: string }): { error: string } {
+export async function writeError(t: Dictionary, error: { code?: string; message: string }): Promise<{ error: string }> {
   if (error.code === "23514" && error.message.includes("prescriptions_visit_not_in_future")) {
     return { error: t.prescriptions.errors.visitInFuture };
   }
-  return { error: error.message };
+  return { error: await dbErrorText("prescriptions.record", error) };
 }
 
 /**
@@ -77,12 +78,12 @@ export async function saveRounds(
         })),
         { onConflict: "prescription_id,round_id" },
       );
-    if (error) return { error: error.message };
+    if (error) return { error: await dbErrorText("prescriptions.record", error) };
   }
   let del = supabase.from("prescription_rounds").delete().eq("prescription_id", prescriptionId);
   if (roundIds.length > 0) del = del.not("round_id", "in", `(${roundIds.join(",")})`);
   const { error } = await del;
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("prescriptions.record", error) };
 }
 
 /** The prescriptions.schedule_* columns for a write. */
@@ -225,7 +226,7 @@ export async function ensureMedication(
     const { error } = await supabase
       .from("medication")
       .insert({ id: newId, name: fields.newMedicationName, dose_unit: fields.newMedicationUnit, ...fields.newStrength });
-    if (error) return { error: error.message };
+    if (error) return { error: await dbErrorText("prescriptions.record", error) };
     medicationId = newId;
   }
 
@@ -271,7 +272,7 @@ export async function writePrescription(
       .eq("medication_id", fields.medicationId)
       .is("archived_at", null)
       .returns<Course[]>();
-    if (coursesError) return { error: coursesError.message };
+    if (coursesError) return { error: await dbErrorText("prescriptions.record", coursesError) };
     const found = overlappingCourses(courses ?? [], fields.medicationId, fields.startDate, fields.endDate);
     if (found.blocked) {
       return {
@@ -303,7 +304,7 @@ export async function writePrescription(
       .returns<{ id: string }[]>();
     if (error || !data?.length) {
       await restore(ended);
-      return error ? writeError(t, error) : { error: t.prescriptions.errors.saveFailed };
+      return error ? await writeError(t, error) : { error: t.prescriptions.errors.saveFailed };
     }
     ended.push(c);
   }

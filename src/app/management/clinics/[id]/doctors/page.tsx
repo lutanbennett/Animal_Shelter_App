@@ -9,6 +9,7 @@ import { AddDoctorForm } from "./AddDoctorForm";
 import { DoctorsTable, type DoctorRow, type ElsewhereDoctor } from "./DoctorsTable";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type PersonRow = {
   id: string;
@@ -119,12 +120,12 @@ export default async function ClinicDoctorsPage(
       <>
         {doctorsResult.error && (
           <p className="text-sm text-danger">
-            {d.couldntLoad}: {doctorsResult.error.message}
+            {d.couldntLoad}: {await dbErrorText("management.clinics.id.doctors", doctorsResult.error)}
           </p>
         )}
         {visitsResult.error && (
           <p className="text-sm text-danger">
-            {d.couldntLoadVisits}: {visitsResult.error.message}
+            {d.couldntLoadVisits}: {await dbErrorText("management.clinics.id.doctors", visitsResult.error)}
           </p>
         )}
 

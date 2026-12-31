@@ -16,6 +16,7 @@ import {
 } from "@/lib/contacts/contacts";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -122,7 +123,7 @@ export async function updateContact(id: string, fields: ContactFields, requestId
         .eq("id", id)
         .limit(1)
         .returns<{ map_url: string | null }[]>();
-      if (currentError) return refuse(currentError.message);
+      if (currentError) return refuse(await dbErrorText("management.contacts", currentError));
       if (current?.[0]?.map_url !== place.map_url && !(await mapLinkLeadsSomewhere(place.map_url))) {
         return refuse(t.management.contacts.errors.mapUrlDead);
       }
@@ -155,7 +156,7 @@ export async function updateContact(id: string, fields: ContactFields, requestId
       })
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.contacts", error));
     revalidateContactPages(id);
     return { ok: true };
   });
@@ -184,7 +185,7 @@ export async function archiveContact(id: string, reason: string | null, requestI
       .select("id", { count: "exact", head: true })
       .eq("carer_id", id)
       .is("end_date", null);
-    if (inCareError) return refuse(inCareError.message);
+    if (inCareError) return refuse(await dbErrorText("management.contacts", inCareError));
     if ((inCare ?? 0) > 0) return refuse(a.errors.hasResidentsInCare(inCare ?? 0));
 
     const {
@@ -204,7 +205,7 @@ export async function archiveContact(id: string, reason: string | null, requestI
       .is("archived_at", null)
       .select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.contacts", error));
     if (!data?.length) return refuse(a.errors.alreadyArchived);
     revalidateContactPages(id);
     return { ok: true };
@@ -229,7 +230,7 @@ export async function restoreContact(id: string, requestId: string): Promise<Act
       .not("archived_at", "is", null)
       .select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.contacts", error));
     if (!data?.length) return refuse(t.contacts.archive.errors.notArchived);
     revalidateContactPages(id);
     return { ok: true };
@@ -251,7 +252,7 @@ export async function deleteContact(id: string, requestId: string): Promise<Acti
 
     const { error } = await supabase.from("contacts").delete().eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.contacts", error));
     revalidateContactPages(id);
     return { ok: true };
   });
@@ -267,7 +268,7 @@ export async function setContactCanPay(id: string, on: boolean, requestId: strin
   return runWriteAction("contacts.setContactCanPay", write(t), { id: requestId, action: "contacts.setContactCanPay", db: supabase }, async () => {
     if (!can(await loadPermissions(), "contacts.directory")) return refuse(t.management.errors.managementAccessRequired);
     const { error } = await supabase.from("contacts").update({ can_pay_for_things: on }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.contacts", error));
     revalidateContactPages(id);
     return { ok: true };
   });

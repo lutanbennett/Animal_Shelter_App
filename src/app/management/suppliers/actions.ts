@@ -14,6 +14,7 @@ import { duplicateSupplierNameMessage } from "@/lib/suppliers/duplicate-name";
 import { parseSupplierDomains } from "@/lib/bills/sender-check";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Writes to suppliers (0335, 0338). Every action here asks suppliers.directory at edit, the activity the table's own
@@ -116,7 +117,7 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
         .eq("id", id)
         .limit(1)
         .returns<{ map_url: string | null }[]>();
-      if (currentError) return refuse(currentError.message);
+      if (currentError) return refuse(await dbErrorText("management.suppliers", currentError));
       if (current?.[0]?.map_url !== place.map_url && !(await mapLinkLeadsSomewhere(place.map_url))) {
         return refuse(t.management.contacts.errors.mapUrlDead);
       }
@@ -143,7 +144,7 @@ export async function updateSupplier(id: string, fields: SupplierFields, request
       })
       .eq("id", id)
       .select("id");
-    if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? error.message);
+    if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? (await dbErrorText("management.suppliers", error)));
     // An update that matches nothing (RLS, or a supplier gone) is not an error to PostgREST.
     if (!data?.length) return refuse(t.management.suppliers.errors.notFound);
     if (fields.kindIds) {
@@ -173,7 +174,7 @@ export async function archiveSupplier(id: string, reason: string | null, request
       .eq("id", id)
       .is("archived_at", null)
       .select("id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.suppliers", error));
     if (!data?.length) return refuse(t.management.suppliers.archive.alreadyArchived);
     revalidateSupplierPages(id);
     return { ok: true };
@@ -192,7 +193,7 @@ export async function restoreSupplier(id: string, requestId: string): Promise<Ac
       .eq("id", id)
       .not("archived_at", "is", null)
       .select("id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.suppliers", error));
     if (!data?.length) return refuse(t.management.suppliers.archive.notArchived);
     revalidateSupplierPages(id);
     return { ok: true };
@@ -213,7 +214,7 @@ export async function deleteRememberedName(_state: RememberedNameState, formData
     const id = String(formData.get("id") ?? "");
     if (!id) return refuse(t.management.suppliers.remembered.gone);
     const { error, count } = await supabase.from("supplier_payees").delete({ count: "exact" }).eq("id", id);
-    if (error) return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (error) return refuse(`${t.bills.errors.failed}: ${await dbErrorText("management.suppliers", error)}`);
     if (!count) return refuse(t.management.suppliers.remembered.gone);
     revalidatePath("/management/suppliers/remembered-names");
     revalidatePath("/bills", "layout");
@@ -230,7 +231,7 @@ export async function deleteRememberedResidentName(_state: RememberedNameState, 
     const id = String(formData.get("id") ?? "");
     if (!id) return refuse(t.management.suppliers.remembered.gone);
     const { error, count } = await supabase.from("resident_names").delete({ count: "exact" }).eq("id", id);
-    if (error) return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (error) return refuse(`${t.bills.errors.failed}: ${await dbErrorText("management.suppliers", error)}`);
     if (!count) return refuse(t.management.suppliers.remembered.gone);
     revalidatePath("/management/suppliers/remembered-names");
     return { ok: true as const, deleted: true as const };
@@ -250,7 +251,7 @@ export async function addRememberedResidentName(_state: RememberedNameState, for
     const residentId = String(formData.get("resident_id") ?? "");
     if (!name || !residentId) return refuse(t.management.suppliers.remembered.addMissing);
     const { error } = await supabase.from("resident_names").insert({ printed_name: name, resident_id: residentId, source: "typed" });
-    if (error && error.code !== "23505") return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (error && error.code !== "23505") return refuse(`${t.bills.errors.failed}: ${await dbErrorText("management.suppliers", error)}`);
     revalidatePath("/management/suppliers/remembered-names");
     return { ok: true as const, deleted: true as const };
   });
@@ -267,7 +268,7 @@ export async function addRememberedStockName(_state: RememberedNameState, formDa
     const dietTypeId = String(formData.get("diet_type_id") ?? "");
     if (!name || !dietTypeId) return refuse(t.management.suppliers.remembered.addMissing);
     const { error } = await supabase.from("stock_item_names").insert({ printed_name: name, item_kind: "diet_type", diet_type_id: dietTypeId, source: "typed" });
-    if (error && error.code !== "23505") return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (error && error.code !== "23505") return refuse(`${t.bills.errors.failed}: ${await dbErrorText("management.suppliers", error)}`);
     revalidatePath("/management/suppliers/remembered-names");
     return { ok: true as const, deleted: true as const };
   });
@@ -283,7 +284,7 @@ export async function deleteRememberedStockName(_state: RememberedNameState, for
     const id = String(formData.get("id") ?? "");
     if (!id) return refuse(t.management.suppliers.remembered.gone);
     const { error, count } = await supabase.from("stock_item_names").delete({ count: "exact" }).eq("id", id);
-    if (error) return refuse(`${t.bills.errors.failed}: ${error.message}`);
+    if (error) return refuse(`${t.bills.errors.failed}: ${await dbErrorText("management.suppliers", error)}`);
     if (!count) return refuse(t.management.suppliers.remembered.gone);
     revalidatePath("/management/suppliers/remembered-names");
     return { ok: true as const, deleted: true as const };

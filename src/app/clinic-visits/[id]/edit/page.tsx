@@ -17,6 +17,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { BillPhotosSection } from "@/components/BillPhotosSection";
 import { loadBillPhotos, loadVisitBillPhotos } from "@/lib/bills/photos";
 import { ClinicVisitEditForm, type ClinicVisitInitial } from "./ClinicVisitEditForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Reached from a row's Edit link on the resident's clinic visits tab. */
 export default async function EditClinicVisitPage(props: PageProps<"/clinic-visits/[id]/edit">) {
@@ -109,7 +110,7 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
 
       {clinicsResult.error && (
         <p className="text-sm text-danger">
-          {t.vetVisits.couldntLoadVets}: {clinicsResult.error.message}
+          {t.vetVisits.couldntLoadVets}: {await dbErrorText("clinic-visits.id.edit", clinicsResult.error)}
         </p>
       )}
 

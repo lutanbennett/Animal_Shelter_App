@@ -13,6 +13,7 @@ import {
 import { isValidMicrochip, stripToDigits } from "@/lib/residents/microchip";
 import { parseStepParam } from "./steps";
 import { canTagNote } from "@/lib/note-tags/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function NewResidentPage(
   props: PageProps<"/residents/new">,
@@ -73,7 +74,7 @@ export default async function NewResidentPage(
       )}
       {originsResult.error && (
         <p className="text-sm text-danger">
-          {t.residents.new.couldntLoadOrigins}: {originsResult.error.message}
+          {t.residents.new.couldntLoadOrigins}: {await dbErrorText("residents.new", originsResult.error)}
         </p>
       )}
 

@@ -12,6 +12,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { OUTREACH_PATH } from "@/lib/google/drive-folders";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -97,7 +98,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     } catch {
       // Best effort.
     }
-    return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotRecordPhoto }, { status: 500 });
+    return NextResponse.json({ error: (await dbErrorTextOrNull("api.outreach.id.photos", error)) ?? (await getT()).t.uploads.errors.couldNotRecordPhoto }, { status: 500 });
   }
 
   return NextResponse.json({ photoId: row.id, driveFileId, fileName, mimeType, fileUrl: driveImageUrl(driveFileId) });

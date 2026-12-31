@@ -6,6 +6,7 @@ import { formatDate, todayIso } from "@/lib/format";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { readAllRows } from "@/lib/residents/paging";
 import type { ForecastWindow } from "@/lib/management/forecast-window";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type TypeRow = {
   id: string;
@@ -82,9 +83,7 @@ export async function VaccineStockSection({
   ]);
 
   const error =
-    typesResult.error?.message ??
-    overdueResult.error?.message ??
-    dueResults.find((r) => r.error)?.error?.message;
+    await dbErrorTextOrNull("management.medications.VaccineStockSection", typesResult.error ?? overdueResult.error ?? dueResults.find((r) => r.error)?.error);
 
   const overdueBy = new Map<string, number>();
   for (const row of overdueResult.data) {

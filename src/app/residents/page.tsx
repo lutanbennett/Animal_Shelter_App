@@ -36,6 +36,7 @@ import type { RecordParams } from "@/lib/residents/sentence-words";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { labelIn } from "@/lib/i18n/labels";
+import { dbErrorText } from "@/lib/db-error-text";
 
 function buildHref(sort: ListSort, params: {
   zones: string[];
@@ -503,7 +504,7 @@ export default async function ResidentsPage(props: PageProps<"/residents">) {
 
       {error && (
         <p className="text-sm text-danger">
-          {t.residents.list.couldntLoad}: {error.message}
+          {t.residents.list.couldntLoad}: {await dbErrorText("residents", error)}
         </p>
       )}
 

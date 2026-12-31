@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { isFutureDate, isIsoDate } from "@/lib/placements/dates";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type RecordWeightInput = {
   residentId: string;
@@ -63,14 +64,14 @@ function checkReading(
  * assistant or a stale page still reaches the index — this turns its refusal
  * into a sentence.
  */
-function writeError(t: Dictionary, error: { code?: string; message: string }): { error: string } {
+async function writeError(t: Dictionary, error: { code?: string; message: string }): Promise<{ error: string }> {
   if (error.code === "23505" && error.message.includes("weight_one_per_day")) {
     return { error: t.weight.errors.alreadyOnDay };
   }
   if (error.code === "23505" && error.message.includes("weight_one_per_visit")) {
     return { error: t.weight.errors.alreadyOnVisit };
   }
-  return { error: error.message };
+  return { error: await dbErrorText("weight.record", error) };
 }
 
 /**

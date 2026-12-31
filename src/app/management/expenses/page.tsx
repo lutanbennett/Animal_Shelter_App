@@ -11,6 +11,7 @@ import { allRowsResult } from "@/lib/bills/export";
 import { labelPath } from "@/lib/bills/kind-tree";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { ChevronDown } from "lucide-react";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type ExpenseRow = {
   source: string;
@@ -277,7 +278,7 @@ export default async function ExpensesPage(props: PageProps<"/management/expense
 
       {failed ? (
         <p className="text-sm text-danger">
-          {c.couldntLoad}: {failed.message}
+          {c.couldntLoad}: {await dbErrorText("management.expenses", failed)}
         </p>
       ) : rows.length === 0 && monthOnlyBills === 0 ? (
         <p className="text-sm text-muted">{c.nothing}</p>

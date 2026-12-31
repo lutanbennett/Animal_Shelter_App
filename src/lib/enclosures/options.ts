@@ -1,6 +1,7 @@
 import type { Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { enclosuresInShelterOrder, inShelterOrder } from "./order";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The Lifecycle pseudo-zone holds status buckets, not physical enclosures. */
 export const SYSTEM_ZONE = "Lifecycle";
@@ -88,9 +89,6 @@ export async function loadEnclosureOptions(supabase: SupabaseClient) {
     zones,
     enclosures,
     error:
-      zonesResult.error?.message ??
-      enclosuresResult.error?.message ??
-      residentsResult.error?.message ??
-      null,
+      await dbErrorTextOrNull("enclosures.options", zonesResult.error ?? enclosuresResult.error ?? residentsResult.error),
   };
 }

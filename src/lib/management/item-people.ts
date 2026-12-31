@@ -2,6 +2,7 @@ import "server-only";
 import type { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/format";
 import { allRowsResult } from "@/lib/bills/export";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -53,7 +54,7 @@ export async function loadMedicinePeople(supabase: Supabase): Promise<ItemPeople
   return {
     byItem: collect(pairs, who),
     total: new Set(pairs.filter((p) => who.has(p.resident)).map((p) => p.resident)).size,
-    error: rx.error?.message ?? residents.error?.message ?? null,
+    error: await dbErrorTextOrNull("management.item-people", rx.error ?? residents.error),
   };
 }
 
@@ -92,6 +93,6 @@ export async function loadFoodPeople(supabase: Supabase): Promise<ItemPeople> {
   return {
     byItem: collect(pairs, who),
     total: new Set(current.filter((r) => who.has(r.resident_id) && !standard.has(r.diet_id)).map((r) => r.resident_id)).size,
-    error: rd.error?.message ?? lines.error?.message ?? diets.error?.message ?? null,
+    error: await dbErrorTextOrNull("management.item-people", rd.error ?? lines.error ?? diets.error),
   };
 }

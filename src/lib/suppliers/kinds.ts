@@ -1,5 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
 import { treeOrder } from "../bills/kind-tree.ts";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** One kind of bill as the supplier picker lists it, indented `depth` steps under the groups above it. */
 export type SupplierKindOption = { id: string; label: string; depth: number };
@@ -25,18 +26,18 @@ export async function loadSupplierKindOptions(supabase: Client, held: Set<string
  */
 export async function setSupplierKinds(supabase: Client, supplierId: string, kindIds: string[]): Promise<string | null> {
   const { data, error } = await supabase.from("supplier_kinds").select("kind_id").eq("supplier_id", supplierId).returns<{ kind_id: string }[]>();
-  if (error) return error.message;
+  if (error) return await dbErrorText("suppliers.kinds", error);
   const held = new Set((data ?? []).map((r) => r.kind_id));
   const wanted = new Set(kindIds);
   const add = [...wanted].filter((id) => !held.has(id));
   const remove = [...held].filter((id) => !wanted.has(id));
   if (add.length) {
     const { error: addError } = await supabase.from("supplier_kinds").insert(add.map((kind_id) => ({ supplier_id: supplierId, kind_id })));
-    if (addError) return addError.message;
+    if (addError) return await dbErrorText("suppliers.kinds", addError);
   }
   if (remove.length) {
     const { error: removeError } = await supabase.from("supplier_kinds").delete().eq("supplier_id", supplierId).in("kind_id", remove);
-    if (removeError) return removeError.message;
+    if (removeError) return await dbErrorText("suppliers.kinds", removeError);
   }
   return null;
 }

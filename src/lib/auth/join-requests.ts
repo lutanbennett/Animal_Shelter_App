@@ -1,5 +1,6 @@
 import { todayIso } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Second-shelter join requests (#rqoth t3, docs/decisions/2026-12-18-second-shelter-request-shape.md). The table
@@ -46,7 +47,7 @@ export async function countJoinRequests(shelterId: string | null): Promise<{ cou
     .select("requested_at")
     .eq("shelter_id", shelterId)
     .is("declined_at", null);
-  if (error) return { count: 0, oldestSince: null, error: error.message };
+  if (error) return { count: 0, oldestSince: null, error: await dbErrorText("auth.join-requests", error) };
   const oldestSince = (data ?? []).map((r) => r.requested_at as string).sort()[0] ?? null;
   return { count: (data ?? []).length, oldestSince };
 }

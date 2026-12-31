@@ -11,6 +11,7 @@ import { loadImportCatalogue } from "@/lib/bills/import-load";
 import { billArgs } from "@/lib/bills/import-bill";
 import { readingDate, readingStart } from "@/lib/bills/utility";
 import { parseBillImport, type FileFault, type GoodRow, type ImportParsed, type Reject, type RejectCode } from "@/lib/bills/import";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** What the page shows for one rejected row: the file's line, its own cells and the reason in words. */
 export type RejectView = { line: number; reason: string; cells: string[] };
@@ -154,7 +155,7 @@ async function writeRow(supabase: Db, row: GoodRow, photoGone: string): Promise<
     cardId = photo.owner_id;
   }
   const { data: id, error } = cardId ? await supabase.rpc("finalise_bill_card", { p_card: cardId, p_bill: args.p_bill, p_lines: args.p_lines }) : await supabase.rpc("save_bill", { p_bill: args.p_bill, p_lines: args.p_lines });
-  if (error || !id) return { error: error?.message ?? "no row came back" };
+  if (error || !id) return { error: (await dbErrorTextOrNull("bills.import", error)) ?? "no row came back" };
 
   // The reading hangs off the account (the meter), so a row that names none has nowhere to put one. The bill stands either way.
   if (!row.reading || !row.accountId || row.remainder) return { readingSkipped: !!row.reading };

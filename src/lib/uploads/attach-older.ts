@@ -13,6 +13,7 @@ import { mayFileBill } from "@/lib/bills/upload";
 import { BILL_TYPES } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Up = { id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string };
 type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown; paidByTaker?: boolean; amount?: unknown; supplierId?: unknown; words?: unknown; fromWords?: unknown };
@@ -70,7 +71,7 @@ export async function fileOlderType(
     if (!billDate) return refuse(t.uploads.errors.dateTakenInvalid, 400);
     const { data: card, error: cardError } = await supabase.from("bills_inbox").insert({ ...(input.paidByTaker ? { paid_by_taker: true } : {}), ...billValues(input, billDate) }).select("id").limit(1).returns<{ id: string }[]>();
     const cardId = card?.[0]?.id;
-    if (cardError || !cardId) return refuse(cardError?.message ?? t.uploads.errors.couldNotStartBill, 500);
+    if (cardError || !cardId) return refuse((await dbErrorTextOrNull("uploads.attach-older", cardError)) ?? t.uploads.errors.couldNotStartBill, 500);
     const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
     const billName = uploadFileName({ type: "Bill", originalName: up.file_name, ...billNameDate(billDate) });
     await drive.moveFile({ fileId: up.drive_file_id, addParents: folderId, removeParents: stagingId, name: billName });

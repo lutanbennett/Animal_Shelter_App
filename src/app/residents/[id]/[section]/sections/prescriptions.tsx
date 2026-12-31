@@ -13,6 +13,7 @@ import type { SectionContext } from "./types";
 import { Placeholder, RecordList } from "./shared";
 import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
 import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderPrescriptionsSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
@@ -171,7 +172,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
           />
         </div>
       )}
-      {error && <p className="text-sm text-danger">{error.message}</p>}
+      {error && <p className="text-sm text-danger">{await dbErrorText("residents.id.section.sections.prescriptions", error)}</p>}
       {rows.length === 0 ? (
         <Placeholder>{t.residents.sections.empty.prescriptions}</Placeholder>
       ) : (

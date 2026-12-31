@@ -7,6 +7,7 @@ import { doseDueState, type DueSchedule } from "./due";
 import { SCHEDULE_COLUMNS } from "@/lib/prescriptions/schedule";
 import { ROUND_KEYS, type RoundKey } from "@/lib/rounds/suggest";
 import type { Locale } from "@/lib/i18n/locales";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -171,11 +172,7 @@ export async function loadMedicationList(
   ]);
 
   const error =
-    prescriptions.error?.message ??
-    medications.error?.message ??
-    placements.error?.message ??
-    roundRows.error?.message ??
-    null;
+    await dbErrorTextOrNull("medication-list.load", prescriptions.error ?? medications.error ?? placements.error ?? roundRows.error);
   if (error) return { today, round, zones: [], apart: [], error };
 
   // The rounds each prescription is given in, with the amount ticked for each (null = the prescription's own).

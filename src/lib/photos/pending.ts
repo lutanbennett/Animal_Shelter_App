@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Photos filed against an ENCLOSURE because the filer did not know the animal (pending_photos, 0218). Never public:
@@ -117,7 +118,7 @@ export async function countStalePending(
     .lt("uploaded_at", cutoff)
     .order("uploaded_at", { ascending: true })
     .returns<{ uploaded_at: string }[]>();
-  if (error) return { error: error.message, count: 0, oldestDays: 0 };
+  if (error) return { error: await dbErrorText("photos.pending", error), count: 0, oldestDays: 0 };
   const rows = data ?? [];
   const oldestDays = rows[0] ? Math.floor((now.getTime() - new Date(rows[0].uploaded_at).getTime()) / 86_400_000) : 0;
   return { error: null, count: rows.length, oldestDays };

@@ -11,6 +11,7 @@ import { canUseBills } from "@/lib/bills/access";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { dbRefusal } from "@/lib/db-refusal";
 import { normalizeSlipRef, type SlipRefHolder } from "@/lib/bills/slip-ref";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // The waiting queue (#bdsln step 3): a card is recorded, then finalised into a bill (bills/list/actions.ts saveBill with its
 // id) or rejected. A card is kept and stamped, never deleted.
@@ -51,7 +52,7 @@ export async function saveCard(cardId: string, input: { amount: string; note: st
       .from("bills_inbox")
       .update({ amount: amount.value, note: input.note.trim() || null }, { count: "exact" })
       .eq("id", cardId);
-    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    if (error) return { ok: false, error: `${e.failed}: ${await dbErrorText("bills", error)}` };
     if (!count) return { ok: false, error: e.gone };
     revalidateBills();
     return { ok: true };
@@ -72,7 +73,7 @@ export async function recordPhotolessCard(jobId: string, input: { amount: string
     if (!amount.ok) return { ok: false, error: e.costInvalid };
     const supabase = await createClient();
     const { error } = await supabase.from("bills_inbox").insert({ maintenance_id: jobId, amount: amount.value, note: input.note.trim() || null });
-    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    if (error) return { ok: false, error: `${e.failed}: ${await dbErrorText("bills", error)}` };
     revalidateBills();
     return { ok: true };
   });
@@ -177,7 +178,7 @@ export async function dismissEmailRefusal(id: string, requestId: string | null):
     if (!can(await loadPermissions(), "bills.all")) return { ok: false, error: t.bills.errors.notAuthorized };
     const supabase = await createClient();
     const { error, count } = await supabase.from("bills_email_refusals").update({ dismissed_at: new Date().toISOString() }, { count: "exact" }).eq("id", id);
-    if (error) return { ok: false, error: `${t.bills.errors.failed}: ${error.message}` };
+    if (error) return { ok: false, error: `${t.bills.errors.failed}: ${await dbErrorText("bills", error)}` };
     if (!count) return { ok: false, error: t.bills.errors.gone };
     revalidatePath("/bills");
     return { ok: true };

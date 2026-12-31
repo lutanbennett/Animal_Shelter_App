@@ -18,6 +18,7 @@ import { can } from "@/lib/permissions/can";
 import { requireRoute } from "@/lib/permissions/require";
 import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import { StockRows, type HubRow } from "./StockRows";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Medicines and food (#mrhub t2, docs/decisions/2026-12-30-mrhub-shape.md): what needs attention, four figures, today's
@@ -130,16 +131,16 @@ export default async function MedicinesFoodPage(props: PageProps<"/medicines-foo
       }));
 
   const errors = [
-    meds?.medicationsResult.error?.message,
-    meds?.forecastResults.find((r) => r.error)?.error?.message,
+    await dbErrorTextOrNull("medicines-food", meds?.medicationsResult.error),
+    await dbErrorTextOrNull("medicines-food", meds?.forecastResults.find((r) => r.error)?.error),
     meds?.receipts.error,
-    foods?.typesResult.error?.message,
-    foods?.forecastResults.find((r) => r.error)?.error?.message,
+    await dbErrorTextOrNull("medicines-food", foods?.typesResult.error),
+    await dbErrorTextOrNull("medicines-food", foods?.forecastResults.find((r) => r.error)?.error),
     foods?.receipts.error,
     medPeople?.error,
     foodPeople?.error,
-    medNames?.error?.message,
-    foodNames?.error?.message,
+    await dbErrorTextOrNull("medicines-food", medNames?.error),
+    await dbErrorTextOrNull("medicines-food", foodNames?.error),
   ].filter(Boolean);
 
   const hasStock = meds != null || foods != null;

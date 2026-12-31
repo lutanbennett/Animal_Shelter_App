@@ -2,6 +2,7 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { createClient } from "@/lib/supabase/server";
 import { loadLinkableVisits, type LinkableVisit } from "@/lib/clinics/linkable";
 import type { Locale } from "@/lib/i18n/locales";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export type MedicationOption = {
   id: string;
@@ -64,6 +65,6 @@ export async function loadPrescriptionOptions(
     },
     clinicVisits,
     rounds,
-    roundsError: roundRows.error?.message ?? null,
+    roundsError: await dbErrorTextOrNull("prescriptions.options", roundRows.error),
   };
 }

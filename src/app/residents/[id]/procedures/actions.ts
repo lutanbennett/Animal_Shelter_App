@@ -7,6 +7,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { createClient } from "@/lib/supabase/server";
 import { getDriveClient } from "@/lib/google/drive";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export type ProcedureActionState = ActionResult;
 
@@ -33,7 +34,7 @@ export async function deleteProcedureAttachment(
 
     const attachmentRow = attachment?.[0];
     if (selectError || !attachmentRow) {
-      return { ok: false, error: selectError?.message ?? (await getT()).t.uploads.errors.attachmentNotFound };
+      return { ok: false, error: (await dbErrorTextOrNull("residents.id.procedures", selectError)) ?? (await getT()).t.uploads.errors.attachmentNotFound };
     }
 
     // Under RLS a refused delete matches no row and raises no error, so the
@@ -46,7 +47,7 @@ export async function deleteProcedureAttachment(
       .select("id");
 
     if (deleteError) {
-      return { ok: false, error: deleteError.message };
+      return { ok: false, error: await dbErrorText("residents.id.procedures", deleteError) };
     }
     if (deletedRows?.length !== 1) {
       return { ok: false, error: t.common.notAllowedToDeleteFile };

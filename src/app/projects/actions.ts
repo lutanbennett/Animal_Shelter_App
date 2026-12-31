@@ -14,6 +14,8 @@ import {
   syncProjectFolderRename,
 } from "@/lib/projects/drive-sync";
 import { labelValuesFromForm, withLabelValues, type Labels, readCurrentLabels } from "@/lib/i18n/labels";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type ProjectOutcome = {
   driveWarning?: string | null;
@@ -43,7 +45,10 @@ function str(formData: FormData, key: string): string | null {
  * renamed or moved.", …) and unique_violation for a duplicate sibling.
  * Translate the ones a user can hit; pass anything else through.
  */
-async function friendlyDbError(message: string): Promise<string> {
+async function friendlyDbError(error: { code?: string; message?: string } | string): Promise<string> {
+  // A string is already words for a person (setAssignees hands one back).
+  if (typeof error === "string") return error;
+  const message = error.message ?? "";
   const { t } = await getT();
   const e = t.projects.errors;
   if (/project_folders_sibling_name_key|project_folders_root_name_key/.test(message)) {
@@ -52,7 +57,7 @@ async function friendlyDbError(message: string): Promise<string> {
   if (/own subfolder/.test(message)) return e.moveIntoSelf;
   if (/Categories cannot/.test(message)) return e.categoryLocked;
   if (/cannot contain/.test(message)) return e.slashInName;
-  return message;
+  return dbErrorText("projects", error);
 }
 
 /** The pages that show a folder: itself, its parent (counts) and the root. */
@@ -118,7 +123,7 @@ export async function createProjectFolder(
       .limit(1)
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     const row = data?.[0];
     // RLS filters rather than rejects: a volunteer's insert returns no row.
     if (!row) return refuse(t.projects.errors.notAuthorized);
@@ -147,7 +152,7 @@ export async function renameProjectFolder(
       .select("id, parent_folder_id")
       .returns<{ id: string; parent_folder_id: string | null }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     const row = data?.[0];
     if (!row) return refuse(t.projects.errors.notAuthorized);
 
@@ -192,7 +197,7 @@ export async function updateProjectFolderInfo(
       .select("id, parent_folder_id")
       .returns<{ id: string; parent_folder_id: string | null }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     const row = data?.[0];
     if (!row) return refuse(t.projects.errors.notAuthorized);
 
@@ -221,7 +226,7 @@ export async function setProjectFolderPublic(
       .select("id, parent_folder_id")
       .returns<{ id: string; parent_folder_id: string | null }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     const row = data?.[0];
     if (!row) return refuse(t.projects.errors.notAuthorized);
 
@@ -254,7 +259,7 @@ export async function moveProjectFolder(
       .select("id")
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     if (!data || data.length === 0) return refuse(t.projects.errors.notAuthorized);
 
     const driveWarning = await syncProjectFolderMove(supabase, t, folderId);
@@ -299,7 +304,7 @@ export async function deleteProjectFolder(folderId: string, requestId: string): 
       .select("id")
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     if (!data || data.length === 0) return refuse(t.projects.errors.notAuthorized);
 
     const driveWarning = await deleteProjectDriveFolder(t, folder.drive_folder_id);
@@ -335,7 +340,7 @@ export async function setProjectCoverPhoto(
       .select("id, parent_folder_id")
       .returns<{ id: string; parent_folder_id: string | null }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error.message));
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await friendlyDbError(error));
     const row = data?.[0];
     if (!row) return refuse(t.projects.errors.notAuthorized);
 
@@ -362,7 +367,7 @@ export async function updateProjectPhotoCaption(
       .select("id")
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : error.message);
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await dbErrorText("projects", error));
     if (!data || data.length === 0) return refuse(t.projects.errors.notAuthorized);
 
     revalidatePath(`/projects/${folderId}`);
@@ -389,7 +394,7 @@ export async function deleteProjectPhoto(
 
     const photo = rows?.[0];
     if (selectError || !photo) {
-      return refuse(selectError?.message ?? t.projects.errors.photoNotFound);
+      return refuse((await dbErrorTextOrNull("projects", selectError)) ?? t.projects.errors.photoNotFound);
     }
 
     // cover_attachment_id is `on delete set null` (0034), so a deleted cover
@@ -401,7 +406,7 @@ export async function deleteProjectPhoto(
       .delete()
       .eq("id", attachmentId)
       .select("id");
-    if (deleteError) return refuse(deleteError.message);
+    if (deleteError) return refuse(await dbErrorText("projects", deleteError));
     if (deletedRows?.length !== 1) return refuse(t.common.notAllowedToDeleteFile);
 
     try {

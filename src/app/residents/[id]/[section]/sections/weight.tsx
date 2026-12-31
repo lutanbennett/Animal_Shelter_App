@@ -11,6 +11,7 @@ import type { SectionContext } from "./types";
 import { RecordList } from "./shared";
 import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
 import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderWeightSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
@@ -92,7 +93,7 @@ export async function renderWeightSection(ctx: SectionContext): Promise<React.Re
           />
         </div>
       )}
-      {error && <p className="text-sm text-danger">{error.message}</p>}
+      {error && <p className="text-sm text-danger">{await dbErrorText("residents.id.section.sections.weight", error)}</p>}
       {latest && (
         <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4">
           <div className="grid grid-cols-3 gap-3">

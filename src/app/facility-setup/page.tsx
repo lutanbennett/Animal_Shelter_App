@@ -8,6 +8,7 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { requireRoute } from "@/lib/permissions/require";
 import { loadOccupants } from "@/lib/residents/who-and-where";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The Lifecycle pseudo-zone holds status buckets, not places (the same rule as /enclosures). */
 const SYSTEM_ZONE = "Lifecycle";
@@ -61,7 +62,7 @@ export default async function FacilitySetupPage() {
   const over = all.filter((e) => e.capacity != null && e.residents > e.capacity);
   const mappable = all.filter((e) => e.mapped != null);
   const unmapped = mappable.filter((e) => !e.mapped);
-  const errors = [zonesResult?.error?.message, enclosuresResult?.error?.message, occupants?.error?.message].filter(Boolean);
+  const errors = [await dbErrorTextOrNull("facility-setup", zonesResult?.error), await dbErrorTextOrNull("facility-setup", enclosuresResult?.error), await dbErrorTextOrNull("facility-setup", occupants?.error)].filter(Boolean);
 
   const attention = [
     over.length ? f.overCapacity(over.map((e) => e.name).join(", ")) : "",

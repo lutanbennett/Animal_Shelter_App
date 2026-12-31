@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDaysIso, shelterMidnight } from "@/lib/format";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Reading audit_log for Settings → Recent changes (backlog DB-6, part 2).
@@ -403,7 +404,7 @@ export async function loadPage(supabase: SupabaseClient, f: AuditFilters): Promi
 
   const { data, error } = await q;
   if (error) {
-    return { entries: [], nextBefore: null, residentNames: new Map(), error: error.message };
+    return { entries: [], nextBefore: null, residentNames: new Map(), error: await dbErrorText("audit.recent-changes", error) };
   }
 
   const raw = (data ?? []) as RawRow[];

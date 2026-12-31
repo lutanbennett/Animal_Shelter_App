@@ -8,6 +8,7 @@ import { loadDietOptions } from "@/lib/diets/recipes";
 import { DietForm } from "../DietForm";
 import { canTagNote } from "@/lib/note-tags/can";
 import { loadDietResident } from "../resident";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Reached from the resident's Diet tab or the hub's Diet card. */
 export default async function NewDietPage(props: PageProps<"/diets/new">) {
@@ -73,7 +74,7 @@ export default async function NewDietPage(props: PageProps<"/diets/new">) {
 
       {dietTypes.error && (
         <p className="text-sm text-danger">
-          {t.diets.couldntLoadDietTypes}: {dietTypes.error.message}
+          {t.diets.couldntLoadDietTypes}: {await dbErrorText("diets.new", dietTypes.error)}
         </p>
       )}
 

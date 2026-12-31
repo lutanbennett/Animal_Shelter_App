@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { can, type Permissions } from "@/lib/permissions/can";
 import { isPlatform, type Platform } from "@/lib/memes/platforms";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The reels library's reads (reels, reel_residents, social_shares with owner_type 'reel': 0322). Every query runs as
@@ -113,7 +114,7 @@ export async function loadReels(supabase: SupabaseClient): Promise<{ reels: Reel
     .order("date_taken", { ascending: false })
     .order("created_at", { ascending: false })
     .returns<ReelRow[]>();
-  if (error) return { reels: [], error: error.message };
+  if (error) return { reels: [], error: await dbErrorText("reels.queries", error) };
   return { reels: await attach(supabase, data ?? []), error: null };
 }
 

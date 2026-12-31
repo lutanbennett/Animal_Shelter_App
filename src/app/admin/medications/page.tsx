@@ -12,6 +12,7 @@ import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { MedicationsTable, type MedicationDefinitionRow } from "./MedicationsTable";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Settings → Medications: the medication list as the prescription form's
@@ -66,7 +67,7 @@ export default async function MedicationSettingsPage() {
       <LargerScreenNotice>
         {medicationsResult.error && (
           <p className="text-sm text-danger">
-            {m.couldntLoad}: {medicationsResult.error.message}
+            {m.couldntLoad}: {await dbErrorText("admin.medications", medicationsResult.error)}
           </p>
         )}
 

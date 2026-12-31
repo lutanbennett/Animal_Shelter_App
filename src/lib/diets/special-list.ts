@@ -4,6 +4,7 @@ import { todayIso } from "@/lib/format";
 import { allRowsResult } from "@/lib/bills/export";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
 import { roundsFor, type RoundKey } from "@/lib/rounds/suggest";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -105,7 +106,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
     // The shelter's order of zones and enclosures (Settings), for the groups below.
     loadPlaceOrder(supabase),
   ]);
-  if (error) return { today, round, zones: [], apart: [], noDiet: [], error: error.message };
+  if (error) return { today, round, zones: [], apart: [], noDiet: [], error: await dbErrorText("diets.special-list", error) };
 
   const foodRounds = roundsFor("food");
   const byResident = new Map<string, { row: Row; resident: DietResident }>();
@@ -205,7 +206,7 @@ export async function loadSpecialDiets(supabase: Supabase, round: RoundKey): Pro
         .range(from, to),
     ),
   ]);
-  const noDietError = animalsError?.message ?? runningError?.message ?? null;
+  const noDietError = await dbErrorTextOrNull("diets.special-list", animalsError ?? runningError);
   const fed = new Set((running ?? []).map((r) => r.resident_id));
   const noDiet = (animals ?? [])
     .filter((a) => !fed.has(a.resident_id))

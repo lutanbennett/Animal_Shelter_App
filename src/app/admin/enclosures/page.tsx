@@ -6,6 +6,7 @@ import { EnclosuresTable, type EnclosureRow } from "./EnclosuresTable";
 import { LargerScreenNotice } from "@/components/LargerScreenNotice";
 import { requirePermission } from "@/lib/permissions/require";
 import { inShelterOrder } from "@/lib/enclosures/order";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function EnclosuresPage() {
   const { perms } = await requirePermission("facility.enclosures", "edit");
@@ -40,12 +41,12 @@ export default async function EnclosuresPage() {
       <LargerScreenNotice>
         {enclosuresResult.error && (
           <p className="text-sm text-danger">
-            {t.admin.enclosures.couldntLoadEnclosures}: {enclosuresResult.error.message}
+            {t.admin.enclosures.couldntLoadEnclosures}: {await dbErrorText("admin.enclosures", enclosuresResult.error)}
           </p>
         )}
         {zonesResult.error && (
           <p className="text-sm text-danger">
-            {t.admin.enclosures.couldntLoadZones}: {zonesResult.error.message}
+            {t.admin.enclosures.couldntLoadZones}: {await dbErrorText("admin.enclosures", zonesResult.error)}
           </p>
         )}
 

@@ -24,6 +24,7 @@ import { PromoteOffers } from "./PromoteOffers";
 import { moneyTotals, type MoneyRow } from "@/lib/management/delivery-money";
 import { canUseBills } from "@/lib/bills/access";
 import { FilterTags } from "@/components/FilterTags";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * /deliveries — record a delivery of one medication or food, and see (and
@@ -190,7 +191,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
 
       {loadError && (
         <p className="text-sm text-danger">
-          {d.couldntLoad}: {loadError.message}
+          {d.couldntLoad}: {await dbErrorText("deliveries", loadError)}
         </p>
       )}
 
@@ -209,7 +210,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
         )}
         {receiptsResult.error && (
           <p className="text-sm text-danger">
-            {d.couldntLoad}: {receiptsResult.error.message}
+            {d.couldntLoad}: {await dbErrorText("deliveries", receiptsResult.error)}
           </p>
         )}
         {receipts.length === 0 && !receiptsResult.error ? (

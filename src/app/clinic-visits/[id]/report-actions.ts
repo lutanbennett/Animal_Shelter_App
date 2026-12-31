@@ -8,6 +8,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { createClient } from "@/lib/supabase/server";
 import { getDriveClient } from "@/lib/google/drive";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Removes one page of a visit's doctor's report. Only ever a 'report' row: a bill is never removed from here. */
 export async function removeVisitReport(visitId: string, attachmentId: string, formData: FormData): Promise<ActionResult> {
@@ -33,7 +34,7 @@ export async function removeVisitReport(visitId: string, attachmentId: string, f
 
     // A refused delete under RLS matches no row and raises no error; the count is the proof.
     const { data: deleted, error } = await supabase.from("attachments").delete().eq("id", attachmentId).select("id");
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: await dbErrorText("clinic-visits.id.report-actions", error) };
     if (deleted?.length !== 1) return { ok: false, error: t.common.notAllowedToDeleteFile };
 
     try {

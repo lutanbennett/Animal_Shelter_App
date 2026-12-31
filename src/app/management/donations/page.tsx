@@ -8,6 +8,7 @@ import type { DonationMethod } from "@/lib/donations/donations";
 import { DateInput } from "@/components/DateInput";
 import { queueRange } from "@/lib/financial-year";
 import { RetryReceiptButton } from "./RetryReceiptButton";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type ListRow = {
   id: string;
@@ -103,7 +104,7 @@ export default async function DonationsPage(props: PageProps<"/management/donati
 
       {error ? (
         <p className="text-sm text-danger">
-          {d.couldntLoad}: {error.message}
+          {d.couldntLoad}: {await dbErrorText("management.donations", error)}
         </p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted">{d.none}</p>
@@ -175,7 +176,7 @@ async function NotOnDriveList({ supabase, t, locale, range }: { range: { from: s
         {rows.length >= 500 ? <p className="text-sm text-muted">{d.notOnDriveList.limited}</p> : null}
       </div>
       {error ? (
-        <p className="text-sm text-danger">{d.couldntLoad}: {error.message}</p>
+        <p className="text-sm text-danger">{d.couldntLoad}: {await dbErrorText("management.donations", error)}</p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted">{d.notOnDriveList.none}</p>
       ) : (

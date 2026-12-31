@@ -1,5 +1,6 @@
 import type { createClient } from "@/lib/supabase/server";
 import type { ImmunizationTypeRow } from "./ImmunizationTypesTable";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The list as both its settings page and Medical settings (#mrhub t6) read it. */
 export async function loadImmunizationTypes(supabase: Awaited<ReturnType<typeof createClient>>) {
@@ -20,5 +21,5 @@ export async function loadImmunizationTypes(supabase: Awaited<ReturnType<typeof 
     stock_on_hand: row.stock_on_hand == null ? null : Number(row.stock_on_hand),
   }));
 
-  return { immunizationTypes, error: error?.message ?? null };
+  return { immunizationTypes, error: await dbErrorTextOrNull("admin.immunization-types.load", error) };
 }

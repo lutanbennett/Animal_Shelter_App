@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import noRawErrorMessage from "./eslint-rules/no-raw-error-message.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -132,6 +133,24 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  {
+    // #crshd t6 (CR-07): no raw database error text reaches a person.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/**/*.test.{ts,tsx}",
+      // Not database text, or a diagnostics page whose job is the detail: the Admin status checks, Google and
+      // Cloudflare API errors, and cron results no person is shown.
+      "src/app/admin/status/checks.ts",
+      "src/lib/status/**",
+      "src/lib/google/**",
+      "src/lib/clinics/calendar-sync.ts",
+      "src/lib/platform/worker-domains.ts",
+      "src/lib/drive-links/run.ts",
+      "src/lib/animal-reports/photo-retention.ts",
+    ],
+    plugins: { local: { rules: { "no-raw-error-message": noRawErrorMessage } } },
+    rules: { "local/no-raw-error-message": "error" },
   },
   {
     // Plain .mjs is outside TypeScript, so nothing else notices a name that

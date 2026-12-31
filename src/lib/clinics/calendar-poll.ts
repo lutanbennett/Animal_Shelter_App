@@ -11,6 +11,7 @@ import type { CalendarCreds } from "@/lib/google/shelter-calendar-decide";
 import { importNewEvent } from "./calendar-import";
 import { alertDeadSignIn, alertRecovered } from "./calendar-dead-alert";
 import { isDeadSignIn } from "./calendar-dead-words";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The calendar's half of the two-way sync: the Worker's 15-minute cron asks Google only for what
@@ -174,7 +175,7 @@ async function apply(event: GEvent, shelterId: string, creds: CalendarCreds, ori
   if (error) {
     // e.g. 0107: a visit with prescriptions linked cannot move past today.
     result.clashes += 1;
-    await db.from("clinic_visits").update({ calendar_error: `Moved in Google Calendar but not applied: ${error.message}`.slice(0, 500) }).eq("id", visit.id);
+    await db.from("clinic_visits").update({ calendar_error: `Moved in Google Calendar but not applied: ${await dbErrorText("clinics.calendar-poll", error)}`.slice(0, 500) }).eq("id", visit.id);
     return;
   }
   result.moved += 1;

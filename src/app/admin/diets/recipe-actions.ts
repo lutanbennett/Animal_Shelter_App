@@ -9,6 +9,7 @@ import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // Settings → Diets, the recipe half (0239): a diet is a recipe of ingredients
 // (diet_types). Ingredients, stock and prices stay in ./actions.ts and
@@ -86,7 +87,7 @@ export async function createRecipe(_state: RecipeFormState, formData: FormData):
       })
       .select("id")
       .single<{ id: string }>();
-    if (error) return refuse(error.code === "23505" ? e.nameTaken : error.message);
+    if (error) return refuse(error.code === "23505" ? e.nameTaken : await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true, success: t.admin.diets.recipes.created(name), id: data.id };
   });
@@ -109,7 +110,7 @@ export async function updateRecipe(id: string, fields: RecipeFields, requestId: 
       .from("diets")
       .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), notes: optional(fields.notes) })
       .eq("id", id);
-    if (error) return refuse(error.code === "23505" ? e.nameTaken : error.message);
+    if (error) return refuse(error.code === "23505" ? e.nameTaken : await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true };
   });
@@ -127,9 +128,9 @@ export async function setStandardRecipe(id: string, requestId: string): Promise<
     const refused = await refusal();
     if (refused) return refused;
     const cleared = await supabase.from("diets").update({ is_standard: false }).eq("is_standard", true);
-    if (cleared.error) return refuse(cleared.error.message);
+    if (cleared.error) return refuse(await dbErrorText("admin.diets.recipe-actions", cleared.error));
     const { error } = await supabase.from("diets").update({ is_standard: true }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true };
   });
@@ -142,10 +143,10 @@ export async function deleteRecipe(id: string, requestId: string): Promise<Actio
     const refused = await refusal();
     if (refused) return refused;
     const { count, error: countError } = await residentRecordCount(supabase, id);
-    if (countError) return refuse(countError.message);
+    if (countError) return refuse(await dbErrorText("admin.diets.recipe-actions", countError));
     if (count > 0) return refuse(t.admin.diets.recipes.errors.inUse(count));
     const { error } = await supabase.from("diets").delete().eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true };
   });
@@ -172,7 +173,7 @@ export async function saveRecipeLine(dietId: string, fields: RecipeLineFields, r
       },
       { onConflict: "diet_id,diet_type_id" },
     );
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true };
   });
@@ -193,7 +194,7 @@ export async function saveServings(dietId: string, fields: ServingsFields, reque
       .from("diets")
       .update({ servings_small: small, servings_medium: medium, servings_large: large })
       .eq("id", dietId);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true };
   });
@@ -209,7 +210,7 @@ export async function removeRecipeLine(dietId: string, ingredientId: string, req
       .from("diet_ingredients")
       .select("diet_type_id", { count: "exact", head: true })
       .eq("diet_id", dietId);
-    if (lines.error) return refuse(lines.error.message);
+    if (lines.error) return refuse(await dbErrorText("admin.diets.recipe-actions", lines.error));
     if ((lines.count ?? 0) <= 1) {
       const { count } = await residentRecordCount(supabase, dietId);
       if (count > 0) return refuse(t.admin.diets.recipes.errors.lastLineInUse);
@@ -219,7 +220,7 @@ export async function removeRecipeLine(dietId: string, ingredientId: string, req
       .delete()
       .eq("diet_id", dietId)
       .eq("diet_type_id", ingredientId);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets.recipe-actions", error));
     revalidateRecipePages();
     return { ok: true };
   });

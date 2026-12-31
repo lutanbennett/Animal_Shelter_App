@@ -10,6 +10,7 @@ import type { SearchableBranch } from "@/lib/suppliers/filter";
 import { loadSupplierKindOptions } from "@/lib/suppliers/kinds";
 import { kindsBySupplier } from "@/lib/bills/account-kinds";
 import { SuppliersTable, type SupplierRow } from "./SuppliersTable";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Management → Suppliers (0338): the businesses the shelter buys from, read from `suppliers`, not `contacts`. Modelled on
@@ -75,7 +76,7 @@ export default async function SuppliersAdminPage(props: PageProps<"/management/s
 
       {suppliersResult.error && (
         <p className="text-sm text-danger">
-          {s.couldntLoad}: {suppliersResult.error.message}
+          {s.couldntLoad}: {await dbErrorText("management.suppliers", suppliersResult.error)}
         </p>
       )}
       {typeof searchParams.added === "string" && searchParams.added && (

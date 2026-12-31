@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { isFutureDate, isIsoDate, placementStartAfter, placementStartDate } from "./dates";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type MoveResidentInput = {
   residentId: string;
@@ -70,9 +71,9 @@ export async function moveResidentToEnclosure(
       .returns<{ current_status: string | null; is_deceased: boolean }[]>(),
   ]);
 
-  if (targetResult.error) return { error: targetResult.error.message };
-  if (currentResult.error) return { error: currentResult.error.message };
-  if (stateResult.error) return { error: stateResult.error.message };
+  if (targetResult.error) return { error: await dbErrorText("placements.move", targetResult.error) };
+  if (currentResult.error) return { error: await dbErrorText("placements.move", currentResult.error) };
+  if (stateResult.error) return { error: await dbErrorText("placements.move", stateResult.error) };
 
   const target = targetResult.data?.[0];
   if (!target) return { error: errors.enclosureNotFound };
@@ -114,7 +115,7 @@ export async function moveResidentToEnclosure(
     })
     .select("id")
     .single<{ id: string }>();
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("placements.move", error) };
 
   return { ok: true, id: data.id };
 }

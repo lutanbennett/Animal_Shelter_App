@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "@/lib/i18n/locales";
 import type { Permissions } from "@/lib/permissions/can";
 import { canOpen, routeFor } from "@/lib/permissions/routes";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Short labels that carry their Thai in a paired `_th` column (0166):
@@ -71,7 +72,7 @@ export async function loadLabelTranslations(
   supabase: SupabaseClient,
 ): Promise<{ rows: LabelRow[]; error: string | null }> {
   const { data, error } = await supabase.rpc("label_translations");
-  return { rows: ((data ?? null) as LabelRow[] | null) ?? [], error: error?.message ?? null };
+  return { rows: ((data ?? null) as LabelRow[] | null) ?? [], error: await dbErrorTextOrNull("translations.labels", error) };
 }
 
 /**

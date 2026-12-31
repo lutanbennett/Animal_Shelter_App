@@ -52,6 +52,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { hideableEntries } from "@/lib/public-pages";
 import { parseSiteTheme } from "@/lib/site/theme";
 import { WEBSITE_FOLDER } from "@/lib/google/drive-folders";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type SiteContentFormState = ActionResult<{ success: string }> | undefined;
 
@@ -104,13 +105,13 @@ export async function setPublicPageHidden(entry: string, hide: boolean, requestI
       .eq("id", true)
       .limit(1)
       .returns<{ hidden_public_pages: string[] }[]>();
-    if (readError) return refuse(readError.message);
+    if (readError) return refuse(await dbErrorText("admin.website", readError));
     const current = data?.[0]?.hidden_public_pages ?? [];
     const next = hide ? [...new Set([...current, entry])] : current.filter((e) => e !== entry);
 
     if (next.length !== current.length) {
       const { data, error } = await supabase.from("site_content").update({ hidden_public_pages: next }).eq("id", true).select("id");
-      if (error) return refuse(error.message);
+      if (error) return refuse(await dbErrorText("admin.website", error));
       if (!data?.length) return refuse(t.admin.website.noRow);
     }
 
@@ -147,7 +148,7 @@ export async function unpublishProject(
       .select("id")
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.published.notFound);
 
     revalidateWebsitePages();
@@ -321,7 +322,7 @@ export async function updateSiteContent(
       })
       .eq("id", true).select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     revalidateWebsitePages();
@@ -345,7 +346,7 @@ export async function createSiteContentRow(
 
     const { error } = await supabase.from("site_content").insert({ id: true });
     // 23505: someone else created it a moment ago. The goal is met, so say saved.
-    if (error && error.code !== "23505") return refuse(error.message);
+    if (error && error.code !== "23505") return refuse(await dbErrorText("admin.website", error));
 
     revalidateWebsitePages();
     return { ok: true, success: t.common.saved };
@@ -413,7 +414,7 @@ export async function updateClinicVisitEstimate(
       })
       .eq("id", true).select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     revalidatePath("/admin/website");
@@ -457,7 +458,7 @@ export async function updateSitePage(
       })
       .eq("slug", slug);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
 
     revalidateWebsitePages();
     revalidatePath("/management/translations");
@@ -516,7 +517,7 @@ export async function setFeaturedResident(
         .eq("id", residentId)
         .limit(1)
         .returns<{ id: string }[]>();
-      if (lookupError) return refuse(lookupError.message);
+      if (lookupError) return refuse(await dbErrorText("admin.website", lookupError));
       if (!visible?.length) return refuse(t.admin.website.featured.notPublic);
     }
 
@@ -533,7 +534,7 @@ export async function setFeaturedResident(
       })
       .eq("id", true).select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     revalidateWebsitePages();
@@ -794,7 +795,7 @@ export async function uploadGalleryPhoto(formData: FormData): Promise<ActionResu
       created_by: user?.id ?? null,
     });
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
 
     revalidateWebsitePages();
     return { ok: true, success: t.admin.website.gallery.photoAdded };
@@ -822,7 +823,7 @@ export async function deleteGalleryPhoto(photoId: string, requestId: string): Pr
       .eq("id", photoId)
       .select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (deletedRows?.length !== 1) return refuse(t.common.notAllowedToDeleteFile);
 
     const driveFileId = photo?.[0]?.drive_file_id;
@@ -937,7 +938,7 @@ export async function updateImpactBaseline(
       .select("key")
       .returns<{ key: string }[]>();
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(i.notFound);
 
     revalidatePath("/admin/website");
@@ -972,7 +973,7 @@ export async function setStatisticShown(
       kind === "live"
         ? await supabase.from("public_stat_switches").update({ show_on_website: shown }).eq("key", key).select("key").returns<{ key: string }[]>()
         : await supabase.from("impact_baselines").update({ show_on_website: shown }).eq("key", key).select("key").returns<{ key: string }[]>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.impact.notFound);
     revalidatePath("/admin/website");
     revalidatePath("/");
@@ -1055,7 +1056,7 @@ export async function saveDonationChannel(
         .eq("way", way)
         .select("id")
         .returns<{ id: string }[]>();
-      if (error) return refuse(error.message);
+      if (error) return refuse(await dbErrorText("admin.website", error));
       if (!data?.length) return refuse(d.errors.notFound);
     } else {
       const { data: last, error: readError } = await supabase
@@ -1064,11 +1065,11 @@ export async function saveDonationChannel(
         .order("sort_order", { ascending: false })
         .limit(1)
         .returns<{ sort_order: number }[]>();
-      if (readError) return refuse(readError.message);
+      if (readError) return refuse(await dbErrorText("admin.website", readError));
       const { error } = await supabase
         .from("donation_channels")
         .insert({ ...row, sort_order: (last?.[0]?.sort_order ?? 0) + 1 });
-      if (error) return refuse(error.message);
+      if (error) return refuse(await dbErrorText("admin.website", error));
       revalidateDonate();
       return { ok: true, success: d.addedNamed(label) };
     }
@@ -1090,7 +1091,7 @@ export async function setDonationChannelShown(id: string, shown: boolean, reques
       .eq("id", id)
       .select("id")
       .returns<{ id: string }[]>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.donate.errors.notFound);
     revalidateDonate();
     return { ok: true };
@@ -1109,7 +1110,7 @@ export async function moveDonationChannel(id: string, direction: "up" | "down", 
       .order("sort_order")
       .order("created_at")
       .returns<{ id: string; sort_order: number }[]>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     const ids = (data ?? []).map((r) => r.id);
     const from = ids.indexOf(id);
     if (from === -1) return refuse(t.admin.website.donate.errors.notFound);
@@ -1121,7 +1122,7 @@ export async function moveDonationChannel(id: string, direction: "up" | "down", 
         .from("donation_channels")
         .update({ sort_order: index + 1 })
         .eq("id", rowId);
-      if (updateError) return refuse(updateError.message);
+      if (updateError) return refuse(await dbErrorText("admin.website", updateError));
     }
     revalidateDonate();
     return { ok: true };
@@ -1140,7 +1141,7 @@ export async function deleteDonationChannel(id: string, requestId: string): Prom
       .limit(1)
       .returns<{ qr_drive_file_id: string | null }[]>();
     const { error } = await supabase.from("donation_channels").delete().eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     const qr = current?.[0]?.qr_drive_file_id;
     if (qr) await trashInDrive(qr);
     revalidateDonate();
@@ -1177,7 +1178,7 @@ export async function uploadDonationQr(formData: FormData): Promise<ActionResult
       .from("donation_channels")
       .update({ qr_drive_file_id: driveFileId })
       .eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (current[0].qr_drive_file_id) await trashInDrive(current[0].qr_drive_file_id);
     revalidateDonate();
     return { ok: true, success: t.admin.website.donate.qrUpdated };
@@ -1196,7 +1197,7 @@ export async function removeDonationQr(id: string, requestId: string): Promise<A
       .limit(1)
       .returns<{ qr_drive_file_id: string | null }[]>();
     const { error } = await supabase.from("donation_channels").update({ qr_drive_file_id: null }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     const qr = current?.[0]?.qr_drive_file_id;
     if (qr) await trashInDrive(qr);
     revalidateDonate();
@@ -1243,7 +1244,7 @@ export async function uploadPagePhoto(page: string, formData: FormData): Promise
       .update({ [column]: driveFileId })
       .eq("id", true).select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     const previousFileId = current?.[0]?.[column];
@@ -1274,7 +1275,7 @@ export async function removePagePhoto(page: string, requestId: string): Promise<
       .update({ [column]: null })
       .eq("id", true).select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     const previousFileId = current?.[0]?.[column];
@@ -1306,7 +1307,7 @@ export async function savePagePhotoAlt(page: string, formData: FormData): Promis
       .from("site_content")
       .update({ [altKey]: clean("alt"), labels: { ...cur?.labels, [altKey]: { ...altRest, ...(altTh ? { th: altTh } : {}) } } })
       .eq("id", true).select("id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.website", error));
     if (!data?.length) return refuse(t.admin.website.noRow);
 
     revalidateWebsitePages();

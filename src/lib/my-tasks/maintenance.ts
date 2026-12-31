@@ -7,6 +7,7 @@ import { loadMaintenanceJobs } from "@/lib/maintenance/queries";
 import { localizedFromRow } from "@/lib/translations/localize";
 import { loadTranslations, translationKey } from "@/lib/translations/queries";
 import type { MyTask, MyTaskSection } from "./types";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Maintenance jobs the reader is on the team of (0063) that aren't
@@ -30,7 +31,7 @@ export async function loadMyMaintenanceTasks(
     .select("maintenance_id")
     .eq("user_id", userId)
     .returns<{ maintenance_id: string }[]>();
-  if (mineError) return { ...section, error: mineError.message };
+  if (mineError) return { ...section, error: await dbErrorText("my-tasks.maintenance", mineError) };
   const ids = (mine ?? []).map((row) => row.maintenance_id);
   if (ids.length === 0) return section;
 

@@ -11,6 +11,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { enteredTotal, resolveEntered, type EnteredLine } from "@/lib/units";
 import { resolveDeliveryLines } from "@/lib/management/delivery-lines";
 import { loadConversions } from "@/lib/units-server";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * `count` is in base units. When the row was typed in another unit, `unit`
@@ -117,7 +118,7 @@ async function saveStocktakeBody(
         .select(kind === "medication" ? "id, unit:dose_unit" : "id, unit")
         .in("id", withLines.map((row) => row.id))
         .returns<{ id: string; unit: string }[]>();
-      if (bases.error) return { error: bases.error.message };
+      if (bases.error) return { error: await dbErrorText("stocktake", bases.error) };
       for (const b of bases.data ?? []) baseUnits[b.id] = b.unit;
     }
     const rows: { id: string; count: number; entered?: EnteredLine[] }[] = [];

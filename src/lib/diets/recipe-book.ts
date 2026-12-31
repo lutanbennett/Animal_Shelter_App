@@ -3,6 +3,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { isCountUnit } from "@/lib/unit-list";
 import { formatAmount, dayAmount, type DietServings } from "@/lib/diets/servings";
 import { groupConversions, CONVERSION_COLUMNS, type ConversionRow, type UnitConversion } from "@/lib/units";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -126,7 +127,7 @@ export async function loadRecipeBook(supabase: Supabase): Promise<RecipeBook> {
         })),
     })),
     recordsByIngredient,
-    error: types.error?.message ?? diets.error?.message ?? lines.error?.message ?? usage.error?.message ?? null,
+    error: await dbErrorTextOrNull("diets.recipe-book", types.error ?? diets.error ?? lines.error ?? usage.error),
   };
 }
 

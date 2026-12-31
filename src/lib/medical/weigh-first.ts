@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/format";
 import type { PickableResident } from "./residents";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -46,7 +47,7 @@ export async function loadWeighFirst(
   // Cast rather than `.returns<>()`: the generated types read a table-returning function as one
   // row, so the array shape is asserted here as it is for `recurring_job_dates`.
   const { data: raw, error } = await supabase.rpc("weigh_first_visits");
-  if (error) return { waiting: [], error: error.message };
+  if (error) return { waiting: [], error: await dbErrorText("medical.weigh-first", error) };
   const visits = ((raw ?? null) as VisitRow[] | null) ?? [];
   if (visits.length === 0) return { waiting: [], error: null };
 
@@ -74,7 +75,7 @@ export async function loadWeighFirst(
     .in("resident_id", [...latest.keys()])
     .gte("date", earliest)
     .returns<{ resident_id: string; date: string }[]>();
-  if (weightError) return { waiting: [], error: weightError.message };
+  if (weightError) return { waiting: [], error: await dbErrorText("medical.weigh-first", weightError) };
 
   const weighedOn = new Map<string, string>();
   for (const w of weights ?? []) {

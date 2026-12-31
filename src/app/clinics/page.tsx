@@ -13,6 +13,7 @@ import {
   type ClinicVisit,
 } from "@/lib/clinics/stats";
 import { ClinicGrid, type ClinicSummary } from "./ClinicGrid";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type VisitRow = ClinicVisit & { clinic_id: string };
 
@@ -76,12 +77,12 @@ export default async function ClinicsPage() {
 
       {clinicsResult.error && (
         <p className="text-sm text-danger">
-          {t.vets.couldntLoadVets}: {clinicsResult.error.message}
+          {t.vets.couldntLoadVets}: {await dbErrorText("clinics", clinicsResult.error)}
         </p>
       )}
       {visitsResult.error && (
         <p className="text-sm text-danger">
-          {t.vets.couldntLoadVisits}: {visitsResult.error.message}
+          {t.vets.couldntLoadVisits}: {await dbErrorText("clinics", visitsResult.error)}
         </p>
       )}
 

@@ -13,6 +13,7 @@ import { loadConversions } from "@/lib/units-server";
 import { moveInCupboardOrder } from "@/lib/management/cupboard-order-server";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -72,7 +73,7 @@ export async function updateDietStockSettings(id: string, fields: DietStockField
       .select("unit")
       .eq("id", id)
       .maybeSingle<{ unit: string }>();
-    if (rowError) return refuse(rowError.message);
+    if (rowError) return refuse(await dbErrorText("management.diets", rowError));
     if (!row) return refuse(t.units.errors.gone);
 
     // The floor may be typed in the purchase unit; it is stored in base
@@ -101,7 +102,7 @@ export async function updateDietStockSettings(id: string, fields: DietStockField
         safety_stock: safety.value,
       })
       .eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.diets", error));
     revalidateDietPages();
     return { ok: true };
   });

@@ -11,6 +11,7 @@ import { type StocktakeItem, type StocktakeKind } from "@/lib/management/stockta
 import { CONVERSION_COLUMNS, groupConversions, type ConversionRow, type EnteredLine } from "@/lib/units";
 import { StocktakeSheet } from "./StocktakeSheet";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type StockRow = {
   id: string;
@@ -120,7 +121,7 @@ export default async function StocktakePage(props: PageProps<"/stocktake">) {
 
       {loadError && (
         <p className="text-sm text-danger">
-          {s.couldntLoad}: {loadError.message}
+          {s.couldntLoad}: {await dbErrorText("stocktake", loadError)}
         </p>
       )}
 

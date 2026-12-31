@@ -12,6 +12,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { checkEditVisit, trimOrNull } from "@/lib/clinics/visit-form";
 import { syncVisitToCalendar } from "@/lib/clinics/calendar-sync";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // PI FAILOVER (D): the one write here goes through runWriteAction(); the redirect is taken AFTER it returns, so a
 // replay of a saved request redirects too instead of leaving an open claim (the wrapper rethrows a redirect).
@@ -90,7 +91,7 @@ export async function updateClinicVisit(
       if (error?.code === "23514" && error.message.includes("prescriptions_visit_not_in_future")) {
         return { ok: false, error: e.prescriptionsBlockFuture };
       }
-      if (error) return { ok: false, error: error.message };
+      if (error) return { ok: false, error: await dbErrorText("clinic-visits.id.edit", error) };
       if (!data || data.length === 0) return { ok: false, error: e.notAuthorized };
 
       {

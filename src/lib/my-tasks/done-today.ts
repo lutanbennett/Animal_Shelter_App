@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { localizedFromRow } from "@/lib/translations/localize";
 import { loadTranslations, translationKey } from "@/lib/translations/queries";
 import type { MyDoneToday } from "./types";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * What the reader marked done or skipped today, for the "Done today" strip
@@ -81,6 +82,6 @@ export async function loadMyDoneToday(
       at: null,
     });
   }
-  const error = recurring.error?.message ?? maintenance.error?.message ?? null;
+  const error = await dbErrorTextOrNull("my-tasks.done-today", recurring.error ?? maintenance.error);
   return { items, error };
 }

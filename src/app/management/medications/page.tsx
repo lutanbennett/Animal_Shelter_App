@@ -17,6 +17,7 @@ import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
 import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { moveMedication } from "./actions";
 import { VaccineStockSection } from "./VaccineStockSection";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Management → Medication stock: what is in the cupboard, what it costs,
@@ -56,7 +57,7 @@ export default async function MedicationStockPage(props: PageProps<"/management/
         </div>
         {error && (
           <p className="text-sm text-danger">
-            {t.management.medications.couldntLoad}: {error.message}
+            {t.management.medications.couldntLoad}: {await dbErrorText("management.medications", error)}
           </p>
         )}
         <CupboardOrder
@@ -148,7 +149,7 @@ export default async function MedicationStockPage(props: PageProps<"/management/
       <div className="flex flex-col gap-8">
         {medicationsResult.error && (
           <p className="text-sm text-danger">
-            {m.couldntLoad}: {medicationsResult.error.message}
+            {m.couldntLoad}: {await dbErrorText("management.medications", medicationsResult.error)}
           </p>
         )}
         {receipts.error && (
@@ -158,7 +159,7 @@ export default async function MedicationStockPage(props: PageProps<"/management/
         )}
         {forecastError && (
           <p className="text-sm text-danger">
-            {m.couldntLoadForecast}: {forecastError.message}
+            {m.couldntLoadForecast}: {await dbErrorText("management.medications", forecastError)}
           </p>
         )}
 

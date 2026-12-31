@@ -17,6 +17,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { byNameInOrder, movedInOrder, renumbered } from "@/lib/enclosures/order";
 import { parseZoneColour } from "@/lib/zones/palette";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 // PI FAILOVER (D), 2026-11-01: all five writes here go through runWriteAction(), so a save the Pi did
 // not clearly answer can be served by the Worker without being applied twice. THE RULE: a sixth write
@@ -58,7 +59,7 @@ export async function createZone(
 
       const { error } = await supabase.from("zones").insert({ name, labels: withLabelValues({}, "name", nameLabels), internal, colour });
 
-      if (error) return refuse(error.message);
+      if (error) return refuse(await dbErrorText("admin.zones", error));
 
       revalidatePath("/admin/zones");
       return { ok: true, success: t.admin.zones.createdZone(name) };
@@ -91,7 +92,7 @@ export async function updateZone(
       .update({ name: name.trim(), labels: withLabelValues(cur?.labels, "name", nameLabels), internal, colour })
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.zones", error));
     // The dot shows wherever a zone is named, not only on this page.
     revalidatePath("/", "layout");
     return { ok: true };
@@ -106,7 +107,7 @@ export async function deleteZone(id: string, requestId: string): Promise<ActionR
 
     const { error } = await supabase.from("zones").delete().eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.zones", error));
     revalidatePath("/admin/zones");
     return { ok: true };
   });
@@ -126,7 +127,7 @@ async function saveZoneOrder(
     ),
   );
   const error = results.find((r) => r.error)?.error;
-  if (error) return refuse(error.message ?? failed);
+  if (error) return refuse((await dbErrorTextOrNull("admin.zones", error)) ?? failed);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -147,7 +148,7 @@ export async function moveZone(id: string, requestId: string, direction: "up" | 
   return runWriteAction("zones.moveZone", write(t), { id: requestId, action: "zones.moveZone", db: supabase }, async () => {
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
     const { data, error } = await loadZoneOrder(supabase);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.zones", error));
     if (!data?.some((zone) => zone.id === id)) return refuse(t.admin.placeOrder.lifecycleRefused);
     const ordered = movedInOrder(data, id, direction);
     if (!ordered) return { ok: true };
@@ -162,7 +163,7 @@ export async function sortZonesByName(requestId: string): Promise<ActionResult> 
   return runWriteAction("zones.sortZonesByName", write(t), { id: requestId, action: "zones.sortZonesByName", db: supabase }, async () => {
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
     const { data, error } = await loadZoneOrder(supabase);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.zones", error));
     return saveZoneOrder(supabase, byNameInOrder(data ?? []), t.common.failedToReorder);
   });
 }

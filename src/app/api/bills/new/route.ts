@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { driveErrorMessage, withDriveErrors } from "@/lib/google/drive-errors";
 import { fileBillPhoto, readBillFile, refuseUnlessAllowed } from "@/lib/bills/upload";
 import { holdableUpload, holdBillUpload, markUploadConnected } from "@/lib/holding/app-holding";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * One photo becomes one new card in the bills inbox: the Bills page's
@@ -30,7 +31,7 @@ async function handlePost(request: Request) {
   const { data, error } = await supabase.from("bills_inbox").insert({ ...(jobId ? { maintenance_id: jobId } : {}), ...(paidByTaker ? { paid_by_taker: true } : {}) }).select("id").limit(1).returns<{ id: string }[]>();
   const card = data?.[0];
   if (error || !card) {
-    return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotStartBill }, { status: 500 });
+    return NextResponse.json({ error: (await dbErrorTextOrNull("api.bills.new", error)) ?? (await getT()).t.uploads.errors.couldNotStartBill }, { status: 500 });
   }
 
   let response: NextResponse;

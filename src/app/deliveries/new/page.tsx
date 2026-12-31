@@ -10,6 +10,7 @@ import { countDaysByItem, type DeliveryKind } from "@/lib/management/stock-recei
 import { CONVERSION_COLUMNS, groupConversions, type ConversionRow } from "@/lib/units";
 import { DeliverySteps } from "../DeliverySteps";
 import { RecordDeliveryForm, type DeliveryFormItem } from "../RecordDeliveryForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type ItemRow = { id: string; name: string; labels: import("@/lib/i18n/labels").Labels | null; unit: string; label_drive_file_id?: string | null };
 
@@ -76,7 +77,7 @@ export default async function NewDeliveryPage(props: PageProps<"/deliveries/new"
       </div>
       {loadError && (
         <p className="text-sm text-danger">
-          {d.couldntLoad}: {loadError.message}
+          {d.couldntLoad}: {await dbErrorText("deliveries.new", loadError)}
         </p>
       )}
       <div className="md:hidden">

@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { toPayees, type Payee } from "@/lib/bills/payer";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * The people a bill form offers under "Who paid" (#whopd t2). bill_payees() still returns everyone (the bills list and Repay people
@@ -14,7 +15,7 @@ export async function loadPayees(supabase: SupabaseClient): Promise<{ payees: Pa
     supabase.from("login_pay_settings").select("user_id, can_pay_for_things").returns<{ user_id: string; can_pay_for_things: boolean }[]>(),
     supabase.from("contacts").select("id, email, can_pay_for_things").returns<{ id: string; email: string | null; can_pay_for_things: boolean }[]>(),
   ]);
-  const error = rpc.error?.message ?? logins.error?.message ?? contacts.error?.message ?? null;
+  const error = await dbErrorTextOrNull("bills.pay-settings", rpc.error ?? logins.error ?? contacts.error);
   const on = new Set<string>();
   for (const l of logins.data ?? []) if (l.can_pay_for_things) on.add(`user:${l.user_id}`);
   const email = new Map<string, string>();

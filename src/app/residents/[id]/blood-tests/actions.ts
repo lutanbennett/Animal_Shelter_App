@@ -7,6 +7,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { createClient } from "@/lib/supabase/server";
 import { getDriveClient } from "@/lib/google/drive";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export type BloodTestActionState = ActionResult;
 
@@ -33,7 +34,7 @@ export async function deleteBloodTestAttachment(
 
     const attachmentRow = attachment?.[0];
     if (selectError || !attachmentRow) {
-      return { ok: false, error: selectError?.message ?? (await getT()).t.uploads.errors.attachmentNotFound };
+      return { ok: false, error: (await dbErrorTextOrNull("residents.id.blood-tests", selectError)) ?? (await getT()).t.uploads.errors.attachmentNotFound };
     }
 
     // Under RLS a refused delete matches no row and raises no error, so the
@@ -46,7 +47,7 @@ export async function deleteBloodTestAttachment(
       .select("id");
 
     if (deleteError) {
-      return { ok: false, error: deleteError.message };
+      return { ok: false, error: await dbErrorText("residents.id.blood-tests", deleteError) };
     }
     if (deletedRows?.length !== 1) {
       return { ok: false, error: t.common.notAllowedToDeleteFile };
@@ -108,7 +109,7 @@ export async function editClosedBloodTestResult(
         .eq("resident_id", residentId)
         .limit(1)
         .returns<{ results: string | null }[]>();
-      if (readError) return { ok: false, error: readError.message };
+      if (readError) return { ok: false, error: await dbErrorText("residents.id.blood-tests", readError) };
       if (!current?.[0]) return { ok: false, error: t.common.notAllowed };
       const before = current[0].results;
 
@@ -119,7 +120,7 @@ export async function editClosedBloodTestResult(
         .eq("resident_id", residentId);
       update = before === null ? update.is("results", null) : update.eq("results", before);
       const { data, error } = await update.select("id");
-      if (error) return { ok: false, error: error.message };
+      if (error) return { ok: false, error: await dbErrorText("residents.id.blood-tests", error) };
       if (!data?.length) return { ok: false, error: t.closedRecordNote.errors.changed };
 
       revalidatePath(`/residents/${residentId}`);

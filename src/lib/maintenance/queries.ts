@@ -2,6 +2,7 @@ import type { Labels } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import type { MaintenanceStatus } from "./status";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export type MaintenancePhase = "before" | "after";
 
@@ -87,7 +88,7 @@ export async function loadMaintenanceJobs(
     .order("created_at", { ascending: false })
     .returns<JobRow[]>();
 
-  if (error) return { jobs: [], error: error.message };
+  if (error) return { jobs: [], error: await dbErrorText("maintenance.queries", error) };
   const rows = data ?? [];
   if (rows.length === 0) return { jobs: [], error: null };
 
@@ -133,7 +134,7 @@ export async function loadMaintenanceJobs(
         .sort((a, b) => a.name.localeCompare(b.name)),
       attachments: byJob.get(row.id) ?? [],
     })),
-    error: filesError?.message ?? null,
+    error: await dbErrorTextOrNull("maintenance.queries", filesError),
   };
 }
 

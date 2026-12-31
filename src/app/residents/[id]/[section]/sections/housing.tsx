@@ -12,6 +12,7 @@ import { RecordList } from "./shared";
 import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
 import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderHousingSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, residentState, isDeceased, t, locale, supabase, contactEmbed, noteTags } = ctx;
@@ -68,7 +69,7 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
         </div>
       )}
       {error && (
-        <p className="text-sm text-danger">{error.message}</p>
+        <p className="text-sm text-danger">{await dbErrorText("residents.id.section.sections.housing", error)}</p>
       )}
       <RecordList
         rows={data ?? []}

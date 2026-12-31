@@ -36,6 +36,7 @@ import {
 } from "@/lib/management/stock-usage";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Management → Stock between counts. Each item's count history (0093) and
@@ -521,17 +522,17 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
       <>
         {historyResult.error && (
           <p className="text-sm text-danger">
-            {u.couldntLoad}: {historyResult.error.message}
+            {u.couldntLoad}: {await dbErrorText("management.stock-usage", historyResult.error)}
           </p>
         )}
         {intervalsResult.error && (
           <p className="text-sm text-danger">
-            {u.couldntLoadDeliveries}: {intervalsResult.error.message}
+            {u.couldntLoadDeliveries}: {await dbErrorText("management.stock-usage", intervalsResult.error)}
           </p>
         )}
         {planError && (
           <p className="text-sm text-danger">
-            {u.couldntLoadPlan}: {planError.message}
+            {u.couldntLoadPlan}: {await dbErrorText("management.stock-usage", planError)}
           </p>
         )}
 

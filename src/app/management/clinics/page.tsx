@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { ClinicsTable, type ClinicRow } from "./ClinicsTable";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function ClinicsAdminPage() {
   const { perms } = await requirePermission("clinics.list", "edit");
@@ -62,12 +63,12 @@ export default async function ClinicsAdminPage() {
       <>
         {clinicsResult.error && (
           <p className="text-sm text-danger">
-            {t.management.vets.couldntLoad}: {clinicsResult.error.message}
+            {t.management.vets.couldntLoad}: {await dbErrorText("management.clinics", clinicsResult.error)}
           </p>
         )}
         {visitsResult.error && (
           <p className="text-sm text-danger">
-            {t.management.vets.couldntLoadVisits}: {visitsResult.error.message}
+            {t.management.vets.couldntLoadVisits}: {await dbErrorText("management.clinics", visitsResult.error)}
           </p>
         )}
 

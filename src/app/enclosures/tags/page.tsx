@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
 import { getTagOrigin } from "@/lib/tags/origin";
 import { TagPress } from "./TagPress";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The Lifecycle pseudo-zone holds status buckets, not kennels, so it gets no tags. */
 const SYSTEM_ZONE = "Lifecycle";
@@ -62,7 +63,7 @@ export default async function KennelTagsPage({ searchParams }: { searchParams: P
       </form>
       {error ? (
         <p className="text-sm text-danger">
-          {t.enclosures.couldntLoadEnclosures}: {error.message}
+          {t.enclosures.couldntLoadEnclosures}: {await dbErrorText("enclosures.tags", error)}
         </p>
       ) : enclosures.length === 0 ? (
         <p className="text-sm">{t.enclosures.tagsNone}</p>

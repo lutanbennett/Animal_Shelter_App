@@ -14,6 +14,7 @@ import {
   parseWindow,
   type DueRow,
 } from "@/lib/management/health-schedule";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Management → Health schedule (#bvsch): blood tests and vaccinations that
@@ -67,7 +68,7 @@ export default async function HealthSchedulePage(props: PageProps<"/management/h
     ? await supabase.from("residents").select("id, intake_date").in("id", ids).returns<{ id: string; intake_date: string | null }[]>()
     : { data: [] as { id: string; intake_date: string | null }[], error: null };
   const intake = new Map((intakeRes.data ?? []).map((r) => [r.id, r.intake_date]));
-  const loadError = bloodRes.error?.message ?? vaccRes.error?.message ?? intakeRes.error?.message ?? null;
+  const loadError = await dbErrorTextOrNull("management.health-schedule", bloodRes.error ?? vaccRes.error ?? intakeRes.error);
 
   const rows: DueRow[] = [
     ...blood.map(

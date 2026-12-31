@@ -8,6 +8,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { CHART_TYPES, GRAINS, SUBJECTS, SUBJECT_KEYS } from "@/lib/explorer/spec";
+import { dbErrorText } from "@/lib/db-error-text";
 
 const refuse = (error: string): ActionRefusal => ({ ok: false, error });
 const write = (t: Dictionary): WriteMessages => ({
@@ -35,7 +36,7 @@ export async function saveView(scope: "personal" | "shelter", name: string, def:
       || !["none", "time", ...SUBJECTS[subject].dimensions].includes(def.dimension) || !ISO.test(def.from) || !ISO.test(def.to)) return refuse(v.invalid);
     const definition = { chartType: def.chartType, subject, dimension: def.dimension, metric: def.metric, time_grain: def.time_grain, filters: [], from: def.from, to: def.to };
     const { error } = await supabase.from("saved_dashboard_views").insert({ scope, name: n, definition });
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.explorer", error));
     refresh();
     return { ok: true };
   });
@@ -50,7 +51,7 @@ export async function renameView(id: string, name: string, requestId: string): P
     const n = name.trim();
     if (!UUID.test(id) || !n || n.length > 120) return refuse(v.nameRequired);
     const { data, error } = await supabase.from("saved_dashboard_views").update({ name: n, updated_at: new Date().toISOString() }).eq("id", id).select("id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.explorer", error));
     if (!data?.length) return refuse(v.notAllowed);
     refresh();
     return { ok: true };
@@ -64,7 +65,7 @@ export async function deleteView(id: string, requestId: string): Promise<ActionR
   return runWriteAction("explorer.deleteView", write(t), { id: requestId, action: "explorer.deleteView", db: supabase }, async () => {
     if (!UUID.test(id)) return refuse(v.notAllowed);
     const { data, error } = await supabase.from("saved_dashboard_views").delete().eq("id", id).select("id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.explorer", error));
     if (!data?.length) return refuse(v.notAllowed);
     refresh();
     return { ok: true };

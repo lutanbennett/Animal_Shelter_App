@@ -13,6 +13,7 @@ import { BillPhotosSection, type BillPhoto } from "@/components/BillPhotosSectio
 import { BillActions } from "./BillActions";
 import { DeclareNoInvoice, UndoNoInvoice } from "./NoInvoice";
 import type { BillInput } from "./actions";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 // One bill's card, drawn by /bills/<id> (#blrow). The list draws plain rows (rows.ts).
 
@@ -99,7 +100,7 @@ export async function loadBillCards({ supabase, perms, t, locale, region }: Load
       .in("owner_id", bills.map((x) => x.id))
       .order("uploaded_at", { ascending: true })
       .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null; purpose: string }[]>();
-    if (error) photoError = error.message;
+    if (error) photoError = await dbErrorText("bills.list.bill-card", error);
     for (const a of data ?? []) {
       // A payment slip (0542) is proof the money left, not the tax receipt: it is listed apart and never counts as a page.
       if (a.purpose === "payment_slip") {
@@ -206,7 +207,7 @@ export async function loadBillCards({ supabase, perms, t, locale, region }: Load
       }),
   });
 
-  const error = form.error ?? readingsResult.error?.message ?? repaidResult.error?.message ?? photoError;
+  const error = await dbErrorTextOrNull("bills.list.bill-card", form.error ?? readingsResult.error ?? repaidResult.error ?? photoError);
   const card = (x: Bill) => (
             <li key={x.id} id={`bill-${x.id}`} className={`flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm ${x.voided_at ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">

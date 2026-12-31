@@ -28,6 +28,7 @@ import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { SHELTER_FRIENDS_FOLDER, WEBSITE_FOLDER } from "@/lib/google/drive-folders";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -169,7 +170,7 @@ export async function updateFriend(
       .select("contact_id, supplier_id")
       .returns<{ contact_id: string | null; supplier_id: string | null }[]>();
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.shelter-friends", error));
     if (!data?.length) return refuse(t.shelterFriends.errors.notFound);
 
     revalidateFriendPages(data[0]);
@@ -242,7 +243,7 @@ export async function addShelterFriend(input: {
         .eq("id", input.contact.id)
         .limit(1)
         .returns<{ id: string; name: string; archived_at: string | null }[]>();
-      if (supplierError) return refuse(supplierError.message);
+      if (supplierError) return refuse(await dbErrorText("management.shelter-friends", supplierError));
       const supplier = suppliers?.[0];
       if (!supplier || isArchived(supplier)) return refuse(e.notOffered);
       const { data: existing, error: existingError } = await supabase
@@ -251,7 +252,7 @@ export async function addShelterFriend(input: {
         .eq("supplier_id", supplier.id)
         .limit(1)
         .returns<{ id: string }[]>();
-      if (existingError) return refuse(existingError.message);
+      if (existingError) return refuse(await dbErrorText("management.shelter-friends", existingError));
       if (existing?.length) return refuse(e.alreadyFriend);
       supplierId = supplier.id;
       name = supplier.name;
@@ -262,7 +263,7 @@ export async function addShelterFriend(input: {
         .eq("id", input.contact.id)
         .limit(1)
         .returns<{ id: string; name: string; type: ContactType; archived_at: string | null }[]>();
-      if (contactError) return refuse(contactError.message);
+      if (contactError) return refuse(await dbErrorText("management.shelter-friends", contactError));
       const contact = contacts?.[0];
       if (!contact || !canBecomeFriend(contact) || isArchived(contact)) return refuse(e.notOffered);
       const { data: existing, error: existingError } = await supabase
@@ -271,7 +272,7 @@ export async function addShelterFriend(input: {
         .eq("contact_id", contact.id)
         .limit(1)
         .returns<{ id: string }[]>();
-      if (existingError) return refuse(existingError.message);
+      if (existingError) return refuse(await dbErrorText("management.shelter-friends", existingError));
       if (existing?.length) return refuse(e.alreadyFriend);
       contactId = contact.id;
       name = contact.name;
@@ -378,7 +379,7 @@ export async function setFriendPublished(
       .select("contact_id, supplier_id")
       .returns<{ contact_id: string | null; supplier_id: string | null }[]>();
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.shelter-friends", error));
     if (!data?.length) return refuse(t.shelterFriends.errors.notFound);
 
     revalidateFriendPages(data[0]);
@@ -403,7 +404,7 @@ export async function moveFriend(id: string, direction: "up" | "down", requestId
       .select("id, sort_order, contacts(name), suppliers(name)")
       .order("sort_order")
       .returns<{ id: string; sort_order: number; contacts: { name: string } | null; suppliers: { name: string } | null }[]>();
-    if (loadError) return refuse(loadError.message);
+    if (loadError) return refuse(await dbErrorText("management.shelter-friends", loadError));
     if (!rows) return { ok: true };
 
     // The order /friends shows: sort_order, then name.
@@ -426,7 +427,7 @@ export async function moveFriend(id: string, direction: "up" | "down", requestId
       ),
     );
     const failed = results.find((r) => r.error);
-    if (failed?.error) return refuse(failed.error.message ?? t.common.failedToReorder);
+    if (failed?.error) return refuse((await dbErrorTextOrNull("management.shelter-friends", failed.error)) ?? t.common.failedToReorder);
 
     revalidateFriendPages();
     return { ok: true };
@@ -504,7 +505,7 @@ export async function uploadFriendLogo(
       .returns<{ logo_drive_file_id: string | null }[]>();
     if (error || saved?.[0]?.logo_drive_file_id !== driveFileId) {
       await trashInDrive(driveFileId);
-      return refuse(error?.message ?? t.shelterFriends.errors.notFound);
+      return refuse((await dbErrorTextOrNull("management.shelter-friends", error)) ?? t.shelterFriends.errors.notFound);
     }
 
     if (current.logo_drive_file_id) await trashInDrive(current.logo_drive_file_id);
@@ -526,7 +527,7 @@ export async function removeFriendLogo(id: string, requestId: string): Promise<A
       .from("shelter_friends")
       .update({ logo_drive_file_id: null, updated_at: new Date().toISOString() })
       .eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.shelter-friends", error));
 
     if (current.logo_drive_file_id) await trashInDrive(current.logo_drive_file_id);
     revalidateFriendPages(current);
@@ -549,7 +550,7 @@ export async function deleteFriend(id: string, requestId: string): Promise<Actio
     if (!current) return refuse(t.shelterFriends.errors.notFound);
 
     const { error } = await supabase.from("shelter_friends").delete().eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.shelter-friends", error));
 
     if (current.logo_drive_file_id) await trashInDrive(current.logo_drive_file_id);
     revalidateFriendPages(current);

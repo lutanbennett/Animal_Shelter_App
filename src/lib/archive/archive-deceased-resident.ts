@@ -1,3 +1,4 @@
+import { driveErrorMessage } from "@/lib/google/drive-errors";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
@@ -6,8 +7,7 @@ import {
   type DriveClient,
   getDriveClient,
   moveResidentFolderToDeceasedArchive,
-  upsertGeneratedFile,
-} from "@/lib/google/drive";
+  upsertGeneratedFile, DriveApiError, DriveNotConnectedError } from "@/lib/google/drive";
 import { loadResidentArchiveRecord } from "./resident-record";
 import { dbRefusal } from "@/lib/db-refusal";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -113,6 +113,7 @@ async function loadProfilePhoto(
         return `data:${type};base64,${toBase64(photo.body)}`;
       }
     } catch (error) {
+      // eslint-disable-next-line local/no-raw-error-message -- goes to console.warn below, never to a person
       reasons.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
@@ -197,7 +198,12 @@ export async function archiveDeceasedResident(
     // redeploy.
     console.error(`archiveDeceasedResident(${residentId}) failed:`, error);
     return {
-      error: error instanceof Error ? error.message : t.residents.deceased.archiveErrors.archiveFailed,
+      error: await archiveFailureText(error, t.residents.deceased.archiveErrors.archiveFailed),
     };
   }
+}
+
+/** Drive's own translated words for a Drive failure; anything else may carry database or library text. */
+async function archiveFailureText(error: unknown, fallback: string): Promise<string> {
+  return error instanceof DriveNotConnectedError || error instanceof DriveApiError ? driveErrorMessage(error, fallback) : fallback;
 }

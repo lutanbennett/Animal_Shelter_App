@@ -4,6 +4,7 @@ import { can, type Permissions } from "@/lib/permissions/can";
 import { isPlatform, type Platform } from "./platforms";
 import { isSourceKind, type SourceKind } from "./sources";
 import { type Labels } from "@/lib/i18n/labels";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The meme library's reads (memes, meme_residents, social_shares with owner_type 'meme': 0223). Every query runs as
@@ -132,7 +133,7 @@ export async function loadMemes(supabase: SupabaseClient): Promise<{ memes: Meme
     .eq("archived", false)
     .order("created_at", { ascending: false })
     .returns<MemeRow[]>();
-  if (error) return { memes: [], error: error.message };
+  if (error) return { memes: [], error: await dbErrorText("memes.queries", error) };
   return { memes: await attach(supabase, data ?? []), error: null };
 }
 

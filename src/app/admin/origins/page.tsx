@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { requirePermission } from "@/lib/permissions/require";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type OriginRow = { id: string; name: string; date: string | null; notes: string | null; archived_at: string | null };
 
@@ -36,7 +37,7 @@ export default async function OriginsPage({ searchParams }: { searchParams: Prom
           </Link>
         </div>
       )}
-      {originsResult.error && <p className="text-sm text-danger">{o.couldntLoad}: {originsResult.error.message}</p>}
+      {originsResult.error && <p className="text-sm text-danger">{o.couldntLoad}: {await dbErrorText("admin.origins", originsResult.error)}</p>}
       {origins.length === 0 && !originsResult.error && <p className="text-sm text-muted">{o.noOrigins}</p>}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {origins.map((origin) => (
