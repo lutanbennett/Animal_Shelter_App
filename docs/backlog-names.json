@@ -405,5 +405,6 @@
   "askwd": "Reword the assistant's prompt",
   "fdrnd": "Round up feeding list amounts",
   "srvdy": "Explain diet servings are per day",
-  "phzon": "Tag unnamed photos by zone"
+  "phzon": "Tag unnamed photos by zone",
+  "phtyp": "Photo type for unnamed photos"
 }
