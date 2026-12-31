@@ -40,6 +40,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
+- [x] `node scripts/gates.mjs` ends with its one `gates:` line and every gate exited 0; closing lines below as the run printed them
 
 ```
 === gates: typecheck exited 0 after 20s
