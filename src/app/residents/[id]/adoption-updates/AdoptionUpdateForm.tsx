@@ -13,7 +13,6 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES, VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
 import { uploadResidentVideo } from "@/lib/uploads/resumable-video";
 import { uploadResidentPhoto } from "@/components/PhotoUploader";
-import { ADOPTION_UPDATE_CHANNELS } from "@/lib/adoption-updates/options";
 import { saveAdoptionUpdate } from "./actions";
 import { useWriteCall } from "@/lib/use-write-form";
 import { textareaClass } from "@/components/textareaClass";
@@ -38,12 +37,6 @@ type PhotoItem = {
 const isVideo = (f: File) => VIDEO_MIME_TYPES.has(f.type);
 /** Over the limit for its kind (photos 15 MB, videos 500 MB), or null. */
 const limitFor = (f: File) => (isVideo(f) ? MAX_VIDEO_BYTES : MAX_UPLOAD_BYTES);
-
-function channelButtonClass(active: boolean) {
-  return `flex-1 rounded px-3 py-2 text-sm font-medium transition ${
-    active ? "bg-primary text-primary-foreground" : "text-muted hover:text-foreground"
-  }`;
-}
 
 /**
  * Add or correct an update from an adopter. Saving writes the update first
@@ -70,7 +63,6 @@ export function AdoptionUpdateForm({
     id: string;
     received_on: string;
     sender_contact_id: string | null;
-    channel: string;
     note: string | null;
     share_publicly: boolean;
     public_story: string | null;
@@ -102,7 +94,6 @@ export function AdoptionUpdateForm({
   const [senderId, setSenderId] = useState(
     update ? (update.sender_contact_id ?? "") : (defaultSenderId ?? ""),
   );
-  const [channel, setChannel] = useState(update?.channel ?? "");
   const [note, setNote] = useState(update?.note ?? "");
   const [noteTags, setNoteTags] = useState<NoteTag[]>(initialNoteTags);
   const [sharePublicly, setSharePublicly] = useState(update?.share_publicly ?? false);
@@ -175,10 +166,6 @@ export function AdoptionUpdateForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!channel) {
-      setError(a.errors.channelRequired);
-      return;
-    }
     if (sharePublicly && !publicStory.trim() && photos.length === 0 && !update) {
       setError(a.errors.storyRequired);
       return;
@@ -192,7 +179,6 @@ export function AdoptionUpdateForm({
           {
             receivedOn,
             senderContactId: senderId || null,
-            channel,
             note: note || null,
             noteTags: canTagNotes ? noteTags : null,
             sharePublicly,
@@ -290,40 +276,12 @@ export function AdoptionUpdateForm({
             )}
             {!senderKnown && <option value={senderId}>{a.form.archivedSender}</option>}
           </select>
-          <p className="text-xs text-muted">{a.form.senderHint}</p>
         </div>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-muted">
-          {a.form.channel} <span className="text-danger">*</span>
-        </legend>
-        <div
-          role="radiogroup"
-          aria-label={a.form.channel}
-          className="flex gap-1 rounded-lg border border-border bg-surface p-1"
-        >
-          {ADOPTION_UPDATE_CHANNELS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={channel === c}
-              onClick={() => setChannel(c)}
-              className={channelButtonClass(channel === c)}
-            >
-              {a.channels[c]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
       <div className="flex flex-col gap-1">
         <label htmlFor="note" className="text-sm font-medium text-muted">
-          {a.form.note}{" "}
-          <span className="rounded-full bg-surface-hover px-2 py-0.5 text-xs font-semibold text-foreground">
-            {a.form.internalOnlyBadge}
-          </span>
+          {a.form.note}
         </label>
         <TagNoteField
           id="note"
@@ -357,7 +315,6 @@ export function AdoptionUpdateForm({
           }}
           className="text-sm text-foreground file:mr-3 file:rounded file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-surface-hover"
         />
-        <p className="text-xs text-muted">{a.form.photosHint}</p>
         {photos.length > 0 && (
           <ul className="flex flex-col gap-2">
             {photos.map((item) => (
@@ -401,31 +358,22 @@ export function AdoptionUpdateForm({
 
       <fieldset
         className={`flex flex-col gap-3 rounded-lg border-2 p-4 ${
-          sharePublicly ? "border-danger bg-danger/5" : "border-border bg-surface"
+          sharePublicly ? "border-success bg-success/5" : "border-border bg-surface"
         }`}
       >
-        <legend className="px-1 text-sm font-semibold text-foreground">{a.form.publish.legend}</legend>
-        <p className="text-sm text-muted">{a.form.publish.intro}</p>
-        <label className="flex items-start gap-3 text-sm font-medium text-foreground">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-foreground md:min-h-0">
           <input
             type="checkbox"
             checked={sharePublicly}
             onChange={(e) => setSharePublicly(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0"
+            className="h-5 w-5 shrink-0 accent-success"
           />
           <span>{a.form.publish.tick}</span>
         </label>
-        {sharePublicly && (
-          <p role="alert" className="rounded border border-danger/40 bg-danger/10 p-3 text-sm font-medium text-danger">
-            {a.form.publish.warning}
-          </p>
-        )}
+        <p className="text-sm text-muted">{a.form.publish.intro}</p>
         <div className="flex flex-col gap-1">
           <label htmlFor="publicStory" className="text-sm font-medium text-muted">
-            {a.form.publish.story}{" "}
-            <span className="rounded-full bg-danger/15 px-2 py-0.5 text-xs font-semibold text-danger">
-              {a.form.publicBadge}
-            </span>
+            {a.form.publish.story}
           </label>
           <textarea
             id="publicStory"
@@ -435,14 +383,10 @@ export function AdoptionUpdateForm({
             placeholder={a.form.publish.storyPlaceholder}
             className={textareaClass}
           />
-          <p className="text-xs text-muted">{a.form.publish.storyHint}</p>
         </div>
         <div className="flex flex-col gap-1 sm:max-w-xs">
           <label htmlFor="publicFirstName" className="text-sm font-medium text-muted">
-            {a.form.publish.firstName}{" "}
-            <span className="rounded-full bg-danger/15 px-2 py-0.5 text-xs font-semibold text-danger">
-              {a.form.publicBadge}
-            </span>
+            {a.form.publish.firstName}
           </label>
           <input
             id="publicFirstName"
@@ -452,7 +396,6 @@ export function AdoptionUpdateForm({
             onChange={(e) => setPublicFirstName(e.target.value.replace(/\s/g, ""))}
             className={inputClass}
           />
-          <p className="text-xs text-muted">{a.form.publish.firstNameHint}</p>
         </div>
         <p className="text-xs text-muted">{a.form.publish.photosNote}</p>
       </fieldset>

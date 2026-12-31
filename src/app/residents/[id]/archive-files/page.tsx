@@ -21,25 +21,30 @@ type Entry = { id: string; name: string; path: string };
 async function listTree(folderId: string): Promise<Entry[]> {
   const drive = getDriveClient();
   const out: Entry[] = [];
-  const queue: { id: string; path: string; depth: number }[] = [{ id: folderId, path: "", depth: 0 }];
-  while (queue.length && out.length < MAX_FILES) {
-    const next = queue.shift()!;
-    const files = await drive.listFiles({
-      q: `'${next.id}' in parents and trashed = false`,
-      fields: "files(id,name,mimeType)",
-      orderBy: "name",
-      pageSize: 200,
-    });
-    for (const f of files) {
-      if (!f.name) continue;
-      if (f.mimeType === FOLDER_MIME) {
-        if (next.depth < 3) queue.push({ id: f.id, path: `${next.path}${f.name}/`, depth: next.depth + 1 });
-      } else {
-        out.push({ id: f.id, name: f.name, path: next.path });
+  let level: { id: string; path: string }[] = [{ id: folderId, path: "" }];
+  // One level at a time, the folders of a level listed together.
+  for (let depth = 0; depth <= 3 && level.length && out.length < MAX_FILES; depth++) {
+    const listings = await Promise.all(
+      level.map((folder) =>
+        drive.listFiles({
+          q: `'${folder.id}' in parents and trashed = false`,
+          fields: "files(id,name,mimeType)",
+          orderBy: "name",
+          pageSize: 200,
+        }),
+      ),
+    );
+    const below: { id: string; path: string }[] = [];
+    listings.forEach((files, i) => {
+      for (const f of files) {
+        if (!f.name) continue;
+        if (f.mimeType === FOLDER_MIME) below.push({ id: f.id, path: `${level[i].path}${f.name}/` });
+        else out.push({ id: f.id, name: f.name, path: level[i].path });
       }
-    }
+    });
+    level = below;
   }
-  return out;
+  return out.slice(0, MAX_FILES);
 }
 
 export default async function ArchiveFilesPage({ params }: { params: Promise<{ id: string }> }) {
@@ -63,17 +68,28 @@ export default async function ArchiveFilesPage({ params }: { params: Promise<{ i
   } catch {
     failed = true;
   }
-  const visible: Entry[] = [];
-  for (const entry of entries) {
-    const { data } = await supabase.rpc("can_see_drive_file", { p_drive_file_id: entry.id });
-    if (data === true) visible.push(entry);
+  // One question for every file (0662), the same tables and policies as can_see_drive_file.
+  const { data: seen, error: seenError } = entries.length
+    ? await supabase.rpc("can_see_drive_files", { p_drive_file_ids: entries.map((e) => e.id) })
+    : { data: [], error: null };
+  if (seenError) failed = true;
+  const allowed = new Set((seen ?? []) as string[]);
+  const visible = entries.filter((e) => allowed.has(e.id));
+
+  // Grouped by the top folder. The files at the root are the record itself.
+  const groupNames: Record<string, string> = b.folderGroups;
+  const groups = new Map<string, Entry[]>();
+  for (const e of visible) {
+    const top = e.path.split("/")[0];
+    const heading = top ? (groupNames[top.toLowerCase()] ?? top) : b.folderGroups.record;
+    groups.set(heading, [...(groups.get(heading) ?? []), e]);
   }
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-6">
       <div>
-        <Link href={`/residents/${resident.id}`} className="text-sm text-muted underline hover:text-primary">
-          {b.folderBack}
+        <Link href={`/residents/${resident.id}`} className="text-sm text-muted hover:text-foreground">
+          ← {b.folderBack}
         </Link>
         <h1 className="text-2xl font-semibold text-foreground">{b.folderTitle(`${resident.name} (${resident.resident_code})`)}</h1>
       </div>
@@ -82,16 +98,27 @@ export default async function ArchiveFilesPage({ params }: { params: Promise<{ i
       ) : visible.length === 0 ? (
         <p className="text-sm text-muted">{b.folderEmpty}</p>
       ) : (
-        <ul className="flex flex-col gap-1 text-sm">
-          {visible.map((f) => (
-            <li key={f.id}>
-              <a href={driveDocumentUrl(f.id)} target="_blank" rel="noopener" className="text-primary underline">
-                {f.path}
-                {f.name}
-              </a>
-            </li>
+        <div className="flex flex-col gap-4">
+          {[...groups].map(([heading, files]) => (
+            <section key={heading}>
+              <h2 className="text-base font-semibold text-foreground">{heading}</h2>
+              <ul className="flex flex-col text-sm">
+                {files.map((f) => (
+                  <li key={f.id}>
+                    <a
+                      href={driveDocumentUrl(f.id)}
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-flex min-h-11 items-center break-all text-primary underline md:min-h-0 md:py-1 md:pointer-coarse:min-h-11"
+                    >
+                      {f.path === "" && f.name === "index.html" ? b.folderIndex : f.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </main>
   );

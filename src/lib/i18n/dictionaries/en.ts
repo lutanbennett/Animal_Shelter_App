@@ -9545,6 +9545,8 @@ const en = {
         folderBack: "Back to the resident",
         folderTitle: (who: string) => `Archive files: ${who}`,
         folderEmpty: "No files are in this archive that you may open.",
+        folderIndex: "Offline copy of the record",
+        folderGroups: { record: "Record summary", medical: "Medical", "blood tests": "Blood tests", procedures: "Procedures", photos: "Photos", "adoption updates": "Adoption updates", "clinic visits": "Clinic visits" },
         folderFailed: "The archive could not be listed just now. Try again in a minute.",
         archivedAt: (date: string) => `Archived to Residents/Deceased/ on ${date}.`,
         archiveIncomplete:
@@ -10998,26 +11000,17 @@ const en = {
   adoptionUpdates: {
     website: {
       heading: "Put this on the website",
-      live: "This update is on the website.",
-      ready: "Everything is done. It shows once the sharing tick below is saved.",
-      left: (n: number) => (n === 1 ? "1 thing left before this is public." : n + " things left before this is public."),
-      done: "Done",
-      todo: "Still to do",
-      photosDone: "No photos are waiting for approval",
-      photosWaiting: (n: number) => (n === 1 ? "1 photo is waiting for approval" : n + " photos are waiting for approval"),
+      live: "On the website",
+      photosWaiting: (n: number) => (n === 1 ? "1 photo" : n + " photos"),
+      waiting: "Waiting for approval",
       approvePhotos: "Approve photos",
-      wordsDone: "The words are approved",
-      wordsWaiting: "The words have not been read yet",
-      wordsPrivate: "The words are kept private",
-      needsApprover: "Waiting for someone who can approve",
-      shared: "Sharing is ticked",
-      notShared: "Not shared yet",
-      sharedHow: "Tick share publicly in the form below, then save",
+      notShared: "Not on the website",
     },
+    status: { live: "On website", waiting: "Waiting for approval", private: "Private" },
     title: "Adoption updates",
     addUpdate: "Add update",
     noneYet: "No news from the adopter yet",
-    latest: (date: string, channel: string) => `Latest ${date} · ${channel}`,
+    latest: (date: string, channel: string | null) => (channel ? `Latest ${date} · ${channel}` : `Latest ${date}`),
     channels: {
       line: "LINE",
       facebook: "Facebook",
@@ -11027,14 +11020,10 @@ const en = {
       website: "Sent through the website",
     },
     /** Under every photo an adopter sent, wherever it is shown. */
-    publishedBadge: "Public on the website",
-    publishedAs: (first: string | null) =>
-      first ? `Shown to the public, signed ${first}:` : "Shown to the public, with no name:",
-    provenance: (sender: string | null, date: string, channel: string) =>
-      `Sent by ${sender ?? "the adopter"} · ${date} · ${channel}`,
+    provenance: (sender: string | null, date: string, channel: string | null) =>
+      [`Sent by ${sender ?? "the adopter"}`, date, channel].filter(Boolean).join(" · "),
     seeUpdate: "See the update",
     sentBy: (name: string) => `Sent by ${name}`,
-    senderUnknown: "Sender not recorded",
     empty: "No updates yet. When the adopter sends news or photos, add it here so it stays on the record.",
     neverAdoptedEmpty: "Updates can be added once this resident has been adopted.",
     notAdoptedNow:
@@ -11042,8 +11031,6 @@ const en = {
     backToUpdates: (name: string) => `← Back to ${name}'s adoption updates`,
     newTitle: (name: string) => `Add an update about ${name}`,
     editTitle: (name: string) => `Update about ${name}`,
-    formSubtitle:
-      "News from the adopter: when it came, who sent it, how, and any photos. Photos are saved to the resident's Adoption updates folder in Drive and always show who sent them.",
     editOrAddPhotos: "Edit / add photos",
     deleteConfirm: (photos: number) =>
       photos === 0
@@ -11060,31 +11047,18 @@ const en = {
       adoptersGroup: "Adopted by",
       otherContactsGroup: "Other contacts",
       archivedSender: "(archived contact)",
-      senderHint: "The adopter is chosen for you. Change it if someone else in the family sent it.",
-      channel: "Came in by",
-      note: "What they said",
-      internalOnlyBadge: "Internal only. Never published.",
-      publicBadge: "Goes on the website",
+      note: "Private note",
       publish: {
-        legend: "Publish to the website",
-        intro:
-          "Only tick this if the adopter has told you that we may show their photo and words to the public. Nothing is published unless you tick it.",
-        tick: "Publish this update's photos, videos and the words below on the public website",
-        warning: "This will be visible to anyone on the internet. Untick and save to take it down.",
-        story: "Words to publish",
+        intro: "Only tick if the adopter has agreed",
+        tick: "Show on website",
+        story: "Words for the website",
         storyPlaceholder: "Mango loves her new garden and sleeps on the sofa every night.",
-        storyHint:
-          "Write or paste only what the adopter agreed to share. Do not copy from \"What they said\" above: that is internal.",
-        firstName: "First name to show (optional)",
-        firstNameHint: "One word, typed by you. Leave empty to show no name. Never a surname.",
-        photosNote:
-          "Any photo or video on this update (except one in the Medical folder) can be shown. Delete a photo or video you do not want shown.",
+        firstName: "First name on website (optional)",
+        photosNote: "All photos on this update will show.",
       },
       notePlaceholder: "Settling in well, sleeps on the sofa, has a new friend next door…",
       photos: "Photos and videos",
       addMorePhotos: "Add more photos and videos",
-      photosHint:
-        "Optional. You can pick photos and videos, several at once; each is tagged with this update. Photos up to 15 MB; videos are MP4 or MOV up to 500 MB.",
       fileTooLarge: "Larger than 15 MB — choose a smaller copy.",
       videoTooLarge: "Larger than 500 MB (about 5 minutes) — trim it or choose a shorter clip.",
       notAccepted: (name: string) =>
@@ -11104,8 +11078,7 @@ const en = {
       neverAdopted: "This resident has never been adopted, so there is no adopter to hear from.",
       dateRequired: "Enter the date the update was received.",
       dateInFuture: "The date received can't be in the future.",
-      channelRequired: "Choose how the update came in.",
-      storyRequired: "Type the words to publish, add a picture, or untick Publish.",
+      storyRequired: "Type the words to publish, add a picture, or untick Show on website.",
       firstNameOneWord: "The first name must be one word of 40 letters or fewer.",
       notFound: "That update no longer exists — it may have been deleted.",
       saveFailed: "Couldn't reach the server, so nothing was saved. Check the connection and try again.",

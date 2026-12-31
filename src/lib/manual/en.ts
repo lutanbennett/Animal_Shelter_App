@@ -664,10 +664,10 @@ const manual: Manual = {
             "Find the resident: on the Residents list search for their name with no zone chip picked, as adopted residents are not in a zone (or tap Adopted).",
             "On the hub, tap Add update on the Adoption updates card.",
             "Date received: the day the news arrived. Sent by: the adopter from their adoption is already chosen — change it if a partner or someone else in the family sent it, or choose Not recorded.",
-            "Came in by: LINE, Facebook, Email or Visit. What they said: the message, in your words or theirs — optional when there are only photos.",
+            "Private note: the message, in your words or theirs — staff only, and optional when there are only photos.",
             "Photos and videos: choose any photos or videos they sent — several at once is fine (photos up to 15 MB; videos MP4 or MOV up to 500 MB). A file the form cannot take stays in the list with the reason, so nothing disappears unseen. Tap Save update. The update is saved first, then each file uploads with a progress bar (a video carries on if the connection drops), and you're taken to the list of updates. The Photos and videos choice only shows for a login that may add resident photos.",
-            "Optional, and only if the adopter has told you we may: in the red-edged Publish to the website box, tick the box, type the words they agreed to share (or leave them out if the picture says it all: an update may be words, a picture or video, or both, but never nothing), and a first name if you like (one word, never a surname). A picture still needs its own approval before it shows. Nothing is published unless you tick it, and What they said is staff only and is never shown.",
-            "Each update lists its date, how it came in, who sent it, the note and its photos. A red Public on the website tag marks the ones that are published. Edit / add photos corrects any of it or adds more photos; Delete removes the update and says how many photos go with it.",
+            "Optional, and only if the adopter has agreed: tick Show on website, type the words for the website (or leave them out if the picture says it all: an update may be words, a picture or video, or both, but never nothing), and a first name if you like (one word, never a surname). A picture still needs its own approval before it shows. Nothing is published unless you tick it, and the private note is never shown.",
+            "Each update shows one label — On website, Waiting for approval or Private — then the date, how it came in and who sent it, the note and its photos. Edit / add photos corrects any of it or adds more photos; Delete removes the update and says how many photos go with it. Marking photos as posted on social media is done from the resident's Photos page.",
           ],
           callouts: [
             {
@@ -676,7 +676,7 @@ const manual: Manual = {
             },
             {
               kind: "tip",
-              text: "A ticked update makes the animal's picture under Happy endings on the public adoption page a link to a page with its photos and words (shown while it is among the recent adoptions), and the same news appears on the animal's own card page once adopted. Any photo or video on the update can show, except one filed under Medical, so delete a photo or video you do not want shown. A video shows with a still picture first and plays only when the visitor presses play, never on its own. To take one down, edit it, untick Publish and save: it leaves those pages at once. A copy of a photo that someone already loaded can stay visible to a person who saved its direct link for up to a day.",
+              text: "A ticked update makes the animal's picture under Happy endings on the public adoption page a link to a page with its photos and words (shown while it is among the recent adoptions), and the same news appears on the animal's own card page once adopted. Any photo or video on the update can show, except one filed under Medical, so delete a photo or video you do not want shown. A video shows with a still picture first and plays only when the visitor presses play, never on its own. To take one down, edit it, untick Show on website and save: it leaves those pages at once. A copy of a photo that someone already loaded can stay visible to a person who saved its direct link for up to a day.",
             },
             {
               kind: "tip",

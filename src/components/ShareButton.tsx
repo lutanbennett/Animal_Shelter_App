@@ -63,7 +63,7 @@ export function ShareButton({
       className={`inline-flex items-center gap-2 ${
         variant === "site"
           ? "h-11 rounded-full border border-site-line-strong/60 px-3.5 text-[15px] font-semibold text-site-ink hover:bg-site-sand"
-          : "rounded border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
+          : "min-h-11 rounded border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-surface-hover md:min-h-0 md:pointer-coarse:min-h-11"
       } ${className}`}
     >
       {copied ? (

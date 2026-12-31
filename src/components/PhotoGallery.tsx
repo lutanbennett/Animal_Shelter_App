@@ -97,7 +97,7 @@ export function provenanceLine(
 ): string | null {
   if (!update) return null;
   const channel =
-    (t.adoptionUpdates.channels as Record<string, string>)[update.channel] ?? update.channel;
+    update.channel && ((t.adoptionUpdates.channels as Record<string, string>)[update.channel] ?? update.channel);
   return t.adoptionUpdates.provenance(
     update.sender?.name ?? null,
     formatDate(update.received_on, locale),
@@ -227,6 +227,7 @@ export function PhotoGallery({
   canMakeMeme = false,
   canManage = false,
   canFileToMedical = false,
+  inUpdate = false,
 }: {
   residentId: string;
   photos: PhotoRow[];
@@ -267,6 +268,8 @@ export function PhotoGallery({
   canManage?: boolean;
   /** May this login file a photo INTO Medical without managing photos? The move action asks photos.medical_add for that one folder (0278). */
   canFileToMedical?: boolean;
+  /** The grid under one adoption update: no posted filter or Select (the Photos page has them) and no caption repeating the update. */
+  inUpdate?: boolean;
 }) {
   const { t, locale } = useI18n();
   const p = t.photos.posted;
@@ -380,7 +383,7 @@ export function PhotoGallery({
   // so a meme's share can never make a photograph read as posted.
   const isPosted = (photo: PhotoRow) => (shares?.[photo.id]?.length ?? 0) > 0;
   const postedCount = shares ? photos.filter(isPosted).length : 0;
-  const showPostedFilter = shares !== undefined;
+  const showPostedFilter = shares !== undefined && !inUpdate;
 
   // The shelter's own photos and the ones adopters sent can be told apart
   // and filtered (0097); the chips only appear once there is something to
@@ -412,7 +415,7 @@ export function PhotoGallery({
   const selectedIds = Array.from(selected).filter((id) => photos.some((ph) => ph.id === id));
 
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1 text-xs font-medium transition ${on ? CHIP_ON : CHIP_OFF}`;
+    `min-h-11 rounded-full border px-3 py-1 text-xs font-medium transition md:min-h-0 md:pointer-coarse:min-h-11 ${on ? CHIP_ON : CHIP_OFF}`;
 
   return (
     <>
@@ -529,7 +532,8 @@ export function PhotoGallery({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {visiblePhotos.map((photo) => {
           const isProfile = photo.drive_file_id === profilePhotoDriveFileId;
-          const provenance = provenanceLine(t, locale, photo.adoption_update);
+          // Inside one update's own gallery the update already says who sent it, how and when.
+          const provenance = inUpdate ? null : provenanceLine(t, locale, photo.adoption_update);
           const platforms = platformsOf(shares?.[photo.id]);
           const isSelected = selecting && selected.has(photo.id);
           return (
@@ -606,7 +610,7 @@ export function PhotoGallery({
                   {provenance}
                 </span>
               ) : (
-                (photo.sub_folder || photo.date_taken) && (
+                !inUpdate && (photo.sub_folder || photo.date_taken) && (
                   <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[10px] text-white">
                     {[photoFolderLabel(t, photo.sub_folder), photo.date_taken && formatDate(photo.date_taken, locale)].filter(Boolean).join(" · ")}
                   </span>

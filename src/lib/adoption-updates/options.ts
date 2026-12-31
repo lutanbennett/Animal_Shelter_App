@@ -29,7 +29,7 @@ export function isAdoptionUpdateChannel(value: unknown): value is AdoptionUpdate
 export type PhotoProvenance = {
   id: string;
   received_on: string;
-  channel: string;
+  channel: string | null;
   sender: { name: string } | null;
 };
 

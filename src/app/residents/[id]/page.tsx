@@ -200,7 +200,7 @@ export default async function ResidentPage(
       .order("received_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(1)
-      .returns<{ id: string; received_on: string; channel: string }[]>(),
+      .returns<{ id: string; received_on: string; channel: string | null }[]>(),
     supabase
       .from("placement_history")
       .select("id", { count: "exact", head: true })

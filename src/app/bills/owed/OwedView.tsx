@@ -184,7 +184,7 @@ function PastRepayment({ item, slips }: { item: Remittance; slips: BillPhoto[] }
           </li>
         ))}
       </ul>
-      {item.undone_at && <span className="text-xs font-medium text-danger">{r.undone(item.undo_reason ?? "")}</span>}
+      {item.undone_at && <span className="text-xs font-medium text-muted">{r.undone(item.undo_reason ?? "")}</span>}
       <BillPhotosSection kind="bill_remittance" ownerId={item.id} photos={[]} canAdd={false} slips={slips} canAddSlip={!item.undone_at} />
       {!item.undone_at && (
         <div className="flex flex-wrap items-end gap-3">
