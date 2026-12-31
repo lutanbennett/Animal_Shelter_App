@@ -4,6 +4,7 @@
 // into the build, so a running server keeps reading the files it was built with.
 // Run with: node --import ./scripts/test-support/register.mjs scripts/build-content.mjs
 import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { writeContent } from "./lib/write-content.mjs";
 
@@ -16,6 +17,25 @@ const dictionaries = {};
 for (const locale of ["en", "th", "lo"]) {
   const { default: words } = await import(`../src/lib/i18n/dictionaries/${locale}.ts`);
   dictionaries[`${locale}.json`] = JSON.stringify(compileDictionary(words));
+}
+
+// The parts of each language that one page is sent on its own (#pgown t6, src/lib/i18n/page-words.ts). A fixed
+// path, outside .content/, because the browser build imports these files by name.
+const { PAGE_WORDS } = await import("../src/lib/i18n/page-words.ts");
+const slices = {};
+for (const [page, sections] of Object.entries(PAGE_WORDS)) {
+  for (const locale of ["en", "th", "lo"]) {
+    const words = JSON.parse(dictionaries[`${locale}.json`]);
+    slices[`${page.slice(1)}.${locale}.json`] = JSON.stringify(Object.fromEntries(sections.map((s) => [s, words[s]])));
+  }
+}
+const sliceDir = path.join(root, ".page-words");
+for (const [name, text] of Object.entries(slices)) {
+  const file = path.join(sliceDir, name);
+  // Only when different: a server starting may not be able to write its own folder.
+  if (existsSync(file) && readFileSync(file, "utf8") === text) continue;
+  mkdirSync(sliceDir, { recursive: true });
+  writeFileSync(file, text);
 }
 
 const { icons } = await import("lucide-react");
