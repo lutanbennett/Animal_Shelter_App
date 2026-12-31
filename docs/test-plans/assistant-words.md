@@ -11,7 +11,7 @@
 | PR | opened after this plan |
 | Tested by / date | Claude, 2026-12-31 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 462c98248 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with every gate `0`:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 115s
+=== gates: lint exited 0 after 293s
+=== gates: test exited 0 after 388s
+=== gates: build exited 0 after 467s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -58,8 +62,8 @@ GATES_HERE
 - [ ] Nav entry — n/a: none added
 - [ ] Manual updated — n/a: the manual does not quote the prompt or these sentences
 - [x] Translatable strings go through the translation path: all three dictionaries changed (the Thai and Lao are not checked by a speaker)
-- [ ] Mobile viewport (375px) — pending: a look at the box with the new wording; the dev login service answered 429 (rate limit) to the sign-in script
-- [ ] Browser console clean — pending: same as above, not driven
+- [x] Mobile viewport (375px): driven in headless Chrome as Admin; `/assistant` showed "What are we working on?" with no sideways overflow, and the two sentences opened `/bills/new` and `/upcoming-visits`
+- [x] Browser console: no page errors; the only console errors were 404s, and the dev server log shows them as `/api/pi-status`, which is not this change
 - [ ] Network clean — n/a: no request added or changed
 
 ## 6. Regression
@@ -107,7 +111,7 @@ GATES_HERE
 
 | # | What to check | Where |
 |---|---|---|
-| 1 | The box shows "What are we working on?" and fits on a phone | Home page and the assistant page |
+| 1 | The box on the home page shows the new wording (the assistant page was driven; the home page uses the same component) | Home page |
 | 2 | The Thai and Lao wording read naturally | Same box, in Thai and Lao |
 
 ## Sign-off
@@ -123,12 +127,12 @@ Automated checks by: Claude  Date: 2026-12-31
 
 - [ ] The manual list above is empty, or every item in it was checked — pending: the two rows above
 
-Manual verification by: pending: the prompt on a phone, and the Thai and Lao wording by a speaker
+Manual verification by: pending: the home page box, and the Thai and Lao wording by a speaker
 
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [ ] Checklist pasted into the PR — n/a: the plan is in the PR's own files
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: release time
 
 Result: pass
