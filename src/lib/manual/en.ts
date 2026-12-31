@@ -2583,7 +2583,7 @@ const manual: Manual = {
             "Bills by supplier (with the card that opens Bills) counts bills, or adds up their printed totals in baht, by month, by supplier, by bill type (the one type its lines share, otherwise Several types) or by whether VAT is printed; press a bar to see the bills behind it, each linking to that bill. Voided and duplicate bills are not counted.",
             "Deliveries (with the Record deliveries card) counts the lines received by month, by supplier, by line type (medication, diet or typed line) or by item; press a bar to see the lines behind it, each linking to the Deliveries page.",
             "Donations (with the Donation receipts card) counts gifts, or adds up the baht given, by month, by channel, by designation or by appeal; press a bar to see the gifts behind it, each linking to its receipt page. Donor names are never shown here.",
-            "With the Share explorer views card a Who sees it choice appears: Only me, or Everyone in the shelter. Anyone in the shelter sees a shelter view in the list, but only a holder of the card can rename or delete it.",
+            "With the Share explorer views card a Who sees it choice appears: Only me, or Shared with the shelter. A shelter view is listed for a login holding the card for what it shows (and for holders of the Share explorer views card), and only a holder of the Share explorer views card can rename or delete it.",
           ],
           callouts: [
             {

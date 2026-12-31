@@ -44,8 +44,7 @@ begin
     for t in select c.relname from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
               join pg_attribute a on a.attrelid = c.oid and a.attname = 'shelter_id' and not a.attisdropped
              where ns.nspname = 'public' and c.relkind in ('r', 'p') and has_table_privilege('authenticated', c.oid, 'select')
-               -- saved_dashboard_views: shelter-wide views answer any signed-in login, role or not (0618). Not this migration's; reported in the PR.
-               and c.relname <> 'saved_dashboard_views' loop
+               loop
       -- platform_content translations carry a null shelter and are readable by any signed-in login (0476): not a shelter's record.
       n := pg_temp.try_as(u_th, 'aal2', format('select count(*) from public.%I where shelter_id is not null', t.relname));
       if n > 0 then raise exception 'FAIL 5: Thai holder reads % rows of % (shelter %)', n, t.relname, shelter; end if;
