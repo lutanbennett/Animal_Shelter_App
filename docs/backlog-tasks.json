@@ -3854,6 +3854,12 @@
    "since": "2026-12-31",
    "blockedBy": "dclck.t2",
    "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death."
+  },
+  {
+   "id": "t4",
+   "text": "Photos and videos of a deceased animal cannot be added, approved, moved or removed since 0577 (19 December), though the screens still offer it; it looks accidental, not a ruling. Confirm on production (read only), then restore the photo exemption in the lock unless Lutan rules otherwise in t2, and prove it on dev. Found by #3016 (docs/deceased-restrictions.md); filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "pgfix": [
