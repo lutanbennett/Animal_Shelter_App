@@ -12,6 +12,8 @@ import { matchEnclosure, matchResident, matchZone } from "../text";
 import type { IntentParser } from "../types";
 
 const WHERE_RE = /(?<![a-z])where(?![a-z])|อยู่ที่ไหน|อยู่ไหน|อยู่กรงไหน/i;
+/** "Where do I report it?" asks for a page, not for an animal's whereabouts: left to the navigator (#gotxt t3). */
+const WHERE_DO_I_RE = /(?<![a-z])where\s+(do|can|should)\s+(i|we)(?![a-z])/i;
 const WHO_RE = /(?<![a-z])who(?:'s)?(?![a-z])|ใคร/i;
 const IN_RE = /(?<![a-z])(in|inside|at)(?![a-z])|อยู่ใน|ใน/i;
 const DUE_RE =
@@ -22,6 +24,7 @@ export const whereIntent: IntentParser = {
   parse(text, ctx) {
     if (!WHERE_RE.test(text)) return null;
     const resident = matchResident(text, ctx.residents);
+    if (!resident.id && !resident.candidates.length && WHERE_DO_I_RE.test(text)) return null;
     return {
       draft: { kind: "where", residentId: resident.id },
       residentCandidates: resident.candidates,
