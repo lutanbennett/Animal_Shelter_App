@@ -3855,5 +3855,25 @@
    "blockedBy": "dclck.t2",
    "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death."
   }
+ ],
+ "pgfix": [
+  {
+   "id": "t1",
+   "text": "Resident page on an upright iPad: put General Information above Medical at full width, so words in the tiles no longer break or get cut off (screenshot 768-admin-en-_residents_ab4efa23…png in .local/page-checks/residents-hub/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t2",
+   "text": "Resident page: make the Share button (phone and iPad) and the Overview / Medical switch (phone) 44 px high (375-admin-en-_residents_143f225c…png in .local/page-checks/residents-hub/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t3",
+   "text": "Top bar on both iPad sizes, every page: make the account menu 44 px high, it is 36 px (768-admin-en-_residents.png in .local/page-checks/residents-hub/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
