@@ -58,4 +58,10 @@ counted as usable.
    7,500 px tall for 14 updates.
 
 ## What Lutan said about the UI
-Not yet asked.
+2026-12-31. Shown to him on: phone / iPad / PC. Asked first what he would change.
+| Point | Raised by | His answer | Added to #pgfix as |
+|---|---|---|---|
+| Unsure what the colours mean; too many words, simplify | Lutan | (his opening point) | |
+| "Public on the website" should not be red, which reads as bad or a warning. List: one status label (green on website, orange waiting, grey private), how it arrived as a grey line | Stream, after his point | Agreed | |
+| Edit page: plain "Show on website" box, "Only tick if the adopter has agreed", green when ticked; red warning and tags gone | Stream | Agreed | |
+| Bills pages are quite red too | Lutan | Noticed there as well; to be confirmed on the list he is shown | |
