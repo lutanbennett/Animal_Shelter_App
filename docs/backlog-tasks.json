@@ -273,6 +273,12 @@
    "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what. || 2026-12-31: t4 and t5 are built and wait for the release after 0.63.1. The two weeks start once that is live and the Director's login has the Assistant card."
   },
   {
+   "id": "t7",
+   "text": "Add a file: show the clinic visit list's dates as dates, not raw timestamps, and give a failed bill save its own message instead of \"was not filed on the visit\" (stagedNotFiled). Found by #2993; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
    "id": "t2",
    "state": "buildable",
    "text": "Phase 2: have a vision model read the uploaded document, once one is chosen and running",
