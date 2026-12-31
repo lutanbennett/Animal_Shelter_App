@@ -36,6 +36,7 @@ async function loadMine(
   userId: string,
   today: string,
   to: string,
+  countOnly = false,
 ): Promise<{ open: OpenOccurrence[]; error: string | null }> {
   const [{ jobs, error }, covered] = await Promise.all([
     loadRecurringJobs(supabase),
@@ -54,7 +55,7 @@ async function loadMine(
     ...jobs.filter((job) => job.assignee_ids.includes(userId)).map((job) => job.id),
     ...(covered.data ?? []).map((row) => row.job_id),
   ]);
-  const result = await loadOpenOccurrences(supabase, describe, jobs, ids, today, to);
+  const result = await loadOpenOccurrences(supabase, describe, jobs, ids, today, to, countOnly);
   return { ...result, open: result.open.filter((o) => o.team.includes(userId)) };
 }
 
@@ -151,6 +152,6 @@ export async function countMyUrgentRecurring(
   userId: string,
   today: string,
 ): Promise<number> {
-  const { open } = await loadMine(supabase, () => "", userId, today, today);
+  const { open } = await loadMine(supabase, () => "", userId, today, today, true);
   return open.length;
 }

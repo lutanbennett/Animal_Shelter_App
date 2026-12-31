@@ -5,7 +5,7 @@ import { HUBS, ROUTES, canOpen, opensAnyIn, routeFor } from "@/lib/permissions/r
 import { todayIso } from "@/lib/format";
 import { countMyUrgentAccessRequests } from "@/lib/my-tasks/access-requests";
 import { countMyUrgentMaintenance } from "@/lib/my-tasks/maintenance";
-import { countMyUrgentRecurring } from "@/lib/my-tasks/recurring";
+import { countUrgentRecurringOnce } from "@/lib/my-tasks/urgent";
 import { showMenuForLogin } from "@/lib/menu/show-menu";
 import { opensAnyInHub } from "@/lib/menu/hub-pages";
 import { loadNavLayout } from "@/lib/menu/nav-layout-load";
@@ -39,7 +39,7 @@ export async function NavPane() {
   const [accessCount, maintenanceCount, recurringCount] = await Promise.all([
     perms.isAdmin ? countMyUrgentAccessRequests() : 0,
     opens("/maintenance") ? countMyUrgentMaintenance(supabase, user.id, today) : 0,
-    countMyUrgentRecurring(supabase, user.id, today),
+    countUrgentRecurringOnce(user.id, today),
   ]);
   const layout = await loadNavLayout(supabase);
   const urgentCount = accessCount + maintenanceCount + recurringCount;
