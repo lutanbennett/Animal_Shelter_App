@@ -19,7 +19,7 @@ test("only a shelter marked as using the environment's account gets it", async (
 });
 test("uploads on the account it was given", async () => {
   const seen = [];
-  const drive = driveOn({ clientId: "c", clientSecret: "s", refreshToken: "own-token" }, async (url, init) => {
+  const drive = driveOn({ clientId: "c", clientSecret: "s", refreshToken: "own-token", ledger: { record: async () => {}, forget: async () => {} } }, async (url, init) => {
     seen.push([String(url), init]);
     return { ok: true, json: async () => (String(url).includes("oauth2") ? { access_token: "T" } : { id: "new" }) };
   });
