@@ -3775,5 +3775,13 @@
    "state": "buildable",
    "since": "2026-12-31"
   }
+ ],
+ "jyorg": [
+  {
+   "id": "t1",
+   "text": "Show the origin story and approved origin media on the journey page, approved items only, with the same proof as #2989",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
