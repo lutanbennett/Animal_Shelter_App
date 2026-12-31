@@ -76,7 +76,7 @@ import { handleCspReport } from "./csp-report.mjs";
 import { handlePiStatus } from "./pi-status.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
 import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
-import { reportWriterRun, reportStage, drainLine } from "./writer-runs.mjs";
+import { reportWriterRun, reportStage, drainLine, stagedSweepLine } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
@@ -590,8 +590,9 @@ async function runStagedOrphanSweep(env, ctx, controller) {
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;
-    log(`staged-orphan-sweep: ${response.status} ${await response.text()}`);
-    return `staged-orphan-sweep: ${response.status}`;
+    const body = await response.text();
+    log(`staged-orphan-sweep: ${response.status} ${body}`);
+    return stagedSweepLine(response.status, body);
   } catch (err) {
     console.error(`staged-orphan-sweep: ${err?.message ?? err}`);
     return `staged-orphan-sweep: failed, ${err?.message ?? err}`;

@@ -26,7 +26,8 @@ export async function POST(request: Request) {
   try {
     const remove = new URL(request.url).searchParams.get("remove") === "1";
     const result = await runStagedSweep(remove);
-    return Response.json(result, { headers: { "cache-control": "no-store" } });
+    // A non-2xx turns the Scheduled jobs tile on System status red; the Worker puts `fault` into the tile's words.
+    return Response.json(result, { status: result.fault ? 424 : 200, headers: { "cache-control": "no-store" } });
   } catch (err) {
     console.error(`staged-orphan-sweep: ${(err as Error)?.message ?? err}`);
     return Response.json({ error: "Run failed." }, { status: 500, headers: { "cache-control": "no-store" } });

@@ -39,6 +39,11 @@ export async function driveRootFolderId(): Promise<string | null> {
   return decideRootFolder(data?.drive_root_folder_id as string | null | undefined, data?.uses_environment_google as boolean | null | undefined, fallback);
 }
 
+/** The same rule for a shelter row already in hand: a cron loop over shelters has no request to read one from. */
+export function driveRootFolderIdOf(row: { drive_root_folder_id: string | null; uses_environment_google: boolean | null }): string | null {
+  return decideRootFolder(row.drive_root_folder_id, row.uses_environment_google, process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID || null);
+}
+
 /**
  * The key (shelters.key) of the shelter being served, or null with no request or no shelter. shelters is a table no
  * login can read (0382), so a signed-in client always got null here; #sccs7 found System status asking it that way.

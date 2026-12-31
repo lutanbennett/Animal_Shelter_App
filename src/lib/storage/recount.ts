@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { decideCredentials, decideRootFolder, type DriveCredentialRow } from "@/lib/google/shelter-drive-decide";
+import { decideCredentials, type DriveCredentialRow } from "@/lib/google/shelter-drive-decide";
+import { driveRootFolderIdOf } from "@/lib/shelter-settings";
 import { subrequestsLeft } from "@/lib/subrequest-budget";
 import { filesUnder, planLedger } from "./recount-plan.mjs";
 
@@ -59,7 +60,7 @@ export async function runStorageRecount(ids?: string[], turn = Math.floor(Date.n
 
 async function countShelter(shelter: ShelterRow): Promise<StorageRecount> {
   const db = createAdminClient({ shelterId: shelter.id });
-  const root = decideRootFolder(shelter.drive_root_folder_id, shelter.uses_environment_google, process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID || null);
+  const root = driveRootFolderIdOf(shelter);
   if (!root) throw new Error(`shelter ${shelter.id} has no Drive folder recorded`);
   const { data: row, error } = await db
     .from("shelter_drive_credentials")

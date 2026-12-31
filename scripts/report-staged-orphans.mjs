@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// READ-ONLY report (#stgor): files in Uploads/<yyyy-mm> that no document_uploads row points at and that are older than the
+// READ-ONLY report (#stgor): files in Temp/Uploads/<yyyy-mm> (UPLOADS_PATH) that no document_uploads row points at and that are older than the
 // minimum age, in the folder and account the APP serves for the named shelter (the database, not the .env copy). It deletes NOTHING and has no flag that does. Prints names, ages and counts.
 //
 //   node scripts/report-staged-orphans.mjs --shelter <key> [--env test|uat|production] [--days 30]
 //
-// Cost per run, for one shelter: 1 (Uploads folder) + 1 (listing months) + one list per month folder (+1 per further 100 files),
+// Cost per run, for one shelter: 2 (Temp, Uploads) + 1 (listing months) + one list per month folder (+1 per further 100 files),
 // + 1 token + 1 database read. It grows with months, not with shelters' files per month, and runs only when somebody asks.
 import { loadEnv } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
 import { driveOn, readOnlyQuery, shelterDriveByKey } from "./lib/shelter-drive.mjs";
-import { classifyStaged, MIN_AGE_DAYS } from "./lib/staged-orphans.mjs";
+import { classifyStaged, findStagedFolder, MIN_AGE_DAYS, STAGED_FOLDER_NAME } from "./lib/staged-orphans.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
@@ -41,9 +41,9 @@ async function main() {
     return out;
   };
   const root = account.root;
-  const [uploads] = await list(`'${root}' in parents and name = 'Uploads' and mimeType = '${FOLDER}' and trashed = false`);
-  if (!uploads) { console.log("No Uploads folder: nothing staged."); return 0; }
-  const months = await list(`'${uploads.id}' in parents and mimeType = '${FOLDER}' and trashed = false`);
+  const uploadsId = await findStagedFolder(list, root);
+  if (!uploadsId) { console.log(`No ${STAGED_FOLDER_NAME} folder under this root: nothing to list.`); return 0; }
+  const months = await list(`'${uploadsId}' in parents and mimeType = '${FOLDER}' and trashed = false`);
   const files = [];
   for (const m of months) for (const f of await list(`'${m.id}' in parents and mimeType != '${FOLDER}' and trashed = false`)) files.push({ ...f, folder: m.name });
 
