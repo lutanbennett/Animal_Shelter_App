@@ -276,7 +276,7 @@
   {
    "id": "t7",
    "text": "Add a file: show the clinic visit list's dates as dates, not raw timestamps, and give a failed bill save its own message instead of \"was not filed on the visit\" (stagedNotFiled). Found by #2993; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
+   "done": "2026-12-31",
    "since": "2026-12-31"
   },
   {
@@ -2401,6 +2401,7 @@
    "text": "Make the loading scripts add to and remove from the storage ledger whenever they add or remove a file, with a check so a new script can't skip it",
    "state": "buildable",
    "since": "2026-12-31",
+   "done": "2026-12-31",
    "detail": "The app already does this in one place (DriveClient in src/lib/google/drive.ts, calling src/lib/storage/file-sizes.ts). The scripts share upload() and trash() in scripts/lib/shelter-drive.mjs, which write nothing to drive_file_sizes. drive-move-to-shelter-account.mjs and drive-move-to-platform-account.mjs upload with their own code. SEEN ON PRODUCTION: the count of 31 December added exactly two files, both uploaded by script on 30 December. Related: trashing a whole folder (maintenance, projects) forgets only the folder's own id, not the files inside."
   },
   {

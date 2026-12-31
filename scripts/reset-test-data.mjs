@@ -55,6 +55,7 @@
 // an --apply would really produce. Re-runnable: a second run finds nothing to do.
 import { loadEnv, parseEnvArg, projectRef as refOf } from "./lib/env.mjs";
 import { bail, runMain } from "./lib/exit.mjs";
+import { ledgerFor } from "./lib/storage-ledger.mjs";
 import { KEEP_TABLES } from "./lib/keep-and-clear.mjs";
 
 async function main() {
@@ -384,6 +385,7 @@ if (DO_DRIVE) {
 
   // Walk the bucket so the dry run can say how much is there, folders and files.
   let files = 0;
+  const fileIds = [];
   let folders = 0;
   const top = [];
   const walk = async (parent, depth) => {
@@ -403,7 +405,10 @@ if (DO_DRIVE) {
         if (f.mimeType === "application/vnd.google-apps.folder") {
           folders++;
           await walk(f.id, depth + 1);
-        } else files++;
+        } else {
+          files++;
+          fileIds.push(f.id);
+        }
       }
       pageToken = page.nextPageToken;
     } while (pageToken);
@@ -425,6 +430,7 @@ if (DO_DRIVE) {
       done++;
       if (done % 10 === 0 || done === top.length) console.log(`  trashed ${done}/${top.length}`);
     }
+    await ledgerFor(env, null).forget(fileIds);
     console.log(`  done — ${files} files are in Drive's bin. Empty the bin in Drive to erase them.`);
   }
 }

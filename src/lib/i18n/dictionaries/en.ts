@@ -10645,6 +10645,9 @@ const en = {
     noVisit: "No open clinic visit for this resident. Book one first.",
     doneReport: "The report was added to the clinic visit.",
     stagedNotFiled: "The file is stored but was not filed on the visit. Try again from the visit's own page.",
+    stagedNotSavedBill: "The bill was not saved. Try the file again, and if it still fails, tell an admin.",
+    stagedNotSavedPhoto: "The photo was not saved. Try the file again, and if it still fails, tell an admin.",
+    stagedNotFiledBlood: "The blood test was saved, but its report file was not attached. Attach the file from the resident's Blood tests tab.",
     attachedFile: (name: string) => `File already attached: ${name}`,
     errors: {
       generic: "That did not work. Please try again.",
