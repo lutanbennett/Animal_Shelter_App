@@ -649,7 +649,23 @@ if (pushSecrets) {
 wrangler(uploadArgs);
 if (sizeKib !== null) record(sizesFile, { env: envName, kib: sizeKib, when: new Date().toISOString().slice(0, 10), version: latestRelease.version });
 
+await fillWordingQueue();
 await announce();
+
+/**
+ * #y1dqu t5: new or changed wording goes into the platform review queue of the database just deployed to. After the upload, and it
+ * never fails the deploy: the site is already out, and `node scripts/fill-platform-wording.mjs --env <name>` runs it again.
+ */
+async function fillWordingQueue() {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
+    const { fillPlatformWording, summary } = await import("./lib/platform-wording.mjs");
+    console.log(`deploy: ${summary(await fillPlatformWording({ url: env.NEXT_PUBLIC_SUPABASE_URL, key }))}`);
+  } catch (err) {
+    console.warn(`deploy: the platform wording queue was NOT filled (${err.message}). Run: node scripts/fill-platform-wording.mjs --env ${envName}`);
+  }
+}
 
 /**
  * Mail the major releases this deploy brought to the site. This script
