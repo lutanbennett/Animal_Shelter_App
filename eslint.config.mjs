@@ -59,7 +59,6 @@ const eslintConfig = defineConfig([
       "src/lib/animal-reports/photo-store.ts",
       "src/lib/animal-reports/photo-retention.ts",
       "src/lib/uploads/staged-sweep.ts",
-      "src/lib/uploads/staged-sweep.ts",
       // #dlnkc: called only from the bearer-guarded cron route /api/drive-links/check.
       "src/lib/drive-links/run.ts",
       // #stpie: called only from the bearer-guarded cron route /api/storage/recount.
