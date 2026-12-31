@@ -2,7 +2,8 @@
 
 import { RangeMark } from "@/components/RangeMark";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { CBC_ANALYTES, rangeFlag, type CbcAnalyte } from "@/lib/medical/cbc";
+import { chartAnalyte } from "@/lib/blood-values/analytes";
+import { PANEL_ANALYTES, rangeFlag, type BloodAnalyte } from "@/lib/medical/cbc";
 
 export type BloodTestValueRow = {
   analyte: string;
@@ -17,8 +18,8 @@ export type BloodTestValueRow = {
 };
 
 const order = (a: string) => {
-  const i = (CBC_ANALYTES as string[]).indexOf(a);
-  return i < 0 ? CBC_ANALYTES.length : i;
+  const i = (PANEL_ANALYTES as string[]).indexOf(chartAnalyte(a));
+  return i < 0 ? PANEL_ANALYTES.length : i;
 };
 
 /** A blood test's saved values, standard lines first, anything outside its printed range marked. */
@@ -37,7 +38,7 @@ export function BloodTestValues({ values }: { values: BloodTestValueRow[] }) {
           (v.range_low !== null || v.range_high !== null ? `${v.range_low ?? ""} – ${v.range_high ?? ""}` : null);
         return (
           <div key={`${v.analyte} ${v.unit ?? ""}`} className="flex flex-wrap items-baseline gap-x-3 border-b border-border py-1">
-            <dt className="min-w-44 text-muted">{names[v.analyte as CbcAnalyte] ?? v.printed_name ?? v.analyte}</dt>
+            <dt className="min-w-44 text-muted">{names[chartAnalyte(v.analyte) as BloodAnalyte] ?? v.printed_name ?? v.analyte}</dt>
             <dd className="flex flex-wrap items-baseline gap-x-3 text-foreground">
               <span className={flag ? "font-semibold text-danger" : ""}>
                 {v.value === null ? v.value_text : `${v.qualifier ?? ""}${v.value}`} {v.unit}

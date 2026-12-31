@@ -3492,46 +3492,6 @@
    "blockedBy": "voice.t5"
   }
  ],
- "cbcch": [
-  {
-   "id": "t1",
-   "text": "Count the CBC reports on the live system and agree the standard list: 56 records counted, 15 values agreed, and every other printed value is saved too (Lutan, 2026-12-28)",
-   "done": "2026-12-28",
-   "detail": "COUNT DONE 2026-12-28 (planner, production): 79 blood tests on 44 animals, 75 with results typed; by type CBC 56, Blood Chemistry Panel 12, UPCR 4, Urinary Analysis 3, Phenobarbital Level 2, Pancreatitis Test 1, Tick Borne Disease Panel 1. The standard list was agreed with Lutan the same day."
-  },
-  {
-   "id": "t2",
-   "text": "Add the database table for the values. It can hold other panels, such as kidney and liver, later",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t3",
-   "text": "Blood test form: boxes for the CBC values, with anything outside the range marked",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t4",
-   "text": "Make the blood work loader save every value on a CBC report, not only the summary or the 15 standard ones",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t5",
-   "text": "On each animal's page: a table with one column per test date, the 15 standard values first and the rest under \"More\", and a chart for any value with its normal range shaded",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t6",
-   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved. (Saved on production 2026-12-31 by the planner after Lutan checked every test: 1,180 values on 50 tests, 315 typed and 865 read from reports; 2 unreadable lines left blank; 5 CBC tests were not in this plan and still have no values.)",
-   "done": "2026-12-31"
-  },
-  {
-   "id": "t7",
-   "text": "Do the same for the chemistry panel, such as kidney and liver",
-   "state": "buildable",
-   "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-31: 50 CBC tests have values. Five CBC tests have none: three have no report attached (#btchk t3) and two have one (tests fa7d7568 and f0bfdbca), so read those two here as well, once #btchk has confirmed whose they are."
-  }
- ],
  "sblog": [
   {
    "id": "t1",
@@ -3765,6 +3725,37 @@
    "state": "buildable",
    "since": "2026-12-31",
    "detail": "The key is assistant.placeholder: src/lib/i18n/dictionaries/en.ts, th.ts and lo-areas/social.ts. src/components/assistant/AssistantInput.tsx uses it for the placeholder and the aria-label. The Thai and Lao say roughly \"What do you want done?\" today, so both need new wording; the new Thai goes to a Thai speaker to check with the other new phrases."
+  }
+ ],
+ "fdrnd": [
+  {
+   "id": "t1",
+   "text": "Round each zone's totals up to the next whole number. Front Zone would read 685 g chicken, 7 cups kibble, 14 eggs, 7 cups rice",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "src/app/operations/feeding-list/page.tsx prints every amount with formatAmount() from src/lib/diets/servings.ts (three decimals). The sums in src/lib/diets/feeding-build.ts stay unrounded. formatAmount also prints the portion factor tag, which must not be rounded up. Allow for floating point, so an exact 7 does not become 8."
+  },
+  {
+   "id": "t2",
+   "text": "For a single dog (\"Plate by dog\" and the special diets page), round up to one decimal place. Use the same for \"By enclosure\" and for any zone total under 1, because those can be only one or two dogs. Grams are always whole numbers",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "The special diets page is src/app/medical/diets/page.tsx, with its own three-decimal number() helper; use one shared helper for both pages. The \"Not in a zone today\" block follows the zone rule. A medium dog on Standard should read 0.2 cup kibble, 0.2 cup rice, 0.4 egg, 19 g chicken a meal."
+  }
+ ],
+ "srvdy": [
+  {
+   "id": "t1",
+   "text": "Beside \"Servings by size\", replace the hint with: \"Enter the total servings for the whole day, not for each meal. For example, one serving at each of two meals is 2. A dog's own portion setting still applies on top.\" Do this in English, Thai and Lao, and correct the user manual if it says a serving is a day's food",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "The hint is servingsHint in src/lib/i18n/dictionaries/en.ts (about line 2846), with its Thai and Lao twins; the screen is src/app/admin/diets/RecipeDetail.tsx. The comment at the top of src/lib/diets/servings.ts says the same old thing. The new Thai goes to a Thai speaker to check with the other new phrases."
+  },
+  {
+   "id": "t2",
+   "text": "Under those boxes, show what each size gets per meal when fed twice a day, so a wrong number is easy to spot. For example: \"Medium: 2 a day, which is 1 at each of 2 meals\"",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ]
 }

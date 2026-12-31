@@ -42,3 +42,11 @@ test("a range that is not a number, or a value with no usable name, is refused",
   assert.equal(read({ "cbc.mcv.value": "70", "cbc.mcv.low": "sixty" }).key, "badRange");
   assert.equal(read({ "extra.0.value": "3" }).key, "extraNeedsName");
 });
+
+test("a chemistry form reads the chemistry boxes, and only those", async () => {
+  const { panelOf, readCbcRows: read } = await import("./cbc.ts");
+  assert.deepEqual([panelOf("CBC (Complete Blood Count)"), panelOf("Blood Chemistry Panel"), panelOf("Thyroid Panel")], ["cbc", "chemistry", null]);
+  const form = { "cbc.alt.value": "40", "cbc.alt.unit": "U/L", "cbc.wbc.value": "9" };
+  const out = read((n) => form[n], "chemistry");
+  assert.deepEqual(out.ok && out.rows.map((r) => [r.analyte, r.value]), [["alt", 40]]);
+});

@@ -241,6 +241,10 @@ const core: Record<string, string> = {
 };
 
 export const coreFns: Record<string, (...a: never[]) => string> = {
+  "bloodTests.cbc.fieldOf": (field: string, line: string) => `${line}: ${field}`,
+  "bloodTests.cbc.errors.badRange": (line: string) => `${line}: ຊ່ວງປົກກະຕິຕ້ອງເປັນຕົວເລກ.`,
+  "bloodTests.cbc.errors.duplicateValue": (line: string) => `${line} ຖືກໃສ່ສອງເທື່ອດ້ວຍຫົວໜ່ວຍດຽວກັນ.`,
+  "bloodTests.cbc.errors.extraNeedsName": () => "ໃສ່ຊື່ໃຫ້ຄ່າທີ່ເພີ່ມ.",
   "common.endRecordConfirm": (subject: string, date: string) => `ສິ້ນສຸດ ${subject} ມື້ນີ້, ${date} ບໍ? ມັນຈະຖືກໝາຍວ່າສິ້ນສຸດໃນມື້ນັ້ນ. ທ່ານປ່ຽນວັນສິ້ນສຸດພາຍຫຼັງໄດ້ໂດຍແກ້ໄຂມັນ.`,
   "common.removeFileConfirm": (file: string) => `ເອົາ ${file} ອອກບໍ? ໄຟລ໌ຈະຖືກລຶບ.`,
   "common.filesWaitingOnRecord": (n: number) => `ມີ ${n} ໄຟລ໌ລໍຖ້າການເຊື່ອມ Google Drive, ແລະ ຈະຂຶ້ນຢູ່ນີ້ເມື່ອເຊື່ອມແລ້ວ.`,

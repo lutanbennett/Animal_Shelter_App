@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
-import { isCbcType } from "@/lib/medical/cbc";
+import { isCbcType, panelOf } from "@/lib/medical/cbc";
 import {
   BloodTestForm,
   type ClinicVisitOption,
@@ -133,6 +133,7 @@ export default async function NewBloodTestPage(
           ...type,
           // Asked of the stored name, not the translated label.
           isCbc: isCbcType(type.name),
+          panel: panelOf(type.name),
           name: labelOr(labels, "name", locale, type.name),
         }))}
         clinicVisits={clinicVisits}

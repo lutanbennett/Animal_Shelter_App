@@ -125,6 +125,8 @@ const RULE_2_ALLOWED = {
  * so this list cannot drift away from the dictionary.
  */
 const ALLOWED = {
+  "bloodTests.cbc.analytes.alt": "A lab abbreviation, printed in Latin letters on Thai reports too",
+  "bloodTests.cbc.analytes.ast": "A lab abbreviation, printed in Latin letters on Thai reports too",
   "bloodTests.cbc.analytes.mcv": "A lab abbreviation, printed in Latin letters on Thai reports too",
   "bloodTests.cbc.analytes.mch": "A lab abbreviation, printed in Latin letters on Thai reports too",
   "bloodTests.cbc.analytes.mchc": "A lab abbreviation, printed in Latin letters on Thai reports too",
