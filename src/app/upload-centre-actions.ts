@@ -12,7 +12,8 @@ import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { can } from "@/lib/permissions/can";
 import { allRows } from "@/lib/bills/export";
 import { readUploadWords } from "@/lib/search/upload-words";
-import { formatDate, todayIso } from "@/lib/format";
+import { todayIso } from "@/lib/format";
+import { visitLabel } from "@/lib/uploads/add-file-words";
 import { visitDate } from "@/lib/clinics/linkable";
 import type { ResidentOption } from "@/components/ResidentPicker";
 import { isDocumentType, offeredTypes, STAGED_TYPES } from "@/lib/uploads/document-types";
@@ -199,7 +200,7 @@ export async function listVisitsForReport(residentId: string): Promise<VisitChoi
     .order("appointment_date", { ascending: false })
     .limit(30)
     .returns<{ id: string; appointment_date: string; reason: string | null; clinic_id: string | null }[]>();
-  return (data ?? []).map((v) => ({ id: v.id, date: visitDate(v), clinicId: v.clinic_id, label: `${formatDate(v.appointment_date, locale)}${v.reason ? " · " + v.reason : ""}` }));
+  return (data ?? []).map((v) => ({ id: v.id, date: visitDate(v), clinicId: v.clinic_id, label: visitLabel(v, locale) }));
 }
 
 /**
