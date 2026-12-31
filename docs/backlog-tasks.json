@@ -3992,5 +3992,38 @@
    "blockedBy": "redus.t2",
    "detail": "Check light and dark themes on phone and PC. A colour never carries the meaning alone: keep the word or icon."
   }
+ ],
+ "nobil": [
+  {
+   "id": "t1",
+   "text": "Once the LINE blood reports are all loaded, list every completed appointment and blood test with no bill, by clinic and month, with the animal and what was done",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Production read only. A bill is on an appointment through bill_lines.clinic_visit_id. Some clinics bill for a whole day or month at once, so look for one bill covering several appointments before calling any of them missing. An appointment made from a blood report may be the same visit as another one a day or two either side."
+  },
+  {
+   "id": "t2",
+   "text": "Look for each missing invoice in what we already hold: the vet charge lists and receipts in Teresa's LINE folder, and the bank slips that match no bill",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "nobil.t1",
+   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap."
+  },
+  {
+   "id": "t3",
+   "text": "Go through what was found with Lutan, load the bills he agrees and attach each to its appointments",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "nobil.t2",
+   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask."
+  },
+  {
+   "id": "t4",
+   "text": "Ask each clinic for a copy of the invoices still missing, from one list per clinic",
+   "state": "person",
+   "since": "2026-12-31",
+   "blockedBy": "nobil.t3",
+   "detail": "Lutan or the Director asks. Novel has already been sending copies."
+  }
  ]
 }
