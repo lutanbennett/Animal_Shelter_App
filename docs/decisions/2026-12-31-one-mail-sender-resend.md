@@ -25,3 +25,15 @@ limited to 100 a day and 3,000 a month.
 - **Refused or over the limit:** answered above. No counter or early warning yet; that is `#omail` t2.
 - **The Cloudflare send bindings: left in place, unused.** Removing them after a release has proved Resend is `#omail`
   t3, already written. The dictionaries' and facts' word "binding" for release mail now means the key.
+
+## Proof on test, 2026-12-31, and what it showed
+
+- Release notes, a test alert, four trial notices and a supplier order were sent from test.lannacare.org's Worker and
+  read in a real Gmail inbox (quoted in `docs/test-plans/omail-resend.md`).
+- **Each Resend send is one Worker subrequest (the free plan allows 50 a run).** The 15-minute run already uses 42 to
+  45. The 11:15 UTC run, which carried a test alert and a first trial notice together, never reported its stages; most
+  likely it ran out. Nothing was lost: the next run sent the rest. Resend's batch endpoint (one subrequest for many
+  mails) is the fix if it happens again. Not built here.
+- **A release on production is a handful of mails** (product administrators, plus each shelter's admins), far under
+  100 a day. **One change in who receives:** Cloudflare skipped Lanna's own Admin address as unverified on every
+  release; Resend will deliver to it.
