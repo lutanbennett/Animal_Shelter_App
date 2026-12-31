@@ -36,7 +36,7 @@ function place(pages, s) {
 }
 
 /** The score on 2026-12-31. A change that lowers it fails; raise it when a change does better. */
-const FLOOR = { en: 18, th: 12 };
+const FLOOR = { en: 22, th: 18 };
 
 test("the kept sentences: how many go to the right place", async () => {
   const pages = await buildNavCatalogue({ role: { key: "x", name: "x", labels: {}, homePath: null }, roles: ["x"], isAdmin: true, cells: {} });

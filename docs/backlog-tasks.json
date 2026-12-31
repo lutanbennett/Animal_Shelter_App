@@ -3716,23 +3716,6 @@
    "since": "2026-12-31"
   }
  ],
- "snmis": [
-  {
-   "id": "t1",
-   "text": "Fix the five misses without editing the sentences or their expected places, and report the new score beside the fair before figure",
-   "state": "buildable",
-   "since": "2026-12-31"
-  }
- ],
- "askwd": [
-  {
-   "id": "t1",
-   "text": "In the assistant's text box, change \"What should happen?\" to \"What are we working on?\" in English, Thai and Lao. The assistant page and the assistant on the home page use the same box, so both change together",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "The key is assistant.placeholder: src/lib/i18n/dictionaries/en.ts, th.ts and lo-areas/social.ts. src/components/assistant/AssistantInput.tsx uses it for the placeholder and the aria-label. The Thai and Lao say roughly \"What do you want done?\" today, so both need new wording; the new Thai goes to a Thai speaker to check with the other new phrases."
-  }
- ],
  "phzon": [
   {
    "id": "t1",
