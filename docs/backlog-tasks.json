@@ -276,7 +276,7 @@
   {
    "id": "t7",
    "text": "Add a file: show the clinic visit list's dates as dates, not raw timestamps, and give a failed bill save its own message instead of \"was not filed on the visit\" (stagedNotFiled). Found by #2993; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
+   "done": "2026-12-31",
    "since": "2026-12-31"
   },
   {

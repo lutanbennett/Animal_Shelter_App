@@ -124,7 +124,7 @@ export function BloodTestForm({
         });
         if (!res.ok) {
           const json = (await res.json().catch(() => ({}))) as { error?: string };
-          setError(json.error ?? t.uploadCentre.stagedNotFiled);
+          setError(`${t.uploadCentre.stagedNotFiledBlood} ${json.error ?? ""}`.trim());
           return;
         }
       }

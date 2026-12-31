@@ -189,6 +189,7 @@ export type VisitChoice = { id: string; label: string; date: string; clinicId: s
 /** The resident's open clinic visits, for filing a report on one. Read through RLS; asks the same activity the report route asks. */
 export async function listVisitsForReport(residentId: string): Promise<VisitChoice[]> {
   if (!UUID.test(residentId) || !can(await loadPermissions(), "medical.visits", "edit")) return [];
+  const { locale } = await getT();
   const supabase = await createClient();
   const { data } = await supabase
     .from("clinic_visits")
@@ -198,7 +199,7 @@ export async function listVisitsForReport(residentId: string): Promise<VisitChoi
     .order("appointment_date", { ascending: false })
     .limit(30)
     .returns<{ id: string; appointment_date: string; reason: string | null; clinic_id: string | null }[]>();
-  return (data ?? []).map((v) => ({ id: v.id, date: visitDate(v), clinicId: v.clinic_id, label: `${v.appointment_date}${v.reason ? " · " + v.reason : ""}` }));
+  return (data ?? []).map((v) => ({ id: v.id, date: visitDate(v), clinicId: v.clinic_id, label: `${formatDate(v.appointment_date, locale)}${v.reason ? " · " + v.reason : ""}` }));
 }
 
 /**

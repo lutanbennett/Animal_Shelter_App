@@ -198,7 +198,10 @@ export function AddFileForm({
       ),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) return fail(f, `${u.stagedNotFiled} ${json.error ?? ""}`.trim());
+    if (!res.ok) {
+      const notSaved = isBill ? u.stagedNotSavedBill : chosen === "clinic_visit_report" ? u.stagedNotFiled : u.stagedNotSavedPhoto;
+      return fail(f, `${notSaved} ${json.error ?? ""}`.trim());
+    }
     return { file: f, ok: true, uploadId: reg.uploadId, message: "", href: isBill ? "/bills" : null };
   }
 
