@@ -41,6 +41,9 @@
 //              or { "id": "<clinic_visits.id>" }
 //              or { "create": { "clinic": "<suppliers.id of a clinic (is_vet)>", "at": "2026-09-29T09:17",
 //                               "reason": "Blood test" } }     at = shelter time
+//     "patient": { "names": ["Mom", "Coffee"], "species": "Canine", "sex": "FS" },
+//                  the patient as PRINTED on the report (file name included for names), copied, never taken from
+//                  the record; leave out what is not printed, {} if none of the three is
 //     "tests":   [ { "type": "CBC (Complete Blood Count)", "results": "…",
 //                    "values": [ { "name": "HCT", "value": "37.2", "unit": "%", "range": "37-55" }, … ] }, … ],
 //                  values = EVERY line the report prints for the panel, each string copied as printed
@@ -81,6 +84,9 @@
 //     (use it, or pass --new-visit if the user said a second visit is right)
 //   - a test type that is not in blood_test_types (create-type, after asking)
 //   - a plan with no "read": a report's words are not thrown away
+//   - a plan with no "patient"
+//   - a name, species or sex in "patient" that does not match the resident (src/lib/blood-values/report-match.ts),
+//     until the person has said it is the right animal: --confirmed name,sex (only what they were asked about)
 //   - a blood test of the same type already on that date for that resident:
 //     that is how a report loaded twice is caught
 //   - on production, a file that is no longer in the inbox (a "path" file has none)
@@ -104,6 +110,7 @@ import { ORDERED_PREFIX, matchBillTests, reportTestsSql } from "./lib/bills-bloo
 import { matchVisit } from "./lib/visit-match.mjs";
 import { fileURLToPath } from "node:url";
 import { toRows } from "../src/lib/blood-values/analytes.ts";
+import { reportMismatches } from "../src/lib/blood-values/report-match.ts";
 
 // The skill's three Drive folders on the BWM account (2026-10-15).
 export const FOLDERS = {
@@ -368,8 +375,11 @@ async function load() {
     fail(`Cannot read the plan: ${e.message}`, 2);
   }
   const problems = [];
-  const { file, resident: code, date, visit, tests, read } = plan ?? {};
+  const { file, resident: code, date, visit, tests, read, patient } = plan ?? {};
   problems.push(...readProblems(read));
+  if (!patient || typeof patient !== "object" || Array.isArray(patient) || (patient.names !== undefined && !Array.isArray(patient.names))) {
+    problems.push('patient is required: { "names": [...], "species", "sex" } as printed on the report; leave out what is not printed.');
+  }
 
   if (file?.path && file?.id) problems.push("give file.id (in the inbox) or file.path (on this PC), not both.");
   if (file?.path && !existsSync(file.path)) problems.push(`there is no file at ${file.path}.`);
@@ -387,7 +397,7 @@ async function load() {
   // The resident
   const configured = scriptShelterId(env, envName);
   const matches = await query(`
-    select r.id, r.resident_code, r.name, r.drive_folder_id, r.shelter_id, s.is_deceased
+    select r.id, r.resident_code, r.name, r.thai_name, r.other_names, r.species, r.sex, r.drive_folder_id, r.shelter_id, s.is_deceased
     from residents r left join resident_current_state s on s.resident_id = r.id
     where r.resident_code = ${q(String(code ?? "").toUpperCase())}${configured ? ` and r.shelter_id = ${q(configured)}` : ""}`);
   // Codes are per shelter, so one can name two animals.
@@ -395,6 +405,18 @@ async function load() {
   const [resident] = matches;
   if (!resident) fail(`There is no resident ${code}.`);
   if (resident.is_deceased) fail(`${resident.name} (${resident.resident_code}) is recorded as deceased, so the database locks their record. Ask the user.`);
+
+  // Is the report about this animal? Asked, never guessed: nothing is written until a person has said yes.
+  const mismatches = reportMismatches(patient, { ...resident, thaiName: resident.thai_name, otherNames: resident.other_names });
+  const confirmed = String(value("--confirmed") ?? "").split(",").map((f) => f.trim()).filter(Boolean);
+  const unconfirmed = mismatches.filter((m) => !confirmed.includes(m.field));
+  if (unconfirmed.length) {
+    const said = unconfirmed.map((m) => `${m.field}: the report says "${m.onReport}", the record says "${m.onRecord}"${m.unrecognised ? " (not a word this check knows)" : ""}`);
+    fail(
+      `Check this is the right animal. ${resident.name} (${resident.resident_code}) does not match the report. ${said.join("; ")}. ` +
+        `Nothing was written. Ask the user; if it is the right animal, run again with --confirmed ${unconfirmed.map((m) => m.field).join(",")}.`,
+    );
+  }
 
   // The visit
   const from = dayBefore(date);
@@ -491,6 +513,9 @@ async function load() {
     ...(resolved.some((r) => /^cbc\b/i.test(r.type.name) && !r.lines.length) ? { warning: "A CBC with no values: list every line the report prints, unless none can be read." } : {}),
     ...(matched.size || unmatchedCandidates ? { billMadeTestsUsed: matched.size, billMadeTestsOfAnotherTypeLeftAlone: unmatchedCandidates } : {}),
     file: file.name,
+    // What was compared with the record, and what the person waved through.
+    patientOnReport: patient,
+    ...(mismatches.length ? { confirmedMismatches: mismatches.map((m) => m.field) } : {}),
   };
 
   // The clinic as saved: the new visit's, or the existing one's.
