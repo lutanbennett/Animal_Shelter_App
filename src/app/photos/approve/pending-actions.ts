@@ -37,10 +37,10 @@ type ResidentRow = { id: string; name: string; resident_code: string; drive_fold
  *
  * THE ORDER, and why. `assign_pending_photo()` is atomic; Drive is not (0218). The function needs the Drive id of
  * every resident's file, and a copy only has an id once it exists, so:
- *   1. a Drive copy for each resident after the first, straight into that resident's Shelter folder;
+ *   1. a Drive copy for each resident after the first, straight into that resident's folder for the photo's type (0679);
  *   2. the database call. If it fails, the copies are trashed and nothing else has changed: the photo is still
  *      waiting, still in Unsorted, still never public;
- *   3. only then the original is moved into the first resident's Shelter folder. If that fails the database is
+ *   3. only then the original is moved into the first resident's folder of that type. If that fails the database is
  *      already right and the file still shows (the proxy follows the id, not the folder); the person is told the
  *      file is left in Unsorted. The reverse order could leave a resident's photo whose file had gone.
  * Nothing in 1 to 3 can make a photo public: the new rows are waiting until `approve` says otherwise, by the
@@ -69,9 +69,9 @@ export async function assignPendingPhoto(
       const [{ data: pendingRows }, { data: residentRows }] = await Promise.all([
         supabase
           .from("pending_photos")
-          .select("id, drive_file_id, file_name, taken_at")
+          .select("id, drive_file_id, file_name, taken_at, photo_type")
           .eq("id", pendingId)
-          .returns<{ id: string; drive_file_id: string; file_name: string | null; taken_at: string }[]>(),
+          .returns<{ id: string; drive_file_id: string; file_name: string | null; taken_at: string; photo_type: PhotoCategory }[]>(),
         supabase
           .from("residents")
           .select("id, name, resident_code, drive_folder_id")
@@ -85,14 +85,14 @@ export async function assignPendingPhoto(
 
       const drive = getDriveClient();
       const takenOn = bangkokDate(pending.taken_at);
-      const fileName = uploadFileName({ type: "Shelter photo", originalName: pending.file_name, date: takenOn });
+      const fileName = uploadFileName({ type: `${pending.photo_type} photo`, originalName: pending.file_name, date: takenOn });
       const folders: { residentId: string; uploadFolderId: string; residentFolderId: string; isNew: boolean }[] = [];
       const copies: string[] = [];
       const assignments: { resident_id: string; drive_file_id: string }[] = [];
       try {
         for (const id of chosen) {
           const resident = byId.get(id)!;
-          const f = await ensureResidentPhotosFolder(drive, resident, "Shelter", takenOn);
+          const f = await ensureResidentPhotosFolder(drive, resident, pending.photo_type, takenOn);
           folders.push({ residentId: id, uploadFolderId: f.uploadFolderId, residentFolderId: f.residentFolderId, isNew: f.isNewResidentFolder });
         }
         for (const [index, f] of folders.entries()) {

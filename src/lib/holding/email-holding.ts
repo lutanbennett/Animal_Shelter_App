@@ -20,8 +20,8 @@ export type HeldRecord =
   | { type: "clinic_visit" | "blood_test" | "procedure" | "bill" | "bill_inbox"; id: string; date: string | null; note: string | null }
   | { type: "maintenance_job"; id: string; date: string | null; note: string | null; phase: "before" | "after" }
   | { type: "resident_photo"; id: string; date: string; note: string | null; folder: string; profile: boolean }
-  /** A photo with no resident (0587): id is its enclosure, or null for "saved for later"; date is the day it was taken. */
-  | { type: "pending_photo"; id: string | null; date: string; note: null };
+  /** A photo with no resident (0587): id is its enclosure, or null; zoneId is the zone when there is no enclosure, folder its type (0679). */
+  | { type: "pending_photo"; id: string | null; zoneId: string | null; folder: string; date: string; note: null };
 type Email = {
   inbox: "bills" | "medical" | "record"; shelterId: string; from: string | null; to: string | null; subject: string | null; uploadedBy?: string; bill?: HeldBill;
   maintenanceId?: string; record?: HeldRecord;
@@ -92,7 +92,8 @@ export async function holdAttachment(db: SupabaseClient, email: Email, item: Hel
         record_owner_id: email.record?.id ?? null,
         record_date: email.record?.date ?? null,
         record_note: email.record?.note ?? null,
-        record_folder: email.record?.type === "resident_photo" ? email.record.folder : null,
+        record_folder: email.record?.type === "resident_photo" || email.record?.type === "pending_photo" ? email.record.folder : null,
+        record_zone_id: email.record?.type === "pending_photo" ? email.record.zoneId : null,
         record_phase: email.record?.type === "maintenance_job" ? email.record.phase : null,
         record_profile: email.record?.type === "resident_photo" ? email.record.profile : false,
         file_name: file.name,

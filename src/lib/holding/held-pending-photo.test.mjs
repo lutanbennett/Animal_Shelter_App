@@ -33,7 +33,7 @@ test("route: every present check comes before the Drive step, and holding is onl
   assert.ok(at("await enclosureNameFor(") < at("await driveRootFolderId()"));
   assert.ok(at("await driveRootFolderId()") < at("holdRecordUpload("));
   assert.match(route, /if \(!holdableUpload\(err\)\) throw err;/);
-  assert.match(route, /type: "pending_photo", id: enclosureId, date: dateTaken, note: null/);
+  assert.match(route, /type: "pending_photo", id: enclosureId, zoneId, folder: photoType, date: dateTaken, note: null/);
   assert.match(route, /held_files\.full" : "held_files\.expired"/);
   assert.match(route, /await markUploadConnected\(\);/);
 });
@@ -45,10 +45,15 @@ const drain = read("./drain-held.ts");
 test("drain: filed once, one pending_photos row under the held row's own id, as the person who took it", () => {
   assert.match(drain, /row\.record_owner_type === "pending_photo"\) return filePendingPhoto/);
   assert.match(drain, /from\("pending_photos"\)\.select\("id"\)\.eq\("id", row\.id\)/, "a second pass meets the row it made");
-  assert.match(drain, /id: row\.id, shelter_id: row\.shelter_id, enclosure_id: target\.enclosureId[\s\S]*uploaded_by: row\.uploaded_by/);
+  assert.match(drain, /id: row\.id, shelter_id: row\.shelter_id, enclosure_id: row\.record_owner_id[\s\S]*uploaded_by: row\.uploaded_by/);
   assert.match(drain, /error\.code !== "23505"/);
   const body = drain.slice(drain.indexOf("async function filePendingPhoto"), drain.indexOf("async function fileBillPhotoHeld"));
   assert.doesNotMatch(body.replace(/\/\*[\s\S]*?\*\//g, ""), /attachments|approved_at|profile_photo/, "never on a resident, never public");
+});
+test("zone and type (0679): kept by the route, the held row and the drain", () => {
+  assert.match(route, /zone_id: zoneId,\n\s*photo_type: photoType,/);
+  assert.match(drain, /zone_id: zone\?\.id \?\? null,\s*photo_type: photoType, media_kind: mimeType\.startsWith\("video\/"\)/);
+  assert.match(read("./email-holding.ts"), /record_zone_id: email\.record\?\.type === "pending_photo"/);
 });
 test("sweep: the timer files record files too", () => {
   assert.match(read("./drain-sweep.ts"), /\.in\("inbox", \["bills", "medical", "record"\]\)/);
