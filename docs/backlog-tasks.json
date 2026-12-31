@@ -3739,5 +3739,30 @@
    "state": "buildable",
    "since": "2026-12-31"
   }
+ ],
+ "phzon": [
+  {
+   "id": "t1",
+   "text": "Let a photo with no animal's name record a zone on its own, and suggest the animals living anywhere in that zone on the day it was taken",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Database step, its own small PR. pending_photos (0218, 0332) has enclosure_id and no zone. Add a nullable zone_id, and have pending_photo_candidates() use the zone when there is no enclosure (placement_history has zone_id). A photo held while Drive is disconnected (0587) keeps its place too. Not an access input: no policy reads it."
+  },
+  {
+   "id": "t2",
+   "text": "On Add photos, after tapping a zone, offer \"Somewhere in this zone\" beside its enclosures. On \"Who's in the photo\", show the zone and the photo's note, and offer that zone's animals to pick from",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "phzon.t1",
+   "detail": "src/app/photos/add/EnclosureChooser.tsx and AddPhotosFlow.tsx, src/app/api/photos/pending/route.ts, src/lib/photos/pending.ts (does not read note today), src/app/photos/approve/PendingQueue.tsx. A zone can hold 30 or more animals, so check the list is still easy to use on a phone. English, Thai, Lao and the manual."
+  },
+  {
+   "id": "t3",
+   "text": "Load Sam's 14 pictures from 5 August as shelter photos with no name, tagged Front Zone. Ask Lutan whether the 34 from 12 August should be tagged Front Zone too",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "phzon.t2",
+   "detail": "Once t1 and t2 are live. Dated from the folder name, reduced by the app's own rule (longest side 2560) and noted as Sam's photos, as the 34 were. Done by a chat on production, not by a stream."
+  }
  ]
 }
