@@ -9286,6 +9286,8 @@ const th: Dictionary = {
         folderBack: "กลับไปที่ข้อมูลสัตว์",
         folderTitle: (who: string) => `ไฟล์ในที่เก็บถาวร: ${who}`,
         folderEmpty: "ไม่มีไฟล์ในที่เก็บถาวรนี้ที่คุณเปิดได้",
+        folderIndex: "สำเนาประวัติแบบออฟไลน์",
+        folderGroups: { record: "สรุปประวัติ", medical: "การแพทย์", "blood tests": "ผลเลือด", procedures: "หัตถการ", photos: "รูปภาพ", "adoption updates": "ข่าวจากผู้รับเลี้ยง", "clinic visits": "การพบสัตวแพทย์" },
         folderFailed: "ไม่สามารถแสดงรายการไฟล์ได้ในขณะนี้ ลองใหม่ในอีกสักครู่",
         archivedAt: (date: string) =>
           `เก็บถาวรไปยัง Residents/Deceased/ เมื่อ ${date}`,

@@ -9544,6 +9544,8 @@ const en = {
         folderBack: "Back to the resident",
         folderTitle: (who: string) => `Archive files: ${who}`,
         folderEmpty: "No files are in this archive that you may open.",
+        folderIndex: "Offline copy of the record",
+        folderGroups: { record: "Record summary", medical: "Medical", "blood tests": "Blood tests", procedures: "Procedures", photos: "Photos", "adoption updates": "Adoption updates", "clinic visits": "Clinic visits" },
         folderFailed: "The archive could not be listed just now. Try again in a minute.",
         archivedAt: (date: string) => `Archived to Residents/Deceased/ on ${date}.`,
         archiveIncomplete:

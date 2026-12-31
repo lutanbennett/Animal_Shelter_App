@@ -155,7 +155,7 @@ const STATUS_BADGE_CLASSES: Record<StatCardTone, string> = {
 };
 
 function tabButtonClass(active: boolean) {
-  return `flex flex-1 items-center justify-center gap-2 rounded px-3 py-2 text-sm font-medium transition ${
+  return `flex min-h-11 flex-1 items-center justify-center gap-2 rounded px-3 py-2 text-sm font-medium transition ${
     active
       ? "bg-primary text-primary-foreground"
       : "text-muted hover:text-foreground"
@@ -663,7 +663,8 @@ export function ResidentHub({
         )}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      {/* One column on an upright iPad: two left too little room, and tile words broke. */}
+      <div className="grid gap-6 lg:grid-cols-2">
         <section
           className={`${tab === "info" ? "flex" : "hidden"} flex-col gap-4 md:flex`}
         >

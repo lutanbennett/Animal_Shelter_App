@@ -415,7 +415,7 @@ export function PhotoGallery({
   const selectedIds = Array.from(selected).filter((id) => photos.some((ph) => ph.id === id));
 
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1 text-xs font-medium transition ${on ? CHIP_ON : CHIP_OFF}`;
+    `min-h-11 rounded-full border px-3 py-1 text-xs font-medium transition md:min-h-0 md:pointer-coarse:min-h-11 ${on ? CHIP_ON : CHIP_OFF}`;
 
   return (
     <>
