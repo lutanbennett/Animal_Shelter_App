@@ -1420,6 +1420,11 @@
         "reason": "SELECT on the new public view public_origin_media (approved photos and videos of an origin, for residents the website already lists; a file id, its kind and upload time only) and EXECUTE on public_drive_files(text[]), restated with the same grants as 0662 and one branch added for that view. An origin's media is born unapproved and only photos.approve can approve it, so anon reads what the shelter chose to publish. The base tables are not granted to anon. docs/decisions/2026-12-31-origin-media-website.md."
       },
       {
+        "migration": "0676_translation_by_audience.sql",
+        "item": "function private.waiting_counts_for definer",
+        "reason": "Counts only, and grants nothing: as 0674, with dormant translations (a switched-off language) left out of the prose counts. Still revoked from public, anon and authenticated; its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting')."
+      },
+      {
         "migration": "0674_origin_media_public.sql",
         "item": "function private.waiting_counts_for definer",
         "reason": "Counts only, and grants nothing: as 0671, with one key added, photos.origins (origin media waiting for approval). Still revoked from public, anon and authenticated; its one caller, public.waiting_counts(), is gated on has_permission('hub.waiting')."
