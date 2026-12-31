@@ -3767,5 +3767,13 @@
    "state": "buildable",
    "since": "2026-12-31"
   }
+ ],
+ "phtst": [
+  {
+   "id": "t1",
+   "text": "Give the harness resident the dev shelter, re-run it to a pass, and check its sibling harnesses for the same missing shelter",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
