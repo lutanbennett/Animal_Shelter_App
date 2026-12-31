@@ -33,5 +33,10 @@ Site: test. Card: adoption_news (includes view_residents). Rounds: 3. 375 px wid
 1. About 3 s of it is the server. The code walks the Drive folder level by level, then asks `can_see_drive_file` once per file, one after another. Ask them together.
 2. Make each file row at least 44 px on touch screens.
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2026-12-31)
+Shown to him: phone, iPad and PC screenshots. He asked to hear the ideas.
+
+| Point | Raised by | His answer | Added to #pgfix as |
+|---|---|---|---|
+| Raw folder paths as link names; "index.html" means nothing | stream | "yes, group them" | pending his yes on the list |
+| Back link looks different from other pages | stream | "Yes make it consistent" | pending his yes on the list |

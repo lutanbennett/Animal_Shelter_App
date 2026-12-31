@@ -37,5 +37,10 @@ Site: test. Card: adoption_news. Rounds: 3. 375 px wide, browser cache off. Mach
 1. Let the "Came in by" choices wrap onto rows below the iPad-sideways width (fixes the phone scroll and the cramped iPad row).
 2. Keep the resident code on its own line, or inline with the name, on iPad upright.
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2026-12-31)
+Shown to him: phone, iPad and PC screenshots. He asked to hear the ideas.
+
+| Point | Raised by | His answer | Added to #pgfix as |
+|---|---|---|---|
+| "Came in by" does not fit a phone; do we need it? | Lutan (need), stream (fit) | "Yes remove it and programmatically tick the did this come via website flag" | pending his yes on the list |
+| Resident code splits in two on iPad upright | stream | "yes fix the heading" | pending his yes on the list |
