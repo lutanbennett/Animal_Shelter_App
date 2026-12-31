@@ -3759,5 +3759,13 @@
    "since": "2026-12-31",
    "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
   }
+ ],
+ "hsvax": [
+  {
+   "id": "t1",
+   "text": "Let the Health schedule card read vaccination type names for the schedule, with one migration; prove it with a login holding only that card",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
