@@ -7,6 +7,8 @@ import type { Dictionary } from "./dictionaries/en";
 import { locales, offeredLocale, type Locale } from "./locales";
 import type { ShelterLanguageLists } from "@/lib/shelter-settings";
 import { getDictionary } from "./get-dictionary";
+import { reviveDictionary } from "./interpret";
+import { pageSlice } from "./page-words";
 import { unitNameMap, type UnitRow } from "@/lib/unit-list";
 import { fillShelterNames, THAI_PROSE, type ProseRegion } from "./shelter-prose";
 import { SHELTER_TIME_ZONE } from "@/lib/format";
@@ -49,6 +51,29 @@ export function loadDictionary(locale: Locale): Promise<Dictionary> {
   return p;
 }
 
+/** Only the parts of one language that /adopt reads (page-words.ts). Written by the build as data. */
+function importAdoptWords(locale: Locale): Promise<unknown> {
+  // Inside the block the server build drops, like the whole-language imports above.
+  if (typeof window !== "undefined") return import(`../../../.page-words/adopt.${locale}.json`).then((m) => m.default);
+  return Promise.resolve(null);
+}
+const sliceCache = new Map<Locale, Promise<Dictionary>>();
+
+/**
+ * The words for the page being shown: its slice if it has one, else the whole language. Only in a built browser:
+ * the server has the whole language anyway, and `next dev` should show an edit at once. A visitor who already
+ * has the whole language keeps using it.
+ */
+function loadWordsFor(locale: Locale, pathname: string): Promise<Dictionary> {
+  if (typeof window === "undefined" || process.env.NODE_ENV !== "production" || cache.has(locale) || !pageSlice(pathname)) return loadDictionary(locale);
+  let p = sliceCache.get(locale);
+  if (!p) {
+    p = importAdoptWords(locale).then((data) => reviveDictionary(data));
+    sliceCache.set(locale, p);
+  }
+  return p;
+}
+
 export function I18nProvider({
   locale: chosen,
   units,
@@ -69,8 +94,9 @@ export function I18nProvider({
   languages?: ShelterLanguageLists;
   children: ReactNode;
 }) {
-  const locale = offeredLocale(chosen, languages[languagePlace(usePathname())]);
-  const dictionary = use(loadDictionary(locale));
+  const pathname = usePathname();
+  const locale = offeredLocale(chosen, languages[languagePlace(pathname)]);
+  const dictionary = use(loadWordsFor(locale, pathname));
   const { displayName, shortName } = shelterNames;
   const { taxName, taxRate, currencyCode, timeZone } = region;
   const value = useMemo(() => {

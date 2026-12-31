@@ -69,6 +69,8 @@ appsheet-export/
 /.manual-pdf-build/
 # The manual and release notes as data, written by scripts/build-content.mjs at build time
 /.content/
+# The parts of the wording one page is sent, written by the same script
+/.page-words/
 
 # The Drive move's id maps (#rqv5c): kept beside the checkout after a run, never committed.
 # Every one of these is a list of real production Drive file ids and this repo is public.
