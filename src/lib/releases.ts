@@ -79,6 +79,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Logging a Blood Chemistry Panel now has a box for each value, such as kidney and liver results, with its unit and normal range. They are marked, listed and charted on the resident's Blood Tests page the same way as CBC values.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
   { text: "The Health schedule now shows vaccinations due to anyone who holds its card. Before, it showed only blood tests unless the person could also see the vaccination types list.", cards: ["view_health_schedule"] },
   { text: "The Share explorer views card now opens the Report explorer on its own. Its holder can rename or delete the views shared with the shelter, and still sees no figures without a card that reads them.", cards: ["share_explorer_views"] },
+  "If a lab report cannot be attached to a new blood test, the test is kept and you can retry the file, instead of being able to save the test twice. A bill that fails to file no longer leaves an empty card in the Bills inbox.",
 ];
 
 /** Newest first. */

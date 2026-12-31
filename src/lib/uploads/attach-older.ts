@@ -14,6 +14,7 @@ import { BILL_TYPES } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
 import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 import { dbErrorTextOrNull } from "@/lib/db-error-text";
+import { moveThenMakeCard } from "@/lib/uploads/move-first";
 
 type Up = { id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string };
 type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown; paidByTaker?: boolean; amount?: unknown; supplierId?: unknown; words?: unknown; fromWords?: unknown };
@@ -69,12 +70,19 @@ export async function fileOlderType(
     if (!mayFileBill(perms, "bill_inbox")) return refuse(t.photos.errors.notAuthorized, 403);
     const billDate = postedBillDate(input.billDate, input.datePrecision, todayIso());
     if (!billDate) return refuse(t.uploads.errors.dateTakenInvalid, 400);
-    const { data: card, error: cardError } = await supabase.from("bills_inbox").insert({ ...(input.paidByTaker ? { paid_by_taker: true } : {}), ...billValues(input, billDate) }).select("id").limit(1).returns<{ id: string }[]>();
-    const cardId = card?.[0]?.id;
-    if (cardError || !cardId) return refuse((await dbErrorTextOrNull("uploads.attach-older", cardError)) ?? t.uploads.errors.couldNotStartBill, 500);
+    // The file moves BEFORE the card is made (#updct t9): a move that fails leaves no card, so trying again cannot make a second.
     const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
     const billName = uploadFileName({ type: "Bill", originalName: up.file_name, ...billNameDate(billDate) });
-    await drive.moveFile({ fileId: up.drive_file_id, addParents: folderId, removeParents: stagingId, name: billName });
+    const { data: card, error: cardError } = await moveThenMakeCard({
+      move: () => drive.moveFile({ fileId: up.drive_file_id, addParents: folderId, removeParents: stagingId, name: billName }),
+      moveBack: () => moveBack(folderId),
+      makeCard: async () => await supabase.from("bills_inbox").insert({ ...(input.paidByTaker ? { paid_by_taker: true } : {}), ...billValues(input, billDate) }).select("id").limit(1).returns<{ id: string }[]>(),
+    });
+    const cardId = card?.[0]?.id;
+    if (cardError || !cardId) {
+      await moveBack(folderId);
+      return refuse((await dbErrorTextOrNull("uploads.attach-older", cardError)) ?? t.uploads.errors.couldNotStartBill, 500);
+    }
     const { data, error } = await supabase.rpc("record_attachment", {
       p_owner_type: "bill_inbox",
       p_owner_id: cardId,
