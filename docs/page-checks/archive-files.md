@@ -7,7 +7,7 @@ Checked 2026-12-31 at 25a5d97ea. Screenshots: `.local/page-checks/newfiles/` (no
 |---|---|---|---|---|
 | Sideways scroll, English / Thai | none | none | none | none |
 | Buttons under 44 px (the page's own) | no buttons; the file links are single text lines, under 44 px | same | same | n/a |
-| Seen by eye | readable; file names shown with their folder path | readable | not read by eye | readable |
+| Seen by eye | readable; file names shown with their folder path | readable | readable | readable |
 
 ## Card gating
 | Control | Activity its action asks | Drawn for a read-only card (view_residents)? |

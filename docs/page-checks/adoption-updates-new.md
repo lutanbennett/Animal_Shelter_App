@@ -7,7 +7,7 @@ Checked 2026-12-31 at 25a5d97ea. Screenshots: `.local/page-checks/newfiles/` (no
 |---|---|---|---|---|
 | Sideways scroll, English / Thai | **85 px / 47 px** | none | none | none |
 | Buttons under 44 px (the page's own) | none | none | none | n/a |
-| Seen by eye | "Came in by" row of six sticks off the right edge and drags the header short | title and resident code break into two columns; "Came in by" tall and cramped | not read by eye | form stops at about half width |
+| Seen by eye | "Came in by" row of six sticks off the right edge and drags the header short | title and resident code break into two columns; "Came in by" tall and cramped | reads well; form stops short of full width | form stops at about half width |
 
 The header's account button is 36 px at the touch widths (a header matter, counted once across the reviews).
 
