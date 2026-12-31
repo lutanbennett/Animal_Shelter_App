@@ -103,6 +103,7 @@
    "text": "Fill the queue by itself at each release with new or changed phrases, starting with the Thai waiting now: what website visitors see first, then what staff see most. The console's own wording is left out",
    "state": "buildable",
    "since": "2026-12-27",
+   "done": "2026-12-31",
    "detail": "scripts/list-thai-added.mjs already works out new and changed phrases and which ranges were read. Lao joins when #mulng t13 is done. Spec: docs/decisions/2026-12-30-platform-cards-and-wording-queue.md."
   },
   {
