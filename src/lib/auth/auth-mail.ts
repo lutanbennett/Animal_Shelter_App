@@ -10,9 +10,9 @@ const PRODUCT_NAME = "CooperJaidee"; // same value as src/lib/mail-sender.ts PRO
 export const AUTH_MAIL_ADDRESS = "noreply@cooperjaidee.org";
 
 /** Which shelter a mail names: the one whose host the link points at; none (the product's own name) otherwise. */
-export function authMailFrom(shelterDisplayName: string | null, shelterSenderName: (n: string) => string): string {
+export function authSenderName(shelterDisplayName: string | null, shelterSenderName: (n: string) => string): string {
   const name = shelterDisplayName?.trim() && shelterDisplayName.trim() !== PRODUCT_NAME ? shelterSenderName(shelterDisplayName) : PRODUCT_NAME;
-  return `"${name.replace(/["\\]/g, "")}" <${AUTH_MAIL_ADDRESS}>`;
+  return name;
 }
 
 /** The host of the page the person asked from (Supabase passes it as redirect_to), or null if it is not a URL. */

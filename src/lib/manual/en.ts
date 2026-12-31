@@ -3037,7 +3037,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "Alert mail can only reach addresses verified in Cloudflare (Email Routing → Destination addresses). An admin whose address isn't verified is skipped, and the Status alert mail tile says so. If the database itself is down, no alert can be sent — the alerts remember what they have told you in the database.",
+              text: "Alert mail needs no address to be approved first. The system can send a limited number of emails a day, shared by every shelter; if one is refused, the Status alert mail tile says who was missed and why. If the database itself is down, no alert can be sent — the alerts remember what they have told you in the database.",
             },
           ],
         },

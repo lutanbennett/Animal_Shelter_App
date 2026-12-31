@@ -89,7 +89,7 @@ export async function checkMigrations(): Promise<CheckOutcome<MigrationFacts>> {
 
 type CloudflareEnvLike = {
   CF_VERSION_METADATA?: { id: string; tag: string; timestamp: string };
-  RELEASE_MAIL?: unknown;
+  RESEND_API_KEY?: string;
   RELEASE_MAIL_ENV?: string;
   RELEASE_MAIL_FROM?: string;
   ORIGIN_HOST?: string;
@@ -188,24 +188,23 @@ export type ReleaseMailFacts = {
   runtime: "worker" | "asked" | "unreachable" | "elsewhere";
 };
 
-type MailSettings = { label: string | null; from: string | null; hasBinding: boolean };
+type MailSettings = { label: string | null; from: string | null; hasKey: boolean };
 
 /**
  * Mirrors worker/release-mail.mjs's guard: mail goes out only when
- * RELEASE_MAIL_ENV is UAT or Production AND the send_email binding exists.
- * The test environment sets neither on purpose (the dev database never
- * mails), so there it is grey, not red. Names only: the binding is an
- * object, and the From address is a public var.
+ * RELEASE_MAIL_ENV is Test, UAT or Production AND the RESEND_API_KEY secret
+ * exists. With no label it is grey, not red. Names only: the key is never
+ * read out, and the From address is a public var.
  */
 function judgeReleaseMail(m: MailSettings, runtime: "worker" | "asked"): CheckOutcome<ReleaseMailFacts> {
   const { label } = m;
   const facts: ReleaseMailFacts = { label, from: m.from, runtime };
   if (!label) return { state: "off", facts };
-  if (label !== "UAT" && label !== "Production") {
-    return { state: "fail", error: `RELEASE_MAIL_ENV is "${label}"; the relay only sends as UAT or Production.`, facts };
+  if (label !== "Test" && label !== "UAT" && label !== "Production") {
+    return { state: "fail", error: `RELEASE_MAIL_ENV is "${label}"; the relay only sends as Test, UAT or Production.`, facts };
   }
-  if (!m.hasBinding) {
-    return { state: "fail", error: "RELEASE_MAIL_ENV is set but the RELEASE_MAIL send_email binding is missing (wrangler.jsonc).", facts };
+  if (!m.hasKey) {
+    return { state: "fail", error: "RELEASE_MAIL_ENV is set but the RESEND_API_KEY secret is missing.", facts };
   }
   if (!m.from) {
     return { state: "fail", error: "RELEASE_MAIL_FROM is not set, so the relay has no From address.", facts };
@@ -228,12 +227,12 @@ async function askWorkerAboutMail(url: string): Promise<CheckOutcome<ReleaseMail
   try {
     const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(4_000) });
     if (!res.ok) return unreachable(`The Worker answered ${res.status} at ${url}.`);
-    const body = (await res.json()) as { environment?: unknown; from?: unknown; hasBinding?: unknown };
+    const body = (await res.json()) as { environment?: unknown; from?: unknown; hasKey?: unknown };
     const judged = judgeReleaseMail(
       {
         label: typeof body.environment === "string" && body.environment ? body.environment : null,
         from: typeof body.from === "string" && body.from ? body.from : null,
-        hasBinding: body.hasBinding === true,
+        hasKey: body.hasKey === true,
       },
       "asked",
     );
@@ -248,7 +247,7 @@ export async function checkReleaseMail(): Promise<CheckOutcome<ReleaseMailFacts>
   const env = workerEnv();
   if (env) {
     return judgeReleaseMail(
-      { label: env.RELEASE_MAIL_ENV || null, from: env.RELEASE_MAIL_FROM || null, hasBinding: !!env.RELEASE_MAIL },
+      { label: env.RELEASE_MAIL_ENV || null, from: env.RELEASE_MAIL_FROM || null, hasKey: !!env.RESEND_API_KEY },
       "worker",
     );
   }

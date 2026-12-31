@@ -48,8 +48,9 @@
         // Routed here too so a tag can be printed and scanned in rehearsal rather than first tried for real.
         { "pattern": "tg.cooperjaidee-test.lannacare.org", "custom_domain": true }
       ],
-      // No RELEASE_MAIL binding and RELEASE_MAIL_ENV empty: the dev database
-      // never sends release mail (worker/release-mail.mjs).
+      // Mail goes out through Resend (src/lib/resend-mail.ts) from cooperjaidee.org, which needs the
+      // RESEND_API_KEY secret. The send_email bindings below are unused and stay until a release has proved
+      // Resend (#omail t3). The dev database's test logins (.invalid) are never sent to.
       // PUBLIC_SITE "off": nobody sees the public website here, signed in or
       // not (src/lib/public-site.ts). Signed-out visitors get the sign-in landing
       // page, as with "locked"; a signed-in login goes into the app, or to
@@ -58,8 +59,7 @@
       // docs/decisions/2026-11-09-website-off-on-test.md). uat and production
       // stay "locked", where staff may still preview the website.
       // Status alerts (src/lib/status/alerts.ts) DO run here: the cron below,
-      // their own STATUS_ALERT_MAIL binding (not RELEASE_MAIL, whose guard
-      // stays as it was) and the dev database's admins as recipients. This is
+      // with the dev database's admins as recipients. This is
       // where the alert path is proved before production relies on it.
       "vars": {
         "NODE_ENV": "production",
@@ -78,13 +78,14 @@
         // its pages; anything else, or nothing, keeps them for product administrators. Locked until Lutan calls it 1.0.0 (2026-12-27).
         "PLATFORM_SITE": "locked",
         "ORIGIN_TIMEOUT_MS": "20000",
-        "RELEASE_MAIL_ENV": "",
+        "RELEASE_MAIL_ENV": "Test",
+        "RELEASE_MAIL_FROM": "releases@cooperjaidee.org",
         "PUBLIC_SITE": "off",
         // The host the cron's jobs are run on: the PLATFORM host, never a shelter's, so closing a shelter cannot
         // stop every shelter's jobs (#alrth, docs/decisions/2026-11-28-scheduled-jobs-run-on-the-platform-host.md).
         // Links in alert mail come from APP_HOST, not from this. scripts/check-alert-site.test.mjs holds it to PLATFORM_HOST.
         "STATUS_ALERT_SITE": "https://cooperjaidee-test.lannacare.org",
-        "STATUS_ALERT_FROM": "alerts@lannacare.org",
+        "STATUS_ALERT_FROM": "alerts@cooperjaidee.org",
         // The puppy loader showcase pause on /adopt's first load
         // (docs/decisions.md, 2026-09-28). Clamped to 3000ms regardless.
         "SHOWCASE_LOADER_MS": "1800",
@@ -139,7 +140,7 @@
         "PLATFORM_SITE": "locked",
         "ORIGIN_TIMEOUT_MS": "20000",
         "RELEASE_MAIL_ENV": "UAT",
-        "RELEASE_MAIL_FROM": "releases@lannacare.org",
+        "RELEASE_MAIL_FROM": "releases@cooperjaidee.org",
         // UAT is never the public website (src/lib/public-site.ts).
         "PUBLIC_SITE": "locked",
         // The puppy loader showcase pause on /adopt's first load
@@ -174,8 +175,8 @@
         { "pattern": "tg.cooperjaidee.org", "custom_domain": true }
       ],
       // Release mail (worker/release-mail.mjs): since the cutover this is the
-      // live site on lannacareforanimals.org, sending as "Production" from that
-      // domain. PUBLIC_SITE was "locked" (Lutan, 2026-11-05) and is "open" from
+      // live site on lannacareforanimals.org, sending as "Production" from
+      // cooperjaidee.org. PUBLIC_SITE was "locked" (Lutan, 2026-11-05) and is "open" from
       // 2026-11-25 on his instruction: the deployment no longer holds a shelter
       // closed, so each shelter's OWN setting (product console, Website tab) decides.
       // Lanna's own value MUST read locked before this deploys, or
@@ -199,11 +200,11 @@
         "PLATFORM_SEARCH": "closed",
         "ORIGIN_TIMEOUT_MS": "20000",
         "RELEASE_MAIL_ENV": "Production",
-        "RELEASE_MAIL_FROM": "releases@lannacareforanimals.org",
+        "RELEASE_MAIL_FROM": "releases@cooperjaidee.org",
         "PUBLIC_SITE": "open",
         // The cron's jobs run on the PLATFORM host, as on test (#alrth); alert mail links still go to APP_HOST.
         "STATUS_ALERT_SITE": "https://cooperjaidee.org",
-        "STATUS_ALERT_FROM": "alerts@lannacareforanimals.org",
+        "STATUS_ALERT_FROM": "alerts@cooperjaidee.org",
         // The puppy loader showcase pause on /adopt's first load — Lutan
         // chose to keep it live for real visitors too (docs/decisions.md,
         // 2026-09-28). Clamped to 3000ms regardless.

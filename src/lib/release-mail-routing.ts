@@ -23,7 +23,7 @@ export function releasesForClass(list: Release[], cls: MailClass): Release[] {
 }
 
 export type MailShelter = { id: string; names: { displayName: string; shortName: string }; admins: string[]; logoUrl?: string };
-export type RoutedMail = { audience: "platform" | string; to: string[]; mail: ReleaseMail };
+export type RoutedMail = { audience: "platform" | string; to: string[]; mail: ReleaseMail; senderName?: string };
 
 export function routeReleaseMails(
   list: Release[],
@@ -44,7 +44,7 @@ export function routeReleaseMails(
   if (shelterReleases.length) {
     for (const s of shelters) {
       const to = [...new Set(s.admins)];
-      if (to.length) out.push({ audience: s.id, to, mail: buildReleaseMail(shelterReleases, siteOrigin, s.names, s.logoUrl ?? logoUrl) });
+      if (to.length) out.push({ audience: s.id, to, senderName: s.names.displayName, mail: buildReleaseMail(shelterReleases, siteOrigin, s.names, s.logoUrl ?? logoUrl) });
     }
   }
   return out;

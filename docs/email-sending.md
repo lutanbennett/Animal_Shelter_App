@@ -1,89 +1,29 @@
 # Sending email
 
-The system sends two kinds of mail, through two free senders. Both are set up
-by hand in a dashboard, and this is the runbook for doing it. Nothing here costs
-money. If a screen asks you to upgrade a plan, stop, because that means the step has
-changed since this was written (2026-09-23).
+**All outgoing mail goes through Resend** (changed 2026-12-31, `docs/decisions/2026-12-31-one-mail-sender-resend.md`), from
+one piece of code, `src/lib/resend-mail.ts`, on the verified domain `cooperjaidee.org`. Nobody's address has to be
+approved first. Incoming mail (medical@ and bills@) is Cloudflare Email Routing, is not sending, and is unchanged.
 
-| Mail | Who gets it | Sender | Costs |
-|---|---|---|---|
-| Release notes, on a major release | the environment's admins | Cloudflare Email Service, from the Worker (`worker/release-mail.mjs`) | $0: a free account may mail its **verified** destination addresses |
-| Password reset (Forgot password?) | anyone with a login | Supabase Auth, through **Resend** SMTP | $0: Resend's free tier, one domain |
+| Mail | Who gets it | Sent from | Sender name | If refused, a person sees it |
+|---|---|---|---|---|
+| Release notes (major release) | product administrators; each shelter's admins | `releases@`, Worker | the shelter's; CooperJaidee for product notes | `deploy.mjs` prints `skipped  <address>: <reason>` |
+| Trial ended | product administrators | `releases@`, Worker | CooperJaidee | System status, Scheduled jobs tile (retried every 15 minutes) |
+| System alerts | product or shelter admins | `alerts@`, Worker | the shelter's | System status, Status alert mail tile (retried until one reaches someone) |
+| Merch supplier orders | the supplier | `alerts@`, Worker | the shelter's | Scheduled jobs tile; the order stays queued for the next day |
+| Sign-in and password | the person signing in | `noreply@` | the shelter's | the sign-in page says it failed |
+| Adopter invitation | the adopter | `noreply@` | the shelter's | the screen that placed the animal says so |
 
-Why two: Cloudflare's free route only reaches addresses you have verified, which
-is fine for a handful of admins and useless for password resets to any user.
-Mailing arbitrary addresses from Cloudflare needs Workers Paid ($5/month), and
-the project's rule is that email costs nothing. `docs/decisions.md`, "Release
-notes register", has the reasoning.
+**Limits (free plan): 100 emails a day and 3,000 a month, shared by every shelter and every environment.** The day
+resets at midnight UTC (7 am in Thailand). Past it, Resend refuses and the places above show it. There is no counter
+yet (`#omail` t2). Test logins on reserved domains (`.invalid` and the like) are never sent to.
 
-**Domains.** UAT sends from `lannacare.org`, now and for good. Production will
-send from `lannacareforanimals.org` after the cutover. That domain repeats these
-steps; it is not a redo of them (see the end of this page).
+**What switches mail on:** the `RESEND_API_KEY` secret, plus `RELEASE_MAIL_ENV` (`Test`, `UAT`, `Production`) and
+`RELEASE_MAIL_FROM` for release and trial mail, or `STATUS_ALERT_FROM` for alerts and supplier mail. All vars are in
+`wrangler.jsonc`. `node scripts/deploy.mjs` mails a major release by itself on production only; test and UAT need
+`--mail`. `--no-mail` deploys without announcing.
 
-**What is already on `lannacare.org`** (checked 2026-09-23 over DNS-over-HTTPS):
-MX → `route1/2/3.mx.cloudflare.net` (Email Routing's catch-all), one SPF TXT
-`v=spf1 include:_spf.mx.cloudflare.net ~all`, a Google site-verification TXT,
-and **no DMARC record**. Neither sender below touches the root MX or the root
-SPF record: both put their MX and SPF on a subdomain of their own. Email
-Routing's catch-all keeps working.
-
----
-
-## 1. Release notes: Cloudflare Email Service
-
-The Worker already has the binding (`wrangler.jsonc`, production environment:
-`send_email` → `RELEASE_MAIL`, `RELEASE_MAIL_ENV = "UAT"`,
-`RELEASE_MAIL_FROM = releases@lannacare.org`). There is no API key or secret.
-What it needs is the recipients.
-
-### 1a. Nothing to onboard: Email Routing is enough
-
-**Do not use Compute → Email Service → Email Sending.** On the free plan
-that screen offers only "Purchase Workers Paid" (seen 2026-09-23), because
-*Email Sending* is the paid feature that mails arbitrary addresses.
-Verified-address sends don't need it. Cloudflare's pricing page: "Sending
-to verified destination addresses in your account is free on all plans,
-including when only Email Routing is configured." Email Routing is already
-on for `lannacare.org` (the catch-all), and the From address
-(`releases@lannacare.org`) is on that domain. No DNS changes are needed.
-
-### 1b. Verify each admin's address (once per person)
-
-A free account may mail only addresses verified under Email Routing:
-
-1. Cloudflare dashboard → `lannacare.org` → **Email** → **Email Routing** →
-   **Destination addresses** → **Add destination address**.
-2. Enter the admin's email. They get a message from Cloudflare and click the
-   link in it. Until they do, they stay "Pending" and are skipped.
-
-Your own Gmail is already verified, because the catch-all forwards to it. So
-until you add anyone else, **the first real send reaches only you.** That is
-the intended first test. Add other admins when you are happy with it.
-
-### 1c. How a send happens, and how to test it
-
-`node scripts/deploy.mjs --env production` does this by itself after the
-deploy, and only when a **major** release is new to that site:
-
-```
-deploy: release 0.1.0 "…" (live now: 0.0.1)
-…
-deploy: release mail for 0.1.0 [UAT]: sent 1, skipped 1
-  sent     you@gmail.com
-  skipped  someone@example.org: E_RECIPIENT_NOT_ALLOWED
-```
-
-- `E_RECIPIENT_NOT_ALLOWED`: that admin hasn't verified (1b).
-- `E_SENDER_DOMAIN_NOT_AVAILABLE` / `E_SENDER_NOT_VERIFIED`: Cloudflare
-  wants the domain onboarded after all. Don't buy Workers Paid: raise it,
-  and the fallback is to send through Resend's API (§2's account) instead.
-- `[off]` with every address skipped: the environment doesn't send. That is
-  **expected on `--env test`**, which runs on the dev database.
-- `--no-mail` deploys without announcing.
-
-A redeploy of the same version sends nothing: the script asks the live site
-which release it runs (`/api/releases/current`) before deploying, and mails
-only releases newer than that.
+The `send_email` bindings in `wrangler.jsonc` are now unused. They are removed once a release has proved Resend
+(`#omail` t3).
 
 ---
 

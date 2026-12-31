@@ -3191,8 +3191,8 @@ const en = {
         notRemembered: (v: { note: string | number }) =>
           `The check couldn't record its result, so nothing was mailed: ${v.note}`,
         callFailed: "Couldn't reach the server. Try again.",
-        fixHere: "To turn this green: press Send a test alert. When the mail reaches an admin, this turns green. If an address above says it is not allowed, verify it in Cloudflare (Email Routing → Destination addresses) first.",
-        fixOnPi: "To turn this green: press Send a test alert. This page was drawn by the Pi, which cannot send mail, so the request is passed to the Cloudflare Worker and the mail goes out on its next 15-minute run. When the mail reaches an admin, this turns green. If an address above says it is not allowed, verify it in Cloudflare (Email Routing → Destination addresses) first.",
+        fixHere: "To turn this green: press Send a test alert. When the mail reaches an admin, this turns green. If a reason is shown above, such as the day's limit of emails being reached, try again the next day or ask whoever looks after the system.",
+        fixOnPi: "To turn this green: press Send a test alert. This page was drawn by the Pi, which cannot send mail, so the request is passed to the Cloudflare Worker and the mail goes out on its next 15-minute run. When the mail reaches an admin, this turns green. If a reason is shown above, such as the day's limit of emails being reached, try again the next day or ask whoever looks after the system.",
         onPi: "Run the alert check now is off on this page: it was drawn by the Pi, which cannot send mail. Send a test alert still works. It asks the Cloudflare Worker, which mails on its 15-minute schedule.",
         testConfirmPi: "Ask for a test mail to every admin? It goes out on the next 15-minute run, not straight away.",
         testRequested: "Asked. The test mail goes out on the next 15-minute run. This tile only turns green once it reaches an admin.",

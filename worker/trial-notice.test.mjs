@@ -6,10 +6,20 @@ import { summariseStage } from "./writer-runs.mjs";
 const NOW = new Date("2026-12-07T03:00:00Z");
 const ENDED = "2026-12-06T23:59:59+00:00";
 
-function harness({ trials, admins = [{ user_id: "u1" }], emails = { u1: "owner@example.test" }, patchOk = true }) {
+let sender = async () => {};
+function harness({ trials, admins = [{ user_id: "u1" }], emails = { u1: "owner@shelter.org" }, patchOk = true }) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url, method: init.method ?? "GET", body: init.body });
+    if (url.includes("api.resend.com")) {
+      const m = JSON.parse(init.body);
+      try {
+        await sender({ ...m, to: m.to[0] });
+      } catch (err) {
+        return new Response(JSON.stringify({ name: err.code, message: err.message }), { status: 429 });
+      }
+      return new Response("{}");
+    }
     if (url.includes("/rest/v1/shelters?is_trial")) return new Response(JSON.stringify(trials));
     if (url.includes("/rest/v1/product_admins")) return new Response(JSON.stringify(admins));
     const m = /\/auth\/v1\/admin\/users\/(.+)$/.exec(url);
@@ -19,9 +29,9 @@ function harness({ trials, admins = [{ user_id: "u1" }], emails = { u1: "owner@e
   };
   return { calls, fetchImpl };
 }
-const mailEnv = (send) => ({
+const mailEnv = (send) => ((sender = send), {
   SUPABASE_URL: "https://db.example.test", SUPABASE_SERVICE_ROLE_KEY: "k",
-  RELEASE_MAIL_ENV: "Production", RELEASE_MAIL_FROM: "releases@example.test", RELEASE_MAIL: { send },
+  RELEASE_MAIL_ENV: "Production", RELEASE_MAIL_FROM: "releases@shelter.org", RESEND_API_KEY: "re_k",
 });
 const trial = (over = {}) => ({ id: "s1", key: "trial-1", name: "Trial 1", display_name: "Sunshine Rescue", trial_ends_at: ENDED, trial_notice_sent_for: null, ...over });
 
@@ -34,10 +44,10 @@ test("nothing due says so, and says what it looked at (it is never a silent skip
 
 test("a due trial is mailed to every product administrator once, then recorded against that end date", async () => {
   const sent = [];
-  const { calls, fetchImpl } = harness({ trials: [trial()], admins: [{ user_id: "u1" }, { user_id: "u2" }], emails: { u1: "a@example.test", u2: "b@example.test" } });
+  const { calls, fetchImpl } = harness({ trials: [trial()], admins: [{ user_id: "u1" }, { user_id: "u2" }], emails: { u1: "a@shelter.org", u2: "b@shelter.org" } });
   const line = await runTrialNotice(mailEnv(async (m) => sent.push(m)), { fetchImpl, now: NOW });
   assert.equal(line, "trial-expiry: 200 notified trial-1 to 2 product administrator address(es)");
-  assert.deepEqual(sent.map((m) => m.to), ["a@example.test", "b@example.test"]);
+  assert.deepEqual(sent.map((m) => m.to), ["a@shelter.org", "b@shelter.org"]);
   assert.match(sent[0].subject, /^\[Production\] Trial ended: Sunshine Rescue \(trial-1\)$/);
   const patch = calls.find((c) => c.method === "PATCH");
   assert.match(patch.url, /shelters\?id=eq\.s1&is_trial=eq\.true$/);
@@ -62,14 +72,14 @@ test("due on an environment with no mail at all (test): SKIPPED, nothing sent or
   assert.equal(calls.filter((c) => c.method === "PATCH").length, 0);
 });
 
-test("a labelled environment with no mail binding is broken, not mailless: FAILED", async () => {
+test("a labelled environment with no Resend key is broken, not mailless: FAILED", async () => {
   const { fetchImpl } = harness({ trials: [trial()] });
-  const env = { ...mailEnv(async () => {}), RELEASE_MAIL: undefined };
+  const env = { ...mailEnv(async () => {}), RESEND_API_KEY: undefined };
   const line = await runTrialNotice(env, { fetchImpl, now: NOW });
   assert.equal(summariseStage(line).outcome, "failed");
 });
 
-test("due but mail is half set up (binding, no label): FAILED, names the shelter, records nothing", async () => {
+test("due but mail is half set up (From and key, no label): FAILED, names the shelter, records nothing", async () => {
   const { calls, fetchImpl } = harness({ trials: [trial()] });
   const env = { ...mailEnv(async () => {}), RELEASE_MAIL_ENV: "" };
   const line = await runTrialNotice(env, { fetchImpl, now: NOW });
@@ -85,8 +95,8 @@ test("due but no product administrator has an email: FAILED", async () => {
 
 test("every send refused: FAILED and NOT recorded, so the next tick tries again", async () => {
   const { calls, fetchImpl } = harness({ trials: [trial()] });
-  const line = await runTrialNotice(mailEnv(async () => { throw Object.assign(new Error("x"), { code: "E_NOT_VERIFIED" }); }), { fetchImpl, now: NOW });
-  assert.match(line, /^trial-expiry: failed, notified none; not notified: trial-1; trial-1 to one address: E_NOT_VERIFIED/);
+  const line = await runTrialNotice(mailEnv(async () => { throw Object.assign(new Error("x"), { code: "daily_quota_exceeded" }); }), { fetchImpl, now: NOW });
+  assert.match(line, /^trial-expiry: failed, notified none; not notified: trial-1; trial-1 to one address: Resend refused \(429 daily_quota_exceeded/);
   assert.equal(calls.filter((c) => c.method === "PATCH").length, 0);
 });
 

@@ -1,12 +1,13 @@
 // The two release endpoints, answered by the Worker itself — before the edge
-// cache and before the Pi — because only the Worker holds the send_email
-// binding (docs/decisions.md, "Release notes register").
+// cache and before the Pi — because the Worker holds the settings that say
+// whether this environment announces releases at all (docs/decisions.md,
+// "Release notes register"). The mail goes through Resend (src/lib/resend-mail.ts).
 //
 //   GET  /api/releases/current  → { version } of the build this Worker runs.
 //        scripts/deploy.mjs asks before deploying, so after the deploy it
 //        knows which releases are new to this site and mails only those.
 //
-//   GET  /api/releases/mail-status → { environment, from, hasBinding, off } so the
+//   GET  /api/releases/mail-status → { environment, from, hasKey, off } so the
 //        System status tile can answer on production, where the Pi draws the
 //        page and cannot see this Worker's settings. Public on purpose: it
 //        holds only the environment label and the From address, both already
@@ -19,20 +20,19 @@
 //        from this Worker's own vars, so a mail can't claim to be from an
 //        environment it wasn't sent by.
 //
-// The guard: nothing is sent unless RELEASE_MAIL_ENV is exactly "UAT" or
-// "Production" AND the RELEASE_MAIL binding exists. The test environment
-// (the dev database) sets neither, `next dev` never reaches this file, and
-// the Pi forwards nothing here — so dev can't send, by construction. A
+// The guard: nothing is sent unless RELEASE_MAIL_ENV is exactly "Test",
+// "UAT" or "Production" AND the RESEND_API_KEY secret and RELEASE_MAIL_FROM are
+// set. `next dev` never reaches this file and the Pi forwards nothing here. A
 // disabled relay answers 200 with every address skipped, which deploy.mjs
 // prints, so the no-op is visible rather than silent.
 //
-// Cloudflare only lets a free account mail *verified destination addresses*
-// (Email Routing → Destination addresses). An admin who hasn't verified is
-// skipped with the provider's error code; the rest still get the mail, one
-// message each so no admin sees the others' addresses.
+// One message each so no admin sees the others' addresses. One Resend refuses
+// (the day's limit, say) is skipped with the reason and the rest still go.
 
+import { sendMail } from "../src/lib/resend-mail.ts";
+import { shelterSenderName, PRODUCT_NAME } from "../src/lib/mail-sender.ts";
 
-const SEND_ENVIRONMENTS = new Set(["UAT", "Production"]);
+const SEND_ENVIRONMENTS = new Set(["Test", "UAT", "Production"]);
 const MAX_RECIPIENTS = 50;
 
 const json = (body, status = 200) =>
@@ -58,9 +58,9 @@ async function authorised(request, env) {
 export function releaseMailOffReason(env) {
   const label = env.RELEASE_MAIL_ENV;
   return !SEND_ENVIRONMENTS.has(label)
-    ? `RELEASE_MAIL_ENV is ${JSON.stringify(label ?? "")}, not UAT or Production`
-    : !env.RELEASE_MAIL
-      ? "no RELEASE_MAIL binding"
+    ? `RELEASE_MAIL_ENV is ${JSON.stringify(label ?? "")}, not Test, UAT or Production`
+    : !env.RESEND_API_KEY
+      ? "no RESEND_API_KEY"
       : !env.RELEASE_MAIL_FROM
         ? "no RELEASE_MAIL_FROM"
         : null;
@@ -87,29 +87,20 @@ async function relay(request, env) {
   } catch {
     return json({ error: "Body must be JSON." }, 400);
   }
-  const { subject, text, html, to, inline } = body ?? {};
+  const { subject, text, html, to, inline, senderName } = body ?? {};
   const recipients = Array.isArray(to) ? [...new Set(to.filter((a) => typeof a === "string" && a.includes("@")))] : [];
   if (typeof subject !== "string" || typeof text !== "string" || typeof html !== "string" || !recipients.length) {
     return json({ error: "Need subject, text, html and a non-empty `to`." }, 400);
   }
   if (recipients.length > MAX_RECIPIENTS) return json({ error: `At most ${MAX_RECIPIENTS} recipients.` }, 400);
 
-  // Optional inline images (#rmaud t7): [{contentId, filename, type, content(base64)}]. Cloudflare's send() takes them as
-  // attachments with disposition "inline" and a contentId (docs: email-service/api/send-emails/workers-api, read 2026-12-18).
+  // Optional inline images (#rmaud t7): [{contentId, filename, type, content(base64)}].
   const inlineImages = Array.isArray(inline) ? inline : [];
   if (!inlineImages.every(isInlineImage) || inlineImages.length > 3) {
     return json({ error: "inline must be at most 3 images, each with contentId, filename, type image/* and base64 content." }, 400);
   }
-  // The binding is handed raw BYTES, never the base64 string: measured 2026-12-18 (#rmaud t11), a base64-string
-  // attachment reaches Gmail as a part that does not show inline, and the same image as a Uint8Array does.
-  const bytesOf = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const attachments = inlineImages.map((i) => ({
-    content: bytesOf(i.content),
-    filename: i.filename,
-    type: i.type,
-    disposition: "inline",
-    contentId: i.contentId,
-  }));
+  // A shelter's mail names that shelter; the product administrators' (no senderName) is signed by the product.
+  const fromName = typeof senderName === "string" && senderName.trim() ? shelterSenderName(senderName) : env.RELEASE_MAIL_SENDER_NAME || PRODUCT_NAME;
 
   const label = env.RELEASE_MAIL_ENV;
   const off = releaseMailOffReason(env);
@@ -122,19 +113,16 @@ async function relay(request, env) {
   const sent = [];
   const skipped = [];
   for (const address of recipients) {
-    try {
-      await env.RELEASE_MAIL.send({
-        from: { email: env.RELEASE_MAIL_FROM, name: `${env.RELEASE_MAIL_SENDER_NAME || "CooperJaidee"} ${label}` },
-        to: address,
-        subject: `[${label}] ${subject}`,
-        text,
-        html,
-        ...(attachments.length ? { attachments } : {}),
-      });
-      sent.push(address);
-    } catch (err) {
-      skipped.push({ address, reason: err?.code ?? err?.message ?? String(err) });
-    }
+    const out = await sendMail(env.RESEND_API_KEY, {
+      from: { email: env.RELEASE_MAIL_FROM, name: fromName },
+      to: address,
+      subject: `[${label}] ${subject}`,
+      text,
+      html,
+      inline: inlineImages,
+    });
+    if (out.ok) sent.push(address);
+    else skipped.push({ address, reason: out.reason });
   }
   console.log(`release-mail: [${label}] ${subject} — sent ${sent.length}, skipped ${skipped.length}`);
   return json({ environment: label, sent, skipped });
@@ -153,7 +141,7 @@ export async function handleReleaseRequest(request, env) {
     return json({
       environment: env.RELEASE_MAIL_ENV || null,
       from: env.RELEASE_MAIL_FROM || null,
-      hasBinding: !!env.RELEASE_MAIL,
+      hasKey: !!env.RESEND_API_KEY,
       off: releaseMailOffReason(env),
     });
   }
