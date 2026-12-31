@@ -228,26 +228,29 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
     diet: picked ? stocktakePairs(rows.diet, fromId, toId) : latestPairs(rows.diet),
   };
 
-  // One forecast call per distinct date window per kind. Latest-pairs mode
-  // has one window per pair of sheets, so this stays a handful.
+  // One forecast call per distinct date window, and only for the kind whose rows
+  // use that window: a window that came from food counts alone needs no medicine
+  // plan, and the other way round (#pgown t2). Latest-pairs mode has one window
+  // per pair of sheets, so this stays a handful.
   const windowKey = (w: { from: string; to: string }) => `${w.from}|${w.to}`;
-  const windows = new Map<string, { from: string; to: string }>();
-  for (const kind of ["medication", "diet"] as const) {
+  const windowsOf = (kind: Kind) => {
+    const windows = new Map<string, { from: string; to: string }>();
     for (const pair of pairs[kind].values()) {
       const w = planWindow(pair);
       if (w) windows.set(windowKey(w), w);
     }
-  }
-  const windowList = [...windows.values()];
+    return [...windows.values()];
+  };
+  const windowLists = { medication: windowsOf("medication"), diet: windowsOf("diet") };
 
   const [medPlans, dietPlans, prescriptionsResult, dietsResult, recipeLinesResult, placementsResult] = await Promise.all([
     Promise.all(
-      windowList.map((w) =>
+      windowLists.medication.map((w) =>
         supabase.rpc("medication_forecast", { p_from: w.from, p_to: w.to }),
       ),
     ),
     Promise.all(
-      windowList.map((w) => supabase.rpc("diet_forecast", { p_from: w.from, p_to: w.to })),
+      windowLists.diet.map((w) => supabase.rpc("diet_forecast", { p_from: w.from, p_to: w.to })),
     ),
     allRowsResult<Assignment>((from, to) =>
       supabase
@@ -281,7 +284,7 @@ export default async function StockUsagePage(props: PageProps<"/management/stock
   const planned = (kind: Kind) => {
     const results = kind === "medication" ? medPlans : dietPlans;
     const byWindow = new Map<string, Map<string, number>>();
-    windowList.forEach((w, i) => {
+    windowLists[kind].forEach((w, i) => {
       const data = (results[i]?.data ?? []) as {
         medication_id?: string;
         diet_type_id?: string;

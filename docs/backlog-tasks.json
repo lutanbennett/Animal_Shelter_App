@@ -3580,8 +3580,7 @@
   {
    "id": "t2",
    "text": "Stock use: work out only the plan being shown, medicine or food",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-31"
   },
   {
    "id": "t3",
@@ -3596,8 +3595,7 @@
   {
    "id": "t5",
    "text": "Bills waiting and Release notes: load the details when a card or a release is opened",
-   "state": "buildable",
-   "since": "2026-12-30"
+   "done": "2026-12-31"
   },
   {
    "id": "t6",

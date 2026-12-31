@@ -10,11 +10,10 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import { IPaidTick } from "@/components/IPaidTick";
 import { useIPaid } from "@/lib/bills/paid-memory";
-import { BillForm, type FormOptions } from "./list/BillForm";
+import { BillForm } from "./list/BillForm";
+import { loadCardDetail, type CardDetail, type CardDetailResult, type SlipBill, type SlipHint } from "./card-detail";
 import { SlipRefField } from "./SlipRefField";
 import { attachSlip, markSlip, rejectCard, saveCard } from "./actions";
-import type { SlipMatch } from "@/lib/bills/slip-match";
-import type { SlipKind } from "@/lib/bills/slip-kind";
 import { EmailBodyText } from "@/components/EmailBodyText";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
@@ -36,9 +35,6 @@ export type BillCard = {
   /** A payment slip waiting for a bill (0574), and the payee typed when it was marked. */
   isSlip: boolean;
   slipPayee: string;
-  /** The plain text the email carried, "" when none or not for this login to read. */
-  emailBody: string;
-  lines: { kindId: string; description: string; amount: string; stockReceiptId: string }[];
   photos: { id: string; url: string; name: string; isPdf: boolean }[];
   /** Photos kept while Google Drive is disconnected, to be filed on this card (0586). */
   heldPhotos: number;
@@ -46,29 +42,18 @@ export type BillCard = {
   paidBy: string;
 };
 
-/** What the page worked out for one waiting slip: the suggested bill (slip-match.ts), a warning kind (slip-kind.ts), and bills already holding a slip. */
-export type SlipHint = { match: SlipMatch; kind: SlipKind | null; holders: string[] };
-
 const inputClass =
   "rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 
 export function BillsInbox({
   cards,
   rejected,
-  options,
-  slipBills,
-  canAttach,
-  slipHints,
+  reviews,
 }: {
   cards: BillCard[];
   rejected: BillCard[];
-  /** The bill form's pickers, only for a login that reviews (bills.all). Null draws the recorder's card. */
-  options: FormOptions | null;
-  /** The bills a slip can be attached to (newest first), and whether this login may confirm one (bills.all). */
-  slipBills: SlipBill[];
-  canAttach: boolean;
-  /** Per waiting slip card id. Empty for a login that may not attach. */
-  slipHints: Record<string, SlipHint>;
+  /** bills.all: the card opens with the bill form, read when it is opened (card-detail.ts). False draws the recorder's card. */
+  reviews: boolean;
 }) {
   const storage = usePhotoStorage();
   const { t } = useI18n();
@@ -85,6 +70,29 @@ export function BillsInbox({
   const [openId, setOpenId] = useState<string | null>(null);
   // A bill that is filed leaves the list on refresh, which closes its dialog (openCard is then undefined).
   const openCard = cards.find((c) => c.id === openId);
+  // The opened card's pickers and slip suggestion, read on opening and again after anything changes the list (router.refresh
+  // hands down new cards). Kept by card and kind, so marking or unmarking a slip never starts a form on the other's answer.
+  const detailKey = openCard ? `${openCard.id}:${openCard.isSlip}` : null;
+  const [loaded, setLoaded] = useState<{ key: string; result: CardDetailResult } | null>(null);
+  useEffect(() => {
+    if (!reviews || !detailKey) return;
+    let live = true;
+    const [id] = detailKey.split(":");
+    const keep = (result: CardDetailResult) => {
+      if (!live) return;
+      // A failed re-read keeps the last good answer, so a form half filled in is not thrown away.
+      setLoaded((was) => (!result.ok && was?.key === detailKey && was.result.ok ? was : { key: detailKey, result }));
+    };
+    loadCardDetail(id).then(keep, () => keep({ ok: false, error: t.common.somethingWentWrong("bills-card") }));
+    return () => {
+      live = false;
+    };
+  }, [reviews, detailKey, cards, t]);
+  const current = loaded && loaded.key === detailKey ? loaded.result : null;
+  const open = (id: string) => {
+    setLoaded(null);
+    setOpenId(id);
+  };
   useEffect(() => {
     if (!openCard) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenId(null);
@@ -158,7 +166,7 @@ export function BillsInbox({
       {cards.length === 0 ? (
         <p className="rounded border border-border bg-surface p-4 text-sm text-muted">{b.none}</p>
       ) : (
-        <CardGrid cards={cards.filter((c) => !isHeld(c) && !c.isSlip)} onOpen={setOpenId} />
+        <CardGrid cards={cards.filter((c) => !isHeld(c) && !c.isSlip)} onOpen={open} />
       )}
       {cards.some((c) => c.isSlip) && (
         <section id="slips" className="flex flex-col gap-2">
@@ -167,7 +175,7 @@ export function BillsInbox({
           <ul className="flex flex-col gap-2">
             {cards.filter((c) => c.isSlip).map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => setOpenId(c.id)} className="flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded border border-border bg-surface px-3 py-2 text-left text-sm text-foreground hover:bg-surface-hover">
+                <button type="button" onClick={() => open(c.id)} className="flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded border border-border bg-surface px-3 py-2 text-left text-sm text-foreground hover:bg-surface-hover">
                   <span>{c.date}</span>
                   <span>{c.amount ? c.amount : b.slipNoAmount}</span>
                   <span className="text-muted">{c.slipPayee || b.slipNoPayee}</span>
@@ -181,7 +189,7 @@ export function BillsInbox({
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-foreground">{b.heldHeading}</h2>
           <p className="text-xs text-muted">{b.heldHint}</p>
-          <CardGrid cards={cards.filter((c) => isHeld(c) && !c.isSlip)} onOpen={setOpenId} />
+          <CardGrid cards={cards.filter((c) => isHeld(c) && !c.isSlip)} onOpen={open} />
         </section>
       )}
       {openCard && (
@@ -193,7 +201,7 @@ export function BillsInbox({
             className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardView key={openCard.id} card={openCard} options={options} slipBills={slipBills} canAttach={canAttach} hint={slipHints[openCard.id]} waitingCards={cards} onClose={() => setOpenId(null)} />
+            <CardView key={openCard.id} card={openCard} reviews={reviews} detail={current?.ok ? current.detail : null} detailError={current && !current.ok ? current.error : null} waitingCards={cards} onClose={() => setOpenId(null)} />
           </div>
         </div>
       )}
@@ -268,8 +276,6 @@ function Thumb({ photo, alt }: { photo: BillCard["photos"][number] | undefined; 
   return <img src={`${photo.url}?w=400`} alt={alt} loading="lazy" className="aspect-[3/4] w-full object-cover" />;
 }
 
-type SlipBill = { id: string; label: string; supplierId: string; supplierName: string; date: string; amount: number };
-
 /** Bills within this many days of the slip, and of the same amount, are offered as a likely duplicate before a new bill is made. */
 const DUPLICATE_DAYS = 7;
 
@@ -318,7 +324,13 @@ function Suggestion({ hint, slipBills, waitingCards, pending, onAttach }: { hint
   );
 }
 
-function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onClose }: { hint: SlipHint | undefined; waitingCards: BillCard[]; card: BillCard; options: FormOptions | null; slipBills: SlipBill[]; canAttach: boolean; onClose: () => void }) {
+function CardView({ card, reviews, detail, detailError, waitingCards, onClose }: { card: BillCard; reviews: boolean; detail: CardDetail | null; detailError: string | null; waitingCards: BillCard[]; onClose: () => void }) {
+  const options = detail?.options ?? null;
+  const slipBills = detail?.slipBills ?? [];
+  const hint = detail?.hint ?? undefined;
+  const canAttach = reviews;
+  // A reviewer's forms wait for their pickers; the recorder's card has none to wait for.
+  const waitingForDetail = reviews && !detail;
   const storage = usePhotoStorage();
   const { t } = useI18n();
   const b = t.bills.page;
@@ -383,7 +395,7 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
           {b.close}
         </ActionButton>
       </div>
-      <EmailBodyText label={b.emailBody} text={card.emailBody} />
+      <EmailBodyText label={b.emailBody} text={detail?.emailBody ?? ""} />
 
       {card.maintenanceId && <p className="text-sm text-muted">{b.forJob(options?.jobs.find((j) => j.id === card.maintenanceId)?.label ?? "")}</p>}
       {card.fromDelivery && <p className="text-sm text-muted">{b.fromDeliveryGoods}</p>}
@@ -426,7 +438,9 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
       </div>
 
 
-      {card.isSlip ? (
+      {waitingForDetail ? (
+        <p role="status" className={`text-sm ${detailError ? "text-danger" : "text-muted"}`}>{detailError ?? t.common.loading}</p>
+      ) : card.isSlip ? (
         <div className="flex flex-col gap-3 rounded border border-border p-3">
           <p className="text-sm text-foreground">{b.slipExplain}</p>
           {card.slipPayee ? (
@@ -500,7 +514,7 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
                     fromSlip
                     options={options}
                     initial={{
-                      id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
+                      id: "", supplierId: detail?.supplierId ?? card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "",
                       lines: [{ kindId: "", description: "", amount: "", stockReceiptId: "", vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: "", residentId: "", clinicVisitId: "" }],
                     }}
                   />
@@ -530,15 +544,15 @@ function CardView({ card, options, slipBills, canAttach, hint, waitingCards, onC
         </div>
       )}
 
-      {card.isSlip ? null : options ? (
+      {waitingForDetail || card.isSlip ? null : options ? (
         <>
           {/* What the recorder typed starts the form. Saving it makes the bill, moves the photos and closes the card. */}
           <BillForm
             cardId={card.id}
             options={options}
             initial={{
-              id: "", supplierId: card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "", ...(card.paidBy ? { payer: card.paidBy } : {}),
-              lines: (card.lines.length ? card.lines : [{ kindId: (card.maintenanceId && options.kinds.find((k) => k.key === "maintenance")?.id) || "", description: "", amount: "", stockReceiptId: "" }]).map((l) => ({
+              id: "", supplierId: detail?.supplierId ?? card.supplierId, supplierLocationId: "", noName: false, date: card.date, precision: "day", amount: card.amount, vat: "", note: card.note, reason: "", ...(card.paidBy ? { payer: card.paidBy } : {}),
+              lines: (detail?.lines.length ? detail.lines : [{ kindId: (card.maintenanceId && options.kinds.find((k) => k.key === "maintenance")?.id) || "", description: "", amount: "", stockReceiptId: "" }]).map((l) => ({
                 ...l, vatApplicable: null, vatTyped: "", premisesId: "", accountId: "", coversMonth: "", maintenanceId: card.maintenanceId, residentId: "", clinicVisitId: "",
               })),
             }}
