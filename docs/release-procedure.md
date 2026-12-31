@@ -1304,6 +1304,12 @@ its checks by hand (`docs/releases/2026-10-18.md`, Defect 1).
 
 If one clone builds and its twin does not on the same machine, run `du -sh .next .next/cache node_modules` on both **before** theorising about the machine. A bloated `.next/cache` (4.4 GB on 2026-10-19) starves the build; `deploy-pi.sh` now removes it above 1 GB. A failed build prints a boxed `DEPLOY FAILED` banner and exits 1; a deploy also fails if `/api/version` does not show the new version.
 
+### The platform wording queue fills itself (#y1dqu t5)
+
+Every Worker deploy ends by printing `deploy: platform wording queue: … added, … updated, … removed`, for the database it deployed to; nobody does anything.
+**If it prints `was NOT filled` instead,** the site is out and fine; run `node scripts/fill-platform-wording.mjs --env <name>` from the main checkout
+(production's is the one the console shows).
+
 ## 7. Verify
 
 `docs/release-smoke-test.md` is the checklist. What can be done without an
