@@ -157,7 +157,7 @@ Manual verification by: pending: phone look and Thai/Lao wording
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: PR
-- [ ] Handed to the production release manager — pending: PR
+- [x] Checklist pasted into the PR
+- [ ] Handed to the production release manager — pending: the release manager reads this plan at the next production release
 
 Result: pass
