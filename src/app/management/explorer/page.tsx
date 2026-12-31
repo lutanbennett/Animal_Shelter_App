@@ -60,6 +60,8 @@ export default async function ExplorerPage(props: PageProps<"/management/explore
       <main className="flex flex-1 flex-col gap-4 p-6">
         <h1 className="text-2xl font-semibold text-foreground">{c.title}</h1>
         <p className="text-sm text-muted">{c.noSubjects}</p>
+        {/* The share card alone renames and deletes shared views (0622, 0675), so it gets the list with no chart. */}
+        {canShare && <ExplorerViews views={views} state={null} canShare={canShare} path={path} />}
       </main>
     );
   }

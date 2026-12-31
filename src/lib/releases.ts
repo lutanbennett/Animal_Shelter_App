@@ -70,6 +70,7 @@ export const unreleased: ReleaseNote[] = [
   "Release notes and the Bills page open with less to load. An older release, or a bill photo you open, now shows Loading for a moment while its details arrive.",
   { text: "Logging a Blood Chemistry Panel now has a box for each value, such as kidney and liver results, with its unit and normal range. They are marked, listed and charted on the resident's Blood Tests page the same way as CBC values.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
   { text: "The Health schedule now shows vaccinations due to anyone who holds its card. Before, it showed only blood tests unless the person could also see the vaccination types list.", cards: ["view_health_schedule"] },
+  { text: "The Share explorer views card now opens the Report explorer on its own. Its holder can rename or delete the views shared with the shelter, and still sees no figures without a card that reads them.", cards: ["share_explorer_views"] },
 ];
 
 /** Newest first. */
