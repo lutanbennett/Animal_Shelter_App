@@ -12,7 +12,7 @@ import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { can } from "@/lib/permissions/can";
 import { allRows } from "@/lib/bills/export";
 import { readUploadWords } from "@/lib/search/upload-words";
-import { todayIso } from "@/lib/format";
+import { formatDate, todayIso } from "@/lib/format";
 import { visitDate } from "@/lib/clinics/linkable";
 import type { ResidentOption } from "@/components/ResidentPicker";
 import { isDocumentType, offeredTypes, STAGED_TYPES } from "@/lib/uploads/document-types";
