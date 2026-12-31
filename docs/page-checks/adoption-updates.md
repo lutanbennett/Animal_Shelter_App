@@ -64,4 +64,6 @@ counted as usable.
 | Unsure what the colours mean; too many words, simplify | Lutan | (his opening point) | |
 | "Public on the website" should not be red, which reads as bad or a warning. List: one status label (green on website, orange waiting, grey private), how it arrived as a grey line | Stream, after his point | Agreed | |
 | Edit page: plain "Show on website" box, "Only tick if the adopter has agreed", green when ticked; red warning and tags gone | Stream | Agreed | |
+| Edit page words cut: no paragraph under the title or under "Sent by" and photos; "Private note"; "Words for the website"; "First name on website (optional)"; "All photos on this update will show."; website panel one status line with its Approve button; "#" hint kept | Stream | Agreed | |
+| List: remove the posted filter and "Select photos" under each update; the Photos page has them (read in code: it loads every photo of the resident, adopter ones included) | Stream | Agreed | |
 | Bills pages are quite red too | Lutan | Noticed there as well; to be confirmed on the list he is shown | |
