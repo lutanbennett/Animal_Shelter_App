@@ -28,25 +28,19 @@ export default async function MedicationSettingsPage() {
   if (!canEditItemSettings(perms, "medication")) refuseFor(perms);
   const { t } = await getT();
 
-  const [medicationsResult, prescriptionsResult, conversions] = await Promise.all([
+  const [medicationsResult, conversions] = await Promise.all([
     supabase
       .from("medication")
-      .select("id, name, labels, dose_unit, strength_value, strength_unit")
+      // The counts gate the delete buttons; the database counts them, so no prescription row is sent.
+      .select("id, name, labels, dose_unit, strength_value, strength_unit, prescriptions(count)")
       .order("name")
-      .returns<Omit<MedicationDefinitionRow, "prescription_count">[]>(),
-    // One row per prescription is cheap at shelter scale and gives the
-    // reference counts that gate the delete buttons.
-    supabase.from("prescriptions").select("medication_id").returns<{ medication_id: string }[]>(),
+      .returns<(Omit<MedicationDefinitionRow, "prescription_count"> & { prescriptions: { count: number }[] })[]>(),
     loadConversions(supabase, "medication"),
   ]);
 
-  const counts = new Map<string, number>();
-  for (const row of prescriptionsResult.data ?? []) {
-    counts.set(row.medication_id, (counts.get(row.medication_id) ?? 0) + 1);
-  }
-  const medications: MedicationDefinitionRow[] = (medicationsResult.data ?? []).map((row) => ({
+  const medications: MedicationDefinitionRow[] = (medicationsResult.data ?? []).map(({ prescriptions, ...row }) => ({
     ...row,
-    prescription_count: counts.get(row.id) ?? 0,
+    prescription_count: prescriptions[0]?.count ?? 0,
   }));
 
   const m = t.management.medications;
@@ -73,11 +67,6 @@ export default async function MedicationSettingsPage() {
         {medicationsResult.error && (
           <p className="text-sm text-danger">
             {m.couldntLoad}: {medicationsResult.error.message}
-          </p>
-        )}
-        {prescriptionsResult.error && (
-          <p className="text-sm text-danger">
-            {m.couldntLoadUsage}: {prescriptionsResult.error.message}
           </p>
         )}
 

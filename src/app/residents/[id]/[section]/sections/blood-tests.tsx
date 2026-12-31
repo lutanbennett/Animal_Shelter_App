@@ -1,3 +1,5 @@
+import { heldPagesByBill } from "@/lib/bills/held-pages";
+import { photoStorage } from "@/lib/google/photo-storage";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { BloodTestList, type BloodTestRow } from "@/components/BloodTestList";
@@ -41,14 +43,9 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
       : { data: [] };
 
   // Files held while Drive is disconnected (#emhld): a count from a function that asks each record's own card, never the held rows.
-  const waitingCounts = new Map<string, number>(
-    await Promise.all(
-      testIds.map(async (rid) => {
-        const { data } = await supabase.rpc("record_files_waiting", { p_owner_type: "blood_test", p_owner_id: rid });
-        return [rid, typeof data === "number" ? data : 0] as [string, number];
-      }),
-    ),
-  );
+  // Held files only exist while storage is not working, so nothing is asked otherwise.
+  const { usable: storageOk, unknown: storageUnknown } = await photoStorage();
+  const waitingCounts = await heldPagesByBill(testIds, storageOk && !storageUnknown, async (rid) => (await supabase.rpc("record_files_waiting", { p_owner_type: "blood_test", p_owner_id: rid })).data as number | null);
 
   const { data: valueRows } =
     testIds.length > 0

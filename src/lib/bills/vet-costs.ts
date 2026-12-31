@@ -50,7 +50,7 @@ export function totalsByAnimal(lines: VetLine[], visitOf: (l: VetLine) => string
 }
 
 /** Reads bill_lines (asks bills.all through row security), so only a page or route that has asked bills.all calls it. */
-export async function loadVetCosts(supabase: SupabaseClient, locale: Locale, from: string, to: string): Promise<VetCostReport> {
+export async function loadVetCosts(supabase: SupabaseClient, locale: Locale, from: string, to: string, { visits: withVisits = true }: { visits?: boolean } = {}): Promise<VetCostReport> {
   const [rows, animals, visits] = await Promise.all([
     allRows<Row>((a, b) =>
       supabase
@@ -63,7 +63,10 @@ export async function loadVetCosts(supabase: SupabaseClient, locale: Locale, fro
         .range(a, b),
     ),
     supabase.rpc("bill_animal_picker"),
-    allRows<{ id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels }>((a, b) => supabase.rpc("bill_visit_picker").range(a, b)),
+    // The clinic and visit date are only in the CSV.
+    withVisits
+      ? allRows<{ id: string; appointment_date: string; clinic_name: string | null; clinic_labels: Labels }>((a, b) => supabase.rpc("bill_visit_picker").range(a, b))
+      : Promise.resolve([]),
   ]);
   const names = new Map(((animals.data ?? []) as { id: string; name: string; thai_name: string | null }[]).map((r) => [r.id, localLabel(locale, r.name, r.thai_name)]));
   const visitInfo = new Map(visits.map((v) => [v.id, v]));

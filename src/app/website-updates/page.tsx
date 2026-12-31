@@ -21,7 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function WebsiteUpdatesPage() {
   const { supabase, perms } = await requirePermission("resident.adoption_news", "read");
   const { t, locale } = await getT();
-  const [waiting, residents] = await Promise.all([loadWaitingSubmissions(supabase), loadAdoptedResidents(supabase)]);
+  const waiting = await loadWaitingSubmissions(supabase);
+  // Each card offers the adopted residents; with nothing waiting there is no card to offer them on.
+  const residents = waiting.length > 0 ? await loadAdoptedResidents(supabase) : [];
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">

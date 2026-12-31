@@ -18,7 +18,7 @@ export default async function VetCostsPage(props: PageProps<"/bills/vet-costs">)
   const sp = await props.searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const { from, to } = vetRange(one(sp.from), one(sp.to), todayIso());
-  const report = await loadVetCosts(supabase, locale, from, to);
+  const report = await loadVetCosts(supabase, locale, from, to, { visits: false });
   const csv = `/bills/vet-costs/export?from=${from}&to=${to}`;
 
   // Only a date the person set counts as a filter; the default range is said under the table.

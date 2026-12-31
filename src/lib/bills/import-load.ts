@@ -14,7 +14,7 @@ const MAX_PAGES = 10;
  * What their cards let them see is all they get (the catalogue policies, 0305; the attachments policy for bill_inbox, 0189), and
  * `mayFile` is the question save_bill() asks (bills.all), so a login without it has its rows refused with a reason.
  */
-export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permissions | null): Promise<ImportCatalogue | { error: string }> {
+export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permissions | null, { photos: withPhotos = true }: { photos?: boolean } = {}): Promise<ImportCatalogue | { error: string }> {
   const [kindsR, placesR, accountsR, suppliersR, supplierKindsR] = await Promise.all([
     supabase
       .from("bill_kinds")
@@ -32,7 +32,7 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
   if (failed) return { error: failed.message };
 
   const photos: { id: string; fileName: string }[] = [];
-  for (let page = 0; page < MAX_PAGES; page++) {
+  for (let page = 0; withPhotos && page < MAX_PAGES; page++) {
     const { data, error } = await supabase
       .from("attachments")
       .select("id, file_name")

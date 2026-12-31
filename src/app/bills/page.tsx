@@ -147,9 +147,9 @@ export default async function BillsPage() {
     photosByCard.set(p.owner_id, list);
   }
 
-  // Photos kept while Drive is disconnected, for the cards drawn (record_files_waiting asks the card's own read check; 0586). Bounded by the waiting list.
+  // Photos kept while Drive is disconnected, for the waiting cards only: the folded rejected list does not draw them (record_files_waiting asks the card's own read check; 0586).
   const heldByCard = new Map<string, number>();
-  await Promise.all(all.map(async (c) => {
+  await Promise.all(waiting.map(async (c) => {
     const { data: n } = await supabase.rpc("record_files_waiting", { p_owner_type: "bill_inbox", p_owner_id: c.id });
     if (typeof n === "number" && n > 0) heldByCard.set(c.id, n);
   }));

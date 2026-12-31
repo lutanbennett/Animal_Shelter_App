@@ -48,7 +48,7 @@ export async function loadEnclosureDetails(supabase: Supabase, id: string): Prom
     // Who's here now, per the same view the residents list uses; the
     // profile photo isn't in that view so it's fetched in a second step.
     loadOccupants(supabase, id),
-    loadMaintenanceJobs(supabase, { enclosureId: id }),
+    loadMaintenanceJobs(supabase, { enclosureId: id }, { files: false }),
   ]);
 
   const row = enclosureResult.data?.[0];

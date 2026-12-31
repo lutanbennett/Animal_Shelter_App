@@ -72,12 +72,15 @@ const JOB_COLUMNS =
 export async function loadMaintenanceJobs(
   supabase: SupabaseClient,
   filter: { enclosureId?: string; zoneId?: string; id?: string; ids?: string[] } = {},
+  /** `openOnly` leaves Completed jobs out; `files: false` does not read attachments (they come back empty). */
+  { openOnly = false, files: withFiles = true }: { openOnly?: boolean; files?: boolean } = {},
 ): Promise<{ jobs: MaintenanceJob[]; error: string | null }> {
   let query = supabase.from("maintenance").select(JOB_COLUMNS);
   if (filter.id) query = query.eq("id", filter.id);
   if (filter.ids) query = query.in("id", filter.ids);
   if (filter.enclosureId) query = query.eq("enclosure_id", filter.enclosureId);
   if (filter.zoneId) query = query.eq("zone_id", filter.zoneId);
+  if (openOnly) query = query.neq("status", "Completed");
 
   const { data, error } = await query
     .order("due_date", { ascending: true, nullsFirst: false })
@@ -88,16 +91,18 @@ export async function loadMaintenanceJobs(
   const rows = data ?? [];
   if (rows.length === 0) return { jobs: [], error: null };
 
-  const { data: files, error: filesError } = await supabase
-    .from("attachments")
-    .select("id, owner_id, drive_file_id, file_name, phase, uploaded_at")
-    .eq("owner_type", "maintenance")
-    .in(
-      "owner_id",
-      rows.map((r) => r.id),
-    )
-    .order("uploaded_at", { ascending: true })
-    .returns<(MaintenanceAttachment & { owner_id: string })[]>();
+  const { data: files, error: filesError } = withFiles
+    ? await supabase
+        .from("attachments")
+        .select("id, owner_id, drive_file_id, file_name, phase, uploaded_at")
+        .eq("owner_type", "maintenance")
+        .in(
+          "owner_id",
+          rows.map((r) => r.id),
+        )
+        .order("uploaded_at", { ascending: true })
+        .returns<(MaintenanceAttachment & { owner_id: string })[]>()
+    : { data: [], error: null };
 
   const byJob = new Map<string, MaintenanceAttachment[]>();
   for (const file of files ?? []) {
