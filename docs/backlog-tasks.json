@@ -3803,5 +3803,13 @@
    "state": "buildable",
    "since": "2026-12-31"
   }
+ ],
+ "xpshr": [
+  {
+   "id": "t1",
+   "text": "Add reports.explorer_share to the explorer route's anyOf and prove it with dev-signin --cards share_explorer_views",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
