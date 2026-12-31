@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "When logging a blood test you can type the name, species and sex printed on the report, and you are warned if they do not match the animal you chose.", cards: ["medical_records", "record_vet_care"] },
   "The Adopt page on the public website is lighter: on a slow phone its buttons and form start working a second or two sooner.",
   "Adoption updates are simpler: each shows one label (On website, Waiting for approval or Private), the form is shorter, and anyone who can view residents can now read them.",
   "Easier to use on a phone and iPad: bigger buttons, more room on the resident page, Archive files grouped under headings, and less red on the Bills pages.",

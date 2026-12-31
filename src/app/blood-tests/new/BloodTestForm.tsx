@@ -7,6 +7,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import Link from "@/components/Link";
 import { createBloodTest } from "./actions";
 import { CbcValueFields } from "./CbcValueFields";
+import { ReportCheckFields } from "./ReportCheckFields";
+import type { ChosenAnimal } from "@/lib/blood-values/report-match";
 import type { Panel } from "@/lib/medical/cbc";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -54,6 +56,7 @@ function defaultTypeId(types: BloodTestTypeOption[]): string {
 export function BloodTestForm({
   residentId,
   residentDisplayName,
+  animal,
   bloodTestTypes,
   clinicVisits,
   preselectedClinicVisitId,
@@ -61,6 +64,8 @@ export function BloodTestForm({
 }: {
   residentId: string;
   residentDisplayName: string;
+  /** What the report's name, species and sex are compared with. */
+  animal: ChosenAnimal;
   bloodTestTypes: BloodTestTypeOption[];
   clinicVisits: ClinicVisitOption[];
   preselectedClinicVisitId: string | null;
@@ -226,6 +231,8 @@ export function BloodTestForm({
           </select>
         </div>
       </div>
+
+      <ReportCheckFields animal={animal} />
 
       {panel && <CbcValueFields key={panel} panel={panel} />}
 

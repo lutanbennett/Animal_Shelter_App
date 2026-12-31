@@ -3697,9 +3697,9 @@
   {
    "id": "t4",
    "text": "When a report is loaded, show a warning if the name, species or sex on it does not match the animal chosen, so this cannot happen again",
-   "state": "buildable",
    "since": "2026-12-31",
-   "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
+   "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types.",
+   "done": "2026-12-31"
   }
  ],
  "phtst": [
