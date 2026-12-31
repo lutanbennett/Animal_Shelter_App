@@ -98,6 +98,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 | # | Severity | What | Status |
 |---|---|---|---|
+| 1 | CI | The new `document_uploads` read was not in the service-role registry (`check-service-role-sites.mjs`, not one of the four local gates) | fixed |
 
 ## Left for manual verification
 
