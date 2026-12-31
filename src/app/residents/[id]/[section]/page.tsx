@@ -149,7 +149,8 @@ export default async function ResidentSectionPage(
 
   // Hashtag links written on this resident's notes. The link policies decide which a login may read (the note's own
   // read activity and resident.record), so a login without them simply gets none.
-  const tagMap = await loadNoteTags(supabase, id);
+  // Photos, clinic visits and blood tests draw no notes, so they do not ask.
+  const tagMap: Awaited<ReturnType<typeof loadNoteTags>> = ["photos", "clinic-visits", "blood-tests"].includes(section) ? new Map() : await loadNoteTags(supabase, id);
 
   const ctx: SectionContext = {
     id,

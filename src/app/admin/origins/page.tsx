@@ -13,12 +13,12 @@ export default async function OriginsPage({ searchParams }: { searchParams: Prom
   const o = t.admin.origins;
 
   const supabase = await createClient();
-  const [originsResult, residentsResult] = await Promise.all([
-    supabase.from("group_origins").select("id, name, date, notes, archived_at").order("name").returns<OriginRow[]>(),
-    supabase.from("residents").select("group_origin_id").not("group_origin_id", "is", null).returns<{ group_origin_id: string }[]>(),
-  ]);
-  const counts = new Map<string, number>();
-  for (const r of residentsResult.data ?? []) counts.set(r.group_origin_id, (counts.get(r.group_origin_id) ?? 0) + 1);
+  const originsResult = await supabase
+    .from("group_origins")
+    .select("id, name, date, notes, archived_at, residents(count)")
+    .order("name")
+    .returns<(OriginRow & { residents: { count: number }[] })[]>();
+  const counts = new Map((originsResult.data ?? []).map((o) => [o.id, o.residents[0]?.count ?? 0]));
   const all = originsResult.data ?? [];
   const archivedCount = all.filter((x) => x.archived_at).length;
   const origins = showArchived ? all : all.filter((x) => !x.archived_at);

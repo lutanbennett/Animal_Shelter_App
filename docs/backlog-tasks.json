@@ -3645,7 +3645,8 @@
    "id": "t1",
    "text": "Finish the list: check the remaining pages for things loaded but not shown, and confirm on the live site that pages no longer fetch others in advance",
    "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "detail": "The page list is done and the small cases fixed (2026-12-31, docs/decisions/2026-12-31-pgown-rest-of-the-pages.md, which names the larger ones). Left: on the live site, filter the Network tab on _rsc, open Home, Bills and Operations, wait 5 seconds, and see that no other page is fetched."
   },
   {
    "id": "t2",

@@ -36,8 +36,9 @@ export default async function StockBuyingPage() {
   const delivery = can(perms, "stock.delivery");
   const purchasing = can(perms, "stock.purchasing");
 
-  const windows = forecastWindows(null);
-  const rateWindow = windows.findIndex((w) => w.days === STOCK_RATE_DAYS);
+  // Only the window the stock rate is read over: no other forecast is drawn here.
+  const windows = forecastWindows(null).filter((w) => w.days === STOCK_RATE_DAYS);
+  const rateWindow = 0;
   const switches = await loadStocktakingSwitches(supabase);
   const [meds, foods, counts, deliveries, buying] = await Promise.all([
     medStock ? loadMedicationStock(supabase, locale, windows) : null,

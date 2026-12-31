@@ -90,14 +90,9 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     return (only ? q.eq("supplier_id", only) : q).order("received_at", { ascending: false }).limit(RECENT).returns<ReceiptRow[]>();
   };
 
-  const [medicationResult, dietResult, countsResult, suppliersResult, receiptsResult, conversionsResult] = await Promise.all([
+  const [medicationResult, dietResult, suppliersResult, receiptsResult, conversionsResult] = await Promise.all([
     supabase.from("stock_medications").select("id, name, labels, unit:dose_unit, label_drive_file_id").order("name").returns<ItemRow[]>(),
     supabase.from("stock_diet_types").select("id, name, labels, unit").order("name").returns<ItemRow[]>(),
-    supabase
-      .from("stock_counts")
-      .select("medication_id, diet_type_id, counted_at")
-      .neq("source", "correction")
-      .returns<{ medication_id: string | null; diet_type_id: string | null; counted_at: string }[]>(),
     // Every vendor, archived too: an old delivery still names its supplier.
     // The form offers only the live ones.
     supabase
@@ -112,24 +107,25 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
   const conversions = groupConversions(conversionsResult.data ?? []);
   const medications = medicationResult.data ?? [];
   const diets = dietResult.data ?? [];
-  const counts = countsResult.data ?? [];
-  // Every count instant per item, for the list's before / after tag.
-  const countedAt = new Map<string, string[]>();
-  for (const c of counts) {
-    const id = c.medication_id ?? c.diet_type_id;
-    if (!id) continue;
-    const list = countedAt.get(id) ?? [];
-    list.push(c.counted_at);
-    countedAt.set(id, list);
-  }
-
   const suppliers = suppliersResult.data ?? [];
   const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
   const itemName = new Map([...medications, ...diets].map((i) => [i.id, labelOr(i.labels, "name", locale, i.name)]));
   const receipts = receiptsResult.data ?? [];
   // A line on a bill shares the bill's photos and total (the header, 0308); a line from before bills keeps its own photos.
   const deliveryIds = [...new Set(receipts.flatMap((r) => (r.delivery_id ? [r.delivery_id] : [])))];
-  const [billPhotos, headerPhotos, moneyResult, describedResult, recorders] = await Promise.all([
+  // Counts of the listed items only, for the before / after tag.
+  const medicationIds = [...new Set(receipts.flatMap((r) => (r.medication_id ? [r.medication_id] : [])))];
+  const dietIds = [...new Set(receipts.flatMap((r) => (r.diet_type_id ? [r.diet_type_id] : [])))];
+  const listed = [medicationIds.length ? `medication_id.in.(${medicationIds})` : null, dietIds.length ? `diet_type_id.in.(${dietIds})` : null].filter(Boolean).join(",");
+  const [countsResult, billPhotos, headerPhotos, moneyResult, describedResult, recorders] = await Promise.all([
+    listed
+      ? supabase
+          .from("stock_counts")
+          .select("medication_id, diet_type_id, counted_at")
+          .neq("source", "correction")
+          .or(listed)
+          .returns<{ medication_id: string | null; diet_type_id: string | null; counted_at: string }[]>()
+      : Promise.resolve({ data: [], error: null }),
     loadBillPhotos(supabase, "stock_receipt", receipts.filter((r) => !r.delivery_id).map((r) => r.id)),
     loadBillPhotos(supabase, "stock_delivery", deliveryIds),
     deliveryIds.length
@@ -147,6 +143,14 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     ),
   ]);
 
+  const countedAt = new Map<string, string[]>();
+  for (const c of countsResult.data ?? []) {
+    const id = c.medication_id ?? c.diet_type_id;
+    if (!id) continue;
+    const list = countedAt.get(id) ?? [];
+    list.push(c.counted_at);
+    countedAt.set(id, list);
+  }
   const money = (moneyResult.data ?? []) as MoneyRow[];
   const priceOf = new Map(money.flatMap((m) => (m.price == null ? [] : [[m.receipt_id, Number(m.price)] as const])));
   const totalsOf = new Map(deliveryIds.map((id) => [id, moneyTotals(money.filter((m) => m.delivery_id === id))] as const));

@@ -12,7 +12,11 @@ export default async function ImportBillsPage() {
   const { supabase, perms } = await requirePermission("bills.all");
   const { t } = await getT();
   const m = t.bills.import;
-  const cat = await loadImportCatalogue(supabase, perms);
+  // The page shows only how many photos wait; the names are read by the import itself.
+  const [cat, photos] = await Promise.all([
+    loadImportCatalogue(supabase, perms, { photos: false }),
+    supabase.from("attachments").select("id", { count: "exact", head: true }).eq("owner_type", "bill_inbox").not("file_name", "is", null),
+  ]);
   const loadError = "error" in cat ? cat.error : null;
 
   // Only the kinds this login could add a row for, written as the file must write them.
@@ -41,7 +45,7 @@ export default async function ImportBillsPage() {
       {!("error" in cat) && (
         <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4">
           <h2 className="text-lg font-semibold text-foreground">{m.namesHeading}</h2>
-          <p className="text-sm text-muted">{m.photosWaiting(cat.photos.length)}</p>
+          <p className="text-sm text-muted">{m.photosWaiting(photos.count ?? 0)}</p>
           <h3 className="text-sm font-medium text-muted">{m.kindsHeading}</h3>
           {list(kinds.map((k) => k.label + " (" + k.route + ")"))}
           <h3 className="text-sm font-medium text-muted">{m.placesHeading}</h3>

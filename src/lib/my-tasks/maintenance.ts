@@ -34,8 +34,7 @@ export async function loadMyMaintenanceTasks(
   const ids = (mine ?? []).map((row) => row.maintenance_id);
   if (ids.length === 0) return section;
 
-  const { jobs, error } = await loadMaintenanceJobs(supabase, { ids });
-  const open = jobs.filter((job) => job.status !== "Completed");
+  const { jobs: open, error } = await loadMaintenanceJobs(supabase, { ids }, { openOnly: true, files: false });
 
   // A Thai reader sees the approved Thai title, as on the board (0057).
   const translations = await loadTranslations(
