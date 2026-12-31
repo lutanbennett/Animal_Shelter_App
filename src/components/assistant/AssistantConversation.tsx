@@ -2,7 +2,7 @@
 
 import { AssistantSuggestions } from "./AssistantSuggestions";
 import { labelIn } from "@/lib/i18n/labels";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { navigateRequest, answerChoice, type NavOption } from "@/lib/assistant/navigate";
@@ -159,6 +159,7 @@ export function AssistantConversation({
   autoFocus = false,
   showExamples = true,
   onLeave,
+  ready = true,
 }: {
   context: AssistantContext;
   autoFocus?: boolean;
@@ -166,6 +167,8 @@ export function AssistantConversation({
   showExamples?: boolean;
   /** The slide-over closes itself when an attached file takes the person to another page. */
   onLeave?: () => void;
+  /** False while the context is still being fetched (Home): a sentence sent meanwhile waits for it. */
+  ready?: boolean;
 }) {
   const { t, locale } = useI18n();
   const a = t.assistant;
@@ -182,6 +185,8 @@ export function AssistantConversation({
   // Told once, in plain words, when the hosted model's day is used up; the keyword reader carries on meanwhile.
   const [usedUp, setUsedUp] = useState(false);
 
+  // Sentences sent before the context arrived, run once it has.
+  const [waiting, setWaiting] = useState<string[]>([]);
   const zone = useShelterZone();
   const parserData = useMemo(
     () => ({
@@ -208,6 +213,11 @@ export function AssistantConversation({
   function submit(request: string) {
     const trimmed = request.trim();
     if (!trimmed) return;
+    if (!ready) {
+      setWaiting((prev) => [...prev, trimmed]);
+      setText("");
+      return;
+    }
 
     const id = nextTurnId.current++;
     setText("");
@@ -455,6 +465,17 @@ export function AssistantConversation({
 
   // A suggestion that can only end in "recording is not for you" is not offered: without the activity the
   // confirm step asks (assistant.record), only the examples that parse as lookups are drawn.
+  useEffect(() => {
+    if (!ready || waiting.length === 0) return;
+    const timer = setTimeout(() => {
+      setWaiting(waiting.slice(1));
+      submit(waiting[0]);
+    }, 0);
+    return () => clearTimeout(timer);
+    // submit reads the latest context and turns; only the arrival of these two should run it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, waiting]);
+
   const examples = a
     .examples(
       context.residents[0]?.name ?? "Panda",
@@ -482,6 +503,12 @@ export function AssistantConversation({
           <AssistantTurn key={turn.id} settled={turn.state.kind}>
             <RequestBubble text={turn.request} />
             <TurnReply turn={turn} context={context} onSettle={settle} onPick={(rid) => pickResident(turn, rid)} onDropMention={(rid) => dropMention(turn, rid)} onOpenAsk={() => setAskOpen(turn.id)} />
+          </AssistantTurn>
+        ))}
+        {waiting.map((words, i) => (
+          <AssistantTurn key={`waiting-${i}`} settled="pending">
+            <RequestBubble text={words} />
+            <PendingBubble label={a.looking} />
           </AssistantTurn>
         ))}
       </AssistantMessageList>
@@ -521,7 +548,7 @@ export function AssistantConversation({
         value={text}
         onValueChange={setText}
         autoFocus={autoFocus}
-        highUntilStarted={turns.length === 0}
+        highUntilStarted={turns.length === 0 && waiting.length === 0}
       />
     </div>
   );
