@@ -269,9 +269,9 @@
   {
    "id": "t6",
    "text": "Remove the Add a file button once the Director has used the new way for two weeks. First check that everyone who files photos or receipts holds the Assistant card",
-   "state": "buildable",
+   "state": "event",
    "since": "2026-12-30",
-   "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what."
+   "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what. || 2026-12-31: t4 and t5 are built and wait for the release after 0.63.1. The two weeks start once that is live and the Director's login has the Assistant card."
   },
   {
    "id": "t2",
@@ -299,11 +299,19 @@
  ],
  "stgor": [
   {
+   "id": "t3",
+   "text": "Point the clean-up of unfinished uploads at the folder they are saved in now, with a test so that moving the folder can't break it again",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "src/lib/uploads/staged-sweep.ts asks Drive for a folder called Uploads at the top of the shelter's Drive; use UPLOADS_PATH (Temp/Uploads) from src/lib/google/drive-folders.ts, as the upload itself does. Check scripts/report-staged-orphans.mjs for the same thing. When it finds no folder it should say so where a person sees it: today that is only a note in the answer."
+  },
+  {
    "id": "t1",
    "state": "event",
    "text": "Read one real sweep report — no orphan can be 30 days old before about 2027-01-04",
-   "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing",
-   "since": "2026-12-10"
+   "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing || FOUND 2026-12-31, read in the code: the sweep looks for a folder called Uploads at the top of the shelter's Drive (src/lib/uploads/staged-sweep.ts), but uploads have gone to Temp/Uploads since the folders were rearranged on 2026-12-11 (UPLOADS_PATH in src/lib/google/drive-folders.ts). So a report from it says nothing about newer files. Waiting for January does not help until that is put right.",
+   "since": "2026-12-10",
+   "blockedBy": "stgor.t3"
   },
   {
    "id": "t2",
@@ -311,7 +319,7 @@
    "text": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE on",
    "blockedBy": "stgor.t1",
    "since": "2026-12-09",
-   "detail": "Not before #crshd t8 (CR-20): past 1,000 upload rows the sweep would bin files that are still waiting."
+   "detail": "The clean-up reads every upload row, not only the first 1,000, since #crshd t8 was fixed on 2026-12-26."
   }
  ],
  "z04wr": [
@@ -538,7 +546,7 @@
    "id": "t3",
    "state": "lutan",
    "text": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
-   "detail": "MEASURED 2026-12-10: `gh repo view` still reports owner lutanbennett, so this is genuinely outstanding. RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding.",
+   "detail": "MEASURED 2026-12-10: `gh repo view` still reports owner lutanbennett, so this is genuinely outstanding. RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding. || RE-MEASURED 2026-12-31: still lutanbennett, and GitHub has no account named cooperjaidee09.",
    "since": "2026-12-09"
   },
   {
@@ -855,7 +863,7 @@
    "text": "Run apply-migrations --backfill-checksums once on UAT and once on production, so the 519 rows applied before 0518 are checked too",
    "state": "buildable",
    "since": "2026-12-17",
-   "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's."
+   "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's. || RE-MEASURED 2026-12-31: still 519 without a checksum on each, of 670 applied."
   },
   {
    "id": "t5",
@@ -2343,21 +2351,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "stpie": [
-  {
-   "id": "t2",
-   "text": "Add the pie chart to each shelter's card: used against allowance, with the figures beside it (such as 1.2 GB of 60 GB, 2%). Amber at 80% and red at 95%, the same as System status. A shelter with no storage connected says \"No storage connected\"; one using its own Google storage shows only the amount used. Done when every shelter's storage can be seen without opening its settings, on a computer and a phone",
-   "done": "2026-12-30",
-   "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
-  },
-  {
-   "id": "t1",
-   "text": "See the nightly storage count put itself right the morning after files are loaded in bulk. The first night's count matched Lanna's Drive folder",
-   "state": "event",
-   "since": "2026-12-28",
-   "detail": "LUTAN, 2026-12-27: \"from time to time scripts will be used to load bulk files, is there a way that we can set a weekly task to read the usage off the drive and true it up\". THEN NIGHTLY, his choice the same day: \"A nightly count may be better - gives us closer to real time\". Show the date of the last count, as the Summary tab does. || The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result. || BUILT 2026-12-28 (docs/decisions/2026-12-28-nightly-storage-recount.md); run once on dev. WAITING ON the next production release: the night after it, and the morning after a bulk load, compare measure-storage.mjs --env production with list-shelters.mjs --env production, then tick. || 2026-12-30: first nightly run on production, 01:00, 1,974 files, 1,501 added. The comparison with Drive has not been made. || COMPARED 2026-12-30: 1,974 files and 2,328.1 MB in the database; 1,974 files and 2,328 MB read straight from Drive the evening before. t2 no longer waits for this, because the figure it draws is right."
-  }
- ],
  "phfst": [
   {
    "id": "t1",
@@ -2443,7 +2436,7 @@
   },
   {
    "id": "t7",
-   "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night",
+   "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night. Done when the first full link check shows its result on production",
    "state": "buildable",
    "since": "2026-12-31",
    "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi."
@@ -2466,9 +2459,9 @@
   {
    "id": "t2",
    "text": "See the dead Drive link check finish on production for the first time. It now works in small parts, live since 0.63.1. Done when its first full result shows",
-   "state": "event",
    "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row. || RELEASED 2026-12-30 in 0.63.1 at 10:11; no result a minute later. A full pass takes 90 minutes to about five hours, so read it after that. || 2026-12-30 10:47: no result and no saved place yet, 36 minutes after the release. If there is still neither by the evening, the check is not starting: look at that first. || 2026-12-30 20:36: it is running, but slowly: 200 of 2,040 asked since 14:30, so about three days for a pass until t4 is built."
+   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row. || RELEASED 2026-12-30 in 0.63.1 at 10:11; no result a minute later. A full pass takes 90 minutes to about five hours, so read it after that. || 2026-12-30 10:47: no result and no saved place yet, 36 minutes after the release. If there is still neither by the evening, the check is not starting: look at that first. || 2026-12-30 20:36: it is running, but slowly: 200 of 2,040 asked since 14:30, so about three days for a pass until t4 is built. || FOLDED INTO t7 2026-12-31: the full link check moves to the Pi, so its first full result is seen there. 400 of 2,040 done that morning.",
+   "done": "2026-12-31"
   },
   {
    "id": "t3",
@@ -3366,6 +3359,36 @@
    "state": "buildable",
    "since": "2026-12-28",
    "detail": "Area: CooperJaidee site and console. Done when the page has screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown it in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+  },
+  {
+   "id": "t126",
+   "text": "Check /medicines-food and /stock-buying",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t127",
+   "text": "Check /medicines-food/food/[id] and /medicines-food/medicine/[id]",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t128",
+   "text": "Check /facility-setup and /admin/medical-settings",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t129",
+   "text": "Check /vet and /vet/[id]",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t130",
+   "text": "Check /platform/status and /adopt/[id]/origin",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "onebx": [
@@ -3528,7 +3551,8 @@
    "id": "t7",
    "text": "Do the same for the chemistry panel, such as kidney and liver",
    "state": "buildable",
-   "since": "2026-12-28"
+   "since": "2026-12-28",
+   "detail": "READ ON PRODUCTION 2026-12-31: 50 CBC tests have values. Five CBC tests have none: three have no report attached (#btchk t3) and two have one (tests fa7d7568 and f0bfdbca), so read those two here as well, once #btchk has confirmed whose they are."
   }
  ],
  "sblog": [
@@ -3611,7 +3635,7 @@
  "pgown": [
   {
    "id": "t1",
-   "text": "Finish the list: check the remaining pages for things loaded but not shown, and confirm on the live site that pages no longer fetch others in advance",
+   "text": "On the live site, confirm that pages no longer fetch others in advance. The list of pages is finished",
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "The page list is done and the small cases fixed (2026-12-31, docs/decisions/2026-12-31-pgown-rest-of-the-pages.md, which names the larger ones). Left: on the live site, filter the Network tab on _rsc, open Home, Bills and Operations, wait 5 seconds, and see that no other page is fetched."
@@ -3687,10 +3711,11 @@
   },
   {
    "id": "t2",
-   "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The three already found are being fixed under #cbcch",
+   "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The wrong ones met while filling in the CBC results were corrected on 31 December: check those again too",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "btchk.t1"
+   "blockedBy": "btchk.t1",
+   "detail": "Receipts of the 31 December moves are in .local/ of the main checkout (production-blood-test-moves-… and …-merge-…). Not established: whether the test whose report is dated a year earlier (fa7d7568) was put right; it is still dated 2026-05-05 and has no values."
   },
   {
    "id": "t3",
