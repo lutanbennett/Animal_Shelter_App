@@ -2551,11 +2551,40 @@
    "done": "2026-12-30"
   },
   {
-   "id": "t4",
-   "text": "Give the dead Drive link check its own turn at night, so it covers every link in one night. On 30 December it checked 200 of 2,040 in six hours, because it runs last and the other jobs use up the allowance first",
+   "id": "t5",
+   "text": "Make the loading scripts add to and remove from the storage ledger whenever they add or remove a file, with a check so a new script can't skip it",
    "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "READ ON PRODUCTION 2026-12-30 20:36: the pass started 14:30, asked 200, none dead, 1,840 to go; scheduled_writer_runs last ran drive-links at 18:30, outcome ok. It is the last stage in worker/index.mjs and stands aside when fewer than DRIVE_LINKS_MIN requests are left. The storage recount (#stpie) is the pattern to look at: it runs at night, ahead of the contended stages, which stand aside for that tick and go next."
+   "since": "2026-12-31",
+   "detail": "The app already does this in one place (DriveClient in src/lib/google/drive.ts, calling src/lib/storage/file-sizes.ts). The scripts share upload() and trash() in scripts/lib/shelter-drive.mjs, which write nothing to drive_file_sizes. drive-move-to-shelter-account.mjs and drive-move-to-platform-account.mjs upload with their own code. SEEN ON PRODUCTION: the count of 31 December added exactly two files, both uploaded by script on 30 December. Related: trashing a whole folder (maintenance, projects) forgets only the folder's own id, not the files inside."
+  },
+  {
+   "id": "t6",
+   "text": "Dead links: each night ask Google only what was deleted since last time, mark any link we hold to those files, and take them off the storage ledger. Try it on test first with a deleted file, a file in the bin and a deleted folder. Needs a small migration",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Drive API changes.getStartPageToken, then changes.list with the saved token and includeRemoved, up to 1,000 a page; store newStartPageToken per shelter. Read 2026-12-31: Google documents that the token does not expire. NOT documented: how the bin shows, and whether files inside a deleted folder are listed. Today's check asks one request per hundred ids and runs last in worker/index.mjs, so it did 400 of 2,040 between 14:30 on 30 December and 04:00 on 31 December."
+  },
+  {
+   "id": "t7",
+   "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi."
+  },
+  {
+   "id": "t8",
+   "text": "Find out why the live runs at :15 and :45 have not recorded finishing since 29 December, and fix it. When any job fails, record the real reason",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "READ ON PRODUCTION 2026-12-31: every :15 and :45 heartbeat since the afternoon of 29 December reads 'stages not yet reported'; the :00 and :30 ones finish at about 43 of 50 (a floor). Those are the ticks where translations and label drafts go first. LIKELY, not proven: the run goes over 50, so the finishing write is refused. wrangler tail across one of those ticks would show it. The reason a route answers 500 is only in the Worker log; scheduled_writer_runs holds 'answered 500'."
+  },
+  {
+   "id": "t9",
+   "text": "Prove it on test: Lanna's copy, about 9,300 items, is counted without failing, a deleted file shows as a dead link the next morning, and there are two nights with no alert email",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "stkjb.t7",
+   "detail": "READ ON TEST 2026-12-31: the count of test's Lanna copy failed 14 times from 01:30 to 04:45, after test-shelter-2 was counted fine at 01:15, which is why Lutan got 'working again' at 01:30 and 'not working' at 02:15. Its Google account lists 9,347 items in 10 requests."
   },
   {
    "id": "t2",
