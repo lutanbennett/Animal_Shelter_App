@@ -810,10 +810,10 @@ export const ROUTES: readonly RouteEntry[] = [
   },
   {
     path: "/management/explorer",
-    // Opens for a login holding any one subject's card; the page and the database function ask the subject's own card again.
+    // Opens for a login holding any one subject's card, or the share card (rename and delete shared views); the page and the database function ask the subject's own card again.
     activity: "reports.expenses",
     level: "read",
-    anyOf: [{ activity: "resident.record", level: "read" }, { activity: "medical.visits", level: "read" }, { activity: "medical.blood_tests", level: "read" }, { activity: "stock.delivery" }, { activity: "donation.receipt" }, { activity: "bills.all" }, { activity: "medical.immunizations" }, { activity: "medical.prescriptions" }, { activity: "bills.reimburse" }, { activity: "medical.procedures", level: "read" }, { activity: "medical.weight", level: "read" }, { activity: "maintenance.jobs", level: "read" }, { activity: "merch.manage", level: "read" }, { activity: "animal_report.manage", level: "read" }],
+    anyOf: [{ activity: "resident.record", level: "read" }, { activity: "medical.visits", level: "read" }, { activity: "medical.blood_tests", level: "read" }, { activity: "stock.delivery" }, { activity: "donation.receipt" }, { activity: "bills.all" }, { activity: "medical.immunizations" }, { activity: "medical.prescriptions" }, { activity: "bills.reimburse" }, { activity: "medical.procedures", level: "read" }, { activity: "medical.weight", level: "read" }, { activity: "maintenance.jobs", level: "read" }, { activity: "merch.manage", level: "read" }, { activity: "animal_report.manage", level: "read" }, { activity: "reports.explorer_share" }],
     icon: LayoutDashboard,
     label: (t) => t.nav.explorer,
     device: "any",

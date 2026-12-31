@@ -2566,7 +2566,7 @@ const manual: Manual = {
           activityLevel: "read",
           path: "Report explorer",
           intro:
-            "Any login that can open the Report explorer can save the chart it is looking at as a view and open it again later. A login holding the Share explorer views card can also save a view for the whole shelter.",
+            "Any login that can open the Report explorer can save the chart it is looking at as a view and open it again later. A login holding the Share explorer views card can also save a view for the whole shelter, and can rename or delete shared views. With no card that reads a subject, it sees the list of shared views and no figures.",
           steps: [
             "Choose what to look at, then type a name under Saved views and press Save this view. The subject, measure, grouping, time step, chart and dates are all kept.",
             "Press a view's name to open it exactly as it was saved. Rename and Delete sit beside it.",
