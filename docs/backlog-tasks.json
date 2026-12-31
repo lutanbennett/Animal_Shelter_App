@@ -3734,37 +3734,6 @@
    "detail": "The key is assistant.placeholder: src/lib/i18n/dictionaries/en.ts, th.ts and lo-areas/social.ts. src/components/assistant/AssistantInput.tsx uses it for the placeholder and the aria-label. The Thai and Lao say roughly \"What do you want done?\" today, so both need new wording; the new Thai goes to a Thai speaker to check with the other new phrases."
   }
  ],
- "fdrnd": [
-  {
-   "id": "t1",
-   "text": "Round each zone's totals up to the next whole number. Front Zone would read 685 g chicken, 7 cups kibble, 14 eggs, 7 cups rice",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "src/app/operations/feeding-list/page.tsx prints every amount with formatAmount() from src/lib/diets/servings.ts (three decimals). The sums in src/lib/diets/feeding-build.ts stay unrounded. formatAmount also prints the portion factor tag, which must not be rounded up. Allow for floating point, so an exact 7 does not become 8."
-  },
-  {
-   "id": "t2",
-   "text": "For a single dog (\"Plate by dog\" and the special diets page), round up to one decimal place. Use the same for \"By enclosure\" and for any zone total under 1, because those can be only one or two dogs. Grams are always whole numbers",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "The special diets page is src/app/medical/diets/page.tsx, with its own three-decimal number() helper; use one shared helper for both pages. The \"Not in a zone today\" block follows the zone rule. A medium dog on Standard should read 0.2 cup kibble, 0.2 cup rice, 0.4 egg, 19 g chicken a meal."
-  }
- ],
- "srvdy": [
-  {
-   "id": "t1",
-   "text": "Beside \"Servings by size\", replace the hint with: \"Enter the total servings for the whole day, not for each meal. For example, one serving at each of two meals is 2. A dog's own portion setting still applies on top.\" Do this in English, Thai and Lao, and correct the user manual if it says a serving is a day's food",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "The hint is servingsHint in src/lib/i18n/dictionaries/en.ts (about line 2846), with its Thai and Lao twins; the screen is src/app/admin/diets/RecipeDetail.tsx. The comment at the top of src/lib/diets/servings.ts says the same old thing. The new Thai goes to a Thai speaker to check with the other new phrases."
-  },
-  {
-   "id": "t2",
-   "text": "Under those boxes, show what each size gets per meal when fed twice a day, so a wrong number is easy to spot. For example: \"Medium: 2 a day, which is 1 at each of 2 meals\"",
-   "state": "buildable",
-   "since": "2026-12-31"
-  }
- ],
  "phzon": [
   {
    "id": "t1",
