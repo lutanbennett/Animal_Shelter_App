@@ -3805,7 +3805,7 @@
   {
    "id": "t1",
    "text": "List everything the system refuses for a deceased animal, in plain words, with what each refusal protects and a recommendation to keep or loosen it",
-   "state": "buildable",
+   "done": "2026-12-31",
    "since": "2026-12-31",
    "detail": "Look, change nothing. The lock is enforce_deceased_lock(), enforce_deceased_lock_attachment() and blood_test_values_guard() in the database; read the live versions, they have been widened several times. Include what the screens hide or refuse as well. Earlier rulings: docs/decisions/2026-11-06-deceased-record-widen-app.md, 2026-12-22-visit-before-death.md, 2026-12-24-procedure-on-or-before-death.md."
   },
@@ -3814,8 +3814,7 @@
    "text": "Go through that list with Lutan and settle which refusals stay. First question: can photos and videos be added, and approved, for an animal that has died? Recommended: yes, both, for anyone whose card allows it",
    "state": "decision",
    "by": "lutan",
-   "since": "2026-12-31",
-   "blockedBy": "dclck.t1"
+   "since": "2026-12-31"
   },
   {
    "id": "t3",
