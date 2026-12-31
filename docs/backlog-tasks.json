@@ -307,7 +307,7 @@
   {
    "id": "t3",
    "text": "Point the clean-up of unfinished uploads at the folder they are saved in now, with a test so that moving the folder can't break it again",
-   "state": "buildable",
+   "done": "2026-12-31",
    "since": "2026-12-31",
    "detail": "src/lib/uploads/staged-sweep.ts asks Drive for a folder called Uploads at the top of the shelter's Drive; use UPLOADS_PATH (Temp/Uploads) from src/lib/google/drive-folders.ts, as the upload itself does. Check scripts/report-staged-orphans.mjs for the same thing. When it finds no folder it should say so where a person sees it: today that is only a note in the answer."
   },
@@ -316,8 +316,7 @@
    "state": "event",
    "text": "Read one real sweep report — no orphan can be 30 days old before about 2027-01-04",
    "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing || FOUND 2026-12-31, read in the code: the sweep looks for a folder called Uploads at the top of the shelter's Drive (src/lib/uploads/staged-sweep.ts), but uploads have gone to Temp/Uploads since the folders were rearranged on 2026-12-11 (UPLOADS_PATH in src/lib/google/drive-folders.ts). So a report from it says nothing about newer files. Waiting for January does not help until that is put right.",
-   "since": "2026-12-10",
-   "blockedBy": "stgor.t3"
+   "since": "2026-12-10"
   },
   {
    "id": "t2",
@@ -3706,14 +3705,6 @@
   {
    "id": "t1",
    "text": "Add reports.explorer_share to the explorer route's anyOf and prove it with dev-signin --cards share_explorer_views",
-   "state": "buildable",
-   "since": "2026-12-31"
-  }
- ],
- "rcdrv": [
-  {
-   "id": "t1",
-   "text": "Read the folder through driveRootFolderId() (or record the file with a reason if the helper cannot serve a service-role loop), and show the check printing clean",
    "state": "buildable",
    "since": "2026-12-31"
   }
