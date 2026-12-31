@@ -18,8 +18,17 @@ supplier, microchip) still match first and fall through to `dbErrorText()`.
 
 **Not converted, on purpose** (listed in `eslint.config.mjs`): the Admin status checks and `src/lib/status/`
 (a diagnostics page whose job is the detail), Google and Cloudflare API errors (`src/lib/google/`,
-`calendar-sync.ts`, `worker-domains.ts`), and cron results (`drive-links/run.ts`, `photo-retention.ts`).
+`calendar-sync.ts`, `worker-domains.ts`), and cron results (`drive-links/run.ts`, `photo-retention.ts`,
+`staged-sweep.ts`).
 Some of these also carry database text to the Admin status page.
+
+**A second pass the same day** found sites the first rule could not see (`catch (e)`, a plain `new Response(…)`
+body, a cast `(error as Error).message`, `let message = …`); the rule now covers those. 529 was the first
+count, not the total.
+
+**get-t.ts registers the reader's words with `db-error-text.ts`** rather than being imported by it: eleven lib
+files that use the helper are also imported by browser components, and the build fails on a server-only import.
+A route that never loads get-t answers in English.
 
 **The rule** (`eslint-rules/no-raw-error-message.mjs`) fails a `.message` on an error-named value that is returned,
 printed in JSX, put in an `error`/`message`/`detail`/`note` property, or passed to `refuse`/`setError`. **It cannot
