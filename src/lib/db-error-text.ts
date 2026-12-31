@@ -3,6 +3,25 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { isDatabaseSentence } from "@/lib/db-error-rule";
 
 /**
+ * How to get the reader's words. get-t.ts registers itself here when it loads; this file must not import it, because
+ * lib modules that call dbErrorText() also export things the browser bundle imports, and get-t is server-only.
+ * With nothing registered (a unit test under plain Node) the words are PLAIN English.
+ */
+let readerWords: (() => Promise<Dictionary>) | null = null;
+export function registerErrorWords(provider: () => Promise<Dictionary>): void {
+  readerWords = provider;
+}
+
+/** Where the reader's words cannot be had (no request: a job, a test), a failure is still reported in words. */
+async function dictionary(): Promise<Dictionary> {
+  try {
+    return readerWords ? await readerWords() : PLAIN;
+  } catch {
+    return PLAIN;
+  }
+}
+
+/**
  * The words a person gets for a failed database call (#crshd t6, CR-07).
  *
  * A sentence one of our own functions raised is kept (see isDatabaseSentence);
@@ -33,20 +52,6 @@ const PLAIN = {
   },
   refusals: {},
 } as unknown as Dictionary;
-
-/**
- * The reader's words. Loaded on use: get-t is server-only and needs a request. Where there is neither (a unit test under
- * plain Node, a job with no request) English is used, so a failure is still reported in words.
- */
-async function dictionary(): Promise<Dictionary> {
-  try {
-    const { getT } = await import("@/lib/i18n/get-t");
-    return (await getT()).t;
-  } catch {
-    // Not the dictionary: a test forbids importing a language's words outright (they stay out of the program).
-    return PLAIN;
-  }
-}
 
 /** dbErrorText() for a chain of possible failures: `dbErrorTextOrNull(where, a.error ?? b.error)`. */
 export async function dbErrorTextOrNull(where: string, error: unknown): Promise<string | null> {
