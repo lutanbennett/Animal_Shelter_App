@@ -3607,13 +3607,13 @@
    "id": "t7",
    "text": "Menu recurring-jobs number: count it without reading up to two years of cover and occurrence rows on every menu page, /home and /my (app/NavPane.tsx, lib/my-tasks/recurring.ts, urgent.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
    "state": "buildable",
-   "since": "2026-12-31"
+   "since": "2026-12-31",
+   "detail": "Partly done 2026-12-31 (docs/decisions/2026-12-31-pgown-menu-and-admin-home.md): outcome rows only and once per request. The dates over two years and the outcome history are still read; counting without them needs a database function, so a migration."
   },
   {
    "id": "t8",
    "text": "Admin Home: stop loading the assistant's lists and about 24 setup-fact queries plus a Drive check on every visit (AdminHome.tsx, lib/assistant/data.ts, lib/onboarding/facts.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "done": "2026-12-31"
   }
  ],
  "omail": [
