@@ -11,6 +11,9 @@
 // project number and the Drive account the token acts as: the two facts
 // docs/google-cloud-inventory.md is built on, checkable rather than recalled.
 //
+// Reads GOOGLE_DRIVE_ROOT_FOLDER_ID on purpose (#drtre t3): what it tests is one env file's own credentials and root,
+// not what the app serves a shelter (for that, drive-sharing.mjs --shelter).
+//
 // Read-only: nothing is created in Drive. Plain fetch, like
 // src/lib/google/drive.ts, rather than googleapis.
 //

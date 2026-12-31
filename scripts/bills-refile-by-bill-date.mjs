@@ -12,7 +12,7 @@
 import { createInterface } from "node:readline/promises";
 import { loadEnv, projectRef } from "./lib/env.mjs";
 import { exitWith } from "./lib/exit.mjs";
-import { decryptSecret } from "../src/lib/google/drive-credentials-crypto.ts";
+import { shelterDriveByKey } from "./lib/shelter-drive.mjs";
 import { appEnvForSupabaseUrl } from "../src/lib/app-env.ts";
 import { checkEnvironment } from "./lib/drive-move-guards.mjs";
 import { planLoadedBillPhoto } from "./lib/bill-refile-plan.mjs";
@@ -44,14 +44,10 @@ async function main() {
     if (!r.ok) throw new Error(`database: ${t.slice(0, 300)}`);
     return t ? JSON.parse(t) : [];
   };
-  const [s] = await q(`select s.id, s.drive_root_folder_id, c.oauth_client_id, c.oauth_client_secret_enc, c.refresh_token_enc from shelters s left join shelter_drive_credentials c on c.shelter_id = s.id where s.key = ${lit(SHELTER)}`);
-  if (!s) throw new Error(`No shelter with key ${SHELTER}.`);
-  const creds = s.refresh_token_enc && env.DRIVE_CREDENTIALS_KEY
-    ? { id: s.oauth_client_id, secret: await decryptSecret(s.oauth_client_secret_enc, env.DRIVE_CREDENTIALS_KEY), refresh: await decryptSecret(s.refresh_token_enc, env.DRIVE_CREDENTIALS_KEY) }
-    : { id: env.GOOGLE_OAUTH_CLIENT_ID, secret: env.GOOGLE_OAUTH_CLIENT_SECRET, refresh: env.GOOGLE_OAUTH_REFRESH_TOKEN };
-  const root = s.drive_root_folder_id || env.GOOGLE_DRIVE_ROOT_FOLDER_ID;
-  if (!creds.refresh || !root) throw new Error("No Drive credentials or root folder for this shelter/env.");
-  const tr = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: creds.id, client_secret: creds.secret, refresh_token: creds.refresh, grant_type: "refresh_token" }) });
+  // The account and folder the APP serves for this shelter, never a copy named in .env (#drtre t3).
+  const account = await shelterDriveByKey({ env, query: q, key: SHELTER });
+  const { root, shelterId } = account;
+  const tr = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: account.clientId, client_secret: account.clientSecret, refresh_token: account.refreshToken, grant_type: "refresh_token" }) });
   const token = (await tr.json()).access_token;
   if (!token) throw new Error("Drive token refresh failed.");
   const drive = async (path, init = {}) => {
@@ -71,10 +67,11 @@ async function main() {
   };
 
   console.log(`Environment: ${envName} (${appEnv}), shelter ${SHELTER}. ${APPLY ? "APPLY" : "DRY RUN: nothing is changed"}.`);
+  console.log(`Shelter folder ${root}, ${account.source}.`);
   let moved = 0, ok = 0, skipped = 0;
   for (const [ownerType, [table, precise]] of Object.entries(OWNERS)) {
     const cols = precise ? "o.bill_date, o.bill_period, o.date_precision" : "o.bill_date, null::date as bill_period, case when o.bill_date is null then 'none' else 'day' end as date_precision";
-    const rows = await q(`select a.id, a.drive_file_id, ${cols} from attachments a join ${table} o on o.id = a.owner_id where a.owner_type = ${lit(ownerType)} and a.drive_file_id is not null`);
+    const rows = await q(`select a.id, a.drive_file_id, ${cols} from attachments a join ${table} o on o.id = a.owner_id where a.owner_type = ${lit(ownerType)} and a.drive_file_id is not null and o.shelter_id = ${lit(shelterId)}`);
     for (const r of rows) {
       let f;
       try { f = await drive(`/files/${r.drive_file_id}?fields=id,name,parents`); } catch (e) { console.log(`  ${ownerType} ${r.id}: cannot read file (${e.message.slice(0, 80)})`); skipped++; continue; }
@@ -99,7 +96,7 @@ async function main() {
     }
   }
   // LOADED BILLS (#bldat t7): owner_type bill, filed under Finances/Bills/<path>. Any current folder is compared with the one the date now asks for.
-  const loaded = await q(`select a.id, a.drive_file_id, o.bill_date::text, o.bill_period::text, o.date_precision from attachments a join bills o on o.id = a.owner_id where a.owner_type = 'bill' and a.drive_file_id is not null and o.voided_at is null`);
+  const loaded = await q(`select a.id, a.drive_file_id, o.bill_date::text, o.bill_period::text, o.date_precision from attachments a join bills o on o.id = a.owner_id where a.owner_type = 'bill' and a.drive_file_id is not null and o.voided_at is null and o.shelter_id = ${lit(shelterId)}`);
   const tally = { move: 0, right: 0, skip: 0, unreadable: 0 };
   for (const r of loaded) {
     let f;

@@ -19,6 +19,9 @@
 // appended as each item lands. A re-run with the same --map skips what is mapped and carries on in
 // the same new root; it never makes a second root.
 //
+// The default source stays GOOGLE_DRIVE_ROOT_FOLDER_ID on purpose (#drtre t3): files.copy works inside the environment's
+// account only, so a shelter's own account is out of reach here. A shelter that has moved is not copied by this.
+//
 // Same call shape as DriveClient.copyFile / createFolder in src/lib/google/drive.ts (that file is
 // TypeScript with "@/" imports, which a plain .mjs cannot load); credentials are the app's own.
 import fs from "node:fs";
