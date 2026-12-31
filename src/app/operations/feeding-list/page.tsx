@@ -12,7 +12,7 @@ import { RoundIcon } from "@/components/medication/RoundIcons";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { loadFeedingList } from "@/lib/diets/feeding-list";
 import type { DietBlock, FedDog } from "@/lib/diets/feeding-build";
-import { formatAmount } from "@/lib/diets/servings";
+import { formatAmount, roundUpSmall, roundUpTotal } from "@/lib/diets/servings";
 import { unitLabel } from "@/lib/i18n/enum-labels";
 import { isCountUnit } from "@/lib/unit-list";
 import { roundsFor, suggestRound, type RoundKey } from "@/lib/rounds/suggest";
@@ -27,7 +27,7 @@ import { requirePermission } from "@/lib/permissions/require";
  * A reference, not a record, like the medication list it is modelled on: no form, no action, no client
  * component. The meal is ASKED, not inferred: `?round=` is the person's choice, the clock only
  * pre-selects (food has no lunch). Totals are exact sums of the unrounded per-dog amounts and are
- * rounded once, here, when printed (formatAmount). Opens for medical.diet Read, as /medical/diets does.
+ * rounded UP once, here, when printed (roundUpTotal for a zone, roundUpSmall for an enclosure or a dog). Opens for medical.diet Read, as /medical/diets does.
  */
 export default async function FeedingListPage(props: PageProps<"/operations/feeding-list">) {
   const { perms } = await requirePermission("medical.diet", "read");
@@ -50,7 +50,8 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
   const dogName = (d: FedDog) => (locale === "th" && d.thaiName?.trim() ? d.thaiName.trim() : d.name);
   const dogSecond = (d: FedDog) => (locale === "th" && d.thaiName?.trim() ? d.name : d.thaiName?.trim() || null);
 
-  const dietBlock = (b: DietBlock) => (
+  // A zone's batch rounds up to whole numbers; an enclosure's, like a dog's plate, to one decimal.
+  const dietBlock = (b: DietBlock, round1: typeof roundUpTotal = roundUpTotal) => (
     <div key={b.diet.id} className="rounded-lg border-2 border-foreground bg-surface p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h4 className="min-w-0 break-words text-lg font-semibold text-foreground">
@@ -71,7 +72,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
             <li key={l.ingredientId + l.unit} className="flex items-baseline justify-between gap-3">
               <span className="min-w-0 break-words text-lg text-foreground">{l.name}</span>
               <span className="shrink-0 text-xl font-semibold text-foreground">
-                {formatAmount(l.total)}{" "}
+                {round1(l.total, l.unit)}{" "}
                 {!isCountUnit(l.unit) && <span className="text-base font-medium">{unitLabel(t, l.unit)}</span>}
               </span>
             </li>
@@ -114,7 +115,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
           <li key={l.ingredientId + l.unit} className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 break-words text-lg text-foreground">{l.name}</span>
             <span className="shrink-0 text-xl font-semibold text-foreground">
-              {formatAmount(l.amount)}{" "}
+              {roundUpSmall(l.amount, l.unit)}{" "}
               {!isCountUnit(l.unit) && <span className="text-base font-medium">{unitLabel(t, l.unit)}</span>}
             </span>
           </li>
@@ -207,7 +208,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
             </h3>
             {view === "batch" ? (
               <>
-                {z.blocks.map(dietBlock)}
+                {z.blocks.map((b) => dietBlock(b))}
                 <details className="rounded-lg border border-border">
                   <summary className="cursor-pointer px-3 py-2 text-base font-semibold text-foreground">
                     {f.byEnclosure}
@@ -219,7 +220,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
                           <span className="min-w-0 break-words">{placeName(locale, e.enclosure.name, labelIn(e.enclosure.labels, "name", locale))}</span>
                           <span className="text-sm font-normal text-muted">{f.dogCount(e.dogs.length)}</span>
                         </h4>
-                        {e.blocks.map(dietBlock)}
+                        {e.blocks.map((b) => dietBlock(b, roundUpSmall))}
                       </div>
                     ))}
                   </div>
@@ -247,7 +248,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
             </h3>
             <p className="mt-1 text-sm text-muted">{f.apartNote}</p>
           </div>
-          {view === "batch" ? list.apart.blocks.map(dietBlock) : <ul className="flex flex-col gap-3">{list.apart.dogs.map(dogCard)}</ul>}
+          {view === "batch" ? list.apart.blocks.map((b) => dietBlock(b)) : <ul className="flex flex-col gap-3">{list.apart.dogs.map(dogCard)}</ul>}
         </section>
       )}
 

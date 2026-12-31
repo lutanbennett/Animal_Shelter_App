@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_SERVINGS, dayAmount, perMealAmount, servingsFor, formatAmount } from "./servings.ts";
+import { DEFAULT_SERVINGS, dayAmount, perMealAmount, servingsFor, formatAmount, roundUpSmall, roundUpTotal } from "./servings.ts";
 
 // Lutan's Standard diet, 2026-10-22: 1 serving = kibble 0.5 cup, egg 1, rice 0.5 cup, chicken 50 g.
 const standard = { kibble: 0.5, egg: 1, rice: 0.5, chicken: 50 };
@@ -32,3 +32,24 @@ test("nothing is rounded before a total", () => {
   assert.ok(Math.abs(three.reduce((a, b) => a + b, 0) - 1) < 1e-12);
 });
 test("no meals on record is one round", () => assert.equal(perMealAmount(3, null), 3));
+
+test("a zone total rounds up to a whole number, and an exact 7 stays 7", () => {
+  assert.equal(roundUpTotal(6.2, "cup"), "7");
+  assert.equal(roundUpTotal(684.3, "g"), "685");
+  let sum = 0;
+  for (let i = 0; i < 70; i++) sum += 0.1; // 6.999999999999991
+  assert.equal(roundUpTotal(sum, "cup"), "7");
+  assert.equal(roundUpTotal(0.1 * 70, "cup"), "7"); // 7.000000000000001
+});
+test("a zone total under 1 keeps one decimal; grams stay whole", () => {
+  assert.equal(roundUpTotal(0.375, "cup"), "0.4");
+  assert.equal(roundUpTotal(0.96, "cup"), "1");
+  assert.equal(roundUpTotal(0.5, "g"), "1");
+});
+test("one dog rounds up to one decimal, grams whole", () => {
+  assert.equal(roundUpSmall(0.1875, "cup"), "0.2");
+  assert.equal(roundUpSmall(0.375, ""), "0.4");
+  assert.equal(roundUpSmall(18.75, "g"), "19");
+  assert.equal(roundUpSmall(0.1 + 0.2, "cup"), "0.3");
+  assert.equal(roundUpSmall(2, "cup"), "2");
+});
