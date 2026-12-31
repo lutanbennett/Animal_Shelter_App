@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Translations: text the public website shows is now translated into the website’s languages, and text only staff see into the app’s languages. A language that is switched off keeps what was already translated.", cards: ["translations"] },
   { text: "Typing where you want to go now works for more ways of asking, such as \"time to do the stock count\", \"the delivery just arrived\" or \"where can I see the weights\".", cards: ["assistant"] },
   "Add a file now has a box for a few words about the files, and the assistant's paperclip passes on what you typed. The animal, date, clinic and amount are filled in from them without AI, marked as read from your words; it asks which when more than one animal fits, and nothing is saved until you press Save.",
   { text: "Report explorer: a view shared with the shelter is now listed only for people whose cards let them read what it shows. Your own views are unchanged.", cards: ["share_explorer_views", "view_expenses", "view_residents"] },

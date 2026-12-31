@@ -189,7 +189,7 @@ export async function runTranslations(env, { fetchImpl = fetch, now = Date.now()
     const notClosed = closed.length ? `&or=(shelter_id.is.null,shelter_id.not.in.(${closed.map((c) => c.id).join(",")}))` : "";
     const pending = await api(
       "translations?select=id,table_name,column_name,source_lang,target_lang,source_text,engine,updated_at" +
-        `&status=eq.pending${notClosed}&order=updated_at.asc&limit=${WINDOW}`,
+        `&status=eq.pending&dormant=is.false${notClosed}&order=updated_at.asc&limit=${WINDOW}`,
     );
 
     let done = 0;

@@ -2328,35 +2328,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "lngav": [
-  {
-   "id": "t1",
-   "text": "Migration: keep two language lists per shelter, one for the app and one for the website, both starting from the list the shelter has now; let the console set them, and let the login page and public website read them",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t2",
-   "text": "Console: a Languages setting in each shelter's settings with an App column and a Website column, listing every language the system has, English always on in both. Remove the Languages card from the shelter's own Website page",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t3",
-   "text": "Language buttons: the app and login page show the app list, the public website shows the website list. Anyone using a language that is switched off goes back to English",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t4",
-   "text": "Translation: text shown on the website goes into the website languages, text only staff see into the app languages. Work already translated is kept",
-   "state": "buildable",
-   "since": "2026-12-27"
-  },
-  {
-   "id": "t5",
-   "text": "Set Lanna to English and Thai in both lists on production, and check the Lao button has gone from the app, the login page and the website",
-   "detail": "CHECKED ON PRODUCTION 2026-12-30: both of Lanna's lists hold English and Thai; the login page and the website draw EN and Thai only, and so does the app in Lutan's own screenshot of that morning.",
-   "done": "2026-12-30"
-  }
- ],
  "phfst": [
   {
    "id": "t1",
@@ -3605,7 +3576,6 @@
    "text": "Add Polish as a language: the language button, typed text saved as Polish when the writer is using the app in Polish, and number wording that follows Polish rules. Off for every shelter until its console setting turns it on",
    "state": "parked",
    "since": "2026-12-29",
-   "blockedBy": "lngav",
    "detail": "Parked as low priority by Lutan, 2026-12-29."
   },
   {
