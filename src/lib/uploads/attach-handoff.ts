@@ -6,6 +6,8 @@ import type { ResidentOption } from "@/components/ResidentPicker";
  */
 export type AttachRequest = {
   files: File[];
+  /** What was in the typing box: the form reads the animal, date, clinic and amount from it (#updct t5). */
+  words: string;
   /** Who can be chosen as the animal the files are about. */
   residents: ResidentOption[];
   /** The form is leaving for another page: the slide-over closes itself. */

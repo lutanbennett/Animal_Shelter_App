@@ -9,7 +9,6 @@ import type { DocumentType } from "@/lib/uploads/document-types";
 import { canHold, residentIdFromPath } from "@/lib/uploads/resident-path";
 import { usePhotoStorage } from "@/components/PhotoStorage";
 import { AddFileForm } from "./AddFileForm";
-import { ResidentPicker } from "@/components/ResidentPicker";
 import { onAttachRequest, type AttachRequest } from "@/lib/uploads/attach-handoff";
 
 /**
@@ -86,20 +85,8 @@ export function UploadCentreSheet({
                   attached.onLeave?.();
                 }}
                 onDone={close}
-                animalPicker={
-                  residentTypes.length > neutralTypes.length ? (
-                    <div className="flex flex-col gap-1">
-                      {t.assistant.attach.animal}
-                      <ResidentPicker
-                        single
-                        residents={attached.residents}
-                        selectedIds={attached.residentId ? [attached.residentId] : []}
-                        onChange={(ids) => setAttached((p) => p && { ...p, residentId: ids[0] ?? null })}
-                        triggerLabel={t.assistant.attach.chooseAnimal}
-                      />
-                    </div>
-                  ) : null
-                }
+                initialWords={attached.words}
+                residents={attached.residents}
               />
             ) : (
               <AddFileForm neutralTypes={neutralTypes} residentTypes={residentTypes} photoFolders={photoFolders} residentId={residentId} onLeave={close} />

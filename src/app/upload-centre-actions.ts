@@ -10,6 +10,11 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { loadPermissions } from "@/lib/permissions/load";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { can } from "@/lib/permissions/can";
+import { allRows } from "@/lib/bills/export";
+import { readUploadWords } from "@/lib/search/upload-words";
+import { todayIso } from "@/lib/format";
+import { visitDate } from "@/lib/clinics/linkable";
+import type { ResidentOption } from "@/components/ResidentPicker";
 import { isDocumentType, offeredTypes, STAGED_TYPES } from "@/lib/uploads/document-types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -143,7 +148,43 @@ export async function registerStagedUpload(
   );
 }
 
-export type VisitChoice = { id: string; label: string };
+export type WordsRead = {
+  date?: string;
+  amount?: string;
+  /** Who the words could mean: one is filled in, more is a question. */
+  animals: ResidentOption[];
+  supplierIds: string[];
+  /** Every supplier and clinic, for the "From" list. */
+  suppliers: { id: string; name: string }[];
+};
+
+/**
+ * #updct t5: fills the Add a file form from the words typed with the files, without AI (lib/search/upload-words.ts). Reads only,
+ * under the asker's own RLS; nothing is saved until Save.
+ */
+export async function readFileWords(words: string): Promise<WordsRead | null> {
+  if (!words.trim() || words.length > 1000 || offeredTypes(await loadPermissions(), true).length === 0) return null;
+  const supabase = await createClient();
+  type Animal = { id: string; name: string; thai_name: string | null; resident_code: string | null; current_status: string | null };
+  const [animals, suppliers] = await Promise.all([
+    allRows<Animal>((from, to) => supabase.from("resident_who_and_where").select("id, name, thai_name, resident_code, current_status").order("id").range(from, to)),
+    allRows<{ id: string; name: string }>((from, to) => supabase.from("suppliers").select("id, name").order("name").order("id").range(from, to)),
+  ]);
+  const read = readUploadWords(words, {
+    today: todayIso(),
+    animals: animals.map((a) => ({ id: a.id, names: [a.name, a.thai_name] })),
+    suppliers: suppliers.map((s) => ({ id: s.id, names: [s.name] })),
+  });
+  return {
+    date: read.date,
+    amount: read.amount,
+    animals: animals.filter((a) => read.animals.includes(a.id)).map((a) => ({ id: a.id, name: a.name, thai_name: a.thai_name, current_status: a.current_status, code: a.resident_code })),
+    supplierIds: read.suppliers,
+    suppliers,
+  };
+}
+
+export type VisitChoice = { id: string; label: string; date: string; clinicId: string | null };
 
 /** The resident's open clinic visits, for filing a report on one. Read through RLS; asks the same activity the report route asks. */
 export async function listVisitsForReport(residentId: string): Promise<VisitChoice[]> {
@@ -151,13 +192,13 @@ export async function listVisitsForReport(residentId: string): Promise<VisitChoi
   const supabase = await createClient();
   const { data } = await supabase
     .from("clinic_visits")
-    .select("id, appointment_date, reason")
+    .select("id, appointment_date, reason, clinic_id")
     .eq("resident_id", residentId)
     .is("archived_at", null)
     .order("appointment_date", { ascending: false })
     .limit(30)
-    .returns<{ id: string; appointment_date: string; reason: string | null }[]>();
-  return (data ?? []).map((v) => ({ id: v.id, label: `${v.appointment_date}${v.reason ? " · " + v.reason : ""}` }));
+    .returns<{ id: string; appointment_date: string; reason: string | null; clinic_id: string | null }[]>();
+  return (data ?? []).map((v) => ({ id: v.id, date: visitDate(v), clinicId: v.clinic_id, label: `${v.appointment_date}${v.reason ? " · " + v.reason : ""}` }));
 }
 
 /**

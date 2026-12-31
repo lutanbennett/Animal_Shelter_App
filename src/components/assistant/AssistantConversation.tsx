@@ -509,6 +509,7 @@ export function AssistantConversation({
               onFiles={(files) =>
                 requestAttach({
                   files,
+                  words: text,
                   residents: context.residents.map((r) => ({ id: r.id, name: r.name, thai_name: r.thaiName, current_status: r.status, code: r.code })),
                   onLeave,
                 })

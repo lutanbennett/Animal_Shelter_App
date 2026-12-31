@@ -130,6 +130,8 @@ function readDates(t: Text, today: string): Point[] {
   t.each(`(?<!\\d)(${YEAR})-(\\d{1,2})-(\\d{1,2})(?!\\d)`, (m) => add(m, { y: toCE(+m[1]), m: +m[2], d: +m[3] }));
   // Day first, as written in Thailand.
   t.each(`(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(${YEAR})(?![\\d/])`, (m) => (+m[2] > 12 ? false : add(m, { y: toCE(+m[3]), m: +m[2], d: +m[1] })));
+  // A two-figure year (28/10/26), and the Buddhist one (28/10/69).
+  t.each(`(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{2})(?![\\d/])`, (m) => (+m[2] > 12 ? false : add(m, { y: +m[3] >= 50 ? toCE(2500 + +m[3]) : 2000 + +m[3], m: +m[2], d: +m[1] })));
   // "1 to 15 October": both days share the month that follows.
   t.each(`(?<![\\d,.])(\\d{1,2})\\s*(-|–|to|and|ถึง)\\s*(\\d{1,2})\\s*(?:of\\s+)?(${MONTH})${YPART}`, (m) => {
     const rest = { m: monthNo(m[4]), y: year(m[5]) };

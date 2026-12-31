@@ -10577,6 +10577,17 @@ const en = {
 
   /** Files picked on a form and uploaded once the record is saved. */
   uploadCentre: {
+    words: "Words about these files (optional)",
+    wordsHint: "For example the animal's name, the date, the clinic and the amount. The form fills in what it can read.",
+    reading: "Reading your words…",
+    fromWords: "Read from your words",
+    animalIs: (name: string) => `Animal: ${name}`,
+    whichAnimal: "More than one animal fits. Which one?",
+    billDate: "Bill date",
+    amount: "Amount (THB)",
+    from: "From (clinic or supplier)",
+    whichSupplier: (names: string) => `More than one fits, choose one: ${names}`,
+    noVisitThatDay: "No visit on the date in your words. Choose one.",
     open: "Add a file",
     title: "Add a file",
     close: "Close",

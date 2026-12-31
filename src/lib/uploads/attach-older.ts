@@ -12,10 +12,25 @@ import { driveImageUrl, photoCategoriesFor, type PhotoCategory } from "@/lib/goo
 import { mayFileBill } from "@/lib/bills/upload";
 import { BILL_TYPES } from "@/lib/uploads/document-types";
 import { todayIso } from "@/lib/format";
-import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate } from "@/lib/bills/date-precision";
+import { billAttachmentDate, billNameDate, billFolderPath, postedBillDate, type BillDateColumns } from "@/lib/bills/date-precision";
 
 type Up = { id: string; chosen_type: string; drive_file_id: string; file_name: string; mime_type: string; uploaded_at: string };
-type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown; paidByTaker?: boolean };
+type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?: unknown; datePrecision?: unknown; paidByTaker?: boolean; amount?: unknown; supplierId?: unknown; words?: unknown; fromWords?: unknown };
+
+/** #updct t5: what the Add a file form filled for a bill. prefill keeps the words and which values came from them, not from typing. */
+function billValues(input: Input, billDate: BillDateColumns) {
+  const out: Record<string, unknown> = {};
+  if (typeof input.billDate === "string" && input.billDate && billDate.bill_date) out.bill_date = billDate.bill_date;
+  if (typeof input.amount === "string" && /^\d{1,9}(\.\d{1,2})?$/.test(input.amount)) out.amount = input.amount;
+  if (typeof input.supplierId === "string" && UUID.test(input.supplierId)) out.supplier_id = input.supplierId;
+  const words = typeof input.words === "string" ? input.words.trim().slice(0, 1000) : "";
+  if (words) {
+    const fromWords = Array.isArray(input.fromWords) ? input.fromWords.filter((f) => f === "bill_date" || f === "amount" || f === "supplier_id") : [];
+    out.note = words;
+    out.prefill = { words, fromWords };
+  }
+  return out;
+}
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -53,7 +68,7 @@ export async function fileOlderType(
     if (!mayFileBill(perms, "bill_inbox")) return refuse(t.photos.errors.notAuthorized, 403);
     const billDate = postedBillDate(input.billDate, input.datePrecision, todayIso());
     if (!billDate) return refuse(t.uploads.errors.dateTakenInvalid, 400);
-    const { data: card, error: cardError } = await supabase.from("bills_inbox").insert(input.paidByTaker ? { paid_by_taker: true } : {}).select("id").limit(1).returns<{ id: string }[]>();
+    const { data: card, error: cardError } = await supabase.from("bills_inbox").insert({ ...(input.paidByTaker ? { paid_by_taker: true } : {}), ...billValues(input, billDate) }).select("id").limit(1).returns<{ id: string }[]>();
     const cardId = card?.[0]?.id;
     if (cardError || !cardId) return refuse(cardError?.message ?? t.uploads.errors.couldNotStartBill, 500);
     const folderId = await ensureBillsFolder(drive, billFolderPath(billDate));
