@@ -61,9 +61,14 @@ counted as usable.
 2026-12-31. Shown to him on: phone / iPad / PC. Asked first what he would change.
 | Point | Raised by | His answer | Added to #pgfix as |
 |---|---|---|---|
-| Unsure what the colours mean; too many words, simplify | Lutan | (his opening point) | |
-| "Public on the website" should not be red, which reads as bad or a warning. List: one status label (green on website, orange waiting, grey private), how it arrived as a grey line | Stream, after his point | Agreed | |
-| Edit page: plain "Show on website" box, "Only tick if the adopter has agreed", green when ticked; red warning and tags gone | Stream | Agreed | |
-| Edit page words cut: no paragraph under the title or under "Sent by" and photos; "Private note"; "Words for the website"; "First name on website (optional)"; "All photos on this update will show."; website panel one status line with its Approve button; "#" hint kept | Stream | Agreed | |
-| List: remove the posted filter and "Select photos" under each update; the Photos page has them (read in code: it loads every photo of the resident, adopter ones included) | Stream | Agreed | |
-| Bills pages are quite red too | Lutan | Noticed there as well; to be confirmed on the list he is shown | |
+| Unsure what the colours mean; too many words, simplify | Lutan | (his opening point) | — |
+| "Public on the website" should not be red, which reads as bad or a warning. List: one status label (green on website, orange waiting, grey private), how it arrived as a grey line | Stream, after his point | Agreed | t4, t6 |
+| Edit page: plain "Show on website" box, "Only tick if the adopter has agreed", green when ticked; red warning and tags gone | Stream | Agreed | t6 |
+| Edit page words cut: no paragraph under the title or under "Sent by" and photos; "Private note"; "Words for the website"; "First name on website (optional)"; "All photos on this update will show."; website panel one status line with its Approve button; "#" hint kept | Stream | Agreed | t7 |
+| List: remove the posted filter and "Select photos" under each update; the Photos page has them (read in code: it loads every photo of the resident, adopter ones included) | Stream | Agreed | t5 |
+| Delete on an update with photos fails for the Adoption news card. A: the card may delete the update with its photos (database change); B: hide Delete | Stream | **A** | t9 |
+| A View residents login is told "No updates yet" for a resident that has some. A: they read the updates, no buttons (database change); B: hide the section | Stream | **A** | t10 |
+| Bills pages are quite red too | Lutan | Noticed there as well; to be confirmed on the list he is shown | t12 |
+
+He was shown the full list of nine on 2026-12-31 and said "Yes, file them". Filed as `#pgfix` t4 to t12; t8 (phone "Came in by" wrap) and t11
+(Photos page filter buttons) are sizing fixes that were listed to him but not discussed.
