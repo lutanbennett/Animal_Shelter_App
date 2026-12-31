@@ -3738,8 +3738,7 @@
   {
    "id": "t1",
    "text": "Let a photo with no animal's name record a zone on its own, and suggest the animals living anywhere in that zone on the day it was taken",
-   "state": "buildable",
-   "since": "2026-12-31",
+   "done": "2026-12-31",
    "detail": "Database step, its own small PR. pending_photos (0218, 0332) has enclosure_id and no zone. Add a nullable zone_id, and have pending_photo_candidates() use the zone when there is no enclosure (placement_history has zone_id). A photo held while Drive is disconnected (0587) keeps its place too. Not an access input: no policy reads it."
   },
   {
@@ -3747,7 +3746,6 @@
    "text": "On Add photos, after tapping a zone, offer \"Somewhere in this zone\" beside its enclosures. On \"Who's in the photo\", show the zone and the photo's note, and offer that zone's animals to pick from",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "phzon.t1",
    "detail": "src/app/photos/add/EnclosureChooser.tsx and AddPhotosFlow.tsx, src/app/api/photos/pending/route.ts, src/lib/photos/pending.ts (does not read note today), src/app/photos/approve/PendingQueue.tsx. A zone can hold 30 or more animals, so check the list is still easy to use on a phone. English, Thai, Lao and the manual."
   },
   {
@@ -3763,8 +3761,7 @@
   {
    "id": "t1",
    "text": "Let a photo with no animal's name record its type (Shelter, Foster or Adoption), allow videos too, and keep the type when the animal is picked",
-   "state": "buildable",
-   "since": "2026-12-31",
+   "done": "2026-12-31",
    "detail": "Database step, in the same migration as phzon.t1. pending_photos (0218) has no type column and assign_pending_photo() writes sub_folder 'Shelter' for every row. Existing rows are Shelter. Medical is left out: it has rules of its own. A photo held while Drive is disconnected (0587) keeps its type too. Not an access input."
   },
   {
@@ -3772,7 +3769,6 @@
    "text": "On Add photos, offer \"I don't know who it is\" for Foster and Adoption as well as Shelter, and take videos there. On \"Who's in the photo\", show the type, and file the photo in that type's folder when the animal is picked",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "phtyp.t1",
    "detail": "src/app/photos/add/AddPhotosFlow.tsx (offerEnclosure is Shelter only), src/app/api/photos/pending/route.ts (pictures only), src/lib/photos/pending.ts, src/app/photos/approve/PendingQueue.tsx, src/app/photos/approve/pending-actions.ts (names and files everything as Shelter). A person is offered only the types photoCategoriesFor() allows their cards. English, Thai, Lao and the manual."
   },
   {

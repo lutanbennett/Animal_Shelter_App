@@ -187,6 +187,19 @@ export async function loadEnclosureChoices(supabase: SupabaseClient): Promise<En
 }
 
 /** The name of an enclosure this login may tag a photo to (the same two reads as the picker), or null. */
+export async function zoneNameFor(supabase: SupabaseClient, zoneId: string): Promise<string | null> {
+  const { data: direct } = await supabase.from("zones").select("name").eq("id", zoneId).limit(1).returns<{ name: string }[]>();
+  if (direct?.[0]) return direct[0].name;
+  // The same fallback as enclosureNameFor, for a login that cannot read the facility.
+  const { data: seen } = await supabase
+    .from("resident_who_and_where")
+    .select("zone_name")
+    .eq("zone_id", zoneId)
+    .limit(1)
+    .returns<{ zone_name: string | null }[]>();
+  return seen?.[0]?.zone_name ?? null;
+}
+
 export async function enclosureNameFor(supabase: SupabaseClient, enclosureId: string): Promise<string | null> {
   const { data: direct } = await supabase
     .from("enclosures")
