@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2026-12-31 |
 | Carries a migration? | no |
-| Tested at SHA | 4ad13f77e |
+| Tested at SHA | 1b75f7906 |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync`: merged `origin/main`; one conflict in `src/lib/releases.ts`, both notes kept
-- [ ] gates — pending: run output to be pasted
+- [x] `node scripts/gates.mjs`, all four 0. The first run failed lint (the new release-notes action was not listed in `check-permission-catalogue.mjs`); this is the run after that fix:
+
+```
+=== gates: typecheck exited 0 after 47s
+=== gates: lint exited 0 after 237s
+=== gates: test exited 0 after 106s
+=== gates: build exited 0 after 65s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -55,9 +64,9 @@
 - [ ] Nav entry — n/a: no nav change
 - [ ] Manual updated — n/a: nothing a person does has changed
 - [ ] Translatable strings — n/a: only existing strings used
-- [ ] Mobile viewport (375px) — pending: not looked at; layout classes unchanged
-- [ ] Browser console clean — pending: not read
-- [ ] Network clean — pending: not read
+- [x] Mobile viewport (375px): an opened bill card and an opened release have no sideways overflow (measured, not looked at)
+- [x] Browser console clean apart from the `/api/pi-status` 404 dev always gives
+- [x] Network: no other 4xx/5xx on Bills or Release notes
 
 ## 6. Regression
 
