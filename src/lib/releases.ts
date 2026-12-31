@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Release notes and the Bills page open with less to load. An older release, or a bill photo you open, now shows Loading for a moment while its details arrive.",
 ];
 
 /** Newest first. */
