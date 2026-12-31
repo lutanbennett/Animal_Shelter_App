@@ -2543,798 +2543,798 @@
    "text": "Check /residents and /residents/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t12",
    "text": "Check /residents/[id]/adoption-updates and /residents/[id]/adoption-updates/[updateId]/edit",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t13",
    "text": "Check /residents/[id]/adoption-updates/new and /residents/[id]/archive-files",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t14",
    "text": "Check /residents/[id]/blood-tests and /residents/[id]/clinic-visits",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t15",
    "text": "Check /residents/[id]/deceased and /residents/[id]/deceased/undo",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t16",
    "text": "Check /residents/[id]/diet and /residents/[id]/edit",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t17",
    "text": "Check /residents/[id]/hospital and /residents/[id]/hospital/return",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t18",
    "text": "Check /residents/[id]/housing and /residents/[id]/immunizations",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t19",
    "text": "Check /residents/[id]/move and /residents/[id]/photos",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t20",
    "text": "Check /residents/[id]/prescriptions and /residents/[id]/procedures",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t21",
    "text": "Check /residents/[id]/rehome and /residents/[id]/rehome/return",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t22",
    "text": "Check /residents/[id]/weight and /residents/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t23",
    "text": "Check /blood-tests/new and /clinic-visits/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t24",
    "text": "Check /clinic-visits/[id]/edit and /clinic-visits/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t25",
    "text": "Check /clinics and /clinics/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t26",
    "text": "Check /diets/[id]/edit and /diets/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t27",
    "text": "Check /immunizations/new and /management/clinics",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t28",
    "text": "Check /management/clinics/[id]/doctors and /management/clinics/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t29",
    "text": "Check /management/diets and /management/health-schedule",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
   },
   {
    "id": "t30",
    "text": "Check /management/medications and /management/prescription-exceptions",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
   },
   {
    "id": "t31",
    "text": "Check /management/sterilisation-drives and /management/sterilisation-drives/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t32",
    "text": "Check /management/sterilisation-drives/new and /medical/diets",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t33",
    "text": "Check /medical/photos and /medical/triage",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t34",
    "text": "Check /medical/triage/[id] and /medical/weight",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t35",
    "text": "Check /operations/feeding-list and /operations/medication-list",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t36",
    "text": "Check /prescriptions/[id]/edit and /prescriptions/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t37",
    "text": "Check /procedures/new and /upcoming-visits",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t38",
    "text": "Check /weight/[id]/edit and /weight/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t39",
    "text": "Check /awaiting-documents and /deliveries",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t40",
    "text": "Check /deliveries/new and /enclosures",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t41",
    "text": "Check /enclosures/[id] and /enclosures/playing-cards",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t42",
    "text": "Check /enclosures/tags and /maintenance",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t43",
    "text": "Check /maintenance/[id] and /maintenance/[id]/edit",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t44",
    "text": "Check /maintenance/new and /management/drive-links",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t45",
    "text": "Check /management/files and /management/purchasing",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t46",
    "text": "Check /management/recurring-jobs and /management/stock-usage",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t47",
    "text": "Check /photos/add and /photos/approve",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t48",
    "text": "Check /stocktake and /uploads/waiting",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Enclosures, maintenance, tasks and stock. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t49",
    "text": "Check /bills and /bills/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t50",
    "text": "Check /bills/import and /bills/list",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t51",
    "text": "Check /bills/new and /bills/owed",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t52",
    "text": "Check /bills/settings and /bills/utilities",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t53",
    "text": "Check /bills/vet-costs and /management/cashflow",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t54",
    "text": "Check /management/cashflow/fixed-outgoings and /management/dashboard",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t55",
    "text": "Check /management/donations and /management/donations/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t56",
    "text": "Check /management/donations/donors and /management/donations/donors/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t57",
    "text": "Check /management/donations/donors/new and /management/donations/e-donation",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t58",
    "text": "Check /management/donations/new and /management/expenses",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t59",
    "text": "Check /management/expenses/deposits and /management/explorer",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t60",
    "text": "Check /management/foundation-papers and /management/foundation-papers/board-ids",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t61",
    "text": "Check /management/suppliers and /management/suppliers/[id]/branches",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t62",
    "text": "Check /management/suppliers/new and /management/suppliers/remembered-names",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t63",
    "text": "Check /management/tax-pack and /suppliers/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Bills, money and suppliers. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t64",
    "text": "Check /contacts and /contacts/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t65",
    "text": "Check /management/animal-reports and /management/campaigns",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t66",
    "text": "Check /management/campaigns/[id] and /management/campaigns/[id]/preview",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t67",
    "text": "Check /management/campaigns/new and /management/contacts",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t68",
    "text": "Check /management/contacts/new and /management/events",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t69",
    "text": "Check /management/events/[id] and /management/events/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t70",
    "text": "Check /management/merch-shop and /management/merch-shop/order/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t71",
    "text": "Check /management/shelter-friends and /management/shelter-friends/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t72",
    "text": "Check /management/shelter-friends/new and /management/translations",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t73",
    "text": "Check /memes and /memes/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t74",
    "text": "Check /memes/[id]/edit and /memes/make",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t75",
    "text": "Check /memes/new and /outreach",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t76",
    "text": "Check /outreach/[id]/edit and /outreach/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t77",
    "text": "Check /projects and /projects/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t78",
    "text": "Check /reels and /reels/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t79",
    "text": "Check /reels/[id]/edit and /reels/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t80",
    "text": "Check /text/approve and /website-updates",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: People and outreach. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t81",
    "text": "Check /admin/assistant and /admin/blood-test-types",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t82",
    "text": "Check /admin/blood-test-types/new and /admin/diets",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t83",
    "text": "Check /admin/diets/[id] and /admin/diets/ingredients",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t84",
    "text": "Check /admin/diets/ingredients/[id] and /admin/enclosures",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
   },
   {
    "id": "t85",
    "text": "Check /admin/facility-map and /admin/google-connection",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
   },
   {
    "id": "t86",
    "text": "Check /admin/held-files and /admin/immunization-types",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t87",
    "text": "Check /admin/immunization-types/new and /admin/intake-date",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t88",
    "text": "Check /admin/medications and /admin/medications/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t2 is built."
   },
   {
    "id": "t89",
    "text": "Check /admin/origins and /admin/origins/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t90",
    "text": "Check /admin/procedure-types and /admin/procedure-types/new",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t91",
    "text": "Check /admin/recent-changes and /admin/security",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t92",
    "text": "Check /admin/security/verify and /admin/setup",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t93",
    "text": "Check /admin/setup/import/contacts and /admin/setup/import/enclosures",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t94",
    "text": "Check /admin/setup/import/placements and /admin/setup/import/residents",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t95",
    "text": "Check /admin/setup/import/zones and /admin/shop",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t96",
    "text": "Check /admin/sign-in-buttons and /admin/status",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t97",
    "text": "Check /admin/stocktaking and /admin/units",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t98",
    "text": "Check /admin/units/new and /admin/website",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t99",
    "text": "Check /admin/website/pages/[slug] and /admin/who-does-what",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t100",
    "text": "Check /admin/who-does-what/details and /admin/who-does-what/features",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t101",
    "text": "Check /admin/who-does-what/simulate and /admin/zones",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
+   "detail": "Area: Settings. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. HELD 2026-12-30 with Lutan's yes: a hub agreed in #mrhub t1 (PR #2967) will replace a page here, so review it once mrhub.t3 is built."
   },
   {
    "id": "t102",
    "text": "Check /manual and /releases",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Help. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Help. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t103",
    "text": "Check / and /about",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item. FOUND BY LUTAN 2026-12-28 on /, iPad on its side, signed in: the page is wider than the screen and the Donate button is cut off at the right edge. Screenshot, on this PC only: .local/page-check-screenshots/home-ipad-landscape-2026-12-28.png. LIKELY CAUSE, from the code and the picture, not yet reproduced: src/app/adopt/PublicHeader.tsx switches to the full PC menu at 1024 pixels (lg:flex), nothing in it may wrap, and with three languages plus 'Open the app' the row is wider than 1024. The header is shared, so every public page has it. Check at 1024 as well as phone and PC, in English, Thai and Lao, signed in and signed out. The site is not open to the public yet, so a signed-out visit to production sees only the locked page."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item. FOUND BY LUTAN 2026-12-28 on /, iPad on its side, signed in: the page is wider than the screen and the Donate button is cut off at the right edge. Screenshot, on this PC only: .local/page-check-screenshots/home-ipad-landscape-2026-12-28.png. LIKELY CAUSE, from the code and the picture, not yet reproduced: src/app/adopt/PublicHeader.tsx switches to the full PC menu at 1024 pixels (lg:flex), nothing in it may wrap, and with three languages plus 'Open the app' the row is wider than 1024. The header is shared, so every public page has it. Check at 1024 as well as phone and PC, in English, Thai and Lao, signed in and signed out. The site is not open to the public yet, so a signed-out visit to production sees only the locked page."
   },
   {
    "id": "t104",
    "text": "Check /adopt and /adopt/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t105",
    "text": "Check /adopt/international and /adopt/journey/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t106",
    "text": "Check /adopt/media/[id] and /adopt/stories/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t107",
    "text": "Check /adopter-update and /campaigns",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t108",
    "text": "Check /campaigns/[id] and /demo",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t109",
    "text": "Check /donate and /e/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t110",
    "text": "Check /events and /events/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t111",
    "text": "Check /foster and /friends",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t112",
    "text": "Check /friends/join and /our-work",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t113",
    "text": "Check /our-work/[id] and /privacy",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t114",
    "text": "Check /r/[code] and /services/report-animal",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t115",
    "text": "Check /services/sterilisation and /shop",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t116",
    "text": "Check /shop/merch and /shop/merch/checkout",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t117",
    "text": "Check /shop/merch/order/[id] and /volunteer",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Public website. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t118",
    "text": "Check /platform and /platform/about",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t119",
    "text": "Check /platform/content and /platform/content/faq",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t120",
    "text": "Check /platform/content/spending and /platform/cooper",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t121",
    "text": "Check /platform/enquire and /platform/export/[token]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t122",
    "text": "Check /platform/faq and /platform/features/[slug]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t123",
    "text": "Check /platform/shelters and /platform/spending",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t124",
    "text": "Check /platform/uat-refresh",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: CooperJaidee site and console. Done when the page has screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown it in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: CooperJaidee site and console. Done when the page has screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown it in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t126",
