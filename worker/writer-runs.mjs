@@ -54,14 +54,14 @@ export async function reportStage(env, job, line, stages, fetchImpl = fetch) {
 
 // The staged-upload sweep's line: a fault in its answer (the folder is gone) is said in words on the System status tile,
 // not only as a status number (#stgor).
-export function stagedSweepLine(status, text) {
+export function stagedSweepLine(status, text, job = "staged-orphan-sweep") {
   try {
     const fault = JSON.parse(text)?.fault;
-    if (fault) return `staged-orphan-sweep: failed, ${fault}`;
+    if (fault) return `${job}: failed, ${fault}`;
   } catch {
     // Not JSON: the status is all there is to judge.
   }
-  return `staged-orphan-sweep: ${status}`;
+  return `${job}: ${status}`;
 }
 
 // One shelter's answer from /api/holding/drain: returns why it failed, or null when it did not. A non-2xx answer, or a pass that

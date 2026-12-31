@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reportWriterRun } from "./writer-runs.mjs";
+import { reportWriterRun , stagedSweepLine } from "./writer-runs.mjs";
 
 const env = { SUPABASE_URL: "https://x.supabase.co/", SUPABASE_SERVICE_ROLE_KEY: "svc" };
 
@@ -72,4 +72,10 @@ test("#hdfls: a run that had files to file is judged on every shelter's answer, 
   assert.equal(summariseStage(drainLine([ok, off])).outcome, "ok");
   assert.equal(drainLine([ok, refused, down]), "holding-drain: failed, ccc: 2 file(s) failed to file; ddd: answered 500");
   assert.equal(summariseStage(drainLine([ok, refused, down])).outcome, "failed");
+});
+
+test("#omail: a refused supplier send is a failed run that says why, not a 207 that reads healthy", () => {
+  const line = stagedSweepLine(502, JSON.stringify({ fault: "Acme: Resend refused (429 daily_quota_exceeded)" }), "merch-supplier-emails");
+  assert.equal(line, "merch-supplier-emails: failed, Acme: Resend refused (429 daily_quota_exceeded)");
+  assert.equal(summariseStage(line).outcome, "failed");
 });

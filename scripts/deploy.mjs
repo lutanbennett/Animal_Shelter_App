@@ -97,13 +97,11 @@ const { name: envName, rest } = parseEnvArg(process.argv.slice(2));
 const pushSecrets = rest.includes("--secrets");
 const skipBuild = rest.includes("--skip-build");
 const noMail = rest.includes("--no-mail");
-// UAT's database holds production's real people (docs/decisions/2026-11-06-uat-own-database.md), so a
-// major release deployed there would mail them from a test site. A flag the operator must remember is
-// the wrong shape for that — forget it once and the mail has gone, and UAT is now deployed on every
-// release (docs/release-procedure.md, step 6). So UAT mails only when asked for in words: `--mail`
-// means nothing on any other environment.
+// Only production announces by itself. UAT's database holds production's real people (docs/decisions/2026-11-06-uat-own-database.md)
+// and test can send too since #omail, so both mail only when asked for in words: `--mail` (docs/release-procedure.md, step 6).
+// A flag the operator must remember to stop it is the wrong shape: forget it once and the mail has gone.
 const mailOptIn = rest.includes("--mail");
-const uatWillNotMail = envName === "uat" && !mailOptIn;
+const needsMailFlag = envName !== "production" && !mailOptIn;
 const noPi = rest.includes("--no-pi");
 // Test only: point this one deploy at a host that is not there, to watch the app lose the Pi without touching the Pi (#pirdo).
 const lostPiHost = rest.find((a) => a.startsWith("--pi-host="))?.slice("--pi-host=".length);
@@ -502,17 +500,17 @@ if (planOnly) {
   // line that scrolls past after it. `0.43.6` had to be asserted by reading the code instead.
   // Three cases, told apart by what the script actually read: the binding in wrangler.jsonc, the
   // releases since what is live (majorReleasesSince(previous)) and the two opt-out flags.
-  const hasMailBinding = (readWranglerConfig().env?.[envName]?.send_email ?? []).some((b) => b.name === "RELEASE_MAIL");
+  const canMail = !!readWranglerConfig().env?.[envName]?.vars?.RELEASE_MAIL_ENV;
   const majorsPlanned = majorReleasesSince(previous).map((r) => r.version);
   const majorRead = `major releases new since ${previous ?? "unknown"}: ${majorsPlanned.length ? majorsPlanned.join(", ") : "none"}`;
-  const mailPlan = !hasMailBinding
-    ? `cannot mail here: ${envName} has no RELEASE_MAIL binding in wrangler.jsonc, so nothing would be mailed (${majorRead})`
+  const mailPlan = !canMail
+    ? `cannot mail here: ${envName} has no RELEASE_MAIL_ENV in wrangler.jsonc, so nothing would be mailed (${majorRead})`
     : !majorsPlanned.length
       ? `not a mailing release: ${majorRead}, so nothing would be mailed`
       : noMail
         ? `--no-mail: nothing would be mailed (${majorRead})`
-        : uatWillNotMail
-          ? `uat does not mail unless --mail is given: nothing would be mailed (${majorRead})`
+        : needsMailFlag
+          ? `${envName} does not mail unless --mail is given: nothing would be mailed (${majorRead})`
           : `would mail the admins (${majorRead})`;
   console.log(`deploy: --plan: mail: ${mailPlan}.`);
   console.log("deploy: --plan: stopping here; nothing built, uploaded or deployed.");
@@ -684,8 +682,8 @@ async function announce() {
     console.log(`deploy: --no-mail, not announcing ${versions}.`);
     return;
   }
-  if (uatWillNotMail) {
-    console.log(`deploy: uat does not mail unless --mail is given, so not announcing ${versions}. Its database holds production's real people.`);
+  if (needsMailFlag) {
+    console.log(`deploy: ${envName} does not mail unless --mail is given, so not announcing ${versions}.`);
     return;
   }
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -747,12 +745,12 @@ async function announce() {
     console.warn(`deploy: nobody to mail for ${versions}: no product-level note with a product administrator, and no shelter admin with a note they can see.`);
     return;
   }
-  for (const { audience, to, mail } of routed) {
+  for (const { audience, to, mail, senderName } of routed) {
     const res = await fetch(`${SITE_ORIGINS[envName]}/api/releases/mail`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
       // The logo stays a linked image: an inline (cid:) one shows as an attachment, which Lutan does not want (#rmaud t11).
-      body: JSON.stringify({ ...mail, to }),
+      body: JSON.stringify({ ...mail, to, senderName }),
     });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) {

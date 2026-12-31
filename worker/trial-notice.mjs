@@ -10,20 +10,21 @@
 //   * nothing due           -> "200 none due; N trial(s) open, next ends <date>"  (ok: it says it looked and what it saw)
 //   * due and mailed        -> "200 notified ..."
 //   * due, mailless here    -> "skipped, none to notify here ..." ONLY where there is neither a RELEASE_MAIL_ENV label nor a
-//                              RELEASE_MAIL binding (test, on purpose; #trxpy). Nothing is recorded as sent.
+//                              RELEASE_MAIL_FROM (#trxpy). Nothing is recorded as sent.
 //   * due and NOT mailed    -> "failed, ..." naming the shelters and why (mail misconfigured, no recipient, send refused). A failed
 //                              run is recorded (0408), turns the System status "Scheduled jobs" tile red, and is retried
 //                              every tick until it sends.
-// It does not depend on STATUS_ALERT_SITE: it reads the database and sends through this Worker's own RELEASE_MAIL binding.
+// It does not depend on STATUS_ALERT_SITE: it reads the database and sends through Resend (src/lib/resend-mail.ts).
 // Recipients are the product administrators (product_admins, emails read through the Auth admin API), never a shelter's own
 // admins (adminEmailsOf), who are the wrong people for this. The resolver is worker/product-admins.mjs, shared with the status alerts.
 import { releaseMailOffReason } from "./release-mail.mjs";
+import { sendMail } from "../src/lib/resend-mail.ts";
 import { productAdminEmails } from "./product-admins.mjs";
 import { renderMail, MAIL_LOGO_PATH } from "../src/lib/mail-layout.ts";
 
 const day = (iso) => String(iso).slice(0, 10);
 
-export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() } = {}) {
+export async function runTrialNotice(env, { fetchImpl = fetch, mailFetch = fetchImpl, now = new Date() } = {}) {
   const missing = [!env.SUPABASE_URL && "SUPABASE_URL", !env.SUPABASE_SERVICE_ROLE_KEY && "SUPABASE_SERVICE_ROLE_KEY"].filter(Boolean);
   // Without the database nothing can be read, so whether a trial is due is unknown: that is a failure, not a skip.
   if (missing.length) return `trial-expiry: failed, cannot read the trials; not set: ${missing.join(", ")}`;
@@ -47,8 +48,8 @@ export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() 
     }
     const keys = due.map((t) => t.key).join(", ");
 
-    // Mailless on purpose (test): no label AND no binding. Half a mail setup, or a mistyped label, is a fault and still fails.
-    if (!env.RELEASE_MAIL_ENV && !env.RELEASE_MAIL) {
+    // Mailless on purpose (test): no label AND no From address. Half a mail setup, or a mistyped label, is a fault and still fails.
+    if (!env.RELEASE_MAIL_ENV && !env.RELEASE_MAIL_FROM) {
       return `trial-expiry: skipped, none to notify here (this environment sends no mail); ${due.length} trial(s) past their end date`;
     }
     const off = releaseMailOffReason(env);
@@ -68,13 +69,16 @@ export async function runTrialNotice(env, { fetchImpl = fetch, now = new Date() 
       const mail = trialMail(t, env);
       let ok = 0;
       for (const to of emails) {
-        try {
-          await env.RELEASE_MAIL.send({ from: { email: env.RELEASE_MAIL_FROM, name: `${env.RELEASE_MAIL_SENDER_NAME || "CooperJaidee"} ${env.RELEASE_MAIL_ENV}` }, to, ...mail });
-          ok++;
-        } catch (err) {
-          problems.push(`${t.key} to one address: ${err?.code ?? err?.message ?? err}`);
-        }
+        const out = await sendMail(
+          env.RESEND_API_KEY,
+          { from: { email: env.RELEASE_MAIL_FROM, name: env.RELEASE_MAIL_SENDER_NAME || "CooperJaidee" }, to, ...mail },
+          { fetchImpl: mailFetch },
+        );
+        if (out.ok) ok++;
+        // A test login's address can never receive: not a fault of this run, unless nobody else was reached.
+        else if (!out.undeliverable) problems.push(`${t.key} to one address: ${out.reason}`);
       }
+      if (!ok && !problems.length) problems.push(`${t.key}: no address that can receive mail`);
       if (!ok) continue;
       const mark = await fetchImpl(`${base}/rest/v1/shelters?id=eq.${t.id}&is_trial=eq.true`, {
         method: "PATCH", headers: { ...headers, prefer: "return=minimal" },

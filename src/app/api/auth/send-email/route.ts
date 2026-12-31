@@ -2,7 +2,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { MAIL_LOGO_PATH, renderMail } from "@/lib/mail-layout";
-import { AUTH_MAIL_ADDRESS, authMail, authMailFrom, confirmLink, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
+import { sendMail } from "@/lib/resend-mail";
+import { AUTH_MAIL_ADDRESS, authMail, authSenderName, confirmLink, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
 
 /**
  * POST /api/auth/send-email: Supabase's "Send Email" auth hook (#snam2). Supabase calls it instead of mailing itself, and our code
@@ -59,14 +60,10 @@ export async function POST(request: Request) {
 
   const content = authMail(action, link)!;
   const mail = { subject: content.subject, ...renderMail({ ...content, shelterName: shelterName ?? "CooperJaidee", logoUrl }) };
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: authMailFrom(shelterName, shelterSenderName), to: [to], subject: mail.subject, html: mail.html, text: mail.text }),
-  });
-  if (!res.ok) {
-    // Resend keys are scoped per domain: a refusal here is what a key that does not cover ${AUTH_MAIL_ADDRESS} looks like.
-    console.error(`auth-mail: resend ${res.status} for From ${AUTH_MAIL_ADDRESS}`);
+  const sent = await sendMail(key, { from: { email: AUTH_MAIL_ADDRESS, name: authSenderName(shelterName, shelterSenderName) }, to, subject: mail.subject, html: mail.html, text: mail.text });
+  if (!sent.ok) {
+    // Resend keys are scoped per domain: a refusal here is what a key that does not cover the From address looks like.
+    console.error(`auth-mail: ${sent.reason}, From ${AUTH_MAIL_ADDRESS}`);
     return reply(502, "Mail not sent.");
   }
   return reply(200, "");

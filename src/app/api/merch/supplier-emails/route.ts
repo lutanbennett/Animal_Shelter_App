@@ -36,8 +36,12 @@ export async function POST(request: Request) {
   }
   try {
     const results = await runSupplierEmails(new Date(), await dueFrom(request));
-    const bad = results.some((r) => r.outcome !== "sent");
-    return Response.json({ results }, { status: bad ? 207 : 200, headers: { "cache-control": "no-store" } });
+    // A refused or unsendable email answers 502 with why, so the Worker records a failed run that System status shows
+    // (#omail). A supplier with no address is 207: nothing was refused.
+    const failed = results.filter((r) => r.outcome === "send_failed" || r.outcome === "mail_off");
+    const status = failed.length ? 502 : results.some((r) => r.outcome !== "sent") ? 207 : 200;
+    const fault = failed.length ? failed.map((r) => `${r.supplier}: ${r.note ?? r.outcome}`).join("; ").slice(0, 300) : undefined;
+    return Response.json({ results, fault }, { status, headers: { "cache-control": "no-store" } });
   } catch (err) {
     console.error(`merch-supplier-emails: ${(err as Error)?.message ?? err}`);
     return Response.json({ error: "Run failed." }, { status: 500, headers: { "cache-control": "no-store" } });

@@ -46,7 +46,7 @@
 //      Worker behaves exactly as before this file existed.
 //
 // Before all three: /api/releases/* is answered here and never cached or
-// sent to the Pi — only this Worker has the mail binding (release-mail.mjs).
+// sent to the Pi — only this Worker knows whether it announces (release-mail.mjs).
 // So is /api/csp-report, where browsers send CSP violation reports: it must
 // work with the Pi down, and a report is logged here, not on the Pi's disk
 // (csp-report.mjs). /api/pi-status (pi-status.mjs) too: it is the Worker's
@@ -488,8 +488,10 @@ async function runMerchSupplierEmails(env, ctx, controller) {
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;
-    log(`merch-supplier-emails: ${response.status} ${await response.text()}`);
-    return `merch-supplier-emails: ${response.status}`;
+    const answer = await response.text();
+    log(`merch-supplier-emails: ${response.status} ${answer}`);
+    // A refusal's reason goes on the System status tile, not only the status number (#omail).
+    return stagedSweepLine(response.status, answer, "merch-supplier-emails");
   } catch (err) {
     console.error(`merch-supplier-emails: ${err?.message ?? err}`);
     return `merch-supplier-emails: failed, ${err?.message ?? err}`;

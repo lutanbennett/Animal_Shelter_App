@@ -7,6 +7,7 @@ import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH } from "@/lib/mail-layout";
+import { sendMail } from "@/lib/resend-mail";
 import { appUrl, publicUrl } from "@/lib/site-hosts";
 import { todayIso } from "@/lib/format";
 
@@ -31,10 +32,7 @@ import { todayIso } from "@/lib/format";
  * file as the departure from a true single transaction.
  */
 
-type MailBinding = {
-  send(message: { from: { email: string; name: string }; to: string; subject: string; text: string; html: string }): Promise<unknown>;
-};
-type MailEnv = { STATUS_ALERT_MAIL?: MailBinding; STATUS_ALERT_FROM?: string };
+type MailEnv = { STATUS_ALERT_FROM?: string };
 
 function workerEnv(): MailEnv | null {
   try {
@@ -112,20 +110,16 @@ export type SupplierRun = { supplier: string; outcome: "sent" | "no_address" | "
 
 async function deliver(to: string, mail: ReturnType<typeof buildEmail>, senderName: string): Promise<{ ok: true } | { ok: false; reason: "mail_off" | "send_failed"; note: string }> {
   const env = workerEnv();
-  if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
-    try {
-      await env.STATUS_ALERT_MAIL.send({ from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(senderName) }, to, subject: mail.subject, text: mail.text, html: mail.html });
-      return { ok: true };
-    } catch (err) {
-      const e = err as { code?: string; message?: string };
-      return { ok: false, reason: "send_failed", note: String(e?.code ?? e?.message ?? err).slice(0, 200) };
-    }
+  const key = process.env.RESEND_API_KEY;
+  if (env?.STATUS_ALERT_FROM && key) {
+    const out = await sendMail(key, { from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(senderName) }, to, subject: mail.subject, text: mail.text, html: mail.html });
+    return out.ok ? { ok: true } : { ok: false, reason: "send_failed", note: out.reason };
   }
   if (!env && getAppEnv() === "dev") {
     console.log(`merch-supplier-emails: [logged, not mailed] to ${to}\nSubject: ${mail.subject}\n\n${mail.text}`);
     return { ok: true };
   }
-  return { ok: false, reason: "mail_off", note: "no mail binding here (not running on the Worker)" };
+  return { ok: false, reason: "mail_off", note: "mail is off here (not on the Worker, or no STATUS_ALERT_FROM or RESEND_API_KEY)" };
 }
 
 /** One daily run. Never throws for one supplier's failure: each is reported, and the others still go. */

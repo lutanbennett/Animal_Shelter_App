@@ -4,6 +4,7 @@ import { shelterNames, shelterNamesOf, shelterMailLogoUrl } from "@/lib/shelter-
 import type { ShelterNames } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH, type MailBlock, type MailRow } from "@/lib/mail-layout";
+import { sendMail } from "@/lib/resend-mail";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -69,18 +70,7 @@ export type AlertRunResult = {
   note: string | null;
 };
 
-type MailBinding = {
-  send(message: {
-    from: { email: string; name: string };
-    to: string;
-    subject: string;
-    text: string;
-    html: string;
-  }): Promise<unknown>;
-};
-
 type AlertEnv = {
-  STATUS_ALERT_MAIL?: MailBinding;
   STATUS_ALERT_FROM?: string;
   STATUS_ALERT_SITE?: string;
 };
@@ -95,8 +85,8 @@ function workerEnv(): AlertEnv | null {
 }
 
 /**
- * Why a run on the Pi mails nobody. The Pi serves the pages but holds no mail
- * binding, so this is where the page was drawn, not a fault in the alert
+ * Why a run on the Pi mails nobody. The Pi serves the pages but sends no alert
+ * mail, so this is where the page was drawn, not a fault in the alert
  * path: checkAlerts() ignores runs that say it, and the buttons are off there.
  * Runs recorded before the buttons were off still carry it.
  */
@@ -253,11 +243,11 @@ export type Mail =
 /**
  * One message per address, as release mail does, so no admin sees the
  * others'. Three ways out, each saying what happened to every address:
- *   - the Worker's STATUS_ALERT_MAIL binding: sent, or skipped with
- *     Cloudflare's reason (an address that isn't a verified destination);
+ *   - the Worker, with STATUS_ALERT_FROM and the Resend key: sent, or skipped
+ *     with Resend's reason (the day's limit, say);
  *   - a local dev server on the dev database: printed to the server log and
  *     counted as sent, so the one-mail-per-outage rule can be proved there;
- *   - anywhere else (the Pi, a Worker without the binding): skipped, with
+ *   - anywhere else (the Pi, a Worker without those): skipped, with
  *     the reason, never silently.
  *
  * `names` (#g5z6q): the shelter the mail is about. The cron has no request shelter, so a caller that knows which
@@ -279,25 +269,23 @@ export async function send(
   const subject = `[${site}] ${mail.subject}`;
   const logoUrl = "blocks" in mail ? await shelterMailLogoUrl(shelterId, `${origin}${MAIL_LOGO_PATH}`) : undefined;
   const rendered = "blocks" in mail ? renderMail({ shelterName: own.displayName, title: mail.title, blocks: mail.blocks, button: mail.button, footer: mail.footer, logoUrl }) : { text: mail.text, html: mail.html };
-  if (env?.STATUS_ALERT_MAIL && env.STATUS_ALERT_FROM) {
+  const key = process.env.RESEND_API_KEY;
+  if (env?.STATUS_ALERT_FROM && key) {
     const sent: string[] = [];
     const skipped: Skipped[] = [];
     for (const address of to) {
-      try {
-        await env.STATUS_ALERT_MAIL.send({
-          from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(own.displayName, "status") },
-          to: address,
-          subject,
-          text: rendered.text,
-          html: rendered.html,
-        });
-        sent.push(address);
-      } catch (err) {
-        const e = err as { code?: string; message?: string };
-        skipped.push({ address, reason: redactSecrets(e?.code ?? e?.message ?? String(err)) });
-      }
+      const out = await sendMail(key, {
+        from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(own.displayName, "status") },
+        to: address,
+        subject,
+        text: rendered.text,
+        html: rendered.html,
+      });
+      if (out.ok) sent.push(address);
+      else skipped.push({ address, reason: redactSecrets(out.reason) });
     }
-    return { sent, skipped, note: null };
+    // Reaching nobody is what turns the Alerts tile red, so it says why (the day's limit, say).
+    return { sent, skipped, note: !sent.length && skipped.length ? `Alert mail reached nobody: ${skipped[0].reason}` : null };
   }
   if (!env && getAppEnv() === "dev") {
     // The From name is logged too (#g5z6q), so which shelter a cron mail names can be read on dev.
@@ -306,7 +294,7 @@ export async function send(
   }
   const reason = !env
     ? PI_NO_MAIL_REASON
-    : "alert mail is off here: no STATUS_ALERT_MAIL binding or STATUS_ALERT_FROM (wrangler.jsonc)";
+    : "alert mail is off here: no STATUS_ALERT_FROM (wrangler.jsonc) or RESEND_API_KEY secret";
   return { sent: [], skipped: to.map((address) => ({ address, reason })), note: reason };
 }
 
