@@ -3644,16 +3644,14 @@
   },
   {
    "id": "t6",
-   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved.",
-   "state": "buildable",
-   "since": "2026-12-28"
+   "text": "Fill in the past reports: move the 15 already typed in the results box, and read the other 38 from their attached files. Have Lutan check a sample of 10 before the rest are saved. (Saved on production 2026-12-31 by the planner after Lutan checked every test: 1,180 values on 50 tests, 315 typed and 865 read from reports; 2 unreadable lines left blank; 5 CBC tests were not in this plan and still have no values.)",
+   "done": "2026-12-31"
   },
   {
    "id": "t7",
    "text": "Do the same for the chemistry panel, such as kidney and liver",
    "state": "buildable",
-   "since": "2026-12-28",
-   "blockedBy": "cbcch.t6"
+   "since": "2026-12-28"
   }
  ],
  "sblog": [
