@@ -8,7 +8,7 @@
 | Backlog item | `docs/backlog.md` → `#updct` t8, t9 |
 | Branch / worktree | `claude/updct-saves` @ `C:\Development\Animal_Shelter_updct-saves` |
 | Dev server | `http://localhost:3006` |
-| PR | n/a: opened after this commit |
+| PR | #3021 |
 | Tested by / date | Claude, 2026-12-31 |
 | Carries a migration? | no |
 | Tested at SHA | 13580e0f3 |
@@ -143,7 +143,7 @@ Manual verification by: n/a: nothing left for a person to look at
 ### Result
 
 - [x] Open defects are either fixed or explicitly accepted above
-- [ ] Checklist pasted into the PR — pending: PR
+- [x] Checklist pasted into the PR (linked: this file is in the PR)
 - [ ] Handed to the production release manager — pending: the release manager picks this up at the next release
 
 Result: pass
