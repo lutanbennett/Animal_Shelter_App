@@ -55,6 +55,8 @@ async function main() {
   const waiting = () =>
     query(`
       select b.id, b.date::text as date, b.results, r.name || ' (' || r.resident_code || ')' as resident, r.species,
+        coalesce((select json_agg(t2.name) from blood_tests o join blood_test_types t2 on t2.id = o.blood_test_type_id
+                  where o.resident_id = b.resident_id and o.date = b.date and o.id <> b.id), '[]') as others,
         coalesce((select json_agg(json_build_object('id', a.drive_file_id, 'name', a.file_name) order by a.uploaded_at)
                   from attachments a where a.owner_type = 'blood_test' and a.owner_id = b.id), '[]') as files
       from blood_tests b

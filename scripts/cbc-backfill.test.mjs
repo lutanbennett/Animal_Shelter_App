@@ -26,3 +26,9 @@ test("a report read needs a file, and a test that is not waiting is refused", ()
 test("the sample is spread over the list", () => {
   assert.deepEqual(spread([0, 1, 2, 3, 4, 5], 3), [0, 2, 4]);
 });
+
+test("NOVEL and Veterinary Diagnostic Center names land on the standard chart lines", async () => {
+  const { analyteKey } = await import("../src/lib/blood-values/analytes.ts");
+  const names = ["WBCs count", "RBCs", "Neu#_seg", "Neu#band", "Platelets (manual)"];
+  assert.deepEqual(names.map(analyteKey), ["wbc", "rbc", "neutrophils", "band_neutrophils", "platelets"]);
+});
