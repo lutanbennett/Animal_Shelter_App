@@ -232,7 +232,7 @@ export async function loadBillCards({ supabase, perms, t, locale, region }: Load
                   ))}
               </ul>
               {x.voided_at && (
-                <span className="text-xs font-medium text-danger">
+                <span className="text-xs font-medium text-muted">
                   {t.bills.correct.voidedBadge} · {t.bills.correct.voidedBecause(x.void_reason ?? "")}
                   {x.duplicate_of && byId.get(x.duplicate_of) ? " · " + t.bills.correct.repeatOf(labelOf(byId.get(x.duplicate_of)!)) : ""}
                 </span>

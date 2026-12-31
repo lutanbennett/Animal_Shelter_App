@@ -281,7 +281,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                     {lines.length > 1 ? ` ${b.rowMore(lines.length - 1)}` : ""}
                   </span>
                   <span className="order-5 col-span-2 flex flex-wrap gap-1 lg:order-4 lg:col-span-1">
-                    {x.voided_at && <span className="rounded-full border border-danger px-2 text-xs text-danger">{t.bills.correct.voidedBadge}</span>}
+                    {x.voided_at && <span className="rounded-full border border-border px-2 text-xs text-muted">{t.bills.correct.voidedBadge}</span>}
                     {!x.is_closing_entry && !hasReceipt.has(x.id) && <span className="rounded-full border border-border px-2 text-xs text-muted">{b.rowNoReceipt}</span>}
                     {hasSlip.has(x.id) && <span className="rounded-full border border-border px-2 text-xs text-muted">{b.rowSlip}</span>}
                   </span>
