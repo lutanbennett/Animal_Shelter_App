@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STANDARD_ANALYTES, analyteKey, toRow, toRows } from "./analytes.ts";
+import { STANDARD_ANALYTES, analyteKey, chartAnalyte, toRow, toRows } from "./analytes.ts";
 
 test("the 15 agreed values, whatever the lab calls them", () => {
   assert.equal(STANDARD_ANALYTES.length, 15);
@@ -38,4 +38,20 @@ test("no line is dropped when two land on one name and unit", () => {
   assert.deepEqual(rows.map((r) => r.analyte), ["neutrophils", "neutrophils", "haematocrit", "pcv"]);
   assert.equal(toRows([{ name: "MPV", value: "9" }, { name: "MPV", value: "9" }]).problems.length, 1);
   assert.equal(toRows([{ value: "9" }]).problems.length, 1);
+});
+
+test("the chemistry panel, whatever the sheet calls it", () => {
+  for (const [printed, key] of [["ALT (SGPT)", "alt"], ["AST (SGOT)", "ast"], ["BUN", "bun"], ["CREA", "creatinine"], ["Creatinine", "creatinine"],
+    ["ALKP", "alkaline_phosphatase"], ["Alkaline phosphatase", "alkaline_phosphatase"], ["ALB", "albumin"], ["TP", "total_protein"],
+    ["ALB/GLOB", "albumin_globulin_ratio"], ["BUN/CREA", "bun_creatinine_ratio"], ["Ca++", "calcium"], ["K", "potassium"]]) {
+    assert.equal(analyteKey(printed), key, printed);
+  }
+  assert.equal(analyteKey("Fructosamine"), "fructosamine");
+  assert.equal(analyteKey("Plasma protein"), "plasma_protein");
+});
+
+test("a chemistry line saved before the panel had names is charted on the panel's line, a PCV is not moved", () => {
+  assert.equal(chartAnalyte("alt_sgpt"), "alt");
+  assert.equal(chartAnalyte("tp"), "total_protein");
+  assert.equal(chartAnalyte("pcv"), "pcv");
 });

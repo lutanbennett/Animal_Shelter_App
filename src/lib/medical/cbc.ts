@@ -1,4 +1,4 @@
-import { analyteKey, STANDARD_ANALYTES } from "@/lib/blood-values/analytes";
+import { analyteKey, CHEMISTRY_ANALYTES as CHEMISTRY, STANDARD_ANALYTES } from "@/lib/blood-values/analytes";
 
 /**
  * CBC values as typed on the blood test form (#cbcch t3), stored in blood_test_values (0657). Pure, so the form's
@@ -7,13 +7,21 @@ import { analyteKey, STANDARD_ANALYTES } from "@/lib/blood-values/analytes";
  */
 
 /** The 15 standard lines in report order: the loader's list, so a typed and a read value share one chart line. */
-export const CBC_ANALYTES = STANDARD_ANALYTES.map(([key]) => key) as CbcAnalyte[];
-export type CbcAnalyte =
+export const CBC_ANALYTES = STANDARD_ANALYTES.map(([key]) => key) as BloodAnalyte[];
+/** The chemistry panel's lines (#cbcch t7). */
+export const CHEMISTRY_ANALYTES = CHEMISTRY.map(([key]) => key) as BloodAnalyte[];
+/** Table order: the CBC first, then chemistry. */
+export const PANEL_ANALYTES: BloodAnalyte[] = [...CBC_ANALYTES, ...CHEMISTRY_ANALYTES];
+export type BloodAnalyte =
   | "wbc" | "neutrophils" | "band_neutrophils" | "lymphocytes" | "monocytes" | "eosinophils" | "basophils"
-  | "rbc" | "haemoglobin" | "haematocrit" | "mcv" | "mch" | "mchc" | "rdw" | "platelets";
+  | "rbc" | "haemoglobin" | "haematocrit" | "mcv" | "mch" | "mchc" | "rdw" | "platelets"
+  | "bun" | "creatinine" | "bun_creatinine_ratio" | "alt" | "ast" | "alkaline_phosphatase" | "total_protein"
+  | "albumin" | "globulin" | "albumin_globulin_ratio" | "glucose" | "sodium" | "potassium" | "chloride" | "calcium"
+  | "bicarbonate" | "total_co2";
 
 /** Offered in the unit box; any other text is accepted. */
 export const CBC_UNITS = ["%", "10^3/µL", "10^6/µL", "/µL", "g/dL", "fL", "pg"];
+export const CHEMISTRY_UNITS = ["mg/dL", "U/L", "g/dL", "mmol/L"];
 
 /** Lines a person can add beyond the standard ones (also how a second unit of one cell type is kept). */
 export const EXTRA_ROW_LIMIT = 30;
@@ -21,6 +29,19 @@ export const EXTRA_ROW_LIMIT = 30;
 export function isCbcType(name: string): boolean {
   return /^CBC\b/i.test(name);
 }
+
+export function isChemistryType(name: string): boolean {
+  return /chemistry/i.test(name);
+}
+
+export type Panel = "cbc" | "chemistry";
+
+/** Which boxes a blood test type asks for, or none. */
+export function panelOf(typeName: string): Panel | null {
+  return isCbcType(typeName) ? "cbc" : isChemistryType(typeName) ? "chemistry" : null;
+}
+
+export const panelAnalytes = (panel: Panel) => (panel === "cbc" ? CBC_ANALYTES : CHEMISTRY_ANALYTES);
 
 export type ParsedValue = { value: number | null; qualifier: "<" | ">" | null; valueText: string | null };
 
@@ -77,12 +98,13 @@ export type CbcError = "badRange" | "duplicateValue" | "extraNeedsName";
  */
 export function readCbcRows(
   get: (name: string) => unknown,
+  panel: Panel = "cbc",
 ): { ok: true; rows: CbcRow[] } | { ok: false; key: CbcError; line: string } {
   const text = (name: string) => {
     const v = get(name);
     return typeof v === "string" ? v.trim() : "";
   };
-  const lines: { prefix: string; analyte: string; printed: string | null }[] = CBC_ANALYTES.map((a) => ({
+  const lines: { prefix: string; analyte: string; printed: string | null }[] = panelAnalytes(panel).map((a) => ({
     prefix: `cbc.${a}`,
     analyte: a,
     printed: null,

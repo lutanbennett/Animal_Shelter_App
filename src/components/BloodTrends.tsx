@@ -8,14 +8,14 @@ import { RangeMark } from "@/components/RangeMark";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatDate } from "@/lib/format";
 import { buildTrends, type TrendLine, type TrendValue } from "@/lib/medical/blood-trends";
-import type { CbcAnalyte } from "@/lib/medical/cbc";
+import type { BloodAnalyte } from "@/lib/medical/cbc";
 
 // The chart library loads only when a value is tapped.
 const BloodTrendChart = dynamic(() => import("@/components/BloodTrendChart").then((m) => m.BloodTrendChart));
 
 /**
  * A resident's blood values side by side (#cbcch t5): one column per test date, newest first so the latest result is on
- * screen without scrolling on a phone. The 15 standard CBC lines first; everything else under a closed "More".
+ * screen without scrolling on a phone. The standard CBC and chemistry lines first; everything else under a closed "More".
  */
 export function BloodTrends({ tests, values }: { tests: { id: string; date: string }[]; values: TrendValue[] }) {
   const { t, locale } = useI18n();
@@ -26,7 +26,7 @@ export function BloodTrends({ tests, values }: { tests: { id: string; date: stri
   const [picked, setPicked] = useState<string | null>(null);
   if (dates.length === 0) return null;
 
-  const nameOf = (l: TrendLine) => names[l.analyte as CbcAnalyte] ?? l.printed_name ?? l.analyte;
+  const nameOf = (l: TrendLine) => names[l.analyte as BloodAnalyte] ?? l.printed_name ?? l.analyte;
   const title = (l: TrendLine) => (l.unit ? `${nameOf(l)} (${l.unit})` : nameOf(l));
   const line = [...standard, ...more].find((l) => l.key === picked);
   // A record with no standard line has nothing to show but the rest.

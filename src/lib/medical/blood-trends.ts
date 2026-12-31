@@ -1,4 +1,5 @@
-import { rangeFlag, CBC_ANALYTES } from "./cbc";
+import { chartAnalyte } from "@/lib/blood-values/analytes";
+import { rangeFlag, PANEL_ANALYTES } from "./cbc";
 
 /**
  * A resident's saved blood values arranged for the table and chart (#cbcch t5): one column per test date, newest first, one
@@ -53,15 +54,16 @@ export function buildTrends(tests: { id: string; date: string }[], values: Trend
 
   const lines = new Map<string, TrendLine>();
   for (const row of rows) {
-    const key = `${row.analyte}|${unitKey(row.unit)}`;
+    const analyte = chartAnalyte(row.analyte);
+    const key = `${analyte}|${unitKey(row.unit)}`;
     let line = lines.get(key);
     if (!line) {
       line = {
         key,
-        analyte: row.analyte,
+        analyte,
         printed_name: row.printed_name,
         unit: row.unit,
-        standard: (CBC_ANALYTES as string[]).includes(row.analyte),
+        standard: (PANEL_ANALYTES as string[]).includes(analyte),
         cells: {},
         points: [],
       };
@@ -74,7 +76,7 @@ export function buildTrends(tests: { id: string; date: string }[], values: Trend
     if (row.value !== null) line.points.push(row);
   }
 
-  const rank = (l: TrendLine) => (CBC_ANALYTES as string[]).indexOf(l.analyte);
+  const rank = (l: TrendLine) => (PANEL_ANALYTES as string[]).indexOf(l.analyte);
   const all = [...lines.values()];
   return {
     dates: [...new Set(rows.map((r) => r.date))].reverse(),

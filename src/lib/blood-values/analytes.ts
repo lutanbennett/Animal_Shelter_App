@@ -21,7 +21,33 @@ export const STANDARD_ANALYTES: ReadonlyArray<readonly [key: string, printed: re
   ["platelets", ["platelets", "platelet", "plt", "platelets manual", "thrombocytes"]],
 ];
 
-const BY_NAME = new Map(STANDARD_ANALYTES.flatMap(([key, names]) => names.map((n) => [n, key] as const)));
+/**
+ * The chemistry panel (#cbcch t7): kidney, liver, protein, sugar and salts, in that order. Only names printed on the
+ * shelter's own reports (read 2026-12-31). Anything else a sheet prints keeps a key of its own, as before.
+ */
+export const CHEMISTRY_ANALYTES: ReadonlyArray<readonly [key: string, printed: readonly string[]]> = [
+  ["bun", ["bun"]],
+  ["creatinine", ["creatinine", "crea"]],
+  ["bun_creatinine_ratio", ["bun/crea"]],
+  ["alt", ["alt", "alt sgpt"]],
+  ["ast", ["ast sgot"]],
+  ["alkaline_phosphatase", ["alkaline phosphatase", "alkp"]],
+  ["total_protein", ["total protein", "tp"]],
+  ["albumin", ["albumin", "alb"]],
+  ["globulin", ["glob"]],
+  ["albumin_globulin_ratio", ["alb/glob"]],
+  ["glucose", ["glucose", "glu"]],
+  ["sodium", ["na"]],
+  ["potassium", ["k"]],
+  ["chloride", ["cl"]],
+  ["calcium", ["ca++"]],
+  ["bicarbonate", ["hco3"]],
+  ["total_co2", ["tco2"]],
+];
+
+const BY_NAME = new Map(
+  [...STANDARD_ANALYTES, ...CHEMISTRY_ANALYTES].flatMap(([key, names]) => names.map((n) => [n, key] as const)),
+);
 
 /** "NEU %", "Neutrophil (abs)", "WBC count" name the same thing as the bare word; the unit tells the rows apart. */
 const bare = (printed: string) =>
@@ -46,6 +72,15 @@ function slug(printed: string): string {
 }
 
 export const analyteKey = (printed: string): string => BY_NAME.get(bare(printed)) ?? slug(printed);
+
+const CHEMISTRY_BY_SLUG = new Map(CHEMISTRY_ANALYTES.flatMap(([key, names]) => names.map((n) => [slug(n), key] as const)));
+
+/**
+ * The line a stored key is shown on. Chemistry lines saved before the panel had names are stored under the printed
+ * name ("alt_sgpt"); they are read onto the panel's line, not rewritten. CBC keys are left exactly as stored, so a
+ * PCV kept beside an HCT stays its own line.
+ */
+export const chartAnalyte = (stored: string): string => CHEMISTRY_BY_SLUG.get(stored) ?? stored;
 
 export type PrintedLine = { name: string; value?: string | number | null; unit?: string | null; range?: string | null };
 
