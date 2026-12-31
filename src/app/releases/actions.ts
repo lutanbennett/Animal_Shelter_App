@@ -1,4 +1,5 @@
 "use server";
+// write-requests: read-only -- loadReleaseNotes only reads the release register and the login's permissions.
 
 import { entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";

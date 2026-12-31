@@ -1,4 +1,5 @@
 "use server";
+// write-requests: read-only -- loadCardDetail only selects what an opened bill card needs (pickers, email text, slip match) and calls delivery_money, which reads.
 
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
