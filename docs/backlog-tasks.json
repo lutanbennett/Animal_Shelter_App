@@ -3783,5 +3783,13 @@
    "state": "buildable",
    "since": "2026-12-31"
   }
+ ],
+ "snmis": [
+  {
+   "id": "t1",
+   "text": "Fix the five misses without editing the sentences or their expected places, and report the new score beside the fair before figure",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
