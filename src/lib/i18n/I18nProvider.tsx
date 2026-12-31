@@ -53,9 +53,9 @@ export function loadDictionary(locale: Locale): Promise<Dictionary> {
 
 /** Only the parts of one language that /adopt reads (page-words.ts). Written by the build as data. */
 function importAdoptWords(locale: Locale): Promise<unknown> {
-  if (locale === "th") return import("../../../.page-words/adopt.th.json").then((m) => m.default);
-  if (locale === "lo") return import("../../../.page-words/adopt.lo.json").then((m) => m.default);
-  return import("../../../.page-words/adopt.en.json").then((m) => m.default);
+  // Inside the block the server build drops, like the whole-language imports above.
+  if (typeof window !== "undefined") return import(`../../../.page-words/adopt.${locale}.json`).then((m) => m.default);
+  return Promise.resolve(null);
 }
 const sliceCache = new Map<Locale, Promise<Dictionary>>();
 
