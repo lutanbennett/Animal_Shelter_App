@@ -301,6 +301,18 @@
    "text": "The ordinary upload buttons, on an animal's page, Bills and elsewhere: remove any the shelter no longer needs. Parked by Lutan until the shelter has tried the new way",
    "detail": "Parked by Lutan until a facility has actually tried the new door; the evidence is somebody's use of it, not the passage of weeks",
    "since": "2026-12-09"
+  },
+  {
+   "id": "t8",
+   "text": "Blood test form: after the report fails to attach, stop Save from recording a second test when pressed again. Found by #3011; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t9",
+   "text": "Bills: if moving a bill file in Drive fails partway, do not leave an empty card in the inbox, and do not let a retry make a second one. Found by #3011; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "stgor": [
@@ -2453,6 +2465,12 @@
    "state": "buildable",
    "since": "2026-12-31",
    "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it."
+  },
+  {
+   "id": "t11",
+   "text": "Trashing a whole folder in the app (maintenance, projects) should take the files inside it off the storage ledger, not only the folder; the nightly recount clears them today. Found by #3010; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "pgchk": [
@@ -2544,14 +2562,15 @@
    "text": "Check /residents and /residents/[id]",
    "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item.",
+   "done": "2026-12-31"
   },
   {
    "id": "t12",
    "text": "Check /residents/[id]/adoption-updates and /residents/[id]/adoption-updates/[updateId]/edit",
-   "state": "buildable",
    "since": "2026-12-28",
-   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
+   "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item.",
+   "done": "2026-12-31"
   },
   {
    "id": "t13",
@@ -3636,6 +3655,12 @@
    "state": "buildable",
    "since": "2026-12-30",
    "blockedBy": "omail.t2"
+  },
+  {
+   "id": "t4",
+   "text": "Send emails in batches, so Resend calls do not push the 15-minute Worker run past Cloudflare's limit of 50 outside calls (it already uses 42 to 45; one test run stopped partway). Found by #3012; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "slwpg": [
@@ -3788,6 +3813,48 @@
    "since": "2026-12-31",
    "blockedBy": "phtyp.t2",
    "detail": "Once t1 and t2 are live. Pictures reduced by the app's own rule (longest side 2560) and noted as Teresa's photos. Keep them private to the shelter unless Lutan says otherwise: children's faces are clear in many. Done by a chat on production, not by a stream."
+  }
+ ],
+ "pjvid": [
+  {
+   "id": "t1",
+   "text": "Let a project folder take videos and play them, the same way a resident's page does. A new video waits for approval like a new picture does",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Copy src/app/api/residents/[id]/videos/start and finish (and the origins pair) for projects, asking projects.photos as the picture route does; the browser half is src/lib/uploads/resumable-video.ts, the screen is src/app/projects/[id]/PhotoSection.tsx. attachments_approval_stamp() approves any project file that is not a picture, so a video would skip approval unless that changes: a small migration. public_project_photos (0109) leaves out anything that is not a picture, so a video does not reach the website; keep it that way unless Lutan asks. English, Thai, Lao and the manual."
+  },
+  {
+   "id": "t2",
+   "text": "Create the project \"November 2026 on-site blood testing drive\" and load all of Teresa's folder \"Blood Work, Shelter bloodwork photos\" into it: 60 pictures and 4 videos",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "pjvid.t1",
+   "detail": "Once t1 is live. Under Shelter Projects, dated 12 November 2026, private to the shelter; he agreed the name and 2026. Pictures reduced by the app's own rule (longest side 2560). One video, lv_0_20261112234350.mp4, looks like an edited clip. Done by a chat on production, not by a stream."
+  }
+ ],
+ "dclck": [
+  {
+   "id": "t1",
+   "text": "List everything the system refuses for a deceased animal, in plain words, with what each refusal protects and a recommendation to keep or loosen it",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Look, change nothing. The lock is enforce_deceased_lock(), enforce_deceased_lock_attachment() and blood_test_values_guard() in the database; read the live versions, they have been widened several times. Include what the screens hide or refuse as well. Earlier rulings: docs/decisions/2026-11-06-deceased-record-widen-app.md, 2026-12-22-visit-before-death.md, 2026-12-24-procedure-on-or-before-death.md."
+  },
+  {
+   "id": "t2",
+   "text": "Go through that list with Lutan and settle which refusals stay. First question: can photos and videos be added, and approved, for an animal that has died? Recommended: yes, both, for anyone whose card allows it",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2026-12-31",
+   "blockedBy": "dclck.t1"
+  },
+  {
+   "id": "t3",
+   "text": "Build what was agreed, then approve or leave private Chico's 17 Foster photos, which are stuck in the approval queue until then",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "dclck.t2",
+   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death."
   }
  ]
 }
