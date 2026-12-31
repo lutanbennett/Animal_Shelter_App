@@ -7240,7 +7240,7 @@ const en = {
       `Tell me about ${resident}`,
       "Which enclosure has space?",
     ],
-    placeholder: "What should happen?",
+    placeholder: "What are we working on?",
     send: "Send",
     navOpening: "Opening",
     navChoose: "Which of these do you mean? Name one, or say \"either\" to see them all.",

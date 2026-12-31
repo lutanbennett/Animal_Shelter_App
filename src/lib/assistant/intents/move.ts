@@ -11,6 +11,8 @@ export const moveIntent: IntentParser = {
   parse(text, ctx) {
     if (!MOVE_RE.test(text)) return null;
     const resident = matchResident(text, ctx.residents);
+    // "Put in a bill" is not a move: no animal is named and it is about money.
+    if (!resident.id && !resident.candidates?.length && /(?<![a-z])(bill|bills|invoice|receipt)(?![a-z])|บิล/i.test(text)) return null;
     return {
       draft: {
         kind: "move",
