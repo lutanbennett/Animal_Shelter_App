@@ -15,10 +15,30 @@ these files and finished without asking him; only the residents list was discuss
 2. Show him each page on a phone, an iPad and a PC (send him the screenshots; dev's made-up records only), and say in a line what the page is for.
 3. **Ask what he would change before offering your own ideas.**
 4. Then put your UI suggestions to him **one at a time**, in plain words, each with what you recommend.
-5. Write his answers in the result file, "no change" included, and build what he agrees to in the same stream. Anything large,
-   or needing a database change, is offered to him as a new task and filed only on his yes.
+5. Write his answers in the result file, "no change" included. **Build nothing:** see the next section.
 6. **If he is not there, commit, say plainly that you are waiting for him, and stop.** Do not tick the task or merge as finished
    without his view. Never write down an answer he did not give.
+
+## A review changes nothing in the app: agreed changes go on `#pgfix`
+
+Lutan, 2026-12-31: *"get the page review streams to add the changes to backlog items rather than updating themselves, this
+allows us to capture a group of changes and run them as a dedicated stream"*. This replaces building them in the review
+(`docs/decisions/2026-12-31-page-reviews-collect-changes.md`).
+
+1. When the conversation is over, show him the **full list** of agreed changes once, sizing and speed fixes included, worded as they
+   will be filed. **Wait for his yes**, then file exactly that. A change he did not agree to is not filed.
+2. They go on one shared item, **Build the changes agreed in page reviews** (`#pgfix`), section "Codebase, build and system-wide
+   rules". If it is not on the backlog, the first review that agrees a change creates it: an item with no task is refused.
+3. **Group by what is touched, not by page.** Read the open `#pgfix` tasks first; if the change is there, add your page to that task.
+   A header fault on six pages is one task.
+4. Each task says what to change, on which pages, and which `.local/page-checks/<page>/` screenshot shows it (the file name only:
+   nothing about what a real record holds). A change needing a migration is a task of its own and says so.
+5. File in the `backlog` worktree in one go: fetch and merge `origin/main`, edit, commit naming `#pgfix`. Two other reviews are filing
+   at the same time, so never leave it uncommitted, and take the task id one past the item's highest as you write it.
+6. The review is finished once his answers are recorded and the agreed changes are on `#pgfix`. Tick its own `#pgchk` task in the PR,
+   which carries only the result files and the test plan. It does not wait for the changes to be built.
+
+After each round of three reviews the planner puts the open `#pgfix` tasks into the next plan as one stream.
 
 The repository is public. **Screenshots stay out of it**: they go to the main checkout's gitignored
 `.local/page-checks/<page>/`. Write no real record, person or amount into a result file.
