@@ -86,7 +86,7 @@ export async function updateZone(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("zones").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.zones", cur.error));
     const { error } = await supabase
       .from("zones")
       .update({ name: name.trim(), labels: withLabelValues(cur?.labels, "name", nameLabels), internal, colour })

@@ -1,6 +1,6 @@
 import { dbRefusal, REFUSAL_KEY } from "@/lib/db-refusal";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { isDatabaseSentence } from "@/lib/db-error-rule";
-import { getT } from "@/lib/i18n/get-t";
 
 /**
  * The words a person gets for a failed database call (#crshd t6, CR-07).
@@ -18,10 +18,34 @@ export async function dbErrorText(where: string, error: unknown): Promise<string
   if (typeof error === "string") return error;
   const e = (error ?? {}) as { code?: string; message?: string; details?: string | null };
   if (isDatabaseSentence(e) && !REFUSAL_KEY.test(e.message!)) return e.message!;
-  const { t } = await getT();
+  const t = await dictionary();
   // supabase-js errors are plain objects, so anything an Error carries (network, storage) lands in the generic branch.
   if (!e.code) console.error(`[${where}]`, error);
   return dbRefusal(where, e, t).error;
+}
+
+const PLAIN = {
+  common: {
+    alreadyExists: "That already exists.",
+    notAllowed: "You don't have permission to do that.",
+    notAccepted: "The database didn't accept those values. Check the form and try again.",
+    somethingWentWrong: (ref: string) => `Something went wrong (reference ${ref}).`,
+  },
+  refusals: {},
+} as unknown as Dictionary;
+
+/**
+ * The reader's words. Loaded on use: get-t is server-only and needs a request. Where there is neither (a unit test under
+ * plain Node, a job with no request) English is used, so a failure is still reported in words.
+ */
+async function dictionary(): Promise<Dictionary> {
+  try {
+    const { getT } = await import("@/lib/i18n/get-t");
+    return (await getT()).t;
+  } catch {
+    // Not the dictionary: a test forbids importing a language's words outright (they stay out of the program).
+    return PLAIN;
+  }
 }
 
 /** dbErrorText() for a chain of possible failures: `dbErrorTextOrNull(where, a.error ?? b.error)`. */

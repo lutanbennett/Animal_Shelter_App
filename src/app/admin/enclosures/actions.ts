@@ -87,7 +87,7 @@ export async function updateEnclosure(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.enclosures", cur.error));
     const { error } = await supabase
       .from("enclosures")
       .update({

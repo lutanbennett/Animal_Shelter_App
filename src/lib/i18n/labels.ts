@@ -1,6 +1,5 @@
 import type { Locale } from "./locales";
 import { defaultLocale, locales } from "./locales";
-import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The shape of the `labels jsonb` column (0506) on every translatable table:
@@ -120,8 +119,9 @@ export function labelDisplay(labels: Labels, column: string): string {
  */
 export async function readCurrentLabels(
   query: PromiseLike<{ data: { labels: Labels } | null; error: { message: string } | null }>,
-): Promise<{ labels: Labels; error: string | null }> {
+): Promise<{ labels: Labels; error: { code?: string; message: string } | null }> {
   const { data, error } = await query;
-  if (error) return { labels: null, error: await dbErrorText("i18n.labels", error) };
+  // The raw error: this file is in the browser bundle, so the server caller words it (dbErrorText).
+  if (error) return { labels: null, error };
   return { labels: data?.labels ?? null, error: null };
 }

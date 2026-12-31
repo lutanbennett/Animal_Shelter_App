@@ -126,7 +126,7 @@ export async function updateMedicationDefinition(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("medication").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.medications", cur.error));
     const { error } = await supabase.from("medication").update({ ...strength, name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), dose_unit: doseUnit }).eq("id", id);
     if (error) return refuse(await dbErrorText("admin.medications", error));
     revalidateMedicationPages();

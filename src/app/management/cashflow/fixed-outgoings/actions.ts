@@ -13,6 +13,7 @@ import {
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { type Labels, readCurrentLabels } from "@/lib/i18n/labels";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -87,7 +88,7 @@ export async function updateFixedOutgoing(
       return { ok: false, error: t.management.errors.managementAccessRequired };
     }
     const current = await readCurrentLabels(supabase.from("fixed_outgoings").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
-    if (current.error) return { ok: false, error: current.error };
+    if (current.error) return { ok: false, error: await dbErrorText("management.cashflow.fixed-outgoings", current.error) };
     const parsed = parseFixedOutgoing(fields, current.labels);
     if (!parsed.ok) return { ok: false, error: m.errors[parsed.error] };
 

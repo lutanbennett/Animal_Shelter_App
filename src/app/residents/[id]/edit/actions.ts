@@ -183,7 +183,7 @@ export async function updateResident(
     }
 
     const labelRow = await readCurrentLabels(supabase.from("residents").select("labels").eq("id", residentId).maybeSingle<{ labels: Labels }>());
-    if (labelRow.error) return { ok: false, error: labelRow.error };
+    if (labelRow.error) return { ok: false, error: await dbErrorText("residents.[id].edit", labelRow.error) };
     const currentLabels = labelRow.labels;
     const { data: updated, error } = await supabase
       .from("residents")

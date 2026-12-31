@@ -169,7 +169,7 @@ async function foldThaiIntoLabels(
 ): Promise<Record<string, unknown>> {
   const read = await readCurrentLabels(supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Labels }>());
   // A failed read must stop the save: merging into {} would drop every other language of the whole site.
-  if (read.error) throw new Error(read.error);
+  if (read.error) throw new Error(await dbErrorText("admin.website", read.error));
   let labels: NonNullable<Labels> = read.labels ?? {};
   const rest: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(patch)) {
@@ -1300,7 +1300,7 @@ export async function savePagePhotoAlt(page: string, formData: FormData): Promis
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const altKey = `${page}_photo_alt`;
     const cur = await readCurrentLabels(supabase.from("site_content").select("labels").eq("id", true).maybeSingle<{ labels: Labels }>());
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.website", cur.error));
     const { th: _oldTh, ...altRest } = cur?.labels?.[altKey] ?? {};
     const altTh = clean("alt_th");
     const { data, error } = await supabase

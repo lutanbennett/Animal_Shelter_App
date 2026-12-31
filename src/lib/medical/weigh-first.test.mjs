@@ -162,7 +162,8 @@ test("a clinic with no name on record still produces a row", async () => {
 
 test("either read failing reports the error and lists nobody", async () => {
   const rpcFailed = await loadWeighFirst(client({ rpcError: { message: "no permission" } }), [PANDA], MIDDAY_THAI);
-  assert.deepEqual(rpcFailed, { waiting: [], error: "no permission" });
+  assert.deepEqual(rpcFailed.waiting, []);
+  assert.match(rpcFailed.error, /^Something went wrong \(reference [0-9a-f]{8}\)\.$/);
 
   const weightFailed = await loadWeighFirst(
     client({
@@ -172,7 +173,8 @@ test("either read failing reports the error and lists nobody", async () => {
     [PANDA],
     MIDDAY_THAI,
   );
-  assert.deepEqual(weightFailed, { waiting: [], error: "weight is unreadable" });
+  assert.deepEqual(weightFailed.waiting, []);
+  assert.match(weightFailed.error, /^Something went wrong \(reference [0-9a-f]{8}\)\.$/);
 });
 
 test("no visits at all: nobody waiting, no error, and no weight read", async () => {

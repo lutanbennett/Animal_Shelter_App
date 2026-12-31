@@ -105,7 +105,7 @@ export async function updateRecipe(id: string, fields: RecipeFields, requestId: 
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("diets").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.diets.recipe", cur.error));
     const { error } = await supabase
       .from("diets")
       .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), notes: optional(fields.notes) })

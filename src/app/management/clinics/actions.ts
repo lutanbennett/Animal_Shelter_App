@@ -53,7 +53,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 async function writeDetails(supabase: Supabase, id: string, nameLabels: LabelValues, notes: string | null) {
   // Merge the Thai into the row's own labels so any other language already there survives.
   const current = await readCurrentLabels(supabase.from("supplier_clinic_details").select("labels").eq("supplier_id", id).maybeSingle<{ labels: Labels }>());
-  if (current.error) return current.error;
+  if (current.error) return await dbErrorText("management.clinics", current.error);
   const { error } = await supabase
     .from("supplier_clinic_details")
     .upsert({ supplier_id: id, labels: withLabelValues(current.labels, "name", nameLabels), notes }, { onConflict: "supplier_id" });

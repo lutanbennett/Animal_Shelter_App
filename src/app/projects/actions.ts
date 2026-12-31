@@ -84,7 +84,7 @@ function readProjectDate(formData: FormData): { date: string; precision: "day" |
 async function currentFolderLabels(supabase: Awaited<ReturnType<typeof createClient>>, folderId: string): Promise<Labels> {
   const read = await readCurrentLabels(supabase.from("project_folders").select("labels").eq("id", folderId).maybeSingle<{ labels: Labels }>());
   // A failed read must stop the save (CR-46): the write would otherwise replace every language with one.
-  if (read.error) throw new Error(read.error);
+  if (read.error) throw new Error(await dbErrorText("projects", read.error));
   return read.labels;
 }
 

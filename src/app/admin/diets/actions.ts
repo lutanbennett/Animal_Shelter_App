@@ -143,7 +143,7 @@ export async function updateDietDefinition(id: string, fields: DietDefinitionFie
     // Merge the listed languages into labels so unlisted languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("diet_types").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.diets", cur.error));
     const { error } = await supabase
       .from("diet_types")
       .update({ name: parsed.row.name, unit: parsed.row.unit, notes: parsed.row.notes, labels: withLabelValues(cur?.labels, "name", parsed.row.nameLabels) })

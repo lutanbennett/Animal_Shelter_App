@@ -88,7 +88,7 @@ export async function updateProcedureType(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("procedure_types").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.procedure-types", cur.error));
     const { error } = await supabase
       .from("procedure_types")
       .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels) })

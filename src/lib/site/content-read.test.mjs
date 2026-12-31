@@ -18,7 +18,8 @@ test("no row and no error is 'missing', not a failure", async () => {
 
 test("an error is 'failed' and carries what failed", async () => {
   const r = await readSiteContent(client({ data: null, error: { message: "boom" } }));
-  assert.deepEqual(r, { state: "failed", message: "boom" });
+  assert.equal(r.state, "failed");
+  assert.match(r.message, /^Something went wrong \(reference [0-9a-f]{8}\)\.$/);
 });
 
 test("public pages still get null for both, never an error", async () => {
