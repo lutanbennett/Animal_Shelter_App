@@ -25,6 +25,7 @@ import {
   type ZoneGroup,
 } from "./EnclosureGrid";
 import { type Labels } from "@/lib/i18n/labels";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type EnclosureRow = {
   id: string;
@@ -347,12 +348,12 @@ export default async function EnclosuresPage(props: PageProps<"/enclosures">) {
 
       {enclosuresResult.error && (
         <p className="text-sm text-danger">
-          {t.enclosures.couldntLoadEnclosures}: {enclosuresResult.error.message}
+          {t.enclosures.couldntLoadEnclosures}: {await dbErrorText("enclosures", enclosuresResult.error)}
         </p>
       )}
       {residentsResult.error && (
         <p className="text-sm text-danger">
-          {t.enclosures.couldntLoadResidents}: {residentsResult.error.message}
+          {t.enclosures.couldntLoadResidents}: {await dbErrorText("enclosures", residentsResult.error)}
         </p>
       )}
 

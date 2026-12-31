@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { branchLabel } from "@/lib/suppliers/locations";
 import { BillsSettings, type BranchOption, type SuburbSpend, type AccountRow, type KindRow, type PremisesRow } from "./BillsSettings";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Bills settings: the places bills are paid for, the accounts at suppliers, and the kinds an invoice can be for
@@ -82,7 +83,7 @@ export default async function BillsSettingsPage() {
           {s.backToBills}
         </Link>
       </div>
-      {loadError && <p className="text-sm text-danger">{loadError.message}</p>}
+      {loadError && <p className="text-sm text-danger">{await dbErrorText("bills.settings", loadError)}</p>}
       <BillsSettings premises={premisesRows} accounts={accountRows} kinds={kindRows} branches={branchRows} suburbSpend={suburbSpend} spendSources={spendSources} />
     </main>
   );

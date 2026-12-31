@@ -6,6 +6,7 @@ import { ProcedureList, type ProcedureRow } from "@/components/ProcedureList";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderProceduresSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, isDeceased, perms, t, locale, supabase } = ctx;
@@ -74,7 +75,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
           />
         </div>
       )}
-      {error && <p className="text-sm text-danger">{error.message}</p>}
+      {error && <p className="text-sm text-danger">{await dbErrorText("residents.id.section.sections.procedures", error)}</p>}
       <ProcedureList
         residentId={id}
         procedures={procedures}

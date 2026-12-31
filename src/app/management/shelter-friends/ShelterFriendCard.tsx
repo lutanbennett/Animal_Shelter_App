@@ -134,9 +134,10 @@ export function ShelterFriendCard({
           after?.();
         }
       } catch (err) {
+        console.error(err);
         setMessage({
           type: "error",
-          text: err instanceof Error ? err.message : t.common.failedToSave,
+          text: t.common.failedToSave,
           at,
         });
       }

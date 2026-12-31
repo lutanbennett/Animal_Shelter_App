@@ -2,6 +2,7 @@ import type { createClient } from "@/lib/supabase/server";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { contactAddressFields, isPeopleContactType } from "@/lib/contacts/contacts";
 import { mapLinkLeadsSomewhere } from "@/lib/contacts/map-preview";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The one place a contact row is inserted — Management → Contacts' form and
@@ -59,7 +60,7 @@ export async function insertContact(
     })
     .select("id")
     .returns<{ id: string }[]>();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: await dbErrorText("contacts.create", error) };
   const id = data?.[0]?.id;
   if (!id) return { ok: false, error: t.common.failedToSave };
   return { ok: true, id, name };

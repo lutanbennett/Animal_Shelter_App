@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { localLabel } from "@/lib/translations/labels";
 import { isFutureDate, isIsoDate } from "@/lib/placements/dates";
 import type { getT } from "@/lib/i18n/get-t";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The immunization write, moved out of src/app/immunizations/new/actions.ts.
@@ -118,7 +119,7 @@ export async function writeImmunizations(
       .returns<EnrichedRow[]>();
   
     if (enrichError) {
-      return { ok: false, error: enrichError.message };
+      return { ok: false, error: await dbErrorText("immunizations.record", enrichError) };
     }
   
     const records: ImmunizationRecordResult[] = (enrichedData ?? [])

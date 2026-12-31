@@ -11,6 +11,7 @@ import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
 import { Placeholder, RecordList } from "./shared";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderDietSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, resident, isDeceased, perms, t, locale, supabase, noteTags } = ctx;
@@ -114,7 +115,7 @@ export async function renderDietSection(ctx: SectionContext): Promise<React.Reac
           />
         </div>
       )}
-      {error && <p className="text-sm text-danger">{error.message}</p>}
+      {error && <p className="text-sm text-danger">{await dbErrorText("residents.id.section.sections.diet", error)}</p>}
       {!resident.size && !isDeceased && (
         <p className="text-sm text-warning">{t.residents.hub.sizeNotSet}</p>
       )}

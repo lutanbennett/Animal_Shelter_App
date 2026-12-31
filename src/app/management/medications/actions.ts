@@ -24,6 +24,7 @@ import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { MEDICATION_LABELS_PATH } from "@/lib/google/drive-folders";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -97,7 +98,7 @@ export async function updateMedicationStockSettings(
       .select("dose_unit")
       .eq("id", id)
       .maybeSingle<{ dose_unit: string }>();
-    if (rowError) return refuse(rowError.message);
+    if (rowError) return refuse(await dbErrorText("management.medications", rowError));
     if (!row) return refuse(t.management.medications.errors.notFound);
 
     // The floor may be typed in the purchase unit; it is stored in base
@@ -127,7 +128,7 @@ export async function updateMedicationStockSettings(
       })
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.medications", error));
     revalidateMedicationPages();
     return { ok: true };
   });
@@ -251,7 +252,7 @@ export async function uploadMedicationLabel(
       .returns<{ label_drive_file_id: string | null }[]>();
     if (error || saved?.[0]?.label_drive_file_id !== driveFileId) {
       await trashInDrive(driveFileId);
-      return refuse(error?.message ?? t.management.medications.errors.notFound);
+      return refuse((await dbErrorTextOrNull("management.medications", error)) ?? t.management.medications.errors.notFound);
     }
 
     if (current.label_drive_file_id) await trashInDrive(current.label_drive_file_id);
@@ -270,7 +271,7 @@ export async function removeMedicationLabel(id: string, requestId: string): Prom
     if (!current) return refuse(t.management.medications.errors.notFound);
 
     const { error } = await supabase.from("medication").update({ label_drive_file_id: null }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.medications", error));
 
     if (current.label_drive_file_id) await trashInDrive(current.label_drive_file_id);
     revalidateLabelPages();

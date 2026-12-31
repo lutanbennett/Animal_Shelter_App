@@ -11,6 +11,7 @@ import { ensureResidentAdoptionUpdateFolder, ensureResidentPhotosFolder, getDriv
 import { dateToYyyymmdd, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Step 1 of a video upload (docs/decisions/2026-10-20-videos-uploaded-straight-to-drive.md): the browser says
@@ -148,7 +149,7 @@ async function handlePost(
     .select("id")
     .single();
   if (error || !row) {
-    return NextResponse.json({ error: error?.message ?? (await getT()).t.uploads.errors.couldNotStartUpload }, { status: 500 });
+    return NextResponse.json({ error: (await dbErrorTextOrNull("api.residents.id.videos.start", error)) ?? (await getT()).t.uploads.errors.couldNotStartUpload }, { status: 500 });
   }
 
   return NextResponse.json({ uploadId: row.id, uploadUrl });

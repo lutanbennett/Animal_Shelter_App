@@ -9,6 +9,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { getDriveClient } from "@/lib/google/drive";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type OriginFormState = ActionResult<{ success: string }> | undefined;
 
@@ -42,7 +43,7 @@ export async function saveOrigin(_state: OriginFormState, formData: FormData): P
       .from("group_origins")
       .update({ name, date: dateRaw || null, notes, website_story: websiteStory, website_story_text: websiteStoryText })
       .eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.origins", error));
     revalidatePath("/admin/origins");
     revalidatePath(`/admin/origins/${id}`);
     revalidatePath("/adopt", "layout");
@@ -67,7 +68,7 @@ export async function removeOriginMedia(originId: string, attachmentId: string, 
       .maybeSingle<{ id: string; drive_file_id: string }>();
     if (!row) return refuse(t.admin.origins.notFound);
     const { error } = await supabase.from("attachments").delete().eq("id", attachmentId);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.origins", error));
     try {
       await getDriveClient().trashFile(row.drive_file_id);
     } catch {
@@ -89,7 +90,7 @@ export async function setOriginArchived(id: string, archive: boolean, requestId:
     const { data: user } = await supabase.auth.getUser();
     const patch = archive ? { archived_at: new Date().toISOString(), archived_by: user.user?.id ?? null } : { archived_at: null, archived_by: null };
     const { error } = await supabase.from("group_origins").update(patch).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.origins", error));
     revalidatePath("/admin/origins");
     revalidatePath(`/admin/origins/${id}`);
     revalidatePath("/residents/new");

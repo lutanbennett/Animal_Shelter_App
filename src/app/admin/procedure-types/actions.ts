@@ -15,6 +15,7 @@ import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export type ProcedureTypeFormState = ActionResult<{ success: string }> | undefined;
 
@@ -65,7 +66,7 @@ export async function createProcedureType(
     const nameLabels = labelValuesFromForm(formData, "name");
     const { error } = await supabase.from("procedure_types").insert({ name, labels: withLabelValues({}, "name", nameLabels) });
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.procedure-types", error));
 
     revalidateProcedureTypePages();
     return { ok: true, success: t.admin.procedureTypes.createdType(name) };
@@ -87,13 +88,13 @@ export async function updateProcedureType(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("procedure_types").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.procedure-types", cur.error));
     const { error } = await supabase
       .from("procedure_types")
       .update({ name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels) })
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.procedure-types", error));
     revalidateProcedureTypePages();
     return { ok: true };
   });
@@ -117,7 +118,7 @@ export async function deleteProcedureType(id: string, requestId: string): Promis
       .delete()
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.procedure-types", error));
     revalidateProcedureTypePages();
     return { ok: true };
   });

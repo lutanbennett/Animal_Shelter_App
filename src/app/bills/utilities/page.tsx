@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { formatBahtExact, formatMonth, formatNumber } from "@/lib/format";
 import { billDateText } from "@/lib/bills/date-precision";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type Row = {
   /** The bill LINE's id. */
@@ -109,7 +110,7 @@ export default async function UtilitiesPage() {
         <h1 className="text-2xl font-semibold text-foreground">{u.title}</h1>
         <p className="text-sm text-muted">{u.subtitle}</p>
       </div>
-      {billsResult.error && <p className="text-sm text-danger">{billsResult.error.message}</p>}
+      {billsResult.error && <p className="text-sm text-danger">{await dbErrorText("bills.utilities", billsResult.error)}</p>}
       <Link href="/bills" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         {u.backToBills}
       </Link>
@@ -129,7 +130,7 @@ export default async function UtilitiesPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{u.reportTitle}</h2>
         <p className="text-sm text-muted">{u.reportSubtitle}</p>
-        {readingsResult.error && <p className="text-sm text-danger">{readingsResult.error.message}</p>}
+        {readingsResult.error && <p className="text-sm text-danger">{await dbErrorText("bills.utilities", readingsResult.error)}</p>}
         {meters.length === 0 ? (
           <p className="text-sm text-muted">{u.reportNone}</p>
         ) : (

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDaysIso, shelterClock, shelterMidnight, todayIso } from "@/lib/format";
 import { visitDate } from "./linkable";
 import { type Labels } from "@/lib/i18n/labels";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** One visit as the shelter-wide /vet-visits page lists it. */
 export type ShelterVisit = {
@@ -45,7 +46,7 @@ export async function loadShelterVisits(
     .order("appointment_date", { ascending: true })
     .limit(2000)
     .returns<ShelterVisit[]>();
-  return { visits: data ?? [], error: error?.message ?? null };
+  return { visits: data ?? [], error: await dbErrorTextOrNull("clinics.shelter-visits", error) };
 }
 
 /** The kinds of day group, in the order the list shows them. */

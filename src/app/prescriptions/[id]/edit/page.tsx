@@ -9,6 +9,7 @@ import { PrescriptionForm, type PrescriptionInitial } from "../../PrescriptionFo
 import { can } from "@/lib/permissions/can";
 import { canTagNote } from "@/lib/note-tags/can";
 import { loadTagsForNote } from "@/lib/note-tags/sync";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Reached from a row's Edit link on the resident's Prescriptions tab. Same
@@ -101,6 +102,10 @@ export default async function EditPrescriptionPage(
     [t.prescriptions.couldntLoadRounds, roundsError ? { message: roundsError } : tickedResult.error],
   ] as const;
 
+  const shownErrors = await Promise.all(
+    loadErrors.map(async ([label, error]) => [label, await dbErrorTextOrNull("prescriptions", error)] as const),
+  );
+
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <Link href={tabHref} className="text-sm text-muted hover:text-foreground">
@@ -113,11 +118,11 @@ export default async function EditPrescriptionPage(
         <p className="text-sm text-muted">{t.prescriptions.editPageSubtitle}</p>
       </div>
 
-      {loadErrors.map(
+      {shownErrors.map(
         ([label, error]) =>
           error && (
             <p key={label} className="text-sm text-danger">
-              {label}: {error.message}
+              {label}: {error}
             </p>
           ),
       )}

@@ -12,6 +12,7 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can, type Permissions } from "@/lib/permissions/can";
 import type { KindRoute } from "@/lib/bills/kinds";
 import type { Locale } from "@/lib/i18n/locales";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * This shelter's open deposits (#bdpst): a bill holding a positive Deposit line, whose Deposit lines plus every line naming it
@@ -56,7 +57,7 @@ async function loadVisitRows(supabase: SupabaseClient, includeIds: string[]): Pr
 export async function loadBillAnimals(supabase: SupabaseClient, locale: Locale): Promise<{ residents: { id: string; name: string }[]; error: string | null }> {
   const { data, error } = await supabase.rpc("bill_animal_picker");
   const rows = (data ?? []) as { id: string; name: string; thai_name: string | null }[];
-  return { residents: rows.map((r) => ({ id: r.id, name: localLabel(locale, r.name, r.thai_name) })), error: error?.message ?? null };
+  return { residents: rows.map((r) => ({ id: r.id, name: localLabel(locale, r.name, r.thai_name) })), error: await dbErrorTextOrNull("bills.form-options", error) };
 }
 
 /** Visits offered: the newest VISIT_LIMIT, plus any named in `includeVisitIds` (a bill's own visits, a visit arrived from). Reading every visit made every bills page slow (#bslow t9). */
@@ -103,6 +104,6 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
       me: me.data.user?.id ?? "",
       jobs: (jobsResult.data ?? []).map((j) => ({ id: j.id, label: `${j.job_code} · ${j.title}` })),
     },
-    error: kinds.error?.message ?? declaredResult.error?.message ?? placesResult.error?.message ?? accountsResult.error?.message ?? residentsResult.error ?? jobsResult.error?.message ?? payeesResult.error ?? null,
+    error: await dbErrorTextOrNull("bills.form-options", kinds.error ?? declaredResult.error ?? placesResult.error ?? accountsResult.error ?? residentsResult.error ?? jobsResult.error ?? payeesResult.error),
   };
 }

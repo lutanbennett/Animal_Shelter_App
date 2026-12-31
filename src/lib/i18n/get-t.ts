@@ -1,4 +1,5 @@
 import "server-only";
+import { registerErrorWords } from "@/lib/db-error-text";
 import { getLocale } from "./get-locale";
 import { getDictionary } from "./get-dictionary";
 import { loadUnitList } from "@/lib/unit-list-server";
@@ -20,3 +21,6 @@ export async function getT() {
   const unitNames = unitNameMap(units, locale);
   return { t: { ...t, enums: { ...t.enums, unitNames } }, locale, region };
 }
+
+// #crshd t6: database failures are worded in the reader's language (db-error-text.ts cannot import this file).
+registerErrorWords(async () => (await getT()).t);

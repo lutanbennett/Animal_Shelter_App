@@ -14,6 +14,7 @@ import { labelOr } from "@/lib/i18n/labels";
 import { isStartAgain, mergeBills } from "@/lib/search/follow-up";
 import { readSentence } from "./ask";
 import { loadListExtras, searchHits, LIST_COLUMNS, type ListBill } from "./rows";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
 const SHOWN = 50;
@@ -70,7 +71,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       for (const [k, v] of Object.entries({ ...next, q: follow ? prev : "", words: follow ? fWords : "", undated: follow && fUndated ? "1" : "", why, queue: queueOnly ? "1" : "" })) if (v) asked.set(k, v);
     }
   } catch (e) {
-    askError = e instanceof Error ? e.message : String(e);
+    askError = await dbErrorText("bills.list", e);
   }
   if (asked) redirect(`/bills/list?${asked}`);
 
@@ -100,18 +101,18 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       const ids = found.slice(rangeFrom, rangeFrom + SHOWN).map((x) => x.id);
       if (ids.length) {
         const rows = await supabase.from("bills").select(LIST_COLUMNS).in("id", ids).returns<ListBill[]>();
-        if (rows.error) billsError = rows.error.message;
+        if (rows.error) billsError = await dbErrorText("bills.list", rows.error);
         const byId = new Map((rows.data ?? []).map((x) => [x.id, x]));
         bills = ids.flatMap((id) => byId.get(id) ?? []);
       }
     } catch (e) {
-      billsError = e instanceof Error ? e.message : String(e);
+      billsError = await dbErrorText("bills.list", e);
     }
   } else {
     const result = await filteredBills(LIST_COLUMNS, "exact").range(rangeFrom, rangeFrom + SHOWN - 1).returns<ListBill[]>();
     bills = result.data ?? [];
     total = result.count ?? bills.length;
-    billsError = result.error?.message ?? null;
+    billsError = await dbErrorTextOrNull("bills.list", result.error);
   }
   const pageHref = (p: number, without: string[] = []) => {
     const u = new URLSearchParams();
@@ -124,7 +125,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   // The list's own query string, so the bill page's "back" link returns to the same filters.
   const here = pageHref(pageNo).split("?")[1] ?? "";
 
-  const loadError = askError ?? billsError ?? kindsResult.error?.message ?? error;
+  const loadError = await dbErrorTextOrNull("bills.list", askError ?? billsError ?? kindsResult.error ?? error);
   const categoryName = (k: SearchKind) => labelOr(k.labels, "label", locale, k.label);
   const categories = kinds
     .filter((k) => !k.parent_id)

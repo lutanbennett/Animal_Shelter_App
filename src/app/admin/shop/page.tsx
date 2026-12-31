@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import type { FriendChoice, ShopLinkRow } from "@/lib/shop/shop-links";
 import { ShopLinksEditor } from "./ShopLinksEditor";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Settings → Shop for the shelter (0285): the entries on the public /shop page. The card
@@ -53,7 +54,7 @@ export default async function ShopManagePage() {
       </div>
       {error && (
         <p className="text-sm text-danger">
-          {t.shop.couldntLoad}: {error.message}
+          {t.shop.couldntLoad}: {await dbErrorText("admin.shop", error)}
         </p>
       )}
       <ShopLinksEditor rows={rows} friends={choices} canEdit={canEdit} />

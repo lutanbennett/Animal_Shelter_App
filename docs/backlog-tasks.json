@@ -2034,8 +2034,8 @@
   {
    "id": "t6",
    "text": "CR-07: Staff are shown the database's technical error text in 194 places",
-   "state": "buildable",
-   "since": "2026-12-23"
+   "since": "2026-12-23",
+   "done": "2026-12-31"
   },
   {
    "id": "t9",

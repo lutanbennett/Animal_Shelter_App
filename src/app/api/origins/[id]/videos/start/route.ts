@@ -11,6 +11,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { ensureOriginFolder, getDriveClient } from "@/lib/google/drive";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Step 1 of an origin's video upload (0609, #ostry t4), the origin twin of /api/reels/start: the browser says what it is about to send,
@@ -87,7 +88,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     .select("id")
     .single();
   if (error || !row) {
-    return NextResponse.json({ error: error?.message ?? t.uploads.errors.couldNotStartUpload }, { status: 500 });
+    return NextResponse.json({ error: (await dbErrorTextOrNull("api.origins.id.videos.start", error)) ?? t.uploads.errors.couldNotStartUpload }, { status: 500 });
   }
 
   return NextResponse.json({ uploadId: row.id, uploadUrl });

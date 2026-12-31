@@ -50,7 +50,9 @@ test("only logins holding a role at the shelter are fetched and listed", async (
 
 test("a failed lookup is reported, not a shorter list", async () => {
   const got = await listUsersOfShelter(fakeAdmin(users, roles, { fail: { status: 500, message: "down" } }), "A");
-  assert.deepEqual(got, { users: [], error: "down" });
+  assert.deepEqual(got.users, []);
+  // #crshd t6: the failure is reported in plain words; its own text goes to the log.
+  assert.match(got.error, /^Something went wrong \(reference [0-9a-f]{8}\)\.$/);
 });
 
 test("no Security screen or Recent changes reads every sign-in itself", () => {

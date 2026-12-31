@@ -3,6 +3,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { contactAddressFields } from "@/lib/contacts/contacts";
 import { mapLinkLeadsSomewhere } from "@/lib/contacts/map-preview";
 import { duplicateSupplierNameMessage } from "./duplicate-name";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The one place a supplier row is inserted (the way lib/contacts/create.ts is for contacts): Management → Suppliers' form
@@ -59,7 +60,7 @@ export async function insertSupplier(
     })
     .select("id")
     .returns<{ id: string }[]>();
-  if (error) return { ok: false, error: (await duplicateSupplierNameMessage(supabase, t, name, error)) ?? error.message };
+  if (error) return { ok: false, error: (await duplicateSupplierNameMessage(supabase, t, name, error)) ?? (await dbErrorText("suppliers.create", error)) };
   const id = data?.[0]?.id;
   if (!id) return { ok: false, error: t.common.failedToSave };
   return { ok: true, id, name };

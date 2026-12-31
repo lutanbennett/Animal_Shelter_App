@@ -8,6 +8,7 @@ import {
   checkWhatsAppNumber,
   checkXUrl,
 } from "@/lib/links/validate";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The site_content singleton (0018, 0041, 0059): the public site's
@@ -116,7 +117,7 @@ export async function readSiteContent(supabase: SupabaseClient): Promise<SiteCon
     .eq("id", true)
     .limit(1)
     .returns<SiteContent[]>();
-  if (error) return { state: "failed", message: error.message };
+  if (error) return { state: "failed", message: await dbErrorText("site.content", error) };
   const row = data?.[0];
   return row ? { state: "ok", content: withThaiFields(row) } : { state: "missing" };
 }

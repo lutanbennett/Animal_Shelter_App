@@ -26,6 +26,7 @@ import {
 } from "@/lib/recurring-jobs/queries";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -164,7 +165,7 @@ async function setAssignees(supabase: Supabase, jobId: string, userIds: string[]
     .select("user_id")
     .eq("job_id", jobId)
     .returns<{ user_id: string }[]>();
-  if (readError) return readError.message;
+  if (readError) return await dbErrorText("management.recurring-jobs", readError);
 
   const have = new Set((current ?? []).map((r) => r.user_id));
   const want = new Set(userIds);
@@ -178,7 +179,7 @@ async function setAssignees(supabase: Supabase, jobId: string, userIds: string[]
       .in("id", add)
       .is("archived_at", null)
       .returns<{ id: string }[]>();
-    if (error) return error.message;
+    if (error) return await dbErrorText("management.recurring-jobs", error);
     if ((live ?? []).length !== add.length) return t.management.recurringJobs.errors.assigneeNotLive;
   }
 
@@ -188,13 +189,13 @@ async function setAssignees(supabase: Supabase, jobId: string, userIds: string[]
       .delete()
       .eq("job_id", jobId)
       .in("user_id", remove);
-    if (error) return error.message;
+    if (error) return await dbErrorText("management.recurring-jobs", error);
   }
   if (add.length > 0) {
     const { error } = await supabase
       .from("recurring_job_assignees")
       .insert(add.map((user_id) => ({ job_id: jobId, user_id })));
-    if (error) return error.message;
+    if (error) return await dbErrorText("management.recurring-jobs", error);
   }
   return null;
 }
@@ -219,7 +220,7 @@ async function whoCannotDo(
     .in("id", userIds)
     .is("archived_at", null)
     .returns<AppUser[]>();
-  if (error) return { names: [], error: error.message };
+  if (error) return { names: [], error: await dbErrorText("management.recurring-jobs", error) };
   const people = await withHeldRoles(data ?? []);
   const { eligibility, error: eligibilityError } = await loadEligibility(
     supabase,
@@ -250,12 +251,15 @@ async function cannotDoProblem(
 }
 
 /** Friendlier words for the database's own refusals. */
-async function explain(message: string): Promise<string> {
+async function explain(error: { code?: string; message?: string } | string): Promise<string> {
+  // A string is already words for a person (setAssignees hands one back).
+  if (typeof error === "string") return error;
+  const message = error.message ?? "";
   const { t } = await getT();
   const e = t.management.recurringJobs.errors;
   if (message.includes("recurring_job_occurrences_job_id_fkey")) return e.hasHistory;
   if (message.includes("link_path")) return e.linkInvalid;
-  return message;
+  return dbErrorText("management.recurring-jobs", error);
 }
 
 /**
@@ -308,14 +312,14 @@ export async function saveRecurringJob(
     let jobId = id;
     if (id) {
       const { error } = await supabase.from("recurring_jobs").update(row).eq("id", id);
-      if (error) return refuse(await explain(error.message));
+      if (error) return refuse(await explain(error));
     } else {
       const { data, error } = await supabase
         .from("recurring_jobs")
         .insert(row)
         .select("id")
         .single<{ id: string }>();
-      if (error) return refuse(await explain(error.message));
+      if (error) return refuse(await explain(error));
       jobId = data.id;
     }
 
@@ -333,7 +337,7 @@ export async function setRecurringJobActive(id: string, active: boolean, request
   return runWriteAction("recurringJobs.setRecurringJobActive", write(t), { id: requestId, action: "recurringJobs.setRecurringJobActive", db: supabase }, async () => {
     if (!can(await loadPermissions(), "recurring.manage")) return refuse(t.management.errors.managementAccessRequired);
     const { error } = await supabase.from("recurring_jobs").update({ active }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.recurring-jobs", error));
     revalidateRecurring();
     return { ok: true };
   });
@@ -346,7 +350,7 @@ export async function deleteRecurringJob(id: string, requestId: string): Promise
   return runWriteAction("recurringJobs.deleteRecurringJob", write(t), { id: requestId, action: "recurringJobs.deleteRecurringJob", db: supabase }, async () => {
     if (!can(await loadPermissions(), "recurring.manage")) return refuse(t.management.errors.managementAccessRequired);
     const { error } = await supabase.from("recurring_jobs").delete().eq("id", id);
-    if (error) return refuse(await explain(error.message));
+    if (error) return refuse(await explain(error));
     revalidateRecurring();
     return { ok: true };
   });

@@ -13,6 +13,7 @@ import { usableUnit } from "@/lib/unit-list";
 import { loadPermissions } from "@/lib/permissions/load";
 import { parseStrength } from "@/lib/prescriptions/dose";
 import { canEditItemSettings } from "@/lib/permissions/item-settings";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // Settings → Medications: the option-list half (name, dose unit, add, delete,
 // merge). The stock half's actions stay in /management/medications/actions.ts
@@ -94,7 +95,7 @@ export async function createMedication(
     const strength = parseStrength(optional(formData.get("strengthValue")), optional(formData.get("strengthUnit")));
     if (strength === "invalid") return refuse(t.prescriptions.strength.invalid);
     const { error } = await supabase.from("medication").insert({ ...strength, name, labels: withLabelValues({}, "name", labelValuesFromForm(formData, "name")), dose_unit: doseUnit });
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.medications", error));
 
     revalidateMedicationPages();
     return { ok: true, success: t.management.medications.createdMedication(name) };
@@ -125,9 +126,9 @@ export async function updateMedicationDefinition(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("medication").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.medications", cur.error));
     const { error } = await supabase.from("medication").update({ ...strength, name, labels: withLabelValues(cur?.labels, "name", fields.nameLabels), dose_unit: doseUnit }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.medications", error));
     revalidateMedicationPages();
     return { ok: true };
   });
@@ -145,7 +146,7 @@ export async function deleteMedication(id: string, requestId: string): Promise<A
     const count = await countPrescriptions(id);
     if (count > 0) return refuse(t.management.medications.errors.hasPrescriptions(count));
     const { error } = await supabase.from("medication").delete().eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.medications", error));
     revalidateMedicationPages();
     return { ok: true };
   });
@@ -173,7 +174,7 @@ export async function mergeMedication(
       .select("id, dose_unit")
       .in("id", [fromId, intoId])
       .returns<{ id: string; dose_unit: string }[]>();
-    if (pairError) return refuse(pairError.message);
+    if (pairError) return refuse(await dbErrorText("admin.medications", pairError));
     if (!pair || pair.length !== 2) return refuse(t.management.medications.errors.notFound);
     if (pair[0].dose_unit !== pair[1].dose_unit) {
       return refuse(t.management.medications.errors.mergeUnitMismatch);

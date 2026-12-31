@@ -9,6 +9,7 @@ import { labelPath } from "@/lib/bills/kind-tree";
 import { applyBillFilters, billLineEmbeds, parseBillFilters } from "@/lib/bills/list-filters";
 import type { SearchKind } from "@/lib/bills/list-search";
 import { searchHits } from "../list/rows";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * GET ?list=bills|utilities: the bills as a spreadsheet, one row per bill LINE, in the same shape as the Expenses file.
@@ -94,6 +95,6 @@ export async function GET(request: Request) {
     });
     return csvResponse(billsCsv(lines, { withInvoice: true }), `${asked}-${todayIso()}.csv`);
   } catch (error) {
-    return new Response(`Could not build the file: ${(error as Error).message}`, { status: 500 });
+    return new Response(`Could not build the file: ${await dbErrorText("bills.export", error)}`, { status: 500 });
   }
 }

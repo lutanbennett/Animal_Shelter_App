@@ -11,6 +11,7 @@ import { loadUnitList } from "@/lib/unit-list-server";
 import { usableUnit } from "@/lib/unit-list";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // Settings → Diets, the ingredient half (diet_types, 0239): name, unit, notes,
 // add and delete. The recipes that use them are in ./recipe-actions.ts. Cost,
@@ -119,7 +120,7 @@ export async function createDietType(
     const parsed = await parseFields(fieldsFromForm(formData), t);
     if (parsed.error !== undefined) return refuse(parsed.error);
     const { data, error } = await supabase.from("diet_types").insert({ name: parsed.row.name, unit: parsed.row.unit, notes: parsed.row.notes, labels: withLabelValues(null, "name", parsed.row.nameLabels) }).select("id").single<{ id: string }>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets", error));
 
     revalidateDietPages();
     return { ok: true, success: t.management.diets.createdDiet(parsed.row.name), id: data.id };
@@ -142,12 +143,12 @@ export async function updateDietDefinition(id: string, fields: DietDefinitionFie
     // Merge the listed languages into labels so unlisted languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("diet_types").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.diets", cur.error));
     const { error } = await supabase
       .from("diet_types")
       .update({ name: parsed.row.name, unit: parsed.row.unit, notes: parsed.row.notes, labels: withLabelValues(cur?.labels, "name", parsed.row.nameLabels) })
       .eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets", error));
     revalidateDietPages();
     return { ok: true };
   });
@@ -163,11 +164,11 @@ export async function deleteDietType(id: string, requestId: string): Promise<Act
     // bought. Say so instead of surfacing the
     // foreign-key error.
     const inDiets = await supabase.from("diet_ingredients").select("diet_id", { count: "exact", head: true }).eq("diet_type_id", id);
-    if (inDiets.error) return refuse(inDiets.error.message);
+    if (inDiets.error) return refuse(await dbErrorText("admin.diets", inDiets.error));
     if ((inDiets.count ?? 0) > 0) return refuse(t.management.diets.errors.inRecipes(inDiets.count ?? 0));
 
     const { error } = await supabase.from("diet_types").delete().eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.diets", error));
     revalidateDietPages();
     return { ok: true };
   });

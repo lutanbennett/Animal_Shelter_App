@@ -314,6 +314,7 @@ export async function listPage<T extends PlaceRow & { resident_id: string }>(
     const byId = new Map((full.data ?? []).map((row) => [row.resident_id, row]));
     return { rows: ids.flatMap((id) => byId.get(id) ?? []), total: ranked.length, error: null };
   } catch (e) {
+    // eslint-disable-next-line local/no-raw-error-message -- wrapped as an error object; whoever shows it words it with dbErrorText()
     return { rows: [], total: 0, error: { message: e instanceof Error ? e.message : String(e) } };
   }
 }

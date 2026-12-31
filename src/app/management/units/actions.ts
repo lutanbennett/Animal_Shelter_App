@@ -12,6 +12,7 @@ import { loadConversions } from "@/lib/units-server";
 import { can } from "@/lib/permissions/can";
 import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 const refuse = (error: string) => ({ ok: false as const, error });
 
@@ -117,14 +118,14 @@ export async function saveConversion(
       let clear = supabase.from("item_unit_conversions").update({ [column]: false }).eq(tb.idColumn, itemId).eq(column, true);
       if (id) clear = clear.neq("id", id);
       const { error } = await clear;
-      if (error) return refuse(`${e.failed}: ${error.message}`);
+      if (error) return refuse(`${e.failed}: ${await dbErrorText("management.units", error)}`);
     }
 
     // Merge the Thai into the row's own labels so any other language already there survives.
     let currentLabels: Labels = null;
     if (id) {
       const cur = await supabase.from("item_unit_conversions").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>();
-      if (cur.error) return refuse(`${e.failed}: ${cur.error.message}`);
+      if (cur.error) return refuse(`${e.failed}: ${await dbErrorText("management.units", cur.error)}`);
       currentLabels = cur.data?.labels;
     }
     const row = {
@@ -139,7 +140,7 @@ export async function saveConversion(
     const { error } = id
       ? await supabase.from("item_unit_conversions").update(row).eq("id", id).eq(tb.idColumn, itemId)
       : await supabase.from("item_unit_conversions").insert({ ...row, item_kind: tb.itemKind, [tb.idColumn]: itemId });
-    if (error) return refuse(`${e.failed}: ${error.message}`);
+    if (error) return refuse(`${e.failed}: ${await dbErrorText("management.units", error)}`);
 
     revalidateUnitPages();
     return { ok: true };
@@ -160,7 +161,7 @@ export async function deleteConversion(kind: ItemKind, id: string, requestId: st
       .delete({ count: "exact" })
       .eq("id", id)
       .eq("item_kind", table(kind).itemKind);
-    if (error) return refuse(`${e.failed}: ${error.message}`);
+    if (error) return refuse(`${e.failed}: ${await dbErrorText("management.units", error)}`);
     if (!count) return refuse(e.gone);
     revalidateUnitPages();
     return { ok: true };
@@ -202,7 +203,7 @@ export async function setPricePerPurchaseUnit(
 
     const tb = table(kind);
     const { error } = await supabase.from(tb.items).update({ cost_per_unit: cost.value }).eq("id", itemId);
-    if (error) return refuse(`${e.failed}: ${error.message}`);
+    if (error) return refuse(`${e.failed}: ${await dbErrorText("management.units", error)}`);
     revalidateUnitPages();
     return { ok: true, costPerBase: cost.value };
   });

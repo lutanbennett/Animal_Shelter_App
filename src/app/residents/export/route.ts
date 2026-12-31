@@ -11,6 +11,7 @@ import {
   type ExportRow,
 } from "@/lib/residents/export";
 import type { ResidentRow } from "../ResidentsTable";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The residents list as a spreadsheet. It reads the same query string /residents does (place, zone,
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
   try {
     rows = await listAllRows<ResidentRow>(supabase, view, ticked);
   } catch (e) {
-    return new Response(`Could not build the file: ${e instanceof Error ? e.message : String(e)}`, { status: 500 });
+    return new Response(`Could not build the file: ${await dbErrorText("residents.export", e)}`, { status: 500 });
   }
 
   const csv = await buildResidentsCsv(supabase, rows, exportScope(perms));

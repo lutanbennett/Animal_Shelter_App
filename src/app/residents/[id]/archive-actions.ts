@@ -13,6 +13,7 @@ import {
   isMedicalArchiveKind,
   type MedicalArchiveKind,
 } from "@/lib/medical-archive/kinds";
+import { dbErrorText } from "@/lib/db-error-text";
 
 const refuse = (error: string) => ({ ok: false as const, error });
 
@@ -68,7 +69,7 @@ export async function archiveMedicalRecord(
       .is("archived_at", null)
       .select("id");
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("residents.id.archive-actions", error));
     if (!data?.length) return refuse(a.errors.cannotArchive);
     // The note's #tag links are archived with it, so they stop showing under Mentioned in. The link policy asks the
     // note's own save activity, which a login holding only medical.archive may not have: then this matches no row, and
@@ -108,7 +109,7 @@ export async function restoreMedicalRecord(
 
     if (error) {
       if (error.code === "23505") return refuse(a.errors.slotTaken[kind]);
-      return refuse(error.message);
+      return refuse(await dbErrorText("residents.id.archive-actions", error));
     }
     if (!data?.length) return refuse(a.errors.cannotRestore);
     await setNoteTagsArchived(supabase, MEDICAL_ARCHIVE_TABLES[kind], [id], false);

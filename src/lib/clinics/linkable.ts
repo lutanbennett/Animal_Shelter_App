@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { todayIso } from "@/lib/format";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** A clinic visit as the "linked clinic visit" pickers list it. */
 export type LinkableVisit = {
@@ -57,7 +58,7 @@ export async function loadLinkableVisits(
       : Promise.resolve({ data: [], error: null }),
   ]);
 
-  const error = visitsResult.error?.message ?? takenResult.error?.message ?? null;
+  const error = await dbErrorTextOrNull("clinics.linkable", visitsResult.error ?? takenResult.error);
   const taken = new Set((takenResult.data ?? []).map((row) => row.clinic_visit_id));
   const today = todayIso();
 

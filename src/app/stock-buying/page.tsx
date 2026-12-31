@@ -19,6 +19,7 @@ import { can } from "@/lib/permissions/can";
 import { canOpen, routeFor } from "@/lib/permissions/routes";
 import { requireRoute } from "@/lib/permissions/require";
 import { latestDeliveries, lastCounts } from "./hub-data";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Stock and buying (#mrhub t4): what is running low, the last count, the latest deliveries and what to buy. Each part asks
@@ -65,11 +66,11 @@ export default async function StockBuyingPage() {
   const lowShown = (meds != null && switches.medical) || (foods != null && switches.food);
 
   const errors = [
-    meds?.medicationsResult.error?.message,
-    meds?.forecastResults.find((r) => r.error)?.error?.message,
+    await dbErrorTextOrNull("stock-buying", meds?.medicationsResult.error),
+    await dbErrorTextOrNull("stock-buying", meds?.forecastResults.find((r) => r.error)?.error),
     meds?.receipts.error,
-    foods?.typesResult.error?.message,
-    foods?.forecastResults.find((r) => r.error)?.error?.message,
+    await dbErrorTextOrNull("stock-buying", foods?.typesResult.error),
+    await dbErrorTextOrNull("stock-buying", foods?.forecastResults.find((r) => r.error)?.error),
     foods?.receipts.error,
     buying?.loadError,
   ].filter(Boolean);

@@ -11,6 +11,7 @@ import {
   type ProcedureTypeOption,
   type ClinicVisitOption,
 } from "./ProcedureForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * /procedures/new?residentId=…[&clinicVisitId=…] — reached from the hub's
@@ -137,12 +138,12 @@ export default async function NewProcedurePage(props: PageProps<"/procedures/new
 
       {typesResult.error && (
         <p className="text-sm text-danger">
-          {t.procedures.couldntLoadTypes}: {typesResult.error.message}
+          {t.procedures.couldntLoadTypes}: {await dbErrorText("procedures.new", typesResult.error)}
         </p>
       )}
       {clinicVisitsResult.error && (
         <p className="text-sm text-danger">
-          {t.procedures.couldntLoadVetAppointments}: {clinicVisitsResult.error.message}
+          {t.procedures.couldntLoadVetAppointments}: {await dbErrorText("procedures.new", clinicVisitsResult.error)}
         </p>
       )}
 

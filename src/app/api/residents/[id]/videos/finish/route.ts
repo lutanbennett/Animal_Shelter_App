@@ -10,6 +10,7 @@ import { getDriveClient } from "@/lib/google/drive";
 import { dateToYyyymmdd, photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Step 3 of a video upload: Drive has the whole file and the browser says so. The route does not take the
@@ -120,7 +121,7 @@ async function handlePost(
     .update({ media_kind: "video", duration_ms: duration })
     .eq("id", attachmentId)
     .eq("shelter_id", shelterId);
-  if (kindError) return NextResponse.json({ error: kindError.message }, { status: 500 });
+  if (kindError) return NextResponse.json({ error: await dbErrorText("api.residents.id.videos.finish", kindError) }, { status: 500 });
 
   // Belt-and-braces since 0306: record_attachment (told p_media_kind above) now refuses a video the profile slot itself. This undo
   // stays so the app still holds if the database half is ever rolled back. A video is not a picture, and a profile

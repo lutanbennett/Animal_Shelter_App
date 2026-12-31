@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDaysIso } from "@/lib/format";
 import type { Repeat, TimeOfDay } from "./rule";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Reading recurring jobs (0095). Occurrences are never stored ahead, so
@@ -68,7 +69,7 @@ export async function loadRecurringJobs(
     .select(JOB_COLUMNS)
     .order("title")
     .returns<(Omit<RecurringJob, "assignee_ids"> & { recurring_job_assignees: { user_id: string }[] })[]>();
-  if (error) return { jobs: [], error: error.message };
+  if (error) return { jobs: [], error: await dbErrorText("recurring-jobs.queries", error) };
   return {
     jobs: (data ?? []).map(({ recurring_job_assignees, ...job }) => ({
       ...job,
@@ -138,7 +139,7 @@ export async function loadOccurrenceRows(
       .order("job_id")
       .range(offset, offset + PAGE - 1)
       .returns<OccurrenceRow[]>();
-    if (error) return { rows, covers, error: error.message };
+    if (error) return { rows, covers, error: await dbErrorText("recurring-jobs.queries", error) };
     for (const row of data ?? []) rows.set(occurrenceKey(row.job_id, row.occurs_on), row);
     if (!data || data.length < PAGE) break;
   }
@@ -155,7 +156,7 @@ export async function loadOccurrenceRows(
       .order("user_id")
       .range(offset, offset + PAGE - 1)
       .returns<{ job_id: string; occurs_on: string; user_id: string }[]>();
-    if (error) return { rows, covers, error: error.message };
+    if (error) return { rows, covers, error: await dbErrorText("recurring-jobs.queries", error) };
     for (const row of data ?? []) {
       const key = occurrenceKey(row.job_id, row.occurs_on);
       covers.set(key, [...(covers.get(key) ?? []), row.user_id]);

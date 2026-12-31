@@ -20,6 +20,7 @@ import {
   type ShapeSnapshot,
 } from "@/lib/facility-map/plan-store";
 import { userNameOf } from "@/lib/auth/user-name";
+import { dbErrorText } from "@/lib/db-error-text";
 
 const refuse = (error: string): ActionRefusal => ({ ok: false, error });
 
@@ -181,7 +182,7 @@ export async function saveRoomDetails(
     // Merge the listed languages into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("map_rooms").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.facility-map", cur.error));
     const labels = withLabelValues(cur?.labels, "name", names.nameLabels);
     const { data, error } = await supabase.from("map_rooms").update({ name: names.name, labels, description }).eq("id", id).select("id");
     if (error) return databaseFailure("facilityMap.saveRoomDetails", error, t.common);

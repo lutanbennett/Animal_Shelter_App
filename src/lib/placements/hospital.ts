@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { isFutureDate, isIsoDate, placementStartAfter, placementStartDate } from "./dates";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** Name of the Lifecycle pseudo-enclosure that holds hospitalised residents. */
 export const HOSPITAL_ENCLOSURE = "Hospital";
@@ -85,9 +86,9 @@ export async function sendResidentToHospital(
       .returns<{ current_status: string | null; is_deceased: boolean }[]>(),
   ]);
 
-  if (hospitalResult.error) return { error: hospitalResult.error.message };
-  if (currentResult.error) return { error: currentResult.error.message };
-  if (stateResult.error) return { error: stateResult.error.message };
+  if (hospitalResult.error) return { error: await dbErrorText("placements.hospital", hospitalResult.error) };
+  if (currentResult.error) return { error: await dbErrorText("placements.hospital", currentResult.error) };
+  if (stateResult.error) return { error: await dbErrorText("placements.hospital", stateResult.error) };
 
   const hospital = hospitalResult.data?.[0];
   if (!hospital) return { error: errors.hospitalNotFound };
@@ -128,7 +129,7 @@ export async function sendResidentToHospital(
     })
     .select("id")
     .single<{ id: string }>();
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("placements.hospital", error) };
 
   return { ok: true, id: data.id };
 }
@@ -185,9 +186,9 @@ export async function returnResidentFromHospital(
       .returns<{ current_status: string | null; is_deceased: boolean }[]>(),
   ]);
 
-  if (targetResult.error) return { error: targetResult.error.message };
-  if (currentResult.error) return { error: currentResult.error.message };
-  if (stateResult.error) return { error: stateResult.error.message };
+  if (targetResult.error) return { error: await dbErrorText("placements.hospital", targetResult.error) };
+  if (currentResult.error) return { error: await dbErrorText("placements.hospital", currentResult.error) };
+  if (stateResult.error) return { error: await dbErrorText("placements.hospital", stateResult.error) };
 
   const target = targetResult.data?.[0];
   if (!target) return { error: errors.enclosureNotFound };
@@ -224,7 +225,7 @@ export async function returnResidentFromHospital(
     })
     .select("id")
     .single<{ id: string }>();
-  if (error) return { error: error.message };
+  if (error) return { error: await dbErrorText("placements.hospital", error) };
 
   return { ok: true, id: data.id };
 }

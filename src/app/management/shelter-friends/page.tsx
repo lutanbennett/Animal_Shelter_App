@@ -5,6 +5,7 @@ import { FriendsOrder, type FriendOrderRow } from "./FriendsOrder";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { requirePermission } from "@/lib/permissions/require";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Management → Shelter Friends: every profile in the order /friends shows
@@ -55,7 +56,7 @@ export default async function ShelterFriendsPage() {
 
       {error && (
         <p className="text-sm text-danger">
-          {t.shelterFriends.couldntLoad}: {error.message}
+          {t.shelterFriends.couldntLoad}: {await dbErrorText("management.shelter-friends", error)}
         </p>
       )}
 

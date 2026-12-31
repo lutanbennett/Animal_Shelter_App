@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { formatDateTime } from "@/lib/format";
 import { ClearButton } from "./ClearButton";
 import { ResolveButtons } from "./ResolveButtons";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function DriveLinksPage() {
     supabase.from("drive_dead_links").select("id, table_name, column_name, row_id, dead_drive_id, kind, answer").order("table_name").returns<Dead[]>(),
     supabase.from("drive_mirror_gone").select("reported_at").order("reported_at", { ascending: false }).limit(1),
   ]);
-  const error = check.error?.message ?? dead.error?.message;
+  const error = await dbErrorTextOrNull("management.drive-links", check.error ?? dead.error);
   const all = dead.data ?? [];
   // Only the gone files a dead row names are wanted; the Pi's list is mostly replaced icons and old backups.
   const onPi = new Map<string, { path: string; gone_at: string }>();

@@ -10,6 +10,7 @@ import { writeRequestIdFrom } from "@/lib/write-requests";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { syncJobFolderAfterChange } from "@/lib/maintenance/drive-sync";
 import { isMaintenanceStatus, type MaintenanceStatus } from "@/lib/maintenance/status";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() (docs/decisions/2026-11-01-write-paths-tail-a.md).
 // A write added to this file goes through it too, or the page addresses it sits on can never be listed.
@@ -64,7 +65,7 @@ async function setAssignees(
     .select("user_id")
     .eq("maintenance_id", jobId)
     .returns<{ user_id: string }[]>();
-  if (readError) return readError.message;
+  if (readError) return await dbErrorText("maintenance", readError);
 
   const have = new Set((current ?? []).map((r) => r.user_id));
   const want = new Set(userIds);
@@ -77,13 +78,13 @@ async function setAssignees(
       .delete()
       .eq("maintenance_id", jobId)
       .in("user_id", remove);
-    if (error) return error.message;
+    if (error) return await dbErrorText("maintenance", error);
   }
   if (add.length > 0) {
     const { error } = await supabase
       .from("maintenance_assignees")
       .insert(add.map((user_id) => ({ maintenance_id: jobId, user_id })));
-    if (error) return error.message;
+    if (error) return await dbErrorText("maintenance", error);
   }
   return null;
 }
@@ -192,7 +193,7 @@ export async function createMaintenanceJob(formData: FormData): Promise<ActionRe
       .limit(1)
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : error.message);
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await dbErrorText("maintenance", error));
     const row = data?.[0];
     if (!row) return refuse(t.maintenance.errors.saveFailed);
 
@@ -247,7 +248,7 @@ export async function updateMaintenanceJob(formData: FormData): Promise<ActionRe
       .select("id")
       .returns<{ id: string }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : error.message);
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await dbErrorText("maintenance", error));
     // RLS filters rather than rejects, so a volunteer (or a stale id) shows
     // up as "nothing updated".
     if (!data || data.length === 0) return refuse(t.maintenance.errors.notAuthorized);
@@ -292,7 +293,7 @@ export async function setMaintenanceStatus(
       .select("id, enclosure_id")
       .returns<{ id: string; enclosure_id: string | null }[]>();
 
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : error.message);
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await dbErrorText("maintenance", error));
     const row = data?.[0];
     if (!row) return refuse(t.maintenance.errors.notAuthorized);
 
@@ -348,7 +349,7 @@ export async function deleteMaintenanceJob(jobId: string, requestId: string | nu
       .eq("id", jobId)
       .select("id")
       .returns<{ id: string }[]>();
-    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : error.message);
+    if (error) return refuse(error.code === "42501" ? t.common.notAllowed : await dbErrorText("maintenance", error));
     if (!deleted || deleted.length === 0) return refuse(t.maintenance.errors.notAuthorized);
 
     const { error: filesError } = await supabase
@@ -356,7 +357,7 @@ export async function deleteMaintenanceJob(jobId: string, requestId: string | nu
       .delete()
       .eq("owner_type", "maintenance")
       .eq("owner_id", jobId);
-    if (filesError) return refuse(filesError.message);
+    if (filesError) return refuse(await dbErrorText("maintenance", filesError));
 
     try {
       const drive = getDriveClient();
@@ -401,7 +402,7 @@ export async function deleteMaintenanceAttachment(
 
       const attachment = rows?.[0];
       if (selectError || !attachment) {
-        return refuse(selectError?.message ?? t.maintenance.errors.fileNotFound);
+        return refuse((await dbErrorTextOrNull("maintenance", selectError)) ?? t.maintenance.errors.fileNotFound);
       }
 
       // A refused delete under RLS matches no row without an error; only the
@@ -411,7 +412,7 @@ export async function deleteMaintenanceAttachment(
         .delete()
         .eq("id", attachmentId)
         .select("id");
-      if (deleteError) return refuse(deleteError.message);
+      if (deleteError) return refuse(await dbErrorText("maintenance", deleteError));
       if (deletedRows?.length !== 1) return refuse(t.common.notAllowedToDeleteFile);
 
       try {

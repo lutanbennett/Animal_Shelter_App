@@ -5,6 +5,7 @@ import { loadAdopterScope } from "@/lib/adopter/scope";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { ADOPTER_MAX_FILES } from "@/lib/adopter/limits";
 import { dateToYyyymmdd } from "@/lib/google/drive-client";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * The gate for every adopter media route (#l5gxn, docs/decisions/2026-11-12-adopter-media-and-translations.md). An adopter
@@ -104,5 +105,5 @@ export async function recordAdopterFile(
     })
     .select("id")
     .single<{ id: string }>();
-  return error || !data ? { error: error?.message ?? "insert failed" } : { id: data.id };
+  return error || !data ? { error: (await dbErrorTextOrNull("adopter.media", error)) ?? "insert failed" } : { id: data.id };
 }

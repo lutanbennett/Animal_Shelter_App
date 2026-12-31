@@ -7,6 +7,7 @@ import { DeleteNameButton } from "./DeleteNameButton";
 import { DeleteAnimalNameButton } from "./DeleteAnimalNameButton";
 import { DeleteStockNameButton } from "./DeleteStockNameButton";
 import { AddNameForm } from "./AddNameForm";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type PayeeRow = { id: string; name: string; source: string; created_at: string; is_processor: boolean; suppliers: { name: string } | null };
 
@@ -58,7 +59,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
   if (animalsTab) {
     const res = await supabase.from("remembered_names").select("id, printed_name, record_id, record_label, source, created_at, differs_from_record")
       .eq("kind", "resident").order("created_at", { ascending: false }).returns<AnimalRow[]>();
-    animalError = res.error?.message ?? null;
+    animalError = await dbErrorTextOrNull("management.suppliers.remembered-names", res.error);
     const base = res.data ?? [];
     const state = base.length ? await supabase.from("resident_current_state").select("resident_id, is_deceased").in("resident_id", base.map((x) => x.record_id)).returns<{ resident_id: string; is_deceased: boolean }[]>() : { data: [] as { resident_id: string; is_deceased: boolean }[] };
     const dead = new Set((state.data ?? []).filter((x) => x.is_deceased).map((x) => x.resident_id));
@@ -156,7 +157,7 @@ export default async function RememberedNamesPage(props: { searchParams: Promise
           )}
         </>
       )}
-      {!suppliersTab ? null : error && <p className="text-sm text-danger">{r.couldntLoad}: {error.message}</p>}
+      {!suppliersTab ? null : error && <p className="text-sm text-danger">{r.couldntLoad}: {await dbErrorText("management.suppliers.remembered-names", error)}</p>}
       {!suppliersTab ? null : rows.length === 0 && !error ? (
         <p className="text-sm text-muted">{r.none}</p>
       ) : (

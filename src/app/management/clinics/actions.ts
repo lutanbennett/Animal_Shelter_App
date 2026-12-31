@@ -13,6 +13,7 @@ import { contactAddressFields } from "@/lib/contacts/contacts";
 import { mapLinkLeadsSomewhere } from "@/lib/contacts/map-preview";
 import { duplicateSupplierNameMessage, isDuplicateSupplierName } from "@/lib/suppliers/duplicate-name";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -52,11 +53,11 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 async function writeDetails(supabase: Supabase, id: string, nameLabels: LabelValues, notes: string | null) {
   // Merge the Thai into the row's own labels so any other language already there survives.
   const current = await readCurrentLabels(supabase.from("supplier_clinic_details").select("labels").eq("supplier_id", id).maybeSingle<{ labels: Labels }>());
-  if (current.error) return current.error;
+  if (current.error) return await dbErrorText("management.clinics", current.error);
   const { error } = await supabase
     .from("supplier_clinic_details")
     .upsert({ supplier_id: id, labels: withLabelValues(current.labels, "name", nameLabels), notes }, { onConflict: "supplier_id" });
-  return error?.message ?? null;
+  return await dbErrorTextOrNull("management.clinics", error);
 }
 
 async function checkedPlace(t: Dictionary, address: string | null, mapUrl: string | null) {
@@ -89,7 +90,7 @@ export async function createClinic(
       .select("id")
       .returns<{ id: string }[]>();
     if (inserted.error) {
-      if (!isDuplicateSupplierName(inserted.error)) return refuse(inserted.error.message);
+      if (!isDuplicateSupplierName(inserted.error)) return refuse(await dbErrorText("management.clinics", inserted.error));
       // The name is an organisation already on the books. Ticking it as a clinic is the Suppliers card's to do
       // (the database refuses anyone else), so a clinics-only login is told who can.
       if (!can(perms, "suppliers.directory")) return refuse(t.management.vets.errors.nameIsSupplier(name));
@@ -102,10 +103,10 @@ export async function createClinic(
         .returns<{ id: string; name: string; is_vet: boolean; archived_at: string | null }[]>();
       const found = (holder.data ?? []).find((r) => r.name.trim().toLowerCase() === name.toLowerCase());
       if (!found || found.is_vet || found.archived_at) {
-        return refuse((await duplicateSupplierNameMessage(supabase, t, name, inserted.error)) ?? inserted.error.message);
+        return refuse((await duplicateSupplierNameMessage(supabase, t, name, inserted.error)) ?? (await dbErrorText("management.clinics", inserted.error)));
       }
       const flagged = await supabase.from("suppliers").update({ is_vet: true }).eq("id", found.id);
-      if (flagged.error) return refuse(flagged.error.message);
+      if (flagged.error) return refuse(await dbErrorText("management.clinics", flagged.error));
       id = found.id;
       wasSupplier = true;
     } else {
@@ -138,7 +139,7 @@ export async function updateClinic(id: string, fields: ClinicFields, requestId: 
       .eq("id", id)
       .eq("is_vet", true)
       .select("id");
-    if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? error.message);
+    if (error) return refuse((await duplicateSupplierNameMessage(supabase, t, name, error, id)) ?? (await dbErrorText("management.clinics", error)));
     if (!data?.length) return refuse(t.management.vets.errors.notFound);
     const failed = await writeDetails(supabase, id, fields.nameLabels, optional(fields.notes));
     if (failed) return refuse(failed);
@@ -161,12 +162,12 @@ export async function removeClinic(id: string, requestId: string): Promise<Actio
       supabase.from("doctor_clinics").select("doctor_id", { count: "exact", head: true }).eq("clinic_id", id),
     ]);
     const failed = visits.error ?? doctors.error;
-    if (failed) return refuse(failed.message);
+    if (failed) return refuse(await dbErrorText("management.clinics", failed));
     if (visits.count) return refuse(t.management.vets.errors.hasVisits(visits.count));
     if (doctors.count) return refuse(t.management.vets.errors.hasDoctors(doctors.count));
 
     const { error } = await supabase.rpc("remove_clinic", { p_id: id });
-    if (error) return refuse(error.code === "23503" ? t.management.vets.errors.hasRecords : error.message);
+    if (error) return refuse(error.code === "23503" ? t.management.vets.errors.hasRecords : await dbErrorText("management.clinics", error));
     revalidateClinicPages(id);
     revalidatePath("/management/suppliers");
     return { ok: true };

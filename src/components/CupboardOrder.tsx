@@ -37,7 +37,8 @@ export function CupboardOrder({
         const result = await moveCall((requestId) => move(id, direction, requestId));
         if (!result.ok) setError(result.error);
       } catch (err) {
-        setError(err instanceof Error ? err.message : t.common.failedToSave);
+        console.error(err);
+        setError(t.common.failedToSave);
       }
     });
   }

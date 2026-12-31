@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * What an access request is, in one place: a login with no `user_roles`
@@ -27,7 +28,7 @@ export async function listAllUsers(
   const users: User[] = [];
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: LIST_USERS_PER_PAGE });
-    if (error) return { users, error: error.message };
+    if (error) return { users, error: await dbErrorText("auth.access-requests", error) };
     users.push(...data.users);
     if (data.users.length < LIST_USERS_PER_PAGE) return { users };
   }
@@ -54,7 +55,7 @@ export async function listUsersOfShelter(
   for (let from = 0; from < ids.length; from += GET_USERS_AT_ONCE) {
     const batch = ids.slice(from, from + GET_USERS_AT_ONCE);
     for (const { data, error } of await Promise.all(batch.map((id) => admin.auth.admin.getUserById(id)))) {
-      if (error && error.status !== 404) return { users: [], error: error.message };
+      if (error && error.status !== 404) return { users: [], error: await dbErrorText("auth.access-requests", error) };
       if (data.user) users.push(data.user);
     }
   }
@@ -74,7 +75,7 @@ async function listRoleUserIdsAt(admin: SupabaseClient, shelterId: string): Prom
       .eq("shelter_id", shelterId)
       .order("user_id")
       .range(from, from + size - 1);
-    if (error) return { ids, error: error.message };
+    if (error) return { ids, error: await dbErrorText("auth.access-requests", error) };
     for (const r of data ?? []) ids.add(r.user_id as string);
     if ((data ?? []).length < size) return { ids };
   }

@@ -9,6 +9,7 @@ import {
   BloodTestForm,
   type ClinicVisitOption,
 } from "./BloodTestForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function NewBloodTestPage(
   props: PageProps<"/blood-tests/new">,
@@ -115,12 +116,12 @@ export default async function NewBloodTestPage(
 
       {clinicVisitsResult.error && (
         <p className="text-sm text-danger">
-          {t.bloodTests.couldntLoadVetAppointments}: {clinicVisitsResult.error.message}
+          {t.bloodTests.couldntLoadVetAppointments}: {await dbErrorText("blood-tests.new", clinicVisitsResult.error)}
         </p>
       )}
       {typesResult.error && (
         <p className="text-sm text-danger">
-          {t.bloodTests.couldntLoadTypes}: {typesResult.error.message}
+          {t.bloodTests.couldntLoadTypes}: {await dbErrorText("blood-tests.new", typesResult.error)}
         </p>
       )}
 

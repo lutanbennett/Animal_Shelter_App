@@ -22,6 +22,7 @@ import {
   type ShoppingLine,
   type SizeAlternative,
 } from "@/lib/management/purchasing";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The reads and the sum behind Management → Purchasing, also used by the stock-and-buying hub, so the two cannot disagree. */
 
@@ -126,15 +127,7 @@ export async function loadPurchasing(
 
   const forecastError = forecasts.map((f) => f.m.error ?? f.d.error).find(Boolean)?.message ?? null;
   const loadError =
-    medResult.error?.message ??
-    dietResult.error?.message ??
-    medReceipts.error ??
-    dietReceipts.error ??
-    medPriced.error ??
-    dietPriced.error ??
-    medConversions.error ??
-    dietConversions.error ??
-    forecastError;
+    await dbErrorTextOrNull("management.purchasing-load", medResult.error ?? dietResult.error ?? medReceipts.error ?? dietReceipts.error ?? medPriced.error ?? dietPriced.error ?? medConversions.error ?? dietConversions.error ?? forecastError);
 
   function build(kind: Kind, rows: ItemQueryRow[]): PurchaseItem[] {
     const receipts = kind === "medication" ? medReceipts.data : dietReceipts.data;

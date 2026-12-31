@@ -1,11 +1,12 @@
+import { driveErrorMessage } from "@/lib/google/drive-errors";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import {
   DriveApiError,
   getDriveClient,
-  moveResidentFolderOutOfDeceasedArchive,
-} from "@/lib/google/drive";
+  moveResidentFolderOutOfDeceasedArchive, DriveNotConnectedError } from "@/lib/google/drive";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * The Drive half of withdrawing a death recorded in error, run after the
@@ -59,10 +60,10 @@ export async function restoreDeceasedResident(
       .returns<{ is_deceased: boolean }[]>(),
   ]);
 
-  if (residentResult.error) return { error: residentResult.error.message };
+  if (residentResult.error) return { error: await dbErrorText("archive.restore-deceased-resident", residentResult.error) };
   const resident = residentResult.data?.[0];
   if (!resident) return { error: t.residents.deceased.archiveErrors.residentNotFound };
-  if (stateResult.error) return { error: stateResult.error.message };
+  if (stateResult.error) return { error: await dbErrorText("archive.restore-deceased-resident", stateResult.error) };
   // Never dismantle the archive of a resident who is still recorded as
   // deceased — this only follows a withdrawn death.
   if (stateResult.data?.[0]?.is_deceased) {
@@ -97,13 +98,19 @@ export async function restoreDeceasedResident(
         deceased_archived_at: null,
       })
       .eq("id", residentId);
-    if (error) return { error: error.message };
+    if (error) return { error: await dbErrorText("archive.restore-deceased-resident", error) };
 
     return { ok: true };
   } catch (error) {
+    console.error(`restoreDeceasedResident(${residentId}) failed:`, error);
     return {
       error:
-        error instanceof Error ? error.message : t.residents.deceased.archiveErrors.restoreFailed,
+        await archiveFailureText(error, t.residents.deceased.archiveErrors.restoreFailed),
     };
   }
+}
+
+/** Drive's own translated words for a Drive failure; anything else may carry database or library text. */
+async function archiveFailureText(error: unknown, fallback: string): Promise<string> {
+  return error instanceof DriveNotConnectedError || error instanceof DriveApiError ? driveErrorMessage(error, fallback) : fallback;
 }

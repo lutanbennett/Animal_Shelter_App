@@ -12,6 +12,7 @@ import {
 } from "@/lib/contacts/contacts";
 import { addressMap } from "@/lib/contacts/map-preview";
 import { ContactList, type ContactSummary } from "./ContactList";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function ContactsPage(props: PageProps<"/contacts">) {
   const { t } = await getT();
@@ -84,12 +85,12 @@ export default async function ContactsPage(props: PageProps<"/contacts">) {
 
       {contactsResult.error && (
         <p className="text-sm text-danger">
-          {t.contacts.couldntLoadContacts}: {contactsResult.error.message}
+          {t.contacts.couldntLoadContacts}: {await dbErrorText("contacts", contactsResult.error)}
         </p>
       )}
       {placementsResult.error && (
         <p className="text-sm text-danger">
-          {t.contacts.couldntLoadPlacements}: {placementsResult.error.message}
+          {t.contacts.couldntLoadPlacements}: {await dbErrorText("contacts", placementsResult.error)}
         </p>
       )}
 

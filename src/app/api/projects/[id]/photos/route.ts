@@ -12,6 +12,7 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { ensureProjectDriveFolder } from "@/lib/projects/drive-sync";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -123,7 +124,7 @@ async function handlePost(
       // Best effort.
     }
     return NextResponse.json(
-      { error: insertError?.message ?? (await getT()).t.uploads.errors.couldNotRecordFile },
+      { error: (await dbErrorTextOrNull("api.projects.id.photos", insertError)) ?? (await getT()).t.uploads.errors.couldNotRecordFile },
       { status: 500 },
     );
   }

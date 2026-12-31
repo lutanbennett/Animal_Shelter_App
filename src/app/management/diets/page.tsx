@@ -15,6 +15,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { loadStocktakingSwitches } from "@/lib/management/stocktaking-switches";
 import { moveDietType } from "./actions";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Management → Diet stock: what is in the cupboard, what it costs, when to
@@ -55,7 +56,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
         </div>
         {error && (
           <p className="text-sm text-danger">
-            {t.management.diets.couldntLoad}: {error.message}
+            {t.management.diets.couldntLoad}: {await dbErrorText("management.diets", error)}
           </p>
         )}
         <CupboardOrder
@@ -142,7 +143,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
       <div className="flex flex-col gap-8">
         {typesResult.error && (
           <p className="text-sm text-danger">
-            {m.couldntLoad}: {typesResult.error.message}
+            {m.couldntLoad}: {await dbErrorText("management.diets", typesResult.error)}
           </p>
         )}
         {receipts.error && (
@@ -152,7 +153,7 @@ export default async function DietStockPage(props: PageProps<"/management/diets"
         )}
         {forecastError && (
           <p className="text-sm text-danger">
-            {m.couldntLoadForecast}: {forecastError.message}
+            {m.couldntLoadForecast}: {await dbErrorText("management.diets", forecastError)}
           </p>
         )}
 

@@ -16,6 +16,7 @@ import { EmailRefusals } from "./EmailRefusals";
 import { BillsInbox, type BillCard, type SlipHint } from "./BillsInbox";
 import { matchSlips, payeeSuppliers } from "@/lib/bills/slip-match";
 import { slipKind } from "@/lib/bills/slip-kind";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Row = {
   id: string;
@@ -187,7 +188,7 @@ export default async function BillsPage() {
     };
   };
 
-  const loadError = waitingResult.error?.message ?? rejectedResult.error?.message ?? photosResult.error?.message ?? form?.error;
+  const loadError = await dbErrorTextOrNull("bills", waitingResult.error ?? rejectedResult.error ?? photosResult.error ?? form?.error);
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">

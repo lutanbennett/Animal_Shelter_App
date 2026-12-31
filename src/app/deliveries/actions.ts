@@ -17,6 +17,7 @@ import {
   type DeliveryKind,
   type DeliveryTiming,
 } from "@/lib/management/stock-receipts";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 // PI FAILOVER (D), 2026-11-01: every write here goes through runWriteAction() via wrapped(), which is what lets the
 // Worker replay a save the Pi did not clearly answer (docs/decisions/2026-11-01-write-paths-tail-a.md). A new write
@@ -164,7 +165,7 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
         .neq("source", "correction")
         .eq(idColumn, input.itemId)
         .returns<{ counted_at: string }[]>();
-      if (countsError) return { ok: false, error: `${e.failed}: ${countsError.message}` };
+      if (countsError) return { ok: false, error: `${e.failed}: ${await dbErrorText("deliveries", countsError)}` };
       countedAt = (counts ?? []).map((c) => c.counted_at);
 
       row = {
@@ -187,7 +188,7 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
         .select("id")
         .eq("id", deliveryId)
         .maybeSingle<{ id: string }>();
-      if (headerError) return { ok: false, error: `${e.failed}: ${headerError.message}` };
+      if (headerError) return { ok: false, error: `${e.failed}: ${await dbErrorText("deliveries", headerError)}` };
       if (!header) return { ok: false, error: e.billGone };
     } else {
       const timing = input.timing === "before" || input.timing === "after" ? input.timing : null;
@@ -199,7 +200,7 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
         .insert({ ...(at.value ? { received_at: at.value } : {}), supplier_id: input.supplierId || null })
         .select("id")
         .single<{ id: string }>();
-      if (headerError || !header) return { ok: false, error: `${e.failed}: ${headerError?.message ?? ""}` };
+      if (headerError || !header) return { ok: false, error: `${e.failed}: ${(await dbErrorTextOrNull("deliveries", headerError)) ?? ""}` };
       deliveryId = header.id;
     }
 
@@ -208,7 +209,7 @@ export async function recordDelivery(input: DeliveryInput, requestId: string | n
       .insert({ ...row, delivery_id: deliveryId, supplier_id: input.supplierId || null, note: note || null })
       .select("id")
       .single<{ id: string }>();
-    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    if (error) return { ok: false, error: `${e.failed}: ${await dbErrorText("deliveries", error)}` };
 
     // A delivery that was all given away, with no total typed, is a bill of nothing: 0 is free, blank is not priced.
     const total = amount.value ?? (price === 0 && !input.deliveryId ? 0 : null);
@@ -244,7 +245,7 @@ export async function deleteDelivery(id: string, requestId: string | null): Prom
       .from("stock_receipts")
       .delete({ count: "exact" })
       .eq("id", id);
-    if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+    if (error) return { ok: false, error: `${e.failed}: ${await dbErrorText("deliveries", error)}` };
     if (!count) return { ok: false, error: e.gone };
 
     revalidateStockPages();

@@ -15,6 +15,7 @@ import {
   type ZoneGroup,
   type DietBlock,
 } from "@/lib/diets/feeding-build";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -110,17 +111,7 @@ export async function loadFeedingList(supabase: Supabase, round: RoundKey, local
     ]);
 
   const error =
-    diets.error?.message ??
-    lines.error?.message ??
-    ingredients.error?.message ??
-    residentDiets.error?.message ??
-    dietRounds.error?.message ??
-    residents.error?.message ??
-    states.error?.message ??
-    enclosures.error?.message ??
-    zones.error?.message ??
-    placements.error?.message ??
-    null;
+    await dbErrorTextOrNull("diets.feeding-list", diets.error ?? lines.error ?? ingredients.error ?? residentDiets.error ?? dietRounds.error ?? residents.error ?? states.error ?? enclosures.error ?? zones.error ?? placements.error);
   const empty = { dogs: [], blocks: [] };
   if (error) return { today, round, zones: [], apart: empty, error };
 

@@ -6,6 +6,7 @@ import {
   type ItemKind,
   type UnitConversion,
 } from "@/lib/units";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** Cost per base unit of each item's latest priced delivery (view item_latest_delivery_cost, 0199), keyed by item id. */
 export async function loadDeliveryCosts(
@@ -40,5 +41,5 @@ export async function loadConversions(
   let query = supabase.from("item_unit_conversions").select(CONVERSION_COLUMNS).not(column, "is", null);
   if (ids) query = query.in(column, ids);
   const { data, error } = await query.returns<ConversionRow[]>();
-  return { data: groupConversions(data ?? []), error: error?.message ?? null };
+  return { data: groupConversions(data ?? []), error: await dbErrorTextOrNull("units-server", error) };
 }

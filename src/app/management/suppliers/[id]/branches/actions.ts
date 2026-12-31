@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { contactAddressFields } from "@/lib/contacts/contacts";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Writes to supplier_locations (0510). Every action asks suppliers.directory at edit, the activity the table's insert and
@@ -47,7 +48,7 @@ export async function addBranch(supplierId: string, input: BranchInput, requestI
       map_url: place.map_url,
       phone: blank(input.phone),
     });
-    if (error) return { ok: false, error: error.code === "23505" ? b.duplicateCode : error.message };
+    if (error) return { ok: false, error: error.code === "23505" ? b.duplicateCode : await dbErrorText("management.suppliers.id.branches", error) };
     revalidatePath(`/management/suppliers/${supplierId}/branches`);
     return { ok: true };
   });
@@ -63,7 +64,7 @@ export async function setBranchArchived(supplierId: string, id: string, archived
       .update(archived ? { archived_at: new Date().toISOString(), archived_by: user?.id ?? null } : { archived_at: null, archived_by: null, archive_reason: null })
       .eq("id", id)
       .select("id");
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: await dbErrorText("management.suppliers.id.branches", error) };
     if (!data?.length) return { ok: false, error: t.management.suppliers.branches.notFound };
     revalidatePath(`/management/suppliers/${supplierId}/branches`);
     return { ok: true };

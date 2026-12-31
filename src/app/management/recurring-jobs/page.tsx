@@ -16,6 +16,7 @@ import { loadEligibility } from "@/lib/recurring-jobs/eligibility-load";
 import { RecurringJobsView, type JobSummary, type PersonOption, type CoveredDate, type RecordEntry } from "./RecurringJobsView";
 import type { TeamMember } from "./RecurringJobForm";
 import { requirePermission } from "@/lib/permissions/require";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** How far ahead the list looks for each job's next dates: far enough for a yearly job. */
 const NEXT_DATES_DAYS = 400;
@@ -174,9 +175,9 @@ export default async function RecurringJobsPage() {
   const errors = [
     error,
     eligibilityResult.error,
-    peopleResult.error?.message,
-    staffingResult.error?.message,
-    recordResult.error?.message,
+    await dbErrorTextOrNull("management.recurring-jobs", peopleResult.error),
+    await dbErrorTextOrNull("management.recurring-jobs", staffingResult.error),
+    await dbErrorTextOrNull("management.recurring-jobs", recordResult.error),
     nextResult.error,
     openResult.error,
   ].filter((message): message is string => !!message);

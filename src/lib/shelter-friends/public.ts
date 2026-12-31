@@ -6,6 +6,7 @@ import type { AddressMap } from "@/lib/contacts/contacts";
 import { addressMap } from "@/lib/contacts/map-preview";
 import { createClient } from "@/lib/supabase/server";
 import { PUBLIC_FRIEND_COLUMNS, type PublicFriend } from "./friends";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * What the public site reads about Shelter Friends — public_shelter_friends
@@ -26,7 +27,7 @@ export async function loadPublicFriends(
     .order("sort_order")
     .order("name")
     .returns<PublicFriend[]>();
-  return { friends: data ?? [], error: error?.message ?? null };
+  return { friends: data ?? [], error: await dbErrorTextOrNull("shelter-friends.public", error) };
 }
 
 /**

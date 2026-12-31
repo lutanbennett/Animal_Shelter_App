@@ -48,7 +48,8 @@ export function FriendsOrder({ friends }: { friends: FriendOrderRow[] }) {
         const result = await action();
         if (!result.ok) setError(result.error);
       } catch (err) {
-        setError(err instanceof Error ? err.message : t.common.failedToSave);
+        console.error(err);
+        setError(t.common.failedToSave);
       }
     });
   }

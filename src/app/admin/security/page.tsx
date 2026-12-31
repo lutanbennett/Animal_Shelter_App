@@ -13,6 +13,7 @@ import { CoversEnding, type EndingCover } from "./CoversEnding";
 import { todayIso, addDaysIso } from "@/lib/format";
 import { listJoinRequests } from "@/lib/auth/join-requests";
 import { loadRoleOptions } from "./role-options";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** How far ahead a cover that is about to end is listed. */
 const COVER_WARNING_DAYS = 7;
@@ -203,7 +204,7 @@ export default async function SecurityPage() {
       )}
       {(rolesResult.error || roleOptionsResult.error) && (
         <p className="text-sm text-danger">
-          {t.admin.security.couldntLoadRoles}: {rolesResult.error?.message ?? roleOptionsResult.error}
+          {t.admin.security.couldntLoadRoles}: {await dbErrorTextOrNull("admin.security", rolesResult.error ?? roleOptionsResult.error)}
         </p>
       )}
 

@@ -10,6 +10,7 @@ import { canTagNote } from "@/lib/note-tags/can";
 import { loadReportSource } from "@/lib/prescriptions/source";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import type { Course } from "@/lib/prescriptions/courses";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Reached from the resident's Prescriptions tab, the hub's prescriptions
@@ -124,6 +125,10 @@ export default async function NewPrescriptionPage(
     [t.prescriptions.couldntLoadRounds, roundsError ? { message: roundsError } : null],
   ] as const;
 
+  const shownErrors = await Promise.all(
+    loadErrors.map(async ([label, error]) => [label, await dbErrorTextOrNull("prescriptions", error)] as const),
+  );
+
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <Link
@@ -139,11 +144,11 @@ export default async function NewPrescriptionPage(
         <p className="text-sm text-muted">{t.prescriptions.pageSubtitle}</p>
       </div>
 
-      {loadErrors.map(
+      {shownErrors.map(
         ([label, error]) =>
           error && (
             <p key={label} className="text-sm text-danger">
-              {label}: {error.message}
+              {label}: {error}
             </p>
           ),
       )}

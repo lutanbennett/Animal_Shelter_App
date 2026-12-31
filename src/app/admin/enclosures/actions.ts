@@ -16,6 +16,7 @@ import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
 import { byNameInOrder, movedInOrder, renumbered } from "@/lib/enclosures/order";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export type EnclosureFormState = ActionResult<{ success: string }> | undefined;
 
@@ -57,7 +58,7 @@ export async function createEnclosure(
       .from("enclosures")
       .insert({ name, labels: withLabelValues({}, "name", nameLabels), zone_id: zoneId, capacity, notes });
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.enclosures", error));
 
     revalidatePath("/admin/enclosures");
     return { ok: true, success: t.admin.enclosures.createdEnclosure(name) };
@@ -86,7 +87,7 @@ export async function updateEnclosure(
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("enclosures").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.enclosures", cur.error));
     const { error } = await supabase
       .from("enclosures")
       .update({
@@ -102,7 +103,7 @@ export async function updateEnclosure(
       })
       .eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.enclosures", error));
     revalidatePath("/admin/enclosures");
     return { ok: true };
   });
@@ -115,7 +116,7 @@ export async function deleteEnclosure(id: string, requestId: string): Promise<Ac
     if (!can(await loadPermissions(), "facility.enclosures")) return refuse(t.admin.security.errors.adminAccessRequired);
     const { error } = await supabase.from("enclosures").delete().eq("id", id);
 
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.enclosures", error));
     revalidatePath("/admin/enclosures");
     return { ok: true };
   });
@@ -133,14 +134,14 @@ async function loadZoneEnclosures(
     .select("name")
     .eq("id", zoneId)
     .maybeSingle<{ name: string }>();
-  if (zoneError) return { error: zoneError.message, rows: null };
+  if (zoneError) return { error: await dbErrorText("admin.enclosures", zoneError), rows: null };
   if (!zone || zone.name === SYSTEM_ZONE) return { error: null, rows: null };
   const { data, error } = await supabase
     .from("enclosures")
     .select("id, name, sort_order, zone_id")
     .eq("zone_id", zoneId)
     .returns<OrderRow[]>();
-  return { error: error?.message ?? null, rows: data ?? [] };
+  return { error: await dbErrorTextOrNull("admin.enclosures", error), rows: data ?? [] };
 }
 
 async function saveEnclosureOrder(
@@ -154,7 +155,7 @@ async function saveEnclosureOrder(
     ),
   );
   const error = results.find((r) => r.error)?.error;
-  if (error) return refuse(error.message ?? failed);
+  if (error) return refuse((await dbErrorTextOrNull("admin.enclosures", error)) ?? failed);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -170,7 +171,7 @@ export async function moveEnclosure(id: string, direction: "up" | "down", reques
       .select("zone_id")
       .eq("id", id)
       .maybeSingle<{ zone_id: string }>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.enclosures", error));
     if (!enclosure) return refuse(t.common.failedToReorder);
     const loaded = await loadZoneEnclosures(supabase, enclosure.zone_id);
     if (loaded.error) return refuse(loaded.error);

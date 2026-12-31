@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { localizedField } from "@/lib/translations/localize";
 import type { PublicTranslations } from "@/lib/translations/types";
 import { PROJECT_CATEGORIES, type ProjectCategory } from "./queries";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * The public side of project work: what /our-work reads. Both views (0042)
@@ -56,7 +57,7 @@ export async function loadPublicProjects(
     .order("title");
   if (limit) query = query.limit(limit);
   const { data, error } = await query.returns<PublicProject[]>();
-  return { projects: data ?? [], error: error?.message ?? null };
+  return { projects: data ?? [], error: await dbErrorTextOrNull("projects.public", error) };
 }
 
 export async function loadPublicProject(

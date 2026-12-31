@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /** The two lists with a cupboard order (0161): medicines and foods. */
 export type CupboardTable = "medication" | "diet_types";
@@ -25,7 +26,7 @@ export async function moveInCupboardOrder(
     .from(table)
     .select("id, name, sort_order")
     .returns<{ id: string; name: string; sort_order: number | null }[]>();
-  if (loadError) return { error: loadError.message };
+  if (loadError) return { error: await dbErrorText("management.cupboard-order-server", loadError) };
   if (!rows) return { error: null };
 
   const ordered = [...rows].sort(byCupboardOrder);
@@ -41,5 +42,5 @@ export async function moveInCupboardOrder(
     changed.map(({ row, position }) => supabase.from(table).update({ sort_order: position }).eq("id", row.id)),
   );
   const failed = results.find((r) => r.error);
-  return { error: failed?.error?.message ?? null };
+  return { error: await dbErrorTextOrNull("management.cupboard-order-server", failed?.error) };
 }

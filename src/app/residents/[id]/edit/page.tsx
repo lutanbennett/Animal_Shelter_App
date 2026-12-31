@@ -19,6 +19,7 @@ import {
   type EditableResident,
   type HousingState,
 } from "./EditResidentForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function EditResidentPage(
   props: PageProps<"/residents/[id]/edit">,
@@ -130,7 +131,7 @@ export default async function EditResidentPage(
 
       {photosResult.error && (
         <p className="text-sm text-danger">
-          {t.residents.edit.couldntLoadPhotos}: {photosResult.error.message}
+          {t.residents.edit.couldntLoadPhotos}: {await dbErrorText("residents.id.edit", photosResult.error)}
         </p>
       )}
 

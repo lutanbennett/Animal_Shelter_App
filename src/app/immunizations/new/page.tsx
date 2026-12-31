@@ -13,6 +13,7 @@ import {
   type ResidentOption,
   type ZoneOption,
 } from "./ImmunizationForm";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function NewImmunizationPage(
   props: PageProps<"/immunizations/new">,
@@ -86,13 +87,13 @@ export default async function NewImmunizationPage(
 
       {residentsResult.error && (
         <p className="text-sm text-danger">
-          {t.immunizations.couldntLoadResidents}: {residentsResult.error.message}
+          {t.immunizations.couldntLoadResidents}: {await dbErrorText("immunizations.new", residentsResult.error)}
         </p>
       )}
       {immunizationTypesResult.error && (
         <p className="text-sm text-danger">
           {t.immunizations.couldntLoadTypes}:{" "}
-          {immunizationTypesResult.error.message}
+          {await dbErrorText("immunizations.new", immunizationTypesResult.error)}
         </p>
       )}
 

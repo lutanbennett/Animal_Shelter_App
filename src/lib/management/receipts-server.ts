@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PricedReceipt, ReceiptFigure } from "@/lib/management/purchasing";
 import type { ItemKind } from "@/lib/units";
 import type { MoneyRow } from "@/lib/management/delivery-money";
+import { dbErrorText } from "@/lib/db-error-text";
 
 type ReceiptQueryRow = {
   medication_id: string | null;
@@ -32,7 +33,7 @@ export async function loadReceipts(
       .order("received_at", { ascending: false })
       .range(from, from + PAGE - 1)
       .returns<ReceiptQueryRow[]>();
-    if (error) return { data: [], error: error.message };
+    if (error) return { data: [], error: await dbErrorText("management.receipts-server", error) };
     for (const row of rows ?? []) {
       const itemId = row.medication_id ?? row.diet_type_id;
       if (!itemId) continue;
@@ -75,7 +76,7 @@ export async function loadPricedReceipts(
         received_at: string;
       }[]
     >();
-  if (error) return { data: [], error: error.message };
+  if (error) return { data: [], error: await dbErrorText("management.receipts-server", error) };
   // The price is on the bill line. Only an entered bill counts: a card waiting for review prices nothing.
   const billed = new Map<string, number>();
   const unpriced = [...new Set((rows ?? []).flatMap((r) => (r.delivery_id ? [r.delivery_id] : [])))];
@@ -84,7 +85,7 @@ export async function loadPricedReceipts(
       .rpc("delivery_money", { p_deliveries: unpriced })
       .order("receipt_id")
       .range(from, from + PAGE - 1);
-    if (moneyError) return { data: [], error: moneyError.message };
+    if (moneyError) return { data: [], error: await dbErrorText("management.receipts-server", moneyError) };
     const page = (money ?? []) as MoneyRow[];
     for (const m of page) if (m.state === "billed" && m.price != null) billed.set(m.receipt_id, Number(m.price));
     if (page.length < PAGE) break;

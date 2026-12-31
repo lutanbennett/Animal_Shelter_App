@@ -9,6 +9,7 @@ import { KIND_ROUTES, keyFromLabel, type KindRoute } from "@/lib/bills/kinds";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Bills settings: the three catalogues (premises, bill_accounts, bill_kinds, 0305). Every write here asks bills.sites, the one
@@ -42,10 +43,10 @@ async function allowed(): Promise<boolean> {
   return can(await loadPermissions(), "bills.sites");
 }
 
-function failed(t: Dictionary, message: string, code?: string): { ok: false; error: string } {
+async function failed(t: Dictionary, error: { code?: string; message: string }): Promise<{ ok: false; error: string }> {
   const e = t.bills.settings.errors;
-  if (code === "23505") return { ok: false, error: e.duplicate };
-  return { ok: false, error: `${e.failed}: ${message}` };
+  if (error.code === "23505") return { ok: false, error: e.duplicate };
+  return { ok: false, error: `${e.failed}: ${await dbErrorText("bills.settings", error)}` };
 }
 
 export async function addPremises(name: string, note: string, requestId: string | null): Promise<ActionResult> {
@@ -54,7 +55,7 @@ export async function addPremises(name: string, note: string, requestId: string 
     if (!name.trim()) return { ok: false, error: t.bills.settings.errors.nameNeeded };
     const supabase = await createClient();
     const { error } = await supabase.from("premises").insert({ name: name.trim(), note: note.trim() || null });
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     revalidatePath("/bills/settings");
     return { ok: true };
   });
@@ -69,7 +70,7 @@ export async function updatePremises(id: string, name: string, note: string, req
       .from("premises")
       .update({ name: name.trim(), note: note.trim() || null }, { count: "exact" })
       .eq("id", id);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     return { ok: true };
@@ -84,7 +85,7 @@ export async function setPremisesArchived(id: string, archived: boolean, request
       .from("premises")
       .update({ archived_at: archived ? new Date().toISOString() : null }, { count: "exact" })
       .eq("id", id);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     return { ok: true };
@@ -108,11 +109,11 @@ export async function saveAccount(id: string | null, input: AccountInput, reques
     const supabase = await createClient();
     if (id) {
       const { error, count } = await supabase.from("bill_accounts").update(row, { count: "exact" }).eq("id", id);
-      if (error) return failed(t, error.message, error.code);
+      if (error) return failed(t, error);
       if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     } else {
       const { error } = await supabase.from("bill_accounts").insert(row);
-      if (error) return failed(t, error.message, error.code);
+      if (error) return failed(t, error);
     }
     revalidatePath("/bills/settings");
     return { ok: true };
@@ -136,7 +137,7 @@ export async function matchAccountsToBranch(accountIds: string[], supplierLocati
       .update({ supplier_location_id: supplierLocationId }, { count: "exact" })
       .in("id", accountIds.slice(0, 500))
       .is("supplier_location_id", null);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     revalidatePath("/bills/settings");
     return { ok: true, matched: count ?? 0 };
   });
@@ -150,7 +151,7 @@ export async function setAccountArchived(id: string, archived: boolean, requestI
       .from("bill_accounts")
       .update({ archived_at: archived ? new Date().toISOString() : null }, { count: "exact" })
       .eq("id", id);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     return { ok: true };
@@ -187,7 +188,7 @@ export async function addKind(label: string, parentId: string, vatRule: string, 
     // New kinds sort after the existing ones and before Other (900).
     const sort = Math.min(890, (last?.[0]?.sort ?? 0) + 10);
     const { error } = await supabase.from("bill_kinds").insert({ key, label: label.trim(), parent_id: parentId || null, sort, vat_rule: vatRule, ...(behaviour ? { behaviour } : {}) });
-    if (error) return error.message.startsWith("bill.") ? dbRefusal("bills.addKind", error, t) : failed(t, error.message, error.code);
+    if (error) return error.message.startsWith("bill.") ? dbRefusal("bills.addKind", error, t) : failed(t, error);
     revalidatePath("/bills/settings");
     revalidatePath("/bills");
     return { ok: true };
@@ -201,7 +202,7 @@ export async function renameKind(id: string, label: string, requestId: string | 
     if (!label.trim()) return { ok: false, error: t.bills.settings.errors.nameNeeded };
     const supabase = await createClient();
     const { error, count } = await supabase.from("bill_kinds").update({ label: label.trim() }, { count: "exact" }).eq("id", id);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     revalidatePath("/bills");
@@ -217,7 +218,7 @@ export async function setKindArchived(id: string, archived: boolean, requestId: 
       .from("bill_kinds")
       .update({ archived_at: archived ? new Date().toISOString() : null }, { count: "exact" })
       .eq("id", id);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     revalidatePath("/bills");
@@ -234,7 +235,7 @@ export async function moveKind(id: string, parentId: string, requestId: string |
     if (!(await allowed())) return { ok: false, error: t.bills.errors.notAuthorized };
     const supabase = await createClient();
     const { error, count } = await supabase.from("bill_kinds").update({ parent_id: parentId || null }, { count: "exact" }).eq("id", id);
-    if (error) return error.message.startsWith("bill.") ? dbRefusal("bills.moveKind", error, t) : failed(t, error.message, error.code);
+    if (error) return error.message.startsWith("bill.") ? dbRefusal("bills.moveKind", error, t) : failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     revalidatePath("/bills");
@@ -249,7 +250,7 @@ export async function setKindVatRule(id: string, vatRule: string, requestId: str
     if (!["vat", "exempt", "medication", "none"].includes(vatRule)) return { ok: false, error: t.bills.settings.errors.vatNeeded };
     const supabase = await createClient();
     const { error, count } = await supabase.from("bill_kinds").update({ vat_rule: vatRule }, { count: "exact" }).eq("id", id);
-    if (error) return failed(t, error.message, error.code);
+    if (error) return failed(t, error);
     if (!count) return { ok: false, error: t.bills.settings.errors.gone };
     revalidatePath("/bills/settings");
     revalidatePath("/bills/list");

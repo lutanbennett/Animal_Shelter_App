@@ -17,6 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // PI FAILOVER (D), 2026-11-01: both writes go through runWriteAction()
 // (docs/decisions/2026-11-01-write-paths-tail-b.md, section on GoTrue). They write to GoTrue, not the app
@@ -107,7 +108,7 @@ export async function changeOwnPassword(
         // An enrolled authenticator not yet passed this session (aal2). Never relaxed here: it stops a stolen
         // mailbox becoming a stolen account. Only the wording changes, to name the way through.
         if (error.code === "insufficient_aal" || /aal2/i.test(error.message)) return { ok: false, error: e.needsAuthenticator };
-        return { ok: false, error: error.message };
+        return { ok: false, error: await dbErrorText("account.password", error) };
       }
 
       if (mustChangePassword(user)) {
@@ -115,7 +116,7 @@ export async function changeOwnPassword(
         const { error: flagError } = await admin.auth.admin.updateUserById(user.id, {
           app_metadata: { ...user.app_metadata, [MUST_CHANGE_PASSWORD]: false },
         });
-        if (flagError) return { ok: false, error: flagError.message };
+        if (flagError) return { ok: false, error: await dbErrorText("account.password", flagError) };
       }
 
       // Someone changes their password because they fear another device has

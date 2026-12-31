@@ -11,6 +11,7 @@ import { bangkokToday, loadImportCatalogue } from "@/lib/onboarding/import/load"
 import { isImportSheet, parseSheet, type FileFault, type GoodRow, type ImportSheet, type Parsed, type Reject } from "@/lib/onboarding/import/sheets";
 import { placementStartAfter } from "@/lib/placements/dates";
 import { SYSTEM_ZONE } from "@/lib/enclosures/options";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 // PI FAILOVER (D): the write goes through runWriteAction(), and the five import pages are listed in write-requests.ts.
 
@@ -96,11 +97,11 @@ async function write(supabase: Db, sheet: ImportSheet, good: GoodRow[], t: Dicti
   const rows = good.map((g) => g.payload);
   if (sheet === "zones" || sheet === "enclosures" || sheet === "contacts") {
     const { error } = await supabase.from(sheet).insert(rows);
-    return error?.message ?? null;
+    return await dbErrorTextOrNull("admin.setup.import", error);
   }
   if (sheet === "residents") {
     const { error } = await supabase.rpc("import_residents", { p_rows: rows });
-    return error?.message ?? null;
+    return await dbErrorTextOrNull("admin.setup.import", error);
   }
   return writePlacements(supabase, good, t);
 }
@@ -116,8 +117,8 @@ async function writePlacements(supabase: Db, good: GoodRow[], t: Dictionary): Pr
     supabase.from("placement_history").select("resident_id, enclosure_id, start_date").in("resident_id", ids).is("end_date", null).returns<{ resident_id: string; enclosure_id: string | null; start_date: string }[]>(),
     supabase.from("enclosures").select("id, name, zone_id, zones!inner(name)").in("name", ["Fostered", "Adopted"]).eq("zones.name", SYSTEM_ZONE).returns<{ id: string; name: string; zone_id: string }[]>(),
   ]);
-  if (openRows.error) return openRows.error.message;
-  if (systemRows.error) return systemRows.error.message;
+  if (openRows.error) return await dbErrorText("admin.setup.import", openRows.error);
+  if (systemRows.error) return await dbErrorText("admin.setup.import", systemRows.error);
   const open = new Map((openRows.data ?? []).map((o) => [o.resident_id, { enclosure: o.enclosure_id, start: o.start_date }]));
   const system = new Map((systemRows.data ?? []).map((e) => [e.name, e]));
   const now = new Date();
@@ -149,7 +150,7 @@ async function writePlacements(supabase: Db, good: GoodRow[], t: Dictionary): Pr
     open.set(rid, { enclosure: target.id, start });
   }
   const { error } = await supabase.from("placement_history").insert(out);
-  if (error) return error.message;
+  if (error) return await dbErrorText("admin.setup.import", error);
   // An adopted resident is no longer waiting for a home (the same follow-up the adopt form does, and as lenient about failing).
   const adopted = [...new Set(good.filter((g) => g.payload.kind === "Adopt").map((g) => String(g.payload.resident_id)))];
   if (adopted.length) await supabase.from("residents").update({ ready_for_adoption: false }).in("id", adopted);

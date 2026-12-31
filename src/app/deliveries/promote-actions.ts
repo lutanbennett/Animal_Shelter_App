@@ -10,6 +10,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { loadUnitList } from "@/lib/unit-list-server";
 import { usableUnit } from "@/lib/unit-list";
 import { normaliseDescription } from "@/lib/management/described-lines";
+import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Adds a typed description to Settings → Medications or → Diets and links every line that says the same words to the
@@ -45,7 +46,7 @@ export async function promoteDescription(
         .is("promoted_medication_id", null)
         .is("promoted_diet_type_id", null)
         .returns<{ id: string; description: string | null; unit: string | null }[]>();
-      if (readError) return { ok: false, error: `${e.failed}: ${readError.message}` };
+      if (readError) return { ok: false, error: `${e.failed}: ${await dbErrorText("deliveries.promote-actions", readError)}` };
       const matching = (rows ?? []).filter((r) => normaliseDescription(r.description ?? "") === input.key);
       if (matching.length === 0) return { ok: false, error: e.promoteGone };
       const name = (matching[0].description ?? "").trim().replace(/\s+/g, " ");
@@ -59,7 +60,7 @@ export async function promoteDescription(
           : await supabase.from("diet_types").insert({ name, unit }).select("id").single<{ id: string }>();
       if (created.error || !created.data) {
         // 23505: the name is already on the list. Say so in words rather than the raw constraint.
-        return { ok: false, error: created.error?.code === "23505" ? e.promoteExists(name) : `${e.failed}: ${created.error?.message ?? ""}` };
+        return { ok: false, error: created.error?.code === "23505" ? e.promoteExists(name) : `${e.failed}: ${(await dbErrorTextOrNull("deliveries.promote-actions", created.error)) ?? ""}` };
       }
 
       const link = input.target === "medication" ? { promoted_medication_id: created.data.id } : { promoted_diet_type_id: created.data.id };
@@ -67,7 +68,7 @@ export async function promoteDescription(
         .from("stock_receipts")
         .update(link, { count: "exact" })
         .in("id", matching.map((r) => r.id));
-      if (error) return { ok: false, error: `${e.failed}: ${error.message}` };
+      if (error) return { ok: false, error: `${e.failed}: ${await dbErrorText("deliveries.promote-actions", error)}` };
 
       revalidatePath("/deliveries");
       revalidatePath("/stocktake");

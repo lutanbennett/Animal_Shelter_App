@@ -9,6 +9,7 @@ import { dbRefusal } from "@/lib/db-refusal";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The words runWriteAction() needs; the same three for every write here. */
 const write = (t: Dictionary): WriteMessages => ({
@@ -80,7 +81,7 @@ export async function addDoctor(
     if (linkError) {
       // The name is already listed here: nothing half-made.
       await supabase.from("doctors").delete().eq("id", created.id);
-      return refuse(linkError.code === UNIQUE_VIOLATION ? d.errors.alreadyListed(name) : linkError.message);
+      return refuse(linkError.code === UNIQUE_VIOLATION ? d.errors.alreadyListed(name) : await dbErrorText("management.clinics.id.doctors", linkError));
     }
 
     revalidateDoctorPages(clinicId);
@@ -120,7 +121,7 @@ export async function addExistingDoctor(
     if (error) {
       if (error.code === UNIQUE_VIOLATION) return refuse(d.errors.alreadyListed(doctor.name));
       if (error.code === INSUFFICIENT_PRIVILEGE) return refuse(d.errors.loginLinksAdminOnly);
-      return refuse(error.message);
+      return refuse(await dbErrorText("management.clinics.id.doctors", error));
     }
 
     revalidateDoctorPages(clinicId);
@@ -150,7 +151,7 @@ export async function renameDoctor(
 
     const { error } = await supabase.from("doctors").update({ name }).eq("id", id);
     if (error) {
-      return refuse(error.code === UNIQUE_VIOLATION ? d.errors.renameClash(name) : error.message);
+      return refuse(error.code === UNIQUE_VIOLATION ? d.errors.renameClash(name) : await dbErrorText("management.clinics.id.doctors", error));
     }
     revalidateDoctorPages(clinicId);
     return { ok: true };
@@ -179,7 +180,7 @@ export async function setDoctorActive(
       .eq("doctor_id", id)
       .eq("clinic_id", clinicId)
       .select("doctor_id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.clinics.id.doctors", error));
     // Row-level security filters rather than errors on an update: nothing
     // changed means the link is a login's, which only an admin edits.
     if (!data?.length) return refuse(t.management.vetDoctors.errors.loginLinksAdminOnly);
@@ -235,7 +236,7 @@ export async function deleteDoctor(clinicId: string, id: string, requestId: stri
       .select("id", { count: "exact", head: true })
       .eq("doctor_id", id)
       .eq("clinic_id", clinicId);
-    if (countError) return refuse(countError.message);
+    if (countError) return refuse(await dbErrorText("management.clinics.id.doctors", countError));
     if (count && count > 0) return refuse(t.management.vetDoctors.errors.hasVisits(count));
 
     const { data, error } = await supabase
@@ -244,7 +245,7 @@ export async function deleteDoctor(clinicId: string, id: string, requestId: stri
       .eq("doctor_id", id)
       .eq("clinic_id", clinicId)
       .select("doctor_id");
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("management.clinics.id.doctors", error));
     if (!data?.length) return refuse(t.management.vetDoctors.errors.loginLinksAdminOnly);
 
     // Nothing else holds the person: no other clinic and no login.
@@ -257,7 +258,7 @@ export async function deleteDoctor(clinicId: string, id: string, requestId: stri
     ]);
     if (!remaining && person && !person.user_id) {
       const { error: personError } = await supabase.from("doctors").delete().eq("id", id);
-      if (personError) return refuse(personError.message);
+      if (personError) return refuse(await dbErrorText("management.clinics.id.doctors", personError));
     }
     revalidateDoctorPages(clinicId);
     return { ok: true };

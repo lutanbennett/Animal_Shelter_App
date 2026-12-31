@@ -8,6 +8,7 @@ import { FriendWizard } from "./FriendWizard";
 import { FRIEND_STEPS } from "./steps";
 import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Management → Shelter Friends → Add a Shelter Friend: the guided way to
@@ -50,7 +51,7 @@ export default async function AddShelterFriendPage(
       .filter((supplier) => !taken.has(supplier.id))
       .map((supplier): FriendCandidate => ({ ...supplier, type: "Supplier", kind: "supplier" })),
   ].sort((a, b) => a.name.localeCompare(b.name));
-  const loadError = contactsResult.error?.message ?? suppliersResult.error?.message ?? friendsResult.error?.message ?? null;
+  const loadError = await dbErrorTextOrNull("management.shelter-friends.new", contactsResult.error ?? suppliersResult.error ?? friendsResult.error);
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

@@ -11,6 +11,7 @@ import { loadPermissions } from "@/lib/permissions/load";
 import { checkHttpsUrl, linkErrorText } from "@/lib/links/validate";
 import { driveErrorMessage } from "@/lib/google/drive-errors";
 import { trashShopPhoto, uploadShopPhoto } from "@/lib/shop/upload";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Writes to shop_links (0285). Every action asks shop.manage at edit, the activity the table's
@@ -66,7 +67,7 @@ export async function saveShopLink(_state: ShopSaved | undefined, formData: Form
         .eq("id", id)
         .limit(1)
         .returns<{ friend_id: string | null }[]>();
-      if (error) return refuse(error.message);
+      if (error) return refuse(await dbErrorText("admin.shop", error));
       if (!data?.length) return refuse(m.errors.notFound);
       isFriend = data[0].friend_id !== null;
     }
@@ -89,7 +90,7 @@ export async function saveShopLink(_state: ShopSaved | undefined, formData: Form
         .eq("id", id)
         .select("id")
         .returns<{ id: string }[]>();
-      if (error) return refuse(error.message);
+      if (error) return refuse(await dbErrorText("admin.shop", error));
       if (!data?.length) return refuse(m.errors.notFound);
       revalidateShop();
       return { ok: true, success: t.common.saved };
@@ -114,17 +115,17 @@ export async function saveShopLink(_state: ShopSaved | undefined, formData: Form
       .order("sort_order", { ascending: false })
       .limit(1)
       .returns<{ sort_order: number }[]>();
-    if (readError) return refuse(readError.message);
+    if (readError) return refuse(await dbErrorText("admin.shop", readError));
     const sort_order = (last?.[0]?.sort_order ?? 0) + 1;
 
     if (isFriend) {
       const { error } = await supabase.from("shop_links").insert({ ...row, friend_id: friendId, sort_order });
-      if (error) return refuse(error.code === "23505" ? m.errors.friendTaken : error.message);
+      if (error) return refuse(error.code === "23505" ? m.errors.friendTaken : await dbErrorText("admin.shop", error));
     } else {
       const { error } = await supabase.from("shop_links").insert({ ...row, title, sort_order, photo_drive_file_id: photoId });
       if (error) {
         if (photoId) await trashShopPhoto(photoId);
-        return refuse(error.message);
+        return refuse(await dbErrorText("admin.shop", error));
       }
     }
     revalidateShop();
@@ -149,7 +150,7 @@ export async function setShopLinkShown(id: string, shown: boolean, requestId: st
       .eq("id", id)
       .select("id")
       .returns<{ id: string }[]>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.shop", error));
     if (!data?.length) return refuse(t.shop.manage.errors.notFound);
     revalidateShop();
     return { ok: true };
@@ -168,7 +169,7 @@ export async function moveShopLink(id: string, direction: "up" | "down", request
       .order("sort_order")
       .order("created_at")
       .returns<{ id: string }[]>();
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.shop", error));
     const ids = (data ?? []).map((r) => r.id);
     const from = ids.indexOf(id);
     if (from === -1) return refuse(t.shop.manage.errors.notFound);
@@ -177,7 +178,7 @@ export async function moveShopLink(id: string, direction: "up" | "down", request
     [ids[from], ids[to]] = [ids[to], ids[from]];
     for (const [index, rowId] of ids.entries()) {
       const { error: updateError } = await supabase.from("shop_links").update({ sort_order: index + 1 }).eq("id", rowId);
-      if (updateError) return refuse(updateError.message);
+      if (updateError) return refuse(await dbErrorText("admin.shop", updateError));
     }
     revalidateShop();
     return { ok: true };
@@ -196,7 +197,7 @@ export async function deleteShopLink(id: string, requestId: string): Promise<Act
       .limit(1)
       .returns<{ photo_drive_file_id: string | null }[]>();
     const { error } = await supabase.from("shop_links").delete().eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.shop", error));
     const photo = current?.[0]?.photo_drive_file_id;
     if (photo) await trashShopPhoto(photo);
     revalidateShop();
@@ -229,7 +230,7 @@ export async function uploadShopPhotoAction(formData: FormData): Promise<ShopSav
       return refuse(await driveErrorMessage(err, t.admin.website.errors.uploadFailed));
     }
     const { error } = await supabase.from("shop_links").update({ photo_drive_file_id: driveFileId }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.shop", error));
     if (current[0].photo_drive_file_id) await trashShopPhoto(current[0].photo_drive_file_id);
     revalidateShop();
     return { ok: true, success: m.photoUpdated };
@@ -250,7 +251,7 @@ export async function removeShopPhoto(id: string, requestId: string): Promise<Ac
     // The last photo cannot come off an entry that is on the page.
     if (current?.[0]?.shown) return refuse(t.shop.manage.errors.lastPhoto);
     const { error } = await supabase.from("shop_links").update({ photo_drive_file_id: null }).eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.shop", error));
     const photo = current?.[0]?.photo_drive_file_id;
     if (photo) await trashShopPhoto(photo);
     revalidateShop();

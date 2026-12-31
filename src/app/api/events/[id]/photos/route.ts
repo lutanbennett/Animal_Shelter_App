@@ -11,6 +11,7 @@ import { ensureEventFolder, getDriveClient, uploadImageToFolder } from "@/lib/go
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // Pictures only: the gallery guard (0312) refuses anything else.
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/gif"]);
@@ -109,7 +110,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   if (joinError) {
     await supabase.from("attachments").delete().eq("id", attachmentId);
     await orphan();
-    return NextResponse.json({ error: joinError.message }, { status: 500 });
+    return NextResponse.json({ error: await dbErrorText("api.events.id.photos", joinError) }, { status: 500 });
   }
 
   return NextResponse.json({

@@ -49,7 +49,8 @@ export function AssistantPanel() {
         if (loaded.error) setError(loaded.error);
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+        console.error(e);
+        if (!cancelled) setError(t.common.somethingWentWrong("assistant"));
       });
 
     function onKeyDown(e: KeyboardEvent) {

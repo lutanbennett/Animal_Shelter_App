@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CARER_CONTACT_TYPE } from "./contacts";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 export { CARER_CONTACT_TYPE };
 
@@ -33,5 +34,5 @@ export async function loadCarerOptions(supabase: SupabaseClient) {
     .order("name")
     .returns<CarerOption[]>();
 
-  return { carers: data ?? [], error: error?.message ?? null };
+  return { carers: data ?? [], error: await dbErrorTextOrNull("contacts.carers", error) };
 }

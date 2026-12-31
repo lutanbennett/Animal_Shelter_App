@@ -4,7 +4,7 @@ import { readCurrentLabels } from "./labels.ts";
 
 test("a failed read is reported, never turned into empty labels (CR-46)", async () => {
   const r = await readCurrentLabels(Promise.resolve({ data: null, error: { message: "timeout" } }));
-  assert.equal(r.error, "timeout");
+  assert.equal(r.error.message, "timeout");
 });
 test("stored labels come back as they are", async () => {
   const labels = { name: { th: "ก", de: "x" } };

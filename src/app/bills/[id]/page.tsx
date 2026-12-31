@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { BillOptionsProvider } from "../list/BillOptions";
 import { BILL_COLUMNS, loadBillCards, type Bill, type LabelledBill } from "../list/bill-card";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 const LABEL_COLUMNS = "id, supplier_id, no_name_on_receipt, amount, bill_date, bill_period, date_precision, voided_at";
 
@@ -35,7 +36,7 @@ export default async function BillPage({ params, searchParams }: { params: Promi
   const labelled = [...new Map([...(sameSupplier?.data ?? []), ...(recent?.data ?? []), ...(kept?.data ?? [])].map((x) => [x.id, x])).values()];
 
   const loaded = bill ? await loadBillCards({ supabase, perms, t, locale, region }, [bill], labelled) : null;
-  const loadError = found.error?.message ?? recent?.error?.message ?? sameSupplier?.error?.message ?? kept?.error?.message ?? loaded?.error;
+  const loadError = await dbErrorTextOrNull("bills.id", found.error ?? recent?.error ?? sameSupplier?.error ?? kept?.error ?? loaded?.error);
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">

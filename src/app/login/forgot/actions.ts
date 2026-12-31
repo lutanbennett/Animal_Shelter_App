@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { makeThrottle } from "@/lib/platform/enquiry";
 import { callerKey } from "@/lib/platform/caller-key";
+import { dbErrorText } from "@/lib/db-error-text";
 
 const byAddress = makeThrottle(3, 10 * 60 * 1000);
 const byClient = makeThrottle(10, 10 * 60 * 1000);
@@ -52,7 +53,7 @@ export async function requestPasswordReset(
   });
   // A rate-limit or config error is worth showing; "user not found" is
   // deliberately not distinguished from success.
-  if (error && !/not found/i.test(error.message)) return { error: error.message };
+  if (error && !/not found/i.test(error.message)) return { error: await dbErrorText("login.forgot", error) };
   return { sent: true };
 }
 

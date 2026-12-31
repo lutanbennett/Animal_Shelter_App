@@ -20,6 +20,7 @@ import { setResidentProfilePhoto } from "@/lib/residents/profile-photo";
 import { todayIso } from "@/lib/format";
 import { checkHttpsUrl, linkErrorText } from "@/lib/links/validate";
 import { isSocialPlatform } from "@/lib/social-shares";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** `archiveWarning` is set when a deceased resident's Drive archive could not be refreshed. */
 export type PhotoActionState = ActionResult<{ archiveWarning?: string }>;
@@ -292,7 +293,7 @@ export async function markPhotosPosted(
     if (error) {
       // RLS answers a refused insert with a policy violation (42501); say so in the person's words.
       if (error.code === "42501") return { ok: false, error: t.photos.errors.notAuthorized };
-      return { ok: false, error: error.message };
+      return { ok: false, error: await dbErrorText("residents.id.photos", error) };
     }
     revalidateResident(residentId);
     return { ok: true };
@@ -313,7 +314,7 @@ export async function undoPhotoPosted(residentId: string, shareId: string, reque
       .returns<{ id: string }[]>();
     if (error) {
       if (error.code === "42501") return { ok: false, error: t.photos.errors.notAuthorized };
-      return { ok: false, error: error.message };
+      return { ok: false, error: await dbErrorText("residents.id.photos", error) };
     }
     // Zero rows: already undone, or RLS hid it. Either way the person may not do this, or it is done.
     if ((data ?? []).length === 0) return { ok: false, error: t.photos.posted.errors.undoNotFound };

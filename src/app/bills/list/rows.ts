@@ -7,6 +7,7 @@ import { photoStorage } from "@/lib/google/photo-storage";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { requirePermission } from "@/lib/permissions/require";
 import type { Locale } from "@/lib/i18n/locales";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 // What the list's rows and filters need, and nothing a bill's own page needs (#blrow t2).
 
@@ -101,6 +102,6 @@ export async function loadListExtras(supabase: Supabase, bills: ListBill[], loca
     hasReceipt,
     hasSlip,
     // A failed read must not show as "no receipt" without saying so.
-    error: residentsResult.error ?? kindsResult.error?.message ?? files.error?.message ?? onVisits.error?.message ?? null,
+    error: await dbErrorTextOrNull("bills.list.rows", residentsResult.error ?? kindsResult.error ?? files.error ?? onVisits.error),
   };
 }

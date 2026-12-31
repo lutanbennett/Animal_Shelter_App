@@ -5,6 +5,7 @@ import { formatBahtExact, formatDate } from "@/lib/format";
 import { FilterTags } from "@/components/FilterTags";
 import { AwaitingFilters } from "@/components/AwaitingFilters";
 import { AWAITING_TYPES, PAGE_SIZE, addLinkFor, likeTerm, readFilter, type AwaitingRow } from "@/lib/awaiting/access";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,7 @@ export default async function AwaitingDocumentsPage({ searchParams }: { searchPa
         labels={{ type: a.filterType, allTypes: a.allTypes, types: typeLabels, from: a.from, to: a.to, search: a.search, searchHint: a.searchHint, apply: a.apply, clear: a.clear }}
       />
       <FilterTags label={t.common.showing} tags={tags} />
-      {error && <p className="text-sm text-danger">{error.message}</p>}
+      {error && <p className="text-sm text-danger">{await dbErrorText("awaiting-documents", error)}</p>}
       <p className="text-sm text-muted">{a.showing(total)}</p>
       {rows.length === 0 && !error && <p className="text-sm text-muted">{a.none}</p>}
       <ul className="flex flex-col gap-2">

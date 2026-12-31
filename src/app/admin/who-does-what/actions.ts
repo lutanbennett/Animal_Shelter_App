@@ -13,6 +13,7 @@ import { isCardKey, type CardKey } from "@/lib/permissions/cards";
 import { isGroupIconKey } from "@/lib/home/group-icons";
 import { holderNames } from "./roles";
 import { RESERVED_ROLE_KEYS, roleKeyFromName } from "./role-key";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Settings → Who does what: give a role a card, take one away, and reorder them.
@@ -379,7 +380,7 @@ export async function renameFeature(id: string, name: string, nameLabels: LabelV
     // Merge the listed languages into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(g.supabase.from("features").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return { ok: false, error: cur.error };
+    if (cur.error) return { ok: false, error: await dbErrorText("admin.who-does-what", cur.error) };
     const { data, error } = await g.supabase.from("features").update({ name: en, labels: withLabelValues(cur?.labels, "name", nameLabels) }).eq("id", id).select("id");
     if (error) return databaseFailure("whoDoesWhat.renameFeature", error, t.common);
     if (!data?.length) return { ok: false, error: c.notFound };

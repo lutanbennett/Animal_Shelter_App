@@ -1,6 +1,7 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { Locale } from "@/lib/i18n/locales";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * A role the Security page can show, read from `roles` (0132) rather than a list in the code, so a configured
@@ -45,7 +46,7 @@ export async function loadRoleOptions(
     .from("roles")
     .select("key, name, labels, is_admin")
     .eq("shelter_id", shelterId ?? "00000000-0000-0000-0000-000000000000");
-  if (error) return { roles: [], error: error.message };
+  if (error) return { roles: [], error: await dbErrorText("admin.security.role-options", error) };
   const roles = (data ?? [])
     .map((r) => ({
       key: r.key as string,

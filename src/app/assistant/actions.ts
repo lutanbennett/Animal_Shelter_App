@@ -36,6 +36,7 @@ import {
 import type { AssistantTrace, Draft, Intent } from "@/lib/assistant/types";
 import { syncVisitToCalendar } from "@/lib/clinics/calendar-sync";
 import { getSiteOrigin } from "@/lib/site-origin";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * PI FAILOVER (D): `{ ok: false, error }` rather than the bare `{ error }` it
@@ -313,7 +314,7 @@ export async function assistantBookClinicVisit(
         // the name to the clinic's doctor list in the same transaction.
         p_doctor_name: input.doctorName?.trim() || null,
       });
-      if (error) return { error: error.message };
+      if (error) return { error: await dbErrorText("assistant", error) };
       // The RPC books for a list of residents, so it answers with a list
       // of visit rows; the assistant only ever sends one.
       const id = (Array.isArray(data) ? data[0] : data)?.id;

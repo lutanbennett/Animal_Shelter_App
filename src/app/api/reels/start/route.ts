@@ -13,6 +13,7 @@ import { findOrCreateFolderPath, getDriveClient } from "@/lib/google/drive";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { REELS_PATH, REELS_SUB_FOLDER } from "@/lib/google/drive-folders";
+import { dbErrorTextOrNull } from "@/lib/db-error-text";
 
 /**
  * Step 1 of a reel upload, the reel twin of /api/residents/[id]/videos/start (docs/decisions/2026-11-06-reels-app.md):
@@ -83,7 +84,7 @@ async function handlePost(request: Request) {
     .select("id")
     .single();
   if (error || !row) {
-    return NextResponse.json({ error: error?.message ?? t.uploads.errors.couldNotStartUpload }, { status: 500 });
+    return NextResponse.json({ error: (await dbErrorTextOrNull("api.reels.start", error)) ?? t.uploads.errors.couldNotStartUpload }, { status: 500 });
   }
 
   return NextResponse.json({ uploadId: row.id, uploadUrl });

@@ -10,6 +10,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { loadPermissions } from "@/lib/permissions/load";
 import { canEditItemSettings } from "@/lib/permissions/item-settings";
 import { unitKey } from "@/lib/unit-list";
+import { dbErrorText } from "@/lib/db-error-text";
 
 // Settings → Units (0252): the units of measure an ingredient or a medicine is counted in. Written only by
 // canEditItemSettings (the table's own write policy asks the same). Units are archived, never deleted.
@@ -129,7 +130,7 @@ export async function createUnit(_state: UnitFormState, formData: FormData): Pro
         for_medicines: forMedicines,
         sort_order: (last?.sort_order ?? 0) + 10,
       });
-      if (error) return refuse(isDuplicate(error.message) ? e.nameTaken(name) : error.message);
+      if (error) return refuse(isDuplicate(error.message) ? e.nameTaken(name) : await dbErrorText("admin.units", error));
 
       revalidateUnitPages();
       return { ok: true, success: t.admin.units.created(name) };
@@ -168,7 +169,7 @@ export async function updateUnit(id: string, requestId: string, fields: UnitFiel
     // Merge the Thai key into labels so other languages' keys survive (0506's trigger copies it to _th).
     const cur = await readCurrentLabels(supabase.from("units").select("labels").eq("id", id).maybeSingle<{ labels: Labels }>());
 
-    if (cur.error) return refuse(cur.error);
+    if (cur.error) return refuse(await dbErrorText("admin.units", cur.error));
     const { error } = await supabase
       .from("units")
       .update({
@@ -178,7 +179,7 @@ export async function updateUnit(id: string, requestId: string, fields: UnitFiel
         for_medicines: fields.forMedicines,
       })
       .eq("id", id);
-    if (error) return refuse(isDuplicate(error.message) ? e.nameTaken(name) : error.message);
+    if (error) return refuse(isDuplicate(error.message) ? e.nameTaken(name) : await dbErrorText("admin.units", error));
 
     revalidateUnitPages();
     return { ok: true };
@@ -203,7 +204,7 @@ export async function setUnitArchived(id: string, requestId: string, archived: b
       .from("units")
       .update({ archived_at: archived ? new Date().toISOString() : null })
       .eq("id", id);
-    if (error) return refuse(error.message);
+    if (error) return refuse(await dbErrorText("admin.units", error));
 
     revalidateUnitPages();
     return { ok: true };

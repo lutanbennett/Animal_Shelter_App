@@ -5,6 +5,7 @@ import { CreateZoneForm } from "./CreateZoneForm";
 import { ZonesTable, type ZoneRow } from "./ZonesTable";
 import { LargerScreenNotice } from "@/components/LargerScreenNotice";
 import { requirePermission } from "@/lib/permissions/require";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export default async function ZonesPage() {
   const { perms } = await requirePermission("facility.enclosures", "edit");
@@ -29,7 +30,7 @@ export default async function ZonesPage() {
       <LargerScreenNotice>
         {error && (
           <p className="text-sm text-danger">
-            {t.admin.zones.couldntLoad}: {error.message}
+            {t.admin.zones.couldntLoad}: {await dbErrorText("admin.zones", error)}
           </p>
         )}
 

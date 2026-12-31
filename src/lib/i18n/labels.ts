@@ -119,8 +119,9 @@ export function labelDisplay(labels: Labels, column: string): string {
  */
 export async function readCurrentLabels(
   query: PromiseLike<{ data: { labels: Labels } | null; error: { message: string } | null }>,
-): Promise<{ labels: Labels; error: string | null }> {
+): Promise<{ labels: Labels; error: { code?: string; message: string } | null }> {
   const { data, error } = await query;
-  if (error) return { labels: null, error: error.message };
+  // The raw error: this file is in the browser bundle, so the server caller words it (dbErrorText).
+  if (error) return { labels: null, error };
   return { labels: data?.labels ?? null, error: null };
 }

@@ -6,6 +6,7 @@ import { csvResponse } from "@/lib/bills/export";
 import { toCsv } from "@/lib/csv";
 import { todayIso } from "@/lib/format";
 import { loadVetCosts, vetRange } from "@/lib/bills/vet-costs";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** GET: the vet-care report as a spreadsheet, one row per bill line. Asks bills.all, as the page does. */
 export const dynamic = "force-dynamic";
@@ -25,6 +26,6 @@ export async function GET(request: Request) {
     const rows = [["Animal", "Bill date", "Visit date", "Clinic", "Veterinary care billed (baht)"], ...r.lines.map((l) => [l.animal, l.date, l.visitDate, l.clinic, l.amount.toFixed(2)])];
     return csvResponse(toCsv(rows), `vet-care-${from}-to-${to}.csv`);
   } catch (error) {
-    return new Response((error as Error).message, { status: 500 });
+    return new Response(await dbErrorText("bills.vet-costs.export", error), { status: 500 });
   }
 }

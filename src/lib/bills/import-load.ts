@@ -4,6 +4,7 @@ import { can, type Permissions } from "@/lib/permissions/can";
 import { type BillKind } from "@/lib/bills/kinds";
 import { accountLabel, type ImportCatalogue } from "@/lib/bills/import";
 import { ACCOUNT_LOCATION_EMBED, accountSupplierText, type AccountLocationEmbed } from "@/lib/suppliers/locations";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /** The inbox is read a page at a time: the database hands back at most 1000 rows per request. */
 const PAGE = 1000;
@@ -29,7 +30,7 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
     supabase.from("supplier_kinds").select("supplier_id, kind_id").returns<{ supplier_id: string; kind_id: string }[]>(),
   ]);
   const failed = kindsR.error ?? placesR.error ?? accountsR.error ?? suppliersR.error ?? supplierKindsR.error;
-  if (failed) return { error: failed.message };
+  if (failed) return { error: await dbErrorText("bills.import-load", failed) };
 
   const photos: { id: string; fileName: string }[] = [];
   for (let page = 0; withPhotos && page < MAX_PAGES; page++) {
@@ -42,7 +43,7 @@ export async function loadImportCatalogue(supabase: SupabaseClient, perms: Permi
       .order("id", { ascending: true })
       .range(page * PAGE, page * PAGE + PAGE - 1)
       .returns<{ id: string; file_name: string | null }[]>();
-    if (error) return { error: error.message };
+    if (error) return { error: await dbErrorText("bills.import-load", error) };
     for (const a of data ?? []) if (a.file_name) photos.push({ id: a.id, fileName: a.file_name });
     if ((data?.length ?? 0) < PAGE) break;
   }
