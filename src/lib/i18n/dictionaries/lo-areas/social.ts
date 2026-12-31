@@ -13,7 +13,7 @@ const social: Record<string, string> = {
   "assistant.suggestions": "ຕົວຢ່າງຄຳຖາມ",
   "assistant.lookups.freeAll": "ເບິ່ງຄອກທັງໝົດ",
   "assistant.allowanceUsedUp": "ຜູ້ຊ່ວຍອັດສະລິຍະເຮັດວຽກຄົບຈຳນວນຂອງມື້ນີ້ແລ້ວ ແລະ ຈະກັບມາມື້ອື່ນ. ລະຫວ່າງນີ້ມັນເຂົ້າໃຈແຕ່ປະໂຫຍກງ່າຍໆ, ແລະ ທ່ານຍັງໃຊ້ທຸກແບບຟອມໄດ້ຕາມປົກກະຕິ.",
-  "assistant.placeholder": "ຢາກໃຫ້ເຮັດຫຍັງ?",
+  "assistant.placeholder": "ພວກເຮົາກຳລັງເຮັດຫຍັງກັນ?",
   "assistant.send": "ສົ່ງ",
   "assistant.navOpening": "ກຳລັງເປີດ",
   "assistant.navChoose": "ທ່ານໝາຍເຖິງອັນໃດ? ບອກຊື່ອັນໜຶ່ງ, ຫຼື ເວົ້າວ່າ \"ອັນໃດກໍໄດ້\" ເພື່ອເບິ່ງທັງໝົດ.",

@@ -14,10 +14,11 @@ import { REVIEW_TILES, partOpens, type CountKey } from "@/lib/review/queues";
 export const EVERYDAY_WORDS: Record<string, string[]> = {
   "/residents": ["animals", "dogs", "cats", "residents", "all the animals", "สัตว์", "น้อง"],
   "/bills/list": ["bills", "invoices", "receipts", "บิล", "ใบแจ้งหนี้", "ใบเสร็จ"],
-  "/bills/new": ["add bill", "new bill", "add invoice", "enter a bill", "เพิ่มบิล", "บิลใหม่"],
+  "/bills/new": ["add bill", "new bill", "add invoice", "enter a bill", "put in a bill", "เพิ่มบิล", "บิลใหม่"],
   "/bills/owed": ["what we owe", "unpaid bills", "owed", "ค้างจ่าย"],
   "/appointments": ["vet visits", "vet appointments", "appointments", "นัดหมอ", "นัดสัตวแพทย์"],
-  "/maintenance": ["repairs", "jobs", "maintenance board", "ซ่อม", "งานซ่อมบำรุง"],
+  "/upcoming-visits": ["next vet visits", "upcoming vet visits", "นัดหมอวันไหนบ้าง", "นัดหมอครั้งหน้า"],
+  "/maintenance": ["repairs", "jobs", "maintenance board", "ซ่อม", "งานซ่อมบำรุง", "แจ้งซ่อม"],
   "/deliveries": ["deliveries", "stock coming in", "ของเข้า"],
   "/deliveries/new": ["add delivery", "new delivery", "record a delivery", "delivery arrived", "เพิ่มการส่งของ"],
   "/stocktake": ["stock count", "count stock", "นับสต็อก"],
@@ -26,8 +27,10 @@ export const EVERYDAY_WORDS: Record<string, string[]> = {
   "/management/donations": ["donations", "donors", "บริจาค"],
   "/management/dashboard": ["dashboard", "overview", "แดชบอร์ด"],
   "/operations/feeding-list": ["feeding", "feed list", "who eats what", "อาหาร", "ให้อาหาร"],
-  "/operations/medication-list": ["medicine round", "meds", "medication list", "ยา", "รอบยา"],
+  "/operations/medication-list": ["medicine round", "meds", "medication list", "ยา", "รอบยา", "รอบให้ยา"],
   "/medical/weight": ["weigh", "weights", "weigh an animal", "น้ำหนัก"],
+  "/suppliers": ["supplier phone number", "shop phone number", "ร้านค้า", "เบอร์โทรร้าน"],
+  "/photos/approve": ["photos waiting", "approve photos"],
   "/contacts": ["people", "contacts", "ผู้ติดต่อ"],
   "/review": ["review", "waiting for approval", "รออนุมัติ"],
 };
@@ -65,7 +68,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
  * cannot disagree on what a queue is or who may open it. Only the words for each are added, by count key. A test fails on a queue with none.
  */
 export const QUEUE_WORDS: Record<CountKey, { en: string; words: string[] }> = {
-  "photos.residents": { en: "Resident photos to approve", words: ["resident photos to approve", "photos waiting", "approve photos"] },
+  "photos.residents": { en: "Resident photos to approve", words: ["resident photos to approve"] },
   "photos.who": { en: "People photos to approve", words: ["people photos to approve", "who photos"] },
   "photos.events": { en: "Event photos to approve", words: ["event photos to approve"] },
   "photos.projects": { en: "Project photos to approve", words: ["project photos to approve"] },

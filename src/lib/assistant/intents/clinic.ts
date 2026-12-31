@@ -29,6 +29,11 @@ const REASONS = [
   "x-ray",
 ];
 
+// A bill from the vet is about money, not a booking: the navigator takes it to the bill form.
+const BILL_RE = /(?<![a-z])(bill|bills|invoice|invoices|receipt|receipts)(?![a-z])|บิล|ใบเสร็จ|ใบแจ้งหนี้/i;
+// "When are the vet visits?" asks to SEE them. Only when no resident is named: with one, the card still answers.
+const WHICH_VISITS_RE = /(?<![a-z])(when|which|what)(?![a-z]).*(?<![a-z])(visits|appointments)(?![a-z])|นัด.*(วันไหน|เมื่อไหร่|เมื่อไร|อะไรบ้าง)/i;
+
 // Words a clinic's name is matched on must be more than a title.
 const CLINIC_STOPWORDS = new Set(["dr", "dr.", "doctor", "vet", "clinic", "clinics", "the", "and"]);
 
@@ -93,6 +98,7 @@ export const clinicIntent: IntentParser = {
   parse(text, ctx) {
     if (!CLINIC_RE.test(text)) return null;
     const resident = matchResident(text, ctx.residents);
+    if (!resident.id && !resident.candidates?.length && (BILL_RE.test(text) || WHICH_VISITS_RE.test(text))) return null;
     const clinic = matchByName(text, ctx.clinics, (c) => [
       c.name,
       ...c.name
