@@ -29,5 +29,5 @@ Site: <test / dev / production>. Card: <key>. Rounds: 3. Machine load: <the tool
 
 ## What Lutan said about the UI (<date>)
 Shown to him on: phone / iPad / PC. Asked first what he would change.
-| Point | Raised by | His answer | Built? |
+| Point | Raised by | His answer | Added to #pgfix as |
 |---|---|---|---|
