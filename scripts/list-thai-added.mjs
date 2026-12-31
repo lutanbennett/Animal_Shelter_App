@@ -54,7 +54,7 @@ function sample(fn) {
 }
 
 /** Readable placeholders for a person: the stand-in marks become {a} {b} {c}. */
-function show(text) {
+export function show(text) {
   return text
     .replaceAll("\u0001one\u0001", "{a}")
     .replaceAll("\u0001two\u0001", "{b}")
@@ -168,7 +168,7 @@ export function resolveRev(arg) {
   return git("rev-parse", "--verify", `${arg}^{commit}`);
 }
 
-async function loadAt(rev) {
+export async function loadAt(rev) {
   if (rev === null) return { en: {}, th: {} };
   const dir = mkdtempSync(path.join(os.tmpdir(), "thai-added-"));
   const result = {};
@@ -188,7 +188,7 @@ async function loadAt(rev) {
   return result;
 }
 
-async function loadNow(until) {
+export async function loadNow(until) {
   if (until) return loadAt(resolveRev(until));
   const r = {};
   for (const name of ["en", "th"]) {

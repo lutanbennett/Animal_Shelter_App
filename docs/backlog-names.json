@@ -330,7 +330,6 @@
   "dhlth": "Shelter data health report card",
   "dtval": "Impossible dates pass the check",
   "jnreq": "Join requests nobody is told about",
-  "pgiph": "No artifact opens on the iPhone",
   "invno": "Invoice number on a bill",
   "hldrs": "Uploads still greyed when disconnected",
   "invfu": "Invoice number loose ends",
@@ -374,7 +373,6 @@
   "pirdo": "Read only when Pi lost",
   "lngav": "Languages per shelter, app and website",
   "ldres": "Bulk add-residents script is outdated",
-  "stpie": "Storage pie chart per shelter",
   "phfst": "Website photos as fast as logo",
   "shrnk": "Shrink photos before upload",
   "rcsim": "Suggest supplier from similar receipts",
@@ -397,5 +395,11 @@
   "rjerl": "Recurring job done early",
   "anhdr": "Simpler header on animal page",
   "slwpg": "Bills and Translations open slowly",
-  "btchk": "Check every blood test's animal"
+  "btchk": "Check every blood test's animal",
+  "hsvax": "Health schedule shows vaccinations",
+  "phtst": "Photo approval proof runs again",
+  "jyorg": "Journey page keeps the origin",
+  "snmis": "Assistant sentence misses fixed",
+  "xpshr": "Share card opens the explorer",
+  "rcdrv": "Recount reads the Drive helper"
 }

@@ -99,10 +99,18 @@
    "detail": "The app's wording lives in src/lib/i18n/dictionaries/; the website's in platform_content (0441). The rows belong to the platform, not to a shelter, so they carry no shelter."
   },
   {
+   "id": "t7",
+   "text": "Take the CooperJaidee website's translations off the shelter's Translations page, and approve or correct them in the CooperJaidee console instead, on the page where that wording is already edited. Remove the shelter card for approving product translations. Done when nothing about the product site shows in a shelter. Needs a small migration",
+   "state": "buildable",
+   "since": "2026-12-27",
+   "detail": "LUTAN 2026-12-31: \"the product translations appear in the shelter, these should be managed and visible in the cooperjaidee console only\". So it no longer waits for the queue (t6); these lines join the queue when that is built. READ THAT DAY: src/app/management/translations/ProductSiteTranslations.tsx draws the list for anyone who can open the shelter's page; /platform/content shows each line's Thai and its state, read only. approve_platform_translation() asks the shelter card (translations.product, 0477), so the console needs its own way to approve. On production nobody holds approve_product_translations and all 332 lines are approved."
+  },
+  {
    "id": "t5",
    "text": "Fill the queue by itself at each release with new or changed phrases, starting with the Thai waiting now: what website visitors see first, then what staff see most. The console's own wording is left out",
    "state": "buildable",
    "since": "2026-12-27",
+   "done": "2026-12-31",
    "detail": "scripts/list-thai-added.mjs already works out new and changed phrases and which ranges were read. Lao joins when #mulng t13 is done. Spec: docs/decisions/2026-12-30-platform-cards-and-wording-queue.md."
   },
   {
@@ -111,14 +119,6 @@
    "state": "buildable",
    "since": "2026-12-27",
    "detail": "Buttons are drawn only for the card that allows them. The names, numbers and blanks inside a phrase must survive a correction: refuse one that drops them. Also here: the console half of t3 (give and take cards; a person holding only a card signs in, passes the second step and sees only that queue). The database is done (0668, 0669). Spec: docs/decisions/2026-12-30-platform-cards-and-wording-queue.md."
-  },
-  {
-   "id": "t7",
-   "text": "Move the CooperJaidee website's wording into this queue from the shelter's Translations page, and retire the approve product translations card",
-   "state": "buildable",
-   "since": "2026-12-27",
-   "blockedBy": "y1dqu.t6",
-   "detail": "src/app/management/translations/ProductSiteTranslations.tsx and the card approve_product_translations (0477). Read first who holds that card on production, and tell Lutan before it goes."
   },
   {
    "id": "t8",
@@ -269,9 +269,15 @@
   {
    "id": "t6",
    "text": "Remove the Add a file button once the Director has used the new way for two weeks. First check that everyone who files photos or receipts holds the Assistant card",
-   "state": "buildable",
+   "state": "event",
    "since": "2026-12-30",
-   "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what."
+   "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what. || 2026-12-31: t4 and t5 are built and wait for the release after 0.63.1. The two weeks start once that is live and the Director's login has the Assistant card."
+  },
+  {
+   "id": "t7",
+   "text": "Add a file: show the clinic visit list's dates as dates, not raw timestamps, and give a failed bill save its own message instead of \"was not filed on the visit\" (stagedNotFiled). Found by #2993; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   },
   {
    "id": "t2",
@@ -299,11 +305,19 @@
  ],
  "stgor": [
   {
+   "id": "t3",
+   "text": "Point the clean-up of unfinished uploads at the folder they are saved in now, with a test so that moving the folder can't break it again",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "src/lib/uploads/staged-sweep.ts asks Drive for a folder called Uploads at the top of the shelter's Drive; use UPLOADS_PATH (Temp/Uploads) from src/lib/google/drive-folders.ts, as the upload itself does. Check scripts/report-staged-orphans.mjs for the same thing. When it finds no folder it should say so where a person sees it: today that is only a note in the answer."
+  },
+  {
    "id": "t1",
    "state": "event",
    "text": "Read one real sweep report — no orphan can be 30 days old before about 2027-01-04",
-   "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing",
-   "since": "2026-12-10"
+   "detail": "Measured 2026-12-10: the sweep's age is MIN_AGE_DAYS = 30 (scripts/lib/staged-orphans.mjs) and the staging itself shipped 2026-12-05 (#2087), so the oldest possible orphan today is five days old and every report must read zero. docs/decisions/2026-12-06-staged-orphan-sweep.md says so in its own last line: \"waiting on time: once an orphan is 30 days old, read one report\". It was offered as a stream on 2026-12-10 and withdrawn for this reason. Nothing to build until then; a report read before then proves nothing || FOUND 2026-12-31, read in the code: the sweep looks for a folder called Uploads at the top of the shelter's Drive (src/lib/uploads/staged-sweep.ts), but uploads have gone to Temp/Uploads since the folders were rearranged on 2026-12-11 (UPLOADS_PATH in src/lib/google/drive-folders.ts). So a report from it says nothing about newer files. Waiting for January does not help until that is put right.",
+   "since": "2026-12-10",
+   "blockedBy": "stgor.t3"
   },
   {
    "id": "t2",
@@ -311,7 +325,7 @@
    "text": "Choose the age, record it in the decision file, then switch STAGED_SWEEP_REMOVE on",
    "blockedBy": "stgor.t1",
    "since": "2026-12-09",
-   "detail": "Not before #crshd t8 (CR-20): past 1,000 upload rows the sweep would bin files that are still waiting."
+   "detail": "The clean-up reads every upload row, not only the first 1,000, since #crshd t8 was fixed on 2026-12-26."
   }
  ],
  "z04wr": [
@@ -538,7 +552,7 @@
    "id": "t3",
    "state": "lutan",
    "text": "Transfer the repository to cooperjaidee09 and re-add the six Actions secrets before the next CI run, or CI is red",
-   "detail": "MEASURED 2026-12-10: `gh repo view` still reports owner lutanbennett, so this is genuinely outstanding. RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding.",
+   "detail": "MEASURED 2026-12-10: `gh repo view` still reports owner lutanbennett, so this is genuinely outstanding. RE-MEASURED 2026-12-11: gh repo view still answers lutanbennett/Animal_Shelter_App. Genuinely outstanding. || RE-MEASURED 2026-12-31: still lutanbennett, and GitHub has no account named cooperjaidee09.",
    "since": "2026-12-09"
   },
   {
@@ -855,7 +869,7 @@
    "text": "Run apply-migrations --backfill-checksums once on UAT and once on production, so the 519 rows applied before 0518 are checked too",
    "state": "buildable",
    "since": "2026-12-17",
-   "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's."
+   "detail": "THE WAIT IS OVER, MEASURED 2026-12-17: 0518 is applied on BOTH (545 applied on uat and on production), and both --status runs end by printing the backfill command themselves - 519 applied rows on each have no checksum and so cannot be checked. It writes to schema_migrations on production, so it is a stream's run and not the backlog manager's. || RE-MEASURED 2026-12-31: still 519 without a checksum on each, of 670 applied."
   },
   {
    "id": "t5",
@@ -1810,35 +1824,6 @@
    "detail": "DEFERRED BY LUTAN 2026-12-19, AND HE GAVE IT A SHAPE IN THE SAME BREATH: 'I will defer the decision on whether to implement an alert, we could have an optional threshold setting per shelter which when turned in would email at a shelter defined threshold.' PARKED, NOT HIS: nothing here needs his hands, and he has not been asked a question he owes an answer to - he has chosen not to decide yet. IT SITS LAST IN THIS ITEM'S TASKS ON PURPOSE, because an item takes the state of its FIRST open task and a parked task at the top would hide t2, t3 and t4. THE SHAPE, AS HE PUT IT, AND WHY IT ANSWERS THE USUAL OBJECTION TO ALERTS: OPTIONAL, OFF BY DEFAULT, PER SHELTER, and the threshold is set BY THE SHELTER rather than by us. So nobody receives mail they did not ask for, and the figure that triggers it is one the shelter chose and can therefore act on - which is the difference between this and an alert people filter, the fault he has met himself on CI's own red checks. IT IS ALSO CONSISTENT WITH WHAT HE SETTLED FIRST: the shelter is the reader who can act (t1, t4), so the shelter sets the threshold. WHAT EXISTS ALREADY, so the deferred decision is about whether rather than how: the alerts mechanism beside the status tiles (src/lib/status/alerts.ts, alert-tile.tsx), run from the Worker cron on the platform host, and the mail path the release notices already use. A THRESHOLD SETTING IS A SHELTER SETTING, and shelter settings have a home (site_content / the shelter console), so this needs no new kind of thing. DO NOT UNPARK IT BY INFERENCE. A surge seen on the graph is not a request for an alert; he has twice settled that seeing is the mechanism and the conversation happens off the system. It unparks when he says so."
   }
  ],
- "pgiph": [
-  {
-   "id": "t1",
-   "text": "Update the Claude app and iOS on the iPhone, then say whether an artifact opens - DONE 2026-12-19, and it did NOT fix it",
-   "since": "2026-12-19",
-   "detail": "DISCHARGED 2026-12-19: Lutan deleted and reinstalled the Claude app, so it is on the newest build, and iOS is 18.7.12 - the terminal version for that iPhone, which gets no further updates. The artifact still will not open. BOTH BRANCHES OF THIS TASK ARE NOW CLOSED, so the item's own instruction applies: there is nothing further to try from here and it is a report to Anthropic. DOCUMENTATION CHECKED THE SAME DAY, because he asked whether artifacts stopped working on iOS 18: they did not, as far as anything published says. The App Store listing for \"Claude by Anthropic\" and the install article both state the minimum as iOS 18.0 (iPadOS 18.0), so 18.7.12 is a SUPPORTED version and the app is entitled to run. No release note, status incident or support page says artifacts need more than the app does. Worth knowing: the support article that would say most, \"What versions of iOS are supported\" (9266501), now returns 404 - it has been removed, which is not evidence either way. The mobile-artifact bug reports on GitHub are a DIFFERENT symptom (artifacts missing from the mobile Artifacts list, #78792, still open) and occur on iOS 26, iOS 27 and Android, so they are not about the iOS version and not this. WHAT HIS 'IT WORKED PREVIOUSLY' POINTS AT, AND IT IS THE USEFUL PART: the phone did not change, so whatever changed was on Claude's side. The app ships a new build every few days, and reinstalling GETS THE NEWEST BUILD - so the reinstall could not have helped, and would not help on a second attempt. Do not ask him to reinstall again.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t2",
-   "text": "Decide whether this stays on the backlog at all, being outside the system - ANSWERED: it stays",
-   "detail": "ASKED AND ANSWERED THE SAME EVENING, 2026-12-19. His own test from #chpap (\"if it's outside the system then I don't think we should be tracking it here\") applies to this item on both halves: nobody can do it in the app, and the app cannot see whether it was done. He was shown that and asked whether to close it, and said: \"keep it open until i can open an artefact on my phone\". SO THE QUESTION IS SETTLED AND MUST NOT BE PUT TO HIM AGAIN, and no groom is to close this item by citing #chpap. The reason it stays: the backlog page is how he reads the backlog, so while this lasts he cannot read it on his phone at all - an operational cost to him even though it is not our defect. The item now closes on one thing only, an artifact opening on his iPhone.",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t3",
-   "text": "Open the Lanna Care Backlog link in SAFARI on the iPhone - DONE 2026-12-19: SAME MESSAGE, so it is the phone's browser engine, not the Claude app",
-   "since": "2026-12-19",
-   "detail": "ANSWERED 2026-12-19. Lutan opened the artifact link in Safari, outside the Claude app, and got \"This browser isn't supported\" - word for word what the app shows. THAT SETTLES IT, because Safari and the Claude app share one browser engine on iOS: the refusal is the artifact VIEWER's capability check failing against what iOS 18.7's WebKit offers, and it is the same check wherever it runs. SO: no Claude app build can fix this on that handset, and neither can anything in this repository. THE INCONSISTENCY THAT MAKES IT WORTH REPORTING: the app's own stated minimum is iOS 18.0 (App Store listing and the install article), yet artifacts refuse to open on iOS 18.7 - so the artifact viewer demands more than the app it ships inside. That is the report, and it is a clean one. WHAT IS NOW RULED OUT, ALL MEASURED: the page (every artifact fails), the runtime contract (0.2.96 and 0.2.111 both), the page's size (972,671 characters down to 191,975, no change), the app build (deleted and reinstalled, so newest), the iOS version (18.7.12 is the terminal version for that handset and is above the stated minimum), and now the app itself (Safari fails identically).",
-   "done": "2026-12-19"
-  },
-  {
-   "id": "t4",
-   "state": "parked",
-   "text": "PARKED BY LUTAN 2026-12-19 - report it to Anthropic if it ever becomes worth the effort. The evidence is gathered and written below, so sending it is a five-minute job whenever he wants it",
-   "since": "2026-12-19",
-   "detail": "PARKED, IN HIS OWN WORDS, 2026-12-19: \"Let's not keep pushing this one, my pc and my iPad both work, it's just a nuisance and not worth extra effort.\" SO NOBODY IS TO PUSH IT - no further probes, no doc or hosted-page experiment, no phone view of the backlog, and do not ask him to try anything else on that iPhone. He reads the backlog page on the PC and the iPad, where it works. THE DIAGNOSIS IS FINISHED AND NEEDS NO REPEATING: (1) the app's stated minimum is iOS 18.0 and the phone is on 18.7.12, a supported version; (2) the viewer refuses in Safari and Chrome as well as in the app - one engine on iOS, so it is the viewer's gate, not the app build; (3) github.com renders on that same phone perfectly, so the browser is demonstrably capable and the check is over-strict, most likely on the version string; (4) the refusal lands before any page runs, and every artifact fails identically. Also ruled out: the page, its size (972,671 characters to 191,975), the runtime contract (0.2.96 and 0.2.111) and a fresh reinstall of the app. THE EVIDENCE FOR THE REPORT, ALL MEASURED 2026-12-19. (1) The app's stated minimum is iOS 18.0 (App Store listing and the install article) and the phone is on 18.7.12, so it is a supported version. (2) The viewer refuses in SAFARI and in CHROME as well as in the app - one engine on iOS, so that is the viewer's own gate, not the app build. (3) AND THE PHONE'S BROWSER IS DEMONSTRABLY CAPABLE: github.com renders on it perfectly, a heavy modern site, screenshot 2026-12-19. So \"This browser isn't supported\" is an over-strict check - most likely on the browser's version string - and NOT a real incapability. That third point is the one that makes this worth sending: it turns \"artifacts don't work on my old phone\" into \"the viewer refuses a browser that can plainly run it\". (4) The refusal happens before any page runs: the artifact's title bar draws, the body never starts, and every artifact fails identically."
-  }
- ],
  "slgap": [
   {
    "id": "t1",
@@ -2343,50 +2328,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "lngav": [
-  {
-   "id": "t1",
-   "text": "Migration: keep two language lists per shelter, one for the app and one for the website, both starting from the list the shelter has now; let the console set them, and let the login page and public website read them",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t2",
-   "text": "Console: a Languages setting in each shelter's settings with an App column and a Website column, listing every language the system has, English always on in both. Remove the Languages card from the shelter's own Website page",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t3",
-   "text": "Language buttons: the app and login page show the app list, the public website shows the website list. Anyone using a language that is switched off goes back to English",
-   "done": "2026-12-29"
-  },
-  {
-   "id": "t4",
-   "text": "Translation: text shown on the website goes into the website languages, text only staff see into the app languages. Work already translated is kept",
-   "state": "buildable",
-   "since": "2026-12-27"
-  },
-  {
-   "id": "t5",
-   "text": "Set Lanna to English and Thai in both lists on production, and check the Lao button has gone from the app, the login page and the website",
-   "detail": "CHECKED ON PRODUCTION 2026-12-30: both of Lanna's lists hold English and Thai; the login page and the website draw EN and Thai only, and so does the app in Lutan's own screenshot of that morning.",
-   "done": "2026-12-30"
-  }
- ],
- "stpie": [
-  {
-   "id": "t2",
-   "text": "Add the pie chart to each shelter's card: used against allowance, with the figures beside it (such as 1.2 GB of 60 GB, 2%). Amber at 80% and red at 95%, the same as System status. A shelter with no storage connected says \"No storage connected\"; one using its own Google storage shows only the amount used. Done when every shelter's storage can be seen without opening its settings, on a computer and a phone",
-   "done": "2026-12-30",
-   "detail": "The cards are in src/app/platform/ProductAdminPanel.tsx, which already receives the storage rows. The console does not know the limit of a shelter's own Google storage."
-  },
-  {
-   "id": "t1",
-   "text": "See the nightly storage count put itself right the morning after files are loaded in bulk. The first night's count matched Lanna's Drive folder",
-   "state": "event",
-   "since": "2026-12-28",
-   "detail": "LUTAN, 2026-12-27: \"from time to time scripts will be used to load bulk files, is there a way that we can set a weekly task to read the usage off the drive and true it up\". THEN NIGHTLY, his choice the same day: \"A nightly count may be better - gives us closer to real time\". Show the date of the last count, as the Summary tab does. || The one-off count is scripts/backfill-file-sizes.mjs, which only adds files it has not seen; the ledger is drive_file_sizes and the date is shelters.storage_counted_at. scripts/measure-storage.mjs reads sizes straight from Drive, so it can check the result. || BUILT 2026-12-28 (docs/decisions/2026-12-28-nightly-storage-recount.md); run once on dev. WAITING ON the next production release: the night after it, and the morning after a bulk load, compare measure-storage.mjs --env production with list-shelters.mjs --env production, then tick. || 2026-12-30: first nightly run on production, 01:00, 1,974 files, 1,501 added. The comparison with Drive has not been made. || COMPARED 2026-12-30: 1,974 files and 2,328.1 MB in the database; 1,974 files and 2,328 MB read straight from Drive the evening before. t2 no longer waits for this, because the figure it draws is right."
-  }
- ],
  "phfst": [
   {
    "id": "t1",
@@ -2472,7 +2413,7 @@
   },
   {
    "id": "t7",
-   "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night",
+   "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night. Done when the first full link check shows its result on production",
    "state": "buildable",
    "since": "2026-12-31",
    "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi."
@@ -2495,9 +2436,9 @@
   {
    "id": "t2",
    "text": "See the dead Drive link check finish on production for the first time. It now works in small parts, live since 0.63.1. Done when its first full result shows",
-   "state": "event",
    "since": "2026-12-28",
-   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row. || RELEASED 2026-12-30 in 0.63.1 at 10:11; no result a minute later. A full pass takes 90 minutes to about five hours, so read it after that. || 2026-12-30 10:47: no result and no saved place yet, 36 minutes after the release. If there is still neither by the evening, the check is not starting: look at that first. || 2026-12-30 20:36: it is running, but slowly: 200 of 2,040 asked since 14:30, so about three days for a pass until t4 is built."
+   "detail": "READ ON PRODUCTION 2026-12-28: drive_link_checks is empty, and all 881 recorded ticks since 2026-12-18 stood aside. The last one needed 23 requests and had 6; every job in a tick shares 50. The need grows by one for every 100 stored files. Code: src/lib/drive-links/run.ts and runDriveLinks in worker/index.mjs. Remembering its place probably needs a migration. || BUILT 2026-12-30 (claude/stkjb-parts, migration 0666): the check now works in parts and finished on dev. WAITING ON THE RELEASE that applies 0666 and deploys; then read production's drive_link_checks, and tick t2 only when it holds a row. || RELEASED 2026-12-30 in 0.63.1 at 10:11; no result a minute later. A full pass takes 90 minutes to about five hours, so read it after that. || 2026-12-30 10:47: no result and no saved place yet, 36 minutes after the release. If there is still neither by the evening, the check is not starting: look at that first. || 2026-12-30 20:36: it is running, but slowly: 200 of 2,040 asked since 14:30, so about three days for a pass until t4 is built. || FOLDED INTO t7 2026-12-31: the full link check moves to the Pi, so its first full result is seen there. 400 of 2,040 done that morning.",
+   "done": "2026-12-31"
   },
   {
    "id": "t3",
@@ -3395,6 +3336,36 @@
    "state": "buildable",
    "since": "2026-12-28",
    "detail": "Area: CooperJaidee site and console. Done when the page has screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown it in the stream and asked about the UI, with what he agreed built. Never tick this without his view of the UI. What to check is in the item."
+  },
+  {
+   "id": "t126",
+   "text": "Check /medicines-food and /stock-buying",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t127",
+   "text": "Check /medicines-food/food/[id] and /medicines-food/medicine/[id]",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t128",
+   "text": "Check /facility-setup and /admin/medical-settings",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t129",
+   "text": "Check /vet and /vet/[id]",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t130",
+   "text": "Check /platform/status and /adopt/[id]/origin",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "onebx": [
@@ -3557,7 +3528,8 @@
    "id": "t7",
    "text": "Do the same for the chemistry panel, such as kidney and liver",
    "state": "buildable",
-   "since": "2026-12-28"
+   "since": "2026-12-28",
+   "detail": "READ ON PRODUCTION 2026-12-31: 50 CBC tests have values. Five CBC tests have none: three have no report attached (#btchk t3) and two have one (tests fa7d7568 and f0bfdbca), so read those two here as well, once #btchk has confirmed whose they are."
   }
  ],
  "sblog": [
@@ -3604,7 +3576,6 @@
    "text": "Add Polish as a language: the language button, typed text saved as Polish when the writer is using the app in Polish, and number wording that follows Polish rules. Off for every shelter until its console setting turns it on",
    "state": "parked",
    "since": "2026-12-29",
-   "blockedBy": "lngav",
    "detail": "Parked as low priority by Lutan, 2026-12-29."
   },
   {
@@ -3641,7 +3612,7 @@
  "pgown": [
   {
    "id": "t1",
-   "text": "Finish the list: check the remaining pages for things loaded but not shown, and confirm on the live site that pages no longer fetch others in advance",
+   "text": "On the live site, confirm that pages no longer fetch others in advance. The list of pages is finished",
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "The page list is done and the small cases fixed (2026-12-31, docs/decisions/2026-12-31-pgown-rest-of-the-pages.md, which names the larger ones). Left: on the live site, filter the Network tab on _rsc, open Home, Bills and Operations, wait 5 seconds, and see that no other page is fetched."
@@ -3673,6 +3644,18 @@
    "text": "Wording: send each page only the words it needs. The biggest job, so try it on one page first and bring Lutan the figures before doing more",
    "state": "buildable",
    "since": "2026-12-30"
+  },
+  {
+   "id": "t7",
+   "text": "Menu recurring-jobs number: count it without reading up to two years of cover and occurrence rows on every menu page, /home and /my (app/NavPane.tsx, lib/my-tasks/recurring.ts, urgent.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t8",
+   "text": "Admin Home: stop loading the assistant's lists and about 24 setup-fact queries plus a Drive check on every visit (AdminHome.tsx, lib/assistant/data.ts, lib/onboarding/facts.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ],
  "omail": [
@@ -3717,10 +3700,11 @@
   },
   {
    "id": "t2",
-   "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The three already found are being fixed under #cbcch",
+   "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The wrong ones met while filling in the CBC results were corrected on 31 December: check those again too",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "btchk.t1"
+   "blockedBy": "btchk.t1",
+   "detail": "Receipts of the 31 December moves are in .local/ of the main checkout (production-blood-test-moves-… and …-merge-…). Not established: whether the test whose report is dated a year earlier (fa7d7568) was put right; it is still dated 2026-05-05 and has no values."
   },
   {
    "id": "t3",
@@ -3734,6 +3718,54 @@
    "state": "buildable",
    "since": "2026-12-31",
    "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
+  }
+ ],
+ "hsvax": [
+  {
+   "id": "t1",
+   "text": "Let the Health schedule card read vaccination type names for the schedule, with one migration; prove it with a login holding only that card",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "phtst": [
+  {
+   "id": "t1",
+   "text": "Give the harness resident the dev shelter, re-run it to a pass, and check its sibling harnesses for the same missing shelter",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "jyorg": [
+  {
+   "id": "t1",
+   "text": "Show the origin story and approved origin media on the journey page, approved items only, with the same proof as #2989",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "snmis": [
+  {
+   "id": "t1",
+   "text": "Fix the five misses without editing the sentences or their expected places, and report the new score beside the fair before figure",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "xpshr": [
+  {
+   "id": "t1",
+   "text": "Add reports.explorer_share to the explorer route's anyOf and prove it with dev-signin --cards share_explorer_views",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
+ ],
+ "rcdrv": [
+  {
+   "id": "t1",
+   "text": "Read the folder through driveRootFolderId() (or record the file with a reason if the helper cannot serve a service-role loop), and show the check printing clean",
+   "state": "buildable",
+   "since": "2026-12-31"
   }
  ]
 }
