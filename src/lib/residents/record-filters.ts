@@ -56,7 +56,7 @@ async function matching(supabase: Supabase, kind: Kind, value: string): Promise<
       });
       return { found: ids(rows), negate: true };
     }
-    // Not the vaccination_due view: it gives no rows without reference.types (vaccine-due.ts).
+    // Not the vaccination_due view: see vaccine-due.ts.
     const [types, live, doses] = await Promise.all([
       supabase.from("picker_immunization_types").select("id, is_mandatory, interval_months").returns<VaccineType[]>(),
       readAllRows<Row>((from, to) =>
