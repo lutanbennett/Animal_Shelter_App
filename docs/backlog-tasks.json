@@ -305,14 +305,12 @@
   {
    "id": "t8",
    "text": "Blood test form: after the report fails to attach, stop Save from recording a second test when pressed again. Found by #3011; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "done": "2026-12-31"
   },
   {
    "id": "t9",
    "text": "Bills: if moving a bill file in Drive fails partway, do not leave an empty card in the inbox, and do not let a retry make a second one. Found by #3011; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "done": "2026-12-31"
   }
  ],
  "stgor": [

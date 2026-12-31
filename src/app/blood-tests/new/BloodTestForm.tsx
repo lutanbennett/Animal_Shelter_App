@@ -127,7 +127,8 @@ export function BloodTestForm({
 
   function retryStaged(bloodTestId: string) {
     startTransition(async () => {
-      if ((await fileStaged(bloodTestId)) && !valuesFailed && uploads.files.length === 0) move.push(tabHref);
+      const clear = uploads.failures.length === 0 && uploads.heldCount === 0;
+      if ((await fileStaged(bloodTestId)) && !valuesFailed && clear) move.push(tabHref);
     });
   }
 
