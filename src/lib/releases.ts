@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "The Health schedule now shows vaccinations due to anyone who holds its card. Before, it showed only blood tests unless the person could also see the vaccination types list.", cards: ["view_health_schedule"] },
 ];
 
 /** Newest first. */

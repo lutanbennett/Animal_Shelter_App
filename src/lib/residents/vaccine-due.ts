@@ -1,7 +1,7 @@
 /**
- * #onebx t8: the rules of the `vaccination_due` view (0600), worked out here. The view reads `immunization_types` itself,
- * which only `reference.types` opens (0155), so a login holding the vaccination records' card alone gets no rows from it.
- * The list instead reads `picker_immunization_types`, which that card does open. Keep in step with the view.
+ * #onebx t8: the rules of the `vaccination_due` view (0600), worked out here. Until 0677 the view read `immunization_types`,
+ * which only `reference.types` opens (0155), so a login holding the vaccination records' card alone got no rows from it.
+ * Both now read `picker_immunization_types`, which that card does open. Keep in step with the view.
  */
 export type VaccineType = { id: string; is_mandatory: boolean; interval_months: number | null };
 export type Dose = { resident_id: string; immunization_type_id: string; date_administered: string };
