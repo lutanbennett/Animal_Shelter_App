@@ -38,5 +38,7 @@ Shown to him: phone, iPad and PC screenshots. He asked to hear the ideas.
 
 | Point | Raised by | His answer | Added to #pgfix as |
 |---|---|---|---|
-| Raw folder paths as link names; "index.html" means nothing | stream | "yes, group them" | pending his yes on the list |
-| Back link looks different from other pages | stream | "Yes make it consistent" | pending his yes on the list |
+| Raw folder paths as link names; "index.html" means nothing | stream | "yes, group them" | t15 |
+| Back link looks different from other pages | stream | "Yes make it consistent" | t16 |
+| Rows under 44 px on touch screens | stream | "Yes file them" | t17 |
+| About 3.4 s to load | stream | "Yes file them" | t18 |

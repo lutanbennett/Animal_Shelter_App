@@ -42,5 +42,7 @@ Shown to him: phone, iPad and PC screenshots. He asked to hear the ideas.
 
 | Point | Raised by | His answer | Added to #pgfix as |
 |---|---|---|---|
-| "Came in by" does not fit a phone; do we need it? | Lutan (need), stream (fit) | "Yes remove it and programmatically tick the did this come via website flag" | pending his yes on the list |
-| Resident code splits in two on iPad upright | stream | "yes fix the heading" | pending his yes on the list |
+| "Came in by" does not fit a phone; do we need it? | Lutan (need), stream (fit) | "Yes remove it and programmatically tick the did this come via website flag" | t13 (database), t8 |
+| Resident code splits in two on iPad upright | stream | "yes fix the heading" | t14 |
+
+On the full list he said: "Yes file them". Item t8 replaces the two-row wrap agreed in the edit page review.
