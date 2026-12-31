@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "Release notes and the Bills page open with less to load. An older release, or a bill photo you open, now shows Loading for a moment while its details arrive.",
+  { text: "The Health schedule now shows vaccinations due to anyone who holds its card. Before, it showed only blood tests unless the person could also see the vaccination types list.", cards: ["view_health_schedule"] },
 ];
 
 /** Newest first. */
