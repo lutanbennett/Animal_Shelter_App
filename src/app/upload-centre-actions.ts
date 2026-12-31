@@ -13,6 +13,7 @@ import { can } from "@/lib/permissions/can";
 import { allRows } from "@/lib/bills/export";
 import { readUploadWords } from "@/lib/search/upload-words";
 import { todayIso } from "@/lib/format";
+import { visitDate } from "@/lib/clinics/linkable";
 import type { ResidentOption } from "@/components/ResidentPicker";
 import { isDocumentType, offeredTypes, STAGED_TYPES } from "@/lib/uploads/document-types";
 
@@ -197,7 +198,7 @@ export async function listVisitsForReport(residentId: string): Promise<VisitChoi
     .order("appointment_date", { ascending: false })
     .limit(30)
     .returns<{ id: string; appointment_date: string; reason: string | null; clinic_id: string | null }[]>();
-  return (data ?? []).map((v) => ({ id: v.id, date: v.appointment_date.slice(0, 10), clinicId: v.clinic_id, label: `${v.appointment_date}${v.reason ? " · " + v.reason : ""}` }));
+  return (data ?? []).map((v) => ({ id: v.id, date: visitDate(v), clinicId: v.clinic_id, label: `${v.appointment_date}${v.reason ? " · " + v.reason : ""}` }));
 }
 
 /**

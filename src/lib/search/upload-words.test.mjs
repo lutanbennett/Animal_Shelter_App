@@ -35,3 +35,6 @@ test("a bare number is not an amount, two amounts are none", () => {
 test("two dates are not one date", () => {
   assert.equal(read("1/10/26 and 5/10/26").date, undefined);
 });
+test("a date on its own beside the name", () => {
+  assert.equal(read("Chao Guay 28/10/26").date, "2026-10-28");
+});

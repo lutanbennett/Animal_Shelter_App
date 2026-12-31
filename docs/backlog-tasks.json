@@ -264,16 +264,13 @@
   {
    "id": "t5",
    "text": "Use the words typed with the files: fill in the animal, date, clinic and amount without AI, and ask when more than one animal matches",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "src/lib/search/sentence.ts already reads dates, amounts and names without AI (#onebx t3). Try it with the words of the 30 December example: \"It's from Siri Hospital. 28/10/26 Chao Guay 2\"; three animals share that name."
+   "done": "2026-12-31"
   },
   {
    "id": "t6",
    "text": "Remove the Add a file button once the Director has used the new way for two weeks. First check that everyone who files photos or receipts holds the Assistant card",
    "state": "buildable",
    "since": "2026-12-30",
-   "blockedBy": "updct.t5",
    "detail": "Say in the change who used it, for how long and what they filed. Which cards to give people is Lutan's to do in Who does what."
   },
   {

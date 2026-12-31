@@ -20,7 +20,7 @@ type Input = { ownerId: string; category: unknown; dateTaken: unknown; billDate?
 /** #updct t5: what the Add a file form filled for a bill. prefill keeps the words and which values came from them, not from typing. */
 function billValues(input: Input, billDate: BillDateColumns) {
   const out: Record<string, unknown> = {};
-  if (typeof input.billDate === "string" && input.billDate) Object.assign(out, billDate);
+  if (typeof input.billDate === "string" && input.billDate && billDate.bill_date) out.bill_date = billDate.bill_date;
   if (typeof input.amount === "string" && /^\d{1,9}(\.\d{1,2})?$/.test(input.amount)) out.amount = input.amount;
   if (typeof input.supplierId === "string" && UUID.test(input.supplierId)) out.supplier_id = input.supplierId;
   const words = typeof input.words === "string" ? input.words.trim().slice(0, 1000) : "";

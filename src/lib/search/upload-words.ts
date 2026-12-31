@@ -75,7 +75,8 @@ export function readUploadWords(input: string, { today, animals, suppliers }: { 
   if (!text) return { animals: [], suppliers: [] };
   const who = match(text, phrasesFor(animals));
   const where = match(who.rest, phrasesFor(suppliers, supplierForms));
-  const dated = parseSentence(where.rest.replace(/\u0001+/g, " "), { today, named: [], amounts: false, follow: true });
+  // "on" in front: a date on its own would otherwise be taken for an invoice number.
+  const dated = parseSentence(`on ${where.rest.replace(/\u0001+/g, " ")}`, { today, named: [], amounts: false, follow: true });
   const date = dated.sentence && dated.from && dated.from === dated.to ? dated.from : undefined;
 
   const found = new Set<string>();
