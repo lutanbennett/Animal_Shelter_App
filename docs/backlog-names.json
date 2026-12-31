@@ -403,5 +403,6 @@
   "xpshr": "Share card opens the explorer",
   "rcdrv": "Recount reads the Drive helper",
   "askwd": "Reword the assistant's prompt",
-  "fdrnd": "Round up feeding list amounts"
+  "fdrnd": "Round up feeding list amounts",
+  "srvdy": "Explain diet servings are per day"
 }
