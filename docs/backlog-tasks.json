@@ -3620,7 +3620,8 @@
    "id": "t6",
    "text": "Wording: send each page only the words it needs. The biggest job, so try it on one page first and bring Lutan the figures before doing more",
    "state": "buildable",
-   "since": "2026-12-30"
+   "since": "2026-12-30",
+   "detail": "TRIAL DONE 2026-12-31 on /adopt (docs/decisions/2026-12-31-pgown-wording-trial.md): wording file 193 KB to 5 KB in English and 233 KB to 5 KB in Thai, buttons working 1.0 s (English) and 2.3 s (Thai) sooner on a simulated slow phone. YOUR CALL, one word: PUBLIC (recommended: one shared small file for all public website pages, about 9 to 10 KB), STOP (leave only /adopt), or ALL (staff pages too, not recommended)."
   },
   {
    "id": "t7",

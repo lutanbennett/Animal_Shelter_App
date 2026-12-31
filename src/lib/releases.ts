@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "The Adopt page on the public website is lighter: on a slow phone its buttons and form start working a second or two sooner.",
   "Adoption updates are simpler: each shows one label (On website, Waiting for approval or Private), the form is shorter, and anyone who can view residents can now read them.",
   "Easier to use on a phone and iPad: bigger buttons, more room on the resident page, Archive files grouped under headings, and less red on the Bills pages.",
   { text: "Food amounts on the Feeding list and Feed Special Diets are now rounded up to amounts you can measure: whole numbers for a zone's total, one decimal place for a single animal or an enclosure, and grams always whole.", cards: ["view_medical", "medical_records", "record_vet_care"] },
