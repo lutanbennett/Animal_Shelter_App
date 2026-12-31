@@ -3902,9 +3902,10 @@
   },
   {
    "id": "t8",
-   "text": "Adoption update add and edit pages, phone: let the Came in by choices wrap to two rows, the page scrolls sideways (85 px English, 47 px Thai) (375-admin-en-…adoption_updates_b9cf6ed5…edit.png in .local/page-checks/adoption-updates/)",
+   "text": "Adoption update add and edit pages: remove \"Came in by\" from the form. News that really comes through the website or the adopter's sign-in is still marked automatically; staff-typed news is not marked; existing updates keep their label. Also ends the sideways scroll on a phone (375-admin-en-…adoption_updates_new.png in .local/page-checks/newfiles/)",
    "state": "buildable",
-   "since": "2026-12-31"
+   "since": "2026-12-31",
+   "blockedBy": "pgfix.t13"
   },
   {
    "id": "t9",
@@ -3927,6 +3928,42 @@
   {
    "id": "t12",
    "text": "Bills pages: use red only for delete and things that have gone wrong; not reviewed yet, so start by looking at the pages (Lutan found them quite red)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t13",
+   "text": "DATABASE CHANGE. Let an adoption update be saved with no \"came in by\" (today the column is required), so the form can stop asking",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t14",
+   "text": "Adoption update add and edit pages, upright iPad: the resident's code follows the name instead of splitting into its own column (768-admin-en-…adoption_updates_new.png in .local/page-checks/newfiles/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t15",
+   "text": "Archive files page: group files under plain headings such as Medical and show only the file name; label index.html \"Offline copy of the record\" (1024-admin-en-…29a55ac4…archive_files.png in .local/page-checks/newfiles/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t16",
+   "text": "Archive files page: make \"Back to the resident\" match other pages, with an arrow and no underline (1440-admin-en-…archive_files.png in .local/page-checks/newfiles/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t17",
+   "text": "Archive files page, phone and iPad: make each file row 44 px high (375-admin-th-…archive_files.png in .local/page-checks/newfiles/)",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t18",
+   "text": "Archive files page, speed: about 3.4 s on the test site; check file permissions together instead of one file at a time",
    "state": "buildable",
    "since": "2026-12-31"
   }
