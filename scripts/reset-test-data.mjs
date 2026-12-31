@@ -351,6 +351,7 @@ if (DO_DB) {
 }
 
 if (DO_DRIVE) {
+  // The env setting on purpose (#drtre t3): this EMPTIES a folder, and the guards below hold it to the Test bucket only.
   const rootId = env.GOOGLE_DRIVE_ROOT_FOLDER_ID;
   if (!rootId) fail("GOOGLE_DRIVE_ROOT_FOLDER_ID is not set.");
   if (rootId === PROD_BUCKET) fail("the Drive root is PRODUCTION's bucket.");

@@ -19,7 +19,28 @@ export async function shelterDriveAccount({ env, query, shelterId }) {
   const live = await decideCredentials(row.shelter_id ? row : null, row.uses_environment_google);
   const root = decideRootFolder(row.drive_root_folder_id, row.uses_environment_google, env.GOOGLE_DRIVE_ROOT_FOLDER_ID ?? null);
   if (!root) throw new Error("The shelter has no Drive root folder recorded. Nothing was uploaded.");
-  return { clientId: live.clientId, clientSecret: live.clientSecret, refreshToken: live.refreshToken, root, account: live.source === "env" ? "the environment's account" : (row.drive_account_email ?? "the shelter's own account") };
+  return { source: live.source === "env" ? "environment account" : "the shelter's own account", clientId: live.clientId, clientSecret: live.clientSecret, refreshToken: live.refreshToken, root, account: live.source === "env" ? "the environment's account" : (row.drive_account_email ?? "the shelter's own account") };
+}
+
+/** shelterDriveAccount() for a shelter named by its key, as a script's --shelter does (#drtre t3). */
+export async function shelterDriveByKey({ env, query, key }) {
+  const [row] = await query(`select id from public.shelters where key = ${lit(key)}`);
+  if (!row) throw new Error(`No shelter keyed "${key}".`);
+  return { shelterId: row.id, ...(await shelterDriveAccount({ env, query, shelterId: row.id })) };
+}
+
+/** A read-only SQL runner for one environment, over the Management API. */
+export function readOnlyQuery(env, fetchImpl = fetch) {
+  const ref = new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname.split(".")[0];
+  return async (sql) => {
+    const r = await fetchImpl(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: sql, read_only: true }),
+    });
+    if (!r.ok) throw new Error(`Database read failed (HTTP ${r.status}).`);
+    return r.json();
+  };
 }
 
 /** A small Drive client on ONE account: call(path, init, base), folder(parent, name), upload({ parent, name, mime, bytes }), trash(id). */

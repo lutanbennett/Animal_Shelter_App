@@ -29,6 +29,8 @@
 //   --phase copy   makes Test's folders and copies the shared files. Nothing existing changes at all.
 //   (then drive-remap-ids.mjs --env test --map <map> --apply)
 //   --phase move   moves originals. Every id survives a move, so neither database is ever broken.
+// The default --source stays GOOGLE_DRIVE_ROOT_FOLDER_ID on purpose (#drtre t3): it splits the one tree the environments
+// SHARED, which is the environment's, not any shelter's.
 // --ids-file replaces the database read with {"production":{"ids":[...]},"dev":{"ids":[...]}} (used to
 // rehearse on a throwaway tree). Credentials are the app's own (loadEnv, default --env production).
 import fs from "node:fs";
