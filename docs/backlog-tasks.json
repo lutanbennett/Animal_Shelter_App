@@ -592,80 +592,6 @@
    "since": "2026-12-09"
   }
  ],
- "drtre": [
-  {
-   "id": "t1",
-   "done": "2026-12-08",
-   "text": "Convention written and folder names moved into one module (PR #2183)"
-  },
-  {
-   "id": "t2",
-   "text": "Re-read the tree: this item claims Projects holds 18 folders and not one file…",
-   "done": "2026-12-10"
-  },
-  {
-   "id": "t3",
-   "text": "Make the scripts that still read the old Drive copy use each shelter's own folder instead. Leave the setting itself alone: the next deploy would send it to production",
-   "state": "buildable",
-   "since": "2026-12-10",
-   "detail": "STOPPED 2026-12-28 by the planner: GOOGLE_DRIVE_ROOT_FOLDER_ID is a Worker secret (runtime-config.mjs: where both, secret), so changing .env.deploy.production changes where PRODUCTION writes at the next --secrets deploy, which the next release needs. Not a local-only step; needs its own decision. || Fuller wording, moved here 2026-12-29: Point the local .env.deploy.production at the live root (Production (lanna)) so scripts stop reading the frozen source copy"
-  },
-  {
-   "id": "t4",
-   "text": "File bills by the bill's own date, not the upload date - BEFORE the 1,100 bills for 2024-2025 arrive (shipped by #2269 for new bills and #2289 for the re-file script; the 'seven' already filed are #bldat's, and the script finds 0 on production today)",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t5",
-   "text": "Build the agreed tree: Finances, Admin, Website family, Events under Projects, and the resident branches Photos/Medical/Adoption (built in code on 2026-12-11: Finances, Admin/Labels, Website family, Projects/Events, Projects/Community Outreach, Temp. NOT the resident branches, which are decided but a separate change, and NOT the Drive move of existing files)",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t6",
-   "text": "Name files on upload (type in the name) so the folder stops being the only record of what a file is",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t7",
-   "text": "One spelling of X-Ray: the type comes from the data, so fix it at source (stopped at the source, the inline type form, 2026-12-11; duplicates ALREADY in production's procedure_types still need merging at /admin/procedure-types)",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t8",
-   "text": "Platform files out of the shelter tree: production dry run 2026-12-17 found 0 files in its Home screen icons and Product site folders, so nothing to remove (icons re-synced to the platform folder first)",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t9",
-   "text": "Corrected the Buddhist-era dates on R-0003, R-0005, R-0006, R-0008 on production (16 photo dates, run 2026-12-17; a second dry run finds none)",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t10",
-   "text": "Fold the agreed tree into docs/drive-folder-convention.md, whose shape section was written from the wrong root and a wrong Projects reading",
-   "done": "2026-12-11"
-  },
-  {
-   "id": "t11",
-   "text": "Moved the old Drive folders to the new tree on production (Bills, Donations receipts, Labels, Memes, Events into Projects): drive-move-existing.mjs applied 2026-12-17; a second dry run finds nothing left",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t12",
-   "text": "Build the resident branches the walk decided: Photos by year with MMDD in the name, Medical/<year>/<MMDD>, no maintenance status level (src/lib/maintenance/drive-sync.ts)",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t13",
-   "text": "Renamed 382 existing files on production to the agreed names (2026-12-17); 64 with no type or date on record kept their names. check-drive-ids: every app file link resolves, but 578 drive_file_sizes cache entries do not (moves keep ids, so not caused by the move; to be filed)",
-   "done": "2026-12-17"
-  },
-  {
-   "id": "t14",
-   "text": "Merge the duplicate procedure types on production at /admin/procedure-types (the other half of t11). Lutan looked at the page on 2026-12-24: no duplicates, nothing to merge",
-   "done": "2026-12-24"
-  }
- ],
  "s0jgi": [
   {
    "id": "t2",
@@ -2417,26 +2343,6 @@
    "detail": "On hold until Lutan asks for it. TIMING DECIDED BY LUTAN 2026-12-26: 'I want it 3 days before due date', because 'If someone is paying monthly getting it 2 weeks before is too close'. Nothing left to decide."
   }
  ],
- "gotxt": [
-  {
-   "id": "t1",
-   "text": "Teach the text assistant to recognise pages and jobs, in English and Thai, from the menu's own list plus the everyday words people use for each page",
-   "detail": "For example 'invoice' for bills. A new page is picked up from the menu's list automatically by its name; add a check that lists pages with no everyday words. Read src/lib/review/queues.ts first: it already holds queues with an address and the activity each needs. A sentence today's parser understands must win over a page match.",
-   "done": "2026-12-26"
-  },
-  {
-   "id": "t2",
-   "text": "Take the person there: one clear match opens; several show up to three to choose from; none says so and points to the menu",
-   "done": "2026-12-26"
-  },
-  {
-   "id": "t3",
-   "text": "Check it with 40 real sentences in both languages and record how many go to the right place",
-   "state": "buildable",
-   "since": "2026-12-26",
-   "detail": "Keep the sentences, so the AI can be measured on the same ones later."
-  }
- ],
  "lngav": [
   {
    "id": "t1",
@@ -2551,11 +2457,40 @@
    "done": "2026-12-30"
   },
   {
-   "id": "t4",
-   "text": "Give the dead Drive link check its own turn at night, so it covers every link in one night. On 30 December it checked 200 of 2,040 in six hours, because it runs last and the other jobs use up the allowance first",
+   "id": "t5",
+   "text": "Make the loading scripts add to and remove from the storage ledger whenever they add or remove a file, with a check so a new script can't skip it",
    "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "READ ON PRODUCTION 2026-12-30 20:36: the pass started 14:30, asked 200, none dead, 1,840 to go; scheduled_writer_runs last ran drive-links at 18:30, outcome ok. It is the last stage in worker/index.mjs and stands aside when fewer than DRIVE_LINKS_MIN requests are left. The storage recount (#stpie) is the pattern to look at: it runs at night, ahead of the contended stages, which stand aside for that tick and go next."
+   "since": "2026-12-31",
+   "detail": "The app already does this in one place (DriveClient in src/lib/google/drive.ts, calling src/lib/storage/file-sizes.ts). The scripts share upload() and trash() in scripts/lib/shelter-drive.mjs, which write nothing to drive_file_sizes. drive-move-to-shelter-account.mjs and drive-move-to-platform-account.mjs upload with their own code. SEEN ON PRODUCTION: the count of 31 December added exactly two files, both uploaded by script on 30 December. Related: trashing a whole folder (maintenance, projects) forgets only the folder's own id, not the files inside."
+  },
+  {
+   "id": "t6",
+   "text": "Dead links: each night ask Google only what was deleted since last time, mark any link we hold to those files, and take them off the storage ledger. Try it on test first with a deleted file, a file in the bin and a deleted folder. Needs a small migration",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Drive API changes.getStartPageToken, then changes.list with the saved token and includeRemoved, up to 1,000 a page; store newStartPageToken per shelter. Read 2026-12-31: Google documents that the token does not expire. NOT documented: how the bin shows, and whether files inside a deleted folder are listed. Today's check asks one request per hundred ids and runs last in worker/index.mjs, so it did 400 of 2,040 between 14:30 on 30 December and 04:00 on 31 December."
+  },
+  {
+   "id": "t7",
+   "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi."
+  },
+  {
+   "id": "t8",
+   "text": "Find out why the live runs at :15 and :45 have not recorded finishing since 29 December, and fix it. When any job fails, record the real reason",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "READ ON PRODUCTION 2026-12-31: every :15 and :45 heartbeat since the afternoon of 29 December reads 'stages not yet reported'; the :00 and :30 ones finish at about 43 of 50 (a floor). Those are the ticks where translations and label drafts go first. LIKELY, not proven: the run goes over 50, so the finishing write is refused. wrangler tail across one of those ticks would show it. The reason a route answers 500 is only in the Worker log; scheduled_writer_runs holds 'answered 500'."
+  },
+  {
+   "id": "t9",
+   "text": "Prove it on test: Lanna's copy, about 9,300 items, is counted without failing, a deleted file shows as a dead link the next morning, and there are two nights with no alert email",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "stkjb.t7",
+   "detail": "READ ON TEST 2026-12-31: the count of test's Lanna copy failed 14 times from 01:30 to 04:45, after test-shelter-2 was counted fine at 01:15, which is why Lutan got 'working again' at 01:30 and 'not working' at 02:15. Its Google account lists 9,347 items in 10 requests."
   },
   {
    "id": "t2",
@@ -2570,6 +2505,13 @@
    "done": "2026-12-29",
    "since": "2026-12-28",
    "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
+  },
+  {
+   "id": "t10",
+   "text": "Take files deleted in the app off the Pi's copy 60 days after they were deleted. Files deleted directly in Google Drive stay on the Pi for good. Show the list, count and size on System status first, and delete only once Lutan has seen a list and switched deleting on",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it."
   }
  ],
  "pgchk": [
@@ -3765,6 +3707,35 @@
    "text": "Measure All bills, Awaiting a document and Translations with the machine quiet, find where the time goes, and fix it. Done when each opens in about a second or the cause is written down",
    "state": "buildable",
    "since": "2026-12-30"
+  }
+ ],
+ "btchk": [
+  {
+   "id": "t1",
+   "text": "Read all 74 attached files and compare the animal's name, species, sex, age, clinic and date on the report with the record it is attached to. Start from the 53 or so CBC reports already read. Give Lutan a list in three groups: right, wrong and can't tell. Change nothing",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "node scripts/backfill-cbc-values.mjs export --env production is read only and copies the CBC reports to .local/cbc-backfill/production/ in the main checkout; it covers CBC tests that have no values, so the other types need the same."
+  },
+  {
+   "id": "t2",
+   "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The three already found are being fixed under #cbcch",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "btchk.t1"
+  },
+  {
+   "id": "t3",
+   "text": "For the 5 tests with no file, look for the report in Google Drive and in the original emails, and attach it if it is found",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t4",
+   "text": "When a report is loaded, show a warning if the name, species or sex on it does not match the animal chosen, so this cannot happen again",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
   }
  ]
 }

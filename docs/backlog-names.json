@@ -368,7 +368,6 @@
   "pdunt": "Paid-until date for each shelter",
   "rslst": "Residents page is only the list",
   "wlcme": "Welcome video and getting started",
-  "gotxt": "Assistant takes you to pages",
   "undef": "Catch names that do not exist",
   "evpst": "Finished events stay on website",
   "bslow": "Bills list search times out",
@@ -397,5 +396,6 @@
   "thscr": "Thai home page scrolls sideways",
   "rjerl": "Recurring job done early",
   "anhdr": "Simpler header on animal page",
-  "slwpg": "Bills and Translations open slowly"
+  "slwpg": "Bills and Translations open slowly",
+  "btchk": "Check every blood test's animal"
 }

@@ -1,6 +1,9 @@
 // Verifies GOOGLE_OAUTH_* env vars work against Drive, and ensures a root
 // folder exists for GOOGLE_DRIVE_ROOT_FOLDER_ID (creating one if unset).
 //
+// Reads GOOGLE_DRIVE_ROOT_FOLDER_ID on purpose (#drtre t3): it sets up and tests one env file's own account and root,
+// before any shelter has a folder recorded.
+//
 // Mirrors src/lib/google/drive.ts's client setup directly (rather than
 // importing that .ts file) to avoid depending on Node's TS-loading behavior
 // for this one-off script.

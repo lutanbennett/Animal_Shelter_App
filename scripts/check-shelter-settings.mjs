@@ -34,11 +34,13 @@ if (args.includes("--env")) {
   const root = env.GOOGLE_DRIVE_ROOT_FOLDER_ID?.trim();
   const res = await fetch(`https://api.supabase.com/v1/projects/${projectRef(env)}/database/query`, {
     method: "POST", headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ query: "select key, drive_root_folder_id, display_name, short_name from shelters where key = 'lanna'" }),
+    body: JSON.stringify({ query: "select key, drive_root_folder_id, display_name, short_name, exists (select 1 from shelter_drive_credentials c where c.shelter_id = shelters.id and not c.staged) as own_account from shelters where key = 'lanna'" }),
   });
   const rows = await res.json();
   if (!res.ok || !Array.isArray(rows)) { console.error(`read failed (HTTP ${res.status}). VALUES NOT CHECKED.`); readFailed = true; }
   for (const r of readFailed ? [] : rows) {
+    // A shelter on its own account keeps its folder there; the setting names the abandoned copy, so they should differ (#drtre t3).
+    if (r.own_account) { console.log(`${r.key}: has its own Google account, folder ${r.drive_root_folder_id}; not compared with the setting.`); if (!r.drive_root_folder_id) bad.push(`UNPOPULATED  ${r.key}: its own account but no folder recorded`); continue; }
     if (!r.drive_root_folder_id) bad.push(`UNPOPULATED  ${r.key}: empty, so readers use the variable (safe, but run populate-shelter-settings.mjs --apply)`);
     else if (r.drive_root_folder_id !== root) bad.push(`DIFFERS  ${r.key}: stored value is not this environment's GOOGLE_DRIVE_ROOT_FOLDER_ID`);
   }

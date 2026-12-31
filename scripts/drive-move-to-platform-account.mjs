@@ -17,6 +17,9 @@
 // <what the database holds now> -> <platform id>. Without it, a remap after an earlier move matches nothing and
 // silently does nothing. With no earlier move, omit it.
 //
+// The default source stays GOOGLE_DRIVE_ROOT_FOLDER_ID on purpose (#drtre t3): this copies the ENVIRONMENT's originals
+// with its credentials, even where the database already names a later copy (that is what --prior is for).
+//
 // Production needs --backup <a dump made in the last 6 hours> and a sentence typed at the keyboard, exactly as the
 // sibling script does. The source files are never modified, moved or deleted: both earlier copies stay intact, which
 // is what makes this reversible.

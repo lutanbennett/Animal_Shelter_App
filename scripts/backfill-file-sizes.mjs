@@ -2,7 +2,8 @@
 // app started recording sizes. Run by hand, never from a page. Re-runnable: a file that already has a row is left alone.
 // Covers every shelter ticked "Uses CooperJaidee storage" (shelters.uses_platform_storage, 0497). A shelter with a
 // connection of its own was moved onto the platform account, so it is read with BACKUP_GOOGLE_OAUTH_*; one with none is
-// still on the environment's GOOGLE_OAUTH_*.
+// still on the environment's GOOGLE_OAUTH_*. The folder walked is the shelter's own; the environment's folder setting
+// stands in only where the app would use it too (uses_environment_google, decideRootFolder).
 //
 //   node scripts/backfill-file-sizes.mjs --env production            (counts, writes nothing)
 //   node scripts/backfill-file-sizes.mjs --env production --apply
@@ -34,7 +35,7 @@ async function main() {
   if (wrong) throw new Error(wrong);
   console.log(`Environment: ${envName}, project ${projectRef(env)}. ${apply ? "WRITING (--apply)." : "Counting only; nothing will be written."}`);
   const db = createClient(url, need("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
-  const { data: shelters, error } = await db.from("shelters").select("id, key, drive_root_folder_id").eq("uses_platform_storage", true);
+  const { data: shelters, error } = await db.from("shelters").select("id, key, drive_root_folder_id, uses_environment_google").eq("uses_platform_storage", true);
   if (error) throw new Error(`Could not read the shelters: ${error.message}`);
   if (!shelters.length) return console.log("No shelter is ticked as using the platform's storage; nothing to count.");
   for (const shelter of shelters) await count(shelter);
@@ -58,7 +59,7 @@ async function main() {
   const { data: row, error: rowError } = await db.from("shelter_drive_credentials").select("staged").eq("shelter_id", shelter.id).maybeSingle();
   if (rowError) throw new Error(`Could not tell which account holds ${shelter.key}: ${rowError.message}`);
   const moved = row && !row.staged;
-  const root = shelter.drive_root_folder_id?.trim() || (moved ? "" : need("GOOGLE_DRIVE_ROOT_FOLDER_ID"));
+  const root = shelter.drive_root_folder_id?.trim() || (moved || !shelter.uses_environment_google ? "" : need("GOOGLE_DRIVE_ROOT_FOLDER_ID"));
   if (!root) throw new Error(`${shelter.key} has no Drive folder recorded.`);
   const token = await tokenFor(moved ? "BACKUP_GOOGLE_OAUTH" : "GOOGLE_OAUTH");
 
@@ -86,7 +87,7 @@ async function main() {
     } while (pageToken);
   }
   const total = files.reduce((n, f) => n + f.size_bytes, 0);
-  console.log(`${shelter.key}: ${seen.size} folders, ${files.length} files, ${(total / 1024 ** 3).toFixed(3)} GB, ${calls} Drive calls.`);
+  console.log(`${shelter.key} (folder ${root}): ${seen.size} folders, ${files.length} files, ${(total / 1024 ** 3).toFixed(3)} GB, ${calls} Drive calls.`);
   if (!apply) return console.log("Nothing written. Add --apply to record them.");
 
   let added = 0;

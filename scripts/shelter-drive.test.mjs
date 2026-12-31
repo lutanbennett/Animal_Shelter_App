@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { driveOn, shelterDriveAccount } from "./lib/shelter-drive.mjs";
+import { driveOn, shelterDriveAccount, shelterDriveByKey } from "./lib/shelter-drive.mjs";
 
 const env = { GOOGLE_OAUTH_CLIENT_ID: "env-id", GOOGLE_OAUTH_CLIENT_SECRET: "env-secret", GOOGLE_OAUTH_REFRESH_TOKEN: "env-token", GOOGLE_DRIVE_ROOT_FOLDER_ID: "env-root" };
 const row = (r) => async () => [{ id: "s1", drive_root_folder_id: null, uses_environment_google: false, shelter_id: null, ...r }];
@@ -30,4 +30,9 @@ test("uploads on the account it was given", async () => {
 test("neither loader files a resident's document with the environment's account", () => {
   assert.doesNotMatch(readFileSync(new URL("lib/visit-docs-drive.mjs", import.meta.url), "utf8"), /GOOGLE_OAUTH_|GOOGLE_DRIVE_ROOT/);
   assert.match(readFileSync(new URL("upload-blood-work.mjs", import.meta.url), "utf8"), /await driveUpload\(/);
+});
+test("a shelter named by key gets its own stored folder, not the environment's setting (#drtre t3)", async () => {
+  const query = async () => [{ id: "s1", drive_root_folder_id: "own-root", uses_environment_google: true, shelter_id: null }];
+  assert.equal((await shelterDriveByKey({ env, query, key: "lanna" })).root, "own-root");
+  await assert.rejects(shelterDriveByKey({ env, query: async () => [], key: "nosuch" }), /No shelter keyed/);
 });
