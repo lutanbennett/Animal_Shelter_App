@@ -15,7 +15,6 @@ import {
 } from "@/lib/projects/drive-sync";
 import { labelValuesFromForm, withLabelValues, type Labels, readCurrentLabels } from "@/lib/i18n/labels";
 import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
-import { dbErrorText } from "@/lib/db-error-text";
 
 type ProjectOutcome = {
   driveWarning?: string | null;
