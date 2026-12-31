@@ -6,11 +6,10 @@ import { can, entersApp } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { formatDate } from "@/lib/format";
 import { getT } from "@/lib/i18n/get-t";
-import { isNoteForReader, isNoteListed } from "@/lib/release-audience";
 import { loadReleases } from "@/lib/content/releases";
-import { noteText } from "@/lib/release-note";
-import type { ReleaseNote } from "@/lib/releases";
 import { OpenReleaseFromHash } from "./OpenReleaseFromHash";
+import { shownNotes } from "./notes";
+import { Note, ReleaseNotes } from "./ReleaseNotes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -24,9 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
  * UAT is the build on uat.lannacare.org, badged by its own Supabase project (src/lib/app-env.ts).
  */
 const ENV_LABEL = { dev: "Dev", uat: "UAT", production: "Production" } as const;
-
-/** A note as the page shows it: `mine` when it is for the reader's role or for everyone. */
-type ViewNote = { text: string; mine: boolean };
 
 /**
  * The release notes register (src/lib/releases.ts), newest first, for
@@ -59,13 +55,7 @@ export default async function ReleasesPage({ searchParams }: PageProps<"/release
   // The reader's own role name, whatever the shelter calls it; none for a session that does not open the app.
   const roleName = perms && entersApp(perms) ? perms.role.name : null;
     const showAll = view === "all" || !roleName;
-  /** The notes this view lists: the reader's, or all of them under Show everything. */
-  const shown = (notes: ReleaseNote[]): ViewNote[] =>
-    notes
-      .filter((note) => isNoteListed(note, perms))
-      .map((note) => ({ text: noteText(note), mine: isNoteForReader(note, perms) }))
-      .filter((n) => showAll || n.mine);
-  const pending = shown(unreleased);
+  const pending = shownNotes(unreleased, perms, showAll);
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-6 p-6">
@@ -89,7 +79,7 @@ export default async function ReleasesPage({ searchParams }: PageProps<"/release
             </h2>
             <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-foreground">
               {pending.map((note, i) => (
-                <Note key={i} note={note} roleName={roleName} r={r} />
+                <Note key={i} note={note} roleName={roleName} />
               ))}
             </ul>
           </section>
@@ -100,7 +90,7 @@ export default async function ReleasesPage({ searchParams }: PageProps<"/release
           // the newest starts open, being the one people come to read. The
           // id sits on the <details> so OpenReleaseFromHash can open
           // whatever a #v0.2.0 link targets.
-          const notes = shown(release.notes);
+          const notes = shownNotes(release.notes, perms, showAll);
           return (
             <details
               key={release.version}
@@ -139,11 +129,14 @@ export default async function ReleasesPage({ searchParams }: PageProps<"/release
                 </span>
               </summary>
               {notes.length > 0 ? (
-                <ul className="flex list-disc flex-col gap-1 pr-4 pb-4 pl-11 text-sm text-foreground">
-                  {notes.map((note, i) => (
-                    <Note key={i} note={note} roleName={roleName} r={r} />
-                  ))}
-                </ul>
+                // Only the newest, which starts open, is sent with the page (#pgown t5).
+                <ReleaseNotes
+                  key={`${release.version}-${showAll}`}
+                  version={release.version}
+                  showAll={showAll}
+                  roleName={roleName}
+                  initial={index === 0 ? notes : null}
+                />
               ) : (
                 <p className="pr-4 pb-4 pl-11 text-sm text-muted">
                   {r.nothingInRelease(roleName ?? "", release.notes.length)}{" "}
@@ -183,16 +176,5 @@ function FilterBar({ roleName, showAll, r }: { roleName: string; showAll: boolea
         <p className="text-xs text-muted">{r.keptInList}</p>
       )}
     </div>
-  );
-}
-
-/** `roleName` is the reader's role, when the page knows it: a note outside it is greyed and says so. */
-function Note({ note, roleName, r }: { note: ViewNote; roleName: string | null; r: Words }) {
-  if (note.mine || !roleName) return <li>{note.text}</li>;
-  return (
-    <li className="opacity-60">
-      {note.text}{" "}
-      <span className="text-xs font-medium text-muted">{r.notForRole(roleName)}</span>
-    </li>
   );
 }
