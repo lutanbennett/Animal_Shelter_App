@@ -34,4 +34,6 @@ left join lateral (
 where s.current_status not in ('Deceased', 'Adopted')
   and (it.is_mandatory or lr.last_administered is not null);
 
+grant select on public.vaccination_due to authenticated, service_role;
+
 notify pgrst, 'reload schema';
