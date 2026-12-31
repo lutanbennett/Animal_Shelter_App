@@ -605,7 +605,7 @@ const management: Record<string, string> = {
   "management.explorer.views.name": "ຊື່",
   "management.explorer.views.visibleTo": "ໃຜເຫັນ",
   "management.explorer.views.personal": "ສະເພາະຂ້ອຍ",
-  "management.explorer.views.shelter": "ທຸກຄົນໃນສູນ",
+  "management.explorer.views.shelter": "ແບ່ງປັນກັບສູນ",
   "management.explorer.views.save": "ບັນທຶກມຸມມອງນີ້",
   "management.explorer.views.rename": "ປ່ຽນຊື່",
   "management.explorer.views.cancel": "ຍົກເລີກ",

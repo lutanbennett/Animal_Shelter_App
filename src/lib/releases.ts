@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "Add a file now has a box for a few words about the files, and the assistant's paperclip passes on what you typed. The animal, date, clinic and amount are filled in from them without AI, marked as read from your words; it asks which when more than one animal fits, and nothing is saved until you press Save.",
+  { text: "Report explorer: a view shared with the shelter is now listed only for people whose cards let them read what it shows. Your own views are unchanged.", cards: ["share_explorer_views", "view_expenses", "view_residents"] },
   { text: "On Residents and All bills, your next sentence now narrows or changes the list you are looking at, and \"start again\" clears it. No AI is used.", cards: ["view_residents", "bills"] },
   { text: "Photos and videos of where animals were rescued from can now go on the website, on the Where they came from page. Each one waits in Photos to approve, under Origin media, and nothing is public until someone approves it. Ones added earlier are waiting there too.", cards: ["approve_photos", "edit_origins"] },
   { text: "Photos to approve and Settings, Website now load a tab when you first open it, so the page no longer fetches the tabs you have not looked at. What you have typed stays when you switch tabs.", cards: ["approve_photos", "approve_website", "website", "website_photos"] },

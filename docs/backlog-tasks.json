@@ -3698,15 +3698,6 @@
    "detail": "Sanpakwan's date is Lutan's, 2026-12-29, and matches the photo file names (20260803)."
   }
  ],
- "svwrd": [
-  {
-   "id": "t1",
-   "text": "Decide which card lets a login read a shelter's shared saved report views, then make the select policy ask it. Done when a login with no card reads no shared view",
-   "state": "buildable",
-   "since": "2026-12-30",
-   "detail": "Needs a migration. Policy saved_dashboard_views_select in 0618; 0622 carded the other three."
-  }
- ],
  "pgown": [
   {
    "id": "t1",
