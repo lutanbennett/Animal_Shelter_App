@@ -13,6 +13,7 @@ import { placeName } from "@/lib/enclosures/names";
 import { ZoneName } from "@/components/ZoneName";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { RoundIcon, RoundStrip } from "@/components/medication/RoundIcons";
+import { roundUpSmall } from "@/lib/diets/servings";
 import { loadSpecialDiets, type DietResident, type SpecialDiet } from "@/lib/diets/special-list";
 import { roundsFor, suggestRound, type RoundKey } from "@/lib/rounds/suggest";
 import { requirePermission } from "@/lib/permissions/require";
@@ -47,7 +48,6 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
     locale === "th" && r.thaiName?.trim() ? r.thaiName.trim() : r.name;
   const secondName = (r: DietResident) =>
     locale === "th" && r.thaiName?.trim() ? r.name : r.thaiName?.trim() || null;
-  const number = (n: number) => String(Number(n.toFixed(3)));
 
   const dietRow = (diet: SpecialDiet) => {
     const meals = diet.mealsPerDay && diet.mealsPerDay > 0 ? diet.mealsPerDay : null;
@@ -57,11 +57,11 @@ export default async function SpecialDietsPage(props: PageProps<"/medical/diets"
         <ul className="flex flex-col gap-1">
           {diet.ingredients.map((ing) => {
             const perMeal = ing.dailyQuantity != null && meals ? ing.dailyQuantity / meals : ing.dailyQuantity;
-            const amount = perMeal != null ? withUnit(number(perMeal), dietUnitLabel(t, ing.unit)) : d.amountMissing;
-            // A serving is one day's food, so the day's total sits beside the per-meal amount.
+            const amount = perMeal != null ? withUnit(roundUpSmall(perMeal, ing.unit), dietUnitLabel(t, ing.unit)) : d.amountMissing;
+            // The quantity is the whole day's, so the day's total sits beside the per-meal amount.
             const perDay =
               meals && meals > 1 && ing.dailyQuantity != null
-                ? d.perDayTotal(withUnit(number(ing.dailyQuantity), dietUnitLabel(t, ing.unit)))
+                ? d.perDayTotal(withUnit(roundUpSmall(ing.dailyQuantity, ing.unit), dietUnitLabel(t, ing.unit)))
                 : null;
             return (
               <li key={ing.name} className="flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={d.amountPicture(amount)}>

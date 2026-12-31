@@ -1,5 +1,6 @@
 /**
- * Diets are written as ONE serving (0250). A serving is one day's food (Lutan, 2026-10-22), so
+ * Diets are written as ONE serving (0250). A diet's servings by size are the total servings for the whole day, not for each
+ * meal (one serving at each of two meals is 2), so
  * per day = amount per serving x the diet's servings for the dog's size x the dog's portion factor.
  * The same expansion the kitchen batch sheet and the stock forecast use: keep every step exact and
  * round only what is displayed (a zone's batch is summed from unrounded per-dog amounts).
@@ -25,6 +26,29 @@ export function dayAmount(qtyPerServing: number, servings: DietServings, size: s
 /** The day's amount split across the meals; with no meals on record the day is one round. */
 export function perMealAmount(dayQty: number, mealsPerDay: number | null | undefined): number {
   return dayQty / (mealsPerDay && mealsPerDay > 0 ? mealsPerDay : 1);
+}
+
+/** A float sum of exact amounts can land a hair above the true value (0.1 x 70 = 7.000000000000001). */
+const EPSILON = 1e-9;
+
+const roundUp = (value: number, step: number) => String(Math.ceil(value * step - EPSILON) / step);
+
+const isGrams = (unit: string) => unit.trim().toLowerCase() === "g";
+
+/**
+ * For display only, on the feeding lists: what one dog, or one enclosure, is given. Rounded UP to one
+ * decimal place; grams are always whole (#fdrnd, Lutan).
+ */
+export function roundUpSmall(value: number, unit: string): string {
+  return roundUp(value, isGrams(unit) ? 1 : 10);
+}
+
+/**
+ * For display only, a whole zone's batch: rounded up to a whole number. A total under 1 can be only one
+ * or two dogs, so it keeps one decimal like a single dog's.
+ */
+export function roundUpTotal(value: number, unit: string): string {
+  return value < 1 - EPSILON ? roundUpSmall(value, unit) : roundUp(value, 1);
 }
 
 /** For display only: up to three decimals, no trailing zeros ("0.375", "37.5", "2"). */
