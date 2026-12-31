@@ -3801,5 +3801,34 @@
    "state": "buildable",
    "since": "2026-12-30"
   }
+ ],
+ "btchk": [
+  {
+   "id": "t1",
+   "text": "Read all 74 attached files and compare the animal's name, species, sex, age, clinic and date on the report with the record it is attached to. Start from the 53 or so CBC reports already read. Give Lutan a list in three groups: right, wrong and can't tell. Change nothing",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "node scripts/backfill-cbc-values.mjs export --env production is read only and copies the CBC reports to .local/cbc-backfill/production/ in the main checkout; it covers CBC tests that have no values, so the other types need the same."
+  },
+  {
+   "id": "t2",
+   "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The three already found are being fixed under #cbcch",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "btchk.t1"
+  },
+  {
+   "id": "t3",
+   "text": "For the 5 tests with no file, look for the report in Google Drive and in the original emails, and attach it if it is found",
+   "state": "buildable",
+   "since": "2026-12-31"
+  },
+  {
+   "id": "t4",
+   "text": "When a report is loaded, show a warning if the name, species or sex on it does not match the animal chosen, so this cannot happen again",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
+  }
  ]
 }
