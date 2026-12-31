@@ -2843,7 +2843,8 @@ const en = {
         back: "Back to Diets",
         listTitle: "1 serving =",
         servingsTitle: "Servings by size",
-        servingsHint: "A serving is one day's food. How many servings does a dog of each size get in a day? A dog's own portion setting still applies on top.",
+        servingsHint: "Enter the total servings for the whole day, not for each meal. For example, one serving at each of two meals is 2. A dog's own portion setting still applies on top.",
+        perMeal: (size: string, day: string, meal: string) => `${size}: ${day} a day, which is ${meal} at each of 2 meals`,
         servingsSave: "Save servings",
         servingsSaved: "Servings saved.",
         servingsConfirm: "That is a lot of servings for one day. Save it anyway?",
@@ -6147,7 +6148,7 @@ const en = {
         "In hospital, fostered, out in the community, or with no enclosure on record. Counted here so they are not missed.",
       portionTag: (factor: string) => `Portion ${factor}`,
       carryNote:
-        "Amounts are exact sums, shown to up to three decimals. Without signal in the kennels, open this list at the office first and carry it round.",
+        "Amounts are rounded up: a zone's total to a whole number, one dog or enclosure to one decimal place, grams always whole. Without signal in the kennels, open this list at the office first and carry it round.",
     },
     prescriptionExceptions: {
       title: "Prescription exceptions",

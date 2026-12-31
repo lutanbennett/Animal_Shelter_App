@@ -9,7 +9,7 @@ import type { PlaceOrder } from "@/lib/enclosures/order";
  *   qty per serving x the diet's servings for the dog's size x the dog's portion factor / meals per day
  * (diets/servings.ts, 0250). A zone's batch is the SUM of those, unrounded: rounding each dog first would
  * make the batch wrong (Lutan, 2026-10-22: "Fractions are not a problem… a 3/4 egg would never be an issue
- * at those volumes"). Nothing here rounds; the page rounds once, when it prints (formatAmount).
+ * at those volumes"). Nothing here rounds; the page rounds once, when it prints (servings.ts, roundUpTotal / roundUpSmall).
  */
 
 export type FeedingLine = {
