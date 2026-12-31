@@ -3813,5 +3813,22 @@
    "blockedBy": "phtyp.t2",
    "detail": "Once t1 and t2 are live. Pictures reduced by the app's own rule (longest side 2560) and noted as Teresa's photos. Keep them private to the shelter unless Lutan says otherwise: children's faces are clear in many. Done by a chat on production, not by a stream."
   }
+ ],
+ "pjvid": [
+  {
+   "id": "t1",
+   "text": "Let a project folder take videos and play them, the same way a resident's page does. A new video waits for approval like a new picture does",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "Copy src/app/api/residents/[id]/videos/start and finish (and the origins pair) for projects, asking projects.photos as the picture route does; the browser half is src/lib/uploads/resumable-video.ts, the screen is src/app/projects/[id]/PhotoSection.tsx. attachments_approval_stamp() approves any project file that is not a picture, so a video would skip approval unless that changes: a small migration. public_project_photos (0109) leaves out anything that is not a picture, so a video does not reach the website; keep it that way unless Lutan asks. English, Thai, Lao and the manual."
+  },
+  {
+   "id": "t2",
+   "text": "Load the 4 videos from Teresa's folder \"Shelter bloodwork photos\" into the project \"November 2026 on-site blood testing drive\"",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "blockedBy": "pjvid.t1",
+   "detail": "Once t1 is live. One of the four, lv_0_20261112234350.mp4, looks like an edited clip rather than a phone recording. Done by a chat on production, not by a stream."
+  }
  ]
 }
