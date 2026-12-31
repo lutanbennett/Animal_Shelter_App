@@ -13,6 +13,7 @@ import { PublicHeader } from "../adopt/PublicHeader";
 import { PublicFooter } from "../adopt/PublicFooter";
 import { publicAlternates, ogAlternateLocale } from "@/lib/site/alternates";
 import { localizedHref } from "@/lib/public-paths";
+import { dbErrorText } from "@/lib/db-error-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [supabase, { t, locale }, origin] = await Promise.all([createClient(), getT(), getSiteOrigin()]);
@@ -57,7 +58,7 @@ export default async function ShopPage() {
   try {
     links = await loadPublicShopLinks(supabase);
   } catch (e) {
-    error = e instanceof Error ? e.message : String(e);
+    error = await dbErrorText("shop", e);
   }
 
   return (

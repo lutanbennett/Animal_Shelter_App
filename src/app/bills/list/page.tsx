@@ -71,7 +71,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       for (const [k, v] of Object.entries({ ...next, q: follow ? prev : "", words: follow ? fWords : "", undated: follow && fUndated ? "1" : "", why, queue: queueOnly ? "1" : "" })) if (v) asked.set(k, v);
     }
   } catch (e) {
-    askError = e instanceof Error ? e.message : String(e);
+    askError = await dbErrorText("bills.list", e);
   }
   if (asked) redirect(`/bills/list?${asked}`);
 
@@ -106,7 +106,7 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
         bills = ids.flatMap((id) => byId.get(id) ?? []);
       }
     } catch (e) {
-      billsError = e instanceof Error ? e.message : String(e);
+      billsError = await dbErrorText("bills.list", e);
     }
   } else {
     const result = await filteredBills(LIST_COLUMNS, "exact").range(rangeFrom, rangeFrom + SHOWN - 1).returns<ListBill[]>();

@@ -125,7 +125,7 @@ export async function loadBillCards({ supabase, perms, t, locale, region }: Load
         if (list.length > 0) visitPhotos.set(x.id, list);
       }
     } catch (e) {
-      photoError = e instanceof Error ? e.message : String(e);
+      photoError = await dbErrorText("bills.list", e);
     }
   }
   // Pages kept while Drive is disconnected (0586), on every bill drawn, those with pages already included (#nodoc t52). Not asked at all while storage works.

@@ -328,7 +328,7 @@ export async function addShelterFriend(input: {
     const friendId = saved?.[0]?.id;
 
     if (error || !friendId) {
-      let message = error?.code === "23505" ? e.alreadyFriend : (error?.message ?? t.common.failedToSave);
+      let message = error?.code === "23505" ? e.alreadyFriend : ((await dbErrorTextOrNull("management.shelter-friends", error)) ?? t.common.failedToSave);
       if (createdSubject) {
         // Don't leave half a friend behind: take the new contact back out. A supplier has no delete policy (0338: suppliers
         // are archived, never deleted), so one made a moment ago is archived instead.

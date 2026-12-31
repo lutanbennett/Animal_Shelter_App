@@ -7,6 +7,7 @@ import { billsCsv, csvResponse } from "@/lib/bills/export";
 import { expenseBillLines } from "@/lib/bills/expense-lines";
 import { expenseYear } from "@/lib/bills/expense-year";
 import { labelPath } from "@/lib/bills/kind-tree";
+import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * GET: the year on Management → Expenses as a spreadsheet, one row per bill line, with its supplier.
@@ -36,6 +37,6 @@ export async function GET(request: Request) {
     const lines = await expenseBillLines(supabase, { from: `${year}-01-01`, to: `${year}-12-31`, yearLabel: String(year) });
     return csvResponse(billsCsv(lines, { withSupplier: true, withSlip: true, withInvoice: true }), `expenses-${year}.csv`);
   } catch (error) {
-    return new Response(`${t.management.expenses.couldntLoad}: ${(error as Error).message}`, { status: 500 });
+    return new Response(`${t.management.expenses.couldntLoad}: ${await dbErrorText("management.expenses.export", error)}`, { status: 500 });
   }
 }

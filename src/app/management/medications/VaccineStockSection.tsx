@@ -71,6 +71,7 @@ export async function VaccineStockSection({
       (data) => ({ data, error: null as { message: string } | null }),
       (e: unknown) => ({
         data: [] as { immunization_type_id: string }[],
+        // eslint-disable-next-line local/no-raw-error-message -- wrapped as an error object; whoever shows it words it with dbErrorText()
         error: { message: e instanceof Error ? e.message : String(e) },
       }),
     ),

@@ -36,6 +36,7 @@ export async function dbErrorText(where: string, error: unknown): Promise<string
   // Already words for a person (a loader that passes on an earlier result).
   if (typeof error === "string") return error;
   const e = (error ?? {}) as { code?: string; message?: string; details?: string | null };
+  // eslint-disable-next-line local/no-raw-error-message -- our own refusal sentence: isDatabaseSentence() passed it
   if (isDatabaseSentence(e) && !REFUSAL_KEY.test(e.message!)) return e.message!;
   const t = await dictionary();
   // supabase-js errors are plain objects, so anything an Error carries (network, storage) lands in the generic branch.

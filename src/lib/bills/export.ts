@@ -86,6 +86,7 @@ export async function allRowsResult<T>(read: (from: number, to: number) => Promi
   try {
     return { data: await allRows<T>(read), error: null };
   } catch (e) {
+    // eslint-disable-next-line local/no-raw-error-message -- wrapped as an error object; whoever shows it words it with dbErrorText()
     return { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
   }
 }
