@@ -1,6 +1,6 @@
 import Link from "@/components/Link";
 import { ConnectionSince } from "./ConnectionSince";
-import { checkDriveConnection } from "@/lib/google/drive";
+import { checkDriveOnce } from "@/lib/google/drive-check-once";
 import { getShelterDriveStatus } from "@/lib/google/shelter-drive-status";
 import { getHeldSummary } from "@/lib/holding/summary";
 import { getT } from "@/lib/i18n/get-t";
@@ -23,7 +23,7 @@ import { getT } from "@/lib/i18n/get-t";
 export async function DriveStatus({ connectHref, onlyWhenBroken }: { connectHref?: string; onlyWhenBroken?: boolean } = {}) {
   const { t } = await getT();
   const d = t.admin.landing.drive;
-  const [result, own, held] = await Promise.all([checkDriveConnection(), getShelterDriveStatus(), getHeldSummary().catch(() => null)]);
+  const [result, own, held] = await Promise.all([checkDriveOnce(), getShelterDriveStatus(), getHeldSummary().catch(() => null)]);
 
   const account = own?.driveAccountEmail ? <span className="text-muted"> ({own.driveAccountEmail})</span> : null;
   if (result.ok) {

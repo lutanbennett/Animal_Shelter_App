@@ -4,13 +4,12 @@ import { PinnedAndRecent } from "@/app/admin/PinnedAndRecent";
 import { WaitingOnHome } from "@/app/admin/WaitingOnHome";
 import { DriveStatus } from "@/app/admin/DriveStatus";
 import { CalendarStatus } from "@/app/admin/CalendarStatus";
-import { AssistantConversation } from "@/components/assistant/AssistantConversation";
-import { createClient } from "@/lib/supabase/server";
+import { HomeAssistant } from "@/components/assistant/HomeAssistant";
 import { getT } from "@/lib/i18n/get-t";
-import { emptyAssistantContext, loadAssistantContext } from "@/lib/assistant/data";
+import { mayUploadAnything } from "@/lib/uploads/document-types";
 import { can, type Permissions } from "@/lib/permissions/can";
 import { loadSetupFacts } from "@/lib/onboarding/facts";
-import { nextStep, setupSteps } from "@/lib/onboarding/steps";
+import { nextStep, setupSteps, STEP_KEYS, STEPS } from "@/lib/onboarding/steps";
 import { WelcomeVideo } from "@/components/WelcomeVideo";
 import { HUBS } from "@/lib/permissions/routes";
 
@@ -21,10 +20,9 @@ import { HUBS } from "@/lib/permissions/routes";
  */
 export async function AdminHome({ perms }: { perms: Permissions }) {
   const { t } = await getT();
-  const supabase = await createClient();
-  const context = can(perms, "assistant.ask") ? await loadAssistantContext(supabase, perms) : emptyAssistantContext();
   // Getting started (#wlcme t1): worked out on each load from the same steps as Settings → Set up your shelter, stored nowhere.
-  const steps = setupSteps(await loadSetupFacts(), perms);
+  // Only the required steps are shown here, so only those are read; Settings → Set up your shelter reads them all.
+  const steps = setupSteps(await loadSetupFacts(STEP_KEYS.filter((k) => STEPS[k].required)), perms);
   const essential = steps.filter((x) => x.required);
   const doneCount = essential.filter((x) => x.state === "done").length;
   const next = nextStep(steps);
@@ -60,13 +58,8 @@ export async function AdminHome({ perms }: { perms: Permissions }) {
 
       <section aria-label={t.assistant.pageTitle} className="flex max-w-2xl flex-col gap-2">
         <h2 className="font-semibold text-foreground lg:sr-only">{t.assistant.pageTitle}</h2>
-        {context.error ? (
-          <p className="text-sm text-danger">
-            {t.assistant.couldntLoad}: {context.error}
-          </p>
-        ) : null}
-        {context.canAsk ? (
-          <AssistantConversation context={context} showExamples={false} />
+        {can(perms, "assistant.ask") ? (
+          <HomeAssistant canAttach={mayUploadAnything(perms)} />
         ) : (
           <p className="rounded-lg border border-border bg-surface p-4 text-sm text-muted">{t.assistant.notAuthorized}</p>
         )}
