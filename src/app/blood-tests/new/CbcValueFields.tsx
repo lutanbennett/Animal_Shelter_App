@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { RangeMark } from "@/components/RangeMark";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { CBC_ANALYTES, CBC_UNITS, EXTRA_ROW_LIMIT, parseNumber, parseValue, rangeFlag } from "@/lib/medical/cbc";
+import { CBC_UNITS, CHEMISTRY_UNITS, EXTRA_ROW_LIMIT, panelAnalytes, parseNumber, parseValue, rangeFlag, type Panel } from "@/lib/medical/cbc";
 
 const boxClass =
   "w-full min-w-0 rounded border border-border bg-surface px-2 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
@@ -81,22 +81,22 @@ function ValueLine({ prefix, label, named }: { prefix: string; label: string; na
   );
 }
 
-/** The CBC boxes (#cbcch t3). Plain named inputs, so whatever fills the form fills the same fields. */
-export function CbcValueFields() {
+/** The CBC or chemistry boxes (#cbcch t3, t7). Plain named inputs, so whatever fills the form fills the same fields. */
+export function CbcValueFields({ panel }: { panel: Panel }) {
   const { t } = useI18n();
   const [extras, setExtras] = useState(0);
   const c = t.bloodTests.cbc;
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-sm font-medium text-muted">{c.heading}</legend>
+      <legend className="text-sm font-medium text-muted">{panel === "cbc" ? c.heading : c.chemistryHeading}</legend>
       <p className="text-xs text-muted">{c.hint}</p>
       <datalist id="cbc-units">
-        {CBC_UNITS.map((u) => (
+        {(panel === "cbc" ? CBC_UNITS : CHEMISTRY_UNITS).map((u) => (
           <option key={u} value={u} />
         ))}
       </datalist>
-      {CBC_ANALYTES.map((a) => (
+      {panelAnalytes(panel).map((a) => (
         <ValueLine key={a} prefix={`cbc.${a}`} label={c.analytes[a]} />
       ))}
       {Array.from({ length: extras }, (_, i) => (

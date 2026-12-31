@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { checkBloodTest } from "@/lib/medical/blood-test-form";
-import { isCbcType, readCbcRows } from "@/lib/medical/cbc";
+import { panelOf, readCbcRows } from "@/lib/medical/cbc";
 
 // PI FAILOVER (D): the one write on this page goes through runWriteAction()
 // (docs/decisions/2026-11-01-write-paths-tail-a.md). A second write added here goes through it too.
@@ -46,8 +46,9 @@ export async function createBloodTest(
     .eq("id", checked.bloodTestTypeId)
     .limit(1)
     .returns<{ name: string }[]>();
-  const values = isCbcType(type?.[0]?.name ?? "")
-    ? readCbcRows((name) => formData.get(name))
+  const panel = panelOf(type?.[0]?.name ?? "");
+  const values = panel
+    ? readCbcRows((name) => formData.get(name), panel)
     : ({ ok: true, rows: [] } as const);
   if (!values.ok) return { ok: false, error: t.bloodTests.cbc.errors[values.key](values.line) };
 

@@ -7,6 +7,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import Link from "@/components/Link";
 import { createBloodTest } from "./actions";
 import { CbcValueFields } from "./CbcValueFields";
+import type { Panel } from "@/lib/medical/cbc";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useWriteCall } from "@/lib/use-write-form";
 import {
@@ -21,7 +22,7 @@ import { formatDate, todayIso } from "@/lib/format";
 import { visitDate } from "@/lib/clinics/linkable";
 import { DateInput } from "@/components/DateInput";
 
-export type BloodTestTypeOption = { id: string; name: string; isCbc: boolean };
+export type BloodTestTypeOption = { id: string; name: string; isCbc: boolean; panel: Panel | null };
 export type ClinicVisitOption = {
   id: string;
   appointment_date: string;
@@ -70,7 +71,7 @@ export function BloodTestForm({
   const move = useMoveAfterSave();
   const [pending, startTransition] = useTransition();
   const [typeId, setTypeId] = useState(() => defaultTypeId(bloodTestTypes));
-  const isCbc = bloodTestTypes.find((type) => type.id === typeId)?.isCbc ?? false;
+  const panel = bloodTestTypes.find((type) => type.id === typeId)?.panel ?? null;
   const [valuesFailed, setValuesFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = useWriteCall();
@@ -226,7 +227,7 @@ export function BloodTestForm({
         </div>
       </div>
 
-      {isCbc && <CbcValueFields />}
+      {panel && <CbcValueFields key={panel} panel={panel} />}
 
       <div className="flex flex-col gap-1">
         <label htmlFor="results" className="text-sm font-medium text-muted">
