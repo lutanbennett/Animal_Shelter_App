@@ -7,7 +7,8 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 test("Home turns the examples off", () => {
-  assert.match(read("../../app/home/AdminHome.tsx"), /<AssistantConversation context=\{context\} showExamples=\{false\} \/>/);
+  assert.match(read("../../app/home/AdminHome.tsx"), /<HomeAssistant /);
+  assert.match(read("./HomeAssistant.tsx"), /<AssistantConversation [^>]*showExamples=\{false\} \/>/);
 });
 
 test("the suggestions are offered only when showExamples, which defaults to on", () => {
