@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Add a file now lists clinic visits with readable dates, and says clearly when a bill or photo was not saved.",
   { text: "Admin's Home page opens with less to load. The assistant box fetches what it needs when you first tap into it, so the first reply may take a moment longer.", admin: true },
   "Release notes and the Bills page open with less to load. An older release, or a bill photo you open, now shows Loading for a moment while its details arrive.",
   { text: "Logging a Blood Chemistry Panel now has a box for each value, such as kidney and liver results, with its unit and normal range. They are marked, listed and charted on the resident's Blood Tests page the same way as CBC values.", cards: ["medical_records", "record_vet_care", "medical_triage"] },

@@ -14,6 +14,7 @@ import { todayIso } from "@/lib/format";
 import { DateInput } from "@/components/DateInput";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 import { statusLabel } from "@/lib/i18n/enum-labels";
+import { notFiledKey } from "@/lib/uploads/add-file-words";
 import { canHold } from "@/lib/uploads/resident-path";
 
 type Outcome = { file: File; ok: boolean; held?: boolean; error?: string; uploadId: string; message: string; href: string | null };
@@ -198,7 +199,9 @@ export function AddFileForm({
       ),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) return fail(f, `${u.stagedNotFiled} ${json.error ?? ""}`.trim());
+    if (!res.ok) {
+      return fail(f, `${u[notFiledKey(chosen, isBill)]} ${json.error ?? ""}`.trim());
+    }
     return { file: f, ok: true, uploadId: reg.uploadId, message: "", href: isBill ? "/bills" : null };
   }
 
