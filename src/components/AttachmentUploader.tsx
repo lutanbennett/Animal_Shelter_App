@@ -106,6 +106,8 @@ export function AttachmentUploader({
   onHeld,
   holds = false,
   shrink = false,
+  uploadVideo,
+  onVideoDone,
 }: {
   /** These are ordinary photos, so a large one is shrunk first. Defaults to false: a bill or medical paperwork must never be. */
   shrink?: boolean;
@@ -118,6 +120,10 @@ export function AttachmentUploader({
   holds?: boolean;
   /** Called when a file was held rather than filed, so the page can show the waiting count. */
   onHeld?: () => void;
+  /** When given, videos are taken too and sent by this (straight to Drive, lib/uploads/resumable-video.ts), not to uploadUrl. */
+  uploadVideo?: (file: File, onProgress: (percent: number) => void) => Promise<{ error?: string }>;
+  /** Called after a video is saved (there is no UploadedAttachment for one). */
+  onVideoDone?: () => void;
 }) {
   const storage0 = usePhotoStorage();
   const storage = { ...storage0, usable: storage0.usable || (holds && storage0.holding) };
@@ -141,10 +147,13 @@ export function AttachmentUploader({
           const item = items[index];
           index += 1;
           updateItem(item.key, { status: "uploading" });
-          const file = shrink ? await shrinkPhoto(item.file) : item.file;
-          const result = await uploadAttachmentFile(t, uploadUrl, file, (progress) =>
-            updateItem(item.key, { progress }),
-          );
+          const onProgress = (progress: number) => updateItem(item.key, { progress });
+          let result: Awaited<ReturnType<typeof uploadAttachmentFile>>;
+          if (uploadVideo && item.file.type.startsWith("video/")) {
+            result = await uploadVideo(item.file, onProgress);
+          } else {
+            result = await uploadAttachmentFile(t, uploadUrl, shrink ? await shrinkPhoto(item.file) : item.file, onProgress);
+          }
           if (result.error) {
             updateItem(item.key, { status: "error", error: result.error });
           } else if (result.held) {
@@ -153,6 +162,7 @@ export function AttachmentUploader({
           } else {
             updateItem(item.key, { status: "done", progress: 100 });
             if (result.attachment) onUploaded?.(result.attachment);
+            else if (uploadVideo && item.file.type.startsWith("video/")) onVideoDone?.();
           }
         }
       }
@@ -161,14 +171,14 @@ export function AttachmentUploader({
         Array.from({ length: Math.min(CONCURRENCY, items.length) }, worker),
       );
     },
-    [uploadUrl, onUploaded, onHeld, shrink, t, updateItem],
+    [uploadUrl, uploadVideo, onVideoDone, onUploaded, onHeld, shrink, t, updateItem],
   );
 
   const addFiles = useCallback(
     (fileList: FileList | null) => {
       if (!fileList || fileList.length === 0) return;
       const files = Array.from(fileList).filter(
-        (f) => f.type.startsWith("image/") || f.type === "application/pdf",
+        (f) => f.type.startsWith("image/") || f.type === "application/pdf" || (!!uploadVideo && f.type.startsWith("video/")),
       );
       const items: QueueItem[] = files.map((file) => ({
         key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
@@ -180,7 +190,7 @@ export function AttachmentUploader({
       setQueue((prev) => [...prev, ...items]);
       runQueue(items);
     },
-    [runQueue],
+    [runQueue, uploadVideo],
   );
 
   function retry(item: QueueItem) {
@@ -219,7 +229,7 @@ export function AttachmentUploader({
         <input disabled={!storage.usable}
           ref={inputRef}
           type="file"
-          accept="image/*,application/pdf"
+          accept={uploadVideo ? "image/*,application/pdf,video/mp4,video/quicktime" : "image/*,application/pdf"}
           multiple
           hidden
           onChange={(e) => {

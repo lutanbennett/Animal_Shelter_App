@@ -327,6 +327,7 @@ export async function setProjectCoverPhoto(
         .eq("id", attachmentId)
         .eq("owner_type", "project")
         .eq("owner_id", folderId)
+        .neq("media_kind", "video")
         .limit(1)
         .returns<{ id: string }[]>();
       if (!photo?.[0]) return refuse(t.projects.errors.photoNotFound);
