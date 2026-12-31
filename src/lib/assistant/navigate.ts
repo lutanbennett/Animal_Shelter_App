@@ -34,7 +34,7 @@ export type NavResult =
   | { kind: "choose"; options: NavOption[] }
   | { kind: "none" };
 
-const ADD_CUES = ["add", "new", "create", "enter", "log", "register", "เพิ่ม", "สร้าง", "ใหม่", "ลงทะเบียน"];
+const ADD_CUES = ["add", "new", "create", "enter", "log", "register", "arrived", "มาส่ง", "เพิ่ม", "สร้าง", "ใหม่", "ลงทะเบียน"];
 /** Words that carry no page. */
 const STOP = new Set([
   "the", "a", "an", "to", "me", "my", "i", "want", "go", "show", "open", "see", "view", "look", "at", "take", "please",
