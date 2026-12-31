@@ -52,6 +52,18 @@ export async function reportStage(env, job, line, stages, fetchImpl = fetch) {
   if (summary) await reportWriterRun(env, job, summary, fetchImpl);
 }
 
+// The staged-upload sweep's line: a fault in its answer (the folder is gone) is said in words on the System status tile,
+// not only as a status number (#stgor).
+export function stagedSweepLine(status, text) {
+  try {
+    const fault = JSON.parse(text)?.fault;
+    if (fault) return `staged-orphan-sweep: failed, ${fault}`;
+  } catch {
+    // Not JSON: the status is all there is to judge.
+  }
+  return `staged-orphan-sweep: ${status}`;
+}
+
 // One shelter's answer from /api/holding/drain: returns why it failed, or null when it did not. A non-2xx answer, or a pass that
 // reports failed > 0, is a failure; "skipped" (Drive not connected) is not a filing failure and the files stay held (#hdfls).
 export function judgeShelterDrain(status, text) {

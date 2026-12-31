@@ -414,6 +414,11 @@
     {
       "id": "src/lib/uploads/staged-sweep.ts#runStagedSweep",
       "classification": "cross-shelter",
+      "reason": "Only when the staging folder is missing: asks whether any document_uploads row exists at all, to tell a lost folder from one never made. Returns one boolean, no row data."
+    },
+    {
+      "id": "src/lib/uploads/staged-sweep.ts#runStagedSweep#2",
+      "classification": "cross-shelter",
       "reason": "Housekeeping sweep: reads every document_uploads.drive_file_id (a superset only ever keeps more files) and acts on the environment Drive, by age; run by the bearer-keyed cron route."
     },
     {

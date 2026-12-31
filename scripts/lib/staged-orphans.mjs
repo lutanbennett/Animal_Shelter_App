@@ -1,9 +1,27 @@
-// Pure rules for the staged-upload report (#stgor). No I/O, so they are testable and cannot touch Drive.
+// Pure rules for the staged-upload report (#stgor). No I/O, so they are testable and cannot touch Drive on their own.
 //
 // An ORPHAN is a file in Uploads/<yyyy-mm> that NO document_uploads row points at: somebody uploaded it and never picked a
 // type. It is NOT a document_uploads row with a null record (record_id is null, discarded_at is null): that row is a person
 // mid-way through filing, it is the app's to finish or discard, and this report never lists it.
+import { UPLOADS_PATH } from "../../src/lib/google/drive-folders.ts";
+
 export const MIN_AGE_DAYS = 30;
+const FOLDER = "application/vnd.google-apps.folder";
+export const STAGED_FOLDER_NAME = UPLOADS_PATH.join("/");
+
+/** The folder uploads are staged in (UPLOADS_PATH, the one the upload writes), found and never created; null when absent.
+ *  @param {(q:string)=>Promise<{id?:string}[]>} list  runs one Drive query
+ *  @param {string} rootId
+ *  @returns {Promise<string|null>} */
+export async function findStagedFolder(list, rootId) {
+  let id = rootId;
+  for (const name of UPLOADS_PATH) {
+    const [hit] = await list(`'${id}' in parents and name = '${name}' and mimeType = '${FOLDER}' and trashed = false`);
+    if (!hit?.id) return null;
+    id = hit.id;
+  }
+  return id;
+}
 
 /** @param {{id:string,name?:string,createdTime?:string,folder?:string}[]} files  what Drive lists under Uploads/
  *  @param {Iterable<string>} referenced  every document_uploads.drive_file_id (discarded rows included: a row means a person knew of it)
