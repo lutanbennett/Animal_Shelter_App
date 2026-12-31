@@ -3785,7 +3785,7 @@
   {
    "id": "t1",
    "text": "Let a project folder take videos and play them, the same way a resident's page does. A new video waits for approval like a new picture does",
-   "state": "buildable",
+   "done": "2026-12-31",
    "since": "2026-12-31",
    "detail": "Copy src/app/api/residents/[id]/videos/start and finish (and the origins pair) for projects, asking projects.photos as the picture route does; the browser half is src/lib/uploads/resumable-video.ts, the screen is src/app/projects/[id]/PhotoSection.tsx. attachments_approval_stamp() approves any project file that is not a picture, so a video would skip approval unless that changes: a small migration. public_project_photos (0109) leaves out anything that is not a picture, so a video does not reach the website; keep it that way unless Lutan asks. English, Thai, Lao and the manual."
   },
@@ -3794,7 +3794,6 @@
    "text": "Create the project \"November 2026 on-site blood testing drive\" and load all of Teresa's folder \"Blood Work, Shelter bloodwork photos\" into it: 60 pictures and 4 videos",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "pjvid.t1",
    "detail": "Once t1 is live. Under Shelter Projects, dated 12 November 2026, private to the shelter; he agreed the name and 2026. Pictures reduced by the app's own rule (longest side 2560). One video, lv_0_20261112234350.mp4, looks like an edited clip. Done by a chat on production, not by a stream."
   }
  ],
