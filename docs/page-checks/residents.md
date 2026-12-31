@@ -126,5 +126,13 @@ page twice. Read that as the database that evening, not the page.
 1. iPad upright, resident page: give the tiles one column per group, or the two groups one under the other, so words stop breaking.
 2. Phone: make Share and the Overview / Medical tabs 44 px.
 
-## What Lutan said about the UI
-Waiting: not yet asked and answered.
+## What Lutan said about the UI (2026-12-31)
+Shown to him: phone, upright iPad and PC pictures of both pages. Asked first what he would change: "They look ok".
+
+| Point | Raised by | His answer | Added to #pgfix as |
+|---|---|---|---|
+| Upright iPad, resident page: General Information above Medical, full width | Claude | "Yes, add it" | t1 |
+| Phone: Share and Overview / Medical 44 px (Share on iPads too) | Claude | "Yes, add that too" | t2 |
+| iPads, every page: account menu 44 px (sizing fix, first put to him in the full list) | Claude | "Yes, file all three" | t3 |
+
+No speed changes.
