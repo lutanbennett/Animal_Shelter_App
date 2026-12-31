@@ -3817,5 +3817,13 @@
    "state": "buildable",
    "since": "2026-12-31"
   }
+ ],
+ "rcdrv": [
+  {
+   "id": "t1",
+   "text": "Read the folder through driveRootFolderId() (or record the file with a reason if the helper cannot serve a service-role loop), and show the check printing clean",
+   "state": "buildable",
+   "since": "2026-12-31"
+  }
  ]
 }
