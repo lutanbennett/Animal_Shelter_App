@@ -8020,6 +8020,17 @@ const en = {
     resultsHint: "Optional — you can leave this blank and just attach the scan.",
     saving: "Saving...",
     saveButton: "Save blood test",
+    reportCheck: {
+      heading: "Check it is the right animal",
+      hint: "Optional. Type what the lab report says; you are warned if it does not match this animal. These three are not saved.",
+      name: "Name on the report",
+      species: "Species on the report",
+      sex: "Sex on the report",
+      notPrinted: "Not printed",
+      warning: "This report may be for a different animal.",
+      differs: (what: string, report: string, record: string) => `${what}: the report says "${report}", this animal is "${record}".`,
+      confirm: "I have checked: the report is for this animal.",
+    },
     savedHeading: (residentName: string, date: string) =>
       `Blood test saved for ${residentName} (${date}).`,
     files: "Files",
