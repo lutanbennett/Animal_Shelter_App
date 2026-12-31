@@ -4,21 +4,21 @@
 
 /** The 15 shown first, in order (agreed 2026-12-28), each with the names labs print for it. */
 export const STANDARD_ANALYTES: ReadonlyArray<readonly [key: string, printed: readonly string[]]> = [
-  ["wbc", ["wbc", "white blood cell", "white blood cells", "white cell", "white cells", "total wbc", "leukocytes"]],
-  ["neutrophils", ["neutrophils", "neutrophil", "neu", "neut", "segmented neutrophils", "segmented neutrophil", "seg neutrophil", "seg", "segs"]],
-  ["band_neutrophils", ["band neutrophils", "band neutrophil", "bands", "band"]],
+  ["wbc", ["wbc", "white blood cell", "white blood cells", "wbcs", "white cell", "white cells", "total wbc", "leukocytes"]],
+  ["neutrophils", ["neutrophils", "neutrophil", "neu", "neut", "segmented neutrophils", "segmented neutrophil", "seg neutrophil", "seg", "segs", "neu seg"]],
+  ["band_neutrophils", ["band neutrophils", "band neutrophil", "bands", "band", "neu band"]],
   ["lymphocytes", ["lymphocytes", "lymphocyte", "lymph", "lym"]],
   ["monocytes", ["monocytes", "monocyte", "mono", "mon"]],
   ["eosinophils", ["eosinophils", "eosinophil", "eos", "eo"]],
   ["basophils", ["basophils", "basophil", "baso", "bas"]],
-  ["rbc", ["rbc", "red blood cell", "red blood cells", "red cell", "red cells", "total rbc", "erythrocytes"]],
+  ["rbc", ["rbc", "red blood cell", "red blood cells", "rbcs", "red cell", "red cells", "total rbc", "erythrocytes"]],
   ["haemoglobin", ["haemoglobin", "hemoglobin", "hb", "hgb"]],
   ["haematocrit", ["haematocrit", "hematocrit", "hct", "pcv", "packed cell volume"]],
   ["mcv", ["mcv"]],
   ["mch", ["mch"]],
   ["mchc", ["mchc"]],
   ["rdw", ["rdw", "rdw cv"]],
-  ["platelets", ["platelets", "platelet", "plt", "thrombocytes"]],
+  ["platelets", ["platelets", "platelet", "plt", "platelets manual", "thrombocytes"]],
 ];
 
 const BY_NAME = new Map(STANDARD_ANALYTES.flatMap(([key, names]) => names.map((n) => [n, key] as const)));

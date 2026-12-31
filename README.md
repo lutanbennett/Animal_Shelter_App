@@ -1095,6 +1095,8 @@ runs the released code.
   on the Desktop first; see
   `docs/decisions/2026-10-09-resident-corrections-script.md` and
   `docs/decisions/2026-10-20-correct-resident-enclosure-moves.md`),
+  `backfill-cbc-values.mjs` (fills the blood test value table for CBC tests recorded before it existed:
+  `export`, `sample`, then `load`, a dry run unless `--apply`; see `docs/decisions/2026-12-31-cbc-values-backfill.md`),
   `upload-blood-work.mjs` (the `/upload-blood-work` skill's writer: loads lab
   reports from the Blood Work inbox on Drive (its `stage` command copies them
   to the gitignored `.local/blood-work-inbox/`, which is all the session reads)
