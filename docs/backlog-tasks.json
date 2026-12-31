@@ -2599,6 +2599,13 @@
    "done": "2026-12-29",
    "since": "2026-12-28",
    "detail": "summariseStage returns null for 'stood aside', so nothing is recorded. src/lib/status/scheduled-jobs.ts lists the jobs the page watches; a job with no row at all must also warn."
+  },
+  {
+   "id": "t10",
+   "text": "Take files deleted in the app off the Pi's copy 60 days after they were deleted. Files deleted directly in Google Drive stay on the Pi for good. Show the list, count and size on System status first, and delete only once Lutan has seen a list and switched deleting on",
+   "state": "buildable",
+   "since": "2026-12-31",
+   "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it."
   }
  ],
  "pgchk": [
