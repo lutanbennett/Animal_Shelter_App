@@ -48,7 +48,7 @@ begin
   exception when restrict_violation then ok := true; end;
   if not ok then raise exception 'a visit after the death was accepted'; end if;
   ok := false;
-  begin insert into procedures (resident_id, procedure_type, date, shelter_id) values (res, 'hx', (died + interval '1 day')::date, sh);
+  begin insert into procedures (resident_id, procedure_type_id, date, shelter_id) select res, id, (died + interval '1 day')::date, sh from procedure_types where shelter_id = sh limit 1;
   exception when restrict_violation then ok := true; end;
   if not ok then raise exception 'a procedure after the death was accepted'; end if;
   -- a blood test's file: adding allowed (0577), changing and removing refused
