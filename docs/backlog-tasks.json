@@ -4076,6 +4076,42 @@
    "since": "2027-01-01",
    "blockedBy": "strdg.t1",
    "detail": "Production write, done from the Backlog chat once he gives the name. Two of the pictures are from November 2026, at home, so they may suit Shelter rather than Medical. Which files they are is in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md in the main checkout."
+  },
+  {
+   "id": "t3",
+   "text": "Ask the Director whether the brown dog of 22 May 2026 is Hua Kha, and who the tan dog of 20 June 2026 is",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Sheet 3, row 9: two pictures of the brown dog and three of the tan one, both at the vet. They are in the main LINE folder."
+  },
+  {
+   "id": "t4",
+   "text": "Ask the Director which of the two dogs at the eye clinic is Dok Mai and which is Sofa",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Sheet 3, row 10: nine pictures of 8 July 2026, a black and white dog and a tan dog. Sofa is not in the system. The eye pictures of 27 January 2026, set aside as not known, look like the same two dogs."
+  },
+  {
+   "id": "t5",
+   "text": "Ask the Director which Daeng went to Family Pet on 9 January 2026",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Sheet 2, row 8: four pictures, and there are X-rays of the same visit. The answer also settles the 2,910 baht Family Pet bill (number P6900019) held under #nobil."
+  },
+  {
+   "id": "t6",
+   "text": "Ask the Director to name the dogs on the moving day sheet, and whether the new 14th Left Zone enclosure needs adding to the system",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Ten or eleven dogs, 19 October 2026. The sheet is on Lutan's Desktop, \"Which dogs are these - moving day 19 Oct 2026\", with room for each name and enclosure. The system has Left Zone 1 to 13; job M-0001 says the work made a 14th. Any missing enclosure moves can be entered from the answers."
+  },
+  {
+   "id": "t7",
+   "text": "As each answer comes, save those pictures to the named animals, and the bill, X-rays and moves that go with them",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "strdg.t3",
+   "detail": "Production writes, done from the Backlog chat, one answer at a time. The sheets are .local/vet-photos-batch-2 and -3 in the main checkout; the file lists are in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md. They stay out of the repository."
   }
  ]
 }
