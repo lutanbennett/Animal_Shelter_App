@@ -4124,10 +4124,10 @@
  "spfav": [
   {
    "id": "t1",
-   "text": "Add a favourite mark to each supplier, shared by the whole shelter",
+   "text": "Database: a favourite mark on each supplier, shared by the whole shelter, and deleting a supplier that has nothing linked to it",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "One migration, on its own: a yes/no column on suppliers is enough. Changing it asks the same card activity as editing a supplier. It only decides what is listed first, never who can see a supplier or save a bill."
+   "detail": "One migration, on its own. A yes/no column on suppliers is enough. Only suppliers.directory at edit (the Suppliers card) or Admin may change it: suppliers_update_perm also lets clinics.list (the Contacts card) edit vet suppliers, so the favourite needs its own check. It only decides what is listed first, never who can see a supplier or save a bill. Delete: same card, and the database refuses when anything points at the supplier (bills, deliveries, visits, accounts, branches in use, stock, remembered names and the rest: read the live foreign keys, do not rely on this list). There is no delete policy on suppliers today."
   },
   {
    "id": "t2",
@@ -4143,7 +4143,15 @@
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "spfav.t1",
-   "detail": "The star can be pressed only by someone whose cards let them edit suppliers; everybody else just sees the favourites first."
+   "detail": "The star shows only to someone holding suppliers.directory at edit, or Admin; everybody else just sees the favourites first."
+  },
+  {
+   "id": "t4",
+   "text": "On the Suppliers page, delete a supplier when nothing is linked to it; otherwise say what is linked and offer to archive it",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "spfav.t1",
+   "detail": "For mistakes such as one added twice or misspelt. Ask before deleting. The button needs the Suppliers card, as archiving does."
   }
  ]
 }
