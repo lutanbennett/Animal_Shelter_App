@@ -3864,7 +3864,7 @@
    "text": "Send Family Pet the message asking for copies of all invoices from October 2023 to February 2026, and whether December 2025 was paid",
    "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 14 appointments and 17 payments with no bill. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 14 appointments and 15 payments with no bill. Two months are now settled from the LINE folder (Captain in October 2025, and February 2026); the message still holds, since it asks for everything. Ask too which Daeng was seen on 9 January 2026 (number P6900019). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
   },
   {
    "id": "t6",
@@ -3875,24 +3875,24 @@
   },
   {
    "id": "t7",
-   "text": "Write the message to Siri in Thai and English, for Lutan to send: copies for 4 appointments and the 20 payments with no bill",
+   "text": "Write the message to Siri in Thai and English, for Lutan to send: copies for 3 appointments and the 20 payments with no bill",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "The four: Tua Luang 26 August 2025; Ja, Tamruat and Maeng Mum 6 October 2026. List each payment by date, amount and the animal named on the slip, so Siri can find it. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "The three: Ja, Tamruat and Maeng Mum, 6 October 2026. The payments now include one of 28 July 2026, and no longer include Tia's deposit. List each payment by date, amount and the animal named on the slip, so Siri can find it. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
   },
   {
    "id": "t8",
    "text": "Ask the vet at Mae Wang which dogs were tested on 25 May and 5 June 2026, and for any receipt for the four visits still with no bill",
    "state": "lutan",
    "since": "2027-01-01",
-   "detail": "33 charges on the May and June bill have no animal; the two days should name most of them. The four visits: Ong Thong 12 November 2025, Markey 15 December 2025, Tukata 5 May 2026, Por-Aor 28 July 2026."
+   "detail": "33 charges on the May and June bill have no animal; the two days should name most of them. The four visits: Ong Thong 12 November 2025, Markey 15 December 2025, Tukata 5 May 2026, Por-Aor 28 July 2026. Also a payment of 17 August 2026 with no bill, found in the LINE folder."
   },
   {
    "id": "t9",
    "text": "Ask the Director how Mae Wang's January to March 2026 bill was paid, and who \"A\", Baw and Pancake are on the payment slips",
    "state": "director",
    "since": "2027-01-01",
-   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Tia was in Siri in November 2025, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog."
+   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Daeng went to Family Pet on 9 January 2026, who the female with Family Pet number P6400619 is, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog."
   },
   {
    "id": "t4",
