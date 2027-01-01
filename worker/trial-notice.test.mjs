@@ -14,7 +14,7 @@ function harness({ trials, admins = [{ user_id: "u1" }], emails = { u1: "owner@s
     if (url.includes("api.resend.com")) {
       const m = JSON.parse(init.body);
       try {
-        await sender({ ...m, to: m.to[0] });
+        for (const one of [m].flat()) await sender({ ...one, to: one.to[0] });
       } catch (err) {
         return new Response(JSON.stringify({ name: err.code, message: err.message }), { status: 429 });
       }

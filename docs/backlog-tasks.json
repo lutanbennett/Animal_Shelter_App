@@ -2441,7 +2441,7 @@
    "text": "Find out why the live runs at :15 and :45 have not recorded finishing since 29 December, and fix it. When any job fails, record the real reason",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "READ ON PRODUCTION 2026-12-31: every :15 and :45 heartbeat since the afternoon of 29 December reads 'stages not yet reported'; the :00 and :30 ones finish at about 43 of 50 (a floor). Those are the ticks where translations and label drafts go first. LIKELY, not proven: the run goes over 50, so the finishing write is refused. wrangler tail across one of those ticks would show it. The reason a route answers 500 is only in the Worker log; scheduled_writer_runs holds 'answered 500'."
+   "detail": "READ ON PRODUCTION 2026-12-31: every :15 and :45 heartbeat since the afternoon of 29 December reads 'stages not yet reported'; the :00 and :30 ones finish at about 43 of 50 (a floor). Those are the ticks where translations and label drafts go first. LIKELY, not proven: the run goes over 50, so the finishing write is refused. wrangler tail across one of those ticks would show it. The reason a route answers 500 is only in the Worker log; scheduled_writer_runs holds 'answered 500'. || BUILT 2027-01-01 (claude/run-limit): a ceiling of 45 calls inside the run so the finishing write always has room, Lao's extra label list counted, a part-way note, and the reason stored when a job answers 500. Production 06:15 on 1 January still did not finish; test's :15 ticks do (42 of 50), so the cause is likely, not proven. WAITING ON THE RELEASE that deploys the Worker; then read production's heartbeat at :15 and :45 and tick only if they finish. A note reading 'reached the contended stages' and no more would point past the count (the 10 ms CPU limit)."
   },
   {
    "id": "t9",
@@ -3650,22 +3650,22 @@
   {
    "id": "t2",
    "text": "Show on System status how many emails went out today, with a warning before the limit of 100",
-   "state": "buildable",
    "since": "2026-12-30",
-   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account."
+   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account. BUILT 2027-01-01 (claude/run-limit): the count is Resend's own figure from this site's last send, shown on System status with a warning from 80.",
+   "done": "2027-01-01"
   },
   {
    "id": "t3",
    "text": "After a release proves it, remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone",
    "state": "buildable",
-   "since": "2026-12-30",
-   "blockedBy": "omail.t2"
+   "since": "2026-12-30"
   },
   {
    "id": "t4",
    "text": "Send emails in batches, so Resend calls do not push the 15-minute Worker run past Cloudflare's limit of 50 outside calls (it already uses 42 to 45; one test run stopped partway). Found by #3012; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "since": "2026-12-31",
+   "done": "2027-01-01",
+   "detail": "BUILT 2027-01-01 (claude/run-limit): alerts, trial notices and release notes send through Resend's batch endpoint, one call for any number of addresses. Mail with inline images still goes one at a time."
   }
  ],
  "btchk": [

@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { MAIL_LOGO_PATH, renderMail } from "@/lib/mail-layout";
+import { recordMailQuota } from "@/lib/mail-quota";
 import { sendMail } from "@/lib/resend-mail";
 import { AUTH_MAIL_ADDRESS, authMail, authSenderName, confirmLink, redirectHost, verifyHookSignature, verifyLink, type HookPayload } from "@/lib/auth/auth-mail";
 
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
   const content = authMail(action, link)!;
   const mail = { subject: content.subject, ...renderMail({ ...content, shelterName: shelterName ?? "CooperJaidee", logoUrl }) };
   const sent = await sendMail(key, { from: { email: AUTH_MAIL_ADDRESS, name: authSenderName(shelterName, shelterSenderName) }, to, subject: mail.subject, html: mail.html, text: mail.text });
+  await recordMailQuota(sent.dailyUsed);
   if (!sent.ok) {
     // Resend keys are scoped per domain: a refusal here is what a key that does not cover the From address looks like.
     console.error(`auth-mail: ${sent.reason}, From ${AUTH_MAIL_ADDRESS}`);

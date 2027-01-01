@@ -26,10 +26,12 @@
 // disabled relay answers 200 with every address skipped, which deploy.mjs
 // prints, so the no-op is visible rather than silent.
 //
-// One message each so no admin sees the others' addresses. One Resend refuses
-// (the day's limit, say) is skipped with the reason and the rest still go.
+// One message each so no admin sees the others' addresses, all in one call to
+// Resend (inline images cannot be batched). One Resend refuses is skipped with
+// the reason and the rest still go.
 
-import { sendMail } from "../src/lib/resend-mail.ts";
+import { sendMailBatch } from "../src/lib/resend-mail.ts";
+import { reportWriterRun } from "./writer-runs.mjs";
 import { shelterSenderName, PRODUCT_NAME } from "../src/lib/mail-sender.ts";
 
 const SEND_ENVIRONMENTS = new Set(["Test", "UAT", "Production"]);
@@ -112,18 +114,22 @@ async function relay(request, env) {
 
   const sent = [];
   const skipped = [];
-  for (const address of recipients) {
-    const out = await sendMail(env.RESEND_API_KEY, {
+  const { results, dailyUsed } = await sendMailBatch(
+    env.RESEND_API_KEY,
+    recipients.map((address) => ({
       from: { email: env.RELEASE_MAIL_FROM, name: fromName },
       to: address,
       subject: `[${label}] ${subject}`,
       text,
       html,
       inline: inlineImages,
-    });
-    if (out.ok) sent.push(address);
-    else skipped.push({ address, reason: out.reason });
-  }
+    })),
+  );
+  results.forEach((out, i) => {
+    if (out.ok) sent.push(recipients[i]);
+    else skipped.push({ address: recipients[i], reason: out.reason });
+  });
+  if (dailyUsed !== undefined) await reportWriterRun(env, "mail-quota", { outcome: "ok", note: String(dailyUsed) });
   console.log(`release-mail: [${label}] ${subject} — sent ${sent.length}, skipped ${skipped.length}`);
   return json({ environment: label, sent, skipped });
 }

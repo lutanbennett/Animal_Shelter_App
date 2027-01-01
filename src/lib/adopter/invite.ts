@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { MAIL_LOGO_PATH, renderMail } from "@/lib/mail-layout";
+import { recordMailQuota } from "@/lib/mail-quota";
 import { sendMail } from "@/lib/resend-mail";
 import { AUTH_MAIL_ADDRESS, authSenderName } from "@/lib/auth/auth-mail";
 import { listAllUsers } from "@/lib/auth/access-requests";
@@ -58,6 +59,7 @@ export async function inviteAdopter(carerId: string, fostered: boolean): Promise
     const logoUrl = await shelterMailLogoUrl(shelterId, `${origin.origin}${MAIL_LOGO_PATH}`, origin.host);
     const mail = renderMail({ ...content, shelterName: names.displayName, logoUrl });
     const sent = await sendMail(key, { from: { email: AUTH_MAIL_ADDRESS, name: authSenderName(names.displayName, shelterSenderName) }, to: email, subject: content.subject, html: mail.html, text: mail.text });
+    await recordMailQuota(sent.dailyUsed);
     if (!sent.ok) {
       console.error(`adopter-invite: ${sent.reason}, From ${AUTH_MAIL_ADDRESS}`);
       return "failed";

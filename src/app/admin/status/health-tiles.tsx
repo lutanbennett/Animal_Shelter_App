@@ -383,7 +383,9 @@ export async function Health({
       {show("releaseMail") && (
         <Tile title={x.releaseMail.title} result={r.releaseMail} t={t} locale={locale}>
           <p>
-            {r.releaseMail.state === "ok" && mail
+            {mail?.sentToday && mail.sentToday.used >= 80 && r.releaseMail.state === "warn"
+              ? x.releaseMail.nearLimit
+              : r.releaseMail.state === "ok" && mail
               ? x.releaseMail.ok({ label: mail.label ?? "", from: mail.from ?? "" })
               : mail?.runtime === "unreachable"
                 ? x.releaseMail.unreachable
@@ -395,6 +397,13 @@ export async function Health({
                       : x.releaseMail.offElsewhere
                     : x.releaseMail.fail}
           </p>
+          {mail && mail.sentToday !== undefined && (
+            <p className="text-muted">
+              {mail.sentToday
+                ? x.releaseMail.sentToday({ used: mail.sentToday.used, time: formatDateTime(mail.sentToday.at, locale) })
+                : x.releaseMail.noneToday}
+            </p>
+          )}
         </Tile>
       )}
 

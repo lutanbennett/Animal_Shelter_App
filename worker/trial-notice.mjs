@@ -18,7 +18,8 @@
 // Recipients are the product administrators (product_admins, emails read through the Auth admin API), never a shelter's own
 // admins (adminEmailsOf), who are the wrong people for this. The resolver is worker/product-admins.mjs, shared with the status alerts.
 import { releaseMailOffReason } from "./release-mail.mjs";
-import { sendMail } from "../src/lib/resend-mail.ts";
+import { sendMailBatch } from "../src/lib/resend-mail.ts";
+import { reportWriterRun } from "./writer-runs.mjs";
 import { productAdminEmails } from "./product-admins.mjs";
 import { renderMail, MAIL_LOGO_PATH } from "../src/lib/mail-layout.ts";
 
@@ -68,12 +69,10 @@ export async function runTrialNotice(env, { fetchImpl = fetch, mailFetch = fetch
     for (const t of due) {
       const mail = trialMail(t, env);
       let ok = 0;
-      for (const to of emails) {
-        const out = await sendMail(
-          env.RESEND_API_KEY,
-          { from: { email: env.RELEASE_MAIL_FROM, name: env.RELEASE_MAIL_SENDER_NAME || "CooperJaidee" }, to, ...mail },
-          { fetchImpl: mailFetch },
-        );
+      const from = { email: env.RELEASE_MAIL_FROM, name: env.RELEASE_MAIL_SENDER_NAME || "CooperJaidee" };
+      const batch = await sendMailBatch(env.RESEND_API_KEY, emails.map((to) => ({ from, to, ...mail })), { fetchImpl: mailFetch });
+      if (batch.dailyUsed !== undefined) await reportWriterRun(env, "mail-quota", { outcome: "ok", note: String(batch.dailyUsed) }, fetchImpl);
+      for (const out of batch.results) {
         if (out.ok) ok++;
         // A test login's address can never receive: not a fault of this run, unless nobody else was reached.
         else if (!out.undeliverable) problems.push(`${t.key} to one address: ${out.reason}`);

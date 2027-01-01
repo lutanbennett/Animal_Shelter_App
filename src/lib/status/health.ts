@@ -1,4 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { readMailQuota } from "@/lib/mail-quota";
+import { DAILY_MAIL_LIMIT } from "@/lib/resend-mail";
+import { subrequestsLeft } from "@/lib/subrequest-budget";
 import { getAppEnv } from "@/lib/app-env";
 import { checkDriveConnection, getDriveClient } from "@/lib/google/drive";
 import { migrationDrift } from "@/lib/migration-drift";
@@ -186,7 +189,12 @@ export type ReleaseMailFacts = {
    * "elsewhere": no Worker address to ask (next dev).
    */
   runtime: "worker" | "asked" | "unreachable" | "elsewhere";
+  /** Emails sent today across every site, as Resend last told this one (#omail t2); null when it has not sent today. */
+  sentToday?: { used: number; at: string } | null;
 };
+
+/** Warn from this many of the day's ${DAILY_MAIL_LIMIT}: room left to act before sign-in links start being refused. */
+const MAIL_WARN_AT = 80;
 
 type MailSettings = { label: string | null; from: string | null; hasKey: boolean };
 
@@ -244,6 +252,18 @@ async function askWorkerAboutMail(url: string): Promise<CheckOutcome<ReleaseMail
 }
 
 export async function checkReleaseMail(): Promise<CheckOutcome<ReleaseMailFacts>> {
+  const outcome = await checkMailSettings();
+  // Not read inside the Worker's scheduled run, which has calls to spare for nothing nobody will see (#stkjb).
+  if (subrequestsLeft() !== Infinity || !outcome.facts) return outcome;
+  const sentToday = await readMailQuota();
+  const facts = { ...outcome.facts, sentToday };
+  if (outcome.state === "ok" && sentToday && sentToday.used >= MAIL_WARN_AT) {
+    return { state: "warn", error: `${sentToday.used} of ${DAILY_MAIL_LIMIT} emails used today. At the limit nothing more is sent, sign-in links included, until midnight UTC.`, facts };
+  }
+  return { ...outcome, facts };
+}
+
+async function checkMailSettings(): Promise<CheckOutcome<ReleaseMailFacts>> {
   const env = workerEnv();
   if (env) {
     return judgeReleaseMail(
