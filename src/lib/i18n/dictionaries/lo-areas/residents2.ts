@@ -253,6 +253,8 @@ const residents2: Record<string, string> = {
   "residents.sections.logBloodTest": "ບັນທຶກການກວດເລືອດ",
   "residents.sections.bookVetVisit": "ນັດພົບຄລີນິກ",
   "residents.sections.nextDueDates": "ວັນກຳນົດຕໍ່ໄປ",
+  "residents.sections.immunizationsGiven": (n: number) => `ວັກຊີນທີ່ສັກແລ້ວ (${n})`,
+  "residents.sections.movedFrom": (name: string) => `ຈາກ ${name}`,
   "residents.sections.overdue": "(ເກີນກຳນົດ)",
   "residents.sections.unknownVaccine": "ວັກຊີນບໍ່ຮູ້ຊະນິດ",
   "residents.sections.vetVisitFallback": "ການພົບຄລີນິກ",

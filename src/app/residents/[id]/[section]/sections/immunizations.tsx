@@ -6,47 +6,74 @@ import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
-import { RecordList } from "./shared";
+import { Placeholder, RecordList } from "./shared";
 import { NoteText } from "@/components/NoteText";
 import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
 import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
 
 export async function renderImmunizationsSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
-  const { data } = await supabase
-    .from("immunization_records")
-    .select("id, date_administered, administered_by, notes, immunization_types:picker_immunization_types(name, labels)")
-    .is("archived_at", null)
-    .eq("resident_id", id)
-    .order("date_administered", { ascending: false })
-    .returns<
-      {
-        id: string;
-        date_administered: string;
-        administered_by: string | null;
-        notes: string | null;
-        immunization_types: { name: string; labels: Labels } | null;
-      }[]
-    >();
-  const immCount = await archivedCount("immunization_records");
-  const { data: archivedImm } = showArchived
-    ? await supabase
-        .from("immunization_records")
-        .select("id, date_administered, administered_by, notes, archive_reason, immunization_types:picker_immunization_types(name, labels)")
-        .not("archived_at", "is", null)
+  // One round trip's wait, not five: these reads do not depend on each other (#pgfx3 t4).
+  const [{ data }, immCount, { data: archivedImm }, { missing, missingTh }, { data: nextDue }] = await Promise.all([
+    supabase
+      .from("immunization_records")
+      .select("id, date_administered, administered_by, notes, immunization_types:picker_immunization_types(name, labels)")
+      .is("archived_at", null)
+      .eq("resident_id", id)
+      .order("date_administered", { ascending: false })
+      .returns<
+        {
+          id: string;
+          date_administered: string;
+          administered_by: string | null;
+          notes: string | null;
+          immunization_types: { name: string; labels: Labels } | null;
+        }[]
+      >(),
+    archivedCount("immunization_records"),
+    showArchived
+      ? supabase
+          .from("immunization_records")
+          .select("id, date_administered, administered_by, notes, archive_reason, immunization_types:picker_immunization_types(name, labels)")
+          .not("archived_at", "is", null)
+          .eq("resident_id", id)
+          .order("date_administered", { ascending: false })
+          .returns<
+            {
+              id: string;
+              date_administered: string;
+              administered_by: string | null;
+              notes: string | null;
+              archive_reason: string | null;
+              immunization_types: { name: string; labels: Labels } | null;
+            }[]
+          >()
+      : { data: [] },
+    (async () => {
+      const { data: missing } = await supabase
+        .from("immunization_compliance")
+        .select("immunization_type_id, immunization_type_name")
         .eq("resident_id", id)
-        .order("date_administered", { ascending: false })
-        .returns<
-          {
-            id: string;
-            date_administered: string;
-            administered_by: string | null;
-            notes: string | null;
-            archive_reason: string | null;
-            immunization_types: { name: string; labels: Labels } | null;
-          }[]
-        >()
-    : { data: [] };
+        .returns<{ immunization_type_id: string; immunization_type_name: string }[]>();
+      // The compliance view carries no Thai (0166 kept that private view narrow); the picker view has it.
+      const { data: missingTh } =
+        locale === "th" && missing && missing.length > 0
+          ? await supabase
+              .from("picker_immunization_types")
+              .select("id, labels")
+              .in("id", missing.map((m) => m.immunization_type_id))
+              .returns<{ id: string; labels: Labels }[]>()
+          : { data: [] as { id: string; labels: Labels }[] };
+      return { missing, missingTh };
+    })(),
+    supabase
+      .from("immunization_next_due")
+      .select("immunization_type_name, labels, next_due_date")
+      .eq("resident_id", id)
+      .not("next_due_date", "is", null)
+      .order("next_due_date", { ascending: true })
+      .returns<{ immunization_type_name: string; labels: Labels; next_due_date: string }[]>(),
+  ]);
   const renderImmunization = (
     row: {
       id: string;
@@ -86,27 +113,6 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
     )}
     </div>
   );
-  const { data: missing } = await supabase
-    .from("immunization_compliance")
-    .select("immunization_type_id, immunization_type_name")
-    .eq("resident_id", id)
-    .returns<{ immunization_type_id: string; immunization_type_name: string }[]>();
-  // The compliance view carries no Thai (0166 kept that private view narrow); the picker view has it.
-  const { data: missingTh } =
-    locale === "th" && missing && missing.length > 0
-      ? await supabase
-          .from("picker_immunization_types")
-          .select("id, labels")
-          .in("id", missing.map((m) => m.immunization_type_id))
-          .returns<{ id: string; labels: Labels }[]>()
-      : { data: [] as { id: string; labels: Labels }[] };
-  const { data: nextDue } = await supabase
-    .from("immunization_next_due")
-    .select("immunization_type_name, labels, next_due_date")
-    .eq("resident_id", id)
-    .not("next_due_date", "is", null)
-    .order("next_due_date", { ascending: true })
-    .returns<{ immunization_type_name: string; labels: Labels; next_due_date: string }[]>();
   const today = todayIso();
   return (
     <div className="flex flex-col gap-4">
@@ -163,11 +169,23 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
           </ul>
         </div>
       )}
-      <RecordList
-        rows={data ?? []}
-        empty={t.residents.sections.empty.immunizations}
-        render={(row) => renderImmunization(row, false)}
-      />
+      {data && data.length > 0 ? (
+        // Closed to start at every width: what is missing and due stays on show above (#pgfx3 t1).
+        <details>
+          <summary className="min-h-11 cursor-pointer select-none py-3 text-sm font-medium text-foreground md:min-h-0 md:py-1 md:pointer-coarse:min-h-11 md:pointer-coarse:py-3">
+            {t.residents.sections.immunizationsGiven(data.length)}
+          </summary>
+          <div className="pt-2">
+            <RecordList
+              rows={data}
+              empty={t.residents.sections.empty.immunizations}
+              render={(row) => renderImmunization(row, false)}
+            />
+          </div>
+        </details>
+      ) : (
+        <Placeholder>{t.residents.sections.empty.immunizations}</Placeholder>
+      )}
       {archivedToggle(immCount)}
       {archivedList(archivedImm ?? [], (row) => renderImmunization(row, true))}
     </div>

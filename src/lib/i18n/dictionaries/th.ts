@@ -9662,6 +9662,8 @@ const th: Dictionary = {
       bookVetVisit: "นัดไปคลินิก",
       missingMandatory: (list: string) => `ขาดวัคซีนบังคับ: ${list}`,
       nextDueDates: "วันครบกำหนดถัดไป",
+      immunizationsGiven: (n: number) => `วัคซีนที่ฉีดแล้ว (${n})`,
+      movedFrom: (name: string) => `จาก ${name}`,
       overdue: "(เลยกำหนด)",
       unknownVaccine: "ไม่ทราบชนิดวัคซีน",
       vetVisitFallback: "การไปคลินิก",
