@@ -16,9 +16,9 @@
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for: one migration adds the favourite column, its guard, and a guarded delete of unused suppliers
-- [x] Files/areas touched listed: `supabase/migrations/0685_…`, `supabase/harness/0685_…`, `docs/`
+- [x] Files/areas touched listed: `supabase/migrations/0685_…`, `supabase/harness/0685_…`, three refusal sentences each in `src/lib/i18n/dictionaries/en.ts` and `th.ts` (CI requires them), `docs/`
 - [x] Cards affected identified: Suppliers (`suppliers.directory` edit) gains both; Contacts (`clinics.list`) cannot change the favourite or delete; Admin has both; signed-out public unaffected
-- [x] Anything explicitly **out of scope** written down: all screens (`src/`), which are spfav t2 to t4
+- [x] Anything explicitly **out of scope** written down: all screens, which are spfav t2 to t4
 
 ## 2. Automated gates
 
@@ -69,7 +69,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 
 - [ ] Nav entry correct — n/a: no UI surface
 - [ ] Manual updated — n/a: nothing a user can see yet
-- [ ] Translatable strings — n/a: no strings
+- [ ] Translatable strings — n/a: refusal sentences only, checked by check-sql-refusal-keys; no screen raises them yet, and the Thai has not been read by a Thai speaker
 - [ ] Mobile viewport — n/a: no UI surface
 - [ ] Browser console clean — n/a: no UI surface
 - [ ] Network clean — n/a: no UI surface
@@ -77,7 +77,7 @@ gates: typecheck=0 lint=0 test=0 build=0
 ## 6. Regression
 
 - [x] The nearest rules still work: the Contacts card still edits a vet supplier (harness)
-- [ ] Any shared file touched checked from a second page — n/a: no shared file touched
+- [ ] Any shared file touched checked from a second page — n/a: dictionaries gained keys only, no existing value changed; the build gate compiles them
 - [ ] **Every fault leaves a test.** — n/a: a new capability, no fault fixed
 - [x] Nothing merged from `main` during `sync` was broken by this branch (nothing was merged)
 
