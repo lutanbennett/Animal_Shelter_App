@@ -4038,5 +4038,13 @@
    "state": "buildable",
    "since": "2027-01-01"
   }
+ ],
+ "asapr": [
+  {
+   "id": "t1",
+   "text": "Find where the approval is lost (src/app/photos/approve/pending-actions.ts and the function it calls), fix it, and prove on dev that one press approves the photo and takes it out of both queues",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
  ]
 }
