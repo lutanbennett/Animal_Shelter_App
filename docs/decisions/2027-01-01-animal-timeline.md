@@ -15,7 +15,7 @@ labelled examples. The Placement drawing is an invented animal: placement histor
 
 1. **Where it sits: SETTLED.** Its own page, opened from a tile on the animal's page. Lutan, 2027-01-01: *"Yes its own page"*. And: *"It should be available from the resident hub"* (the tile is a hub tile).
 2. **Phone: SETTLED.** a list down the screen, newest first, hospital stays as red blocks; a computer gets a left-to-right line. Lutan, 2027-01-01: *"Yes, the list"*.
-3. **Zoom (proposed):** three buttons, Years / Months / Weeks. On a phone, Years is one row per month.
+3. **Zoom: SETTLED.** three buttons, Years / Months / Weeks. On a phone, Years is one row per month. Lutan, 2027-01-01: *"Yes, three buttons"*.
 4. **What a point shows (proposed):** a card with every thing on that day, a short line each and an Open button.
 
 ## Colour
