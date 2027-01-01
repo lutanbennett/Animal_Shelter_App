@@ -11,7 +11,7 @@
 | PR | #3034 |
 | Tested by / date | Claude, 2027-01-01 |
 | Carries a migration? | no (0684 landed in #3042) |
-| Tested at SHA | SHA |
+| Tested at SHA | a3154fc60 |
 
 ## 1. Scope and risk
 
@@ -26,7 +26,11 @@
 - [x] `node scripts/gates.mjs` ends with every exit code 0:
 
 ```
-GATES
+=== gates: typecheck exited 0 after 227s
+=== gates: lint exited 0 after 215s
+=== gates: test exited 0 after 114s
+=== gates: build exited 0 after 173s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — CI runs on this commit after it is pushed
