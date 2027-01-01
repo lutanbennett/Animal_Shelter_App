@@ -3801,18 +3801,17 @@
   },
   {
    "id": "t2",
-   "text": "Go through that list with Lutan and settle which refusals stay. First question: can photos and videos be added, and approved, for an animal that has died? Recommended: yes, both, for anyone whose card allows it",
-   "state": "decision",
-   "by": "lutan",
-   "since": "2026-12-31"
+   "text": "Settle with Lutan which refusals stay for a deceased animal",
+   "since": "2026-12-31",
+   "done": "2027-01-01",
+   "detail": "ANSWERED 2027-01-01: allow all updates; any dated addition or change must be on or before the date of death; bills are the one exception."
   },
   {
    "id": "t3",
-   "text": "Build what was agreed, then approve or leave private Chico's 17 Foster photos, which are stuck in the approval queue until then",
+   "text": "Replace the deceased lock with one date rule, in the database and on the screens: everything can be added or changed as for a living animal, but no dated entry may be after the date of death. Bills may be",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "dclck.t2",
-   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death. Photos are already done in code (t4, migration 0682): Chico's 17 Foster photos can be approved in the app once 0681 and 0682 reach production."
+   "detail": "Covers the animal's details, name and microchip, visits, procedures, prescriptions, weights, diets, immunizations, blood tests and values, files and story approval. Use the event's own date (for a lab report, the sample date), not the day it was typed in. Compare days in the shelter's time zone. Bring back the buttons the screens hide, each still asking its own card. Moves, fostering and adoption after the death stay refused by the same date rule. A visit made from a late bill must still be dated on or before the death. Correcting the date of death to earlier than an existing entry must say which entries are in the way. Animals that have died stay off the daily lists (feeding, medication, booking). Update docs/deceased-restrictions.md. Then Chico's 17 Foster photos: approve or leave private; that needs only the next release."
   },
   {
    "id": "t4",
