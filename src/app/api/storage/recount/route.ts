@@ -1,3 +1,4 @@
+import { jobFailureReason } from "@/lib/jobs/failure-reason";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runStorageRecount } from "@/lib/storage/recount";
 import { subrequestsLeft } from "@/lib/subrequest-budget";
@@ -29,6 +30,6 @@ export async function POST(request: Request) {
     return Response.json(await runStorageRecount(ids), { headers });
   } catch (err) {
     console.error(`storage-recount: ${(err as Error)?.message ?? err} (${subrequestsLeft()} left)`);
-    return Response.json({ error: "Run failed." }, { status: 500, headers });
+    return Response.json({ error: jobFailureReason(err) }, { status: 500, headers });
   }
 }

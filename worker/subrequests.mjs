@@ -12,13 +12,21 @@
 // in-process hand-off to the Next handler (openNext.fetch) is not a subrequest at
 // all. Bindings (mail, KV) are not counted by Cloudflare against this limit either.
 
+// THE CEILING (#stkjb t8). Inside a run, a call past SUBREQUEST_LIMIT - SUBREQUEST_RESERVE is refused here, with
+// words, rather than left to Cloudflare to refuse whatever comes last, which was the heartbeat's own finishing write.
+// The stage that asked fails and says so; the finishing write runs through exempt(). The ceiling is scoped to the run's
+// own async context, so a web request served by the same isolate while the cron runs is counted but never refused.
+import { AsyncLocalStorage } from "node:async_hooks";
+
 // Workers Free plan: 50 subrequests per invocation. Not raised here: the paid plan
 // is ruled out (zero ongoing cost), and the free plan cannot configure it.
 export const SUBREQUEST_LIMIT = 50;
 
-// Kept back for the writes that report the run: the label-drafts record and the
-// heartbeat's finish, plus one spare because the count is a floor.
-export const SUBREQUEST_RESERVE = 3;
+// Kept back for the heartbeat's finishing write, and as margin for what the count cannot see (it is a floor; a
+// redirect is one call here and two to Cloudflare).
+export const SUBREQUEST_RESERVE = 5;
+
+const inRun = new AsyncLocalStorage();
 
 /** Wraps globalThis.fetch for one scheduled run. Never throws; call stop() when the run ends. */
 export function meterSubrequests() {
@@ -26,7 +34,12 @@ export function meterSubrequests() {
   let used = 0;
   const spent = [];
   let mark = 0;
+  let stopped = false;
   const counted = (...args) => {
+    // `stopped`: a library may keep a reference to this wrapper after the run, and must never be refused then.
+    if (!stopped && inRun.getStore() === meter && used >= SUBREQUEST_LIMIT - SUBREQUEST_RESERVE) {
+      return Promise.reject(new Error(`subrequest budget spent (${used} of ${SUBREQUEST_LIMIT}): call not made`));
+    }
     used += 1;
     return original(...args);
   };
@@ -52,7 +65,16 @@ export function meterSubrequests() {
     summary() {
       return `subrequests: ${spent.join(", ")} = ${used} of ${SUBREQUEST_LIMIT} (a floor)`;
     },
+    /** Runs `fn` with the ceiling applied. */
+    run(fn) {
+      return inRun.run(meter, fn);
+    },
+    /** For the finishing write only: counted, never refused. */
+    exempt(fn) {
+      return inRun.exit(fn);
+    },
     stop() {
+      stopped = true;
       try {
         if (globalThis.fetch === counted) globalThis.fetch = original;
         if (globalThis[METER_KEY] === meter) delete globalThis[METER_KEY];

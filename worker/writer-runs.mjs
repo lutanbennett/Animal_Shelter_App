@@ -52,6 +52,21 @@ export async function reportStage(env, job, line, stages, fetchImpl = fetch) {
   if (summary) await reportWriterRun(env, job, summary, fetchImpl);
 }
 
+// A route's refusal in words (#stkjb): "job: 500 <why>", so the recorded run says more than "answered 500". The reason is
+// the answer's `fault` or `error`, else the start of a plain-text body; an HTML error page says nothing useful.
+export function answeredLine(job, status, text) {
+  if (status < 300) return `${job}: ${status}`;
+  let why = null;
+  try {
+    const body = JSON.parse(text);
+    why = body?.fault ?? body?.error ?? null;
+  } catch {
+    const plain = String(text ?? "").trim();
+    if (plain && !plain.startsWith("<")) why = plain;
+  }
+  return why ? `${job}: ${status} ${String(why).slice(0, 300)}` : `${job}: ${status}`;
+}
+
 // The staged-upload sweep's line: a fault in its answer (the folder is gone) is said in words on the System status tile,
 // not only as a status number (#stgor).
 export function stagedSweepLine(status, text, job = "staged-orphan-sweep") {
@@ -59,9 +74,9 @@ export function stagedSweepLine(status, text, job = "staged-orphan-sweep") {
     const fault = JSON.parse(text)?.fault;
     if (fault) return `${job}: failed, ${fault}`;
   } catch {
-    // Not JSON: the status is all there is to judge.
+    // Not JSON: answeredLine reads it as text.
   }
-  return `${job}: ${status}`;
+  return answeredLine(job, status, text);
 }
 
 // One shelter's answer from /api/holding/drain: returns why it failed, or null when it did not. A non-2xx answer, or a pass that

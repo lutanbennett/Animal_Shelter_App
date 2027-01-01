@@ -3343,7 +3343,11 @@ const en = {
             "The Worker has no release tag. If a setting on the Worker was changed by hand recently, this is expected and clears at the next release. If not, ask who deployed last.",
         },
         releaseMail: {
-          title: "Release mail",
+          title: "Email",
+          nearLimit: "Close to today's limit of 100 emails. At 100 nothing more is sent, sign-in links included, until 7 in the morning (Thai time).",
+          sentToday: (v: { used: string | number; time: string | number }) =>
+            `Emails sent today, all sites together: ${v.used} of 100 (as of ${v.time}, this site's last send).`,
+          noneToday: "This site has sent no email today, so it has no count yet. Other sites share the limit of 100.",
           ok: (v: { from: string | number; label: string | number }) =>
             `On: major releases are mailed to admins as ${v.label}, from ${v.from}.`,
           offHere: "Off by design: this site runs on the dev database, which never sends release mail.",

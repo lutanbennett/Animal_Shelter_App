@@ -1,3 +1,4 @@
+import { jobFailureReason } from "@/lib/jobs/failure-reason";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runSupplierEmails } from "@/lib/merch/supplier-email";
 
@@ -44,6 +45,6 @@ export async function POST(request: Request) {
     return Response.json({ results, fault }, { status, headers: { "cache-control": "no-store" } });
   } catch (err) {
     console.error(`merch-supplier-emails: ${(err as Error)?.message ?? err}`);
-    return Response.json({ error: "Run failed." }, { status: 500, headers: { "cache-control": "no-store" } });
+    return Response.json({ error: jobFailureReason(err) }, { status: 500, headers: { "cache-control": "no-store" } });
   }
 }

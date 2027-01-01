@@ -4,7 +4,8 @@ import { shelterNames, shelterNamesOf, shelterMailLogoUrl } from "@/lib/shelter-
 import type { ShelterNames } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH, type MailBlock, type MailRow } from "@/lib/mail-layout";
-import { sendMail } from "@/lib/resend-mail";
+import { sendMailBatch } from "@/lib/resend-mail";
+import { recordMailQuota } from "@/lib/mail-quota";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -273,17 +274,14 @@ export async function send(
   if (env?.STATUS_ALERT_FROM && key) {
     const sent: string[] = [];
     const skipped: Skipped[] = [];
-    for (const address of to) {
-      const out = await sendMail(key, {
-        from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(own.displayName, "status") },
-        to: address,
-        subject,
-        text: rendered.text,
-        html: rendered.html,
-      });
-      if (out.ok) sent.push(address);
-      else skipped.push({ address, reason: redactSecrets(out.reason) });
-    }
+    // One outside call for the lot (#omail t4): this runs inside the 15-minute Worker run.
+    const from = { email: env.STATUS_ALERT_FROM, name: shelterSenderName(own.displayName, "status") };
+    const { results, dailyUsed } = await sendMailBatch(key, to.map((address) => ({ from, to: address, subject, text: rendered.text, html: rendered.html })));
+    results.forEach((out, i) => {
+      if (out.ok) sent.push(to[i]);
+      else skipped.push({ address: to[i], reason: redactSecrets(out.reason) });
+    });
+    await recordMailQuota(dailyUsed);
     // Reaching nobody is what turns the Alerts tile red, so it says why (the day's limit, say).
     return { sent, skipped, note: !sent.length && skipped.length ? `Alert mail reached nobody: ${skipped[0].reason}` : null };
   }

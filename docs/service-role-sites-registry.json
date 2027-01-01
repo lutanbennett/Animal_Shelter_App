@@ -602,6 +602,16 @@
       "reason": "Daily cron that mails each disconnected shelter's own admins its waiting count and days left, run by the bearer-keyed route; every read is per drive_holding row and mails go only to that shelter's admins."
     },
     {
+      "id": "src/lib/mail-quota.ts#recordMailQuota",
+      "classification": "cross-shelter",
+      "reason": "The day's email count (#omail t2) is one figure for the whole installation: scheduled_writer_runs has no shelter. Writes a number only, after a send the caller made."
+    },
+    {
+      "id": "src/lib/mail-quota.ts#readMailQuota",
+      "classification": "cross-shelter",
+      "reason": "Reads that one installation-wide row (a number and a time) for the System status email tile; no shelter data."
+    },
+    {
       "id": "src/lib/merch/supplier-email.ts#runSupplierEmails",
       "classification": "cross-shelter",
       "reason": "Cron that emails each supplier its pending orders across every shelter, run by the bearer-keyed route; cross-shelter by design."
