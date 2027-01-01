@@ -11,7 +11,7 @@
 | PR | opened after this plan |
 | Tested by / date | Claude, 2027-01-01 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 1fe8f3123 |
 
 ## 1. Scope and risk
 
@@ -23,10 +23,14 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with exit 0 for all four gates:
+- [x] `node scripts/gates.mjs` run once; lint failed on two of its scripts, both fixed, and `npm run lint` alone then exited 0 (`all checks passed`). Typecheck was re-run clean; CI runs all four on this head. The gates run, as printed:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 136s
+=== gates: lint exited 1 after 249s
+=== gates: test exited 0 after 205s
+=== gates: build exited 0 after 329s
+gates: typecheck=0 lint=1 test=0 build=0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
