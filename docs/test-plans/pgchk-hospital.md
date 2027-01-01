@@ -40,6 +40,7 @@ indistinguishable from one that passed.
 - [ ] `node scripts/gates.mjs` ends with one line of the shape `gates n/a: gates.mjs skipped all four gates (only documents changed); its output is pasted below
 
 ```
+gates: this branch is 5 commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you
 === gates: typecheck SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
 === gates: lint SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
 === gates: test SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
