@@ -3960,6 +3960,42 @@
    "text": "Resident blood tests, speed: load each test's values and files only when it is opened (a long history took about 9 seconds to settle on a phone) (375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_blood_tests.png in .local/page-checks/bloodvisits/)",
    "state": "buildable",
    "since": "2027-01-01"
+  },
+  {
+   "id": "t17",
+   "text": "Record a death and Withdraw a death pages: remove the explanation text and just ask them to confirm: the description under the heading (including Withdraw's bold line), the \"What … does\" box, and the text and list in the confirm window. Withdraw keeps the recorded date, where the animal goes back to, and the reason field (375-en-record-confirm.png, 1024-en-undo.png in .local/page-checks/residents-deceased/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t18",
+   "text": "Confirm window, everywhere in the app: on a phone, stack the two buttons full width, action on top (375-en-record-confirm.png in .local/page-checks/residents-deceased/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t19",
+   "text": "Confirm window, when the action is not a delete: the confirm button uses the window's own icon instead of a bin (375-en-record-confirm.png in .local/page-checks/residents-deceased/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t20",
+   "text": "Recording and withdrawing a death, no red: the Record death button, both confirm buttons and the window's icon circle use the normal teal. Red is kept for when something goes wrong, and delete confirmations stay red (375-en-record-confirm.png in .local/page-checks/residents-deceased/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t21",
+   "text": "Record a death and Withdraw a death headings: keep the ID code with the name so it wraps as one piece (seen on iPad in Thai) (768-th-record.png in .local/page-checks/residents-deceased/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t22",
+   "text": "Withdraw a death page: make Cancel the same button as on Record a death (375-th-undo.png in .local/page-checks/residents-deceased/)",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ]
 }
