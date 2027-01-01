@@ -53,4 +53,13 @@ Dev holds less data than production.
 2. Immunizations: the server takes about 5 s before sending anything; find the slow read and speed it up.
 
 ## What Lutan said about the UI
-Not yet asked.
+Shown to him: phone / iPad / PC pictures of both pages (2027-01-01). Asked first what he would change.
+
+| Point | Raised by | His answer | Added to #pgfx3 as |
+|---|---|---|---|
+| Immunizations: the completed (already given) ones hidden in an accordion | Lutan | "can we hide the completed ones in an accordian"; closed to start on every size, missing and next due stay on show: "Yes to the closed to start" | t1 |
+| Housing on a phone: words on the three action buttons, stacked if they do not fit | Claude | "Yes" | t2 |
+| Housing history, a fostered or adopted row reads "From <enclosure> · Carer" instead of "<enclosure> → Fostered" | Claude | "Yes" | t3 |
+| Immunizations speed: find why nothing shows for about 5 seconds and fix it | Claude | "Yes" | t4 |
+
+The four points were shown to him together, worded as filed: "Yes". Filed on `#pgfx3` as t1 to t4.
