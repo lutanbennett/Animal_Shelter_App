@@ -186,7 +186,16 @@ export async function archiveDeceasedResident(
       p_summary_drive_file_id: summaryFileId,
       p_index_drive_file_id: indexFileId,
     });
-    if (error) return { error: dbRefusal("deceased.archive", error, t).error };
+    // record_deceased_archive() asks placement.death. A refresh after a photo edit is run by logins without it, and when
+    // the folder and both files are the ones already recorded there is nothing to write: the Drive copy is up to date,
+    // so that one refusal is not a failure (#dclck t5). Anything new still needs the card.
+    const nothingNew =
+      residentFolderId === resident.drive_folder_id &&
+      summaryFileId === resident.deceased_summary_drive_file_id &&
+      indexFileId === resident.deceased_index_drive_file_id;
+    if (error && !(nothingNew && error.message === "deceased.archive_not_allowed")) {
+      return { error: dbRefusal("deceased.archive", error, t).error };
+    }
 
     // A chosen profile photo that did not make it in is reported, not just
     // logged: the PDF is the lasting record, and no picture looks like no photo.

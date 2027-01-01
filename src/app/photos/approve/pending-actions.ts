@@ -8,6 +8,7 @@ import { ensureResidentPhotosFolder, getDriveClient } from "@/lib/google/drive";
 import { PHOTO_CATEGORIES, type PhotoCategory } from "@/lib/google/drive-client";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { refreshDeceasedArchives } from "@/lib/archive/refresh-deceased-archive";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
 import { isUuid } from "@/lib/tags/links";
@@ -166,6 +167,11 @@ export async function assignPendingPhoto(
         }
       }
 
+      // A chosen animal that has died has a Drive archive to bring up to date (#dclck t5).
+      if (await refreshDeceasedArchives(supabase, t, chosen)) {
+        driveWarning = [driveWarning, t.residents.deceased.banner.archiveNotRefreshed].filter(Boolean).join(" ");
+      }
+
       revalidateQueue();
       for (const id of chosen) revalidatePath(`/residents/${id}`);
       if (approveFailed) driveWarning = [e.notApproved, driveWarning].filter(Boolean).join(" ");
@@ -304,6 +310,11 @@ export async function reassignWaitingPhoto(
     }
     if (target.isNewResidentFolder) {
       await supabase.from("residents").update({ drive_folder_id: target.residentFolderId }).eq("id", residentId).is("drive_folder_id", null);
+    }
+
+    // Both ends of the move: either animal may have died (#dclck t5).
+    if (await refreshDeceasedArchives(supabase, t, [photo.owner_id, residentId])) {
+      driveWarning = [driveWarning, t.residents.deceased.banner.archiveNotRefreshed].filter(Boolean).join(" ");
     }
 
     revalidateQueue();
