@@ -1,0 +1,40 @@
+# Page check: /residents/[id]/prescriptions and /residents/[id]/procedures (pgchk.t20)
+
+Checked 2027-01-01 at d7309104d. Screenshots: `.local/page-checks/prescriptions-procedures/<width>/` (not in the repository). Sizing:
+`next dev` on this PC, dev database, the sizing tool's own throwaway Admin (it draws every control), one dev resident with current and
+expired prescriptions and one with ten procedures. Step zero: neither page had a result file.
+
+## Sizing
+| | 375 phone | 768 iPad upright | 1024 iPad sideways | 1440 PC |
+|---|---|---|---|---|
+| Sideways scroll, English / Thai | none / none | none / none | none / none | none / none |
+| Buttons under 44 px | none | none | none | n/a |
+| Seen by eye: prescriptions | medicine name wraps to three lines; Edit and End today on one row, Archive on a second | row buttons stack in two rows | same | same, so each row is about twice as tall as its text |
+| Seen by eye: procedures | very long list, one tall card each; the remove (X) covers much of a file tile | remove (X) not visible | remove (X) not visible | remove (X) on hover only |
+
+## Card gating
+| Control | Activity its action asks | Drawn for `view_medical` (reads only)? |
+|---|---|---|
+| Add prescription, Edit, End today | `medical.prescriptions` edit | not drawn |
+| Archive, restore | the archive permission for a prescription | not drawn |
+| Log procedure, Attach files, remove a file | `medical.procedures` edit | not drawn |
+| Record chip / change chip | `resident.microchip` | not drawn (the "No microchip recorded" line shows) |
+
+`view_residents` was not checked: signing it in failed once with a database statement timeout on dev.
+
+## Labels and both languages
+- Nothing English left in Thai among the fixed words. Medicine and procedure type names are the shelter's own data.
+
+## Timings
+Waiting for the production release to finish.
+
+## Feel
+Waiting for the production release to finish.
+
+## Sizing and speed suggestions
+1. Procedures: a file cannot be removed on an iPad. The X is hidden from 768 px up and shows only on mouse hover (`ProcedureList.tsx`).
+2. Prescriptions: put Edit, End today and Archive on one row.
+3. Procedures: a procedure cannot be edited or archived once logged (no control and no action found for either).
+
+## What Lutan said about the UI
+Not yet asked.
