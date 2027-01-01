@@ -37,4 +37,9 @@ Waiting for the production release to finish.
 3. Procedures: a procedure cannot be edited or archived once logged (no control and no action found for either).
 
 ## What Lutan said about the UI
-Not yet asked.
+Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. Asked first what he would change.
+
+| Point | Raised by | His answer | Added to #pgfx4 as |
+|---|---|---|---|
+| Procedures page: take off the "Record chip" line (the chip is still recorded from the resident page, the log-procedure form and the clinic visit) | Lutan | "Get rid of record chip" | to file |
+| Both pages: less empty space, on phone and laptop | Lutan | "there seems to be a lot of empty space both on mobile and laptop" | to file, shape being agreed |
