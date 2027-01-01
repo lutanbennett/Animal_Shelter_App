@@ -19,6 +19,7 @@ import { BillTotalsLine } from "./BillTotalsLine";
 import { BillPhotoField } from "@/components/BillPhotoField";
 import { useDeferredUploads } from "@/components/DeferredUploads";
 import { DateInput } from "@/components/DateInput";
+import { SupplierPicker } from "@/components/SupplierPicker";
 
 /** What a bill's item can be: a list item (medication, food) or a typed description (0308). */
 export type FormKind = DeliveryKind | "described";
@@ -55,6 +56,7 @@ export function RecordDeliveryForm({
   items,
   countDays,
   suppliers,
+  canStarSupplier = false,
   billCost,
   reviews,
 }: {
@@ -65,6 +67,7 @@ export function RecordDeliveryForm({
   /** Item id → the shelter days it was counted in a stocktake. */
   countDays: Record<DeliveryKind, Record<string, string[]>>;
   suppliers: { id: string; name: string }[];
+  canStarSupplier?: boolean;
   /** A card in the bills inbox this delivery is being recorded from; its photos move onto the delivery. */
   billCost?: string;
   /** The login enters bills (bills.all), so an invoice typed here is a bill at once. */
@@ -475,23 +478,10 @@ export function RecordDeliveryForm({
 
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor="delivery-supplier" className="text-sm font-medium text-muted">
-            {f.supplier}
-          </label>
-          <select
-            id="delivery-supplier"
-            disabled={deliveryId != null}
-            value={supplierId}
-            onChange={(e) => setSupplierId(e.target.value)}
-            className={`${inputClass} w-64 max-w-full`}
-          >
-            <option value="">{suppliers.length ? f.supplierNone : f.supplierNoVendors}</option>
-            {suppliers.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <span className="text-sm font-medium text-muted">{f.supplier}</span>
+          <div className="w-64 max-w-full">
+            <SupplierPicker fieldName="delivery-supplier" label={f.supplier} emptyLabel={suppliers.length ? f.supplierNone : f.supplierNoVendors} suppliers={suppliers} value={supplierId} onChange={setSupplierId} disabled={deliveryId != null} canStar={canStarSupplier} className={inputClass} />
+          </div>
         </div>
         <div className="flex basis-full flex-col gap-1">
           <BillPhotoField uploads={bill} holds />

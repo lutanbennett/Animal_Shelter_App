@@ -157,6 +157,8 @@ export type WordsRead = {
   supplierIds: string[];
   /** Every supplier and clinic, for the "From" list. */
   suppliers: { id: string; name: string }[];
+  /** suppliers.directory at edit: whether the supplier picker draws stars (#spfav). */
+  canStarSupplier: boolean;
 };
 
 /**
@@ -182,6 +184,7 @@ export async function readFileWords(words: string): Promise<WordsRead | null> {
     animals: animals.filter((a) => read.animals.includes(a.id)).map((a) => ({ id: a.id, name: a.name, thai_name: a.thai_name, current_status: a.current_status, code: a.resident_code })),
     supplierIds: read.suppliers,
     suppliers,
+    canStarSupplier: can(await loadPermissions(), "suppliers.directory", "edit"),
   };
 }
 

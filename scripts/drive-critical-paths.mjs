@@ -65,7 +65,8 @@ try {
   await path("save a bill", async () => {
     await page.goto(base + "/bills/new");
     await page.waitForLoadState("networkidle");
-    await page.locator('select[name="bill-supplier"]').selectOption({ index: 1 });
+    await page.locator('[data-supplier-picker="bill-supplier"]').click();
+    await page.locator("[data-supplier-id]").first().click();
     await page.locator('input[name="bill-total"]').fill(amount);
     await page.locator('input[name="bill-invoice-number"]').fill(invoice);
     await page.locator('select[name="line-type"]').first().selectOption({ label: "Other" }); // a utility type would demand a property

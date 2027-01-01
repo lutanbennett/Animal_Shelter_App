@@ -21,12 +21,15 @@ import { LookalikeWarning } from "../LookalikeWarning";
 import { findLookalikeBills, findRepeatInvoice, saveBill, type BillInput, type LineInput, type Lookalike } from "./actions";
 import { readPackText, UNIT } from "@/lib/bills/pack-reading.mjs";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
+import { SupplierPicker } from "@/components/SupplierPicker";
 
 const inputClass =
   "w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40";
 const labelClass = "flex min-w-0 flex-col gap-1 text-sm font-medium text-muted";
 
 export type FormOptions = {
+  /** suppliers.directory at edit: whether the supplier picker draws stars (#spfav). */
+  canStarSupplier?: boolean;
   kinds: EntryKind[];
   suppliers: { id: string; name: string; kindIds: string[]; /** Treats animals (suppliers.is_vet, 0566): medicine bought here carries VAT. */ isVet: boolean }[];
   places: { id: string; name: string }[];
@@ -209,25 +212,24 @@ export function BillForm({ options, initial, onDone, cardId, fromVisit, fromSlip
     <section className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-4">
       <h2 className="text-lg font-semibold text-foreground">{bill.id ? b.change : cardId ? b.finalise : b.add}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className={labelClass}>
+        <div className={labelClass}>
           {b.supplier}
-          <select
+          <SupplierPicker
             name="bill-supplier"
+            label={b.supplier}
+            emptyLabel={b.noSupplier}
+            suppliers={options.suppliers}
+            canStar={options.canStarSupplier}
             value={bill.supplierId}
-            onChange={(e) => {
-              const s = options.suppliers.find((x) => x.id === e.target.value);
+            onChange={(id) => {
+              const s = options.suppliers.find((x) => x.id === id);
               // A supplier with exactly one type fills in a line that has none yet.
               const only = s?.kindIds.length === 1 ? s.kindIds[0] : "";
-              set({ supplierId: e.target.value, supplierLocationId: "", noName: false, lines: bill.lines.map((l) => (l.unallocated || l.kindId ? l : { ...l, kindId: only })) });
+              set({ supplierId: id, supplierLocationId: "", noName: false, lines: bill.lines.map((l) => (l.unallocated || l.kindId ? l : { ...l, kindId: only })) });
             }}
             className={inputClass}
-          >
-            <option value="">{b.noSupplier}</option>
-            {options.suppliers.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         <label className={labelClass}>
           {b.total}
           <input name="bill-total" inputMode="decimal" value={bill.amount} onChange={(e) => set({ amount: e.target.value })} className={inputClass} />

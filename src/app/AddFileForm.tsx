@@ -16,6 +16,7 @@ import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 import { statusLabel } from "@/lib/i18n/enum-labels";
 import { notFiledKey } from "@/lib/uploads/add-file-words";
 import { canHold } from "@/lib/uploads/resident-path";
+import { SupplierPicker } from "@/components/SupplierPicker";
 
 type Outcome = { file: File; ok: boolean; held?: boolean; error?: string; uploadId: string; message: string; href: string | null };
 
@@ -434,17 +435,14 @@ export function AddFileForm({
                         {fromWords(typedAmount === null && !!got?.amount)}
                       </label>
                     )}
-                    <label className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-1">
                       {u.from}
-                      <select value={supplierId} onChange={(e) => setSupplier(e.target.value)} className={field}>
-                        <option value="">{u.pickOne}</option>
-                        {got!.suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-                      </select>
+                      <SupplierPicker fieldName="file-supplier" label={u.from} emptyLabel={u.pickOne} suppliers={got!.suppliers} value={supplierId} onChange={setSupplier} canStar={got!.canStarSupplier} className={field} />
                       {fromWords(typedSupplier === null && !!supplierId)}
                       {typedSupplier === null && got!.supplierIds.length > 1 && (
                         <span className="text-xs">{u.whichSupplier(got!.suppliers.filter((x) => got!.supplierIds.includes(x.id)).map((x) => x.name).join(", "))}</span>
                       )}
-                    </label>
+                    </div>
                   </>
                 )}
                 {type === "clinic_visit_report" && (

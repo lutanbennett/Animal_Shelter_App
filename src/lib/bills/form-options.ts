@@ -86,6 +86,7 @@ export async function loadBillFormOptions(supabase: SupabaseClient, perms: Permi
   const declared = kindsBySupplier(declaredResult.data ?? []);
   return {
     options: {
+      canStarSupplier: can(perms, "suppliers.directory", "edit"),
       kinds: (kinds.data ?? []).map((k) => ({ id: k.id, key: k.key, label: labelOr(k.labels, "label", locale, k.label), parentId: k.parent_id, behaviour: k.behaviour, vatRule: k.vat_rule, archived: k.archived_at != null })),
       suppliers: suppliers.map((s) => ({ id: s.id, name: s.name, isVet: s.is_vet, kindIds: declared.get(s.id) ?? [] })),
       places: placesResult.data ?? [],
