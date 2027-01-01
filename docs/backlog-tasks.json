@@ -3918,7 +3918,7 @@
    "text": "As copies and answers arrive, match them, show Lutan the list, then load the bills he agrees and join each to its appointment",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); confirm with him, and check on production that no bill has been made for it. Chao Guay (1)'s urine test at Footprints on 27 December 2025 has no bill of its own; it may be part of Dtuey's that day.",
+   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); Lutan 2027-01-01: not sure, so it stays unproven. Check on production that no bill has been made for it. Chao Guay (1)'s urine test at Footprints on 27 December 2025 has no bill of its own; it may be part of Dtuey's that day.",
    "blockedBy": "nobil.t4"
   }
  ],
