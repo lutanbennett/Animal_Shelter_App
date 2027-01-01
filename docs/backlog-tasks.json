@@ -4120,5 +4120,29 @@
    "since": "2027-01-01",
    "detail": "Copy the picture in .local/system-overview-infographic/ (the README and count scripts there say what each number counts). Keep every section, including what would help most now, and no money amounts. Opened by a new card of its own. Count in the database, not by loading rows; each shelter sees only its own numbers, name, logo and animals. Every language, phone and PC."
   }
+ ],
+ "spfav": [
+  {
+   "id": "t1",
+   "text": "Add a small table for each person's favourite suppliers",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "One migration, on its own. Keyed on the login and the shelter; each person reads and changes only their own. login_pins (0598) is the same shape, but it is Admin only. It is a preference, not access: it never decides who can see a supplier or save a bill."
+  },
+  {
+   "id": "t2",
+   "text": "Build one supplier picker: favourites first under their type, then a Show more link that opens the full list, also by type",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "spfav.t1",
+   "detail": "A phone's own drop-down cannot hold a link, so this is a picker of our own; add a search box for the full list. Use it in every place a supplier is chosen: add a file (src/app/AddFileForm.tsx), the bill form (src/app/bills/list/BillForm.tsx), deliveries (src/app/deliveries/DeliverySteps.tsx), the bills list filter, and the merch shop. A supplier with several types shows under each; one with no type goes under Other. Somebody with no favourites yet sees the full list by type. A supplier already on the record always shows, favourite or not."
+  },
+  {
+   "id": "t3",
+   "text": "Let a person set their favourites: a star beside each supplier, in the picker and on the Suppliers page",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "spfav.t1"
+  }
  ]
 }
