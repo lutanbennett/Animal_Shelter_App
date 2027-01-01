@@ -1,84 +1,86 @@
-# Planner handover — edition `818`, 2026-12-31
+# Planner handover — edition `819`, 2027-01-01
 
 > **Before quoting this, check its edition against origin/main:** `node scripts/check-handover-fresh.mjs`. A copy read before a pull is stale.
 
-**A delta against `817`.** The epic rule, the bring-forward exception, one migration per batch and gates-once are unchanged. Everything in `817` and earlier stands unless this edition says otherwise.
+**A delta against `818`.** The epic rule, the bring-forward exception, one migration per batch and gates-once are unchanged. Everything in `818` and earlier stands unless this edition says otherwise.
 
 ## Streams covered
 
-Plan 33 batch 4, plan 34 batches 1 to 3, plan 35 batches 1 to 3, plan 36 batches 1 and 2: **27 planned streams**. Every figure was read on 2026-12-31 from the PR's `stream-usage:` comment (for prsfb-check, the later of its two PRs, #2983). All ran on `claude-sonnet-5-6` at `low`. Plan 36 batch 3 (lngav-split, crshd-errors, y1dqu-queue) is running and counts towards `819`.
+Plan 36 batch 3, plans 37 and 38 in full, plan 39 batches 1 to 4 except jyorg-story: **39 planned streams**. Every figure was read on 2027-01-01 from the PR's `stream-usage:` comment. All ran on `claude-sonnet-5-6` at `low` except pgchk-collect (Opus 5.6, effort unmeasured). jyorg-story (#3034) is open and unfinished and counts towards `820`.
 
 | Stream | PR | tokens | band (brief) | |
 |---|---|---|---|---|
-| mrhub-shape | #2967 | 188,408 | 200-260k | under |
-| anhdr-header | #2968 | 227,053 | 200-260k | rescoped |
-| onelk-tiles | #2969 | 230,661 | 200-260k | in |
-| anhdr-phone | #2970 | 175,182 | 180-230k | under |
-| prsfb-rows | #2971 | 204,106 | 220-300k | under |
-| mrhub-medfood | #2972 | 319,928 | 260-330k | in |
-| onebx-cards | #2973 | 222,429 | 180-230k | in |
-| mrhub-medset | #2974 | 252,905 | 220-290k | in |
-| mrhub-facility | #2975 | 278,589 | 260-330k | in |
-| onelk-reports | #2976, #2978 | 250,179 | 190-265k | in |
-| mrhub-supplier | #2977 | 284,976 | 220-290k | in |
-| onebx-lists | #2979 | 280,582 | 340-460k | under |
-| mrhub-stock | #2980 | 250,264 | 260-330k | under |
-| prsfb-check | #2981, #2983 | 260,060 | 250-320k | in |
-| onebx-records | #2982 | 282,832 | 220-290k | in |
-| dhlth-figures | #2984, #2986 | 259,420 | 270-330k | under |
-| updct-clip | #2985 | 285,870 | 200-270k | **over** |
-| pgown-tabs | #2987 | 253,098 | 180-240k | **over** |
-| pgown-animal | #2988 | 231,434 | 220-290k | in |
-| ostry-media | #2989 | 299,103 | 270-330k | in |
-| onebx-follow | #2990 | 252,512 | 220-290k | in |
-| svwrd-card | #2991 | 222,000 | 190-265k | in |
-| cbcch-fill | #2992 | 132,421 | 250-320k | compacted |
-| updct-words | #2993 | 275,957 | 220-290k | in |
-| gotxt-check | #2994 | 209,016 | 145-215k | in |
-| drtre-scripts | #2995 | 256,443 | 190-265k | in |
-| pgown-rest | #2996 | 245,101 | 190-260k | in |
+| y1dqu-queue | #2998 | 239,839 | 220-290k | in |
+| lngav-split | #2999 | 248,704 | 220-290k | in |
+| crshd-errors | #3000 | 327,652 | 230-300k | **over** |
+| hsvax-schedule | #3003 | 184,536 | 150-190k | in |
+| cbcch-chem | #3004 | 264,221 | 220-290k | in |
+| pgown-stock | #3005 | 266,782 | 190-260k | **over** |
+| pgchk-collect | #3006 | 233,621 | unmeasured | compacted |
+| stgor-sweep | #3007 | 217,694 | 190-250k | in |
+| xpshr-route | #3008 | 200,686 | 180-230k | in |
+| pgown-menu | #3009 | 245,290 | 200-270k | in |
+| stkjb-ledger | #3010 | 232,504 | 220-290k | in |
+| updct-dates | #3011 | 221,031 | 180-230k | in |
+| omail-resend | #3012 | 332,532 | 260-330k | rescoped |
+| pgchk-residents | #3013 | 223,672 | 170-230k | in |
+| pgchk-updates | #3014 | 251,285 | 170-230k | **over** |
+| pgchk-newfiles | #3015 | 234,817 | 170-230k | **over** |
+| dclck-list | #3016 | 241,095 | 145-215k | **over** |
+| diets-rounding | #3017 | 232,854 | 180-240k | in |
+| pgfix-build | #3018 | 347,385 | 340-460k | in |
+| pgown-words | #3019 | 239,223 | 200-270k | in |
+| photo-place-type | #3020 | 261,666 | 230-290k | in |
+| updct-saves | #3021 | 224,507 | 180-240k | in |
+| assistant-words | #3022 | 199,440 | 180-230k | in |
+| btchk-warn | #3023 | 252,574 | 150-200k | **over** |
+| pjvid-videos | #3024 | 131,676 | 270-330k | compacted |
+| pgchk-dietedit | #3025 | 261,988 | 170-230k | **over** |
+| pgchk-bloodvisits | #3026 | 252,985 | 170-230k | **over** |
+| pgchk-deceased | #3027 | 243,877 | 170-230k | **over** |
+| nobil-search | #3028 | 198,625 | 145-215k | in |
+| btchk-files | #3029 | 314,971 | 145-215k | rescoped |
+| pgfx2-build | #3030 | 326,126 | 340-460k | compacted |
+| dclck-photos | #3031 | 203,484 | 190-265k | in |
+| slwpg-speed | #3032 | 249,031 | 170-290k | in |
+| photos-unnamed | #3033 | 302,034 | 200-270k | **over** |
+| stkjb-links | #3035 | 302,111 | 270-330k | in |
+| run-limit | #3036 | 324,435 | 185-250k | **over** |
+| pgchk-housing | #3037 | 225,243 | 170-230k | in |
+| pgchk-movephotos | #3038 | 233,294 | 170-230k | **over** |
+| pgchk-hospital | #3039 | 242,448 | 170-230k | **over** |
 
-- **17 in, 6 under, 2 over; 2 are not band readings** (anhdr-header rescoped; cbcch-fill compacted, so its figure is a remainder).
-- **The two over were both priced small and touched a component every caller shares:** updct-clip (286k vs 200–270k) and pgown-tabs (253k vs 180–240k). Band such a change as "medium", not a quick win.
-- **Under-runs cluster where a band priced discovery the brief had already done** (onebx-lists 281k vs 340–460k; mrhub-stock, dhlth-figures). Where the brief hands over the shape, start at the ordinary row.
-- **The floor (`tokens − messages`) reads 109.9–112.2k** across the 25 readable, against 110.1–111.7k in `817`.
+- **21 in, 13 over, none under; 5 are not band readings** (compacted: pgchk-collect, pjvid-videos, pgfx2-build; rescoped: omail-resend, btchk-files).
+- **Seven of the thirteen overs are page reviews at 170–230k**, reading 234–262k. The review band is too low: **re-band a two-page review with Lutan at 220–265k**.
+- **The other overs were briefs that under-priced discovery:** dclck-list (241k vs 145–215k, an audit that had to read every lock), btchk-warn (253k vs 150–200k), photos-unnamed (302k vs 200–270k, worked round a migration it was not allowed), run-limit (324k vs 185–250k, a test-site proof with deploys), crshd-errors and pgown-stock.
+- **The floor (`tokens − messages`) reads 109.8–112.9k** across the 34 readable, against 109.9–112.2k in `818`.
 
 ## Where things stand
 
-- **Plan 36** (agreed 2026-12-31, *"Yes, these nine"*). Batches 1 and 2 merged (#2991–#2996). **Batch 3 is running**, started by the planner at his word: lngav-split (port 3001; #lngav t4; **the batch's migration slot**, may need one), crshd-errors (3002; #crshd t6, CR-07, the 194 raw database error messages), y1dqu-queue (3003; #y1dqu t5). Plan 35 merged in full (#2980–#2990).
-- **PAGE REVIEWS ARE STILL ON HOLD** (`817`). The next plan carries no #pgchk batch.
-- Mode: **he starts each batch**, and asks the planner to start the sessions. **A start is refused while he is on Remote Control, and on any turn an automated event began** (a background command finishing): set up, hand back the list, and start them on his next "start the streams".
-
-## Done for him by the planner this stretch (production)
-
-- **#cbcch t6:** past blood count values saved on production after he checked every test on a one-per-screen page (`.local/cbc-backfill/production/`): **1,180 values on 50 tests**, 315 typed and 865 read from reports; 2 unreadable lines left blank; **5 CBC tests not in the plan still have no values**. Ticked on the backlog branch.
-- **Three blood tests moved to the right animal**, at his word: 10 Dec 2025 blood count from Chao Guay (1) to Tukata (onto Tukata's own visit); 11 Dec 2025 pancreatitis test to ZuZi (Sushi Suzi); 28 Jul 2026 blood count from Panda (Ed) to Dang 1. Tukata's two 10 Dec tests were then merged into one, keeping both report files, and the Drive files were moved into the right residents' folders. Receipts: `.local/production-blood-test-moves-2026-12-31-receipt.json`, `.local/production-tukata-blood-test-merge-2026-12-31-receipt.json`.
-- **No script moves a blood test between residents**; it was done with hand-written SQL and a receipt. If it recurs, it is worth a script (offer it; do not file without his yes).
+- **Plan 39 is finished** (agreed 2027-01-01, *"Yes, these twelve"*): batch 1 #3028–#3030, batch 2 #3031–#3033, batch 3 #3035–#3036, batch 4 (page reviews #pgchk t17–t19) #3037–#3039.
+- **Carried to the next plan's batch 1, at his word:** **jyorg-story**, PR #3034 open and unfinished on `claude/jyorg-story` (worktree kept). It needs the batch's migration: widen the public origin views (0659, 0674) to include adopted animals, approved only, deceased still out. Recorded in `.plan-day.md`.
+- **Page reviews are back as batch 4** (three ordinary batches, then three #pgchk tasks together, with him). `#pgfix` and `#pgfx2` are built and closed; the plan 39 reviews filed their agreed changes on a **new item `#pgfx3`**, which goes into the next plan as one stream.
+- Mode: **he starts each batch and asks the planner to start the sessions.** Setting up in the foreground and starting in the same turn worked all day (memory `start-streams-in-his-turn.md`).
 
 ## Production
 
-- **0670–0675 are pending on production** (read with `apply-migrations.mjs --status --env production` on 2026-12-31). Each must reach production before its code. **0674 sets existing origin media back to waiting**, so someone approves them after the release.
-- **Owed by the planner after the next release:** unchanged from `817`, **plus #pgown t1's last step:** on the live site, signed in, filter the Network tab on `_rsc`, open Home, Bills and Operations and wait 5 s on each; no other page should be fetched. pgown t1 stays open until then.
+- **0677–0683 are pending on production** (`apply-migrations.mjs --status --env production`, 2027-01-01). Each must reach production before its code: 0681 (visit document kinds) before #3030's screens; **0682 reopens photos on deceased animals**, after which Chico's 17 Foster photos can be approved (#dclck t3); 0683 (Drive change tokens) before #3035's Worker change.
+- **Owed by the planner after the next release:** unchanged from `818`, plus **read production's :15 and :45 writer runs** (#stkjb t8 stays open until they record finishing; next suspect is Cloudflare's 10 ms limit) and pgown t1's network check.
 - **Still Lutan's:** the production Worker deploy.
+
+## Filed today with his yes
+
+#awdoc (Awaiting a document's slow query), pgown t9 (Translations reads only what it shows), dclck t5 (photo approval refreshes a deceased animal's archive), #asapr (Assign and approve leaves the photo waiting), stkjb t12 (test's nightly recount fails), #nf404 (not-found errors on clinic visits and Drive links), #tslow (the test site sometimes many times slower). His answers recorded: nobil t3 (the 19,552 slip: *"not sure"*; question added to the Director's list, nobil t9); btchk t3 (the two 2024 blood tests stay without a file).
 
 ## Asked or offered, and not answered
 
-- **Findings from streams, not filed. Offer each one at a time; file nothing without his yes.** Everything in `817` stands. New:
-  - The Health schedule shows no vaccinations without the vaccination types card (a database change).
-  - Adoption enquiries are not stored, so the status page cannot count them; "people using the app" counts only people who changed something (#2986). The #dhlth title is stale.
-  - `scripts/check-photo-approval.mjs` fails on its own test insert.
-  - The adopted-journey page lacks the origin story and media (#2989).
-  - "Vet visits" and "a bill from the vet" offer to book a visit instead of opening the page; same-named pages come up as a choice for Admin; one Thai sentence matches nothing (#2994, `docs/decisions/2026-12-31-gotxt-sentence-score.md`).
-  - The recurring-jobs badge reads up to two years of rows on every page with the menu; Admin Home loads the assistant's lists and about 24 setup queries per visit (#2996, `docs/decisions/2026-12-31-pgown-rest-of-the-pages.md`).
-  - The Share explorer views card does not admit a login holding only it to the explorer page (#2991).
-  - Add a file's visit list shows raw timestamps; a failed bill save says it "was not filed on the visit" (#2993).
-  - `check-shelter-settings` flags `src/lib/storage/recount.ts:62` as a new reader of the old Drive setting; the closed #drtre text still mentions a Projects walk with no task (#2995).
-  - Thai and Lao wording from #2991 and #2993 is unread by a native speaker.
-- **Unanswered from him:** whether to drop the local gate re-run after a merge-only sync; almut's question on which emails the alert switch stops (`817`).
+- **btchk t3:** whether to ask the clinic for the July 2026 test's report.
+- **#pgown t6** (extend word-splitting to the 29 public pages, stop at /adopt, or include staff pages) and **#dclck t2** (which of the 16 refusals on a deceased animal stay).
+- **About 14 older stream findings, not filed. Offer each one at a time; file nothing without his yes:** the `white_cells` label and "White cells (total)" shown twice; the failing dev check scripts (`check-photo-approval.mjs` among them); an upload "Not authorized"; the Cloudflare 429 on dev sign-in; no animal check when attaching to an existing blood test; "(archived contact)" for "Sent by"; the menu queries running three times; the chemistry backfill on production; two CBC tests with no values; Bills query counts; the build trace including private files; dev leftovers; iPad button sizes not measured by touch. Everything in `818`'s list still stands, less what was filed since.
+- **#stkjb t10** expected its record of deleted files in 0683; it was not in the brief and still needs its own migration.
 
 ## Owed by the planner
 
-- **`/clean-streams`:** every merged stream folder since `817` (all 27 above have their `stream-usage:` comment, so nothing is lost by clearing).
-- **Republish the backlog page**: owed since `815`.
-- **Re-band** the skill's table from these 27 and `817`'s 25.
-- **Rewrite `.plan-day.md`** to mark plan 36 batches 1 and 2 merged and batch 3 running.
+- **Measure** these 39 once more when re-banding, and **re-band** the skill's review row from them.
+- **Republish the backlog page** after the next sync.
+- **Write `.plan-day.md`** for the next plan (it holds only the jyorg carry-over).
