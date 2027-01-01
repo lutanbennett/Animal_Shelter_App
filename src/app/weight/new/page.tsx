@@ -51,7 +51,7 @@ export default async function NewWeightPage(props: PageProps<"/weight/new">) {
     if (onVisit?.[0]) redirect(`/weight/${onVisit[0].id}/edit`);
   }
 
-  const [residentResult, clinicVisitsResult, stateResult, readingsResult] =
+  const [residentResult, clinicVisitsResult, readingsResult] =
     await Promise.all([
       supabase
         .from("residents")
@@ -60,12 +60,6 @@ export default async function NewWeightPage(props: PageProps<"/weight/new">) {
         .limit(1)
         .returns<{ id: string; name: string; thai_name: string | null }[]>(),
       loadLinkableVisits(supabase, residentId, { onePerVisit: "weight", notInFuture: true }),
-      supabase
-        .from("resident_current_state")
-        .select("is_deceased")
-        .eq("resident_id", residentId)
-        .limit(1)
-        .returns<{ is_deceased: boolean }[]>(),
       supabase
         .from("weight")
         .select("id, date, weight_kg")
@@ -90,24 +84,6 @@ export default async function NewWeightPage(props: PageProps<"/weight/new">) {
   const displayName = resident.thai_name
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
-
-  // Reached with a resident id rather than a picker, so the "no records for
-  // the dead" rule (migration 0026, which would reject the insert anyway)
-  // is checked here, as the blood-test form does.
-  if (stateResult.data?.[0]?.is_deceased) {
-    return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">
-          {t.weight.pageTitle}
-        </h1>
-        <p className="text-sm text-muted">{t.residents.deceased.recordClosed}</p>
-        <BackLink
-          href={`/residents/${residentId}`}>
-          {t.residents.sections.backTo(displayName)}
-        </BackLink>
-      </main>
-    );
-  }
 
   const readings = readingsResult.data ?? [];
   const latest = readings[0];

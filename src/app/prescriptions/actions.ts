@@ -76,8 +76,8 @@ export async function createPrescription(
  * Rewrites an existing prescription from the same form — a wrong dose, a
  * course cut short or extended, a missed linked visit. Every column the
  * form carries is written, so clearing the end date on an expired row
- * makes it current again. The deceased lock (0026) rejects the update for
- * a closed record, which the edit page already refuses to show.
+ * makes it current again. The database
+ * refuses a date after the resident's death (0686).
  */
 export async function updatePrescription(
   _state: PrescriptionFormState,

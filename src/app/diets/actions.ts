@@ -1,8 +1,9 @@
 "use server";
 
+import { dbRefusal } from "@/lib/db-refusal";
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { databaseFailure, runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
+import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -105,9 +106,8 @@ function bigDietWarning(formData: FormData, fields: ParsedDiet, t: Dictionary): 
 }
 
 /**
- * Records a diet for a resident and returns to the Diet tab. The deceased
- * lock (0026 via 0051) rejects the insert for a closed record, which the
- * page refuses to show anyway.
+ * Records a diet for a resident and returns to the Diet tab. The database
+ * refuses a date after the resident's death (0686).
  */
 export async function createDiet(_state: DietFormState, formData: FormData): Promise<DietFormState> {
   const { t } = await getT();
@@ -138,7 +138,7 @@ export async function createDiet(_state: DietFormState, formData: FormData): Pro
         portion_factor: fields.portionFactor,
         notes: fields.notes,
       });
-      if (error) return databaseFailure("diets.write", error, t.common);
+      if (error) return dbRefusal("diets.write", error, t);
 
       {
         const tagFailure = await syncNoteTagsOrMessage(
@@ -199,7 +199,7 @@ export async function updateDiet(_state: DietFormState, formData: FormData): Pro
         .eq("resident_id", residentId)
         .select("id")
         .returns<{ id: string }[]>();
-      if (error) return databaseFailure("diets.write", error, t.common);
+      if (error) return dbRefusal("diets.write", error, t);
       // RLS filters rather than rejects: a volunteer's update matches no rows.
       if (!data || data.length === 0) return { ok: false, error: t.diets.errors.saveFailed };
 
@@ -247,7 +247,7 @@ export async function endDietToday(
       .lte("start_date", today)
       .select("id")
       .returns<{ id: string }[]>();
-    if (error) return databaseFailure("diets.write", error, t.common);
+    if (error) return dbRefusal("diets.write", error, t);
     if (!data || data.length === 0) return { ok: false, error: t.diets.errors.saveFailed };
 
     revalidateResidentPages(residentId);

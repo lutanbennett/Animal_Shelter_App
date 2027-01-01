@@ -1,6 +1,7 @@
+import { dbRefusal } from "@/lib/db-refusal";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import "server-only";
-import { databaseFailure, type ActionResult } from "@/lib/action-result";
+import { type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { localLabel } from "@/lib/translations/labels";
 import { isFutureDate, isIsoDate } from "@/lib/placements/dates";
@@ -100,7 +101,7 @@ export async function writeImmunizations(
       p_notes: typeof notes === "string" && notes ? notes : null,
     });
   
-    if (error) return databaseFailure("immunizations.record", error, t.common);
+    if (error) return dbRefusal("immunizations.record", error, t);
   
     const rows = (data ?? []) as FanoutRow[];
     if (rows.length === 0) {

@@ -19,7 +19,7 @@ export type RecordWeightState = { ok: false; error: string } | undefined;
  * a dog, not filing a visit, and the form for that stays on the resident's record. A second
  * weight on the same day corrects the first (one per day, 0106), which is what the form warned
  * about. The write goes straight to `weight`, whose policy asks medical.weight (0135); the
- * deceased lock is the database's own (0026).
+ * date-of-death rule is the database's own (0686).
  */
 export async function saveMedicalWeight(
   _state: RecordWeightState,

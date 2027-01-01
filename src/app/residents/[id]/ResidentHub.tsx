@@ -298,7 +298,7 @@ export function ResidentHub({
       ]
     : [];
 
-  const chipHere = canSetMicrochip && !canEditResident && !isDeceased;
+  const chipHere = canSetMicrochip && !canEditResident;
 
   // Housing & status. A hospitalised resident is off-site in medical care,
   // and a fostered or adopted one is living with a carer, so the card says
@@ -355,16 +355,14 @@ export function ResidentHub({
     icon: PLACEMENT_ICONS[key],
   }));
 
-  // Nothing can be added to a dead resident's medical record — the database
-  // rejects it (migration 0026), so the buttons that would try are dropped
-  // rather than left to fail.
+  // A dead resident's record takes the same buttons as a living one (#dclck t3): the database refuses only a date after death.
   const medicalActions = (section: keyof typeof medicalEdit, actions: StatCardAction[]) =>
-    isDeceased || !medicalEdit[section] ? [] : actions;
+    !medicalEdit[section] ? [] : actions;
 
   // Booking asks visit.book, the activity /clinic-visits/new and its action check, not medical.visits at edit,
   // so it is gated on its own rather than through medicalActions (visits has no other action on this tile).
   const bookVisitActions = (actions: StatCardAction[]) =>
-    isDeceased || !can(perms, "visit.book") ? [] : actions;
+    !can(perms, "visit.book") ? [] : actions;
 
   // Immunizations — we can only tell "recorded" vs "missing mandatory type"
   // today; due-date/interval tracking isn't in the data model yet (see
@@ -566,7 +564,7 @@ export function ResidentHub({
                 .filter(Boolean)
                 .join(" · ") || t.residents.hub.speciesUnknown}
             </p>
-            {!resident.size && !isDeceased && (
+            {!resident.size && (
               <p className="text-xs text-warning">
                 {canEditResident ? (
                   <Link href={`/residents/${resident.id}/edit`} className="underline">
@@ -579,7 +577,7 @@ export function ResidentHub({
             )}
             {/* The number only when there is one. Recording and correcting it
                 is in Edit; a login that records chips but cannot edit keeps
-                the button here. A deceased record is closed (0026). */}
+                the button here. */}
             {(resident.microchip_number || chipHere) && (
               <MicrochipLine
                 residentId={resident.id}

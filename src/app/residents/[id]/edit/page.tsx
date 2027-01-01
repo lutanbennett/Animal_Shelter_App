@@ -138,7 +138,7 @@ export default async function EditResidentPage(
           </span>
         </h1>
         <p className="text-sm text-muted">
-          {housing.isDeceased ? t.residents.deceased.editLimited : t.residents.edit.pageSubtitle}
+          {t.residents.edit.pageSubtitle}
         </p>
       </div>
 
@@ -156,9 +156,6 @@ export default async function EditResidentPage(
 
       {/* Without the form there is no tick to show the box by, so it follows what is saved. */}
       {!canEdit && !housing.isDeceased && (resident.ready_for_adoption || listedByAppeal) && websitePanel}
-      {/* A deceased resident's record is closed except for the bio and
-          photos (migrations 0026, 0052); the form renders only those
-          sections, and the action writes only those columns. */}
       {canEdit ? (
         <EditResidentForm
           resident={resident}

@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
-import { NOT_DECEASED } from "@/lib/residents/status";
+import { notDeceasedOr } from "@/lib/residents/status";
 import { loadDoctorNamesByClinic } from "@/lib/clinics/doctors";
 import { bookingReturnPath } from "@/lib/clinics/booking-return";
 import { ClinicVisitForm, type ResidentOption, type ClinicOption } from "./ClinicVisitForm";
@@ -41,7 +41,7 @@ export default async function NewClinicVisitPage(
     supabase
       .from("resident_list_view")
       .select("resident_id, name, thai_name, current_status")
-      .or(NOT_DECEASED)
+      .or(notDeceasedOr(preselectedIds))
       .order("name"),
     clinicsQuery,
     loadDoctorNamesByClinic(supabase),

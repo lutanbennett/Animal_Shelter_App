@@ -37,27 +37,23 @@ export function checkNewVisit(i: NewVisitInput): { ok: true; appointmentDate: Da
 export type EditVisitInput = {
   visitId: string | null;
   residentId: string | null;
-  costNotesOnly: boolean;
   clinicId: string | null;
   onSite: boolean;
   appointmentDateLocal: string | null;
   status: string | null;
 };
 
-/**
- * An edit. A deceased resident's visit (costNotesOnly, 0310) skips the clinic, date and status rules because only notes are
- * sent. Otherwise the status must be one of the three; an absent status means scheduled.
- */
+/** An edit: the status must be one of the three; an absent status means scheduled. */
 export function checkEditVisit(
   i: EditVisitInput,
 ): { ok: true; visitId: string; residentId: string; appointmentDate: Date | null; status: string; clinicId: string | null } | { ok: false; key: VisitErrorKey } {
   if (!i.visitId || !i.residentId) return { ok: false, key: "notFound" };
-  const clinicId = i.costNotesOnly ? null : i.clinicId;
-  if (!i.costNotesOnly && !clinicId && !i.onSite) return { ok: false, key: "clinicOrOnSite" };
-  if (!i.costNotesOnly && !i.appointmentDateLocal) return { ok: false, key: "enterDateTime" };
+  const clinicId = i.clinicId;
+  if (!clinicId && !i.onSite) return { ok: false, key: "clinicOrOnSite" };
+  if (!i.appointmentDateLocal) return { ok: false, key: "enterDateTime" };
   const appointmentDate = shelterLocalDateTime(i.appointmentDateLocal ?? "");
-  if (!i.costNotesOnly && !appointmentDate) return { ok: false, key: "invalidDate" };
+  if (!appointmentDate) return { ok: false, key: "invalidDate" };
   const status = i.status ?? "scheduled";
-  if (!i.costNotesOnly && !(VISIT_STATUSES as readonly string[]).includes(status)) return { ok: false, key: "invalidStatus" };
+  if (!(VISIT_STATUSES as readonly string[]).includes(status)) return { ok: false, key: "invalidStatus" };
   return { ok: true, visitId: i.visitId, residentId: i.residentId, appointmentDate, status, clinicId };
 }

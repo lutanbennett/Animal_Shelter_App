@@ -48,20 +48,6 @@ export default async function NewDietPage(props: PageProps<"/diets/new">) {
 
   const tabHref = `/residents/${residentId}/diet`;
 
-  // The database would reject the insert anyway (0026 lock); say so up
-  // front rather than after the form is filled in.
-  if (resident.isDeceased) {
-    return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">{t.diets.pageTitle}</h1>
-        <p className="text-sm text-muted">{t.residents.deceased.recordClosed}</p>
-        <BackLink href={`/residents/${residentId}`}>
-          {t.residents.sections.backTo(resident.displayName)}
-        </BackLink>
-      </main>
-    );
-  }
-
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <Link href={tabHref} className="text-sm text-muted hover:text-foreground">

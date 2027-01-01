@@ -87,7 +87,7 @@ export async function renderDietSection(ctx: SectionContext): Promise<React.Reac
           </div>
         </div>
         {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("resident_diets", "notes", row.id)} /></span>}
-        {!isDeceased && can(perms, "medical.diet") && (
+        {can(perms, "medical.diet") && (
           <RecordRowActions
             editHref={`/diets/${row.id}/edit`}
             subject={`${name} · ${formatDate(row.start_date, locale)}`}
@@ -104,7 +104,7 @@ export async function renderDietSection(ctx: SectionContext): Promise<React.Reac
   };
   return (
     <div className="flex flex-col gap-4">
-      {!isDeceased && can(perms, "medical.diet") && (
+      {can(perms, "medical.diet") && (
         <div className="flex justify-end">
           <ActionLink
             href={`/diets/new?residentId=${id}`}

@@ -9,12 +9,10 @@ import { ACTION_ICONS, SECTION_ICONS } from "@/components/hub-icons";
 import { RowActionLink } from "@/components/RowAction";
 import type { SectionContext } from "./types";
 import { RecordList } from "./shared";
-import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
-import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
 import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderWeightSection(ctx: SectionContext): Promise<React.ReactNode> {
-  const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
+  const { id, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
   const { data, error } = await supabase
     .from("weight")
     .select("id, date, weight_kg, notes, clinic_visits(appointment_date)")
@@ -82,7 +80,7 @@ export async function renderWeightSection(ctx: SectionContext): Promise<React.Re
   };
   return (
     <div className="flex flex-col gap-4">
-      {!isDeceased && can(perms, "medical.weight") && (
+      {can(perms, "medical.weight") && (
         <div className="flex justify-end">
           <ActionLink
             href={`/weight/new?residentId=${id}`}
@@ -136,12 +134,9 @@ export async function renderWeightSection(ctx: SectionContext): Promise<React.Re
               </span>
             </div>
             {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("weight", "notes", row.id)} /></span>}
-            {(!isDeceased || canArchive("weight") || can(perms, CLOSED_NOTE_KINDS.weight.activity)) && (
+            {(can(perms, "medical.weight") || canArchive("weight")) && (
               <div className="flex items-start justify-end gap-3">
-                {isDeceased && can(perms, CLOSED_NOTE_KINDS.weight.activity) && (
-                  <ClosedRecordNoteControl kind="weight" residentId={id} id={row.id} subject={`${formatWeightKg(row.weight_kg, locale)} · ${formatDate(row.date, locale)}`} />
-                )}
-                {!isDeceased && can(perms, "medical.weight") && (
+                {can(perms, "medical.weight") && (
                   <RowActionLink
                     href={`/weight/${row.id}/edit`}
                     label={t.common.edit}

@@ -8,7 +8,7 @@ import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
 
 export async function renderBloodTestsSection(ctx: SectionContext): Promise<React.ReactNode> {
-  const { id, isDeceased, perms, t, locale, supabase } = ctx;
+  const { id, perms, t, locale, supabase } = ctx;
   const { data: tests } = await supabase
     .from("blood_tests")
     .select(
@@ -63,7 +63,6 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
 
   return (
     <div className="flex flex-col gap-4">
-      {/* 0320 permits one INSERT on a closed record: a blood test whose result arrived late. The page asks the same activity as createBloodTest. */}
       {can(perms, "medical.blood_tests") && (
         <div className="flex justify-end">
           <ActionLink
@@ -80,7 +79,6 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
       <BloodTestList
         residentId={id}
         bloodTests={bloodTests}
-        readOnly={isDeceased}
         canManage={can(perms, "medical.blood_tests")}
       />
     </div>

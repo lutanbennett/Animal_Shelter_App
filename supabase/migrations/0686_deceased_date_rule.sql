@@ -195,12 +195,12 @@ set search_path to 'public'
 as $function$
 begin
   if not (select has_permission('resident.microchip')) then
-    raise exception 'Not authorized to set a microchip.'
+    raise exception 'microchip.not_allowed'
       using errcode = 'insufficient_privilege';
   end if;
 
   if not exists (select 1 from residents where id = p_resident_id) then
-    raise exception 'Resident not found.' using errcode = 'no_data_found';
+    raise exception 'microchip.resident_not_found' using errcode = 'no_data_found';
   end if;
 
   update residents
