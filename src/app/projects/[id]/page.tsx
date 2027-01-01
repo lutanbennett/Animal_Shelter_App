@@ -50,6 +50,7 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
       .select("id")
       .eq("owner_type", "project")
       .eq("owner_id", id)
+      .neq("media_kind", "video") // a video never reaches the website, so it neither blocks nor is approved from the panel (0680)
       .is("approved_at", null)
       .is("private_only_at", null)
       .returns<{ id: string }[]>(),

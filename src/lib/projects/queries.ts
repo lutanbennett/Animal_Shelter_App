@@ -56,6 +56,9 @@ export type ProjectPhoto = {
   sort_order: number | null;
   date_taken: string | null;
   uploaded_at: string;
+  media_kind: string;
+  approved_at: string | null;
+  private_only_at: string | null;
 };
 
 /** A folder's ancestors root-first, then itself — the breadcrumb. */
@@ -114,7 +117,7 @@ export async function loadProjectPhotos(
 ): Promise<{ photos: ProjectPhoto[]; error: string | null }> {
   const { data, error } = await supabase
     .from("attachments")
-    .select("id, drive_file_id, file_name, caption, sort_order, date_taken, uploaded_at")
+    .select("id, drive_file_id, file_name, caption, sort_order, date_taken, uploaded_at, media_kind, approved_at, private_only_at")
     .eq("owner_type", "project")
     .eq("owner_id", folderId)
     .order("sort_order", { ascending: true, nullsFirst: false })

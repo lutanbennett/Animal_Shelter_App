@@ -1539,8 +1539,9 @@ const manual: Manual = {
           path: "Projects",
           steps: [
             "Open the Projects page, then a category, then a folder. Search folders by name from any level, and sort by name, newest or project date.",
-            "Inside a folder, tap Add photos and drop in photos or PDFs. They go straight into that folder in Drive.",
-            "Tap a photo to give it a caption (English and Thai), make it the folder's cover, or remove it.",
+            "Inside a folder, tap Add photos or videos and drop in photos, PDFs or videos (MP4 or MOV, up to 500 MB). They go straight into that folder in Drive.",
+            "A new photo or video says Waiting for approval until somebody approves it in Photos to approve. A video plays in the folder and is never shown on the public website.",
+            "Give a photo or video a caption (English and Thai) or remove it. A photo can also be the folder's cover; a video cannot.",
           ],
           screenshot: {
             src: "/manual/project-folder.png",

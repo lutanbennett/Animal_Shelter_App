@@ -6,7 +6,7 @@ import { Check, Trash2, EyeOff } from "lucide-react";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { formatDate } from "@/lib/format";
-import { driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl, videoUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { WaitingProjectPhoto } from "@/lib/photos/approval";
@@ -78,12 +78,16 @@ export function ProjectPhotoQueue({ photos, canApprove = false }: { photos: Wait
           const title = photo.projectName ?? q.projects.aProject;
           return (
             <li key={photo.id} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3">
-              <img
-                src={driveImageUrl(photo.driveFileId, 400)}
-                alt={q.projects.photoAlt(title)}
-                className="max-h-[70vh] w-full rounded bg-background object-contain"
-                loading="lazy"
-              />
+              {photo.isVideo ? (
+                <video src={videoUrl(photo.driveFileId)} poster={driveImageUrl(photo.driveFileId, 400)} controls playsInline preload="none" className="max-h-[70vh] w-full rounded bg-black" />
+              ) : (
+                <img
+                  src={driveImageUrl(photo.driveFileId, 400)}
+                  alt={q.projects.photoAlt(title)}
+                  className="max-h-[70vh] w-full rounded bg-background object-contain"
+                  loading="lazy"
+                />
+              )}
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-semibold text-foreground" lang="und">{title}</p>
                 <p className="text-sm text-muted">{q.addedBy(photo.addedBy, formatDate(photo.uploadedAt, locale))}</p>
