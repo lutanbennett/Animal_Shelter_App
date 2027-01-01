@@ -1,4 +1,30 @@
 {
+ "pgfx3": [
+  {
+   "id": "t1",
+   "text": "Immunizations (/residents/[id]/immunizations): put the immunizations already given in an accordion, closed to start on every screen size, with the number in its heading; Missing mandatory and Next due dates stay on show. Screenshot real-admin-immun-en-375.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t2",
+   "text": "Housing on a phone (/residents/[id]/housing): show words on the action buttons (send to hospital or return, foster or adopt, return to shelter, move enclosure), stacked if they do not fit side by side, at least 44 px. Screenshot real-admin-housing-en-375.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t3",
+   "text": "Housing history (/residents/[id]/housing): a fostered or adopted line reads \"From <enclosure> · Carer (or Adopter): name\" instead of \"<enclosure> → Fostered\"; ordinary enclosure moves unchanged. Screenshot real-admin-housing-en-1440.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t4",
+   "text": "Immunizations speed: find why nothing shows for about 5 seconds on the test site and make it no slower than Housing (docs/page-checks/residents-housing.md has the timings)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
  "vcard": [
   {
    "id": "t1",
