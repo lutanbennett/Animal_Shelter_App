@@ -33,7 +33,7 @@ export async function removeVisitReport(visitId: string, attachmentId: string, f
     if (!row) return { ok: false, error: t.vetVisits.record.reports.removeFailed };
 
     // A refused delete under RLS matches no row and raises no error; the count is the proof.
-    const { data: deleted, error } = await supabase.from("attachments").delete().eq("id", attachmentId).select("id");
+    const { data: deleted, error } = await supabase.from("attachments").delete().eq("id", attachmentId).eq("owner_type", "clinic_visit").in("purpose", ["report", "prescription", "procedure"]).select("id");
     if (error) return { ok: false, error: await dbErrorText("clinic-visits.id.report-actions", error) };
     if (deleted?.length !== 1) return { ok: false, error: t.common.notAllowedToDeleteFile };
 

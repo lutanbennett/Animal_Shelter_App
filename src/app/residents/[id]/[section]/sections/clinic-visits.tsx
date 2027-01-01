@@ -85,10 +85,14 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
     const query = supabase.from(table).select("clinic_visit_id").eq("resident_id", id).not("clinic_visit_id", "is", null);
     return (table === "prescriptions" ? query.is("archived_at", null) : query).returns<{ clinic_visit_id: string | null }[]>();
   };
+  // One question per kind, asked one at a time.
+  const readBlood = can(perms, "medical.blood_tests", "read");
+  const readProcedures = can(perms, "medical.procedures", "read");
+  const readPrescriptions = can(perms, "medical.prescriptions", "read");
   const [bloodRows, procRows, rxRows, billPhotoMap] = await Promise.all([
-    can(perms, "medical.blood_tests", "read") ? recordedRows("blood_tests") : none,
-    can(perms, "medical.procedures", "read") ? recordedRows("procedures") : none,
-    can(perms, "medical.prescriptions", "read") ? recordedRows("prescriptions") : none,
+    readBlood ? recordedRows("blood_tests") : none,
+    readProcedures ? recordedRows("procedures") : none,
+    readPrescriptions ? recordedRows("prescriptions") : none,
     loadBillPhotos(supabase, "clinic_visit", visitIds),
   ]);
   const bloodBy = countBy(bloodRows.data);
