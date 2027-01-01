@@ -36,3 +36,4 @@ Shown to him (2027-01-01): phone, iPad and PC pictures of both pages. Asked firs
 | Weight, phone: "Since first reading" wraps to two lines; shorten the wording (proposed: "Since first") | Lutan | "can we reduce it via change of wording to single line" | pending |
 | New resident | Lutan | "No changes" | none |
 | Weight list: edit and archive on the same line as each weight and date | Claude | "Yes" | pending |
+| New resident, iPad: step buttons full tap size (44), PC unchanged | Claude | "Yes" | pending |
