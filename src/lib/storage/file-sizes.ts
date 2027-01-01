@@ -19,6 +19,19 @@ export async function recordFileSize(driveFileId: string, sizeBytes: number): Pr
   }
 }
 
+/** forgetFileSize for many at once (a binned folder's contents), two hundred ids a request. */
+export async function forgetFileSizes(driveFileIds: string[]): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    for (let i = 0; i < driveFileIds.length; i += 200) {
+      const { error } = await admin.from("drive_file_sizes").delete().in("drive_file_id", driveFileIds.slice(i, i + 200));
+      if (error) console.warn("storage ledger: sizes not removed", error.message);
+    }
+  } catch (err) {
+    console.warn("storage ledger: sizes not removed", err instanceof Error ? err.message : err);
+  }
+}
+
 export async function forgetFileSize(driveFileId: string): Promise<void> {
   try {
     const { error } = await createAdminClient().from("drive_file_sizes").delete().eq("drive_file_id", driveFileId);

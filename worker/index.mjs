@@ -351,8 +351,8 @@ const worker = {
         await writers(true);
         await sweep(false);
       }
-      // The dead Drive link check (#dlnkc): last, so it spends only what nothing else needed. The route asks as many ids of
-      // one shelter as what is left covers, saves its place (#stkjb), and finishes the pass over later ticks.
+      // The dead Drive link job (#dlnkc): last, so it spends only what nothing else needed. The route reads one shelter's
+      // Drive changes since last time (#stkjb t6); the first time it asks about every id, over as many ticks as it takes.
       await reportStage(env, "drive-links", meter.left < DRIVE_LINKS_MIN ? `drive-links: stood aside, ${short(DRIVE_LINKS_MIN)}` : await runDriveLinks(env, ctx), stages);
       meter.stage("drive-links");
       stages.push(meter.summary());
@@ -452,6 +452,9 @@ async function runDriveLinks(env, ctx) {
     if (!response.ok) return `drive-links: ${response.status}`;
     const body = JSON.parse(text);
     if (body.standAside) return `drive-links: stood aside, needs ${body.need} subrequests, ${body.left} left`;
+    if (body.changes) return `drive-links: ${response.status}, read ${body.seen} change(s), dead ${body.dead}, off the ledger ${body.removed}${body.more ? ", more next tick" : ""}`;
+    if (body.refused) return `drive-links: ${response.status}, could not use that shelter's Google account`;
+    if (body.restarted) return `drive-links: ${response.status}, change token refused, starting again`;
     if (body.partial) return `drive-links: ${response.status}, part done, asked ${body.asked} so far, ${body.remaining} to go`;
     if (!body.checked) return "drive-links: not due";
     return `drive-links: ${response.status}, asked ${body.asked}, dead ${body.dead}, could not ask ${body.unasked}`;
