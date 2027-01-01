@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { isUuid } from "@/lib/tags/links";
 import { loadPublicStoriesFor } from "@/lib/adoption-updates/public";
+import { loadPublicOriginMedia, loadPublicOriginStory } from "@/lib/residents/origin-story";
 import { localizedField } from "@/lib/translations/localize";
 import type { PublicTranslations } from "@/lib/translations/types";
 import { PublicPhoto } from "@/components/PublicPhoto";
@@ -15,7 +16,7 @@ import { speciesLabel } from "@/lib/i18n/enum-labels";
 import { BackLink } from "../../BackLink";
 import { PublicHeader } from "../../PublicHeader";
 import { PublicFooter } from "../../PublicFooter";
-import { MediaLink } from "../../MediaLink";
+import { MediaGrid, MediaLink } from "../../MediaLink";
 import { SendNewsSection } from "../../SendNewsSection";
 import { requirePageVisible } from "@/lib/public-page-access";
 
@@ -23,7 +24,7 @@ import { requirePageVisible } from "@/lib/public-page-access";
  * /adopt/journey/<resident id>: one animal's road to a home, reached by tapping
  * its picture under Happy endings. Reads only public_recent_adoptions (the
  * publication gate: public, adopted, not deceased), public_resident_cards (bio,
- * temperament, arrival date) and public_adoption_updates. An animal that is not
+ * temperament, arrival date), public_adoption_updates, and the approved origin story and media (the origin page's loaders). An animal that is not
  * in the recent-adoptions view is a 404, however it was reached.
  */
 type Adoption = {
@@ -49,15 +50,17 @@ async function load(id: string) {
     .limit(1)
     .maybeSingle<Adoption>();
   if (!adoption) return null;
-  const [{ data: card }, stories] = await Promise.all([
+  const [{ data: card }, stories, origin, originMedia] = await Promise.all([
     supabase
       .from("public_resident_cards")
       .select("bio, temperament_notes, intake_date, translations")
       .eq("id", id)
       .maybeSingle<Card>(),
     loadPublicStoriesFor(supabase, id),
+    loadPublicOriginStory(supabase, id),
+    loadPublicOriginMedia(supabase, id),
   ]);
-  return { adoption, card, stories };
+  return { adoption, card, stories, origin, originMedia };
 }
 
 export async function generateMetadata(props: PageProps<"/adopt/journey/[id]">): Promise<Metadata> {
@@ -76,7 +79,8 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
   const [{ t, locale }, data] = await Promise.all([getT(), load(id)]);
   if (!data) notFound();
   const j = t.adopt.journey;
-  const { adoption, card, stories } = data;
+  const { adoption, card, stories, origin, originMedia } = data;
+  const o = t.adopt.originStory;
   const dayFormat = new Intl.DateTimeFormat(intlTag(locale), {
     day: "numeric",
     month: "long",
@@ -116,6 +120,19 @@ export default async function JourneyPage(props: PageProps<"/adopt/journey/[id]"
           </div>
         )}
         {mediaCount > 0 && <MediaLink residentId={id} label={t.adopt.media.seeAll(mediaCount)} />}
+        {(origin || originMedia.length > 0) && (
+          <section className="flex flex-col gap-3">
+            <h2 className="font-display text-2xl font-bold">{o.heading(adoption.name)}</h2>
+            {origin && (
+              <p className="whitespace-pre-line text-[17px] leading-relaxed">
+                {localizedField(locale, origin.story, origin.translations, "website_story_public")}
+              </p>
+            )}
+            {originMedia.length > 0 && (
+              <MediaGrid items={originMedia} photoAlt={o.photoAlt(adoption.name)} videoAlt={o.videoAlt(adoption.name)} />
+            )}
+          </section>
+        )}
         <ol className="flex flex-col gap-5 border-l-2 border-border pl-5">
           {card?.intake_date && (
             <li className="flex flex-col gap-1">

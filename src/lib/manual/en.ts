@@ -676,7 +676,7 @@ const manual: Manual = {
             },
             {
               kind: "tip",
-              text: "A ticked update makes the animal's picture under Happy endings on the public adoption page a link to a page with its photos and words (shown while it is among the recent adoptions), and the same news appears on the animal's own card page once adopted. Any photo or video on the update can show, except one filed under Medical, so delete a photo or video you do not want shown. A video shows with a still picture first and plays only when the visitor presses play, never on its own. To take one down, edit it, untick Show on website and save: it leaves those pages at once. A copy of a photo that someone already loaded can stay visible to a person who saved its direct link for up to a day.",
+              text: "A ticked update makes the animal's picture under Happy endings on the public adoption page a link to a page with its photos and words (shown while it is among the recent adoptions), and the same news appears on the animal's own card page once adopted. That Happy endings page also shows where the animal came from: the origin's approved story, photos and videos. Any photo or video on the update can show, except one filed under Medical, so delete a photo or video you do not want shown. A video shows with a still picture first and plays only when the visitor presses play, never on its own. To take one down, edit it, untick Show on website and save: it leaves those pages at once. A copy of a photo that someone already loaded can stay visible to a person who saved its direct link for up to a day.",
             },
             {
               kind: "tip",
@@ -2998,7 +2998,7 @@ const manual: Manual = {
           steps: [
             "The places groups of animals came from. An origin is made when an animal is registered, so a misspelt one is fixed here: press its card to open it, change the Name, Date or Story and press Save.",
             "On the website, on the same page, chooses what visitors can read: not on the website (the usual start), this same story, or a separate website story in a second box. A website story is public, and a rescue story can hold names, addresses or a court case. It waits under Public text to approve first, and editing it sends it back there. Once approved, the adoption page of each animal from that origin links to it.",
-            "Add a photo or Add a video to keep the rescue footage with the origin. It never shows on an animal's own gallery. Each one waits in Photos to approve, under Origin media; once approved it is on the website, on the Where they came from page of every listed animal from that origin. Remove takes one out.",
+            "Add a photo or Add a video to keep the rescue footage with the origin. It never shows on an animal's own gallery. Each one waits in Photos to approve, under Origin media; once approved it is on the website, on the Where they came from page of every listed animal from that origin, and on the Happy endings page of a recently adopted one. Remove takes one out.",
           ],
         },
         {
