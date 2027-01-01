@@ -4029,14 +4029,6 @@
    "since": "2027-01-01"
   }
  ],
- "nf404": [
-  {
-   "id": "t1",
-   "text": "Open both pages on dev, list each failing request and what asked for it, and fix it or write down why it is harmless",
-   "state": "buildable",
-   "since": "2027-01-01"
-  }
- ],
  "strdg": [
   {
    "id": "t1",
