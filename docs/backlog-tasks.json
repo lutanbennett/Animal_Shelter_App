@@ -3848,8 +3848,7 @@
   {
    "id": "t2",
    "text": "Look for each missing invoice in what we already hold: the vet charge lists and receipts in Teresa's LINE folder, and the bank slips that match no bill",
-   "state": "buildable",
-   "since": "2026-12-31",
+   "done": "2027-01-01",
    "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap. STATE 2027-01-01: Mae Wang, Novel and Siri are done and Family Pet is checked (no invoices held). Chiang Mai Center and Footprints are done too; Chiang Mai-Lamphun waits on #btchk t5. Left: the September 2025 tests taken at the shelter."
   },
   {
@@ -3857,8 +3856,7 @@
    "text": "Go through what was found with Lutan, load the bills he agrees and attach each to its appointments",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "nobil.t2",
-   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask."
+   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); confirm with him, and check on production that no bill has been made for it."
   },
   {
    "id": "t4",
