@@ -2,6 +2,8 @@
 
 import { syncNoteTagsOrMessage } from "@/lib/note-tags/sync";
 import { redirect } from "next/navigation";
+import { can } from "@/lib/permissions/can";
+import { loadPermissions } from "@/lib/permissions/load";
 import { databaseFailure, runWriteAction, type ActionRefusal } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
@@ -172,7 +174,9 @@ export async function recordIntake(
         return { ok: true, redirectTo: `/residents/${resident.id}/edit${tagFlag}` };
       }
     }
-    return { ok: true, redirectTo: `/residents/${resident.id}${tagFlag}` };
+    // A ticked resident opens on Edit, where the website box and its approvals are (#pgfx2 t6).
+    const approve = readyForAdoption && can(await loadPermissions(), "resident.record");
+    return { ok: true, redirectTo: `/residents/${resident.id}${approve ? "/edit" : ""}${tagFlag}` };
   });
   if (done.ok) redirect(done.redirectTo);
   return done;

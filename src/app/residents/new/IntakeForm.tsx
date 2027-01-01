@@ -512,6 +512,8 @@ export function IntakeForm({
             />
             {t.residents.new.fields.readyForAdoption}
           </label>
+          {/* Approvals need the record first (#pgfx2 t6): a ticked registration opens the edit page, which has them. */}
+          <p className="text-xs text-muted">{t.residents.new.websiteAfter}</p>
         </fieldset>
       </div>
 

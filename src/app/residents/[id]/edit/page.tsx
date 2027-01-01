@@ -86,7 +86,7 @@ export default async function EditResidentPage(
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
   const canEdit = can(perms, "resident.record");
-  const [{ data: textRow }, { data: waiting }] = await Promise.all([
+  const [{ data: textRow }, { data: waiting }, { data: byAppeal }] = await Promise.all([
     supabase.from("residents").select("text_approval").eq("id", id).maybeSingle<{ text_approval: string | null }>(),
     supabase
       .from("attachments")
@@ -96,7 +96,20 @@ export default async function EditResidentPage(
       .is("approved_at", null)
       .is("private_only_at", null)
       .returns<{ id: string }[]>(),
+    // A running fundraiser lists a resident without the tick, and its approvals are still needed (#pgfx2 t5).
+    supabase.rpc("resident_listed_by_appeal", { p_resident_id: id }),
   ]);
+  const listedByAppeal = byAppeal === true;
+  const websitePanel = (
+    <ResidentWebsitePanel
+      residentId={resident.id}
+      listed={resident.is_public_visible || listedByAppeal}
+      waitingPhotoIds={(waiting ?? []).map((r) => r.id)}
+      textState={textRow?.text_approval ?? null}
+      canApprovePhotos={can(perms, "photos.approve")}
+      canApproveText={can(perms, "text.approve")}
+    />
+  );
   const noteTagMap = canEdit ? await loadNoteTags(supabase, resident.id) : new Map();
   const status = statusResult.data?.[0];
   const currentStatus = stateResult.data?.[0]?.current_status ?? null;
@@ -141,20 +154,17 @@ export default async function EditResidentPage(
         </p>
       )}
 
-      <ResidentWebsitePanel
-        residentId={resident.id}
-        listed={resident.is_public_visible}
-        waitingPhotoIds={(waiting ?? []).map((r) => r.id)}
-        textState={textRow?.text_approval ?? null}
-        canApprovePhotos={can(perms, "photos.approve")}
-        canApproveText={can(perms, "text.approve")}
-      />
+      {/* Without the form there is no tick to show the box by, so it follows what is saved. */}
+      {!canEdit && !housing.isDeceased && (resident.ready_for_adoption || listedByAppeal) && websitePanel}
       {/* A deceased resident's record is closed except for the bio and
           photos (migrations 0026, 0052); the form renders only those
           sections, and the action writes only those columns. */}
       {canEdit ? (
         <EditResidentForm
           resident={resident}
+          websitePanel={websitePanel}
+          listedByAppeal={listedByAppeal}
+          canMove={can(perms, "placement.move")}
           photos={photosResult.data ?? []}
           housing={housing}
           canReturnFromHospital={can(perms, "placement.hospital")}

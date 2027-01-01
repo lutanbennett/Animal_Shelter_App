@@ -19,6 +19,9 @@ type Props = {
   /** Each control is drawn only when its own action's activity allows it (resident.record is the page's own gate). */
   canApprovePhotos: boolean; // photos.approve, asked by approvePhotos
   canApproveText: boolean; // text.approve, asked by setTextApproval
+  /** For a page that already has its own website box (the fundraiser). */
+  heading?: string;
+  notListedHow?: string;
 };
 
 /**
@@ -58,8 +61,8 @@ export function ResidentWebsitePanel(p: Props) {
   const btn = "min-h-11 self-start rounded bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60";
 
   return (
-    <section aria-label={w.heading} className="flex max-w-3xl flex-col gap-2 rounded border border-border bg-surface p-4">
-      <h2 className="text-base font-semibold text-foreground">{w.heading}</h2>
+    <section aria-label={p.heading ?? w.heading} className="flex max-w-3xl flex-col gap-2 rounded border border-border bg-surface p-4">
+      <h2 className="text-base font-semibold text-foreground">{p.heading ?? w.heading}</h2>
       <p data-testid="website-readiness" className="text-sm text-foreground">{p.listed && outstanding === 0 ? w.live : outstanding === 0 ? w.ready : w.left(outstanding)}</p>
       <ul className="divide-y divide-border">
         {row(
@@ -76,7 +79,7 @@ export function ResidentWebsitePanel(p: Props) {
           wordsDone ? w.wordsDone : p.textState === "private_only" ? w.wordsPrivate : w.wordsWaiting,
           !wordsDone ? (p.canApproveText ? <TextApprovalButtons kind="resident" id={p.residentId} state={p.textState} /> : <span className="text-sm text-muted">{w.needsApprover}</span>) : undefined,
         )}
-        {row(p.listed, p.listed ? w.listed : w.notListed, !p.listed ? <span className="text-sm text-muted">{w.listedHow}</span> : undefined)}
+        {row(p.listed, p.listed ? w.listed : w.notListed, !p.listed ? <span className="text-sm text-muted">{p.notListedHow ?? w.listedHow}</span> : undefined)}
       </ul>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </section>

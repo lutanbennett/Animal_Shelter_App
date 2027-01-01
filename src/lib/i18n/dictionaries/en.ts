@@ -13,6 +13,8 @@ const en = {
     saveChanges: "Save changes",
     saving: "Saving...",
     areYouSure: "Are you sure?",
+    otherLanguages: "Other languages",
+    otherLanguagesFilled: "Other languages (filled in)",
     confirm: "Confirm",
     endRecordConfirm: (subject: string, date: string): string => `End ${subject} today, ${date}? It will be marked as ended on that date. You can change the end date later by editing it.`,
     piLost: "Offline, read only. The shelter's server can't be reached, so nothing can be saved.",
@@ -9105,6 +9107,7 @@ const en = {
           confirm: "Register anyway",
         },
       },
+      websiteAfter: "Ticked? After registering you can approve the words and photos on the edit page.",
       adoptionHint:
         "What a family needs to know before they visit. Shown on the public profile in the quick facts and under \"Gets along with\" — leave anything unknown blank.",
       fields: {
@@ -9793,7 +9796,7 @@ const en = {
       website: {
         heading: "Put this on the website",
         live: "This animal is on the website.",
-        ready: "Photos and words are ready. Tick Ready for adoption below and save.",
+        ready: "Photos and words are ready. Save to put it on the website.",
         left: (n: number) => (n === 1 ? "1 thing left before this is public." : n + " things left before this is public."),
         done: "Done",
         todo: "Still to do",
@@ -9806,7 +9809,7 @@ const en = {
         needsApprover: "Waiting for someone who can approve",
         listed: "Listed for adoption on the website",
         notListed: "Not listed for adoption yet",
-        listedHow: "Tick Ready for adoption below, then save",
+        listedHow: "Save to list it",
       },
       pageSubtitle:
         "Update identity, bio, adoption details and where the resident is housed.",
@@ -9824,11 +9827,13 @@ const en = {
         hint: "Pick a different enclosure to record a move when you save.",
         movingTo: (enclosure: string) => `Will move to ${enclosure} on save.`,
         keep: "Keep current enclosure",
+        change: "Change",
         inHospital: "Return from hospital",
         withCarer: "Return to shelter",
       },
       fields: {
         estimatedAgeNow: "Estimated age now (years)",
+        sizeHint: "Small, medium or large — sets the default meal size for their diet.",
         estimatedAgeNowHint:
           "The age as of today. Change it only when you have a better estimate; the record keeps aging from the date you set it.",
         hookLine: "Hook line",
@@ -12461,6 +12466,8 @@ const en = {
       wordsWaiting: "The words have not been read yet",
       wordsPrivate: "The words are kept private",
       needsApprover: "Waiting for someone who can approve",
+      residentHeading: (name: string) => `${name} on the website`,
+      residentListedHow: "Publish this fundraiser, or tick Ready for adoption on the resident's edit page",
       published: "On the website",
       notPublished: "Not on the website yet",
       closed: "This campaign is closed",

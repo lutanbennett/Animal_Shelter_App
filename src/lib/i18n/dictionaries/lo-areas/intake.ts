@@ -31,6 +31,7 @@ const intake: Record<string, string> = {
   "residents.new.wizard.enclosureUnassigned": "ຍັງບໍ່ຈັດ",
   "residents.new.wizard.capacityWarning.question": "ລົງທະບຽນສັດຢູ່ບ່ອນນັ້ນຢູ່ດີບໍ?",
   "residents.new.wizard.capacityWarning.confirm": "ລົງທະບຽນຢູ່ດີ",
+  "residents.new.websiteAfter": "ໝາຍແລ້ວບໍ? ຫຼັງລົງທະບຽນ ທ່ານອະນຸມັດຂໍ້ຄວາມ ແລະ ຮູບໄດ້ໃນໜ້າແກ້ໄຂ.",
   "residents.new.adoptionHint": "ສິ່ງທີ່ຄອບຄົວຕ້ອງຮູ້ກ່ອນມາຢ້ຽມ. ສະແດງໃນໂປຣໄຟລ໌ສາທາລະນະໃນຂໍ້ມູນດ່ວນ ແລະ ພາຍໃຕ້ \"ເຂົ້າກັບໄດ້ດີກັບ\" — ປະສິ່ງທີ່ບໍ່ຮູ້ໃຫ້ຫວ່າງ.",
   "residents.new.fields.name": "ຊື່",
   "residents.new.fields.thaiName": "ຊື່ພາສາໄທ",

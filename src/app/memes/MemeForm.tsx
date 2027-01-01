@@ -4,8 +4,8 @@ import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { labelFieldName, labelLocales } from "@/lib/i18n/labels";
-import { languageName } from "@/components/LabelInputs";
+import { labelFieldName } from "@/lib/i18n/labels";
+import { languageName, useFieldLocales } from "@/components/LabelInputs";
 import { useWriteCall } from "@/lib/use-write-form";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -48,7 +48,8 @@ export function MemeForm({
   residentsEmptyNote?: string;
 }) {
   const storage = usePhotoStorage();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const fieldLocales = useFieldLocales();
   // One per action (use-write-form.ts): a kept create id must never reach the update.
   const createWrite = useWriteCall();
   const updateWrite = useWriteCall();
@@ -181,10 +182,10 @@ export function MemeForm({
         <span className={hintClass}>{f.captionHint}</span>
       </div>
 
-      {labelLocales.map((l) => (
+      {fieldLocales.map((l) => (
         <div key={l} className="flex flex-col gap-1">
           <label htmlFor={`meme-caption-${l}`} className={labelClass}>
-            {f.captionLanguage(languageName(l))}
+            {f.captionLanguage(languageName(l, locale))}
           </label>
           <textarea
             id={`meme-caption-${l}`}

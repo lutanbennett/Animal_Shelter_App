@@ -10,6 +10,7 @@ import { loadRaised, loadStaffAppeal } from "@/lib/appeals/staff";
 import { publishBlocker, type AppealFields } from "@/lib/appeals/form";
 import { AppealForm } from "../AppealForm";
 import { AppealWebsitePanel } from "../AppealWebsitePanel";
+import { ResidentWebsiteSection } from "@/components/ResidentWebsiteSection";
 import { AppealControls } from "../AppealControls";
 import { AppealGifts, type GiftItem } from "../AppealGifts";
 import { AppealPhotosEditor, type PhotoCandidate, type PhotoChosen } from "../AppealPhotosEditor";
@@ -171,6 +172,12 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
         hasStory={!publishBlocker(appeal)}
         textState={textRow?.text_approval ?? null}
         canApproveText={can(perms, "text.approve")}
+      />
+      <ResidentWebsiteSection
+        residentId={appeal.resident_id}
+        listedByFundraiser={appeal.published && (appeal.status === "live" || appeal.status === "funded")}
+        heading={a.website.residentHeading(name)}
+        notListedHow={a.website.residentListedHow}
       />
       <AppealForm mode="edit" appealId={appeal.id} initial={initial} raised={raised?.raised ?? 0} />
 
