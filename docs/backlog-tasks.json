@@ -3697,11 +3697,11 @@
   },
   {
    "id": "t3",
-   "text": "Decide what to do about the 3 tests with no report: ask the clinics for it, or leave them without a file (recommended for the two 2024 bill entries)",
+   "text": "Decide whether to ask the clinic for the July 2026 test's report (the two 2024 entries stay without a file, Lutan 2027-01-01)",
    "state": "decision",
    "since": "2027-01-01",
    "by": "lutan",
-   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills."
+   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills. Lutan 2027-01-01: ignore the two 2024 entries; they stay without a file. Still open: whether to ask the clinic for the July 2026 report."
   },
   {
    "id": "t4",
