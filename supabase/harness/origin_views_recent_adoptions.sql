@@ -10,12 +10,11 @@ begin
   select id into other from public.shelters where id <> s limit 1;
   if other is null then raise exception 'FAIL no second shelter on this database'; end if;
   perform set_config('request.headers', json_build_object('x-shelter-id', s)::text, true);
-  insert into public.group_origins (shelter_id, name, date, website_story_public, text_approval)
-    values (s, 'zz jyorg origin', current_date, 'zz story', 'public_ok') returning id into o;
+  insert into public.group_origins (shelter_id, name, date, website_story, website_story_text, text_approval)
+    values (s, 'zz jyorg origin', current_date, 'separate', 'zz story', 'public_ok') returning id into o;
   update public.residents set group_origin_id = o, is_public_visible = true, ready_for_adoption = false where id = r;
   update public.residents set text_approval = 'public_ok' where id = r;
-  update public.group_origins set text_approval = 'public_ok', website_story_public = 'zz story' where id = o;
-  update public.placement_history set end_date = now() where resident_id = r and end_date is null;
+  update public.group_origins set text_approval = 'public_ok' where id = o;
   insert into public.placement_history (shelter_id, resident_id, placement_type, start_date)
     values (s, r, 'Adopt', now() - interval '1 day');
   insert into public.attachments (shelter_id, owner_type, owner_id, drive_file_id, file_name)
@@ -43,7 +42,9 @@ begin
   -- older than the recent-adoptions window: gone again
   perform set_config('request.jwt.claims', '', true);
   perform set_config('request.headers', json_build_object('x-shelter-id', s)::text, true);
+  set local session_replication_role = replica;  -- history is immutable; this rolls back
   update public.placement_history set start_date = now() - interval '100 days' where resident_id = r and placement_type = 'Adopt' and end_date is null;
+  set local session_replication_role = origin;
   set local role anon;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   if exists (select 1 from public.public_origin_media where resident_id = r) then raise exception 'FAIL old adoption still listed'; end if;
@@ -51,7 +52,9 @@ begin
 
   -- deceased
   perform set_config('request.jwt.claims', '', true);
+  set local session_replication_role = replica;
   update public.placement_history set start_date = now() - interval '1 day', placement_type = 'Deceased' where resident_id = r and placement_type = 'Adopt' and end_date is null;
+  set local session_replication_role = origin;
   set local role anon;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   if exists (select 1 from public.public_origin_stories where resident_id = r) then raise exception 'FAIL deceased story listed'; end if;
