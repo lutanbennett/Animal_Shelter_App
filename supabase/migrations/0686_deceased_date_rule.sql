@@ -66,6 +66,15 @@ begin
       end if;
       raise exception 'deceased.no_new_placement' using errcode = 'restrict_violation';
     end if;
+    -- close_prior_placement() ends the death row to make room for a new placement: that is the move itself.
+    if v_old ->> 'placement_type' = 'Deceased' and v_old ->> 'end_date' is null and v_new ->> 'end_date' is not null then
+      v_day := shelter_date((v_new ->> 'end_date')::timestamptz);
+      if v_day > v_died then
+        raise exception 'deceased.dated_after_death' using errcode = 'restrict_violation',
+          detail = json_build_object('died', v_died, 'date', v_day)::text;
+      end if;
+      raise exception 'deceased.no_new_placement' using errcode = 'restrict_violation';
+    end if;
     v_fields := array['start_date'];
   elsif tg_table_name = 'clinic_visits' then
     -- A cancelled booking is not an event; bringing one back is.
@@ -142,8 +151,8 @@ begin
     select 'visit' as kind, shelter_date(appointment_date) as day from clinic_visits
       where resident_id = new.resident_id and archived_at is null and status = 'completed'
     union all select 'weight', date from weight where resident_id = new.resident_id and archived_at is null
-    union all select 'procedure', date from procedures where resident_id = new.resident_id and archived_at is null
-    union all select 'blood_test', date from blood_tests where resident_id = new.resident_id and archived_at is null
+    union all select 'procedure', date from procedures where resident_id = new.resident_id
+    union all select 'blood_test', date from blood_tests where resident_id = new.resident_id
     union all select 'immunization', date_administered from immunization_records where resident_id = new.resident_id and archived_at is null
     union all select 'prescription', start_date from prescriptions where resident_id = new.resident_id and archived_at is null and start_date <= v_today
     union all select 'diet', start_date from resident_diets where resident_id = new.resident_id and start_date <= v_today
