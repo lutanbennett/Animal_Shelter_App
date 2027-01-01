@@ -47,4 +47,8 @@ it"), so a scratch script loaded each directly, each round in a fresh browser.
 2. Thai view: translate "(Thai)" and "(Lao)" in the second-language field labels.
 
 ## What Lutan said about the UI
-Pending: not yet asked.
+Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. Asked first what he would change.
+
+| Point | Raised by | His answer | Added to #pgfix as |
+|---|---|---|---|
+| Edit page is very long: shrink it with accordions or buttons; e.g. location as text with a button that opens the zone and enclosure choices | Lutan | his request | pending |
