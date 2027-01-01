@@ -40,6 +40,43 @@ export async function loadTranslations(
   return map;
 }
 
+/** Ids go in the URL, so a long list is read in chunks. */
+export const ID_CHUNK = 150;
+
+export function chunked<T>(items: T[], size = ID_CHUNK): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+/** A queue row cut down to what the counts and the per-section pick need. */
+export type TranslationQueueKey = Pick<TranslationQueueRow, "id" | "table_name" | "status">;
+
+/** Every queue row's id, table and status, in the queue's order, without its text. */
+export async function loadTranslationQueueKeys(supabase: SupabaseClient): Promise<{ rows: TranslationQueueKey[]; error: string | null }> {
+  const { data, error } = await supabase
+    .from("translation_queue")
+    .select("id, table_name, status")
+    .order("updated_at", { ascending: true })
+    .order("id", { ascending: true })
+    .returns<TranslationQueueKey[]>();
+  const order: Record<TranslationStatus, number> = { stale: 0, draft: 1, pending: 2, approved: 3 };
+  const rows = (data ?? []).sort((a, b) => order[a.status] - order[b.status]);
+  return { rows, error: await dbErrorTextOrNull("translations.queries", error) };
+}
+
+/** The full queue rows for some ids, in the order asked. */
+export async function loadTranslationQueueRows(supabase: SupabaseClient, ids: string[]): Promise<{ rows: TranslationQueueRow[]; error: string | null }> {
+  const results = await Promise.all(
+    chunked(ids).map((chunk) =>
+      supabase.from("translation_queue").select(`${ROW_COLUMNS}, tier, record_label, record_path`).in("id", chunk).returns<TranslationQueueRow[]>(),
+    ),
+  );
+  const byId = new Map(results.flatMap((r) => r.data ?? []).map((r) => [r.id, r]));
+  const error = results.find((r) => r.error)?.error ?? null;
+  return { rows: ids.flatMap((id) => byId.get(id) ?? []), error: await dbErrorTextOrNull("translations.queries", error) };
+}
+
 /** The statuses a manager still has something to do about. */
 export const OPEN_STATUSES: TranslationStatus[] = ["pending", "stale", "draft"];
 
