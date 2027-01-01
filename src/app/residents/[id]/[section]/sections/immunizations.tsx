@@ -14,7 +14,7 @@ import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
 export async function renderImmunizationsSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
   // One round trip's wait, not five: these reads do not depend on each other (#pgfx3 t4).
-  const [{ data }, immCount, { data: archivedImm }, { missing, missingTh }, { data: nextDue }] = await Promise.all([
+  const [{ data }, immCount, { data: archivedImm }, { missing, missingLabels }, { data: nextDue }] = await Promise.all([
     supabase
       .from("immunization_records")
       .select("id, date_administered, administered_by, notes, immunization_types:picker_immunization_types(name, labels)")
@@ -56,7 +56,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
         .eq("resident_id", id)
         .returns<{ immunization_type_id: string; immunization_type_name: string }[]>();
       // The compliance view carries no Thai (0166 kept that private view narrow); the picker view has it.
-      const { data: missingTh } =
+      const { data: missingLabels } =
         locale === "th" && missing && missing.length > 0
           ? await supabase
               .from("picker_immunization_types")
@@ -64,7 +64,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
               .in("id", missing.map((m) => m.immunization_type_id))
               .returns<{ id: string; labels: Labels }[]>()
           : { data: [] as { id: string; labels: Labels }[] };
-      return { missing, missingTh };
+      return { missing, missingLabels };
     })(),
     supabase
       .from("immunization_next_due")
@@ -132,7 +132,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
           {t.residents.sections.missingMandatory(
             missing
               .map((m) =>
-                localLabel(locale, m.immunization_type_name, labelIn(missingTh?.find((x) => x.id === m.immunization_type_id)?.labels, "name", locale)),
+                localLabel(locale, m.immunization_type_name, labelIn(missingLabels?.find((x) => x.id === m.immunization_type_id)?.labels, "name", locale)),
               )
               .join(", "),
           )}
