@@ -52,4 +52,4 @@ Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. As
 | Point | Raised by | His answer | Added to #pgfix as |
 |---|---|---|---|
 | Edit page is very long: shrink it with accordions or buttons; e.g. location as text with a button that opens the zone and enclosure choices | Lutan | his request | pending |
-| Edit page, Size: the helper text says "Optional" but the field is marked required (the New resident form shares the text, and does not require size) | Lutan | raised by him; required or optional still to be answered | pending |
+| Edit page, Size: the helper text says "Optional" but the field is marked required (the New resident form shares the text, and does not require size) | Lutan | "Keep it required and remove the optional text" (Edit only; New resident keeps it optional) | pending |
