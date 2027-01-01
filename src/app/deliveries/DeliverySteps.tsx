@@ -25,6 +25,7 @@ import { BillPhotoField } from "@/components/BillPhotoField";
 import { useDeferredUploads } from "@/components/DeferredUploads";
 import type { DeliveryFormItem, FormKind } from "./RecordDeliveryForm";
 import { DateInput } from "@/components/DateInput";
+import { SupplierPicker } from "@/components/SupplierPicker";
 
 /** One size on the delivery: what it is counted in, how many, and what that cost. */
 type Line = { key: number; unit: string; quantity: string; inPacks: boolean; packs: string; perPack: string; cost: string };
@@ -54,6 +55,7 @@ export function DeliverySteps({
   items,
   countDays,
   suppliers,
+  canStarSupplier = false,
   billCost,
   reviews,
 }: {
@@ -62,6 +64,7 @@ export function DeliverySteps({
   items: Record<DeliveryKind, DeliveryFormItem[]>;
   countDays: Record<DeliveryKind, Record<string, string[]>>;
   suppliers: { id: string; name: string }[];
+  canStarSupplier?: boolean;
   /** A card in the bills inbox this delivery is being recorded from; its photos move onto the delivery. */
   billCost?: string;
   /** The login enters bills (bills.all), so an invoice typed here is a bill at once. */
@@ -537,17 +540,10 @@ export function DeliverySteps({
       {step === "extras" && (
         <Screen title={s.extras.title}>
           <p className="text-sm text-muted">{s.extras.optional}</p>
-          <label className="flex flex-col gap-1 text-sm font-medium text-muted">
+          <div className="flex flex-col gap-1 text-sm font-medium text-muted">
             {s.extras.supplier}
-            <select value={supplierId} disabled={deliveryId != null} onChange={(e) => setSupplierId(e.target.value)} className={inputClass}>
-              <option value="">{suppliers.length ? d.form.supplierNone : d.form.supplierNoVendors}</option>
-              {suppliers.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </label>
+            <SupplierPicker fieldName="delivery-supplier" label={s.extras.supplier} emptyLabel={suppliers.length ? d.form.supplierNone : d.form.supplierNoVendors} suppliers={suppliers} value={supplierId} onChange={setSupplierId} disabled={deliveryId != null} canStar={canStarSupplier} className={inputClass} />
+          </div>
           {lines.map((line, index) => (
             <label key={line.key} className="flex flex-col gap-1 text-sm font-medium text-muted">
               {lines.length > 1 ? s.extras.costFor(describe(line)) : s.extras.cost}

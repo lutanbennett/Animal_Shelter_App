@@ -63,6 +63,7 @@ export default async function NewDeliveryPage(props: PageProps<"/deliveries/new"
     },
     countDays,
     suppliers: (suppliersResult.data ?? []).filter((s) => s.archived_at == null).map(({ id, name }) => ({ id, name })),
+    canStarSupplier: can(perms, "suppliers.directory", "edit"),
     billCost,
     reviews: can(perms, "bills.all"),
   };

@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { loadAppUsersById, appUserName } from "@/lib/auth/app-users";
 import { unsentParts } from "@/lib/merch/supplier-email";
 import { saveProduct, saveVariant, saveRate, addCurrency, removeCurrency, setProductState } from "./actions";
+import { SupplierPicker } from "@/components/SupplierPicker";
 
 /**
  * The merchandise shop, staff side (docs/merch-shop.md). Gated on merch.manage, the activity its card (run_merch_shop)
@@ -104,7 +105,7 @@ export default async function MerchShopPage(
         <Orders supabase={supabase} q={str(sp.q)} state={str(sp.state)} />
       )}
       {tab === "catalogue" && (
-        <Catalogue supabase={supabase} canEdit={canEdit} />
+        <Catalogue supabase={supabase} canEdit={canEdit} canStarSupplier={can(perms, "suppliers.directory", "edit")} />
       )}
       {tab === "email" && <EmailTab supabase={supabase} />}
       {tab === "rates" && <RatesTab supabase={supabase} canEdit={canEdit} />}
@@ -284,9 +285,11 @@ async function Orders({
 async function Catalogue({
   supabase,
   canEdit,
+  canStarSupplier,
 }: {
   supabase: Db;
   canEdit: boolean;
+  canStarSupplier: boolean;
 }) {
   const { t } = await getT();
   const m = t.merchStaff;
@@ -326,21 +329,10 @@ async function Catalogue({
             className={inputClass}
           />
         </label>
-        <label className="flex flex-col text-xs text-muted">
+        <div className="flex flex-col text-xs text-muted">
           {m.supplier}
-          <select
-            name="supplierId"
-            defaultValue={p?.supplier_id ?? ""}
-            className={inputClass}
-          >
-            <option value="">{m.noSupplier}</option>
-            {supplierOptions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <SupplierPicker name="supplierId" label={m.supplier} emptyLabel={m.noSupplier} suppliers={supplierOptions} defaultValue={p?.supplier_id ?? ""} canStar={canStarSupplier} className={inputClass} />
+        </div>
         <label className="flex flex-col text-xs text-muted sm:col-span-2">
           {m.description}
           <textarea

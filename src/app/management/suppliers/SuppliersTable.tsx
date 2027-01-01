@@ -18,10 +18,14 @@ import { updateSupplier } from "./actions";
 import { SupplierKindsPicker } from "@/components/SupplierKindsPicker";
 import type { SupplierKindOption } from "@/lib/suppliers/kinds";
 import { NO_KIND, matchesKind, matchesSearch, relatedKinds, type SearchableBranch } from "@/lib/suppliers/filter";
+import { SupplierStar } from "@/components/SupplierStar";
+import { DeleteSupplierControl } from "@/components/DeleteSupplierControl";
 
 export type SupplierRow = Supplier & {
   /** Treats animals (0566): the medicine VAT rule reads it. */
   is_vet: boolean;
+  /** A shared favourite (0685): listed first in the pickers. */
+  is_favourite: boolean;
   /** Shelter Friend profile (0336): null when there is none, else whether it is published. */
   friend_published: boolean | null;
   /** How merchandise orders reach this supplier (0369): a value with room to grow, today only daily_email. */
@@ -110,9 +114,12 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: {
             <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputClass} min-w-36`} />
           ) : (
             <div className="flex flex-col gap-1">
-              <Link href={supplierHref(supplier.id)} className={`font-medium hover:underline ${archived ? "text-muted" : "text-foreground"}`}>
-                {supplier.name}
-              </Link>
+              <div className="flex items-center gap-1">
+                {canEdit && <SupplierStar supplier={supplier} favourite={supplier.is_favourite} />}
+                <Link href={supplierHref(supplier.id)} className={`font-medium hover:underline ${archived ? "text-muted" : "text-foreground"}`}>
+                  {supplier.name}
+                </Link>
+              </div>
               {supplier.is_vet &&
                 (canOpenClinics ? (
                   <Link href={`/clinics/${supplier.id}`} className="text-xs text-primary hover:underline">
@@ -263,6 +270,7 @@ function SupplierRowItem({ supplier, canEdit, kinds, hidden, canOpenClinics }: {
                 </Link>
               )}
               {!editing && <ArchiveSupplierControl iconOnly supplier={supplier} />}
+              {!editing && <DeleteSupplierControl supplier={supplier} />}
             </div>
           )}
         </td>

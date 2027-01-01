@@ -67,6 +67,8 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Choosing a supplier now shows the shelter's favourite suppliers first, under their kind of bill, with Show more and a search for the rest.",
+  { text: "Suppliers: tap the star to make a supplier a favourite for everyone, and delete one entered in error when nothing is linked to it.", cards: ["suppliers"] },
   "An animal that has died now has its usual buttons again: details, microchip, visits, weights, diets, medications, procedures, vaccinations, blood tests and files can be added or changed, as long as nothing is dated after the day they died (bills are the exception). Moving, fostering and adoption stay closed, and recording a death on too early a date names the entries in the way.",
   "Immunizations: the ones already given are now folded away under a heading with their number; what is missing and what is due stay on show, and the page loads faster.",
   "Housing on a phone: the buttons to send to hospital, foster or adopt, return and move now show words. A fostered or adopted line in the history now says which enclosure the animal came from.",

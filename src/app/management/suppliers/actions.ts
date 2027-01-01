@@ -18,8 +18,8 @@ import { dbErrorText } from "@/lib/db-error-text";
 
 /**
  * Writes to suppliers (0335, 0338). Every action here asks suppliers.directory at edit, the activity the table's own
- * policies ask, and the screen draws each control only when the login holds it. There is no delete: suppliers are
- * archived, because a delivery can name one (stock_receipts_cost_only, 0235, refuses to null it out).
+ * policies ask, and the screen draws each control only when the login holds it. A supplier that real
+ * records use is archived; one that nothing uses can be deleted (0685).
  */
 
 const write = (t: Dictionary): WriteMessages => ({
@@ -288,5 +288,43 @@ export async function deleteRememberedStockName(_state: RememberedNameState, for
     if (!count) return refuse(t.management.suppliers.remembered.gone);
     revalidatePath("/management/suppliers/remembered-names");
     return { ok: true as const, deleted: true as const };
+  });
+}
+
+/** The shared favourite (#spfav). Asks what suppliers_favourite_guard asks; the row is read back, as a refused update changes nothing. */
+export async function setSupplierFavourite(id: string, favourite: boolean, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.setSupplierFavourite", write(t), { id: requestId, action: "suppliers.setSupplierFavourite", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "suppliers.directory", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const { data, error } = await supabase.from("suppliers").update({ is_favourite: favourite }).eq("id", id).select("id");
+    if (error) return refuse(await dbErrorText("management.suppliers", error));
+    if (!data?.length) return refuse(t.management.suppliers.errors.notFound);
+    revalidatePath("/management/suppliers");
+    return { ok: true };
+  });
+}
+
+/** What real records use a supplier (0685), asked before offering to delete it. */
+export async function supplierDeleteBlockers(id: string): Promise<{ ok: true; blockers: { kind: string; n: number }[] } | { ok: false; error: string }> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  if (!can(await loadPermissions(), "suppliers.directory", "edit")) return refuse(t.management.errors.managementAccessRequired);
+  const { data, error } = await supabase.rpc("supplier_delete_blockers", { p_id: id });
+  if (error) return refuse(await dbErrorText("management.suppliers", error));
+  return { ok: true, blockers: ((data ?? []) as { kind: string; n: number }[]).map((r) => ({ kind: r.kind, n: Number(r.n) })) };
+}
+
+/** Deletes a supplier nothing uses. The database refuses one that is used (suppliers.delete_blocked), whatever the screen showed. */
+export async function deleteSupplier(id: string, requestId: string): Promise<ActionResult> {
+  const { t } = await getT();
+  const supabase = await createClient();
+  return runWriteAction("suppliers.deleteSupplier", write(t), { id: requestId, action: "suppliers.deleteSupplier", db: supabase }, async () => {
+    if (!can(await loadPermissions(), "suppliers.directory", "edit")) return refuse(t.management.errors.managementAccessRequired);
+    const { data, error } = await supabase.from("suppliers").delete().eq("id", id).select("id");
+    if (error) return refuse(await dbErrorText("management.suppliers", error));
+    if (!data?.length) return refuse(t.management.suppliers.errors.notFound);
+    revalidateSupplierPages();
+    return { ok: true };
   });
 }

@@ -15,6 +15,8 @@ import { isStartAgain, mergeBills } from "@/lib/search/follow-up";
 import { readSentence } from "./ask";
 import { loadListExtras, searchHits, LIST_COLUMNS, type ListBill } from "./rows";
 import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
+import { SupplierPicker } from "@/components/SupplierPicker";
+import { can } from "@/lib/permissions/can";
 
 /** How many of the newest bills are listed; the Excel file holds them all. */
 const SHOWN = 50;
@@ -208,13 +210,10 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
                 <input type="number" min="0" step="0.01" name={n} defaultValue={v} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
               </label>
             ))}
-            <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
+            <div className="flex w-64 min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
               {b.filterSupplier}
-              <select name="supplier" defaultValue={fSupplier} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">
-                <option value="">{b.filterAnySupplier}</option>
-                {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-              </select>
-            </label>
+              <SupplierPicker name="supplier" label={b.filterSupplier} emptyLabel={b.filterAnySupplier} suppliers={suppliers} defaultValue={fSupplier} canStar={can(perms, "suppliers.directory", "edit")} className="rounded border border-border bg-background px-3 py-2 text-sm text-foreground" />
+            </div>
             <label className="flex min-w-0 max-w-full flex-col gap-1 text-sm font-medium text-muted">
               {b.filterAnimal}
               <select name="animal" defaultValue={fAnimal} className="w-full max-w-full rounded border border-border bg-background px-3 py-2 text-sm text-foreground">

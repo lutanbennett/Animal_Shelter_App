@@ -16,7 +16,7 @@ const inputClass =
 /**
  * Archive (with an optional reason) or Restore a supplier, for the management table row and the supplier's own page. The
  * shape of ArchiveContactControl, with the supplier's words. Both server actions ask suppliers.directory at edit, so the
- * caller draws this only when the login holds it. There is no delete: a supplier is archived.
+ * caller draws this only when the login holds it. Deleting an unused one is DeleteSupplierControl's.
  */
 export function ArchiveSupplierControl({
   supplier,
