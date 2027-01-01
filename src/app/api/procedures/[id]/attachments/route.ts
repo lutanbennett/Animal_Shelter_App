@@ -114,22 +114,6 @@ async function handlePost(
 
   const residentRow = procedureRow.residents;
 
-  // record_attachment() would be rejected by the deceased lock (migration
-  // 0026) — but only after the file had already been uploaded, leaving it
-  // orphaned in Drive. Stop before touching Drive at all.
-  const { data: state } = await supabase
-    .from("resident_current_state")
-    .select("is_deceased")
-    .eq("resident_id", residentRow.id)
-    .limit(1)
-    .returns<{ is_deceased: boolean }[]>();
-  if (state?.[0]?.is_deceased) {
-    return NextResponse.json(
-      { error: (await getT()).t.uploads.errors.residentDied },
-      { status: 409 },
-    );
-  }
-
   const drive = getDriveClient();
   let folders: Awaited<ReturnType<typeof ensureResidentMedicalFolder>>;
   try {

@@ -9,7 +9,7 @@ import type { SectionContext } from "./types";
 import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderProceduresSection(ctx: SectionContext): Promise<React.ReactNode> {
-  const { id, isDeceased, perms, t, locale, supabase } = ctx;
+  const { id, perms, t, locale, supabase } = ctx;
   const { data: procedureRows, error } = await supabase
     .from("procedures")
     .select(
@@ -64,7 +64,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
 
   return (
     <div className="flex flex-col gap-4">
-      {!isDeceased && can(perms, "medical.procedures") && (
+      {can(perms, "medical.procedures") && (
         <div className="flex justify-end">
           <ActionLink
             href={`/procedures/new?residentId=${id}`}
@@ -79,9 +79,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
       <ProcedureList
         residentId={id}
         procedures={procedures}
-        readOnly={isDeceased}
         canManage={can(perms, "medical.procedures")}
-        canAddClosedNote={can(perms, "medical.procedures")}
       />
     </div>
   );

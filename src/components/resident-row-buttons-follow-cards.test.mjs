@@ -14,8 +14,8 @@ test("blood test and procedure file controls need the card their actions ask", (
   ]) {
     const src = read(list);
     assert.match(src, /canManage = false,/, `${list}: canManage must default to false`);
-    assert.equal(src.match(/!readOnly && canManage/g)?.length, 2, `${list}: remove and attach must both sit behind canManage`);
-    assert.ok(read(section).includes(`canManage={can(perms, "${activity}")}`), `${section} must pass ${activity}`);
+    assert.equal(src.match(/\{canManage &&/g)?.length, 2, `${list}: remove and attach must both sit behind canManage`);
+      assert.ok(read(section).includes(`canManage={can(perms, "${activity}")}`), `${section} must pass ${activity}`);
     assert.ok(read(api).includes(`can(perms, "${activity}")`), `${api} must ask ${activity}`);
   }
 });

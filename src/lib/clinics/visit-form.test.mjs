@@ -20,7 +20,7 @@ test("on site stands in for a clinic", () => {
   assert.equal(checkNewVisit({ ...ok, clinicId: null, onSite: true }).ok, true);
 });
 
-const edit = { visitId: "v", residentId: "r", costNotesOnly: false, clinicId: "c", onSite: false, appointmentDateLocal: "2026-12-01T10:30", status: "completed" };
+const edit = { visitId: "v", residentId: "r", clinicId: "c", onSite: false, appointmentDateLocal: "2026-12-01T10:30", status: "completed" };
 test("an edit passes and keeps the status", () => {
   const r = checkEditVisit(edit);
   assert.equal(r.ok, true);
@@ -35,11 +35,6 @@ test("an edit refuses an unknown status, a missing clinic and a bad date", () =>
   assert.equal(checkEditVisit({ ...edit, clinicId: null }).key, "clinicOrOnSite");
   assert.equal(checkEditVisit({ ...edit, appointmentDateLocal: null }).key, "enterDateTime");
   assert.equal(checkEditVisit({ ...edit, appointmentDateLocal: "x" }).key, "invalidDate");
-});
-test("a deceased resident's visit (cost and notes only) skips the clinic, date and status rules", () => {
-  const r = checkEditVisit({ ...edit, costNotesOnly: true, clinicId: "c", appointmentDateLocal: null, status: "bogus" });
-  assert.equal(r.ok, true);
-  assert.equal(r.clinicId, null);
 });
 test("blank text is stored as null, trimmed", () => {
   assert.equal(trimOrNull("  Dr A "), "Dr A");

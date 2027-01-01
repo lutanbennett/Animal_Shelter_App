@@ -47,7 +47,7 @@ export default async function NewProcedurePage(props: PageProps<"/procedures/new
 
   const supabase = await createClient();
 
-  const [residentResult, typesResult, clinicVisitsResult, stateResult, perms] =
+  const [residentResult, typesResult, clinicVisitsResult, perms] =
     await Promise.all([
       supabase
         .from("residents")
@@ -75,12 +75,6 @@ export default async function NewProcedurePage(props: PageProps<"/procedures/new
         .eq("resident_id", residentId)
         .order("appointment_date", { ascending: false })
         .returns<ClinicVisitOption[]>(),
-      supabase
-        .from("resident_current_state")
-        .select("is_deceased")
-        .eq("resident_id", residentId)
-        .limit(1)
-        .returns<{ is_deceased: boolean }[]>(),
       // Who is offered "Record the chip number?" after a Microchipping.
       loadPermissions(),
     ]);
@@ -100,26 +94,6 @@ export default async function NewProcedurePage(props: PageProps<"/procedures/new
   const displayName = resident.thai_name
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
-
-  // Reached with a resident id rather than a picker, so the "no records for
-  // the dead" rule (migration 0026, which would reject the insert anyway)
-  // is checked here, as the weight and blood-test forms do.
-  if (stateResult.data?.[0]?.is_deceased) {
-    return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">
-          {t.procedures.pageTitle}
-        </h1>
-        <p className="text-sm text-muted">{t.residents.deceased.recordClosed}</p>
-        <Link
-          href={`/residents/${residentId}`}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          {t.residents.sections.backTo(displayName)}
-        </Link>
-      </main>
-    );
-  }
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

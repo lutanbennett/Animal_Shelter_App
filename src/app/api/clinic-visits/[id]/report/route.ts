@@ -59,17 +59,6 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   if (!visit || !visit.residents) return NextResponse.json({ error: (await getT()).t.uploads.errors.visitNotFound }, { status: 404 });
   const resident = visit.residents;
 
-  // The deceased lock would refuse the row only after the upload; stop before Drive is touched.
-  const { data: state } = await supabase
-    .from("resident_current_state")
-    .select("is_deceased")
-    .eq("resident_id", resident.id)
-    .limit(1)
-    .returns<{ is_deceased: boolean }[]>();
-  if (state?.[0]?.is_deceased) {
-    return NextResponse.json({ error: (await getT()).t.uploads.errors.residentDied }, { status: 409 });
-  }
-
   const url = new URL(request.url);
   const askedDate = url.searchParams.get("date");
   const reportDate = askedDate && ISO_DATE.test(askedDate) ? askedDate : visitDate(visit);

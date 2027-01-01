@@ -84,9 +84,8 @@ export default async function ResidentSectionPage(
   const resident = residentResult.data?.[0];
   if (!resident) notFound();
 
-  // A deceased resident's record is read-only — in the database too
-  // (migration 0026), so every "add a record" control below is dropped
-  // rather than left to fail against a trigger.
+  // A deceased resident's record takes the same controls as a living one (#dclck t3); the database refuses only a date
+  // after the death. Moves stay refused (placementActionsFor), and booking lists leave them out.
   const residentState = residentStateResult.data?.[0];
   const isDeceased = residentState?.is_deceased ?? false;
 
@@ -98,12 +97,12 @@ export default async function ResidentSectionPage(
   // contacts. The live queries below already skip archived rows; this only
   // adds the way to see and restore them. Who gets the button is
   // medical.archive: admin, management and staff, never a doctor or
-  // volunteer, and nobody on a deceased resident.
+  // volunteer.
   const showArchived = (await props.searchParams).archived === "1";
   // A doctor or volunteer reads a carer or sender name through a narrow view (0126): the contacts scope says which.
   const photoSelect = residentPhotoSelect(perms);
   const contactEmbed = (withArchive = false) => contactNameEmbed(perms, withArchive);
-  const canArchive = (kind: MedicalArchiveKind) => !isDeceased && can(perms, "medical.archive");
+  const canArchive = (kind: MedicalArchiveKind) => can(perms, "medical.archive");
   const archivedCount = async (
     table: "weight" | "prescriptions" | "clinic_visits" | "immunization_records",
   ) =>
@@ -194,7 +193,7 @@ export default async function ResidentSectionPage(
           residentId={id}
           number={resident.microchip_number}
           implantedOn={resident.microchip_implanted_on}
-          canEdit={section === "procedures" && !isDeceased && can(perms, "resident.microchip")}
+          canEdit={section === "procedures" && can(perms, "resident.microchip")}
         />
       )}
       {body}

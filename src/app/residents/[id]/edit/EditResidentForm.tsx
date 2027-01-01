@@ -290,10 +290,7 @@ export function EditResidentForm({
         )}
       </fieldset>
 
-      {/* Identity, housing and adoption are closed after death (0026,
-          0052); only the photo and bio sections remain. */}
-      {!housing.isDeceased && (
-        <>
+      <>
         <fieldset className="flex flex-col gap-4">
           <legend className="text-base font-semibold text-foreground">
             {t.residents.edit.sections.identity}
@@ -593,7 +590,6 @@ export function EditResidentForm({
           </div>
         </FoldedSection>
         </>
-      )}
 
       <FoldedSection title={t.residents.edit.sections.bio}>
         <div className="flex flex-col gap-1">

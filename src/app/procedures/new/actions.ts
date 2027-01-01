@@ -1,8 +1,9 @@
 "use server";
 
+import { dbRefusal } from "@/lib/db-refusal";
 import { revalidatePath } from "next/cache";
 import { procedureTypeKey } from "@/lib/procedures/type-key";
-import { databaseFailure, runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
+import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -39,8 +40,8 @@ function str(formData: FormData, key: string): string | null {
  * prescription form — the type row is worth keeping even if the procedure
  * insert then fails, so it's not one transaction). Returns the new row
  * rather than redirecting so the form can offer the file uploader next,
- * as the blood-test form does. The deceased lock (0026) is enforced by
- * the database as well as by the page that renders this form.
+ * as the blood-test form does. The database refuses a date
+ * after the resident's death (0686).
  *
  * The type row is the reason a replay matters here rather than merely being
  * tidy: without the claim, a retried save that had already created "x-ray"
@@ -99,7 +100,7 @@ export async function createProcedure(
             .select("id, name")
             .limit(1)
             .returns<{ id: string; name: string }[]>();
-          if (error) return databaseFailure("procedures.createType", error, t.common);
+          if (error) return dbRefusal("procedures.createType", error, t);
           procedureTypeId = data?.[0]?.id ?? null;
           if (!procedureTypeId) return { ok: false, error: t.procedures.errors.saveFailed };
           typeName = newTypeName;
@@ -127,7 +128,7 @@ export async function createProcedure(
         .limit(1)
         .returns<{ id: string; date: string }[]>();
 
-      if (error) return databaseFailure("procedures.create", error, t.common);
+      if (error) return dbRefusal("procedures.create", error, t);
       const row = data?.[0];
       if (!row) return { ok: false, error: t.procedures.errors.saveFailed };
 

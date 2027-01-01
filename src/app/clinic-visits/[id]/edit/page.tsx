@@ -44,7 +44,7 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
     .or(visit.clinic_id ? `archived_at.is.null,id.eq.${visit.clinic_id}` : "archived_at.is.null")
     .order("name");
 
-  const [residentResult, stateResult, clinicsResult, doctorNamesByClinic, perms] = await Promise.all([
+  const [residentResult, clinicsResult, doctorNamesByClinic, perms] = await Promise.all([
     supabase
       .from("residents")
       .select("id, name, thai_name, microchip_number, microchip_implanted_on")
@@ -59,12 +59,6 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
           microchip_implanted_on: string | null;
         }[]
       >(),
-    supabase
-      .from("resident_current_state")
-      .select("is_deceased")
-      .eq("resident_id", visit.resident_id)
-      .limit(1)
-      .returns<{ is_deceased: boolean }[]>(),
     clinicsQuery.returns<ClinicOrgRow[]>(),
     loadDoctorNamesByClinic(supabase),
     loadPermissions(),
@@ -86,7 +80,6 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
   const tabHref = `/residents/${visit.resident_id}/clinic-visits`;
 
   // 0310 opens a dead resident's visit to its notes only (its cost is bill lines), so the form is drawn with just that.
-  const deceased = stateResult.data?.[0]?.is_deceased === true;
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
@@ -95,11 +88,11 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
       </Link>
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{t.vetVisits.editPageTitle}</h1>
-        <p className="text-sm text-muted">{deceased ? t.vetVisits.record.deceasedNote : t.vetVisits.editPageSubtitle}</p>
+        <p className="text-sm text-muted">{t.vetVisits.editPageSubtitle}</p>
       </div>
 
       {/* The chip beside the visit it was checked or implanted at; recording one is on the resident's Edit page (#pgfx2). */}
-      {!deceased && resident.microchip_number && (
+      {resident.microchip_number && (
         <MicrochipLine
           residentId={visit.resident_id}
           number={resident.microchip_number}
@@ -123,7 +116,6 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
         canAddDoctor={can(perms, "clinics.doctors")}
         residentDisplayName={displayName}
         cancelHref={tabHref}
-        costNotesOnly={deceased}
       />
 
       {(billPhotos.length > 0 || canBill) && (

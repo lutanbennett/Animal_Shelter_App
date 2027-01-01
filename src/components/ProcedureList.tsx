@@ -10,7 +10,6 @@ import { deleteProcedureAttachment } from "@/app/residents/[id]/procedures/actio
 import { ActionButton } from "@/components/ActionButton";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
 import { useConfirm } from "@/components/ConfirmProvider";
-import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
 import { RowActionButton } from "@/components/RowAction";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -45,16 +44,10 @@ export type ProcedureRow = {
 export function ProcedureList({
   residentId,
   procedures,
-  readOnly = false,
-  canAddClosedNote = false,
   canManage = false,
 }: {
   residentId: string;
   procedures: ProcedureRow[];
-  /** A closed record (deceased resident): files can be opened, not changed. */
-  readOnly?: boolean;
-  /** A dead resident: draws the add-a-note control (0320). The caller passes can(perms, CLOSED_NOTE_KINDS.procedure.activity). */
-  canAddClosedNote?: boolean;
   /** The login holds the card the attach and remove actions ask. Defaults to false so a caller that forgets offers nothing. */
   canManage?: boolean;
 }) {
@@ -116,12 +109,6 @@ export function ProcedureList({
               </p>
             )}
 
-            {readOnly && canAddClosedNote && (
-              <div className="flex justify-end">
-                <ClosedRecordNoteControl kind="procedure" residentId={residentId} id={procedure.id} />
-              </div>
-            )}
-
             {procedure.attachments.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {procedure.attachments.map((attachment) => {
@@ -148,7 +135,7 @@ export function ProcedureList({
                           </span>
                         )}
                       </a>
-                      {!readOnly && canManage && (
+                      {canManage && (
                         // Always shown on a phone (there is no hover); on hover with a mouse.
                         <div className="absolute right-0.5 top-0.5 md:hidden md:group-hover:block">
                           <RowActionButton
@@ -174,7 +161,7 @@ export function ProcedureList({
               <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(procedure.filesWaiting ?? 0)}</p>
             )}
 
-            {!readOnly && canManage &&
+            {canManage &&
               (attaching ? (
                 <div className="flex flex-col gap-2">
                   <AttachmentUploader

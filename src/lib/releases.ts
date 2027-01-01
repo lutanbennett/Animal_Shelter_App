@@ -69,6 +69,7 @@ export type ReleaseNote =
 export const unreleased: ReleaseNote[] = [
   "Choosing a supplier now shows the shelter's favourite suppliers first, under their kind of bill, with Show more and a search for the rest.",
   { text: "Suppliers: tap the star to make a supplier a favourite for everyone, and delete one entered in error when nothing is linked to it.", cards: ["suppliers"] },
+  "An animal that has died now has its usual buttons again: details, microchip, visits, weights, diets, medications, procedures, vaccinations, blood tests and files can be added or changed, as long as nothing is dated after the day they died (bills are the exception). Moving, fostering and adoption stay closed, and recording a death on too early a date names the entries in the way.",
   "Immunizations: the ones already given are now folded away under a heading with their number; what is missing and what is due stay on show, and the page loads faster.",
   "Housing on a phone: the buttons to send to hospital, foster or adopt, return and move now show words. A fostered or adopted line in the history now says which enclosure the animal came from.",
   "Phones and iPads: Cancel, date boxes, the calendar button, drop-down lists and the photo viewer's close button are bigger and easier to tap.",
@@ -79,6 +80,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Drive links: a file deleted or put in the bin in Google Drive, or inside a folder that was, is now listed the next night.", cards: ["drive_links"] },
   { text: "When you do not know who is in a photo you can now choose just the zone, pick the Foster or Adoption folder, and add videos. Who's in the photo shows the type and any note, and you can search a long list of names.", cards: ["add_photos", "approve_photos", "approve_website"] },
   { text: "The Translations page opens a little faster.", cards: ["translations", "view_translations"] },
+  { text: "Translations: the Product site section now shows 40 lines at a time, with a link underneath to show the rest.", cards: ["view_translations", "approve_product_translations"] },
   "Clinic visits are tidier: each visit has a Records button showing everything recorded at it, an Attach document button (doctor's report, prescription, procedure or blood test), and an Actions list that opens each form as a pop-up.",
   "Blood tests start closed and open one at a time, so a long history loads much faster, especially on a phone.",
   "The resident edit page is shorter on a phone: Save stays at the bottom, Adoption and Bio start closed, other languages are behind a button, and Ready for adoption is at the top.",

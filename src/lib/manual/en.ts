@@ -576,7 +576,7 @@ const manual: Manual = {
             },
             {
               kind: "note",
-              text: "A chip number that is already recorded is refused, since one of the two records must be wrong: check the number you typed. A resident who has died cannot have their chip changed, since their record is closed.",
+              text: "A chip number that is already recorded is refused, since one of the two records must be wrong: check the number you typed. A resident who has died can have their chip changed, but not dated after their death.",
             },
             {
               kind: "tip",
@@ -822,7 +822,7 @@ const manual: Manual = {
             "Tap the broken-heart icon beside the pencil on the hub.",
             "Enter the date of death, the cause and any notes. The page lists exactly what will happen.",
             "Tap Record death and confirm.",
-            "The resident's status becomes Deceased; future clinic visits are cancelled, prescriptions ended, and they leave the public pages. The record closes — only their bio and photos can still be changed, plus the notes on a clinic visit (open the visit and tap Correct notes, where your cards allow it), and the archive files below are refreshed when they are. Their Drive folder moves to Residents/Deceased/ with a summary PDF and an offline index page — the hub shows links to these, and a Retry button if Drive was unavailable. If you change the bio or photos afterwards and Drive can't be updated, the page warns you that the PDF and index are out of date; tap Refresh archive on the banner to try again.",
+            "The resident's status becomes Deceased; future clinic visits are cancelled, prescriptions ended, and they leave the public pages. Their record can still be added to and changed with the same buttons and cards as before, for example to record a weight or a visit from old paperwork, but nothing can be dated after the day they died (bills are the exception) and they cannot be moved. If you record a death on a date earlier than an entry already on the record, the system refuses and names the entries. Changes to their details or photos refresh the archive files below. Their Drive folder moves to Residents/Deceased/ with a summary PDF and an offline index page — the hub shows links to these, and a Retry button if Drive was unavailable. If you change the bio or photos afterwards and Drive can't be updated, the page warns you that the PDF and index are out of date; tap Refresh archive on the banner to try again.",
             "Checked end to end on 2 October 2026: after a death, adding a photo, changing the bio, choosing a different profile photo and removing a photo each updated both the summary PDF and the offline index in Drive within a few seconds. The out-of-date warning only shows at the moment you make the change and is gone once the page is reloaded, so if you see it, press Refresh archive before leaving. A phone photo (HEIC) chosen as the profile is turned into a picture for the PDF by Drive; if the PDF still could not get the picture, the page says so at the moment you choose it — pick a JPEG or PNG photo instead, or press Refresh archive. A resident whose first archive never finished is not archived by a later edit — use Retry archiving on the hub, which includes everything saved so far.",
           ],
           screenshot: {
@@ -916,12 +916,12 @@ const manual: Manual = {
           activityLevel: "read",
           path: "Resident hub → Clinic Visits → tap a visit (also Appointments, Upcoming visits and a clinic's page → Open)",
           intro:
-            "Every clinic visit has its own page. Tap anywhere on a visit's card on the resident's Clinic Visits list, or Open on Appointments, Upcoming visits or a clinic's page, and you see the whole visit in one place. It opens for anyone who may look at clinic visits, and it opens for a resident who has died (read only).",
+            "Every clinic visit has its own page. Tap anywhere on a visit's card on the resident's Clinic Visits list, or Open on Appointments, Upcoming visits or a clinic's page, and you see the whole visit in one place. It opens for anyone who may look at clinic visits, including for a resident who has died.",
           steps: [
             "The top shows the resident (tap them to go to their hub), then the clinic, doctor, date and time, status, reason, notes and cost.",
             "Bill photos and the doctor's report come next. Tap a photo to see it large; a PDF opens in its own tab.",
             "Under Recorded at this visit are the blood tests, procedures, prescriptions and weight that were logged against the visit. Tap one to open that part of the resident's record.",
-            "At the bottom are the buttons you may use: Edit, Log blood test, Add prescription, Log weight and Log procedure. They are not shown if your role can only look, or if the resident has died.",
+            "At the bottom are the buttons you may use: Edit, Log blood test, Add prescription, Log weight and Log procedure. They are not shown if your cards only let you look.",
             "A vet sees only their own clinic's visits. Another clinic's visit says so and shows nothing else.",
           ],
         },
@@ -1114,7 +1114,7 @@ const manual: Manual = {
             "A removed record leaves the list and everything built from it: the weight chart, the medication and cost forecasts, stock usage, the vaccinated and in-treatment counts, and the public website. It is not gone. If you remove the newest dose of a vaccine, the resident's next-due date goes back to the dose before it.",
             "Under each list, 'N removed hidden' appears when something has been removed. Tap Show removed to see those records below the live ones, greyed out with the reason, and Restore to bring one back. Hide removed puts the list back as it was.",
             "A removed weight or immunization no longer holds its day, so you can enter the correct one straight away. If you then restore the old one while a new one has taken its day, Restore says so and does nothing; remove or correct the new one first.",
-            "Remove is shown only where your cards include \"Remove a medical record entered by mistake, and restore it\". Without it, something entered by mistake is removed by asking someone who holds that card. A deceased resident's record is closed, so nothing on it can be removed or restored.",
+            "Remove is shown only where your cards include \"Remove a medical record entered by mistake, and restore it\". Without it, something entered by mistake is removed by asking someone who holds that card.",
             "Photos and other attachments are not removed this way — they are still deleted from their own row.",
           ],
         },
@@ -2651,7 +2651,7 @@ const manual: Manual = {
           intro:
             "With the Approve product site translations card you can read, correct and approve the Thai for the product site's own pages, the CooperJaidee words every shelter's website shows. These words belong to no one shelter, so this card is separate from the one that approves a shelter's own translations.",
           steps: [
-            "Open Translations. The Product site section is below the shelter's own translations. It lists each line that is not yet approved, with its English and the Thai beside it; press All, including approved to see the rest.",
+            "Open Translations. The Product site section is below the shelter's own translations. It lists each line that is not yet approved, with its English and the Thai beside it; press All, including approved to see the rest. Each section, this one too, shows 40 lines; a link underneath shows the rest of it.",
             "A line says Pending until a machine draft is made, then Draft. Read the Thai, correct it in the box if needed, and tap Approve. Only an approved Thai is shown on the site; until then Thai readers see the English.",
             "If the English of a line is changed later, its Thai goes out of date and is taken off the site until you approve it again. Take translation away puts a line back to Pending.",
           ],

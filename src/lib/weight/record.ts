@@ -77,7 +77,7 @@ async function writeError(t: Dictionary, error: { code?: string; message: string
 /**
  * Records one weight reading and hands back the row's id.
  *
- * The deceased lock (0026) and the positive-kg check (0028) are enforced
+ * The date-of-death rule (0686) and the positive-kg check (0028) are enforced
  * by the database as well as here, so a stray deep link still can't get a
  * bad row in; this repeats them to get a sentence a person can act on
  * instead of a constraint name.

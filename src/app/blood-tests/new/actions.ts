@@ -1,6 +1,7 @@
 "use server";
 
-import { databaseFailure, runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
+import { dbRefusal } from "@/lib/db-refusal";
+import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -68,7 +69,7 @@ export async function createBloodTest(
     .limit(1)
     .returns<{ id: string; date: string }[]>();
 
-  if (error) return databaseFailure("bloodTests.create", error, t.common);
+  if (error) return dbRefusal("bloodTests.create", error, t);
 
   const row = data?.[0];
   if (!row) {

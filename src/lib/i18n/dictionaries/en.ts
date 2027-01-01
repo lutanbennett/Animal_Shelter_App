@@ -233,6 +233,11 @@ const en = {
     },
     "intake.first_placement_ends": (p: Record<string, string>) =>
       `The intake date cannot be moved to ${p.date} because the first placement ends on ${p.ends} and would not start before it ends.`,
+    "microchip.not_allowed": () => "Your access does not include setting a microchip.",
+    "microchip.resident_not_found": () => "That resident was not found.",
+    "deceased.dated_after_death": (p: { died?: string; date?: string }) => `${p.date} is after the date of death (${p.died}). Nothing can be dated after that.`,
+    "deceased.no_new_placement": () => "This resident has died, so no new move can be recorded. If the death was recorded by mistake, undo it first.",
+    "deceased.entries_after_death": (p: { died?: string; entries?: string }) => `Death cannot be dated ${p.died}: these entries are dated after it: ${(p.entries ?? "").split(",").join(", ").split("visit:").join("visit on ").split("weight:").join("weight on ").split("procedure:").join("procedure on ").split("blood_test:").join("blood test on ").split("immunization:").join("immunisation on ").split("prescription:").join("prescription on ").split("diet:").join("diet on ").split("microchip:").join("microchip on ").split("photo:").join("photo on ")}. Correct or remove them first, or use a later date.`,
     "deceased.archive_not_allowed": () => "Your access does not include filing a deceased resident's records.",
     "deceased.not_deceased": () => "This resident is not recorded as deceased.",
     "deceased.withdraw_not_allowed": () => "Your access does not include withdrawing a recorded death.",
@@ -7573,8 +7578,6 @@ const en = {
       prescriptions: "Prescriptions",
       weight: "Weight",
       actions: "What you can do",
-      deceasedNote: "This resident has died, so their record is closed. Whoever is allowed to can still add the bill photo and notes to this visit; nothing else on it can be changed.",
-      correctCostNotes: "Correct notes",
       reports: {
         title: "Doctor's report",
         hint: "Take a photo of the paper report (a few pages is fine), or choose a photo or PDF. It is kept private in the animal's Medical folder.",
@@ -7781,18 +7784,6 @@ const en = {
         alreadyArchived: "This contact is already archived.",
         notArchived: "This contact isn't archived.",
       },
-    },
-  },
-  closedRecordNote: {
-    add: "Add a note",
-    label: "Note",
-    explain: "This resident has died, so their record is closed. A note is added after what is already written; nothing else on this entry can be changed.",
-    save: "Save note",
-    errors: {
-      empty: "Write the note first.",
-      tooLong: (max: number) => `A note can be up to ${max} characters.`,
-      notClosed: "This resident is not recorded as having died. Use the entry's own edit page.",
-      changed: "Someone changed this entry while you were writing. Reload the page and add the note again.",
     },
   },
   recordArchive: {
@@ -8087,11 +8078,6 @@ const en = {
     files: "Files",
     attachHint:
       "Pick the lab scan or PDF here; it uploads when you save. You can add more later from the Blood Tests tab.",
-    correctResult: "Correct result",
-    correctResultLabel: "Result text",
-    correctResultExplain: "This resident has died, so their record is closed. You can correct the result text; nothing else on this blood test can be changed.",
-    correctResultSave: "Save result",
-    correctResultTooLong: (max: number) => `The result can be up to ${max} characters.`,
     done: "Done",
     linkedVisitLabel: (date: string, reason: string) => `Clinic visit: ${date} — ${reason}`,
     fileFallback: "File",
@@ -9571,13 +9557,9 @@ const en = {
     deceased: {
       pageTitle: (name: string) => `Record ${name}'s death`,
       pageSubtitle:
-        "Close this resident's record. Their status becomes Deceased, their file is closed to edits, and their Google Drive folder is archived with a summary PDF and an offline index page.",
+        "Close this resident's record. Their status becomes Deceased, nothing can be dated after that day, and their Google Drive folder is archived with a summary PDF and an offline index page.",
       recordButton: "Record death",
       recording: "Recording...",
-      recordClosed:
-        "This resident has died — their record is closed, so this cannot be added or changed. Notes on existing placements, weights, prescriptions, immunizations and procedures, and late blood test results, can still be added from the resident's page.",
-      editLimited:
-        "This resident has died. Their bio and photos can still be updated — the other details on this form are closed. Notes and late blood test results are added from the resident's page. The archive in Drive is refreshed after each change.",
       notAuthorized: "You can't record a death: it needs the permission \"Record a death\".",
       fields: {
         date: "Date of death",
@@ -9592,7 +9574,7 @@ const en = {
           "The resident's status becomes Deceased and they leave their enclosure.",
           "Future clinic visits are cancelled and active prescriptions are ended.",
           "They're removed from the public adoption pages.",
-          "Their record is closed — no edits, no new medical entries. Notes on existing entries, late blood test results and visit bills can still be added.",
+          "Their record can still be added to and changed, but nothing may be dated after the date of death (bills excepted). They can no longer be moved.",
           "Their Drive folder moves to Residents/Deceased/, and a summary PDF plus an offline index page are written into it.",
         ],
       },
@@ -9608,11 +9590,11 @@ const en = {
         restoreFailed: "Failed to restore the resident's Drive folder.",
       },
       banner: {
-        title: (date: string) => `This record was closed on ${date}`,
-        titleNoDate: "This record is closed",
+        title: (date: string) => `This resident died on ${date}`,
+        titleNoDate: "This resident has died",
         cause: (cause: string) => `Cause of death: ${cause}`,
         readOnly:
-          "The resident's file is closed. Their details, medical entries and files can no longer be changed. Notes can still be added to existing entries, late blood test results can be added, and visit bills and costs can still be filled in, by whoever is allowed to.",
+          "Their record can still be added to and changed, by whoever is allowed to, but nothing may be dated after the day they died. Bills are the exception, and they cannot be moved.",
         summaryPdf: "Summary PDF",
         offlineIndex: "Offline index page",
         driveFolder: "Archive files",
@@ -10745,7 +10727,6 @@ const en = {
       couldNotRecordPhoto: "Could not record the photo.",
       couldNotStartBill: "Could not start a bill.",
       couldNotStartUpload: "Could not start the upload.",
-      residentDied: "This resident has died — their record is closed.",
       bloodTestNotFound: "Blood test not found.",
       visitNotFound: "Visit not found.",
       documentNotFound: "Document not found.",
