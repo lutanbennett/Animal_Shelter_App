@@ -1,6 +1,6 @@
 # Animal timeline and hospital stays (#rtmln t1, t2)
 
-Status 2027-01-01: drawings made, all four drawing questions (t1) settled with Lutan; how a stay is recorded (t2) not yet. Nothing built, no migration, no data changed.
+Status 2027-01-01: drawings made, all four drawing questions (t1) settled with Lutan; how a stay is recorded (t2) settled, the list of past stays not yet checked. Nothing built, no migration, no data changed.
 
 ## Drawings
 
@@ -23,9 +23,9 @@ labelled examples. The Placement drawing is an invented animal: placement histor
 Red for hospital stays is Lutan's choice for this view. It is an **agreed exception** to `#redus`, which keeps red for
 errors and removing everywhere else. Every bar also says "Hospital" and its dates.
 
-## t2: how a stay is recorded (proposed, not yet answered)
+## t2: how a stay is recorded (SETTLED: A)
 
-- **A (recommended):** a past stay is recorded as the app's own Send to hospital / Return from hospital move, with its real
+- **A (chosen; Lutan, 2027-01-01, asked "the same way as today's Send to hospital and Return?": *"Yes"*):** a past stay is recorded as the app's own Send to hospital / Return from hospital move, with its real
   dates, written into the placement history by a one-off script. One record, already counted by the Explorer. The cost: the
   enclosure period around it is split, and an unknown end date has to be asked for.
 - **B:** a separate list of stays. History untouched, but needs a new table and can disagree with the moves.
