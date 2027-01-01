@@ -37,3 +37,5 @@ Shown to him (2027-01-01): phone, iPad and PC pictures of both pages. Asked firs
 | New resident | Lutan | "No changes" | none |
 | Weight list: edit and archive on the same line as each weight and date | Claude | "Yes" | pending |
 | New resident, iPad: step buttons full tap size (44), PC unchanged | Claude | "Yes" | pending |
+
+He said "Yes" to the full list of four (2027-01-01). To be filed on `#pgfx4` after the release: (1) weight page, hide the "via the assistant" line, typed notes stay; (2) "Since first reading" to "Since first"; (3) weight edit and archive on the reading's line; (4) New resident step buttons 44 on iPad. Pictures: `phone-weight.png`, `ipad-new-step1.png`.
