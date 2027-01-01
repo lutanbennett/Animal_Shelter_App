@@ -1,0 +1,35 @@
+# Animal timeline and hospital stays (#rtmln t1, t2)
+
+Status 2027-01-01: drawings made, **nothing settled with Lutan yet**. Nothing built, no migration, no data changed.
+
+## Drawings
+
+`.local/timeline-drawings/` in the main checkout (gitignored: real animal names). `node draw.mjs` there rebuilds
+`index.html` and the screenshots at 375 and 1440 wide.
+
+Data: dev holds only test fixtures, and no allow-listed script reads production records, so the two Medical animals
+(one with many events, one with few) are read from clinic bills held locally. Blood values, vaccines and the diet bar are
+labelled examples. The Placement drawing is an invented animal: placement history is only on production.
+
+## The four questions in t1 (proposed, not yet answered)
+
+1. **Where it sits:** a "Timeline" tile on the animal's page opening its own screen.
+2. **Phone:** a list down the screen, newest first, hospital stays as red blocks; a computer gets a left-to-right line.
+3. **Zoom:** three buttons, Years / Months / Weeks. On a phone, Years is one row per month.
+4. **What a point shows:** a card with every thing on that day, a short line each and an Open button.
+
+## Colour
+
+Red for hospital stays is Lutan's choice for this view. It is an **agreed exception** to `#redus`, which keeps red for
+errors and removing everywhere else. Every bar also says "Hospital" and its dates.
+
+## t2: how a stay is recorded (proposed, not yet answered)
+
+- **A (recommended):** a past stay is recorded as the app's own Send to hospital / Return from hospital move, with its real
+  dates, written into the placement history by a one-off script. One record, already counted by the Explorer. The cost: the
+  enclosure period around it is split, and an unknown end date has to be asked for.
+- **B:** a separate list of stays. History untouched, but needs a new table and can disagree with the moves.
+- **C:** admitted and discharged dates on the vet visit. No home for a stay with no visit.
+
+The candidate stays found in bills are in `.local/timeline-drawings/past-stays-PERSONAL-DATA.md`. Appointment wording on
+production is still to be read.
