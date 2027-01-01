@@ -42,7 +42,14 @@ indistinguishable from one that passed.
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
 - [x] `node scripts/gates.mjs`: four gates, each exit 0
 
-GATES
+```
+gates: this branch is 3 commit(s) behind origin/main; scoping uses the merge-base, but run "node scripts/worktree.mjs sync" first if the answer surprises you
+=== gates: typecheck exited 0 after 21s
+=== gates: lint exited 0 after 114s
+=== gates: test exited 0 after 98s
+=== gates: build exited 0 after 82s
+gates: typecheck=0 lint=0 test=0 build=0
+```
 - [ ] CI green on the PR (runs the same four gates, among its other checks). **This one cannot b — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
