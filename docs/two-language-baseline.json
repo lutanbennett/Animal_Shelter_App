@@ -27,7 +27,7 @@
   "src/app/admin/units/UnitsTable.tsx": 1,
   "src/app/admin/website/FeaturedResident.tsx": 2,
   "src/app/admin/website/GalleryPhotos.tsx": 3,
-  "src/app/admin/website/PagePhotoCard.tsx": 1,
+  "src/app/admin/website/PagePhotoCard.tsx": 4,
   "src/app/admin/website/PublishedProjects.tsx": 3,
   "src/app/admin/website/SitePagePreview.tsx": 8,
   "src/app/admin/website/actions.ts": 5,

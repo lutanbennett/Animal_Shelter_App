@@ -1,4 +1,5 @@
 "use server";
+// write-requests: read-only -- loadVisitForm and loadVisitRecords only render or select; the writes are in the forms' own actions.
 
 import type { ReactNode } from "react";
 import Link from "@/components/Link";

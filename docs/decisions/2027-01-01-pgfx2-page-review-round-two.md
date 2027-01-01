@@ -17,3 +17,5 @@ the Procedures tab are unchanged.
 
 **Left as they are.** The Thai name field stays visible whatever the shelter's languages: it is a name, not a
 translation.
+
+**Two-language baseline.** Re-recorded: the website photo card hides its existing Thai alt text field where the shelter uses no Thai (t7), which adds three lines the check counts. No new Thai column.
