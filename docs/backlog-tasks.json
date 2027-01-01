@@ -3838,7 +3838,7 @@
    "state": "buildable",
    "since": "2026-12-31",
    "blockedBy": "redus.t2",
-   "detail": "Check light and dark themes on phone and PC. A colour never carries the meaning alone: keep the word or icon."
+   "detail": "Check light and dark themes on phone and PC. A colour never carries the meaning alone: keep the word or icon. Agreed exception (Lutan, #rtmln): hospital stays are drawn in red on the animal timeline, with the word Hospital and the dates (docs/decisions/2027-01-01-animal-timeline.md)."
   }
  ],
  "nobil": [
@@ -3961,9 +3961,7 @@
   {
    "id": "t2",
    "text": "Give hospital stays a start and an end: agree how a stay is recorded, then find the past ones and show Lutan the list",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "The app already has Send to hospital and Return from hospital moves, used once. Past stays can be found from appointments whose wording gives in and out dates, and from bills with boarding, cage or inpatient charges. Correcting production needs his yes."
+   "done": "2027-01-01"
   },
   {
    "id": "t3",

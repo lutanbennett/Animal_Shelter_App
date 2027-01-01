@@ -1,6 +1,6 @@
 # Animal timeline and hospital stays (#rtmln t1, t2)
 
-Status 2027-01-01: drawings made, all four drawing questions (t1) settled with Lutan; how a stay is recorded (t2) settled, the list of past stays not yet checked. Nothing built, no migration, no data changed.
+Status 2027-01-01: drawings made, all four drawing questions (t1) settled with Lutan; how a stay is recorded (t2) settled; the six past stays with both dates checked by him. Nothing built, no migration, no data changed.
 
 ## Drawings
 
@@ -31,4 +31,4 @@ errors and removing everywhere else. Every bar also says "Hospital" and its date
 - **B:** a separate list of stays. History untouched, but needs a new table and can disagree with the moves.
 - **C:** admitted and discharged dates on the vet visit. No home for a stay with no visit.
 
-Past stays found (bills held locally, and live appointment notes read read-only with Lutan's *"Yes, read them"*, 2027-01-01): 6 with both dates, 7 with a date missing or inferred, 3 bill names with no animal in the app, 1 already recorded. The list, with evidence, is `.local/timeline-drawings/past-stays-PERSONAL-DATA.md`.
+Past stays found (bills held locally, and live appointment notes read read-only with Lutan's *"Yes, read them"*, 2027-01-01): 6 with both dates, 7 with a date missing or inferred, 3 bill names with no animal in the app, 1 already recorded. The list, with evidence, is `.local/timeline-drawings/past-stays-PERSONAL-DATA.md`. He checked the six with both dates: *"Yes, all six"*. The seven with a missing date are still to be answered, and no stay has been added to the app.
