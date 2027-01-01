@@ -42,3 +42,5 @@ Shown to him on: phone / iPad / PC. Asked first what he would change.
 | Return page: the smaller line says only "Since <date>", not the carer again | Claude | "Yes" | waiting for the release |
 | Foster and Adopt choice as tall as other buttons on phone and iPad; PC unchanged | Claude | "Yes" | waiting for the release |
 | Heading: the ID code follows the name and stays in one piece (iPad upright, Thai) | Claude | "Yes" | waiting for the release |
+
+His yes to filing exactly these three: "Yes" (2027-01-01).
