@@ -48,11 +48,14 @@ begin
   insert into public.suppliers (name, shelter_id) values ('H delivered', a) returning id into v_deliv;
   insert into public.suppliers (name, shelter_id) values ('H other shelter', b) returning id into v_other;
   insert into public.supplier_kinds (supplier_id, shelter_id, kind_id)
-    select v_plain, a, k.id from public.bill_kinds k limit 1;
-  if not found then raise exception 'FAIL 0: no bill kind to tick'; end if;
+    select v_plain, a, k.id from public.bill_kinds k where k.shelter_id = a limit 1;
+  if not found then
+    with k as (insert into public.bill_kinds (shelter_id, key, label, vat_rule, behaviour) select a, k.key, k.label, k.vat_rule, k.behaviour from public.bill_kinds k limit 1 returning id)
+    insert into public.supplier_kinds (supplier_id, shelter_id, kind_id) select v_plain, a, k.id from k;
+  end if;
   insert into public.supplier_locations (supplier_id, shelter_id, name) values (v_plain, a, 'H branch') returning id into v_loc;
   insert into public.supplier_payees (name, supplier_id, shelter_id) values ('H payee', v_plain, a);
-  insert into public.bills (supplier_id, shelter_id, total, bill_date) values (v_billed, a, 100, current_date);
+  insert into public.bills (supplier_id, shelter_id, amount) values (v_billed, a, 100);
   insert into public.stock_deliveries (supplier_id, shelter_id) values (v_deliv, a);
 
   -- favourite: the Suppliers card can, on and off
