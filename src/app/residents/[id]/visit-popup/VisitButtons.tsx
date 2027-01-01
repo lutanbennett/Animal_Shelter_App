@@ -10,7 +10,7 @@ import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
 import { PopupForm } from "@/components/MoveAfterSave";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { loadVisitForm, loadVisitRecords, type VisitForm } from "./actions";
+import type { loadVisitForm, loadVisitRecords, VisitForm } from "./actions";
 
 export type VisitKind = "blood" | "prescription" | "procedure" | "weight" | "report" | "bill";
 export type DocumentKind = "report" | "prescription" | "procedure" | "blood";
@@ -33,6 +33,8 @@ export function VisitButtons({
   forms,
   documents,
   canArchive,
+  loadForm,
+  loadRecords,
 }: {
   residentId: string;
   visitId: string;
@@ -43,6 +45,9 @@ export function VisitButtons({
   forms: VisitForm[];
   documents: DocumentKind[];
   canArchive: boolean;
+  /** Passed down by the server page, not imported here, so the forms' client parts are part of this page's bundle. */
+  loadForm: typeof loadVisitForm;
+  loadRecords: typeof loadVisitRecords;
 }) {
   const { t } = useI18n();
   const r = t.vetVisits.record.rows;
@@ -89,9 +94,9 @@ export function VisitButtons({
   return (
     <div className="flex flex-col gap-2">
       {words && <p className="text-xs text-muted">{words}</p>}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
         {isPending && <span role="status" aria-label={t.common.loading}>{spinner}</span>}
-        <ActionButton icon={FileText} compact disabled={isPending} onClick={() => show("records", `${r.records} · ${subject}`, "records", () => loadVisitRecords(residentId, visitId))}>
+        <ActionButton icon={FileText} compact disabled={isPending} onClick={() => show("records", `${r.records} · ${subject}`, "records", () => loadRecords(residentId, visitId))}>
           {total > 0 ? `${r.records} (${total})` : r.records}
         </ActionButton>
         {documents.length > 0 && (
@@ -106,14 +111,14 @@ export function VisitButtons({
         )}
       </div>
       {menu && (
-        <ul className="flex flex-col items-stretch gap-1 self-end rounded-lg border border-border bg-surface p-2 shadow-lg">
+        <ul className="flex flex-col items-stretch gap-1 self-start rounded-lg sm:self-end border border-border bg-surface p-2 shadow-lg">
           {forms.map((form) => {
             const Icon = FORM[form].icon;
             return (
               <li key={form}>
                 <button
                   type="button"
-                  onClick={() => show(form, `${FORM[form].label} · ${subject}`, "form", () => loadVisitForm(form, residentId, visitId, weightId ?? undefined))}
+                  onClick={() => show(form, `${FORM[form].label} · ${subject}`, "form", () => loadForm(form, residentId, visitId, weightId ?? undefined))}
                   className="flex min-h-11 w-full items-center gap-2 rounded px-3 text-left text-sm text-foreground hover:bg-surface-hover md:min-h-9"
                 >
                   <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -152,7 +157,7 @@ export function VisitButtons({
               <>
                 <p className="text-sm text-muted">{r.bloodHint}</p>
                 <div className="self-start">
-                  <ActionButton icon={SECTION_ICONS["blood-tests"]} variant="primary" disabled={isPending} onClick={() => show("blood", `${FORM.blood.label} · ${subject}`, "form", () => loadVisitForm("blood", residentId, visitId))}>
+                  <ActionButton icon={SECTION_ICONS["blood-tests"]} variant="primary" disabled={isPending} onClick={() => show("blood", `${FORM.blood.label} · ${subject}`, "form", () => loadForm("blood", residentId, visitId))}>
                     {isPending ? spinner : FORM.blood.label}
                   </ActionButton>
                 </div>

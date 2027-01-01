@@ -98,14 +98,14 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
         <p className="text-sm text-muted">{deceased ? t.vetVisits.record.deceasedNote : t.vetVisits.editPageSubtitle}</p>
       </div>
 
-      {/* The chip beside the visit it was checked or implanted at (0116). */}
-      {!deceased && (
-      <MicrochipLine
-        residentId={visit.resident_id}
-        number={resident.microchip_number}
-        implantedOn={resident.microchip_implanted_on}
-        canEdit={can(perms, "resident.microchip")}
-      />
+      {/* The chip beside the visit it was checked or implanted at; recording one is on the resident's Edit page (#pgfx2). */}
+      {!deceased && resident.microchip_number && (
+        <MicrochipLine
+          residentId={visit.resident_id}
+          number={resident.microchip_number}
+          implantedOn={resident.microchip_implanted_on}
+          canEdit={false}
+        />
       )}
 
       {clinicsResult.error && (

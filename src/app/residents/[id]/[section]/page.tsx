@@ -188,12 +188,13 @@ export default async function ResidentSectionPage(
       </h1>
       {/* The clinic-visit and procedure views are where a doctor reads a chip
           against a scanner, or finds it missing and records it (0116). */}
-      {(section === "clinic-visits" || section === "procedures") && (
+      {/* Clinic visits shows a recorded number only, with no button to record one (#pgfx2, asked by Lutan). */}
+      {(section === "procedures" || (section === "clinic-visits" && resident.microchip_number)) && (
         <MicrochipLine
           residentId={id}
           number={resident.microchip_number}
           implantedOn={resident.microchip_implanted_on}
-          canEdit={!isDeceased && can(perms, "resident.microchip")}
+          canEdit={section === "procedures" && !isDeceased && can(perms, "resident.microchip")}
         />
       )}
       {body}

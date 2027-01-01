@@ -20,7 +20,7 @@ import { RetryCalendarForm } from "@/app/clinic-visits/RetryCalendarForm";
 import { RecordList } from "./shared";
 import { loadBillPhotos } from "@/lib/bills/photos";
 import { VisitButtons, type DocumentKind, type VisitKind } from "@/app/residents/[id]/visit-popup/VisitButtons";
-import type { VisitForm } from "@/app/residents/[id]/visit-popup/actions";
+import { loadVisitForm, loadVisitRecords, type VisitForm } from "@/app/residents/[id]/visit-popup/actions";
 
 export async function renderClinicVisitsSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, resident, residentState, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList } = ctx;
@@ -181,7 +181,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
     return kinds;
   };
   const renderRow = (row: Row) => (
-      <div className="relative -mx-4 -my-3 flex items-center justify-between gap-3 px-4 py-3">
+      <div className="relative -mx-4 -my-3 flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="flex flex-col">
           {/* The whole card is the way in: this link's ::after covers it; the small actions sit above it (z-10). */}
           <Link
@@ -198,7 +198,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
             </span>
           )}
         </div>
-        <div className="relative z-10 flex flex-col items-end gap-1">
+        <div className="relative z-10 flex flex-col items-start gap-1 sm:items-end">
           <span className="text-xs text-muted">
             {formatDate(row.appointment_date, locale)}
           </span>
@@ -221,6 +221,8 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
             forms={formsFor(row)}
             documents={documentsFor()}
             canArchive={canArchive("visit")}
+            loadForm={loadVisitForm}
+            loadRecords={loadVisitRecords}
           />
         </div>
       </div>
