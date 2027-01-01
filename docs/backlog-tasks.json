@@ -4060,5 +4060,22 @@
    "state": "buildable",
    "since": "2027-01-01"
   }
+ ],
+ "strdg": [
+  {
+   "id": "t1",
+   "text": "Hear from the Director whether the striped dog is Sua (1) or Hua Kha",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Lutan sent her the photo and the question on 2027-01-01, and will pass the answer on."
+  },
+  {
+   "id": "t2",
+   "text": "Save the 14 pictures and 2 videos to that dog as Medical, and move the originals to \"uploaded\"",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "strdg.t1",
+   "detail": "Production write, done from the Backlog chat once he gives the name. Two of the pictures are from November 2026, at home, so they may suit Shelter rather than Medical. Which files they are is in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md in the main checkout."
+  }
  ]
 }
