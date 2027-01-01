@@ -50,8 +50,6 @@ const medical: Record<string, string> = {
   "vetVisits.record.prescriptions": "ໃບສັ່ງຢາ",
   "vetVisits.record.weight": "ນ້ຳໜັກ",
   "vetVisits.record.actions": "ສິ່ງທີ່ທ່ານເຮັດໄດ້",
-  "vetVisits.record.deceasedNote": "ສັດໂຕນີ້ໄດ້ຕາຍແລ້ວ ດັ່ງນັ້ນບັນທຶກຈຶ່ງຖືກປິດ. ຜູ້ທີ່ມີສິດຍັງເພີ່ມຮູບໃບບິນ ແລະ ໝາຍເຫດໄດ້; ສ່ວນອື່ນປ່ຽນບໍ່ໄດ້.",
-  "vetVisits.record.correctCostNotes": "ແກ້ໄຂໝາຍເຫດ",
   "vetVisits.record.rows.records": "ບັນທຶກ",
   "vetVisits.record.rows.attach": "ແນບເອກະສານ",
   "vetVisits.record.rows.actions": "ການດຳເນີນການ",

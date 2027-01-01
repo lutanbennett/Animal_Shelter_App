@@ -11,12 +11,10 @@ import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
 import { Placeholder, RecordList } from "./shared";
-import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
-import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
 import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderPrescriptionsSection(ctx: SectionContext): Promise<React.ReactNode> {
-  const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
+  const { id, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
   const { data, error } = await supabase
     .from("prescriptions")
     .select(
@@ -70,9 +68,8 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
         >()
     : { data: [] };
   // Current = still running today (including one dated to start later);
-  // expired = its end date has passed. A death ends every open
-  // prescription on the date of death (0027), so a deceased resident's
-  // list is all expired.
+  // expired = its end date has passed. A death ends every open prescription
+  // on the date of death (0027); one typed in later stays open until ended.
   const today = todayIso();
   const words = wordsFrom(t.prescriptions.days);
   const rows = data ?? [];
@@ -125,7 +122,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
           </div>
         </div>
         {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("prescriptions", "notes", row.id)} /></span>}
-        {!isDeceased && !archived && can(perms, "medical.prescriptions") && (
+        {!archived && can(perms, "medical.prescriptions") && (
           <RecordRowActions
             editHref={`/prescriptions/${row.id}/edit`}
             subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
@@ -139,11 +136,6 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
               ending: t.prescriptions.ending,
             }}
           />
-        )}
-        {isDeceased && !archived && can(perms, CLOSED_NOTE_KINDS.prescription.activity) && (
-          <div className="flex justify-end">
-            <ClosedRecordNoteControl kind="prescription" residentId={id} id={row.id} subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`} />
-          </div>
         )}
         {canArchive("prescription") && (
           <div className="flex justify-end">
@@ -161,7 +153,7 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
   };
   return (
     <div className="flex flex-col gap-4">
-      {!isDeceased && can(perms, "medical.prescriptions") && (
+      {can(perms, "medical.prescriptions") && (
         <div className="flex justify-end">
           <ActionLink
             href={`/prescriptions/new?residentId=${id}`}

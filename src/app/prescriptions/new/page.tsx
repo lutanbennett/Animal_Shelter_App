@@ -47,19 +47,13 @@ export default async function NewPrescriptionPage(
 
   const supabase = await createClient();
 
-  const [residentResult, stateResult, options] = await Promise.all([
+  const [residentResult, options] = await Promise.all([
     supabase
       .from("residents")
       .select("id, name, thai_name")
       .eq("id", residentId)
       .limit(1)
       .returns<{ id: string; name: string; thai_name: string | null }[]>(),
-    supabase
-      .from("resident_current_state")
-      .select("is_deceased")
-      .eq("resident_id", residentId)
-      .limit(1)
-      .returns<{ is_deceased: boolean }[]>(),
     loadPrescriptionOptions(supabase, residentId, locale),
   ]);
   const { medications, clinicVisits, rounds, roundsError } = options;
@@ -79,23 +73,6 @@ export default async function NewPrescriptionPage(
   const displayName = resident.thai_name
     ? `${resident.name} (${resident.thai_name})`
     : resident.name;
-
-  // The database would reject the insert anyway (migration 0026); say so
-  // up front rather than after the form is filled in.
-  if (stateResult.data?.[0]?.is_deceased) {
-    return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">
-          {t.prescriptions.pageTitle}
-        </h1>
-        <p className="text-sm text-muted">{t.residents.deceased.recordClosed}</p>
-        <BackLink
-          href={`/residents/${residentId}`}>
-          {t.residents.sections.backTo(displayName)}
-        </BackLink>
-      </main>
-    );
-  }
 
   const canReadWeight = can(perms, "medical.weight", "read");
   const [source, weightResult, courseResult] = await Promise.all([

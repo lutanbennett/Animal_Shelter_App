@@ -14,8 +14,7 @@ import { loadTagsForNote } from "@/lib/note-tags/sync";
  * "Edit weight" on a clinic visit that has its reading, and from the same-day
  * notice on /weight/new. Correcting a reading edits its row: a resident has
  * one weight per day and a visit one weight (0106), so a second row is never
- * the way to fix a typo. A deceased resident's record is closed, so the
- * page says so instead of offering a form the database (0026) would reject.
+ * the way to fix a typo.
  */
 export default async function EditWeightPage(props: PageProps<"/weight/[id]/edit">) {
   const { perms } = await requirePermission("medical.weight", "edit");
@@ -35,19 +34,13 @@ export default async function EditWeightPage(props: PageProps<"/weight/[id]/edit
   if (!reading) notFound();
 
   const residentId = reading.resident_id;
-  const [residentResult, stateResult, visitsResult, readingsResult] = await Promise.all([
+  const [residentResult, visitsResult, readingsResult] = await Promise.all([
     supabase
       .from("residents")
       .select("id, name, thai_name")
       .eq("id", residentId)
       .limit(1)
       .returns<{ id: string; name: string; thai_name: string | null }[]>(),
-    supabase
-      .from("resident_current_state")
-      .select("is_deceased")
-      .eq("resident_id", residentId)
-      .limit(1)
-      .returns<{ is_deceased: boolean }[]>(),
     loadLinkableVisits(supabase, residentId, {
       onePerVisit: "weight",
       notInFuture: true,
@@ -70,19 +63,6 @@ export default async function EditWeightPage(props: PageProps<"/weight/[id]/edit
     : resident.name;
   const tabHref = `/residents/${residentId}/weight`;
 
-  if (stateResult.data?.[0]?.is_deceased) {
-    return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">
-          {t.weight.editPageTitle}
-        </h1>
-        <p className="text-sm text-muted">{t.residents.deceased.recordClosed}</p>
-        <BackLink href={tabHref}>
-          {t.residents.sections.backTo(displayName)}
-        </BackLink>
-      </main>
-    );
-  }
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

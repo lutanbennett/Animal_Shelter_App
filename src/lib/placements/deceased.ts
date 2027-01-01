@@ -25,10 +25,10 @@ export type RecordDeathResult = { error: string } | { ok: true; id: string };
  * Records a Deceased placement into the Lifecycle/Deceased pseudo-enclosure.
  *
  * Everything that follows in the database is a consequence of this one
- * insert, handled by triggers in the same transaction (0002 / 0026): future
+ * insert, handled by triggers in the same transaction (0002 / 0686): future
  * clinic visits are cancelled, active prescriptions are ended,
- * ready_for_adoption is cleared, and from then on every write to this
- * resident's record is rejected. The Drive side of the workflow (moving the
+ * ready_for_adoption is cleared, and from then on nothing may be dated
+ * after the death (0686). The Drive side of the workflow (moving the
  * folder to Residents/Deceased/ and generating the summary PDF and offline
  * index) runs after this commits — see archiveDeceasedResident().
  */
@@ -131,7 +131,7 @@ export type UndoDeathResult = { error: string } | { ok: true };
  * their carer), via undo_deceased_placement() in 0049. The database side
  * puts back exactly what the death's cascade did — the appointments it
  * cancelled, the prescriptions it ended (with the end dates they had),
- * ready_for_adoption — and the lock lifts because the resident is no
+ * ready_for_adoption — and the date rule lifts because the resident is no
  * longer in the Deceased pseudo-enclosure. The Drive side (folder back
  * under Residents/, generated files removed) runs after this commits: see
  * restoreDeceasedResident().

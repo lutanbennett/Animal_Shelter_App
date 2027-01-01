@@ -157,27 +157,23 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
     ];
     return Object.fromEntries(counts.filter(([, n]) => n > 0));
   };
-  // Each entry asks the card its own page asks; a dead resident takes only the hospital and archive rules they had.
+  // Each entry asks the card its own page asks. A dead resident's visit takes the same ones; the date rule (0686) guards the dates.
   const formsFor = (row: Row): VisitForm[] => {
     const forms: VisitForm[] = [];
     const started = visitDate(row) <= today;
-    if (!isDeceased) {
-      if (can(perms, "medical.visits")) forms.push("edit");
-      if (weightByVisit.has(row.id)) {
-        if (can(perms, "medical.weight")) forms.push("weightEdit");
-      } else if (started && can(perms, "medical.weight")) forms.push("weightNew");
-    }
+    if (can(perms, "medical.visits")) forms.push("edit");
+    if (weightByVisit.has(row.id)) {
+      if (can(perms, "medical.weight")) forms.push("weightEdit");
+    } else if (started && can(perms, "medical.weight")) forms.push("weightNew");
     if (canSendToHospital) forms.push("hospital");
-    if (!isDeceased) {
-      if (can(perms, "medical.blood_tests")) forms.push("blood");
-      if (started && can(perms, "medical.prescriptions")) forms.push("prescription");
-      if (can(perms, "medical.procedures")) forms.push("procedure");
-    }
+    if (can(perms, "medical.blood_tests")) forms.push("blood");
+    if (started && can(perms, "medical.prescriptions")) forms.push("prescription");
+    if (can(perms, "medical.procedures")) forms.push("procedure");
     return forms;
   };
   // record_attachment() asks medical.visits edit for all three, plus the card of the kind (0681).
   const documentsFor = (): DocumentKind[] => {
-    if (isDeceased || !can(perms, "medical.visits")) return [];
+    if (!can(perms, "medical.visits")) return [];
     const kinds: DocumentKind[] = ["report"];
     if (can(perms, "medical.prescriptions")) kinds.push("prescription");
     if (can(perms, "medical.procedures")) kinds.push("procedure");
@@ -233,7 +229,7 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   );
   return (
     <div className="flex flex-col gap-4">
-      {!isDeceased && can(perms, "visit.book") && (
+      {can(perms, "visit.book") && (
         <div className="flex justify-end">
           <ActionLink
             href={`/clinic-visits/new?residentId=${id}`}

@@ -36,17 +36,6 @@ export default async function EditDietPage(props: PageProps<"/diets/[id]/edit">)
 
   const tabHref = `/residents/${diet.resident_id}/diet`;
 
-  if (resident.isDeceased) {
-    return (
-      <main className="flex flex-1 flex-col gap-4 p-6">
-        <h1 className="text-2xl font-semibold text-foreground">{t.diets.editPageTitle}</h1>
-        <p className="text-sm text-muted">{t.residents.deceased.recordClosed}</p>
-        <BackLink href={tabHref}>
-          {t.residents.sections.backTo(resident.displayName)}
-        </BackLink>
-      </main>
-    );
-  }
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">

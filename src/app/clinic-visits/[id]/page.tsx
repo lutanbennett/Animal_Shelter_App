@@ -65,8 +65,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   const canEdit = can(perms, "medical.visits", "edit");
   const rid = visit.resident_id;
 
-  const [stateRes, reportRes, billMap, bloodRes, procRes, rxRes, weightRes] = await Promise.all([
-    supabase.from("resident_current_state").select("is_deceased").eq("resident_id", rid).limit(1).returns<{ is_deceased: boolean }[]>(),
+  const [reportRes, billMap, bloodRes, procRes, rxRes, weightRes] = await Promise.all([
     supabase
       .from("attachments")
       .select("id, drive_file_id, file_name, caption")
@@ -100,7 +99,6 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
       .returns<{ id: string; date: string; weight_kg: number }[]>(),
   ]);
 
-  const isDeceased = stateRes.data?.[0]?.is_deceased === true;
   const r = visit.residents;
   const name = r.thai_name ? `${r.name} (${r.thai_name})` : r.name;
   const clinicName = visit.clinics ? localLabel(locale, visit.clinics.name, clinicNameTh(visit.clinics)) : null;
@@ -148,10 +146,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   if (fileError) throw new Error(fileError.message);
   const filesOf = (ownerId: string) => (fileRows ?? []).filter((a) => a.owner_id === ownerId);
   const anyRecorded = blood.length + procs.length + rxs.length + weights.length + documents.length > 0;
-  // Split (0310): a dead resident's visit still takes a bill photo, a cost and notes, which record_attachment() and the
-  // visit update ask medical.visits edit for. Everything that acts on a living animal stays behind `writable`.
-  const canCorrect = canEdit;
-  const writable = canEdit && !isDeceased;
+  const writable = canEdit;
   // Each link below opens a page that asks its own activity, so each is drawn only when the login holds that one.
   const canBlood = can(perms, "medical.blood_tests");
   const canRx = can(perms, "medical.prescriptions");
@@ -217,8 +212,6 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         <h1 className="text-2xl font-semibold text-foreground">{visit.reason ?? t.residents.sections.vetVisitFallback}</h1>
       </div>
 
-      {isDeceased && <p className="text-sm text-muted">{v.deceasedNote}</p>}
-
       <dl className="grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
         {field(v.clinic, clinicName)}
         {visit.on_site && field(v.where, t.vetVisits.onSite)}
@@ -244,7 +237,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         <h2 className="text-lg font-semibold text-foreground">{v.reports.title}</h2>
         {writable && <p className="text-xs text-muted">{v.reports.hint}</p>}
         <ReportSection visitId={id} pages={reports} canEdit={writable} waiting={waitingReports}
-          prescribeHref={!isDeceased && started && canRx ? `/prescriptions/new?residentId=${rid}&sourceAttachmentId=` : undefined}
+          prescribeHref={started && canRx ? `/prescriptions/new?residentId=${rid}&sourceAttachmentId=` : undefined}
         />
       </section>
 
@@ -283,15 +276,6 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
           `/residents/${rid}/weight`,
         )}
       </section>
-
-      {isDeceased && canCorrect && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold text-foreground">{v.actions}</h2>
-          <div className="flex flex-wrap gap-2">
-            <ActionLink href={`/clinic-visits/${id}/edit`} label={v.correctCostNotes} icon={ACTION_ICONS.edit} iconOnlyOnMobile={false} />
-          </div>
-        </section>
-      )}
 
       {writable && (
         <section className="flex flex-col gap-2">

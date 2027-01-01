@@ -86,18 +86,15 @@ export async function updateResident(
       return { ok: false, error: t.residents.edit.notAuthorized };
     }
 
-    // A deceased resident's record is closed except for the bio and photos
-    // (0026, 0052): the form only shows those sections, and this writes only
-    // those columns — anything else would trip the lock.
+    // A deceased resident is edited like a living one (#dclck t3); only the adoption tick and the website listing are
+    // left as they are (the form does not draw them), and the Drive archive is refreshed afterwards.
     const { data: state } = await supabase
       .from("resident_current_state")
       .select("is_deceased")
       .eq("resident_id", residentId)
       .limit(1)
       .returns<{ is_deceased: boolean }[]>();
-    if (state?.[0]?.is_deceased) {
-      return updateDeceasedResident(supabase, t, residentId, formData);
-    }
+    const isDeceased = state?.[0]?.is_deceased ?? false;
 
     const name = str(formData, "name");
     if (!name) return { ok: false, error: t.residents.edit.errors.nameRequired };
@@ -201,8 +198,7 @@ export async function updateResident(
         temperament_notes: str(formData, "temperamentNotes"),
         past_story_notes: str(formData, "pastStoryNotes"),
         behaviour_notes: str(formData, "behaviourNotes"),
-        ready_for_adoption: readyForAdoption,
-        is_public_visible: readyForAdoption,
+        ...(isDeceased ? {} : { ready_for_adoption: readyForAdoption, is_public_visible: readyForAdoption }),
         blood_test_interval_months: bloodTestIntervalMonths,
         ...readAdoptionProfile(formData),
         ...readThaiBreedColour(formData, currentLabels),
@@ -268,62 +264,14 @@ export async function updateResident(
     // Name/visibility changes show up on the public adoption pages too.
     revalidatePath("/adopt");
     revalidatePath(`/adopt/${residentId}`);
-    return { ok: true, redirectTo: `/residents/${residentId}` };
+    // The edit is saved and a Drive hiccup does not undo it, but it must not pass silently (decisions 2026-10-01).
+    let archiveFlag = "";
+    if (isDeceased) {
+      const refresh = await refreshDeceasedArchiveIfNeeded(supabase, t, residentId);
+      archiveFlag = refresh.error ? "?archive=stale" : refresh.photoMissing ? "?archive=nophoto" : "";
+    }
+    return { ok: true, redirectTo: `/residents/${residentId}${archiveFlag}` };
   });
   if (done.ok) redirect(done.redirectTo);
   return done;
-}
-
-/**
- * The after-death edit: bio group and profile photo only, then the Drive
- * archive (summary PDF + offline index, both of which show these) is
- * regenerated so it doesn't drift from the record.
- */
-async function updateDeceasedResident(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  t: Awaited<ReturnType<typeof getT>>["t"],
-  residentId: string,
-  formData: FormData,
-): Promise<ActionResult<{ redirectTo: string }>> {
-  const { data: currentRows } = await supabase
-    .from("residents")
-    .select("profile_photo_drive_file_id")
-    .eq("id", residentId)
-    .limit(1)
-    .returns<{ profile_photo_drive_file_id: string | null }[]>();
-  const current = currentRows?.[0];
-  if (!current) return { ok: false, error: t.residents.edit.errors.notFound };
-
-  const { data: updated, error } = await supabase
-    .from("residents")
-    .update({
-      bio: str(formData, "bio"),
-      temperament_notes: str(formData, "temperamentNotes"),
-      past_story_notes: str(formData, "pastStoryNotes"),
-      behaviour_notes: str(formData, "behaviourNotes"),
-    })
-    .eq("id", residentId)
-    .select("id")
-    .returns<{ id: string }[]>();
-  if (error) return { ok: false, error: await dbErrorText("residents.id.edit", error) };
-  if (!updated?.[0]) return { ok: false, error: t.residents.edit.errors.notFound };
-
-  const tagFailure = await syncResidentNoteTags(supabase, t, residentId, formData);
-  if (tagFailure) return { ok: false, error: tagFailure };
-
-  const profilePhotoDriveFileId = str(formData, "profilePhotoDriveFileId");
-  if (profilePhotoDriveFileId && profilePhotoDriveFileId !== current.profile_photo_drive_file_id) {
-    const refused = await setResidentProfilePhoto(supabase, t, residentId, profilePhotoDriveFileId);
-    if (refused) return { ok: false, error: refused.error };
-  }
-
-  // The edit is saved and a Drive hiccup does not undo it, but it must not
-  // pass silently: the hub opens with a warning and its Refresh archive
-  // button (decisions 2026-10-01).
-  const refresh = await refreshDeceasedArchiveIfNeeded(supabase, t, residentId);
-
-  revalidatePath(`/residents/${residentId}`);
-  revalidatePath(`/residents/${residentId}/photos`);
-  const archiveFlag = refresh.error ? "?archive=stale" : refresh.photoMissing ? "?archive=nophoto" : "";
-  return { ok: true, redirectTo: `/residents/${residentId}${archiveFlag}` };
 }

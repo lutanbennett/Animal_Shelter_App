@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { localLabel } from "@/lib/translations/labels";
 import { inShelterOrder } from "@/lib/enclosures/order";
-import { NOT_DECEASED } from "@/lib/residents/status";
+import { notDeceasedOr } from "@/lib/residents/status";
 import {
   ImmunizationForm,
   type EnclosureOption,
@@ -44,7 +44,7 @@ export default async function NewImmunizationPage(
         .select(
           "resident_id, resident_code, name, thai_name, current_status, zone_id, enclosure_id",
         )
-        .or(NOT_DECEASED)
+        .or(notDeceasedOr(preselectedIds))
         .order("name"),
       supabase
         .from("picker_immunization_types")

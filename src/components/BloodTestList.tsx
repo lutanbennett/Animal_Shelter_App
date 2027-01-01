@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, LoaderCircle, Paperclip, X } from "lucide-react";
 import { driveImageUrl } from "@/lib/google/drive-client";
-import { deleteBloodTestAttachment, editClosedBloodTestResult, loadBloodTestDetail } from "@/app/residents/[id]/blood-tests/actions";
+import { deleteBloodTestAttachment, loadBloodTestDetail } from "@/app/residents/[id]/blood-tests/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
@@ -45,13 +45,10 @@ type Detail = { values: BloodTestValueRow[]; attachments: BloodTestAttachmentRow
 export function BloodTestList({
   residentId,
   bloodTests,
-  readOnly = false,
   canManage = false,
 }: {
   residentId: string;
   bloodTests: BloodTestRow[];
-  /** A closed record (deceased resident): files can be opened, not changed. */
-  readOnly?: boolean;
   /** The login holds the card the attach and remove actions ask. Defaults to false so a caller that forgets offers nothing. */
   canManage?: boolean;
 }) {
@@ -61,10 +58,6 @@ export function BloodTestList({
   const confirm = useConfirm();
   const remove = useWriteCall();
   const [attachingTo, setAttachingTo] = useState<string | null>(null);
-  const [correcting, setCorrecting] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [correctError, setCorrectError] = useState<string | null>(null);
-  const saveResult = useWriteCall();
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [details, setDetails] = useState<Record<string, Detail>>({});
 
@@ -96,19 +89,6 @@ export function BloodTestList({
     window.addEventListener("hashchange", openLinked);
     return () => window.removeEventListener("hashchange", openLinked);
   }, [load]);
-
-  function saveCorrection(testId: string) {
-    setCorrectError(null);
-    startTransition(async () => {
-      const result = await saveResult((rid) => editClosedBloodTestResult(residentId, testId, draft, rid));
-      if (!result.ok) {
-        setCorrectError(result.error);
-        return;
-      }
-      setCorrecting(null);
-      router.refresh();
-    });
-  }
 
   async function removeAttachment(attachmentId: string, fileName: string) {
     if (!await confirm({ body: t.common.removeFileConfirm(fileName), confirmLabel: t.common.remove })) return;
@@ -176,58 +156,10 @@ export function BloodTestList({
             {detail && "error" in detail && <p role="alert" className="text-sm text-danger">{detail.error}</p>}
             <BloodTestValues values={loaded?.values ?? []} />
 
-            {correcting === test.id ? (
-              <form
-                className="flex w-full max-w-md flex-col gap-2"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  saveCorrection(test.id);
-                }}
-              >
-                <label className="flex flex-col gap-1 text-xs font-medium text-muted">
-                  {t.bloodTests.correctResultLabel}
-                  <textarea
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    rows={5}
-                    autoFocus
-                    className="w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
-                  />
-                </label>
-                <p className="text-xs text-muted">{t.bloodTests.correctResultExplain}</p>
-                {correctError && <p className="text-xs text-danger">{correctError}</p>}
-                <div className="flex gap-2">
-                  <ActionButton type="submit" icon={ACTION_ICONS.save} variant="primary" compact disabled={isPending}>
-                    {t.bloodTests.correctResultSave}
-                  </ActionButton>
-                  <ActionButton icon={X} compact disabled={isPending} onClick={() => setCorrecting(null)}>
-                    {t.common.cancel}
-                  </ActionButton>
-                </div>
-              </form>
-            ) : (
-              <>
-                {test.results && (
-                  <p className="whitespace-pre-wrap text-sm text-foreground">
-                    {test.results}
-                  </p>
-                )}
-                {/* 0320 permits an UPDATE of results only on a closed record; blood_tests_update_perm asks medical.blood_tests. */}
-                {readOnly && canManage && (
-                  <div className="self-start">
-                    <RowActionButton
-                      icon={ACTION_ICONS.edit}
-                      label={t.bloodTests.correctResult}
-                      subject={test.blood_test_types?.name ?? t.bloodTests.unknownType}
-                      onClick={() => {
-                        setDraft(test.results ?? "");
-                        setCorrectError(null);
-                        setCorrecting(test.id);
-                      }}
-                    />
-                  </div>
-                )}
-              </>
+            {test.results && (
+              <p className="whitespace-pre-wrap text-sm text-foreground">
+                {test.results}
+              </p>
             )}
 
             {!loaded ? null : loaded.attachments.length > 0 ? (
@@ -256,7 +188,7 @@ export function BloodTestList({
                           </span>
                         )}
                       </a>
-                      {!readOnly && canManage && (
+                      {canManage && (
                         // Always shown on a phone (there is no hover); on hover with a mouse.
                         <div className="absolute right-0.5 top-0.5 md:hidden md:group-hover:block">
                           <RowActionButton
@@ -282,7 +214,7 @@ export function BloodTestList({
             <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(loaded?.filesWaiting ?? 0)}</p>
           )}
 
-          {!readOnly && canManage &&
+          {canManage &&
             (attaching ? (
               <div className="flex flex-col gap-2">
                 <AttachmentUploader

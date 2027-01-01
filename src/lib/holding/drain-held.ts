@@ -74,8 +74,8 @@ async function recordAttachment(db: SupabaseClient, drive: ReturnType<typeof get
 }
 
 /**
- * A held blood test report or procedure file (#emhld t17): the Medical folder, as the live routes file it. A blood test may be filed for a deceased
- * resident (0577); a procedure may not (the deceased lock, 0026), so it keeps waiting with that reason.
+ * A held blood test report or procedure file (#emhld t17): the Medical folder, as the live routes file it. Either may be filed for a deceased
+ * resident: the record's own date was already checked against the death (0686).
  */
 async function fileMedicalRecordPage(db: SupabaseClient, drive: ReturnType<typeof getDriveClient>, row: Row, mimeType: string, name: string, content: Blob) {
   const isBlood = row.record_owner_type === "blood_test";
@@ -92,10 +92,6 @@ async function fileMedicalRecordPage(db: SupabaseClient, drive: ReturnType<typeo
   if (!rec || !rec.residents) throw new Error(`the ${isBlood ? "blood test" : "procedure"} this file was for is gone`);
   const typeRel = rec[isBlood ? "blood_test_types" : "procedure_types"] as { name: string } | null | undefined;
   const typeName = typeRel?.name ?? (isBlood ? "Blood test" : "Procedure");
-  if (!isBlood) {
-    const { data: st } = await db.from("resident_current_state").select("is_deceased").eq("resident_id", rec.residents.id).limit(1).returns<{ is_deceased: boolean }[]>();
-    if (st?.[0]?.is_deceased) throw new Error("the resident has died, so a procedure takes no new file");
-  }
   const { residentFolderId, uploadFolderId, isNewResidentFolder } = await ensureResidentMedicalFolder(drive, rec.residents, rec.date);
   if (isNewResidentFolder) await db.from("residents").update({ drive_folder_id: residentFolderId }).eq("id", rec.residents.id);
   const fileName = uploadFileName({ type: typeName, originalName: name, date: rec.date });

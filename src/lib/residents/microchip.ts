@@ -56,7 +56,7 @@ export function readMicrochip(
  * own words rather than the raw database message.
  */
 export type MicrochipRefusal =
-  | "deceased" // restrict_violation: the 0026 lock
+  | "deceased" // restrict_violation: a date after the death (0686)
   | "notInScope" // insufficient_privilege: a doctor outside their clinic, or a role that may not
   | "invalid" // check_violation: residents_microchip_number_iso
   | "duplicate" // unique_violation: residents_microchip_number_key

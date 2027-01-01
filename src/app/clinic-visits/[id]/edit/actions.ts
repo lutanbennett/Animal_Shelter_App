@@ -25,8 +25,7 @@ function str(formData: FormData, key: string): string | null {
 
 /**
  * Updates one visit: clinic, doctor, date/time, status, reason, notes and — after
- * the visit, from the invoice — the cost (0053). Rows for a deceased
- * resident are locked (0026), which the page refuses to show a form for.
+ * the visit, from the invoice — the cost (0053).
  * RLS filters rather than rejects, so a volunteer's update matches no
  * row and reads as "not authorised".
  */
@@ -50,12 +49,10 @@ export async function updateClinicVisit(
 
       const rawVisitId = str(formData, "visitId");
       const rawResidentId = str(formData, "residentId");
-      const costNotesOnly = str(formData, "costNotesOnly") === "1";
       const onSite = str(formData, "onSite") === "1";
       const checked = checkEditVisit({
         visitId: rawVisitId,
         residentId: rawResidentId,
-        costNotesOnly,
         clinicId: str(formData, "clinicId"),
         onSite,
         appointmentDateLocal: str(formData, "appointmentDate"),
@@ -69,21 +66,16 @@ export async function updateClinicVisit(
 
       const { data, error } = await supabase
         .from("clinic_visits")
-        .update(
-          costNotesOnly
-            ? // A deceased resident's visit (0310): the database refuses any other column, so send no other.
-              { notes: str(formData, "notes") }
-            : {
-                clinic_id: clinicId,
-                on_site: onSite,
-                appointment_date: appointmentDate.toISOString(),
-                status,
-                reason: str(formData, "reason"),
-                // str() trims and turns blank into null, as 0074's comment promises.
-                doctor_name: doctorName,
-                notes: str(formData, "notes"),
-              },
-        )
+        .update({
+              clinic_id: clinicId,
+              on_site: onSite,
+              appointment_date: appointmentDate.toISOString(),
+              status,
+              reason: str(formData, "reason"),
+              // str() trims and turns blank into null, as 0074's comment promises.
+              doctor_name: doctorName,
+              notes: str(formData, "notes"),
+        })
         .eq("id", visitId)
         .eq("resident_id", residentId)
         .select("id")
@@ -108,7 +100,7 @@ export async function updateClinicVisit(
       }
 
       // Saved first; the calendar is second and can never undo it (calendar-sync.ts). A failure is left on the visit.
-      if (!costNotesOnly) await syncVisitToCalendar(visitId, (await getSiteOrigin())?.origin ?? null);
+      await syncVisitToCalendar(visitId, (await getSiteOrigin())?.origin ?? null);
 
       revalidatePath(`/residents/${residentId}`);
       revalidatePath(`/residents/${residentId}/clinic-visits`);

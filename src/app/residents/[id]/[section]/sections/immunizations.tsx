@@ -8,11 +8,9 @@ import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
 import { Placeholder, RecordList } from "./shared";
 import { NoteText } from "@/components/NoteText";
-import { ClosedRecordNoteControl } from "@/components/ClosedRecordNoteControl";
-import { CLOSED_NOTE_KINDS } from "@/lib/closed-record/notes";
 
 export async function renderImmunizationsSection(ctx: SectionContext): Promise<React.ReactNode> {
-  const { id, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
+  const { id, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList, noteTags } = ctx;
   // One round trip's wait, not five: these reads do not depend on each other (#pgfx3 t4).
   const [{ data }, immCount, { data: archivedImm }, { missing, missingLabels }, { data: nextDue }] = await Promise.all([
     supabase
@@ -106,17 +104,12 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
       </span>
     </div>
     {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("immunization_records", "notes", row.id)} /></span>}
-    {isDeceased && !archived && can(perms, CLOSED_NOTE_KINDS.immunization.activity) && (
-      <div className="flex justify-end">
-        <ClosedRecordNoteControl kind="immunization" residentId={id} id={row.id} subject={`${(row.immunization_types ? labelOr(row.immunization_types.labels, "name", locale, row.immunization_types.name) : t.residents.sections.unknownVaccine)} · ${formatDate(row.date_administered, locale)}`} />
-      </div>
-    )}
     </div>
   );
   const today = todayIso();
   return (
     <div className="flex flex-col gap-4">
-      {!isDeceased && can(perms, "medical.immunizations") && (
+      {can(perms, "medical.immunizations") && (
         <div className="flex justify-end">
           <ActionLink
             href={`/immunizations/new?residentId=${id}`}

@@ -1,9 +1,10 @@
 "use server";
 
+import { dbRefusal } from "@/lib/db-refusal";
 import { syncNoteTagsOrMessage } from "@/lib/note-tags/sync";
 import { TAGS_FIELD_SUFFIX } from "@/lib/note-tags/text";
 import { redirect } from "next/navigation";
-import { databaseFailure, runWriteAction } from "@/lib/action-result";
+import { runWriteAction } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -67,7 +68,7 @@ export async function bookClinicVisit(
         p_on_site: onSite,
       });
 
-      if (error) return databaseFailure("clinicVisits.create", error, t.common);
+      if (error) return dbRefusal("clinicVisits.create", error, t);
 
       // The booking function answers with the rows it inserted (setof clinic_visits, 0172), so each visit is known by
       // its own id. One note, many visits: the picked tags go on each visit's own links. Only asked for when the form

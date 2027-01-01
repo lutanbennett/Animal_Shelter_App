@@ -1,5 +1,6 @@
 "use server";
 
+import { dbRefusal, REFUSAL_KEY } from "@/lib/db-refusal";
 import { revalidatePath } from "next/cache";
 import { runWriteAction, type ActionResult } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
@@ -47,6 +48,7 @@ export async function setResidentMicrochip(
       p_implanted_on: chip.microchip_number === null ? null : chip.microchip_implanted_on,
     });
     if (error) {
+      if (REFUSAL_KEY.test(error.message)) return dbRefusal("residents.setResidentMicrochip", error, t);
       const refusal = microchipRefusal(error);
       if (!refusal) throw error;
       return { ok: false, error: e[refusal] };
