@@ -21,6 +21,14 @@ const medical2: Record<string, string> = {
   "bloodTests.resultsHint": "ບໍ່ບັງຄັບ — ປ່ອຍຫວ່າງແລ້ວແນບຮູບສະແກນກໍໄດ້.",
   "bloodTests.saving": "ກຳລັງບັນທຶກ...",
   "bloodTests.saveButton": "ບັນທຶກການກວດເລືອດ",
+  "bloodTests.reportCheck.heading": "ກວດວ່າເປັນສັດໂຕທີ່ຖືກຕ້ອງ",
+  "bloodTests.reportCheck.hint": "ບໍ່ບັງຄັບ. ພິມຕາມທີ່ໃບຜົນແລັບຂຽນໄວ້; ຈະມີຄຳເຕືອນຖ້າບໍ່ກົງກັບສັດໂຕນີ້. ສາມຊ່ອງນີ້ບໍ່ຖືກບັນທຶກ.",
+  "bloodTests.reportCheck.name": "ຊື່ໃນໃບຜົນກວດ",
+  "bloodTests.reportCheck.species": "ຊະນິດສັດໃນໃບຜົນກວດ",
+  "bloodTests.reportCheck.sex": "ເພດໃນໃບຜົນກວດ",
+  "bloodTests.reportCheck.notPrinted": "ບໍ່ໄດ້ລະບຸ",
+  "bloodTests.reportCheck.warning": "ໃບຜົນກວດນີ້ອາດເປັນຂອງສັດໂຕອື່ນ.",
+  "bloodTests.reportCheck.confirm": "ກວດແລ້ວ: ໃບຜົນກວດນີ້ເປັນຂອງສັດໂຕນີ້.",
   "bloodTests.files": "ໄຟລ໌",
   "bloodTests.attachHint": "ເລືອກຮູບສະແກນ ຫຼື PDF ຈາກຫ້ອງແລັບຢູ່ນີ້; ມັນຈະອັບໂຫລດເມື່ອທ່ານບັນທຶກ. ເພີ່ມໄດ້ພາຍຫຼັງຈາກແທັບການກວດເລືອດ.",
   "bloodTests.correctResult": "ແກ້ໄຂຜົນ",
@@ -265,5 +273,8 @@ const medical2: Record<string, string> = {
   "bloodTests.cbc.analytes.calcium": "ແຄລຊຽມ",
   "bloodTests.cbc.analytes.bicarbonate": "ໄບຄາບອນເນດ (HCO3)",
   "bloodTests.cbc.analytes.total_co2": "ຄາບອນໄດອອກໄຊລວມ (TCO2)",
+};
+export const medical2Fns: Record<string, (...a: never[]) => string> = {
+  "bloodTests.reportCheck.differs": (what: string, report: string, record: string) => `${what}: ໃບຜົນກວດຂຽນວ່າ "${report}" ແຕ່ສັດໂຕນີ້ແມ່ນ "${record}".`,
 };
 export default medical2;

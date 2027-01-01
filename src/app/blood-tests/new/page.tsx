@@ -63,10 +63,10 @@ export default async function NewBloodTestPage(
   const [residentResult, clinicVisitsResult, typesResult] = await Promise.all([
     supabase
       .from("residents")
-      .select("id, name, thai_name")
+      .select("id, name, thai_name, other_names, species, sex")
       .eq("id", residentId)
       .limit(1)
-      .returns<{ id: string; name: string; thai_name: string | null }[]>(),
+      .returns<{ id: string; name: string; thai_name: string | null; other_names: string | null; species: string | null; sex: string | null }[]>(),
     supabase
       .from("clinic_visits")
       .select("id, appointment_date, reason")
@@ -128,6 +128,7 @@ export default async function NewBloodTestPage(
       <BloodTestForm
         residentId={residentId}
         residentDisplayName={displayName}
+        animal={{ name: resident.name, thaiName: resident.thai_name, otherNames: resident.other_names, species: resident.species, sex: resident.sex }}
         stagedUpload={stagedUpload}
         bloodTestTypes={(typesResult.data ?? []).map(({ labels, ...type }) => ({
           ...type,

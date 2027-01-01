@@ -63,6 +63,8 @@ From each report, take:
 - **Animal name(s).** Take the patient name on the report, any Thai name, a
   name in brackets ("Mom (Coffee)") and any name in the file name. Keep every
   candidate, because the lookup takes several.
+- **Species and sex**, exactly as printed. These and the names go in the plan's
+  `patient` (§5), so the script can check them against the record.
 - **Collection date and time.** Use the date the sample was taken, not the
   print or report date. Thai dates use the Buddhist year: subtract 543
   (2569 → 2026). Thai month abbreviations are in the lessons file. A file
@@ -159,6 +161,7 @@ Write one plan file per report into the scratchpad:
   "file": { "id": "<drive id>", "name": "<file name>" },
   "resident": "R-0062",
   "date": "2026-09-29",
+  "patient": { "names": ["Mom", "Coffee"], "species": "Canine", "sex": "FS" },
   "visit": { "id": "<existing visit id>" },
   "tests": [ { "type": "CBC (Complete Blood Count)", "results": "<summary>",
                "values": [ { "name": "HCT", "value": "37.2", "unit": "%", "range": "37-55" } ] } ],
@@ -173,6 +176,14 @@ Only if the user, unasked, says to record the appointment too:
 `"visit": { "create": { "clinic": "<clinic id>", "at": "2026-09-29T09:17", "reason": "Blood test" } }`,
 `at` in shelter time. A clinic they name that is not listed:
 `create-clinic --name "<name>" --as <email>`, dry run, then `--apply`, before loading.
+
+**Patient.** What the report (and the file name) prints, copied from the report,
+never from the lookup. Leave out what is not printed; `{}` if none of the three is.
+If the name, species or sex does not match the resident, `load` refuses and writes
+nothing. Put exactly what differs to the user (§4), then, only for what they
+confirm, add `--confirmed name`, `--confirmed sex`, `--confirmed name,sex` and so on
+to both runs. An alias already confirmed in the lessons file counts for `name`
+only. If they say it is the wrong animal, go back to §3.
 
 **Values.** One entry per printed line, strings as printed ("12,500", "<0.1",
 "negative"); `unit` and `range` are that report's own. A white cell printed as both

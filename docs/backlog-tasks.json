@@ -3695,9 +3695,9 @@
   {
    "id": "t4",
    "text": "When a report is loaded, show a warning if the name, species or sex on it does not match the animal chosen, so this cannot happen again",
-   "state": "buildable",
    "since": "2026-12-31",
-   "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types."
+   "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types.",
+   "done": "2026-12-31"
   }
  ],
  "phtst": [
@@ -3714,23 +3714,6 @@
    "text": "Show the origin story and approved origin media on the journey page, approved items only, with the same proof as #2989",
    "state": "buildable",
    "since": "2026-12-31"
-  }
- ],
- "snmis": [
-  {
-   "id": "t1",
-   "text": "Fix the five misses without editing the sentences or their expected places, and report the new score beside the fair before figure",
-   "state": "buildable",
-   "since": "2026-12-31"
-  }
- ],
- "askwd": [
-  {
-   "id": "t1",
-   "text": "In the assistant's text box, change \"What should happen?\" to \"What are we working on?\" in English, Thai and Lao. The assistant page and the assistant on the home page use the same box, so both change together",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "The key is assistant.placeholder: src/lib/i18n/dictionaries/en.ts, th.ts and lo-areas/social.ts. src/components/assistant/AssistantInput.tsx uses it for the placeholder and the aria-label. The Thai and Lao say roughly \"What do you want done?\" today, so both need new wording; the new Thai goes to a Thai speaker to check with the other new phrases."
   }
  ],
  "phzon": [
