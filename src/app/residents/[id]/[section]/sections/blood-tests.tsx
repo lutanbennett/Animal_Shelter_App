@@ -1,10 +1,8 @@
-import { heldPagesByBill } from "@/lib/bills/held-pages";
-import { photoStorage } from "@/lib/google/photo-storage";
+import { rangeFlag } from "@/lib/medical/cbc";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { can } from "@/lib/permissions/can";
 import { BloodTestList, type BloodTestRow } from "@/components/BloodTestList";
 import { BloodTrends } from "@/components/BloodTrends";
-import type { BloodTestValueRow } from "@/components/BloodTestValues";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
 import type { SectionContext } from "./types";
@@ -28,34 +26,30 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
       }[]
     >();
 
+  // Only what a closed line shows (#pgfx2 t14, t16): which tests have a file, and how many values are outside their
+  // printed range. Each test's values and files are read when it is opened.
   const testIds = (tests ?? []).map((row) => row.id);
-  const { data: attachmentRows } =
-    testIds.length > 0
-      ? await supabase
-          .from("attachments")
-          .select("id, owner_id, drive_file_id, file_name")
-          .eq("owner_type", "blood_test")
-          .in("owner_id", testIds)
-          .order("uploaded_at", { ascending: true })
-          .returns<
-            { id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]
-          >()
-      : { data: [] };
-
-  // Files held while Drive is disconnected (#emhld): a count from a function that asks each record's own card, never the held rows.
-  // Held files only exist while storage is not working, so nothing is asked otherwise.
-  const { usable: storageOk, unknown: storageUnknown } = await photoStorage();
-  const waitingCounts = await heldPagesByBill(testIds, storageOk && !storageUnknown, async (rid) => (await supabase.rpc("record_files_waiting", { p_owner_type: "blood_test", p_owner_id: rid })).data as number | null);
-
-  const { data: valueRows } =
-    testIds.length > 0
-      ? await supabase
-          .from("blood_test_values")
-          .select("blood_test_id, analyte, printed_name, value, qualifier, value_text, unit, range_low, range_high, range_text")
-          .in("blood_test_id", testIds)
-          .order("created_at", { ascending: true })
-          .returns<(BloodTestValueRow & { blood_test_id: string })[]>()
-      : { data: [] };
+  const withFile = new Set<string>();
+  const outOfRange = new Map<string, number>();
+  const withValues = new Set<string>();
+  if (testIds.length > 0) {
+    const { data: files } = await supabase.from("attachments").select("owner_id").eq("owner_type", "blood_test").in("owner_id", testIds).returns<{ owner_id: string }[]>();
+    for (const f of files ?? []) withFile.add(f.owner_id);
+    for (let from = 0; ; from += 1000) {
+      const { data: page } = await supabase
+        .from("blood_test_values")
+        .select("blood_test_id, value, qualifier, range_low, range_high")
+        .in("blood_test_id", testIds)
+        .order("id")
+        .range(from, from + 999)
+        .returns<{ blood_test_id: string; value: number | null; qualifier: "<" | ">" | null; range_low: number | null; range_high: number | null }[]>();
+      for (const v of page ?? []) {
+        withValues.add(v.blood_test_id);
+        if (rangeFlag(v, v.range_low, v.range_high)) outOfRange.set(v.blood_test_id, (outOfRange.get(v.blood_test_id) ?? 0) + 1);
+      }
+      if ((page ?? []).length < 1000) break;
+    }
+  }
 
   const bloodTests: BloodTestRow[] = (tests ?? []).map((row) => ({
     id: row.id,
@@ -63,11 +57,8 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
     results: row.results,
     blood_test_types: row.blood_test_types && { name: labelOr(row.blood_test_types.labels, "name", locale, row.blood_test_types.name) },
     clinic_visits: row.clinic_visits,
-    filesWaiting: waitingCounts.get(row.id) ?? 0,
-    values: (valueRows ?? []).filter((v) => v.blood_test_id === row.id),
-    attachments: (attachmentRows ?? [])
-      .filter((a) => a.owner_id === row.id)
-      .map((a) => ({ id: a.id, drive_file_id: a.drive_file_id, file_name: a.file_name })),
+    outOfRange: outOfRange.get(row.id) ?? 0,
+    hasFile: withFile.has(row.id),
   }));
 
   return (
@@ -85,7 +76,7 @@ export async function renderBloodTestsSection(ctx: SectionContext): Promise<Reac
         </div>
       )}
       {/* #cbcch t5: no gate of its own, the section page has already refused a login that cannot read medical.blood_tests. */}
-      <BloodTrends tests={tests ?? []} values={valueRows ?? []} />
+      {withValues.size > 0 && <BloodTrends residentId={id} tests={(tests ?? []).map((r) => ({ id: r.id, date: r.date }))} />}
       <BloodTestList
         residentId={id}
         bloodTests={bloodTests}

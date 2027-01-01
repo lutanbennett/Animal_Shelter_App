@@ -8048,6 +8048,8 @@ const en = {
     fileFallback: "File",
     noFiles: "No files attached yet.",
     attachFiles: "Attach files",
+    hasFile: "Has a file",
+    outOfRange: (n: number) => `${n} out of range`,
     uploader: {
       dropHere: "Drop images or PDFs here or tap to upload",
       hint: "You can select multiple files at once.",

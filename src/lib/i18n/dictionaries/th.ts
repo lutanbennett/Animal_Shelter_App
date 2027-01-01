@@ -7839,6 +7839,8 @@ const th: Dictionary = {
     linkedVisitLabel: (date: string, reason: string) => `การไปคลินิก: ${date} — ${reason}`,
     fileFallback: "ไฟล์",
     noFiles: "ยังไม่มีไฟล์แนบ",
+    hasFile: "มีไฟล์แนบ",
+    outOfRange: (n: number) => `ผิดปกติ ${n} ค่า`,
     attachFiles: "แนบไฟล์",
     uploader: {
       dropHere: "ลากรูปภาพหรือ PDF มาวางที่นี่หรือแตะเพื่ออัปโหลด",
