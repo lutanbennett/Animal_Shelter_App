@@ -3968,15 +3968,15 @@
   },
   {
    "id": "t3",
-   "text": "Build the Medical timeline: appointments, blood tests, procedures, scans, vaccinations and treatments as points that open, and hospital stays and special diets as bars",
+   "text": "Build the Medical timeline: appointments, blood tests, procedures, scans, vaccinations and treatments as points, and hospital stays and special diets as bars. Clicking any of them opens that record, or the picture or report itself",
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "rtmln.t1",
-   "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. A point opens to a short summary with a link to the full record. Words and dates must also be readable without colour. Archived records stay out."
+   "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. Clicking a point or a bar opens what it stands for: the appointment, blood test or procedure, or the X-ray, scan or report on the screen. Where several things share a day, the point expands to list them and each one opens on its own. Closing it returns to the same place on the timeline. Words and dates must also be readable without colour. Archived records stay out."
   },
   {
    "id": "t4",
-   "text": "Build the Placement timeline: origin, intake, each move, foster, return, adoption and adoption updates, with the drop-down to switch between the two",
+   "text": "Build the Placement timeline: origin, intake, each move, foster, return, adoption and adoption updates, each one opening its own record or photos when clicked, with the drop-down to switch between the two",
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "rtmln.t3",
