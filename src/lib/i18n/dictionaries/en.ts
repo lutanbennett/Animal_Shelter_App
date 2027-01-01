@@ -7792,6 +7792,7 @@ const en = {
     intro: "Files the app points at that the nightly check could not find in Google Drive.",
     notChecked: "No check has run yet.",
     checked: (date: string, asked: number) => `Last checked ${date}. Links checked: ${asked}.`,
+    changesChecked: (date: string) => `Files deleted in Google Drive are picked up each night. Last read ${date}.`,
     unasked: (n: number) => `Could not be checked: ${n}. These are not known to be missing, or to be there.`,
     appHeading: (n: number) => `Missing files the app opens (${n})`,
     appHint: "A photo, bill or record points at a file that is gone. Look in the Drive bin, and find out who removed it.",

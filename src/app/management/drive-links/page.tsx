@@ -18,7 +18,7 @@ export default async function DriveLinksPage() {
   const x = t.driveLinks;
   const canResolve = can(perms, "files.dead_links", "edit");
   const [check, dead, lastReport] = await Promise.all([
-    supabase.from("drive_link_checks").select("checked_at, ids_asked, ids_unasked").maybeSingle(),
+    supabase.from("drive_link_checks").select("checked_at, ids_asked, ids_unasked, changes_checked_at").maybeSingle(),
     supabase.from("drive_dead_links").select("id, table_name, column_name, row_id, dead_drive_id, kind, answer").order("table_name").returns<Dead[]>(),
     supabase.from("drive_mirror_gone").select("reported_at").order("reported_at", { ascending: false }).limit(1),
   ]);
@@ -63,6 +63,7 @@ export default async function DriveLinksPage() {
       ) : (
         <>
           <p className="text-sm">{x.checked(formatDateTime(check.data.checked_at, locale), check.data.ids_asked)}</p>
+          {check.data.changes_checked_at && <p className="text-sm">{x.changesChecked(formatDateTime(check.data.changes_checked_at, locale))}</p>}
           {check.data.ids_unasked > 0 && <p className="text-sm text-danger">{x.unasked(check.data.ids_unasked)}</p>}
           <p className="text-sm text-muted">{x.binNote}</p>
           <p className="text-sm text-muted">{reported ? x.piReported(formatDateTime(reported, locale)) : x.piNotReported}</p>
