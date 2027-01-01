@@ -2475,9 +2475,14 @@
   {
    "id": "t11",
    "text": "Trashing a whole folder in the app (maintenance, projects) should take the files inside it off the storage ledger, not only the folder; the nightly recount clears them today. Found by #3010; filed with Lutan's yes 2026-12-31",
-   "since": "2026-12-31",
-   "detail": "BUILT 2027-01-01 (claude/stkjb-links): DriveClient.trashFolder lists the folder's contents and forgets their ledger rows; run against the test Drive, two rows before and none after. Reaches production at the next release.",
-   "done": "2027-01-01"
+   "done": "2027-01-01",
+   "detail": "BUILT 2027-01-01 (claude/stkjb-links): DriveClient.trashFolder lists the folder's contents and forgets their ledger rows; run against the test Drive, two rows before and none after. Reaches production at the next release."
+  },
+  {
+   "id": "t12",
+   "text": "The nightly storage recount on the test site has failed 14 times in a row (seen 2027-01-01). Read the reason it records after the next night's run, and fix it or fold it into t7 if it is the 50-request limit. Found by #3036; filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "pgchk": [
@@ -3639,6 +3644,12 @@
    "id": "t8",
    "text": "Admin Home: stop loading the assistant's lists and about 24 setup-fact queries plus a Drive check on every visit (AdminHome.tsx, lib/assistant/data.ts, lib/onboarding/facts.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
    "done": "2026-12-31"
+  },
+  {
+   "id": "t9",
+   "text": "Translations: read only the rows each section shows (40), not every translation (about 1 MB today), with a way to see the rest. Found by #3032 (docs/decisions/2027-01-01-slow-pages-cause.md); filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "omail": [
@@ -3686,11 +3697,11 @@
   },
   {
    "id": "t3",
-   "text": "Decide what to do about the 3 tests with no report: ask the clinics for it, or leave them without a file (recommended for the two 2024 bill entries)",
+   "text": "Decide whether to ask the clinic for the July 2026 test's report (the two 2024 entries stay without a file, Lutan 2027-01-01)",
    "state": "decision",
    "since": "2027-01-01",
    "by": "lutan",
-   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills."
+   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills. Lutan 2027-01-01: ignore the two 2024 entries; they stay without a file. Still open: whether to ask the clinic for the July 2026 report."
   },
   {
    "id": "t4",
@@ -3808,6 +3819,12 @@
    "text": "Photos and videos of a deceased animal cannot be added, approved, moved or removed since 0577 (19 December), though the screens still offer it; it looks accidental, not a ruling. Confirm on production (read only), then restore the photo exemption in the lock unless Lutan rules otherwise in t2, and prove it on dev. Found by #3016 (docs/deceased-restrictions.md); filed with Lutan's yes 2026-12-31",
    "done": "2027-01-01",
    "since": "2026-12-31"
+  },
+  {
+   "id": "t5",
+   "text": "Approving or moving a deceased animal's photo or video from Photos to approve should refresh its Drive archive, as Refresh archive on the animal's page does. Found by #3031; filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "redus": [
@@ -3887,7 +3904,7 @@
    "text": "Ask the Director how Mae Wang's January to March 2026 bill was paid, and who \"A\", Baw and Pancake are on the payment slips",
    "state": "director",
    "since": "2027-01-01",
-   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Daeng went to Family Pet on 9 January 2026, who the female with Family Pet number P6400619 is, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog."
+   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Daeng went to Family Pet on 9 January 2026, who the female with Family Pet number P6400619 is, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog. Also ask (added with Lutan's yes 2027-01-01): was the 19,552 slip of 2 October 2025, noted \"bloodwork project - laboratory tests\", the payment for the September 2025 tests taken at the shelter?"
   },
   {
    "id": "t4",
@@ -3901,7 +3918,7 @@
    "text": "As copies and answers arrive, match them, show Lutan the list, then load the bills he agrees and join each to its appointment",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); confirm with him, and check on production that no bill has been made for it. Chao Guay (1)'s urine test at Footprints on 27 December 2025 has no bill of its own; it may be part of Dtuey's that day.",
+   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); Lutan 2027-01-01: not sure, so it stays unproven. Check on production that no bill has been made for it. Chao Guay (1)'s urine test at Footprints on 27 December 2025 has no bill of its own; it may be part of Dtuey's that day.",
    "blockedBy": "nobil.t4"
   }
  ],
@@ -4018,6 +4035,47 @@
    "state": "buildable",
    "since": "2027-01-01",
    "detail": "The list is the view records_awaiting_document; its visit branch goes. Check what reads it: records_awaiting_document_counts, the page itself, the review hub, the Bills list and the import. Remove the Clinic visit choice from the filter and its words from the page and the manual. The page opens for a login that can read visits only (canOpenAwaiting), so decide what such a login should see once nothing there is theirs: it should no longer be offered the page. A notes file can still be added to a visit from the visit."
+  }
+ ],
+ "awdoc": [
+  {
+   "id": "t1",
+   "text": "Find why the query is slow (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
+ "asapr": [
+  {
+   "id": "t1",
+   "text": "Find where the approval is lost (src/app/photos/approve/pending-actions.ts and the function it calls), fix it, and prove on dev that one press approves the photo and takes it out of both queues",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
+ "nf404": [
+  {
+   "id": "t1",
+   "text": "Open both pages on dev, list each failing request and what asked for it, and fix it or write down why it is harmless",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
+ "strdg": [
+  {
+   "id": "t1",
+   "text": "Hear from the Director whether the striped dog is Sua (1) or Hua Kha",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Lutan sent her the photo and the question on 2027-01-01, and will pass the answer on."
+  },
+  {
+   "id": "t2",
+   "text": "Save the 14 pictures and 2 videos to that dog as Medical, and move the originals to \"uploaded\"",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "strdg.t1",
+   "detail": "Production write, done from the Backlog chat once he gives the name. Two of the pictures are from November 2026, at home, so they may suit Shelter rather than Medical. Which files they are is in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md in the main checkout."
   }
  ]
 }
