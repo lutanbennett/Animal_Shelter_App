@@ -32,5 +32,5 @@ Shown to him (2027-01-01): phone, iPad and PC pictures of both pages. Asked firs
 
 | Point | Raised by | His answer | Filed as |
 |---|---|---|---|
-| Weight: the "where it was from" line on each reading (our reading: the "via the assistant" note; to confirm) | Lutan | "I'm not sure we need whee it was from" | pending |
+| Weight: the "where it was from" line on each reading (the "via the assistant" note; typed notes stay) | Lutan | "Only the via assistant" | pending |
 | Weight, phone: "Since first reading" wraps to two lines; shorten the wording (proposed: "Since first") | Lutan | "can we reduce it via change of wording to single line" | pending |
