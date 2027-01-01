@@ -2477,6 +2477,12 @@
    "text": "Trashing a whole folder in the app (maintenance, projects) should take the files inside it off the storage ledger, not only the folder; the nightly recount clears them today. Found by #3010; filed with Lutan's yes 2026-12-31",
    "state": "buildable",
    "since": "2026-12-31"
+  },
+  {
+   "id": "t12",
+   "text": "The nightly storage recount on the test site has failed 14 times in a row (seen 2027-01-01). Read the reason it records after the next night's run, and fix it or fold it into t7 if it is the 50-request limit. Found by #3036; filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "pgchk": [
