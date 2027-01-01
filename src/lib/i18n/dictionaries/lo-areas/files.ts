@@ -660,7 +660,7 @@ export const filesFns: Record<string, (...a: never[]) => string> = {
   "refusals.microchip.resident_not_found": () => "ບໍ່ພົບສັດໂຕນັ້ນ.",
   "refusals.deceased.dated_after_death": (p: { died?: string; date?: string }) => `${p.date} ຢູ່ຫຼັງວັນທີຕາຍ (${p.died}). ບໍ່ສາມາດບັນທຶກລາຍການຫຼັງວັນນັ້ນໄດ້.`,
   "refusals.deceased.no_new_placement": () => "ສັດໂຕນີ້ຕາຍແລ້ວ ຈຶ່ງບັນທຶກການຍ້າຍໃໝ່ບໍ່ໄດ້. ຖ້າບັນທຶກການຕາຍຜິດ ໃຫ້ຍົກເລີກກ່ອນ.",
-  "refusals.deceased.entries_after_death": (p: { died?: string; entries?: string }) => `ບັນທຶກວັນຕາຍເປັນ ${p.died} ບໍ່ໄດ້ ເພາະມີລາຍການທີ່ລົງວັນທີຫຼັງຈາກນັ້ນ: ${p.entries}. ກະລຸນາແກ້ໄຂ ຫຼື ລຶບອອກກ່ອນ ຫຼື ໃຊ້ວັນທີຊ້າກວ່ານີ້.`,
+  "refusals.deceased.entries_after_death": (p: { died?: string; entries?: string }) => `ບັນທຶກວັນຕາຍເປັນ ${p.died} ບໍ່ໄດ້ ເພາະມີລາຍການທີ່ລົງວັນທີຫຼັງຈາກນັ້ນ: ${(p.entries ?? "").split(",").map((e) => `${({ visit: "ການພົບໝໍ", weight: "ນ້ຳໜັກ", procedure: "ຫັດຖະການ", blood_test: "ຜົນກວດເລືອດ", immunization: "ວັກຊີນ", prescription: "ໃບສັ່ງຢາ", diet: "ອາຫານ", microchip: "ໄມໂຄຣຊິບ", photo: "ຮູບ" } as Record<string, string>)[e.split(":")[0]] ?? e.split(":")[0]} ${e.split(":")[1]}`).join(", ")}. ກະລຸນາແກ້ໄຂ ຫຼື ລຶບອອກກ່ອນ ຫຼື ໃຊ້ວັນທີຊ້າກວ່ານີ້.`,
   "refusals.deceased.archive_not_allowed": () => "ສິດຂອງທ່ານບໍ່ລວມການເກັບບັນທຶກຂອງສັດທີ່ຕາຍ.",
   "refusals.deceased.not_deceased": () => "ສັດໂຕນີ້ບໍ່ໄດ້ບັນທຶກວ່າຕາຍ.",
   "refusals.deceased.withdraw_not_allowed": () => "ສິດຂອງທ່ານບໍ່ລວມການຖອນການບັນທຶກການຕາຍ.",
