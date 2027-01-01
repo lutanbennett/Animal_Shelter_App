@@ -41,7 +41,7 @@ export function RecordRowActions({
   async function handleEndToday() {
     if (!endToday) return;
     const today = todayIso(undefined, zone);
-    const ok = await confirm({
+    const ok = await confirm({ destructive: false,
       body: t.common.endRecordConfirm(subject ?? labels.endToday, formatDate(today, locale)),
       confirmLabel: labels.endToday,
     });

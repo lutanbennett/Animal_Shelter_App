@@ -215,7 +215,7 @@ function ServingsEditor({ recipe }: { recipe: BookRecipe }) {
   async function save() {
     setMessage(null);
     const typed = { small: Number(fields.small), medium: Number(fields.medium), large: Number(fields.large) };
-    if (implausibleServings(typed) && !(await confirm({ body: b.servingsConfirm }))) return;
+    if (implausibleServings(typed) && !(await confirm({ destructive: false, body: b.servingsConfirm }))) return;
     startTransition(async () => {
       const result = await writeServings((requestId) => saveServings(recipe.id, fields, requestId));
       setMessage(result.ok ? { ok: true, text: b.servingsSaved } : { ok: false, text: result.error });
@@ -302,7 +302,7 @@ export function RecipeDetail({
   }
 
   async function handleMakeStandard() {
-    if (!(await confirm({ body: r.standardConfirm(recipe.name, standardName) }))) return;
+    if (!(await confirm({ destructive: false, body: r.standardConfirm(recipe.name, standardName) }))) return;
     run(() => writeStandard((requestId) => setStandardRecipe(recipe.id, requestId)));
   }
 

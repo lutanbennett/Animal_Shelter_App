@@ -59,7 +59,7 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
   const live = latest && (latest.state === "queued" || latest.state === "running") ? latest : null;
 
   async function start() {
-    if (!(await confirm({ body: u.startConfirm }))) return;
+    if (!(await confirm({ destructive: false, body: u.startConfirm }))) return;
     startTransition(async () => {
       const result = await startCall((id) => startUatRefresh(id));
       setMsg(result.ok ? { ok: true, text: u.started } : { ok: false, text: result.error ?? t.common.somethingWentWrong });
@@ -67,7 +67,7 @@ export function UatRefreshPanel({ runs, tables, totalTables, canWrite, isProduct
     });
   }
   async function resume() {
-    if (!(await confirm({ body: u.continueConfirm }))) return;
+    if (!(await confirm({ destructive: false, body: u.continueConfirm }))) return;
     startTransition(async () => {
       const result = await continueCall((id) => continueUatRefresh(id));
       setMsg(result.ok ? { ok: true, text: u.started } : { ok: false, text: result.error ?? t.common.somethingWentWrong });

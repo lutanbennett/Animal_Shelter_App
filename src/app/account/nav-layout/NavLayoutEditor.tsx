@@ -177,7 +177,7 @@ export function NavLayoutEditor({
           type="button"
           disabled={pending}
           onClick={async () => {
-            if (!(await confirm({ body: n.resetConfirm, confirmLabel: n.reset }))) return;
+            if (!(await confirm({ destructive: false, body: n.resetConfirm, confirmLabel: n.reset }))) return;
             commit(EMPTY_LAYOUT);
             persist(EMPTY_LAYOUT);
           }}

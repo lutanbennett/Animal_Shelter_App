@@ -23,7 +23,7 @@ export function AlertRecipients({ people, save, canChange = false }: { people: A
 
   async function toggle(person: AlertPerson, on: boolean) {
     const last = !on && wouldLeaveNobody(people, person.userId);
-    if (last && !(await confirm({ body: r.lastBody, confirmLabel: r.lastConfirm }))) return;
+    if (last && !(await confirm({ destructive: false, body: r.lastBody, confirmLabel: r.lastConfirm }))) return;
     setError(null);
     startTransition(async () => {
       try {

@@ -66,7 +66,7 @@ export function ApproveQueue({
     // Ask first, transition after: a confirm awaited inside startTransition never lets the dialog commit.
     if (confirmFirst) {
       const names = photos.filter((p) => ids.includes(p.id)).map((p) => p.residentName);
-      const ok = await confirm({
+      const ok = await confirm({ destructive: false,
         title: q.bulkConfirmTitle(ids.length),
         body: q.bulkConfirmBody(names.join(", ")),
         confirmLabel: q.approveN(ids.length),
@@ -76,7 +76,7 @@ export function ApproveQueue({
     // The warning is conditional (Lutan, 2026-10-26): only for an animal already on the website, never on every approval.
     const publicNames = [...new Set(photos.filter((p) => ids.includes(p.id) && p.residentPublic).map((p) => p.residentName))];
     if (publicNames.length > 0) {
-      const ok = await confirm({
+      const ok = await confirm({ destructive: false,
         title: q.publicWarnTitle,
         body: q.publicWarnBody(publicNames.join(", ")),
         confirmLabel: q.approve,

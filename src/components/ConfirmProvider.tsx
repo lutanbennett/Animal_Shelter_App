@@ -10,6 +10,8 @@ export type ConfirmOptions = {
   title?: string;
   consequences?: string[];
   confirmLabel?: string;
+  /** false when the action does not delete or remove anything: the button then shows no bin (#pgfx2 t19). */
+  destructive?: boolean;
 };
 
 type Confirm = (options: ConfirmOptions) => Promise<boolean>;
@@ -52,6 +54,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         body={options?.body ?? ""}
         consequences={options?.consequences}
         confirmLabel={options?.confirmLabel ?? t.common.confirm}
+        destructive={options?.destructive ?? true}
         onCancel={cancel}
         onConfirm={() => settle(true)}
       />

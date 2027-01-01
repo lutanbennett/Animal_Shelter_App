@@ -107,6 +107,7 @@ export function EventWebsitePanel(p: Props) {
         title={w.takeOffTitle}
         body={w.takeOffBody}
         confirmLabel={t.eventsAdmin.publish.unpublish}
+        destructive={false}
         pendingLabel={t.eventsAdmin.publish.unpublish}
         pending={pending}
         onCancel={() => setConfirming(false)}

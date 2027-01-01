@@ -24,18 +24,24 @@ export function ConfirmDialog({
   pendingLabel,
   pending = false,
   icon: Icon = TriangleAlert,
+  destructive = true,
+  tone = "danger",
   onCancel,
   onConfirm,
 }: {
   open: boolean;
   title: string;
-  body: string;
+  body?: string;
   /** Bullet list of what confirming will do. */
   consequences?: string[];
   confirmLabel: string;
   pendingLabel?: string;
   pending?: boolean;
   icon?: LucideIcon;
+  /** The action deletes or removes something: its button shows a bin. Otherwise it shows the window's own icon (#pgfx2 t19). */
+  destructive?: boolean;
+  /** "primary" for an action that is serious but nothing has gone wrong (a death): no red (#pgfx2 t20). */
+  tone?: "danger" | "primary";
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -62,11 +68,11 @@ export function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-body"
+        aria-describedby={body ? "confirm-dialog-body" : undefined}
         className="flex w-full max-w-md flex-col gap-4 rounded border border-border bg-surface p-5 shadow-xl"
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 rounded-full bg-danger/15 p-2 text-danger">
+          <span className={`mt-0.5 rounded-full p-2 ${tone === "danger" ? "bg-danger/15 text-danger" : "bg-primary/15 text-primary"}`}>
             <Icon aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="flex flex-col gap-2">
@@ -76,9 +82,11 @@ export function ConfirmDialog({
             >
               {title}
             </h2>
-            <p id="confirm-dialog-body" className="text-sm text-muted">
-              {body}
-            </p>
+            {body && (
+              <p id="confirm-dialog-body" className="text-sm text-muted">
+                {body}
+              </p>
+            )}
             {consequences.length > 0 && (
               <ul className="ml-4 list-disc text-sm text-muted">
                 {consequences.map((consequence) => (
@@ -88,11 +96,12 @@ export function ConfirmDialog({
             )}
           </div>
         </div>
-        <div className="flex justify-end gap-3">
+        {/* On a phone the two buttons stack full width with the action on top (#pgfx2 t18). */}
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <ActionButton icon={ACTION_ICONS.clear} onClick={onCancel} disabled={pending} autoFocus>
             {t.common.cancel}
           </ActionButton>
-          <ActionButton icon={ACTION_ICONS.delete} variant="danger" onClick={onConfirm} disabled={pending}>
+          <ActionButton icon={destructive ? ACTION_ICONS.delete : Icon} variant={tone} onClick={onConfirm} disabled={pending}>
             {pending ? (pendingLabel ?? t.common.saving) : confirmLabel}
           </ActionButton>
         </div>

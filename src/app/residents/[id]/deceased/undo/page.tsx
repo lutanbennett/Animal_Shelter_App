@@ -102,15 +102,13 @@ export default async function UndoDeathPage(
         {t.residents.sections.backTo(displayName)}
       </Link>
       <div>
-        <h1 className="text-2xl md:flex md:items-center md:gap-3 font-semibold text-foreground">
-          <Icon aria-hidden="true" className="mr-3 inline-block h-6 w-6 shrink-0 align-[-0.15em] text-muted md:mr-0 md:align-baseline" />
+        <h1 className="text-2xl font-semibold text-foreground">
+          <Icon aria-hidden="true" className="mr-3 inline-block h-6 w-6 shrink-0 align-[-0.15em] text-muted" />
           {u.pageTitle(displayName)}{" "}
-          <span className="text-lg font-normal text-muted">
+          <span className="inline-block whitespace-nowrap text-lg font-normal text-muted">
             ({resident.resident_code})
           </span>
         </h1>
-        <p className="text-sm text-muted">{u.pageSubtitle}</p>
-        <p className="text-sm font-medium text-foreground">{u.onlyForError}</p>
       </div>
 
       {blocked || !death || !prior ? (

@@ -88,7 +88,7 @@ function StatisticSwitch({
   async function toggle(next: boolean) {
     setError(null);
     // Ask outside the transition: a dialog opened from inside one cannot render until it ends.
-    const ok = await confirm({ body: (next ? i.switchOnConfirm : i.switchOffConfirm).replace("{name}", name) });
+    const ok = await confirm({ destructive: false, body: (next ? i.switchOnConfirm : i.switchOffConfirm).replace("{name}", name) });
     if (!ok) return;
     startTransition(async () => {
       const result = await save((requestId) => setStatisticShown(kind, statKey, next, requestId));

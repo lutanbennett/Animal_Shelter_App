@@ -39,7 +39,7 @@ function ZoneHeading({ zone, count }: { zone: ZoneOption; count: number }) {
   const isSystem = zone.name === "Lifecycle";
 
   async function handleSortByName() {
-    if (!await confirm({ body: t.admin.placeOrder.sortEnclosuresConfirm(zone.name), confirmLabel: t.admin.placeOrder.sortByName })) return;
+    if (!await confirm({ destructive: false, body: t.admin.placeOrder.sortEnclosuresConfirm(zone.name), confirmLabel: t.admin.placeOrder.sortByName })) return;
     setError(null);
     startTransition(async () => {
       const result = await writeSort((requestId) => sortEnclosuresByName(zone.id, requestId));
