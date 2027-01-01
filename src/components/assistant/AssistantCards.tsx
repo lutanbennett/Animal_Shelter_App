@@ -1103,6 +1103,8 @@ function DeathCard({ ctx, draft }: { ctx: CardContext; draft: DeathDraft }) {
       <ConfirmDialog
         open={confirming}
         icon={HeartCrack}
+        destructive={false}
+        tone="primary"
         title={d.confirm.title(resident ? `${resident.name} (${resident.code})` : "")}
         body={d.confirm.body}
         consequences={d.whatHappens.items}

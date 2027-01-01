@@ -39,6 +39,7 @@ const medical2: Record<string, string> = {
   "bloodTests.fileFallback": "ໄຟລ໌",
   "bloodTests.noFiles": "ຍັງບໍ່ໄດ້ແນບໄຟລ໌.",
   "bloodTests.attachFiles": "ແນບໄຟລ໌",
+  "bloodTests.hasFile": "ມີໄຟລ໌ແນບ",
   "bloodTests.uploader.dropHere": "ລາກຮູບ ຫຼື PDF ມາວາງບ່ອນນີ້ ຫຼື ແຕະເພື່ອອັບໂຫລດ",
   "bloodTests.uploader.hint": "ເລືອກຫຼາຍໄຟລ໌ພ້ອມກັນໄດ້.",
   "bloodTests.errors.missingResident": "ບໍ່ມີສັດ.",
@@ -275,6 +276,7 @@ const medical2: Record<string, string> = {
   "bloodTests.cbc.analytes.total_co2": "ຄາບອນໄດອອກໄຊລວມ (TCO2)",
 };
 export const medical2Fns: Record<string, (...a: never[]) => string> = {
+  "bloodTests.outOfRange": (n: number) => `ຜິດປົກກະຕິ ${n} ຄ່າ`,
   "bloodTests.reportCheck.differs": (what: string, report: string, record: string) => `${what}: ໃບຜົນກວດຂຽນວ່າ "${report}" ແຕ່ສັດໂຕນີ້ແມ່ນ "${record}".`,
 };
 export default medical2;

@@ -61,12 +61,12 @@ export function AppealControls({
   }
 
   async function askThenMove(move_: AppealTransition, body: string, done: string) {
-    if (!(await confirm({ body }))) return;
+    if (!(await confirm({ destructive: false, body }))) return;
     move(move_, done);
   }
 
   async function close() {
-    if (!(await confirm({ body: c.confirm, confirmLabel: c.button }))) return;
+    if (!(await confirm({ destructive: false, body: c.confirm, confirmLabel: c.button }))) return;
     setMessage(null);
     startTransition(async () => {
       const result = await closeAppealCall((requestId) => closeAppeal(appealId, outcomeText, requestId));

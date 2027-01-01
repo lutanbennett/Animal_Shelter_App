@@ -64,7 +64,7 @@ export function AppealGifts({
 
   async function moveAcross() {
     const ids = [...picked];
-    if (!(await confirm({ body: g.moveConfirm(ids.length, money(pickedTotal)) }))) return;
+    if (!(await confirm({ destructive: false, body: g.moveConfirm(ids.length, money(pickedTotal)) }))) return;
     setMessage(null);
     startTransition(async () => {
       const result = await moveGiftsToAppealCall((requestId) => moveGiftsToAppeal(appealId, ids, requestId));
@@ -76,7 +76,7 @@ export function AppealGifts({
   }
 
   async function takeOut(id: string) {
-    if (!(await confirm({ body: g.moveOutConfirm }))) return;
+    if (!(await confirm({ destructive: false, body: g.moveOutConfirm }))) return;
     setMessage(null);
     startTransition(async () => {
       const result = await moveGiftOutOfAppealCall((requestId) => moveGiftOutOfAppeal(appealId, id, requestId));

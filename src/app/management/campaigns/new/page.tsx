@@ -4,6 +4,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { requirePermission } from "@/lib/permissions/require";
 import type { AppealFields } from "@/lib/appeals/form";
 import { AppealForm } from "../AppealForm";
+import { ResidentWebsiteSection } from "@/components/ResidentWebsiteSection";
 import { ResidentChooser } from "./ResidentChooser";
 
 type ResidentRow = { resident_id: string; name: string; thai_name: string | null; current_status: string | null };
@@ -50,6 +51,12 @@ export default async function NewAppealPage(props: PageProps<"/management/campai
           <h1 className="text-2xl font-semibold text-foreground" lang="und">{a.form.newTitle(name)}</h1>
           <p className="text-sm text-muted">{a.form.newSubtitle}</p>
         </div>
+        <ResidentWebsiteSection
+          residentId={residentId}
+          listedByFundraiser={false}
+          heading={a.website.residentHeading(name)}
+          notListedHow={a.website.residentListedHow}
+        />
         <AppealForm mode="new" initial={initial} raised={0} />
       </main>
     );

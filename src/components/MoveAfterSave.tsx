@@ -36,6 +36,27 @@ export function MoveAfterSaveProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Inside a pop-up form on the clinic visits tab (#pgfx2 t11): a save stays where it is. Forms that move with
+ * useMoveAfterSave call `done`; forms whose server action redirects carry <ReturnToField/>, which sends them back.
+ */
+export function PopupForm({ returnTo, done, children }: { returnTo: string; done: () => void; children: ReactNode }) {
+  const move = useMemo<Move>(() => ({ push: done, replace: done }), [done]);
+  return (
+    <ReturnToContext.Provider value={returnTo}>
+      <MoveContext.Provider value={move}>{children}</MoveContext.Provider>
+    </ReturnToContext.Provider>
+  );
+}
+
+const ReturnToContext = createContext<string | null>(null);
+
+/** Put inside a form whose action redirects; renders nothing outside a pop-up. */
+export function ReturnToField() {
+  const returnTo = useContext(ReturnToContext);
+  return returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null;
+}
+
 /** Use instead of `router.push` / `router.replace` once a save has answered (scripts/check-press-feedback.mjs). */
 export function useMoveAfterSave() {
   const move = useContext(MoveContext);

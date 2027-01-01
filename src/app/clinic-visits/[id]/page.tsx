@@ -120,6 +120,16 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
   // Pages held while Drive is disconnected (#emhld t7): a number from a function that asks this visit's own card, never the held rows.
   const { data: waitingData } = await supabase.rpc("record_files_waiting", { p_owner_type: "clinic_visit", p_owner_id: id });
   const waitingReports = typeof waitingData === "number" ? waitingData : 0;
+  // Prescription and procedure documents attached from the visits tab (0681).
+  const { data: documentRows } = await supabase
+    .from("attachments")
+    .select("id, drive_file_id, file_name, purpose")
+    .eq("owner_type", "clinic_visit")
+    .eq("owner_id", id)
+    .in("purpose", ["prescription", "procedure"])
+    .order("uploaded_at", { ascending: true })
+    .returns<{ id: string; drive_file_id: string; file_name: string | null; purpose: string }[]>();
+  const documents = documentRows ?? [];
   const blood = bloodRes.data ?? [];
   const procs = procRes.data ?? [];
   const rxs = rxRes.data ?? [];
@@ -137,7 +147,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
     : { data: [], error: null };
   if (fileError) throw new Error(fileError.message);
   const filesOf = (ownerId: string) => (fileRows ?? []).filter((a) => a.owner_id === ownerId);
-  const anyRecorded = blood.length + procs.length + rxs.length + weights.length > 0;
+  const anyRecorded = blood.length + procs.length + rxs.length + weights.length + documents.length > 0;
   // Split (0310): a dead resident's visit still takes a bill photo, a cost and notes, which record_attachment() and the
   // visit update ask medical.visits edit for. Everything that acts on a living animal stays behind `writable`.
   const canCorrect = canEdit;
@@ -255,6 +265,17 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
           v.prescriptions,
           rxs.map((p) => ({ label: `${p.medication ? labelOr(p.medication.labels, "name", locale, p.medication.name) : v.prescriptions} · ${formatDate(p.start_date, locale)}` })),
           `/residents/${rid}/prescriptions`,
+        )}
+        {documents.length > 0 && (
+          <ul className="flex flex-col gap-1 text-sm">
+            {documents.map((a) => (
+              <li key={a.id}>
+                <a href={driveImageUrl(a.drive_file_id)} target="_blank" rel="noreferrer" className={`${recordLink} inline-flex min-h-11 items-center break-all md:min-h-0`}>
+                  {`${t.vetVisits.record.rows.documents[a.purpose === "procedure" ? "procedure" : "prescription"]} · ${a.file_name ?? v.file}`}
+                </a>
+              </li>
+            ))}
+          </ul>
         )}
         {group(
           v.weight,

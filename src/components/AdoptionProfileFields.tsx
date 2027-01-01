@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/I18nProvider";
-import { LabelInputs } from "@/components/LabelInputs";
+import { LabelInputs, OtherLanguages } from "@/components/LabelInputs";
 import { labelValuesOf } from "@/lib/i18n/labels";
 import { type Labels } from "@/lib/i18n/labels";
 import {
@@ -76,7 +76,11 @@ export function AdoptionProfileFields({
           className={inputClass}
         />
       </div>
-      {withThai && <LabelInputs column="colour" label={f.colour} idPrefix={id("lbl")} defaultValues={labelValuesOf(value?.labels, "colour")} className={inputClass} />}
+      {withThai && (
+        <OtherLanguages filled={Object.values(labelValuesOf(value?.labels, "colour")).some(Boolean)}>
+          <LabelInputs column="colour" label={f.colour} idPrefix={id("lbl")} defaultValues={labelValuesOf(value?.labels, "colour")} className={inputClass} />
+        </OtherLanguages>
+      )}
       <div className="flex flex-col gap-1">
         <label htmlFor={id("isDesexed")} className="text-sm font-medium text-muted">
           {f.desexed}

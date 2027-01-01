@@ -3,7 +3,8 @@
 import { ActionButton } from "@/components/ActionButton";
 import { useRef, useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
-import Link from "@/components/Link";
+import { ActionLink } from "@/components/ActionLink";
+import { X } from "lucide-react";
 import { undoDeath } from "../actions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { formatDate } from "@/lib/format";
@@ -100,15 +101,6 @@ export function UndoDeathForm({
           <p className="text-xs text-muted">{u.fields.reasonHint}</p>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="mb-2 text-sm font-medium text-muted">{u.whatHappens.title}</h2>
-          <ul className="ml-4 list-disc text-sm text-muted">
-            {u.whatHappens.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-
         {state?.error && <p className="text-sm text-danger">{state.error}</p>}
 
         <div className="flex items-center gap-3">
@@ -116,21 +108,21 @@ export function UndoDeathForm({
             disabled={pending}>
             {pending ? u.undoing : u.undoButton}
           </ActionButton>
-          <Link
+          <ActionLink
             href={`/residents/${residentId}`}
-            className="rounded border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
-          >
-            {t.common.cancel}
-          </Link>
+            label={t.common.cancel}
+            icon={X}
+            iconOnlyOnMobile={false}
+            />
         </div>
       </form>
 
       <ConfirmDialog
         open={confirming}
         icon={PLACEMENT_ICONS.deceasedInError}
+        destructive={false}
+        tone="primary"
         title={u.confirm.title(displayName)}
-        body={u.confirm.body}
-        consequences={u.whatHappens.items}
         confirmLabel={u.confirm.confirmButton}
         pendingLabel={u.undoing}
         pending={pending}

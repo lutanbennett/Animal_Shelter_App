@@ -45,7 +45,7 @@ export function AlertActions({ onPi = false }: { onPi?: boolean }) {
           icon={ACTION_ICONS.send}
           disabled={isPending}
           onClick={async () => {
-            if (await confirm({ body: onPi ? a.testConfirmPi : a.testConfirm })) run(() => saveTest((requestId) => sendTestAlertNow(requestId)));
+            if (await confirm({ destructive: false, body: onPi ? a.testConfirmPi : a.testConfirm })) run(() => saveTest((requestId) => sendTestAlertNow(requestId)));
           }}
         >
           {a.sendTest}

@@ -147,6 +147,7 @@ const giving: Record<string, string> = {
   "appealsAdmin.website.wordsPrivate": "ຂໍ້ຄວາມຖືກເກັບເປັນສ່ວນຕົວ",
   "appealsAdmin.website.needsApprover": "ລໍຖ້າຄົນທີ່ອະນຸມັດໄດ້",
   "appealsAdmin.website.published": "ຢູ່ໃນເວັບໄຊ",
+  "appealsAdmin.website.residentListedHow": "ເຜີຍແຜ່ການລະດົມທຶນນີ້, ຫຼື ໝາຍ ພ້ອມໃຫ້ຮັບລ້ຽງ ໃນໜ້າແກ້ໄຂ",
   "appealsAdmin.website.notPublished": "ຍັງບໍ່ຢູ່ໃນເວັບໄຊ",
   "appealsAdmin.website.closed": "ການລະດົມທຶນນີ້ປິດແລ້ວ",
   "appealsAdmin.nav": "ການລະດົມທຶນ",
@@ -486,6 +487,7 @@ const giving: Record<string, string> = {
 };
 
 export const givingFns: Record<string, (...a: never[]) => string> = {
+  "appealsAdmin.website.residentHeading": (name: string) => `${name} ໃນເວັບໄຊທ໌`,
   "deliveries.form.quantityIn": (unit: string) => `ຈຳນວນ, ເປັນ ${unit}`,
   "deliveries.form.perPackIn": (unit: string) => `ຈຳນວນໃນແຕ່ລະຊຸດ, ເປັນ ${unit}`,
   "deliveries.form.sizeN": (n: number) => `ຂະໜາດ ${n}`,

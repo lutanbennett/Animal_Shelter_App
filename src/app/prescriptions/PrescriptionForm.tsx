@@ -1,5 +1,6 @@
 "use client";
 
+import { ReturnToField } from "@/components/MoveAfterSave";
 import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -227,6 +228,7 @@ export function PrescriptionForm({
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-2xl flex-col gap-6">
+      <ReturnToField />
       <input type="hidden" name="residentId" value={residentId} />
       {mode === "edit" && initial && (
         <input type="hidden" name="prescriptionId" value={initial.id} />

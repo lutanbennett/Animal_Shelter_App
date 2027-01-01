@@ -233,6 +233,7 @@ export function MyTaskList({
         body={t.my.recurring.waitingConfirm.body(askingAbout?.task.title ?? "", askingAbout?.task.waitingFor ?? "")}
         confirmLabel={t.my.recurring.waitingConfirm.confirm}
         icon={Hourglass}
+        destructive={false}
         onCancel={() => setAskingAbout(null)}
         onConfirm={() => {
           const ask = askingAbout;

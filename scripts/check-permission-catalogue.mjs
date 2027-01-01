@@ -255,7 +255,7 @@ const PINNED = {
   "/clinic-visits/[id]": { guards: ['requirePermission("medical.visits", "read")'], decides: ["medical.visits", "medical.blood_tests", "medical.prescriptions", "medical.weight", "medical.procedures", "bills.all"] },
   "/clinic-visits/[id]/edit": {
     guards: ['requirePermission("medical.visits", "edit")'],
-    decides: ["clinics.doctors", "resident.microchip", "bills.all"],
+    decides: ["clinics.doctors", "bills.all"],
   },
   "/outreach/new": { guards: ['requirePermission("community.outings", "edit")'], decides: [] },
   "/outreach/[id]/edit": { guards: ['requirePermission("community.outings", "edit")'], decides: ["social.library"] },
@@ -315,7 +315,7 @@ const PINNED = {
   // The record hub: a who-and-where login is redirected to /r/ before this guard (redirect() is not
   // a guard, so it is not listed), and every control on it that writes asks can().
   "/residents/[id]": { guards: [FULL], decides: ["placement.death", "placement.death_withdraw", "translations.manage", "resident.microchip", "resident.adoption_news", "appeal.run", "medical.diet", "medical.immunizations", "medical.visits", "medical.prescriptions", "medical.weight", "medical.procedures", "resident.record", "resident.record:read"] },
-  "/residents/[id]/edit": { guards: [FULL], decides: ["photos.approve", "placement.hospital", "placement.rehome", "resident.record", "text.approve"] },
+  "/residents/[id]/edit": { guards: [FULL], decides: ["photos.approve", "placement.hospital", "placement.move", "placement.rehome", "resident.record", "text.approve"] },
   "/residents/[id]/move": { guards: [FULL], decides: ["placement.move"] },
   "/residents/[id]/hospital": { guards: [FULL], decides: ["placement.hospital"] },
   "/residents/[id]/hospital/return": { guards: [FULL], decides: ["placement.hospital"] },
@@ -339,7 +339,7 @@ const PINNED = {
   "/residents/[id]/[section]": {
     guards: ['requireFullResident(sectionRead(section), "read")'],
     inDir: "src/app/residents/[id]/[section]/sections",
-    decides: ["medical.archive", "medical.visits", "medical.prescriptions", "medical.diet", "medical.weight", "medical.procedures", "medical.immunizations", "medical.blood_tests", "photos.approve", "photos.medical_add", "photos.resident_add", "photos.resident_manage", "photos.resident_medical:read", "resident.adoption_news", "resident.microchip", "social.library", "visit.book"],
+    decides: ["medical.archive", "medical.visits", "medical.prescriptions", "medical.diet", "medical.weight", "medical.procedures", "medical.immunizations", "medical.blood_tests", "photos.approve", "photos.medical_add", "photos.resident_add", "photos.resident_manage", "photos.resident_medical:read", "resident.adoption_news", "resident.microchip", "social.library", "visit.book", "medical.blood_tests:read", "medical.prescriptions:read", "medical.procedures:read", "medical.weight:read"],
     table: {
       name: "SECTION_READS",
       in: "src/lib/residents/section-reads.ts",

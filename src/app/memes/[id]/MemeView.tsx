@@ -94,7 +94,7 @@ export function MemeView({ meme, canEdit, canManage = false, today }: { meme: Vi
 
   async function archive(archived: boolean) {
     if (archived) {
-      const ok = await confirm({ title: m.page.archiveConfirmTitle, body: m.page.archiveConfirmBody, confirmLabel: m.page.archiveConfirm });
+      const ok = await confirm({ destructive: false, title: m.page.archiveConfirmTitle, body: m.page.archiveConfirmBody, confirmLabel: m.page.archiveConfirm });
       if (!ok) return;
     }
     setMessage(null);

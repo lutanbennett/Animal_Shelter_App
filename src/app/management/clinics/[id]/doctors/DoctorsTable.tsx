@@ -110,7 +110,7 @@ function DoctorRowItem({
     // Say how many before doing it.
     if (
       (doctor.visit_count > 0 || doctor.otherClinics.length > 0) &&
-      !await confirm({ body: d.renameConfirm(doctor.name, next, doctor.visit_count, doctor.otherClinics) })
+      !await confirm({ destructive: false, body: d.renameConfirm(doctor.name, next, doctor.visit_count, doctor.otherClinics) })
     ) {
       return;
     }

@@ -123,21 +123,10 @@ export function RecordDeathForm({
           </div>
         </fieldset>
 
-        <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="mb-2 text-sm font-medium text-muted">
-            {d.whatHappens.title}
-          </h2>
-          <ul className="ml-4 list-disc text-sm text-muted">
-            {d.whatHappens.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-
         {state?.error && <p className="text-sm text-danger">{state.error}</p>}
 
         <div className="flex items-center gap-3">
-          <ActionButton type="submit" icon={HeartCrack} variant="danger" disabled={pending}>
+          <ActionButton type="submit" icon={HeartCrack} variant="primary" disabled={pending}>
             {pending ? d.recording : d.recordButton}
           </ActionButton>
           <ActionLink
@@ -152,9 +141,9 @@ export function RecordDeathForm({
       <ConfirmDialog
         open={confirming}
         icon={HeartCrack}
+        destructive={false}
+        tone="primary"
         title={d.confirm.title(displayName)}
-        body={d.confirm.body}
-        consequences={d.whatHappens.items}
         confirmLabel={d.confirm.confirmButton}
         pendingLabel={d.recording}
         pending={pending}

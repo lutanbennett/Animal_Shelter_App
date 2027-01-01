@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { popupReturn } from "@/lib/popup-return";
 import { redirect } from "next/navigation";
 import { runWriteAction, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
@@ -101,7 +102,7 @@ export async function createWeight(
       return saved(residentId);
     },
   );
-  if (outcome.ok) redirect(outcome.redirectTo);
+  if (outcome.ok) redirect(popupReturn(formData, outcome.redirectTo));
   return outcome;
 }
 
@@ -148,6 +149,6 @@ export async function saveWeightEdit(
       return saved(residentId);
     },
   );
-  if (outcome.ok) redirect(outcome.redirectTo);
+  if (outcome.ok) redirect(popupReturn(formData, outcome.redirectTo));
   return outcome;
 }

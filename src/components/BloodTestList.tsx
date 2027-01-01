@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Paperclip, X } from "lucide-react";
+import { ChevronDown, ChevronRight, LoaderCircle, Paperclip, X } from "lucide-react";
 import { driveImageUrl } from "@/lib/google/drive-client";
-import { deleteBloodTestAttachment, editClosedBloodTestResult } from "@/app/residents/[id]/blood-tests/actions";
+import { deleteBloodTestAttachment, editClosedBloodTestResult, loadBloodTestDetail } from "@/app/residents/[id]/blood-tests/actions";
 import { ActionButton } from "@/components/ActionButton";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
@@ -29,11 +29,13 @@ export type BloodTestRow = {
   results: string | null;
   blood_test_types: { name: string } | null;
   clinic_visits: { appointment_date: string; reason: string | null } | null;
-  attachments: BloodTestAttachmentRow[];
-  /** Files held for this record while Drive is disconnected (#emhld), from record_files_waiting(). */
-  filesWaiting?: number;
-  values?: BloodTestValueRow[];
+  /** How many saved values are outside their printed range. */
+  outOfRange: number;
+  hasFile: boolean;
 };
+
+/** What is read when a test is opened. */
+type Detail = { values: BloodTestValueRow[]; attachments: BloodTestAttachmentRow[]; filesWaiting: number } | { error: string };
 
 /**
  * The Blood Tests tab list. The scan is normally picked on the form, but a
@@ -63,6 +65,37 @@ export function BloodTestList({
   const [draft, setDraft] = useState("");
   const [correctError, setCorrectError] = useState<string | null>(null);
   const saveResult = useWriteCall();
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const [details, setDetails] = useState<Record<string, Detail>>({});
+
+  const load = useCallback(async (testId: string) => {
+    const result = await loadBloodTestDetail(testId);
+    setDetails((d) => ({ ...d, [testId]: result.ok ? result : { error: result.error } }));
+  }, []);
+
+  function toggle(testId: string) {
+    const next = new Set(open);
+    if (next.has(testId)) next.delete(testId);
+    else {
+      next.add(testId);
+      void load(testId);
+    }
+    setOpen(next);
+  }
+
+  // A link to one test (#blood-test-<id>, from a visit's records or the review list) opens it (#pgfx2 t14).
+  useEffect(() => {
+    const openLinked = () => {
+      const testId = /^#blood-test-(.+)$/.exec(window.location.hash)?.[1];
+      if (!testId) return;
+      setOpen((prev) => new Set(prev).add(testId));
+      void load(testId);
+      document.getElementById(`blood-test-${testId}`)?.scrollIntoView({ block: "start" });
+    };
+    openLinked();
+    window.addEventListener("hashchange", openLinked);
+    return () => window.removeEventListener("hashchange", openLinked);
+  }, [load]);
 
   function saveCorrection(testId: string) {
     setCorrectError(null);
@@ -81,7 +114,10 @@ export function BloodTestList({
     if (!await confirm({ body: t.common.removeFileConfirm(fileName), confirmLabel: t.common.remove })) return;
     startTransition(async () => {
       const result = await remove((id) => deleteBloodTestAttachment(residentId, attachmentId, id));
-      if (result.ok) router.refresh();
+      if (!result.ok) return;
+      router.refresh();
+      const owner = Object.entries(details).find(([, d]) => "attachments" in d && d.attachments.some((a) => a.id === attachmentId));
+      if (owner) await load(owner[0]);
     });
   }
 
@@ -94,33 +130,51 @@ export function BloodTestList({
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2">
       {bloodTests.map((test) => {
         const attaching = attachingTo === test.id;
+        const isOpen = open.has(test.id);
+        const detail = details[test.id];
+        const loaded = detail && "values" in detail ? detail : null;
+        const name = test.blood_test_types?.name ?? t.bloodTests.unknownType;
+        const Chevron = isOpen ? ChevronDown : ChevronRight;
+        const changed = () => {
+          router.refresh();
+          void load(test.id);
+        };
         return (
           <li
             key={test.id}
             id={`blood-test-${test.id}`}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
+            className="scroll-mt-24 rounded-lg border border-border bg-surface"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col">
-                <span className="font-medium text-foreground">
-                  {test.blood_test_types?.name ?? t.bloodTests.unknownType}
-                </span>
-                <span className="text-xs text-muted">{formatDate(test.date, locale)}</span>
-                {test.clinic_visits && (
-                  <span className="text-xs text-muted">
-                    {t.bloodTests.linkedVisitLabel(
-                      formatDate(test.clinic_visits.appointment_date, locale),
-                      test.clinic_visits.reason ?? t.residents.sections.vetVisitFallback,
-                    )}
-                  </span>
+            <button type="button" aria-expanded={isOpen} onClick={() => toggle(test.id)} className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left">
+              <Chevron aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+                <span className="whitespace-nowrap text-xs text-muted">{formatDate(test.date, locale)}</span>
+                <span className="font-medium text-foreground">{name}</span>
+              </span>
+              {test.outOfRange > 0 && <span className="whitespace-nowrap text-xs font-semibold text-danger">{t.bloodTests.outOfRange(test.outOfRange)}</span>}
+              {test.hasFile && <Paperclip role="img" aria-label={t.bloodTests.hasFile} className="h-4 w-4 shrink-0 text-muted" />}
+            </button>
+            {isOpen && (
+            <div className="flex flex-col gap-3 border-t border-border p-4">
+            {test.clinic_visits && (
+              <span className="text-xs text-muted">
+                {t.bloodTests.linkedVisitLabel(
+                  formatDate(test.clinic_visits.appointment_date, locale),
+                  test.clinic_visits.reason ?? t.residents.sections.vetVisitFallback,
                 )}
-              </div>
-            </div>
-
-            <BloodTestValues values={test.values ?? []} />
+              </span>
+            )}
+            {!detail && (
+              <span role="status" className="flex items-center gap-2 text-sm text-muted">
+                <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+                {t.common.loading}
+              </span>
+            )}
+            {detail && "error" in detail && <p role="alert" className="text-sm text-danger">{detail.error}</p>}
+            <BloodTestValues values={loaded?.values ?? []} />
 
             {correcting === test.id ? (
               <form
@@ -176,9 +230,9 @@ export function BloodTestList({
               </>
             )}
 
-            {test.attachments.length > 0 ? (
+            {!loaded ? null : loaded.attachments.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {test.attachments.map((attachment) => {
+                {loaded.attachments.map((attachment) => {
                   const url = driveImageUrl(attachment.drive_file_id);
                   const kind = fileKind(attachment.file_name);
                   return (
@@ -224,8 +278,8 @@ export function BloodTestList({
           ) : (
             <p className="text-xs text-muted">{t.bloodTests.noFiles}</p>
           )}
-          {(test.filesWaiting ?? 0) > 0 && (
-            <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(test.filesWaiting ?? 0)}</p>
+          {(loaded?.filesWaiting ?? 0) > 0 && (
+            <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(loaded?.filesWaiting ?? 0)}</p>
           )}
 
           {!readOnly && canManage &&
@@ -235,8 +289,8 @@ export function BloodTestList({
                   uploadUrl={`/api/blood-tests/${test.id}/attachments`}
                   dropHere={t.bloodTests.uploader.dropHere}
                   hint={t.bloodTests.uploader.hint}
-                  onUploaded={() => router.refresh()}
-                  onHeld={() => router.refresh()}
+                  onUploaded={changed}
+                  onHeld={changed}
                   holds
                 />
                 <div className="self-start">
@@ -252,6 +306,8 @@ export function BloodTestList({
                 </ActionButton>
               </div>
             ))}
+            </div>
+            )}
           </li>
         );
       })}

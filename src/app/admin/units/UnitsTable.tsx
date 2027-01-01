@@ -59,7 +59,7 @@ function UnitRowItem({ unit }: { unit: UnitTableRow }) {
   async function toggleArchived() {
     // A unit still in use is refused by the action, which names the rows: no point asking first.
     const inUse = unit.ingredientCount + unit.medicineCount > 0;
-    if (!unit.archived && !inUse && !(await confirm({ body: s.archiveConfirm(unit.name) }))) return;
+    if (!unit.archived && !inUse && !(await confirm({ destructive: false, body: s.archiveConfirm(unit.name) }))) return;
     setMessage(null);
     startTransition(async () => {
       const result = await writeArchive((requestId) => setUnitArchived(unit.id, requestId, !unit.archived));

@@ -97,7 +97,7 @@ export function ReelView({ reel, canEdit, canManage = false, today }: { reel: Vi
 
   async function archive(archived: boolean) {
     if (archived) {
-      const ok = await confirm({ title: p.archiveConfirmTitle, body: p.archiveConfirmBody, confirmLabel: p.archiveConfirm });
+      const ok = await confirm({ destructive: false, title: p.archiveConfirmTitle, body: p.archiveConfirmBody, confirmLabel: p.archiveConfirm });
       if (!ok) return;
     }
     setMessage(null);

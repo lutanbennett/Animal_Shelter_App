@@ -1,7 +1,7 @@
 "use client";
 
 
-import { LabelInputs } from "@/components/LabelInputs";
+import { LabelInputs, OtherLanguages } from "@/components/LabelInputs";
 import { labelValuesOf } from "@/lib/i18n/labels";
 import { type Labels } from "@/lib/i18n/labels";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -9,7 +9,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { useCallback, useRef, useState } from "react";
 import { useWriteForm } from "@/lib/use-write-form";
 import Link from "@/components/Link";
-import { Check, Image as ImageIcon, PawPrint } from "lucide-react";
+import { Check, ChevronRight, Image as ImageIcon, PawPrint } from "lucide-react";
 import { updateResident } from "./actions";
 import { driveImageUrl, isMedicalFolder } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -90,6 +90,9 @@ export function EditResidentForm({
   ageNow,
   canTagNotes = false,
   canTagMoveNotes = false,
+  canMove = false,
+  websitePanel,
+  listedByAppeal = false,
   noteTags = { temperament_notes: [], past_story_notes: [], behaviour_notes: [] },
 }: {
   resident: EditableResident;
@@ -102,6 +105,11 @@ export function EditResidentForm({
   canTagNotes?: boolean;
   /** canTagNote(perms, ["placement.move"]): the move asks placement.move. Default false. */
   canTagMoveNotes?: boolean;
+  /** can(perms, "placement.move"), the activity the move asks: draws the location's Change button. Default false. */
+  canMove?: boolean;
+  /** The website box with its approvals: drawn once Ready for adoption is ticked, or a fundraiser lists the resident (#pgfx2 t5). */
+  websitePanel?: React.ReactNode;
+  listedByAppeal?: boolean;
   /** The residents already tagged in each note, so editing keeps their links. */
   noteTags?: Record<"temperament_notes" | "past_story_notes" | "behaviour_notes", NoteTag[]>;
   zones: ZoneOption[];
@@ -142,13 +150,33 @@ export function EditResidentForm({
     .filter(Boolean)
     .join(" · ");
 
+  const [ready, setReady] = useState(resident.ready_for_adoption);
+  const [changingPlace, setChangingPlace] = useState(false);
+  const formId = "resident-edit";
+
   // Field labels are shared with the intake form so the two stay worded alike.
   const f = t.residents.new.fields;
   const h = t.residents.edit.housing;
 
   return (
     <>
+    {/* The tick sits above the website box but belongs to the form below (form=), so it is saved with it (#pgfx2 t5). */}
+    {!housing.isDeceased && (
+      <label className="flex min-h-11 max-w-3xl items-center gap-3 rounded border border-border bg-surface p-4 text-base font-medium text-foreground">
+        <input
+          type="checkbox"
+          name="readyForAdoption"
+          form={formId}
+          checked={ready}
+          onChange={(e) => setReady(e.target.checked)}
+          className="h-5 w-5 accent-primary"
+        />
+        {f.readyForAdoption}
+      </label>
+    )}
+    {!housing.isDeceased && (ready || listedByAppeal) && websitePanel}
     <form
+      id={formId}
       ref={formRef}
       onSubmit={(e) => {
         if (confirmedRef.current) {
@@ -331,7 +359,9 @@ export function EditResidentForm({
                 className={inputClass}
               />
             </div>
-            <LabelInputs column="breed" label={f.breed} idPrefix="edit" defaultValues={labelValuesOf(resident.labels, "breed")} className={inputClass} />
+            <OtherLanguages filled={Object.values(labelValuesOf(resident.labels, "breed")).some(Boolean)}>
+              <LabelInputs column="breed" label={f.breed} idPrefix="edit" defaultValues={labelValuesOf(resident.labels, "breed")} className={inputClass} />
+            </OtherLanguages>
             <div className="flex flex-col gap-1">
               <label htmlFor="sex" className="text-sm font-medium text-muted">
                 {f.sex}
@@ -365,7 +395,7 @@ export function EditResidentForm({
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-muted">{t.residents.new.fields.sizeHint}</p>
+              <p className="text-xs text-muted">{t.residents.edit.fields.sizeHint}</p>
             </div>
             <div className="flex flex-col gap-1">
               <label
@@ -415,9 +445,16 @@ export function EditResidentForm({
           <legend className="text-base font-semibold text-foreground">
             {t.residents.edit.sections.housing}
           </legend>
-          <p className="text-sm text-foreground">
-            {currentLocation ? h.current(currentLocation) : h.currentUnassigned}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-foreground">
+              {currentLocation ? h.current(currentLocation) : h.currentUnassigned}
+            </p>
+            {canMove && !housing.isDeceased && !housing.isHospitalised && !housing.isWithCarer && !changingPlace && (
+              <ActionButton icon={ACTION_ICONS.edit} aria-expanded={false} onClick={() => setChangingPlace(true)}>
+                {h.change}
+              </ActionButton>
+            )}
+          </div>
           {housing.isDeceased ? (
             <p className="text-sm text-muted">{t.residents.move.errors.deceased}</p>
           ) : housing.isHospitalised ? (
@@ -444,7 +481,7 @@ export function EditResidentForm({
                 </Link>
               )}
             </p>
-          ) : (
+          ) : !changingPlace ? null : (
             <>
               <p className="text-sm text-muted">{h.hint}</p>
               <EnclosurePicker
@@ -510,10 +547,7 @@ export function EditResidentForm({
           )}
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-base font-semibold text-foreground">
-            {t.residents.edit.sections.flags}
-          </legend>
+        <FoldedSection title={t.residents.edit.sections.flags}>
           <p className="text-sm text-muted">{t.residents.new.adoptionHint}</p>
           <AdoptionProfileFields value={resident} idPrefix="edit-" withThai />
           <MicrochipFields
@@ -557,23 +591,11 @@ export function EditResidentForm({
               {t.residents.edit.fields.idealHomeHint(IDEAL_HOME_MAX)}
             </p>
           </div>
-          <label className="flex items-center gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
-              name="readyForAdoption"
-              defaultChecked={resident.ready_for_adoption}
-              className="h-4 w-4 accent-primary"
-            />
-            {f.readyForAdoption}
-          </label>
-        </fieldset>
+        </FoldedSection>
         </>
       )}
 
-      <fieldset className="flex flex-col gap-4">
-        <legend className="text-base font-semibold text-foreground">
-          {t.residents.edit.sections.bio}
-        </legend>
+      <FoldedSection title={t.residents.edit.sections.bio}>
         <div className="flex flex-col gap-1">
           <label htmlFor="bio" className="text-sm font-medium text-muted">
             {f.bio}
@@ -642,10 +664,11 @@ export function EditResidentForm({
             />
           </div>
         </div>
-      </fieldset>
+      </FoldedSection>
 
-      {state?.error && <p className="text-sm text-danger">{state.error}</p>}
-
+      {/* Pinned to the bottom of the screen (#pgfx2 t4). */}
+      <div className="sticky bottom-0 z-10 -mx-6 flex flex-col gap-2 border-t border-border bg-background px-6 py-3">
+      {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <div className="flex items-center gap-3">
         <ActionButton type="submit" variant="primary" icon={ACTION_ICONS.save}
           disabled={pending}>
@@ -657,6 +680,7 @@ export function EditResidentForm({
         >
           {t.common.cancel}
         </Link>
+      </div>
       </div>
     </form>
 
@@ -671,5 +695,18 @@ export function EditResidentForm({
       }}
     />
     </>
+  );
+}
+
+/** A section that starts shut; its fields stay in the form, so saving keeps them (#pgfx2 t2). */
+function FoldedSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded border border-border">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 text-base font-semibold text-foreground">
+        <ChevronRight aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-90" />
+        {title}
+      </summary>
+      <div className="flex flex-col gap-4 p-3">{children}</div>
+    </details>
   );
 }

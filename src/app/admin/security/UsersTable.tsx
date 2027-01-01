@@ -202,7 +202,7 @@ function UserRow({
   }
 
   async function handleIssuePassword() {
-    if (!(await confirm({ body: t.admin.security.table.issueConfirm(user.email) }))) return;
+    if (!(await confirm({ destructive: false, body: t.admin.security.table.issueConfirm(user.email) }))) return;
     setIssuedPassword(null);
     run(
       () => send(`issuePassword:${user.id}`, (id) => issueTemporaryPassword(user.id, id)),
@@ -233,7 +233,7 @@ function UserRow({
   }
 
   async function handleArchive() {
-    if (!(await confirm({ body: t.admin.security.table.archiveConfirm(user.email) }))) return;
+    if (!(await confirm({ destructive: false, body: t.admin.security.table.archiveConfirm(user.email) }))) return;
     run(() => send(`archive:${user.id}`, (id) => archiveUser(user.id, id)), t.admin.security.table.failedToArchiveUser);
   }
 

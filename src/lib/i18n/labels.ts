@@ -87,12 +87,13 @@ export function labelValuesOf(labels: Labels, column: string): LabelValues {
   return out;
 }
 
-/** Read the per-language inputs of one column from a submitted form. */
+/** Read the per-language inputs of one column from a submitted form. A language the form drew no box for (the shelter has
+ * not switched it on, #pgfx2 t7) is left out, so saving keeps what is stored for it. */
 export function labelValuesFromForm(formData: FormData, column: string): LabelValues {
   const out: LabelValues = {};
   for (const l of labelLocales) {
     const v = formData.get(labelFieldName(column, l));
-    out[l] = typeof v === "string" ? v.trim() : "";
+    if (v !== null) out[l] = typeof v === "string" ? v.trim() : "";
   }
   return out;
 }

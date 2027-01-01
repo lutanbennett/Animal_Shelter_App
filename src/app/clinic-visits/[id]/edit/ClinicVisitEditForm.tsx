@@ -1,5 +1,6 @@
 "use client";
 
+import { ReturnToField } from "@/components/MoveAfterSave";
 import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -72,6 +73,7 @@ export function ClinicVisitEditForm({
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-6">
+      <ReturnToField />
       <input type="hidden" name="visitId" value={visit.id} />
       <input type="hidden" name="residentId" value={visit.resident_id} />
       {costNotesOnly && <input type="hidden" name="costNotesOnly" value="1" />}

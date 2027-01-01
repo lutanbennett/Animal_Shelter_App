@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useRef, useState, useTransition } from "react";
 import { driveImageUrl } from "@/lib/google/drive-client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { useFieldLocales } from "@/components/LabelInputs";
 import { useWriteCall } from "@/lib/use-write-form";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { PendingPuppy } from "@/components/PuppyLoader";
@@ -39,6 +40,8 @@ export function PagePhotoCard({
   canEdit?: boolean;
 }) {
   const storage = usePhotoStorage();
+
+  const fieldLocales = useFieldLocales();
   const { t } = useI18n();
   const p = t.admin.website.pagePhotos;
   const confirm = useConfirm();
@@ -143,7 +146,8 @@ export function PagePhotoCard({
             {p.alt}
             <input name="alt" defaultValue={photo.alt ?? ""} maxLength={300} className="min-h-11 rounded border border-border bg-background px-3 font-normal" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
+          {/* Hidden, not removed, where the shelter uses no Thai, so a saved value is not erased (#pgfx2 t7). */}
+          <label className={fieldLocales.includes("th") ? "flex flex-col gap-1 text-sm font-medium text-foreground" : "hidden"}>
             {p.altTh}
             <input name="alt_th" defaultValue={photo.altTh ?? ""} maxLength={300} className="min-h-11 rounded border border-border bg-background px-3 font-normal" />
           </label>

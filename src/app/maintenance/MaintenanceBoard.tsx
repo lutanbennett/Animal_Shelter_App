@@ -188,7 +188,7 @@ export function MaintenanceBoard({
   /** The phone's tap: say in words what will happen, then do what the drag does. */
   async function requestMove(job: MaintenanceJob, to: MaintenanceStatus) {
     const label = maintenanceStatusLabel(t, to);
-    const ok = await confirm({
+    const ok = await confirm({ destructive: false,
       body:
         to === "Completed"
           ? m.move.confirmDone(jobTitle(job))
