@@ -289,6 +289,41 @@ export async function uploadOriginVideo(
   }
 }
 
+/**
+ * A video with no animal's name (#phtyp): the same three steps against /api/photos/pending/videos. The place, type and login are
+ * stamped on the Drive upload session by the start step, so finish is sent nothing but the new file's id.
+ */
+export async function uploadPendingVideo(
+  t: Dictionary,
+  place: { enclosureId?: string | null; zoneId?: string | null },
+  photoType: string,
+  file: File,
+): Promise<VideoUploadResult> {
+  const messages = t.photos.videos.errors;
+
+  async function post(path: string, payload: unknown) {
+    const res = await fetch(`/api/photos/pending/videos/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { ok: res.ok, json };
+  }
+
+  try {
+    const started = await post("start", { ...place, photoType, fileName: file.name, mimeType: file.type, size: file.size });
+    if (!started.ok) return { error: typeof started.json.error === "string" ? started.json.error : messages.startFailed };
+    const sent = await sendToDrive(messages, (started.json as { uploadUrl: string }).uploadUrl, file, () => {}, () => {});
+    if ("error" in sent) return { error: sent.error };
+    const finished = await post("finish", { driveFileId: sent.driveFileId });
+    if (!finished.ok) return { error: typeof finished.json.error === "string" ? finished.json.error : messages.finishFailed };
+    return {};
+  } catch {
+    return { error: t.photos.uploader.networkError };
+  }
+}
+
 /** A project folder's video (0680, #pjvid): the same three steps against /api/projects/[id]/videos/start and /finish. */
 export async function uploadProjectVideo(
   t: Dictionary,

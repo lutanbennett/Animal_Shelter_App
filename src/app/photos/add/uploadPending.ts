@@ -1,8 +1,11 @@
 import { shrinkPhoto } from "@/lib/uploads/shrink-photo";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 
-/** Files one photo against an enclosure (/api/photos/pending, 0218): same shape as uploadResidentPhoto's answer. */
-export function uploadPendingPhoto(t: Dictionary, enclosureId: string | null, file: File): Promise<{ error?: string; held?: boolean }> {
+/** Where an unnamed photo or video was taken: an enclosure, only a zone (0679), or neither. */
+export type PendingPlace = { enclosureId?: string | null; zoneId?: string | null };
+
+/** Files one photo with no animal's name (/api/photos/pending, 0218): same shape as uploadResidentPhoto's answer. */
+export function uploadPendingPhoto(t: Dictionary, place: PendingPlace, photoType: string, file: File): Promise<{ error?: string; held?: boolean }> {
   return shrinkPhoto(file).then((photo) => new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/photos/pending");
@@ -23,7 +26,9 @@ export function uploadPendingPhoto(t: Dictionary, enclosureId: string | null, fi
     xhr.onerror = () => resolve({ error: t.photos.uploader.networkError });
     const formData = new FormData();
     formData.append("file", photo);
-    if (enclosureId) formData.append("enclosureId", enclosureId);
+    if (place.enclosureId) formData.append("enclosureId", place.enclosureId);
+    else if (place.zoneId) formData.append("zoneId", place.zoneId);
+    formData.append("photoType", photoType);
     xhr.send(formData);
   }));
 }

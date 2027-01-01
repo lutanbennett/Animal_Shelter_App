@@ -1252,14 +1252,16 @@ const manual: Manual = {
           activity: "photos.shelter_add",
           path: "Home → Add Shelter Photos",
           intro:
-            "Take a photo at the shelter and say who is in it. If you know the animal, name them; if you do not, tag the enclosure you were standing in and whoever approves photos chooses the animal. Either way the photo is not shown to anyone outside the shelter until it has been approved.",
+            "Take a photo at the shelter and say who is in it. If you know the animal, name them; if you do not, say where you were standing (an enclosure, or only a zone) and whoever approves photos chooses the animal. Either way the photo is not shown to anyone outside the shelter until it has been approved.",
           steps: [
             "Tap Add Shelter Photos, then take or choose the photo, and tap it.",
             "If you know who it is, tap I know who it is, then tap the resident in the photo. The photo is saved against that animal and the next photo is picked for you.",
-            "If you do not know who it is, tap I don't know, tag the enclosure. Tap the zone, then tap the enclosure you were in. The enclosures you tagged last are at the top, so a walk round one zone is quick. The photo is saved at once, and the next photo is picked for you.",
+            "If you do not know who it is, tap I don't know who it is. Tap the zone, then tap the enclosure you were in, or Somewhere in this zone if you know only the zone. The enclosures you tagged last are at the top, so a walk round one zone is quick. The photo is saved at once, and the next photo is picked for you.",
+            "If your cards give you the Foster or Adoption folder, choose it before you tap the place: I don't know who it is is offered there too, and the photo is filed in that folder once the animal is chosen. Medical photos always need the animal's name.",
+            "Choose from phone also takes videos (MP4 or MOV). A video with no name is saved the same way, and needs Google Drive to be connected.",
             "Many photos from one enclosure? Tap All to the same resident, then tap the enclosure once.",
-            "A photo you tagged to an enclosure appears for approval as Taken in that enclosure, resident not chosen. Whoever approves photos is shown the animals that were recorded in that enclosure that day, each with their own photo, or can search for anyone else. One photo can be given to several animals.",
-            "When they choose, the photo is filed in each animal's Shelter folder and approved. They can instead choose Keep it off the website: the photo is still filed, but it is not approved. They can also discard a photo.",
+            "A photo you gave a place appears for approval as Taken in that enclosure or zone, resident not chosen, with its folder type and any note on it. Whoever approves photos is shown the animals that were recorded there that day, each with their own photo, or can search for anyone else. A zone can have many animals: type in Find a name in this list to shorten it. One photo can be given to several animals.",
+            "When they choose, the photo is filed in each animal's folder of that type (Shelter, Foster or Adoption) and approved. They can instead choose Keep it off the website: the photo is still filed, but it is not approved. They can also discard a photo.",
           ],
           callouts: [
             {

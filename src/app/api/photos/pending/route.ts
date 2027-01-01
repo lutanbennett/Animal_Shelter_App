@@ -6,16 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads/limits";
 import { checkFileSignature, formatNames } from "@/lib/uploads/file-signature";
 import { getT } from "@/lib/i18n/get-t";
-import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
-import { findOrCreateFolder, findOrCreateFolderPath, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
-import { photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
+import { getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
-import { isUuid } from "@/lib/tags/links";
-import { enclosureNameFor, zoneNameFor } from "@/lib/photos/pending";
+import { ensurePendingFolder, mayFilePending, readPendingTarget } from "@/lib/photos/pending-target";
 import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
-import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_PATH } from "@/lib/google/drive-folders";
 
 /**
  * A photo tagged to an ENCLOSURE because the person did not know which resident it is (0218). The sibling of
@@ -31,8 +27,6 @@ import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_PATH } from "@/lib/google/drive-folder
  */
 
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
-// A photo with no enclosure and no resident (0332) goes in a fixed subfolder, not the Unsorted root: the root then only ever
-// holds folders, one per enclosure, and these are as easy to find and to clear as any of them.
 
 async function handlePost(request: Request) {
   const crossSite = refuseCrossSite(request);
@@ -40,11 +34,9 @@ async function handlePost(request: Request) {
 
   const { t } = await getT();
 
-  // Drive is not RLS-protected, so this runs before any Drive call. The same two logins the database lets file one
-  // (can_file_pending_photo), and never a Medical-only login.
+  // Drive is not RLS-protected, so this runs before any Drive call.
   const perms = await loadPermissions();
-  const mayFile = can(perms, "photos.shelter_add") || can(perms, "photos.resident_publish");
-  if (!mayFile || !photoCategoriesFor(perms).includes("Shelter")) {
+  if (!mayFilePending(perms)) {
     return NextResponse.json({ error: t.photos.errors.notAuthorized }, { status: 403 });
   }
 
@@ -67,37 +59,15 @@ async function handlePost(request: Request) {
     );
   }
 
-  // Absent or empty means the filer knows neither the animal nor the place (0332): stored with no enclosure. A value
-  // that IS present must still be a uuid this login can resolve.
-  const rawEnclosure = formData.get("enclosureId");
-  const enclosureId = rawEnclosure === null || rawEnclosure === "" ? null : rawEnclosure;
-  if (enclosureId !== null && (typeof enclosureId !== "string" || !isUuid(enclosureId))) {
-    return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 400 });
-  }
-  // Or only the zone (0679), read only when no enclosure is given. And the type it will be filed as when the animal is picked: Shelter unless said,
-  // never Medical, and only a folder this login's cards offer (photoCategoriesFor), as the resident upload route checks.
-  const rawZone = enclosureId === null ? formData.get("zoneId") : null;
-  const zoneId = rawZone === null || rawZone === "" ? null : rawZone;
-  if (zoneId !== null && (typeof zoneId !== "string" || !isUuid(zoneId))) {
-    return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 400 });
-  }
-  const photoType = (formData.get("photoType") || "Shelter") as PhotoCategory;
-  if (photoType === "Medical" || !photoCategoriesFor(perms).includes(photoType)) {
-    return NextResponse.json({ error: t.photos.errors.notAuthorized }, { status: 403 });
-  }
+  // The place, and the type it will be filed as when the animal is picked (checked in pending-target.ts, shared with the video routes).
   const supabase = await createClient();
-  let folderName = NO_PLACE_FOLDER;
-  if (enclosureId !== null) {
-    const enclosureName = await enclosureNameFor(supabase, enclosureId);
-    if (!enclosureName) {
-      return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 404 });
-    }
-    folderName = enclosureName;
-  } else if (zoneId !== null) {
-    const zoneName = await zoneNameFor(supabase, zoneId);
-    if (!zoneName) return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 404 });
-    folderName = zoneName;
-  }
+  const target = await readPendingTarget(supabase, perms, t, {
+    enclosureId: formData.get("enclosureId"),
+    zoneId: formData.get("zoneId"),
+    photoType: formData.get("photoType"),
+  });
+  if ("error" in target) return NextResponse.json({ error: target.error }, { status: target.status });
+  const { enclosureId, zoneId, photoType, folderName } = target;
 
   const dateTaken = todayIso();
   let drive: ReturnType<typeof getDriveClient>;
@@ -107,16 +77,13 @@ async function handlePost(request: Request) {
     const rootId = await driveRootFolderId();
     if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
     drive = getDriveClient();
-    const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
-    // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
-    const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
+    const enclosureFolderId = await ensurePendingFolder(drive, rootId, folderName);
     fileName = uploadFileName({ type: `${photoType} photo`, originalName: file.name, date: dateTaken });
     driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {
       name: fileName,
       mimeType,
       content: file,
     });
-  
   } catch (err) {
     // The shelter's Drive is DISCONNECTED (not never connected): hold the photo with no resident; the drain files it in the folder above and makes the one pending_photos row, as this route does (#hldrs t3, 0587).
     if (!holdableUpload(err)) throw err;

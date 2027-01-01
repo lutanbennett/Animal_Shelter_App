@@ -6,7 +6,7 @@ import { placeName } from "@/lib/enclosures/names";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { EnclosureChoices } from "@/lib/photos/pending";
 
-export type PickedEnclosure = { id: string; label: string };
+export type PickedEnclosure = { id: string; label: string; zone?: boolean };
 
 /**
  * "I don't know who: tag the enclosure." Zone first, then the enclosures in that zone, the same order as everywhere
@@ -70,6 +70,9 @@ export function EnclosureChooser({
         <div className="flex flex-col gap-1">
           <h3 className="text-base font-semibold text-foreground">{a.which(labelOf(zone))}</h3>
           <div className="flex flex-wrap gap-2">
+            <button type="button" data-zone-only className={`${chip} border-2 border-foreground`} onClick={() => onPick({ id: zone.id, label: labelOf(zone), zone: true })}>
+              {a.somewhere}
+            </button>
             {zone.enclosures.map((e) => (
               <button key={e.id} type="button" className={chip} onClick={() => onPick({ id: e.id, label: labelOf(e) })}>
                 {labelOf(e)}

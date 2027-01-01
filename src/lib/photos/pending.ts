@@ -35,6 +35,14 @@ export type PendingPhoto = {
   /** "Blue Enclosure 3": null when this login cannot read the enclosure. */
   enclosureName: string | null;
   enclosureLabels: Labels;
+  /** Set only when the filer knew the zone and not the enclosure (0679). */
+  zoneId: string | null;
+  zoneName: string | null;
+  zoneLabels: Labels;
+  /** The resident folder it goes in once the animal is picked (0679). */
+  photoType: "Shelter" | "Foster" | "Adoption";
+  isVideo: boolean;
+  note: string | null;
   addedBy: string;
   candidates: PendingCandidate[];
 };
@@ -48,6 +56,11 @@ type PendingRow = {
   uploaded_by: string;
   enclosure_id: string | null;
   enclosures: { name: string; labels: Labels } | null;
+  zone_id: string | null;
+  zones: { name: string; labels: Labels } | null;
+  photo_type: PendingPhoto["photoType"];
+  media_kind: string;
+  note: string | null;
 };
 
 type CandidateRow = { resident_id: string; resident_code: string | null; name: string; species: string | null };
@@ -56,7 +69,7 @@ type CandidateRow = { resident_id: string; resident_code: string | null; name: s
 export async function loadPendingPhotos(supabase: SupabaseClient): Promise<PendingPhoto[]> {
   const { data, error: readError } = await supabase
     .from("pending_photos")
-    .select("id, drive_file_id, file_name, taken_at, uploaded_at, uploaded_by, enclosure_id, enclosures(name, labels)")
+    .select("id, drive_file_id, file_name, taken_at, uploaded_at, uploaded_by, enclosure_id, enclosures(name, labels), zone_id, zones(name, labels), photo_type, media_kind, note")
     .order("uploaded_at", { ascending: true })
     .returns<PendingRow[]>();
   // An empty queue and an unreadable one are different things (CR-30).
@@ -95,6 +108,12 @@ export async function loadPendingPhotos(supabase: SupabaseClient): Promise<Pendi
     enclosureId: r.enclosure_id,
     enclosureName: r.enclosures?.name ?? null,
     enclosureLabels: labelsAs(r.enclosures?.labels, "name"),
+    zoneId: r.enclosure_id ? null : r.zone_id,
+    zoneName: r.enclosure_id ? null : (r.zones?.name ?? null),
+    zoneLabels: labelsAs(r.zones?.labels, "name"),
+    photoType: r.photo_type,
+    isVideo: r.media_kind === "video",
+    note: r.note,
     addedBy: appUserLabel(users.get(r.uploaded_by)),
     candidates: candidateSets[i].map((c) => ({
       residentId: c.resident_id,
