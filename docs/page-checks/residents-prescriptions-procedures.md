@@ -42,4 +42,5 @@ Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. As
 | Point | Raised by | His answer | Added to #pgfx4 as |
 |---|---|---|---|
 | Procedures page: take off the "Record chip" line (the chip is still recorded from the resident page, the log-procedure form and the clinic visit) | Lutan | "Get rid of record chip" | to file |
-| Both pages: less empty space, on phone and laptop | Lutan | "there seems to be a lot of empty space both on mobile and laptop" | to file, shape being agreed |
+| Both pages: less empty space, on phone and laptop | Lutan | "there seems to be a lot of empty space both on mobile and laptop" | to file |
+| Procedures: compact rows (name and date on one line, where it was done and any note under it, file and attach button beside) | Claude, answering his empty-space point | "yes, that's about right" (to a sketch) | to file |
