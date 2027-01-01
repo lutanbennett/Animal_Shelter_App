@@ -11,7 +11,7 @@
 | PR | not yet open at this commit |
 | Tested by / date | Claude, 2027-01-01 |
 | Carries a migration? | yes (`0686_deceased_date_rule.sql`) |
-| Tested at SHA | 8f6239daa |
+| Tested at SHA | 9c68d5656 |
 
 ## 1. Scope and risk
 
@@ -23,7 +23,16 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly (already up to date)
-- [ ] `node scripts/gates.mjs` four gates all 0 — pending: gates run follows this commit
+- [x] `node scripts/gates.mjs` four gates all 0, on 9c68d5656
+
+```
+=== gates: typecheck exited 0 after 111s
+=== gates: lint exited 0 after 112s
+=== gates: test exited 0 after 123s
+=== gates: build exited 0 after 118s
+gates: typecheck=0 lint=0 test=0 build=0
+```
+
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data
@@ -109,7 +118,8 @@
 |---|---|---|---|
 | 1 | high | A move after death was accepted in the first draft of 0686 | fixed, in the harness |
 | 2 | high | A regex in a dictionary phrase stopped the app building | fixed |
-| 3 | low | Adding an entry for a deceased resident does not refresh the Drive archive PDF | for the planner to file |
+| 3 | high | The first gates run failed the dictionary content test on the entries-in-the-way phrase | fixed |
+| 4 | low | Adding an entry for a deceased resident does not refresh the Drive archive PDF | for the planner to file |
 
 ## Left for manual verification
 
