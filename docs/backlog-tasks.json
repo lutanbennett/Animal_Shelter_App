@@ -4007,5 +4007,14 @@
    "blockedBy": "prlnk.t2",
    "detail": "Then take the sentence about Projects out of the Happy Hills story. Consider showing the project's pictures on the origin, so that a rescue's pictures need storing only once."
   }
+ ],
+ "vwait": [
+  {
+   "id": "t1",
+   "text": "Take clinic visits out of the waiting documents list and every count made from it. Done when no visit is listed, and bills, blood tests and animals without a photo are listed exactly as before",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "The list is the view records_awaiting_document; its visit branch goes. Check what reads it: records_awaiting_document_counts, the page itself, the review hub, the Bills list and the import. Remove the Clinic visit choice from the filter and its words from the page and the manual. The page opens for a login that can read visits only (canOpenAwaiting), so decide what such a login should see once nothing there is theirs: it should no longer be offered the page. A notes file can still be added to a visit from the visit."
+  }
  ]
 }
