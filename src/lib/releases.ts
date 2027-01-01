@@ -67,6 +67,10 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Immunizations: the ones already given are now folded away under a heading with their number; what is missing and what is due stay on show, and the page loads faster.",
+  "Housing on a phone: the buttons to send to hospital, foster or adopt, return and move now show words. A fostered or adopted line in the history now says which enclosure the animal came from.",
+  "Phones and iPads: Cancel, date boxes, the calendar button, drop-down lists and the photo viewer's close button are bigger and easier to tap.",
+  "Sending to hospital and returning from hospital now start with today's date, which you can change.",
   { text: "System status now shows how many emails have gone out today, and warns before the limit of 100 a day.", admin: true },
   { text: "Drive links: a file deleted or put in the bin in Google Drive, or inside a folder that was, is now listed the next night.", cards: ["drive_links"] },
   { text: "When you do not know who is in a photo you can now choose just the zone, pick the Foster or Adoption folder, and add videos. Who's in the photo shows the type and any note, and you can search a long list of names.", cards: ["add_photos", "approve_photos", "approve_website"] },
