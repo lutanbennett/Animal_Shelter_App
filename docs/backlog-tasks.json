@@ -3950,5 +3950,37 @@
    "blockedBy": "ntmch.t3",
    "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he also agreed for #rcsim. Measure it from the accepted and rejected suggestions in t3."
   }
+ ],
+ "rtmln": [
+  {
+   "id": "t1",
+   "text": "Draw both timelines from Lutan's sketch, for a phone and a computer, using real animals, and show him before building",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "Use one animal with few events and one with many (19 appointments). Settle with him: where it sits on the animal's page, how it fits a phone screen, how to zoom from years to weeks, and what a point shows when it opens. Things on the same day share one point. Red for hospital stays is his choice here; #redus keeps red for errors and removing everywhere else, so list this as an agreed exception there."
+  },
+  {
+   "id": "t2",
+   "text": "Give hospital stays a start and an end: agree how a stay is recorded, then find the past ones and show Lutan the list",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "The app already has Send to hospital and Return from hospital moves, used once. Past stays can be found from appointments whose wording gives in and out dates, and from bills with boarding, cage or inpatient charges. Correcting production needs his yes."
+  },
+  {
+   "id": "t3",
+   "text": "Build the Medical timeline: appointments, blood tests, procedures, scans, vaccinations and treatments as points that open, and hospital stays and special diets as bars",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "rtmln.t1",
+   "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. A point opens to a short summary with a link to the full record. Words and dates must also be readable without colour. Archived records stay out."
+  },
+  {
+   "id": "t4",
+   "text": "Build the Placement timeline: origin, intake, each move, foster, return, adoption and adoption updates, with the drop-down to switch between the two",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "rtmln.t3",
+   "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page."
+  }
  ]
 }
