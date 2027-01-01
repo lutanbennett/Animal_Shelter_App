@@ -420,5 +420,6 @@
   "prlnk": "Link rescue projects to origins",
   "vwait": "Visits off the waiting documents list",
   "awdoc": "Speed up Awaiting a document",
-  "asapr": "Assign and approve does not approve"
+  "asapr": "Assign and approve does not approve",
+  "nf404": "Not found errors on two pages"
 }
