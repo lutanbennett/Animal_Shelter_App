@@ -71,6 +71,7 @@ export const unreleased: ReleaseNote[] = [
   "Housing on a phone: the buttons to send to hospital, foster or adopt, return and move now show words. A fostered or adopted line in the history now says which enclosure the animal came from.",
   "Phones and iPads: Cancel, date boxes, the calendar button, drop-down lists and the photo viewer's close button are bigger and easier to tap.",
   "Sending to hospital and returning from hospital now start with today's date, which you can change.",
+  "A recently adopted animal's Happy endings page on the website now shows where it came from, with the approved story, photos and videos.",
   { text: "Photos to approve: Assign and approve now really approves the photo. Approving or moving a photo of an animal that has died also updates its Google Drive archive.", cards: ["approve_photos"] },
   { text: "System status now shows how many emails have gone out today, and warns before the limit of 100 a day.", admin: true },
   { text: "Drive links: a file deleted or put in the bin in Google Drive, or inside a folder that was, is now listed the next night.", cards: ["drive_links"] },
