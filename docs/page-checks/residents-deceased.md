@@ -48,4 +48,16 @@ Times in milliseconds; byte, done and paint are the median of three. The first l
 3. Phone: make the undo page's Cancel 44 px, and the same kind of button as on the record page.
 
 ## What Lutan said about the UI
-Not yet asked.
+Shown to him on: phone / iPad / PC (2027-01-01). Asked first what he would change.
+
+| Point | Raised by | His answer | Added to #pgfx2 as |
+|---|---|---|---|
+| Record a death: warning text | Lutan | "I would remove the warning text, and just ask them to confirm, for someone recording a death it's not necessary for them to have to read about how to undo it and what you can't do anymore" | `#pgfx2` t17 |
+| Withdraw a death: the same (remove the explanation and list; keep the two summary boxes and the reason field) | Claude asked | "yes, same on withdraw a death" | `#pgfx2` t17 |
+| Confirm window on a phone: stack the buttons, full width, action on top | Claude | "yes, stack them on a phone" | `#pgfx2` t18 |
+| Confirm button shows a bin icon: use the icon of the button that opened the window | Claude | "yes, use the same icon" | `#pgfx2` t19 |
+| Heading: the ID code follows the name and wraps as one piece (iPad, Thai) | Claude | "yes, keep the code with the name" | `#pgfx2` t21 |
+| Withdraw page's Cancel: the same button as on Record a death | Claude | "yes, make it the same button" | `#pgfx2` t22 |
+| Confirm the death button is red | Lutan | "Also red is probably not good for the confirm the death button, it's reserved for when something goes wrong" | `#pgfx2` t20 |
+
+His yes to the full list of six: "yes, file all six" (2027-01-01). For the red button Claude proposed the normal teal, which was in that list.
