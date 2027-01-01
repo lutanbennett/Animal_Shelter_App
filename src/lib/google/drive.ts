@@ -27,7 +27,7 @@
 
 import { driveRootFolderId } from "@/lib/shelter-settings";
 import { purgeCachedPhoto } from "@/lib/photo-cache";
-import { forgetFileSize, recordFileSize } from "@/lib/storage/file-sizes";
+import { forgetFileSize, forgetFileSizes, recordFileSize } from "@/lib/storage/file-sizes";
 import { DriveCredentialsError } from "./drive-credentials-crypto";
 import { resolveDriveCredentials } from "./shelter-drive-credentials";
 import { fromPlatform, DriveNeverConnectedError } from "./shelter-drive-decide";
@@ -514,6 +514,40 @@ export class DriveClient {
     });
     await purgeCachedPhoto(fileId);
     await forgetFileSize(fileId);
+  }
+
+  /**
+   * Trashes a folder and takes everything under it off the size ledger and out of the photo cache too (#stkjb t11):
+   * Drive bins the contents with the folder, but only the folder's own id was being forgotten. The contents are listed
+   * BEFORE the trash, best effort: a listing that fails never stops the folder being binned (the change list, which
+   * names every file under a binned folder, catches up that night).
+   */
+  async trashFolder(folderId: string): Promise<void> {
+    const inside: string[] = [];
+    try {
+      const folders = [folderId];
+      for (let i = 0; i < folders.length; i++) {
+        let pageToken = "";
+        do {
+          const q = new URLSearchParams({
+            q: `'${folders[i].replace(/['\\]/g, "\\$&")}' in parents and trashed = false`,
+            fields: "nextPageToken, files(id, mimeType)",
+            pageSize: "1000",
+            spaces: "drive",
+          });
+          if (pageToken) q.set("pageToken", pageToken);
+          const res = await this.request(`${DRIVE_API}/files?${q}`);
+          const data = (await res.json()) as { files?: DriveFile[]; nextPageToken?: string };
+          for (const f of data.files ?? []) (f.mimeType === FOLDER_MIME_TYPE ? folders : inside).push(f.id);
+          pageToken = data.nextPageToken ?? "";
+        } while (pageToken);
+      }
+    } catch (err) {
+      console.warn("storage ledger: folder contents not listed", err instanceof Error ? err.message : err);
+    }
+    await this.trashFile(folderId);
+    for (const id of inside) await purgeCachedPhoto(id);
+    await forgetFileSizes(inside);
   }
 
   /** `files.delete` — permanent, skips the trash. */

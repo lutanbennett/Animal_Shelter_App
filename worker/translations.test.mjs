@@ -181,6 +181,6 @@ test("the most a run can spend follows the batch settings (#7dicq)", () => {
   // Not configured: label drafts make no call, only the run record.
   assert.equal(labelDraftsMaxSubrequests({}), 1);
   const configured = { SUPABASE_URL: "https://x.invalid", SUPABASE_ANON_KEY: "a", LABEL_DRAFT_EMAIL: "e", LABEL_DRAFT_PASSWORD: "p" };
-  assert.equal(labelDraftsMaxSubrequests(configured), 3 + 1 + 2 * DEFAULT_LABEL_BATCH + 1);
-  assert.equal(labelDraftsMaxSubrequests({ ...configured, LABEL_DRAFT_BATCH: "0" }), 5);
+  assert.equal(labelDraftsMaxSubrequests(configured), 3 + 2 + 2 * DEFAULT_LABEL_BATCH + 1);
+  assert.equal(labelDraftsMaxSubrequests({ ...configured, LABEL_DRAFT_BATCH: "0" }), 6);
 });

@@ -2365,7 +2365,7 @@ const manual: Manual = {
           activity: "files.dead_links",
           activityLevel: "read",
           path: "System status → Drive links (Admin), or Home → Drive links",
-          intro: "Once a night the app asks Google Drive whether every file it points at is still there, and lists what it could not find. The same number and the date it was checked are on the Drive links card on the System status page.",
+          intro: "Once a night the app asks Google Drive what was deleted or put in the bin since last time, and lists every record that pointed at one of those files (the first time, it asks about every file). The same number and the date it was checked are on the Drive links card on the System status page.",
           steps: [
             "Missing files the app opens are photos, bills and records whose file is gone. Look in the Drive bin and find out who removed the file. Restoring from the bin is done by hand in Google Drive, which keeps binned files for about 30 days.",
             "Repoint: if the right file exists, paste its Drive link. A file in the bin, or a Google Doc or Sheet, is refused. Remove the link: takes a photo or document off its record; what was there is kept. Both buttons show only if your card lets you edit Drive links.",

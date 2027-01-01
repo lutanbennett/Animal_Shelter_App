@@ -243,6 +243,11 @@
       "guard": "Only after the signed-in call to product_admin_permit_first_login (0425), which raises unless the caller is a product administrator at aal2, the shelter has an Admin role with no login yet, and the address is not already a login; isProductAdmin() and hasTwoStep() are checked first as the courtesy. PADMIN list, outside the card system (Lutan, 2026-11-20, docs/decisions/2026-11-20-padmin-create-login.md); not a precedent."
     },
     {
+      "file": "src/lib/mail-quota.ts",
+      "for": "Keeps the day's email count Resend reports (one scheduled_writer_runs row, job mail-quota) and reads it for the System status email tile (#omail t2). The table is service role only.",
+      "guard": "Holds a number and a time, no address or content. Written only after a send the caller already made; read only by checkReleaseMail, whose page is already gated. Grants nothing."
+    },
+    {
       "file": "src/lib/adopter/invite.ts",
       "for": "inviteAdopter (#adsgn option (b)): reads the carer's email, makes a role-less, password-less auth login for it if none exists (auth.admin.createUser), makes a one-time sign-in link (generateLink) and mails it.",
       "guard": "Called only from src/app/residents/[id]/rehome/actions.ts after rehomeResident() asked can(perms, 'placement.rehome') and recorded the placement, and only for that placement's carer in actingShelterId(). The login holds no role, no card and no app_metadata flag; what it can reach is decided by loadAdopterScope()/adopter_may_submit exactly as for any adopter login. Part of the adopter website account exception (CLAUDE.md, 2026-11-13); widens nothing."
@@ -1430,6 +1435,11 @@
         "reason": "SELECT on the public views public_resident_cards, public_resident_profiles and public_recent_adoptions, each restated with the same grants as before (0217). Nothing is newly granted: anon already read all three. The only change is the profile photo column, which now shows a photo only when it is an approved, non-Medical picture attachment of that resident (0319's test) instead of whenever no bad attachment row matched, so it NARROWS what anon can read. The base table residents is not granted to anon. The existing public-site pattern: it lets anon read what the shelter chose to publish, not do anything. docs/decisions/2026-11-09-profile-photo-fails-open.md."
       },
       {
+        "migration": "0684_origin_views_recent_adoptions.sql",
+        "item": "grant to anon",
+        "reason": "SELECT on public_origin_stories and public_origin_media, restated with the same grants as 0659 and 0674. Nothing new is granted; the rows now also cover animals already in public_recent_adoptions, with every approval condition unchanged. The base tables are not granted to anon. docs/decisions/2027-01-01-origin-views-recent-adoptions.md."
+      },
+      {
         "migration": "0674_origin_media_public.sql",
         "item": "grant to anon",
         "reason": "SELECT on the new public view public_origin_media (approved photos and videos of an origin, for residents the website already lists; a file id, its kind and upload time only) and EXECUTE on public_drive_files(text[]), restated with the same grants as 0662 and one branch added for that view. An origin's media is born unapproved and only photos.approve can approve it, so anon reads what the shelter chose to publish. The base tables are not granted to anon. docs/decisions/2026-12-31-origin-media-website.md."
@@ -1502,6 +1512,11 @@
       {
         "migration": "0666_drive_link_check_in_parts.sql",
         "item": "policy public.drive_link_progress.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; the table is service role only, so no login reads or writes it. No card could apply."
+      },
+      {
+        "migration": "0683_drive_change_tokens.sql",
+        "item": "policy public.drive_change_tokens.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; the table is service role only, so no login reads or writes it. No card could apply."
       },
       {

@@ -1,4 +1,54 @@
 {
+ "pgfx3": [
+  {
+   "id": "t1",
+   "text": "Immunizations (/residents/[id]/immunizations): put the immunizations already given in an accordion, closed to start on every screen size, with the number in its heading; Missing mandatory and Next due dates stay on show. Screenshot real-admin-immun-en-375.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t2",
+   "text": "Housing on a phone (/residents/[id]/housing): show words on the action buttons (send to hospital or return, foster or adopt, return to shelter, move enclosure), stacked if they do not fit side by side, at least 44 px. Screenshot real-admin-housing-en-375.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t3",
+   "text": "Housing history (/residents/[id]/housing): a fostered or adopted line reads \"From <enclosure> · Carer (or Adopter): name\" instead of \"<enclosure> → Fostered\"; ordinary enclosure moves unchanged. Screenshot real-admin-housing-en-1440.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t4",
+   "text": "Immunizations speed: find why nothing shows for about 5 seconds on the test site and make it no slower than Housing (docs/page-checks/residents-housing.md has the timings)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t5",
+   "text": "Photo viewer (/residents/[id]/photos): make the close (X) button 44 px on iPads instead of 32; PC unchanged. Screenshot 1024-residents-viewer.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t6",
+   "text": "Move page (/residents/[id]/move), phone and iPads: make Cancel 44 px high, to match the Move resident button. Also on /residents/[id]/hospital and /hospital/return (screenshots 375-en-send.png, 375-en-return.png in .local/page-checks/residents-hospital/made-up/) and any other form with the same small Cancel. Screenshot 375-admin-en move (.local/page-checks/residents-move-photos/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t7",
+   "text": "Date box, calendar button and drop-down lists, phone and iPads, every page that has them (seen on /residents/[id]/move, /photos, /hospital and /hospital/return): make them 44 px; PC unchanged. Screenshot 768-residents-move.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t8",
+   "text": "Send to hospital and Return from hospital (/residents/[id]/hospital and /hospital/return): the date starts filled in with today and can still be changed; sending from a clinic visit keeps the visit's date, as now. Screenshots 375-en-send.png, 375-en-return.png (.local/page-checks/residents-hospital/made-up/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
  "vcard": [
   {
    "id": "t1",
@@ -2425,23 +2475,23 @@
   {
    "id": "t6",
    "text": "Dead links: each night ask Google only what was deleted since last time, mark any link we hold to those files, and take them off the storage ledger. Try it on test first with a deleted file, a file in the bin and a deleted folder. Needs a small migration",
-   "state": "buildable",
    "since": "2026-12-31",
-   "detail": "Drive API changes.getStartPageToken, then changes.list with the saved token and includeRemoved, up to 1,000 a page; store newStartPageToken per shelter. Read 2026-12-31: Google documents that the token does not expire. NOT documented: how the bin shows, and whether files inside a deleted folder are listed. Today's check asks one request per hundred ids and runs last in worker/index.mjs, so it did 400 of 2,040 between 14:30 on 30 December and 04:00 on 31 December."
+   "detail": "Drive API changes.getStartPageToken, then changes.list with the saved token and includeRemoved, up to 1,000 a page; store newStartPageToken per shelter. Read 2026-12-31: Google documents that the token does not expire. NOT documented: how the bin shows, and whether files inside a deleted folder are listed. Today's check asks one request per hundred ids and runs last in worker/index.mjs, so it did 400 of 2,040 between 14:30 on 30 December and 04:00 on 31 December. || BUILT 2027-01-01 (claude/stkjb-links, migration 0683). It REPLACES the nightly per-hundred check, which now runs once per shelter as a first pass. Google's change list names every file inside a binned folder (trashed) and inside a folder deleted for good (removed). Proven on test with a deleted file, a binned file and both kinds of folder; a restored file came off the list. Reaches production at the next release. docs/decisions/2027-01-01-drive-change-list-replaces-nightly-link-check.md",
+   "done": "2027-01-01"
   },
   {
    "id": "t7",
    "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night. Done when the first full link check shows its result on production",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi."
+   "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi. || SINCE t6 (2027-01-01): the nightly route reads Drive's change list. For the monthly full link check, set drive_change_tokens.baseline_done to false; the route then asks about every id again."
   },
   {
    "id": "t8",
    "text": "Find out why the live runs at :15 and :45 have not recorded finishing since 29 December, and fix it. When any job fails, record the real reason",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "READ ON PRODUCTION 2026-12-31: every :15 and :45 heartbeat since the afternoon of 29 December reads 'stages not yet reported'; the :00 and :30 ones finish at about 43 of 50 (a floor). Those are the ticks where translations and label drafts go first. LIKELY, not proven: the run goes over 50, so the finishing write is refused. wrangler tail across one of those ticks would show it. The reason a route answers 500 is only in the Worker log; scheduled_writer_runs holds 'answered 500'."
+   "detail": "READ ON PRODUCTION 2026-12-31: every :15 and :45 heartbeat since the afternoon of 29 December reads 'stages not yet reported'; the :00 and :30 ones finish at about 43 of 50 (a floor). Those are the ticks where translations and label drafts go first. LIKELY, not proven: the run goes over 50, so the finishing write is refused. wrangler tail across one of those ticks would show it. The reason a route answers 500 is only in the Worker log; scheduled_writer_runs holds 'answered 500'. || BUILT 2027-01-01 (claude/run-limit): a ceiling of 45 calls inside the run so the finishing write always has room, Lao's extra label list counted, a part-way note, and the reason stored when a job answers 500. Production 06:15 on 1 January still did not finish; test's :15 ticks do (42 of 50), so the cause is likely, not proven. WAITING ON THE RELEASE that deploys the Worker; then read production's heartbeat at :15 and :45 and tick only if they finish. A note reading 'reached the contended stages' and no more would point past the count (the 10 ms CPU limit)."
   },
   {
    "id": "t9",
@@ -2470,13 +2520,19 @@
    "text": "Take files deleted in the app off the Pi's copy 60 days after they were deleted. Files deleted directly in Google Drive stay on the Pi for good. Show the list, count and size on System status first, and delete only once Lutan has seen a list and switched deleting on",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it."
+   "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it. || NOT in t6's migration (0683): the record of files the app deletes still needs one."
   },
   {
    "id": "t11",
    "text": "Trashing a whole folder in the app (maintenance, projects) should take the files inside it off the storage ledger, not only the folder; the nightly recount clears them today. Found by #3010; filed with Lutan's yes 2026-12-31",
+   "done": "2027-01-01",
+   "detail": "BUILT 2027-01-01 (claude/stkjb-links): DriveClient.trashFolder lists the folder's contents and forgets their ledger rows; run against the test Drive, two rows before and none after. Reaches production at the next release."
+  },
+  {
+   "id": "t12",
+   "text": "The nightly storage recount on the test site has failed 14 times in a row (seen 2027-01-01). Read the reason it records after the next night's run, and fix it or fold it into t7 if it is the 50-request limit. Found by #3036; filed with Lutan's yes 2027-01-01",
    "state": "buildable",
-   "since": "2026-12-31"
+   "since": "2027-01-01"
   }
  ],
  "pgchk": [
@@ -2607,22 +2663,22 @@
   {
    "id": "t17",
    "text": "Check /residents/[id]/hospital and /residents/[id]/hospital/return",
-   "state": "buildable",
+   "done": "2027-01-01",
    "since": "2026-12-28",
    "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t18",
    "text": "Check /residents/[id]/housing and /residents/[id]/immunizations",
-   "state": "buildable",
+   "done": "2027-01-01",
    "since": "2026-12-28",
    "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
    "id": "t19",
    "text": "Check /residents/[id]/move and /residents/[id]/photos",
-   "state": "buildable",
    "since": "2026-12-28",
+   "done": "2027-01-01",
    "detail": "Area: Residents. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {
@@ -3638,6 +3694,12 @@
    "id": "t8",
    "text": "Admin Home: stop loading the assistant's lists and about 24 setup-fact queries plus a Drive check on every visit (AdminHome.tsx, lib/assistant/data.ts, lib/onboarding/facts.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
    "done": "2026-12-31"
+  },
+  {
+   "id": "t9",
+   "text": "Translations: read only the rows each section shows (40), not every translation (about 1 MB today), with a way to see the rest. Found by #3032 (docs/decisions/2027-01-01-slow-pages-cause.md); filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "omail": [
@@ -3650,22 +3712,22 @@
   {
    "id": "t2",
    "text": "Show on System status how many emails went out today, with a warning before the limit of 100",
-   "state": "buildable",
    "since": "2026-12-30",
-   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account."
+   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account. BUILT 2027-01-01 (claude/run-limit): the count is Resend's own figure from this site's last send, shown on System status with a warning from 80.",
+   "done": "2027-01-01"
   },
   {
    "id": "t3",
    "text": "After a release proves it, remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone",
    "state": "buildable",
-   "since": "2026-12-30",
-   "blockedBy": "omail.t2"
+   "since": "2026-12-30"
   },
   {
    "id": "t4",
    "text": "Send emails in batches, so Resend calls do not push the 15-minute Worker run past Cloudflare's limit of 50 outside calls (it already uses 42 to 45; one test run stopped partway). Found by #3012; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "since": "2026-12-31",
+   "done": "2027-01-01",
+   "detail": "BUILT 2027-01-01 (claude/run-limit): alerts, trial notices and release notes send through Resend's batch endpoint, one call for any number of addresses. Mail with inline images still goes one at a time."
   }
  ],
  "btchk": [
@@ -3685,11 +3747,10 @@
   },
   {
    "id": "t3",
-   "text": "Decide what to do about the 3 tests with no report: ask the clinics for it, or leave them without a file (recommended for the two 2024 bill entries)",
-   "state": "decision",
+   "text": "Ask Novel for the missing urine test (UPCR) result of 9 July 2026, and attach it when it comes",
    "since": "2027-01-01",
-   "by": "lutan",
-   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills."
+   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills. Lutan 2027-01-01: ignore the two 2024 entries; they stay without a file. Lutan 2027-01-01: the Novel message had already gone, so leave this on the backlog for now. A one-line follow-up in Thai and English is ready in messages-to-clinics.md (see #nobil t6).",
+   "state": "parked"
   },
   {
    "id": "t4",
@@ -3789,24 +3850,29 @@
   },
   {
    "id": "t2",
-   "text": "Go through that list with Lutan and settle which refusals stay. First question: can photos and videos be added, and approved, for an animal that has died? Recommended: yes, both, for anyone whose card allows it",
-   "state": "decision",
-   "by": "lutan",
-   "since": "2026-12-31"
+   "text": "Settle with Lutan which refusals stay for a deceased animal",
+   "since": "2026-12-31",
+   "done": "2027-01-01",
+   "detail": "ANSWERED 2027-01-01: allow all updates; any dated addition or change must be on or before the date of death; bills are the one exception."
   },
   {
    "id": "t3",
-   "text": "Build what was agreed, then approve or leave private Chico's 17 Foster photos, which are stuck in the approval queue until then",
+   "text": "Replace the deceased lock with one date rule, in the database and on the screens: everything can be added or changed as for a living animal, but no dated entry may be after the date of death. Bills may be",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "dclck.t2",
-   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death. Photos are already done in code (t4, migration 0682): Chico's 17 Foster photos can be approved in the app once 0681 and 0682 reach production."
+   "detail": "Covers the animal's details, name and microchip, visits, procedures, prescriptions, weights, diets, immunizations, blood tests and values, files and story approval. Use the event's own date (for a lab report, the sample date), not the day it was typed in. Compare days in the shelter's time zone. Bring back the buttons the screens hide, each still asking its own card. Moves, fostering and adoption after the death stay refused by the same date rule. A visit made from a late bill must still be dated on or before the death. Correcting the date of death to earlier than an existing entry must say which entries are in the way. Animals that have died stay off the daily lists (feeding, medication, booking). Update docs/deceased-restrictions.md. Then Chico's 17 Foster photos: approve or leave private; that needs only the next release."
   },
   {
    "id": "t4",
    "text": "Photos and videos of a deceased animal cannot be added, approved, moved or removed since 0577 (19 December), though the screens still offer it; it looks accidental, not a ruling. Confirm on production (read only), then restore the photo exemption in the lock unless Lutan rules otherwise in t2, and prove it on dev. Found by #3016 (docs/deceased-restrictions.md); filed with Lutan's yes 2026-12-31",
    "done": "2027-01-01",
    "since": "2026-12-31"
+  },
+  {
+   "id": "t5",
+   "text": "Approving or moving a deceased animal's photo or video from Photos to approve should refresh its Drive archive, as Refresh archive on the animal's page does. Found by #3031; filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "redus": [
@@ -3850,23 +3916,29 @@
   {
    "id": "t5",
    "text": "Send Family Pet the message asking for copies of all invoices from October 2023 to February 2026, and whether December 2025 was paid",
-   "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 14 appointments and 15 payments with no bill. Two months are now settled from the LINE folder (Captain in October 2025, and February 2026); the message still holds, since it asks for everything. Ask too which Daeng was seen on 9 January 2026 (number P6900019). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 13 appointments and 15 payments with no bill. Two months are now settled from the LINE folder (Captain in October 2025, and February 2026); the message still holds, since it asks for everything. Ask too which Daeng was seen on 9 January 2026 (number P6900019). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository. SENT by Lutan, told 2027-01-01. The reply is t4.",
+   "done": "2027-01-01"
   },
   {
    "id": "t6",
    "text": "Send Novel the message asking for the receipts of 28 and 30 July 2026, and for Gigi's operation and 10 December visit",
-   "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01. It covers 5 appointments. Novel was already asked for other receipts (#blimp t69). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01. It covers 5 appointments. Novel was already asked for other receipts (#blimp t69). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository. SENT by Lutan, told 2027-01-01. The reply is t4.",
+   "done": "2027-01-01"
   },
   {
    "id": "t7",
    "text": "Write the message to Siri in Thai and English, for Lutan to send: copies for 3 appointments and the 20 payments with no bill",
-   "state": "buildable",
-   "since": "2027-01-01",
+   "done": "2027-01-01",
    "detail": "The three: Ja, Tamruat and Maeng Mum, 6 October 2026. The payments now include one of 28 July 2026, and no longer include Tia's deposit. List each payment by date, amount and the animal named on the slip, so Siri can find it. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+  },
+  {
+   "id": "t10",
+   "text": "Send Siri the message asking for copies for 3 appointments and 20 payments with no bill",
+   "since": "2027-01-01",
+   "detail": "Written in Thai and English on 2027-01-01, with each payment by date, amount and animal. Have a Thai speaker read it first. If you know which animal \"A\" is, put the full name in. The message is in .local/line-invoices-FINANCIAL-DATA/messages-to-clinics.md in the main checkout; it stays out of the repository. SENT by Lutan, told 2027-01-01. The reply is t4.",
+   "done": "2027-01-01"
   },
   {
    "id": "t8",
@@ -3880,21 +3952,21 @@
    "text": "Ask the Director how Mae Wang's January to March 2026 bill was paid, and who \"A\", Baw and Pancake are on the payment slips",
    "state": "director",
    "since": "2027-01-01",
-   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Daeng went to Family Pet on 9 January 2026, who the female with Family Pet number P6400619 is, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog."
+   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Daeng went to Family Pet on 9 January 2026, who the female with Family Pet number P6400619 is, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog. Also ask (added with Lutan's yes 2027-01-01): was the 19,552 slip of 2 October 2025, noted \"bloodwork project - laboratory tests\", the payment for the September 2025 tests taken at the shelter?"
   },
   {
    "id": "t4",
    "text": "Wait for the copies and answers to come back from the clinics",
    "state": "person",
    "since": "2027-01-01",
-   "detail": "Lutan or the Director asks. Novel has already been sending copies. 2027-01-01: messages to Family Pet and Novel are written and given to Lutan to send."
+   "detail": "Lutan or the Director asks. Novel has already been sending copies. 2027-01-01: messages to Family Pet, Novel and Siri are written and given to Lutan to send."
   },
   {
    "id": "t3",
    "text": "As copies and answers arrive, match them, show Lutan the list, then load the bills he agrees and join each to its appointment",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); confirm with him, and check on production that no bill has been made for it. Chao Guay (1)'s urine test at Footprints on 27 December 2025 has no bill of its own; it may be part of Dtuey's that day.",
+   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); Lutan 2027-01-01: not sure, so it stays unproven. Check on production that no bill has been made for it. Chao Guay (1)'s urine test at Footprints on 27 December 2025 has no bill of its own; it may be part of Dtuey's that day.",
    "blockedBy": "nobil.t4"
   }
  ],
@@ -4011,6 +4083,133 @@
    "state": "buildable",
    "since": "2027-01-01",
    "detail": "The list is the view records_awaiting_document; its visit branch goes. Check what reads it: records_awaiting_document_counts, the page itself, the review hub, the Bills list and the import. Remove the Clinic visit choice from the filter and its words from the page and the manual. The page opens for a login that can read visits only (canOpenAwaiting), so decide what such a login should see once nothing there is theirs: it should no longer be offered the page. A notes file can still be added to a visit from the visit."
+  }
+ ],
+ "awdoc": [
+  {
+   "id": "t1",
+   "text": "Find why the query is slow (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
+ "asapr": [
+  {
+   "id": "t1",
+   "text": "Find where the approval is lost (src/app/photos/approve/pending-actions.ts and the function it calls), fix it, and prove on dev that one press approves the photo and takes it out of both queues",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
+ "nf404": [
+  {
+   "id": "t1",
+   "text": "Open both pages on dev, list each failing request and what asked for it, and fix it or write down why it is harmless",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
+ "strdg": [
+  {
+   "id": "t1",
+   "text": "Hear from the Director whether the striped dog is Sua (1) or Hua Kha",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Lutan sent her the photo and the question on 2027-01-01, and will pass the answer on."
+  },
+  {
+   "id": "t2",
+   "text": "Save the 14 pictures and 2 videos to that dog as Medical, and move the originals to \"uploaded\"",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "strdg.t1",
+   "detail": "Production write, done from the Backlog chat once he gives the name. Two of the pictures are from November 2026, at home, so they may suit Shelter rather than Medical. Which files they are is in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md in the main checkout."
+  },
+  {
+   "id": "t3",
+   "text": "Ask the Director whether the brown dog of 22 May 2026 is Hua Kha, and who the tan dog of 20 June 2026 is",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Sheet 3, row 9: two pictures of the brown dog and three of the tan one, both at the vet. They are in the main LINE folder."
+  },
+  {
+   "id": "t4",
+   "text": "Ask the Director which of the two dogs at the eye clinic is Dok Mai and which is Sofa",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Sheet 3, row 10: nine pictures of 8 July 2026, a black and white dog and a tan dog. Sofa is not in the system. The eye pictures of 27 January 2026, set aside as not known, look like the same two dogs."
+  },
+  {
+   "id": "t5",
+   "text": "Ask the Director which Daeng went to Family Pet on 9 January 2026",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Sheet 2, row 8: four pictures, and there are X-rays of the same visit. The answer also settles the 2,910 baht Family Pet bill (number P6900019) held under #nobil."
+  },
+  {
+   "id": "t6",
+   "text": "Ask the Director to name the dogs on the moving day sheet, and whether the new 14th Left Zone enclosure needs adding to the system",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Ten or eleven dogs, 19 October 2026. The sheet is on Lutan's Desktop, \"Which dogs are these - moving day 19 Oct 2026\", with room for each name and enclosure. The system has Left Zone 1 to 13; job M-0001 says the work made a 14th. Any missing enclosure moves can be entered from the answers."
+  },
+  {
+   "id": "t7",
+   "text": "As each answer comes, save those pictures to the named animals, and the bill, X-rays and moves that go with them",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "strdg.t3",
+   "detail": "Production writes, done from the Backlog chat, one answer at a time. The sheets are .local/vet-photos-batch-2 and -3 in the main checkout; the file lists are in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md. They stay out of the repository."
+  }
+ ],
+ "ovweb": [
+  {
+   "id": "t1",
+   "text": "Build the infographic as a page in the app, same layout and sections, with the numbers counted live",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "Copy the picture in .local/system-overview-infographic/ (the README and count scripts there say what each number counts). Keep every section, including what would help most now, and no money amounts. Opened by a new card of its own. Count in the database, not by loading rows; each shelter sees only its own numbers, name, logo and animals. Every language, phone and PC."
+  }
+ ],
+ "spfav": [
+  {
+   "id": "t1",
+   "text": "Database: a favourite mark on each supplier, shared by the whole shelter, and deleting a supplier that has nothing linked to it",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "One migration, on its own. A yes/no column on suppliers is enough. Only suppliers.directory at edit (the Suppliers card) or Admin may change it: suppliers_update_perm also lets clinics.list (the Contacts card) edit vet suppliers, so the favourite needs its own check. It only decides what is listed first, never who can see a supplier or save a bill. Delete: same card, and the database refuses when real records use the supplier (bills, deliveries, visits, accounts, orders and the like: read the live foreign keys, do not rely on this list). The supplier's own details, such as its types, branches and remembered names, do not block it and are deleted with it. There is no delete policy on suppliers today."
+  },
+  {
+   "id": "t2",
+   "text": "Build one supplier picker: favourites first under their type, then a Show more link that opens the full list, also by type",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "spfav.t1",
+   "detail": "A phone's own drop-down cannot hold a link, so this is a picker of our own; add a search box for the full list. Use it in every place a supplier is looked up, and in any supplier field added later: add a file (src/app/AddFileForm.tsx), the bill form (src/app/bills/list/BillForm.tsx), deliveries (src/app/deliveries/DeliverySteps.tsx), the bills list filter, and the merch shop. A supplier with several types shows under each; one with no type goes under Other. While the shelter has no favourites, the full list shows by type. A supplier already on the record always shows, favourite or not."
+  },
+  {
+   "id": "t3",
+   "text": "Let people set the shared favourites: a star beside each supplier, in the picker and on the Suppliers page",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "spfav.t1",
+   "detail": "The star shows only to someone holding suppliers.directory at edit, or Admin; everybody else just sees the favourites first."
+  },
+  {
+   "id": "t4",
+   "text": "On the Suppliers page, delete a supplier when nothing is linked to it; otherwise say what is linked and offer to archive it",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "spfav.t1",
+   "detail": "Lutan 2027-01-01: \"It would usually be entered in error and just want it out of the system\". It is really gone, not hidden. Ask before deleting. The button needs the Suppliers card, as archiving does."
+  }
+ ],
+ "tslow": [
+  {
+   "id": "t1",
+   "text": "Time the residents list and a resident's page on the test site again; if still slow, find whether the time goes in the test database, the site or the connection, and record the cause",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ]
 }

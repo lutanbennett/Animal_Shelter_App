@@ -7,6 +7,7 @@ import { shelterMailLogoUrl, shelterNamesOf } from "@/lib/shelter-settings";
 import { DEFAULT_SHELTER_NAMES } from "@/lib/shelter-names-default";
 import { shelterSenderName } from "@/lib/mail-sender";
 import { renderMail, MAIL_LOGO_PATH } from "@/lib/mail-layout";
+import { recordMailQuota } from "@/lib/mail-quota";
 import { sendMail } from "@/lib/resend-mail";
 import { appUrl, publicUrl } from "@/lib/site-hosts";
 import { todayIso } from "@/lib/format";
@@ -113,6 +114,7 @@ async function deliver(to: string, mail: ReturnType<typeof buildEmail>, senderNa
   const key = process.env.RESEND_API_KEY;
   if (env?.STATUS_ALERT_FROM && key) {
     const out = await sendMail(key, { from: { email: env.STATUS_ALERT_FROM, name: shelterSenderName(senderName) }, to, subject: mail.subject, text: mail.text, html: mail.html });
+    await recordMailQuota(out.dailyUsed);
     return out.ok ? { ok: true } : { ok: false, reason: "send_failed", note: out.reason };
   }
   if (!env && getAppEnv() === "dev") {

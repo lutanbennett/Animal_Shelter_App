@@ -52,3 +52,19 @@ test("the sweep and the writers alternate on consecutive ticks, whatever the int
   // A shape it cannot read falls back to fifteen minutes.
   assert.notEqual(sweepGoesFirst(t0, "0 * * * *"), sweepGoesFirst(t0 + quarter, "0 * * * *"));
 });
+
+test("inside a run a call past the ceiling is refused; outside it, exempt and after stop it is not (#stkjb)", async () => {
+  const before = globalThis.fetch;
+  globalThis.fetch = async () => new Response("ok");
+  const meter = meterSubrequests();
+  const wrapped = globalThis.fetch;
+  await meter.run(async () => {
+    for (let i = 0; i < SUBREQUEST_LIMIT - SUBREQUEST_RESERVE; i++) await fetch("https://a.invalid/");
+    await assert.rejects(() => fetch("https://a.invalid/"), /subrequest budget spent/);
+    await meter.exempt(() => fetch("https://a.invalid/"));
+  });
+  await fetch("https://a.invalid/"); // a web request in the same isolate
+  meter.stop();
+  await wrapped("https://a.invalid/"); // a reference a library kept
+  globalThis.fetch = before;
+});

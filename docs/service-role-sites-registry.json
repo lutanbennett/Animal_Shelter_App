@@ -107,6 +107,11 @@
       "reason": "Deletes the one row for a Drive file id (globally unique, the primary key) that DriveClient has just trashed or deleted; also runs from cron sweeps with no shelter in context. Reads nothing."
     },
     {
+      "id": "src/lib/storage/file-sizes.ts#forgetFileSizes",
+      "classification": "cross-shelter",
+      "reason": "forgetFileSize for the files inside a folder DriveClient.trashFolder has just binned: deletes by globally unique Drive file id only, ids read from Drive under that folder. Reads nothing."
+    },
+    {
       "id": "src/lib/shelter-export-store.ts#linkFiles",
       "classification": "cross-shelter",
       "reason": "The visitor has no login or shelter: the database function answers only the one export request whose token hash matches, so the shelter is the request row's, never the address."
@@ -595,6 +600,16 @@
       "id": "src/lib/holding/daily-notice.ts#runHoldingDailyNotice",
       "classification": "cross-shelter",
       "reason": "Daily cron that mails each disconnected shelter's own admins its waiting count and days left, run by the bearer-keyed route; every read is per drive_holding row and mails go only to that shelter's admins."
+    },
+    {
+      "id": "src/lib/mail-quota.ts#recordMailQuota",
+      "classification": "cross-shelter",
+      "reason": "The day's email count (#omail t2) is one figure for the whole installation: scheduled_writer_runs has no shelter. Writes a number only, after a send the caller made."
+    },
+    {
+      "id": "src/lib/mail-quota.ts#readMailQuota",
+      "classification": "cross-shelter",
+      "reason": "Reads that one installation-wide row (a number and a time) for the System status email tile; no shelter data."
     },
     {
       "id": "src/lib/merch/supplier-email.ts#runSupplierEmails",
