@@ -3648,8 +3648,7 @@
   {
    "id": "t9",
    "text": "Translations: read only the rows each section shows (40), not every translation (about 1 MB today), with a way to see the rest. Found by #3032 (docs/decisions/2027-01-01-slow-pages-cause.md); filed with Lutan's yes 2027-01-01",
-   "state": "buildable",
-   "since": "2027-01-01"
+   "done": "2027-01-01"
   }
  ],
  "omail": [
