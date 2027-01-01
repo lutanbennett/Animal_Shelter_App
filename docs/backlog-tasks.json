@@ -4045,11 +4045,20 @@
  ],
  "otrch": [
   {
+   "id": "t2",
+   "text": "Ask Lutan: should outreach animals be in or out of the routine reminders for blood tests and vaccinations?",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2027-01-01",
+   "detail": "OPTIONS: A, out of both (recommended: their owners are responsible, and the lists stay about animals in our care). B, in both, as now. C, out unless someone turns reminders on for that animal. Show him how many outreach animals there are on the day he is asked; there was one on 2027-01-01."
+  },
+  {
    "id": "t1",
-   "text": "Leave animals with the Outreach status out of the yearly blood test reminders, everywhere they are listed or counted. Done when Mhee (Nong Hoi) is no longer listed as due and a shelter dog in the same position still is",
+   "text": "Make the reminders match his answer, everywhere they are listed or counted",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "One place decides it: the view blood_test_next_due. Check every reader of it, and the shelter figures, so a count and its list agree. Look at whether the vaccination reminders do the same thing, and tell Lutan rather than changing them: he has only been asked about blood tests."
+   "blockedBy": "otrch.t2",
+   "detail": "Two views decide it: blood_test_next_due and vaccination_due. Check every reader, including the health schedule, the record filters and the shelter figures, so a count and its list agree. If the answer is B, nothing is built: tick this and close the item."
   }
  ]
 }
