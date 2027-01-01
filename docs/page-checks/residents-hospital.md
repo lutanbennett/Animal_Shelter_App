@@ -48,5 +48,13 @@ The three timing columns before "usable" are medians.
 ## Sizing and speed suggestions
 1. Make Cancel and the calendar button 44 px on touch screens (both forms; Cancel is shared with other forms).
 
-## What Lutan said about the UI
-Not yet asked.
+## What Lutan said about the UI (2027-01-01)
+Shown to him on: phone / iPad / PC (made-up animals). Asked first what he would change.
+
+| Point | Raised by | His answer | Added to #pgfx3 as |
+|---|---|---|---|
+| Anything to change on the two screens | Claude asked | "They look ok" | none |
+| Date starts filled in with today on both forms (a clinic-visit send keeps the visit's date) | Claude | "Yes, fill today" | t8 |
+| Cancel and the calendar button as tall as Save on phones and iPads | Claude | "Yes, make taller" | Cancel: pages added to t6; calendar button: pages added to t7 |
+
+He said "Yes, file them" to the full list on 2027-01-01.
