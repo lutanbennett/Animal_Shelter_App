@@ -1510,6 +1510,11 @@
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; the table is service role only, so no login reads or writes it. No card could apply."
       },
       {
+        "migration": "0683_drive_change_tokens.sql",
+        "item": "policy public.drive_change_tokens.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; the table is service role only, so no login reads or writes it. No card could apply."
+      },
+      {
         "migration": "0641_shelter_paid_until.sql",
         "item": "policy public.shelter_paid_until.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; no login holds a policy on this table, so a shelter login reads nothing. docs/decisions/2026-12-26-paid-until-schema.md"

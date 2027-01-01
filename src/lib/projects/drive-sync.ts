@@ -151,7 +151,7 @@ export async function syncProjectFolderMove(
 export async function deleteProjectDriveFolder(t: Dictionary, driveFolderId: string | null): Promise<string | null> {
   if (!driveFolderId) return null;
   try {
-    await getDriveClient().trashFile(driveFolderId);
+    await getDriveClient().trashFolder(driveFolderId);
     return null;
   } catch (error) {
     if (error instanceof DriveApiError && error.status === 404) return null;

@@ -693,6 +693,7 @@ export const filesFns: Record<string, (...a: never[]) => string> = {
   "recordArchive.archivedHeading": (n: number) => `ເອົາອອກແລ້ວ (${n})`,
   "recordArchive.reason": (reason: string) => `ເຫດຜົນ: ${reason}`,
   "driveLinks.checked": (date: string, asked: number) => `ກວດຫຼ້າສຸດ ${date}. ລິ້ງທີ່ກວດ: ${asked}.`,
+  "driveLinks.changesChecked": (date: string) => `ໄຟລ໌ທີ່ຖືກລຶບໃນ Google Drive ຈະຖືກກວດພົບທຸກຄືນ. ອ່ານຫຼ້າສຸດ ${date}.`,
   "driveLinks.unasked": (n: number) => `ກວດບໍ່ໄດ້: ${n}. ບໍ່ຮູ້ວ່າອັນເຫຼົ່ານີ້ຫາຍ, ຫຼື ຍັງຢູ່.`,
   "driveLinks.appHeading": (n: number) => `ໄຟລ໌ທີ່ຫາຍເຊິ່ງແອັບເປີດ (${n})`,
   "driveLinks.ledgerHeading": (n: number) => `ລາຍການບ່ອນເກັບເກົ່າ (${n})`,

@@ -363,7 +363,7 @@ export async function deleteMaintenanceJob(jobId: string, requestId: string | nu
       const drive = getDriveClient();
       if (job.drive_folder_id) {
         // Trashing the folder takes everything under it in one call.
-        await drive.trashFile(job.drive_folder_id);
+        await drive.trashFolder(job.drive_folder_id);
       } else {
         for (const file of files ?? []) await drive.trashFile(file.drive_file_id);
       }

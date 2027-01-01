@@ -209,6 +209,7 @@ export const NOT_COPIED = {
   uat_refresh_runs: { why: "this refresh's own record" },
   drive_link_checks: { why: "UAT's own check results; kept and re-pointed (0556 carries the dead ids with it)", repoint: ["shelter_id"] },
   drive_link_progress: { why: "UAT's own half-finished check; kept and re-pointed", repoint: ["shelter_id"] },
+  drive_change_tokens: { why: "UAT's own place in its own Drive change list; kept and re-pointed", repoint: ["shelter_id"] },
   drive_dead_links: { why: "that check's dead ids, replaced by each run" },
   drive_removed_links: { why: "what UAT removed from its own records; kept and re-pointed", repoint: ["shelter_id"] },
   drive_mirror_gone: { why: "the Pi's list of files gone from production's Drive; UAT has no Pi mirror", repoint: ["shelter_id"] },

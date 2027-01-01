@@ -7588,6 +7588,7 @@ const th: Dictionary = {
     intro: "ไฟล์ที่ระบบอ้างถึง แต่การตรวจสอบประจำคืนหาไม่พบใน Google Drive",
     notChecked: "ยังไม่เคยตรวจสอบ",
     checked: (date: string, asked: number) => `ตรวจล่าสุด ${date} จำนวนลิงก์ที่ตรวจ: ${asked}`,
+    changesChecked: (date: string) => `ทุกคืนระบบจะตรวจไฟล์ที่ถูกลบใน Google Drive อ่านล่าสุด ${date}`,
     unasked: (n: number) => `ตรวจไม่ได้: ${n} รายการ ยังไม่ทราบว่าหายหรือยังอยู่`,
     appHeading: (n: number) => `ไฟล์ที่หายซึ่งระบบเปิดใช้ (${n})`,
     appHint: "รูป บิล หรือประวัติอ้างถึงไฟล์ที่หายไป ให้ดูในถังขยะของ Drive และตรวจสอบว่าใครลบ",

@@ -2425,16 +2425,16 @@
   {
    "id": "t6",
    "text": "Dead links: each night ask Google only what was deleted since last time, mark any link we hold to those files, and take them off the storage ledger. Try it on test first with a deleted file, a file in the bin and a deleted folder. Needs a small migration",
-   "state": "buildable",
    "since": "2026-12-31",
-   "detail": "Drive API changes.getStartPageToken, then changes.list with the saved token and includeRemoved, up to 1,000 a page; store newStartPageToken per shelter. Read 2026-12-31: Google documents that the token does not expire. NOT documented: how the bin shows, and whether files inside a deleted folder are listed. Today's check asks one request per hundred ids and runs last in worker/index.mjs, so it did 400 of 2,040 between 14:30 on 30 December and 04:00 on 31 December."
+   "detail": "Drive API changes.getStartPageToken, then changes.list with the saved token and includeRemoved, up to 1,000 a page; store newStartPageToken per shelter. Read 2026-12-31: Google documents that the token does not expire. NOT documented: how the bin shows, and whether files inside a deleted folder are listed. Today's check asks one request per hundred ids and runs last in worker/index.mjs, so it did 400 of 2,040 between 14:30 on 30 December and 04:00 on 31 December. || BUILT 2027-01-01 (claude/stkjb-links, migration 0683). It REPLACES the nightly per-hundred check, which now runs once per shelter as a first pass. Google's change list names every file inside a binned folder (trashed) and inside a folder deleted for good (removed). Proven on test with a deleted file, a binned file and both kinds of folder; a restored file came off the list. Reaches production at the next release. docs/decisions/2027-01-01-drive-change-list-replaces-nightly-link-check.md",
+   "done": "2027-01-01"
   },
   {
    "id": "t7",
    "text": "Once a month, run the full storage count and the full link check on the Pi, where the 50-request limit does not apply, started by one request from the timer. Run both once at the start. If the Pi is down, try again the next night. Done when the first full link check shows its result on production",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi."
+   "detail": "The limit is Cloudflare's free plan, per run. The routes exist already (/api/storage/recount, /api/drive-links/check); with no meter subrequestsLeft() is Infinity, so on the Pi they are not cut short. The link check does at most 10 batches (1,000 ids) a call, so it needs repeating until done. Today the cron runs both inside the Worker (openNext.fetch), not on the Pi. || SINCE t6 (2027-01-01): the nightly route reads Drive's change list. For the monthly full link check, set drive_change_tokens.baseline_done to false; the route then asks about every id again."
   },
   {
    "id": "t8",
@@ -2470,13 +2470,14 @@
    "text": "Take files deleted in the app off the Pi's copy 60 days after they were deleted. Files deleted directly in Google Drive stay on the Pi for good. Show the list, count and size on System status first, and delete only once Lutan has seen a list and switched deleting on",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it."
+   "detail": "LUTAN 2026-12-31: \"it is a good backup for items deleted by accident on the google drive so I'd want to have it set to 60 days (deleted from app only)\". This changes his 27 December decision on #pigrw (nothing ever comes off the Pi). NEEDS A RECORD THAT DOES NOT EXIST: trashFile() and deleteFile() in src/lib/google/drive.ts keep no note that the app did it, so save the file id, shelter and date there (a small migration; put it in the same schema PR as t6). A folder removed by the app (maintenance, projects) must record the files inside. A file deleted before that record starts is kept. NEVER remove a file the app still points to, nor one whose saved path a current file now holds: state.json has old entries sharing a path with live files. READ ON THE PI 2026-12-31: 4.0 GB of 1.8 TB used, about 1.6 GB of it no longer in Drive or older copies of moved files. drive-mirror.mjs says today that it never deletes; its comment, docs/pi-hosting.md and the manual change with it. || NOT in t6's migration (0683): the record of files the app deletes still needs one."
   },
   {
    "id": "t11",
    "text": "Trashing a whole folder in the app (maintenance, projects) should take the files inside it off the storage ledger, not only the folder; the nightly recount clears them today. Found by #3010; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "since": "2026-12-31",
+   "detail": "BUILT 2027-01-01 (claude/stkjb-links): DriveClient.trashFolder lists the folder's contents and forgets their ledger rows; run against the test Drive, two rows before and none after. Reaches production at the next release.",
+   "done": "2027-01-01"
   }
  ],
  "pgchk": [
