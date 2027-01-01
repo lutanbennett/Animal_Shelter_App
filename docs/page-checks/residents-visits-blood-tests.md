@@ -60,3 +60,4 @@ Conversation in progress (2027-01-01). Not yet filed on the backlog.
 | Clinic visits: one **Attach document** button on each visit row, which knows the animal and visit; you say what the file is now, and it reads the file once the AI machine runs | Lutan | agreed | not yet filed |
 | Clinic visits: a drop-down **Actions** list on each row in place of the icon buttons; picking one opens its form as a pop-up | Lutan | agreed | not yet filed |
 | The list also offers adding a blood test, procedure and so on with no attachment, as a placeholder | Lutan | "we can have" them | not yet filed |
+| Blood tests: everything closed to start. "Results over time" behind an accordion; each test one line (date, name, how many values are out of range in red, paperclip if there is a file), opening to its values, files and Attach files | Lutan asked; the line contents proposed by Claude | "Yes, everything closed to start" | not yet filed |
