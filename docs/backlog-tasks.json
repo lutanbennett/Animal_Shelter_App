@@ -4117,18 +4117,18 @@
  "ovweb": [
   {
    "id": "t1",
-   "text": "Show Lutan a sample of the overview as it would look on the website, for him to say what goes public",
+   "text": "Show Lutan a sample of the overview page inside the app, and settle where it sits and which card opens it",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "Start from the picture in .local/system-overview-infographic/ in the main checkout (the README says how it was made). Recommended for the public: animals in care, zones, vet appointments and blood tests, feeding plans, projects and rescues. Recommended to leave out: the list of gaps, clinic names, and anything about bills or money."
+   "detail": "Start from the picture in .local/system-overview-infographic/ in the main checkout (the README says how it was made). Recommended: a page of its own beside the Management dashboard, opened by a new card of its own, so the Director can have it without anything else. The other choice is a second tab on the dashboard, opened by the dashboard's card. Keep the list of gaps: inside the app it is the most useful part."
   },
   {
    "id": "t2",
-   "text": "Build it with live numbers, each with an on and off switch like the home page's figures, in every language the site offers",
+   "text": "Build the page with live numbers, in every language, for phone and PC",
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "ovweb.t1",
-   "detail": "Extend what is there rather than start again: public_shelter_stats and impact_baselines feed the band today (src/lib/site/impact.ts). Counts only, never a name or a record. Each shelter sees its own numbers. Any animal photos must be approved and public."
+   "detail": "Each number links to its list only when the person's cards open that list, as the dashboard already does (linkIfOpens). Count in the database, not by loading rows. Each shelter sees only its own numbers."
   }
  ]
 }
