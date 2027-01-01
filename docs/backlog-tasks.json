@@ -3672,23 +3672,24 @@
   {
    "id": "t1",
    "text": "Read all 74 attached files and compare the animal's name, species, sex, age, clinic and date on the report with the record it is attached to. Start from the 53 or so CBC reports already read. Give Lutan a list in three groups: right, wrong and can't tell. Change nothing",
-   "state": "buildable",
    "since": "2026-12-31",
-   "detail": "node scripts/backfill-cbc-values.mjs export --env production is read only and copies the CBC reports to .local/cbc-backfill/production/ in the main checkout; it covers CBC tests that have no values, so the other types need the same."
+   "detail": "node scripts/backfill-cbc-values.mjs export --env production is read only and copies the CBC reports to .local/cbc-backfill/production/ in the main checkout; it covers CBC tests that have no values, so the other types need the same.",
+   "done": "2027-01-01"
   },
   {
    "id": "t2",
    "text": "With Lutan's yes, correct each wrong one: move the file or the test to the right animal, along with any values, visit and bill line linked to it. The wrong ones met while filling in the CBC results were corrected on 31 December: check those again too",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "btchk.t1",
-   "detail": "Receipts of the 31 December moves are in .local/ of the main checkout (production-blood-test-moves-… and …-merge-…). Not established: whether the test whose report is dated a year earlier (fa7d7568) was put right; it is still dated 2026-05-05 and has no values."
+   "detail": "Receipts of the 31 December moves are in .local/ of the main checkout (production-blood-test-moves-… and …-merge-…). Not established: whether the test whose report is dated a year earlier (fa7d7568) was put right; it is still dated 2026-05-05 and has no values. t1 DONE 2027-01-01: 4 wrong, 21 can't tell, 7 with a differing detail (docs/decisions/2027-01-01-blood-file-check-result.md; named list in .local/btchk/ of the main checkout)."
   },
   {
    "id": "t3",
-   "text": "For the 5 tests with no file, look for the report in Google Drive and in the original emails, and attach it if it is found",
-   "state": "buildable",
-   "since": "2026-12-31"
+   "text": "Decide what to do about the 3 tests with no report: ask the clinics for it, or leave them without a file (recommended for the two 2024 bill entries)",
+   "state": "decision",
+   "since": "2027-01-01",
+   "by": "lutan",
+   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills."
   },
   {
    "id": "t4",
@@ -3696,6 +3697,12 @@
    "since": "2026-12-31",
    "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types.",
    "done": "2026-12-31"
+  },
+  {
+   "id": "t5",
+   "text": "Waiting on the Director: is Mhee (Yai) the same dog as her community dog Mhee? Then put the October 2025 blood test in the right place",
+   "done": "2027-01-01",
+   "detail": "ANSWERED 2027-01-01: two different dogs. Lutan: \"we should create a community outreach dog and add the records to that (non resident)\". DONE the same day on production: a Nong Hoi location under Offsite, an outreach dog Mhee (Nong Hoi) with the blood test, its appointment and both receipts, and one entry for the clinic."
   }
  ],
  "phtst": [
@@ -3841,17 +3848,15 @@
   {
    "id": "t2",
    "text": "Look for each missing invoice in what we already hold: the vet charge lists and receipts in Teresa's LINE folder, and the bank slips that match no bill",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap. STATE 2027-01-01: Mae Wang, Novel and Siri are done and Family Pet is checked (no invoices held). Left: Chiang Mai Center, Footprints, Chiang Mai-Lamphun and the September 2025 tests taken at the shelter."
+   "done": "2027-01-01",
+   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap. FINISHED 2027-01-01 for every clinic and for the September 2025 tests."
   },
   {
    "id": "t3",
    "text": "Go through what was found with Lutan, load the bills he agrees and attach each to its appointments",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "nobil.t2",
-   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask."
+   "detail": "Production writes need his yes, one batch at a time. A charge list is not proof of payment: match it to a slip or ask. Start with the September 2025 tests: one slip that matched no bill looks like their laboratory payment (docs/decisions/2027-01-01-missing-invoices-search.md); confirm with him, and check on production that no bill has been made for it."
   },
   {
    "id": "t4",
