@@ -1,4 +1,12 @@
 {
+ "vcard": [
+  {
+   "id": "t1",
+   "text": "On the Clinic Visits page, agree how each visit card lays out its text (title, place, date, status, cost, calendar line, and the line saying what was recorded) on a phone, iPad and PC, then change it",
+   "state": "parked",
+   "since": "2027-01-01"
+  }
+ ],
  "intpl": [
   {
    "id": "t1",
