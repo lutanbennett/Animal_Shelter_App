@@ -53,4 +53,10 @@ Times in milliseconds; first byte, server done and first paint are medians too. 
 To be put to Lutan with the UI points.
 
 ## What Lutan said about the UI
-Waiting: not yet asked.
+Conversation in progress (2027-01-01). Not yet filed on the backlog.
+
+| Point | Raised by | His answer | Added to #pgfx2 as |
+|---|---|---|---|
+| Clinic visits: one **Attach document** button on each visit row, which knows the animal and visit; you say what the file is now, and it reads the file once the AI machine runs | Lutan | agreed | not yet filed |
+| Clinic visits: a drop-down **Actions** list on each row in place of the icon buttons; picking one opens its form as a pop-up | Lutan | agreed | not yet filed |
+| The list also offers adding a blood test, procedure and so on with no attachment, as a placeholder | Lutan | "we can have" them | not yet filed |
