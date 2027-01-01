@@ -60,7 +60,7 @@ export function SupplierPicker({
   const missing = !!selected && !suppliers.some((x) => x.id === selected);
 
   function load() {
-    loadSupplierPickerData().then(setData, () => setData({ ok: false, error: t.common.somethingWentWrong }));
+    loadSupplierPickerData().then(setData, () => setData({ ok: false, error: t.common.somethingWentWrong("suppliers.picker") }));
   }
   useEffect(() => {
     if (missing) loadSupplierPickerData().then(setData, () => undefined);
@@ -170,7 +170,7 @@ export function SupplierPicker({
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />
       </button>
       {open && (
-        <div id={panelId} role="group" aria-label={label} className="flex max-h-96 w-full min-w-0 flex-col gap-2 overflow-y-auto rounded border border-border bg-background p-2 sm:min-w-72">
+        <div id={panelId} role="group" aria-label={label} className="flex max-h-96 w-full min-w-0 flex-col gap-2 overflow-y-auto rounded border border-border bg-background p-2 sm:relative sm:z-10 sm:min-w-72">
           {data === null && <p role="status" className="text-sm text-muted">{s.loading}</p>}
           {data && !data.ok && <p role="alert" className="text-sm text-danger">{data.error}</p>}
           {data && showAll && (
