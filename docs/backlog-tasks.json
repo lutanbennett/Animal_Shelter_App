@@ -4042,5 +4042,14 @@
    "blockedBy": "ntmch.t3",
    "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he also agreed for #rcsim. Measure it from the accepted and rejected suggestions in t3."
   }
+ ],
+ "otrch": [
+  {
+   "id": "t1",
+   "text": "Leave animals with the Outreach status out of the yearly blood test reminders, everywhere they are listed or counted. Done when Mhee (Nong Hoi) is no longer listed as due and a shelter dog in the same position still is",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "One place decides it: the view blood_test_next_due. Check every reader of it, and the shelter figures, so a count and its list agree. Look at whether the vaccination reminders do the same thing, and tell Lutan rather than changing them: he has only been asked about blood tests."
+  }
  ]
 }

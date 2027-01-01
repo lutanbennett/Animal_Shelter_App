@@ -413,5 +413,6 @@
   "pgfx2": "Build second round page changes",
   "redus": "Red only for errors and removing",
   "nobil": "Find missing clinic invoices",
-  "ntmch": "Nightly matching of waiting documents"
+  "ntmch": "Nightly matching of waiting documents",
+  "otrch": "No blood reminders for outreach animals"
 }
