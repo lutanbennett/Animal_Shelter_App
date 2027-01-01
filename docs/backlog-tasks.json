@@ -3834,8 +3834,7 @@
   {
    "id": "t1",
    "text": "Once the LINE blood reports are all loaded, list every completed appointment and blood test with no bill, by clinic and month, with the animal and what was done",
-   "state": "buildable",
-   "since": "2026-12-31",
+   "done": "2027-01-01",
    "detail": "Production read only. A bill is on an appointment through bill_lines.clinic_visit_id. Some clinics bill for a whole day or month at once, so look for one bill covering several appointments before calling any of them missing. An appointment made from a blood report may be the same visit as another one a day or two either side."
   },
   {
@@ -3843,8 +3842,7 @@
    "text": "Look for each missing invoice in what we already hold: the vet charge lists and receipts in Teresa's LINE folder, and the bank slips that match no bill",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "nobil.t1",
-   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap."
+   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap. STATE 2027-01-01: Mae Wang, Novel and Siri are done and Family Pet is checked (no invoices held). Left: Chiang Mai Center, Footprints, Chiang Mai-Lamphun and the September 2025 tests taken at the shelter."
   },
   {
    "id": "t3",
@@ -3860,7 +3858,7 @@
    "state": "person",
    "since": "2026-12-31",
    "blockedBy": "nobil.t3",
-   "detail": "Lutan or the Director asks. Novel has already been sending copies."
+   "detail": "Lutan or the Director asks. Novel has already been sending copies. 2027-01-01: messages to Family Pet and Novel are written and given to Lutan to send."
   }
  ],
  "pgfx2": [
@@ -3996,6 +3994,47 @@
    "text": "Withdraw a death page: make Cancel the same button as on Record a death (375-th-undo.png in .local/page-checks/residents-deceased/)",
    "state": "buildable",
    "since": "2027-01-01"
+  }
+ ],
+ "ntmch": [
+  {
+   "id": "t1",
+   "text": "List what counts as waiting: bank slips with no bill, bills with no animal or appointment, appointments and blood tests with no bill, and documents nobody could place. Give the last kind a place to wait in the app, with what is known and what is missing",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "Today the unplaced slips and charge lists sit in private files on the development PC, where no job in the app can see them. Awaiting a document (records_awaiting_document, 0577) covers records with no document only. Rows follow each login's cards."
+  },
+  {
+   "id": "t2",
+   "text": "Each night, compare what is waiting with what was added or changed since the last run, using plain rules: animal, date, clinic, amount, hospital number and payment reference. Save suggestions only; change no record",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "ntmch.t1",
+   "detail": "No AI needed. Rules that worked by hand on 31 December and 1 January: one payment can cover a whole day, month or several visits; count x price + visit fee = the payment; a lab report's date can be a day after the visit; the clinic's own animal number settles two animals with like names (Mom and Coffee at Novel). Run it on the existing schedule in the Worker. Test it by replaying those matches. A deceased animal's record is read-only, so a suggestion for one must say so."
+  },
+  {
+   "id": "t3",
+   "text": "Show the suggestions in one list with both sides next to each other and the reason for the match. A person accepts or rejects; a rejected match is not offered again",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "ntmch.t2",
+   "detail": "Accepting uses the same save as the ordinary screens, and the button shows only for a login whose cards allow that change. Consider the review hub before adding a new page."
+  },
+  {
+   "id": "t4",
+   "text": "Have the AI read the waiting pictures again each night and offer the missing details: animal, date, clinic, amount and items. A person confirms before anything is saved",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "z04wr.t11",
+   "detail": "Needs a model that can read pictures, on the AI machine. Never overwrite a value a person typed. Record that a value was read and not typed. Spelling of names differs between clinics, so offer likely animals and never pick one silently."
+  },
+  {
+   "id": "t5",
+   "text": "Let it join a kind of match by itself only once that kind is more than 90% right on real use",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "ntmch.t3",
+   "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he also agreed for #rcsim. Measure it from the accepted and rejected suggestions in t3."
   }
  ]
 }
