@@ -1,5 +1,7 @@
 "use server";
 
+// write-requests: read-only -- the supplier picker's grouping (#spfav): three selects on suppliers, supplier_kinds and bill_kinds and nothing else, so a replay changes nothing
+
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
