@@ -3696,6 +3696,13 @@
    "since": "2026-12-31",
    "detail": "scripts/upload-blood-work.mjs already reads each resident's species and sex when matching; check what it does with them before building. In the app nothing reads the report until the AI machine is in place, so there the warning can only use what a person types.",
    "done": "2026-12-31"
+  },
+  {
+   "id": "t5",
+   "text": "Waiting on the Director: is Mhee (Yai) the same dog as her community dog Mhee? Then put the October 2025 blood test in the right place",
+   "state": "director",
+   "since": "2027-01-01",
+   "detail": "Lutan asked the Director on 2027-01-01. WHY: the blood test was loaded on Mhee (Yai) as a guess, but the receipt from the day before, at the same clinic, is marked as the community dog's, and the report gives the Director as the owner. IF THE SAME DOG: join that receipt (already in the system) to the appointment. IF NOT: take the blood test and the appointment off Mhee (Yai), and move the report to the reviewed folder in Drive. EITHER WAY: that clinic is in the supplier list twice, as Chiang Mai-Lamphun Veterinary Clinic (added by mistake on 2026-12-31) and Chiang Mai-Lamphun Pet Clinic; keep one. Show Lutan before saving."
   }
  ],
  "phtst": [
@@ -3843,7 +3850,7 @@
    "text": "Look for each missing invoice in what we already hold: the vet charge lists and receipts in Teresa's LINE folder, and the bank slips that match no bill",
    "state": "buildable",
    "since": "2026-12-31",
-   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap. STATE 2027-01-01: Mae Wang, Novel and Siri are done and Family Pet is checked (no invoices held). Left: Chiang Mai Center, Footprints, Chiang Mai-Lamphun and the September 2025 tests taken at the shelter."
+   "detail": "The LINE folder has two versions of the January to March 2026 charge list (the later one runs to 30 March) and four Mae Wang receipts from May 2026, not yet compared with the system. Pictures and figures stay in .local/, never in the repo. The slip lists belong to slgap. STATE 2027-01-01: Mae Wang, Novel and Siri are done and Family Pet is checked (no invoices held). Chiang Mai Center and Footprints are done too; Chiang Mai-Lamphun waits on #btchk t5. Left: the September 2025 tests taken at the shelter."
   },
   {
    "id": "t3",
