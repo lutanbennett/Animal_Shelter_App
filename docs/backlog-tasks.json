@@ -3919,6 +3919,49 @@
    "text": "Thai view: translate the (Thai) and (Lao) in second-language field labels (real-768-th-edit.png in .local/page-checks/residents-diet-edit/)",
    "state": "buildable",
    "since": "2027-01-01"
+  },
+  {
+   "id": "t10",
+   "text": "Resident clinic visits: one Records button with a count on each visit, and a line saying what is there (such as Blood test x2, Prescription). It opens a pop-up of everything recorded at that visit: blood tests, prescriptions, procedures, weight, doctor's report and bills, with their values and files (375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_clinic_visits.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t11",
+   "text": "Resident clinic visits: replace the row of icon buttons with a drop-down Actions list (edit visit, add or edit weight, send to hospital, add a blood test, prescription or procedure without a document, archive). Each opens its form as a pop-up, and only what the login's cards allow is listed (375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_clinic_visits.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t12",
+   "text": "Resident clinic visits: one Attach document button on each visit, which already knows the animal and visit; the person says what the file is. Reading the file automatically waits for the AI machine (#updct) (375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_clinic_visits.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "pgfx2.t13"
+  },
+  {
+   "id": "t13",
+   "text": "Database change, its own migration: let an attached document be a prescription or a procedure, for the Attach document button on a clinic visit (375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_clinic_visits.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t14",
+   "text": "Resident blood tests: everything closed to start. Results over time is closed; each test is one line (date, name, number of values out of range in red, paperclip if there is a file) that opens to its values, files and Attach files. Pressing a test's name elsewhere opens that test (375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_blood_tests.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t15",
+   "text": "Resident blood tests, phone: when Results over time is open, narrow the first column so two test dates show (375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_blood_tests.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t16",
+   "text": "Resident blood tests, speed: load each test's values and files only when it is opened (a long history took about 9 seconds to settle on a phone) (375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_blood_tests.png in .local/page-checks/bloodvisits/)",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ]
 }
