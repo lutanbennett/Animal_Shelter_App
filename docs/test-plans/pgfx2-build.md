@@ -205,6 +205,8 @@ section 8's.
 | 1 | The new visit buttons and pop-ups read well on a real phone and iPad | Clinic Visits |
 | 2 | Send to hospital, procedure, prescription and blood test forms save from their pop-up (opened, not saved) | Clinic Visits |
 | 3 | A login with only some cards sees only its own controls on the resident edit page | resident edit |
+| 4 | Withdraw a death page (dev had no deceased resident to open) | resident, deceased, undo |
+| 5 | A resident listed only by a running fundraiser shows the website box on Edit | resident edit |
 
 ## Sign-off
 
@@ -231,7 +233,7 @@ illegible one is a red people learn to ignore.
 
 - [ ] The manual list above is empty, or every item in it was checked by a person. **If the list — pending: the list above
 
-Manual verification by: pending: the three rows under Left for manual verification
+Manual verification by: pending: the five rows under Left for manual verification
 
 ### Result
 
