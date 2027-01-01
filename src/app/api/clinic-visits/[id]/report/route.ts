@@ -18,7 +18,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Adds one page of the doctor's written report to a clinic visit (0220: an attachment with purpose
- * 'report'). Filed in the resident's own Drive folder under Photos/Medical, which no public view reads.
+ * 'report'), or a prescription or procedure document (`?kind=`, 0681). Filed in the resident's own Drive folder under Photos/Medical, which no public view reads.
  * The database decides whether the row may exist (record_attachment, then the attachments policies);
  * a refused row removes the Drive file again.
  */
@@ -30,6 +30,12 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
 
   const { t } = await getT();
   if (!can(await loadPermissions(), "medical.visits", "edit")) {
+    return NextResponse.json({ error: t.photos.errors.notAuthorized }, { status: 403 });
+  }
+  const asked = new URL(request.url).searchParams.get("kind") ?? "report";
+  if (asked !== "report" && asked !== "prescription" && asked !== "procedure") return NextResponse.json({ error: "Not found." }, { status: 404 });
+  // The same cards record_attachment() asks (0681).
+  if ((asked === "prescription" && !can(await loadPermissions(), "medical.prescriptions", "edit")) || (asked === "procedure" && !can(await loadPermissions(), "medical.procedures", "edit"))) {
     return NextResponse.json({ error: t.photos.errors.notAuthorized }, { status: 403 });
   }
   const read = await readBillFile(request);
@@ -69,7 +75,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
   const reportDate = askedDate && ISO_DATE.test(askedDate) ? askedDate : visitDate(visit);
   const note = (url.searchParams.get("note") ?? "").trim().slice(0, 500);
 
-  const fileName = uploadFileName({ type: "Doctor report", originalName: file.name, date: reportDate });
+  const fileName = uploadFileName({ type: asked === "report" ? "Doctor report" : asked === "prescription" ? "Prescription" : "Procedure", originalName: file.name, date: reportDate });
 
   const drive = getDriveClient();
   let folders: Awaited<ReturnType<typeof ensureResidentPhotosFolder>>;
@@ -77,7 +83,8 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     folders = await ensureResidentPhotosFolder(drive, resident, "Medical", reportDate);
   } catch (err) {
     // The shelter's Drive is DISCONNECTED (not never connected): keep the page and let the drain complete the report (#emhld t7).
-    if (!holdableUpload(err)) throw err;
+    // A held page can only be completed as a doctor's report, so the other kinds say so and ask for another go.
+    if (!holdableUpload(err) || asked !== "report") throw err;
     const held = await holdRecordUpload(file, mimeType, { type: "clinic_visit", id, date: reportDate, note: note || null });
     if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
     return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
@@ -95,7 +102,7 @@ async function handlePost(request: Request, { params }: { params: Promise<{ id: 
     p_file_name: fileName,
     p_sub_folder: "Medical",
     p_date_taken: reportDate,
-    p_purpose: "report",
+    p_purpose: asked,
   });
   const row = (data as { attachment: { id: string } }[] | null)?.[0];
   if (error || !row) {

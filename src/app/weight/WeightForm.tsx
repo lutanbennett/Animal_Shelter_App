@@ -1,5 +1,6 @@
 "use client";
 
+import { ReturnToField } from "@/components/MoveAfterSave";
 import { ActionButton } from "@/components/ActionButton";
 import { ActionLink } from "@/components/ActionLink";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -92,6 +93,7 @@ export function WeightForm({
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-2xl flex-col gap-6">
+      <ReturnToField />
       <input type="hidden" name="residentId" value={residentId} />
       {initial && <input type="hidden" name="weightId" value={initial.id} />}
       {!editing && sameDay && (

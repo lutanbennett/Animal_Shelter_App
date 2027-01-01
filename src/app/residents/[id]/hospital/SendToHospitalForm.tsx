@@ -1,5 +1,6 @@
 "use client";
 
+import { ReturnToField } from "@/components/MoveAfterSave";
 import { TagNoteField } from "@/components/TagNoteField";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { placeLine } from "@/components/ZoneName";
@@ -43,6 +44,7 @@ export function SendToHospitalForm({
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-2xl flex-col gap-6">
+      <ReturnToField />
       <div className="rounded-lg border border-border bg-surface p-4">
         <h2 className="mb-1 text-sm font-medium text-muted">
           {t.residents.move.currentLocation}

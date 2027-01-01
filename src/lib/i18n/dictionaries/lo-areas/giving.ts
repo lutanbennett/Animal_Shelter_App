@@ -487,6 +487,7 @@ const giving: Record<string, string> = {
 };
 
 export const givingFns: Record<string, (...a: never[]) => string> = {
+  "appealsAdmin.website.residentHeading": (name: string) => `${name} ໃນເວັບໄຊທ໌`,
   "deliveries.form.quantityIn": (unit: string) => `ຈຳນວນ, ເປັນ ${unit}`,
   "deliveries.form.perPackIn": (unit: string) => `ຈຳນວນໃນແຕ່ລະຊຸດ, ເປັນ ${unit}`,
   "deliveries.form.sizeN": (n: number) => `ຂະໜາດ ${n}`,

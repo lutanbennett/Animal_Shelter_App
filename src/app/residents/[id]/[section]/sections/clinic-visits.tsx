@@ -9,8 +9,7 @@ import { can } from "@/lib/permissions/can";
 import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
 import { visitDate } from "@/lib/clinics/linkable";
 import { ActionLink } from "@/components/ActionLink";
-import { ACTION_ICONS, PLACEMENT_ICONS, SECTION_ICONS } from "@/components/hub-icons";
-import { RowActionLink } from "@/components/RowAction";
+import { SECTION_ICONS } from "@/components/hub-icons";
 import { placementActionsFor } from "@/lib/placements/available";
 import type { SectionContext } from "./types";
 import { shelterCalendarOn } from "@/lib/clinics/calendar-sync";
@@ -19,6 +18,9 @@ import { photoStorage } from "@/lib/google/photo-storage";
 import { actingShelterId } from "@/lib/supabase/acting-shelter";
 import { RetryCalendarForm } from "@/app/clinic-visits/RetryCalendarForm";
 import { RecordList } from "./shared";
+import { loadBillPhotos } from "@/lib/bills/photos";
+import { VisitButtons, type DocumentKind, type VisitKind } from "@/app/residents/[id]/visit-popup/VisitButtons";
+import type { VisitForm } from "@/app/residents/[id]/visit-popup/actions";
 
 export async function renderClinicVisitsSection(ctx: SectionContext): Promise<React.ReactNode> {
   const { id, resident, residentState, isDeceased, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle, archivedList } = ctx;
@@ -65,14 +67,33 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   const { data: reportRows } = visitIds.length
     ? await supabase
         .from("attachments")
-        .select("owner_id")
+        .select("owner_id, purpose")
         .eq("owner_type", "clinic_visit")
-        .eq("purpose", "report")
+        .in("purpose", ["report", "prescription", "procedure"])
         .in("owner_id", visitIds)
-        .returns<{ owner_id: string }[]>()
-    : { data: [] as { owner_id: string }[] };
-  const reportPages = new Map<string, number>();
-  for (const r of reportRows ?? []) reportPages.set(r.owner_id, (reportPages.get(r.owner_id) ?? 0) + 1);
+        .returns<{ owner_id: string; purpose: string }[]>()
+    : { data: [] as { owner_id: string; purpose: string }[] };
+  const documentCount = (visitId: string, purpose: string) => (reportRows ?? []).filter((r) => r.owner_id === visitId && r.purpose === purpose).length;
+  // What was recorded at each visit, for the line and the count beside Records (#pgfx2 t10): only the kinds this login may read.
+  const countBy = (rows: { clinic_visit_id: string | null }[] | null) => {
+    const map = new Map<string, number>();
+    for (const r of rows ?? []) if (r.clinic_visit_id) map.set(r.clinic_visit_id, (map.get(r.clinic_visit_id) ?? 0) + 1);
+    return map;
+  };
+  const none = Promise.resolve({ data: [] as { clinic_visit_id: string | null }[] });
+  const recordedRows = (table: "blood_tests" | "procedures" | "prescriptions") => {
+    const query = supabase.from(table).select("clinic_visit_id").eq("resident_id", id).not("clinic_visit_id", "is", null);
+    return (table === "prescriptions" ? query.is("archived_at", null) : query).returns<{ clinic_visit_id: string | null }[]>();
+  };
+  const [bloodRows, procRows, rxRows, billPhotoMap] = await Promise.all([
+    can(perms, "medical.blood_tests", "read") ? recordedRows("blood_tests") : none,
+    can(perms, "medical.procedures", "read") ? recordedRows("procedures") : none,
+    can(perms, "medical.prescriptions", "read") ? recordedRows("prescriptions") : none,
+    loadBillPhotos(supabase, "clinic_visit", visitIds),
+  ]);
+  const bloodBy = countBy(bloodRows.data);
+  const procBy = countBy(procRows.data);
+  const rxBy = countBy(rxRows.data);
   const visitCount = await archivedCount("clinic_visits");
   const { data: archivedVisits } = showArchived
     ? await supabase
@@ -120,7 +141,46 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
   const heldOnVisit = await heldPagesByBill(visits.map((v) => v.id), storageOk && !storageUnknown, async (vid) => (await supabase.rpc("record_files_waiting", { p_owner_type: "clinic_visit", p_owner_id: vid })).data as number | null);
   const mainVisits = visits.filter((v) => v.status !== "cancelled");
   const cancelledVisits = visits.filter((v) => v.status === "cancelled");
-  const renderRow = (row: (typeof visits)[number]) => (
+  type Row = (typeof visits)[number];
+  const recordedAt = (row: Row): Partial<Record<VisitKind, number>> => {
+    const counts: [VisitKind, number][] = [
+      ["blood", bloodBy.get(row.id) ?? 0],
+      ["prescription", (rxBy.get(row.id) ?? 0) + documentCount(row.id, "prescription")],
+      ["procedure", (procBy.get(row.id) ?? 0) + documentCount(row.id, "procedure")],
+      ["weight", can(perms, "medical.weight", "read") && weightByVisit.has(row.id) ? 1 : 0],
+      ["report", documentCount(row.id, "report")],
+      ["bill", billPhotoMap.get(row.id)?.length ?? (row.cost != null ? 1 : 0)],
+    ];
+    return Object.fromEntries(counts.filter(([, n]) => n > 0));
+  };
+  // Each entry asks the card its own page asks; a dead resident takes only the hospital and archive rules they had.
+  const formsFor = (row: Row): VisitForm[] => {
+    const forms: VisitForm[] = [];
+    const started = visitDate(row) <= today;
+    if (!isDeceased) {
+      if (can(perms, "medical.visits")) forms.push("edit");
+      if (weightByVisit.has(row.id)) {
+        if (can(perms, "medical.weight")) forms.push("weightEdit");
+      } else if (started && can(perms, "medical.weight")) forms.push("weightNew");
+    }
+    if (canSendToHospital) forms.push("hospital");
+    if (!isDeceased) {
+      if (can(perms, "medical.blood_tests")) forms.push("blood");
+      if (started && can(perms, "medical.prescriptions")) forms.push("prescription");
+      if (can(perms, "medical.procedures")) forms.push("procedure");
+    }
+    return forms;
+  };
+  // record_attachment() asks medical.visits edit for all three, plus the card of the kind (0681).
+  const documentsFor = (): DocumentKind[] => {
+    if (isDeceased || !can(perms, "medical.visits")) return [];
+    const kinds: DocumentKind[] = ["report"];
+    if (can(perms, "medical.prescriptions")) kinds.push("prescription");
+    if (can(perms, "medical.procedures")) kinds.push("procedure");
+    if (can(perms, "medical.blood_tests")) kinds.push("blood");
+    return kinds;
+  };
+  const renderRow = (row: Row) => (
       <div className="relative -mx-4 -my-3 flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-col">
           {/* The whole card is the way in: this link's ::after covers it; the small actions sit above it (z-10). */}
@@ -131,9 +191,6 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
           >
             {row.reason ?? t.residents.sections.vetVisitFallback}
           </Link>
-          {reportPages.has(row.id) && (
-            <span className="text-xs text-muted">{t.vetVisits.record.reports.onVisit(reportPages.get(row.id)!)}</span>
-          )}
           {heldOnVisit.has(row.id) && <span role="status" className="text-xs text-muted">{t.bills.photo.heldWaiting(heldOnVisit.get(row.id)!)}</span>}
           {((row.clinics && localLabel(locale, row.clinics.name, clinicNameTh(row.clinics))) || row.on_site || row.doctor_name) && (
             <span className="text-xs text-muted">
@@ -149,86 +206,22 @@ export async function renderClinicVisitsSection(ctx: SectionContext): Promise<Re
             {appointmentStatusLabel(t, row.status)}
             {row.cost != null && ` · ${formatBaht(Number(row.cost), locale, region.currencyCode)}`}
           </span>
-          <div className="flex flex-wrap justify-end gap-2">
-            {/* Says when the entry reaches the shelter calendar, so a silent failure never looks like a working feature. */}
-            {calendarState(row) === "off" && <span className="text-xs text-muted">{sv.calendarOff}</span>}
-            {calendarState(row) === "sent" && <span className="text-xs text-muted">{sv.inCalendar}</span>}
-            {calendarState(row) === "waiting" && (
-              <RetryCalendarForm visitId={row.id} residentId={id} canRetry={can(perms, "medical.visits")} />
-            )}
-            {!isDeceased && (
-              <>
-                {can(perms, "medical.visits") && (
-                  <RowActionLink
-                    href={`/clinic-visits/${row.id}/edit`}
-                    label={t.common.edit}
-                    subject={visitSubject(row)}
-                    icon={ACTION_ICONS.edit}
-                  />
-                )}
-                {can(perms, "medical.blood_tests") && (
-                  <RowActionLink
-                    href={`/blood-tests/new?residentId=${id}&clinicVisitId=${row.id}`}
-                    label={t.residents.sections.logBloodTest}
-                    subject={visitSubject(row)}
-                    icon={SECTION_ICONS["blood-tests"]}
-                  />
-                )}
-                {visitDate(row) <= today && can(perms, "medical.prescriptions") && (
-                  <RowActionLink
-                    href={`/prescriptions/new?residentId=${id}&clinicVisitId=${row.id}`}
-                    label={t.residents.sections.addPrescription}
-                    subject={visitSubject(row)}
-                    icon={SECTION_ICONS.prescriptions}
-                  />
-                )}
-                {weightByVisit.has(row.id) ? (
-                  can(perms, "medical.weight") && (
-                    <RowActionLink
-                      href={`/weight/${weightByVisit.get(row.id)}/edit`}
-                      label={t.residents.sections.editWeight}
-                      subject={visitSubject(row)}
-                      icon={SECTION_ICONS.weight}
-                    />
-                  )
-                ) : (
-                  visitDate(row) <= today && can(perms, "medical.weight") && (
-                    <RowActionLink
-                      href={`/weight/new?residentId=${id}&clinicVisitId=${row.id}`}
-                      label={t.residents.sections.logWeight}
-                      subject={visitSubject(row)}
-                      icon={SECTION_ICONS.weight}
-                    />
-                  )
-                )}
-                {can(perms, "medical.procedures") && (
-                  <RowActionLink
-                    href={`/procedures/new?residentId=${id}&clinicVisitId=${row.id}`}
-                    label={t.residents.sections.logProcedure}
-                    subject={visitSubject(row)}
-                    icon={SECTION_ICONS.procedures}
-                  />
-                )}
-              </>
-            )}
-            {canSendToHospital && (
-              <RowActionLink
-                href={`/residents/${id}/hospital?clinicVisitId=${row.id}`}
-                label={t.residents.hub.placementActions.hospital}
-                subject={visitSubject(row)}
-                icon={PLACEMENT_ICONS.hospital}
-              />
-            )}
-          </div>
-          {canArchive("visit") && (
-            <ArchiveRecordControl
-              kind="visit"
-              residentId={id}
-              id={row.id}
-              archived={false}
-              subject={visitSubject(row)}
-            />
+          {/* Says when the entry reaches the shelter calendar, so a silent failure never looks like a working feature. */}
+          {calendarState(row) === "off" && <span className="text-xs text-muted">{sv.calendarOff}</span>}
+          {calendarState(row) === "sent" && <span className="text-xs text-muted">{sv.inCalendar}</span>}
+          {calendarState(row) === "waiting" && (
+            <RetryCalendarForm visitId={row.id} residentId={id} canRetry={can(perms, "medical.visits")} />
           )}
+          <VisitButtons
+            residentId={id}
+            visitId={row.id}
+            weightId={weightByVisit.get(row.id) ?? null}
+            subject={visitSubject(row)}
+            recorded={recordedAt(row)}
+            forms={formsFor(row)}
+            documents={documentsFor()}
+            canArchive={canArchive("visit")}
+          />
         </div>
       </div>
   );

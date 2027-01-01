@@ -2,6 +2,7 @@
 
 import { syncNoteTagsOrMessage } from "@/lib/note-tags/sync";
 import { revalidatePath } from "next/cache";
+import { popupReturn } from "@/lib/popup-return";
 import { redirect } from "next/navigation";
 import { runWriteAction } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
@@ -117,6 +118,6 @@ export async function updateClinicVisit(
       return { ok: true, redirectTo: `/residents/${residentId}/clinic-visits` };
     },
   );
-  if (result.ok) redirect(result.redirectTo);
+  if (result.ok) redirect(popupReturn(formData, result.redirectTo));
   return result;
 }

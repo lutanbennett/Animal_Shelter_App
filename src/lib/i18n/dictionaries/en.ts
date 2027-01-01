@@ -7501,6 +7501,18 @@ const en = {
     statusHint:
       "A scheduled visit whose date has passed shows as overdue until someone marks it completed or cancelled.",
     record: {
+      rows: {
+        records: "Records",
+        attach: "Attach document",
+        actions: "Actions",
+        editVisit: "Edit visit",
+        whatIsIt: "What is the document?",
+        bloodHint: "A blood test is entered on its own form, which takes the file.",
+        dropHere: "Drop the document here",
+        uploadHint: "Take a photo of the paper, or choose a photo or PDF. It is kept private in the animal's Medical folder.",
+        documents: { report: "Doctor's report", prescription: "Prescription", procedure: "Procedure", blood: "Blood test" },
+        kinds: { blood: "Blood test", prescription: "Prescription", procedure: "Procedure", weight: "Weight", report: "Doctor's report", bill: "Bill" },
+      },
       where: "Where",
       title: "Clinic visit",
       open: "Open this visit",

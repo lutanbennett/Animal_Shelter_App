@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getDriveClient } from "@/lib/google/drive";
 import { dbErrorText } from "@/lib/db-error-text";
 
-/** Removes one page of a visit's doctor's report. Only ever a 'report' row: a bill is never removed from here. */
+/** Removes one page of a visit's doctor's report, or a prescription or procedure document (0681). Never a bill. */
 export async function removeVisitReport(visitId: string, attachmentId: string, formData: FormData): Promise<ActionResult> {
   const { t } = await getT();
   const supabase = await createClient();
@@ -26,7 +26,7 @@ export async function removeVisitReport(visitId: string, attachmentId: string, f
       .eq("id", attachmentId)
       .eq("owner_type", "clinic_visit")
       .eq("owner_id", visitId)
-      .eq("purpose", "report")
+      .in("purpose", ["report", "prescription", "procedure"])
       .limit(1)
       .returns<{ id: string; drive_file_id: string }[]>();
     const row = found?.[0];

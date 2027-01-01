@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { popupReturn } from "@/lib/popup-return";
 import { redirect } from "next/navigation";
 import { runWriteAction, type ActionResult, type WriteMessages } from "@/lib/action-result";
 import { writeRequestIdFrom } from "@/lib/write-requests";
@@ -67,7 +68,7 @@ export async function createPrescription(
       return { ok: true, redirectTo: `/residents/${result.residentId}/prescriptions` };
     },
   );
-  if (outcome.ok) redirect(outcome.redirectTo);
+  if (outcome.ok) redirect(popupReturn(formData, outcome.redirectTo));
   return outcome;
 }
 
@@ -140,7 +141,7 @@ export async function updatePrescription(
       return { ok: true, redirectTo: `/residents/${residentId}/prescriptions` };
     },
   );
-  if (outcome.ok) redirect(outcome.redirectTo);
+  if (outcome.ok) redirect(popupReturn(formData, outcome.redirectTo));
   return outcome;
 }
 
