@@ -22,25 +22,28 @@ export function DeleteSupplierControl({ supplier }: { supplier: { id: string; na
   const [blockers, setBlockers] = useState<{ kind: string; n: number }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [checking, setChecking] = useState(false);
 
-  function start() {
+  // Not one transition around the lot: await confirm() inside startTransition freezes the app.
+  async function start() {
     setError(null);
     setBlockers(null);
+    setChecking(true);
+    const check = await supplierDeleteBlockers(supplier.id).catch(() => null);
+    setChecking(false);
+    if (!check) return setError(t.common.somethingWentWrong("suppliers.delete"));
+    if (!check.ok) return setError(check.error);
+    if (check.blockers.length) return setBlockers(check.blockers);
+    if (!(await confirm({ body: d.confirm(supplier.name), confirmLabel: d.confirmLabel }))) return;
     startTransition(async () => {
-      const check = await supplierDeleteBlockers(supplier.id);
-      if (!check.ok) return setError(check.error);
-      if (check.blockers.length) return setBlockers(check.blockers);
-      if (!(await confirm({ body: d.confirm(supplier.name), confirmLabel: d.confirmLabel }))) return;
-      startTransition(async () => {
-        const result = await deleteCall((requestId) => deleteSupplier(supplier.id, requestId));
-        if (!result.ok) setError(result.error);
-      });
+      const result = await deleteCall((requestId) => deleteSupplier(supplier.id, requestId));
+      if (!result.ok) setError(result.error);
     });
   }
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <RowActionButton disabled={isPending} onClick={start} label={t.common.delete} subject={supplier.name} icon={ACTION_ICONS.delete} />
+      <RowActionButton disabled={isPending || checking} onClick={() => void start()} label={t.common.delete} subject={supplier.name} icon={ACTION_ICONS.delete} />
       {blockers && (
         <div role="status" className="flex max-w-64 flex-col gap-2 rounded border border-border bg-surface p-2 text-xs text-muted">
           <p className="font-medium text-foreground">{d.blocked(supplier.name)}</p>
