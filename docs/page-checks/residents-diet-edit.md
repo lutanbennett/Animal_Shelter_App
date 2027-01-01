@@ -1,0 +1,50 @@
+# Page check: /residents/[id]/diet and /residents/[id]/edit (pgchk.t16)
+
+Checked 2027-01-01 at cca7eb34b. Screenshots: `.local/page-checks/residents-diet-edit/` (not in the repository). Sizing: `next dev` on
+this PC, dev database, Admin login (it draws every control). `real-*` screenshots are a dev resident with a current diet; the others are
+the sizing tool's seeded resident with a long name and no diet. Step zero: neither page had a result file.
+
+## Sizing
+| | 375 phone | 768 iPad upright | 1024 iPad sideways | 1440 PC |
+|---|---|---|---|---|
+| Sideways scroll, English / Thai | none / none | none / none | none / none | none / none |
+| Buttons under 44 px (shared components) | none | none | none | n/a |
+| Seen by eye: diet | fits; dates wrap to three lines beside the diet name | fits | fits | fits |
+| Seen by eye: edit | one very long column, Save only at the very bottom | fits | fits | fits |
+
+## Card gating
+| Control | Activity its action asks | `view_medical` / `view_residents` (read only) | Edit card |
+|---|---|---|---|
+| Diet page itself | `medical.diet` read | `view_medical` opens it; `view_residents` and `residents` get "no access" | |
+| Add diet, edit, end today | `medical.diet` edit | not drawn | `medical_records`: drawn |
+| Edit form: change picture, save, cancel | `resident.record` edit | not drawn (a "not authorised" line instead) | `residents`: drawn |
+| Approve photos | `photos.approve` | not drawn ("waiting for someone who can approve") | not drawn for `residents` |
+| Approve / keep private the words | `text.approve` | not drawn | not drawn for `residents` |
+
+Nothing offered would be refused. The edit address opens for a read-only card and shows only the website panel and the not-authorised line.
+
+## Labels and both languages
+- Thai view: the second-language fields read "(Thai)" and "(Lao)" in English (shared `LabelInputs`).
+- Both languages: the Size field is marked required with a red star, and the hint under it starts "Optional."
+
+## Timings
+Site: **test** (`test.lannacare.org`, deployed build on the dev database). Cards: `residents` (edit), `medical_records` (diet). Rounds: 3.
+Machine load: cpu 12-21% before each load, no build. `time-pages.mjs` does not time these two addresses ("none of the chosen logins opens
+it"), so a scratch script loaded each directly, each round in a fresh browser.
+
+| Load | first byte | server done | first paint | usable (median / worst) | jump | HTML KB / all KB |
+|---|---|---|---|---|---|---|
+| edit | 2525 | 2528 | 2752 | 4272 / 4804 | 0 | 79 / 937 |
+| diet | 2163 | 2165 | 2380 | 3436 / 3667 | 0 | 144 / 941 |
+
+## Feel
+- Something useful straight away: nothing until about 2.4 to 2.8 s, then the whole page; 3.4 to 4.3 s to usable.
+- Page jumps: no.
+- A press responds: not pressed (a save would change the shared dev record).
+
+## Sizing and speed suggestions
+1. Size hint: drop "Optional." (the field is required).
+2. Thai view: translate "(Thai)" and "(Lao)" in the second-language field labels.
+
+## What Lutan said about the UI
+Pending: not yet asked.
