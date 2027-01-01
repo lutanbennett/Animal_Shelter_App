@@ -3668,14 +3668,6 @@
    "since": "2026-12-31"
   }
  ],
- "slwpg": [
-  {
-   "id": "t1",
-   "text": "Measure All bills, Awaiting a document and Translations with the machine quiet, find where the time goes, and fix it. Done when each opens in about a second or the cause is written down",
-   "state": "buildable",
-   "since": "2026-12-30"
-  }
- ],
  "btchk": [
   {
    "id": "t1",
