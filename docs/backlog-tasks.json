@@ -4203,5 +4203,13 @@
    "blockedBy": "spfav.t1",
    "detail": "Lutan 2027-01-01: \"It would usually be entered in error and just want it out of the system\". It is really gone, not hidden. Ask before deleting. The button needs the Suppliers card, as archiving does."
   }
+ ],
+ "tslow": [
+  {
+   "id": "t1",
+   "text": "Time the residents list and a resident's page on the test site again; if still slow, find whether the time goes in the test database, the site or the connection, and record the cause",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
  ]
 }
