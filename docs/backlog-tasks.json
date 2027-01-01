@@ -3865,5 +3865,61 @@
    "blockedBy": "nobil.t3",
    "detail": "Lutan or the Director asks. Novel has already been sending copies."
   }
+ ],
+ "pgfx2": [
+  {
+   "id": "t1",
+   "text": "Resident edit page: show the location as a line of text with a Change button that opens the zone and enclosure choices (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t2",
+   "text": "Resident edit page: Adoption, and Bio & background, become sections that start closed on every screen size (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t3",
+   "text": "Resident edit page: put the Thai and Lao versions of fields behind an Other languages button, which shows when one is filled in (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t4",
+   "text": "Resident edit page: keep Save pinned to the bottom of the screen (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t5",
+   "text": "Resident edit page: move the Ready for adoption tick to the top of the page; the website box with its approvals appears only once it is ticked. A resident listed by a fundraiser without the tick still needs a way to be approved: settle that when building (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t6",
+   "text": "Add the same resident website section to the fundraiser form and the New resident form (on New resident the approvals need the record saved first) (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t7",
+   "text": "Every form with second-language fields: show them only for the languages set for the shelter's app or public website (shelters.app_languages, website_languages); today the shared fields draw every language (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t8",
+   "text": "Resident edit page: remove Optional from the Size helper text; Size stays required there (New resident keeps it optional, and shares the text today) (real-375-en-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t9",
+   "text": "Thai view: translate the (Thai) and (Lao) in second-language field labels (real-768-th-edit.png in .local/page-checks/residents-diet-edit/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
  ]
 }
