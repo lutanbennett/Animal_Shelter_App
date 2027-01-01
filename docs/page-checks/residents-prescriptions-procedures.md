@@ -45,3 +45,4 @@ Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. As
 | Both pages: less empty space, on phone and laptop | Lutan | "there seems to be a lot of empty space both on mobile and laptop" | to file |
 | Procedures: compact rows (name and date on one line, where it was done and any note under it, file and attach button beside) | Claude, answering his empty-space point | "yes, that's about right" (to a sketch) | to file |
 | Prescriptions: compact rows (dose and dates under the medicine, the three buttons on one line beside them) | Claude, answering his empty-space point | "Yes that's right" (to a sketch) | to file |
+| Procedures: the remove button on a file shows on iPads too (today only a mouse hover reveals it there) | Claude | "yes, fix it" | to file |
