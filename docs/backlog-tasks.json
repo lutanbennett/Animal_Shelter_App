@@ -3698,10 +3698,9 @@
   {
    "id": "t3",
    "text": "Decide whether to ask the clinic for the July 2026 test's report (the two 2024 entries stay without a file, Lutan 2027-01-01)",
-   "state": "decision",
    "since": "2027-01-01",
-   "by": "lutan",
-   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills. Lutan 2027-01-01: ignore the two 2024 entries; they stay without a file. Still open: whether to ask the clinic for the July 2026 report."
+   "detail": "Searched 2027-01-01: the shelter Drive holds only bills for them; Lutan's Gmail has no report. The shelter's own mailbox was not searched (not reachable). One is a July 2026 Novel UPCR, one a 2024 CBC and one a 2024 PCR recorded as UPCR, both from bills. Lutan 2027-01-01: ignore the two 2024 entries; they stay without a file. Still open: whether to ask the clinic for the July 2026 report. ANSWERED 2027-01-01: yes, ask. The line is in the Novel message (#nobil t6).",
+   "done": "2027-01-01"
   },
   {
    "id": "t4",
@@ -3873,10 +3872,10 @@
   },
   {
    "id": "t6",
-   "text": "Send Novel the message asking for the receipts of 28 and 30 July 2026, and for Gigi's operation and 10 December visit",
+   "text": "Send Novel the message asking for the receipts of 28 and 30 July 2026, for Gigi's operation and 10 December visit, and for the 9 July 2026 UPCR result",
    "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01. It covers 5 appointments. Novel was already asked for other receipts (#blimp t69). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01. It covers 5 appointments. Novel was already asked for other receipts (#blimp t69). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository. The UPCR line was added 2027-01-01 (#btchk t3); when the result comes, attach it to the blood test already in the system for that day."
   },
   {
    "id": "t7",
