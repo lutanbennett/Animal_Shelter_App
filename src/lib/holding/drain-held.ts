@@ -20,7 +20,7 @@ type Row = HeldRow & {
   shelter_id: string; received_at: string; email_from: string | null; email_to: string | null; email_subject: string | null; email_message_id: string | null;
   uploaded_by: string | null; file_name: string | null; mime_type: string | null; size_bytes: number;
   record_folder: string | null; record_phase: string | null; record_profile: boolean;
-  maintenance_id: string | null; record_owner_type: string | null; record_owner_id: string | null; record_date: string | null; record_note: string | null;
+  maintenance_id: string | null; record_owner_type: string | null; record_owner_id: string | null; record_date: string | null; record_note: string | null; record_zone_id: string | null;
   supplier_id: string | null; email_sender_check: string | null; email_auth_results: string | null; email_received_at: string | null;
 };
 
@@ -178,16 +178,27 @@ async function filePendingPhoto(db: SupabaseClient, drive: ReturnType<typeof get
     if (error) throw new Error(error.message);
     enclosure = data?.[0] ?? null;
   }
-  const target = heldPendingTarget(row.record_owner_id, enclosure, NO_PLACE_FOLDER);
+  // With no enclosure, the zone (0679), by the same rule: renamed follows, removed is filed under no place.
+  let zone: { id: string; name: string } | null = null;
+  if (!row.record_owner_id && row.record_zone_id) {
+    const { data, error } = await db.from("zones").select("id, name").eq("id", row.record_zone_id).eq("shelter_id", row.shelter_id).limit(1).returns<{ id: string; name: string }[]>();
+    if (error) throw new Error(error.message);
+    zone = data?.[0] ?? null;
+  }
+  const target = row.record_owner_id
+    ? heldPendingTarget(row.record_owner_id, enclosure, NO_PLACE_FOLDER)
+    : heldPendingTarget(row.record_zone_id, zone, NO_PLACE_FOLDER);
+  const photoType = row.record_folder ?? "Shelter";
   const rootId = await driveRootFolderId();
   if (!rootId) throw new Error("GOOGLE_DRIVE_ROOT_FOLDER_ID is not configured.");
   const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
   const folderId = await findOrCreateFolder(drive, holdingId, target.folderName);
   const date = row.record_date ?? row.received_at.slice(0, 10);
-  const fileName = uploadFileName({ type: "Shelter photo", originalName: name, date });
+  const fileName = uploadFileName({ type: `${photoType} photo`, originalName: name, date });
   const driveFileId = await uploadImageToFolder(drive, folderId, { name: fileName, mimeType, content });
   const { error } = await db.from("pending_photos").insert({
-    id: row.id, shelter_id: row.shelter_id, enclosure_id: target.enclosureId, drive_file_id: driveFileId, file_name: fileName, taken_at: row.received_at, uploaded_by: row.uploaded_by,
+    id: row.id, shelter_id: row.shelter_id, enclosure_id: row.record_owner_id ? target.enclosureId : null, zone_id: zone?.id ?? null,
+    photo_type: photoType, media_kind: mimeType.startsWith("video/") ? "video" : "photo", drive_file_id: driveFileId, file_name: fileName, taken_at: row.received_at, uploaded_by: row.uploaded_by,
   });
   if (error) {
     await drive.deleteFile(driveFileId).catch(() => {});

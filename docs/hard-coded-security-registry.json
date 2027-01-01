@@ -368,6 +368,16 @@
       "guard": "can(perms, \"reference.origins\") on the signed-in caller, before any Drive call."
     },
     {
+      "file": "src/app/api/projects/[id]/videos/finish/route.ts",
+      "for": "Records a finished project video upload (video_uploads is service role only).",
+      "guard": "can(perms, \"projects.photos\") on the signed-in caller, before any read; record_attachment asks the same activity as the caller."
+    },
+    {
+      "file": "src/app/api/projects/[id]/videos/start/route.ts",
+      "for": "Starts a project video upload (video_uploads is service role only).",
+      "guard": "can(perms, \"projects.photos\") on the signed-in caller, before any Drive call."
+    },
+    {
       "file": "src/app/api/reels/finish/route.ts",
       "for": "Records a finished reel upload (video_uploads is service role only).",
       "guard": "can(perms, \"social.library\") on the signed-in caller, before any read; the reels row itself is written as the caller."
@@ -1029,6 +1039,11 @@
     "scannedFrom": 262,
     "note": "The check reads migration files from this number on; everything before it was inventoried from the LIVE database on 2026-10-25 (see the decision file). A new policy that does not call has_permission() or is_admin(), a new security definer function that does not call has_permission(), is_admin() or role_can(), a read of a retired role column, or a grant to anon/public must be declared here with a reason, or become a card.",
     "declared": [
+    {
+      "migration": "0680_project_videos.sql",
+      "item": "grant to anon",
+      "reason": "0680 restates the public_projects grant to anon that 0600 already holds; it narrows what the view returns (videos leave the cover and photo count) and widens nothing. There is no card for a visitor reading the public website. docs/decisions/2026-12-31-project-videos.md"
+    },
       {
         "migration": "0663_project_date_precision.sql",
         "item": "grant to anon",

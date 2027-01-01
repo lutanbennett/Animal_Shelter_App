@@ -12,7 +12,8 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TranslationPanel } from "@/components/TranslationPanel";
 import { localizedFromRow } from "@/lib/translations/localize";
 import type { TranslationRow } from "@/lib/translations/types";
-import { driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl, videoUrl } from "@/lib/google/drive-client";
+import { uploadProjectVideo } from "@/lib/uploads/resumable-video";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -90,9 +91,11 @@ export function PhotoSection({
         <AttachmentUploader
           shrink
           uploadUrl={`/api/projects/${folder.id}/photos`}
-          dropHere={p.dropHere}
-          hint={p.dropHint}
+          dropHere={t.photos.videos.dropHere}
+          hint={`${p.dropHint} ${t.photos.videos.hint}`}
           onUploaded={() => router.refresh()}
+          uploadVideo={(file, onProgress) => uploadProjectVideo(t, folder.id, file, onProgress, () => {})}
+          onVideoDone={() => router.refresh()}
         />
       )}
 
@@ -102,7 +105,8 @@ export function PhotoSection({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {photos.map((photo) => {
             const url = driveImageUrl(photo.drive_file_id);
-            const kind = fileKind(photo.file_name);
+            const isVideo = photo.media_kind === "video";
+            const kind = isVideo ? "video" : fileKind(photo.file_name);
             const isCover = folder.cover_attachment_id === photo.id;
             const captionTranslation = translations.find((row) => row.row_id === photo.id) ?? null;
             const caption = localizedFromRow(locale, photo.caption, captionTranslation) || null;
@@ -112,6 +116,19 @@ export function PhotoSection({
                 className="group flex flex-col overflow-hidden rounded border border-border bg-surface"
               >
                 <div className="relative">
+                  {isVideo ? (
+                    <video
+                      src={videoUrl(photo.drive_file_id)}
+                      poster={driveImageUrl(photo.drive_file_id, 400)}
+                      aria-label={t.photos.videos.videoAlt(caption ?? photo.file_name ?? t.photos.videos.videoFallback)}
+                      controls
+                      playsInline
+                      preload="none"
+                      className="aspect-square w-full bg-black object-contain"
+                    >
+                      {t.photos.videos.cannotPlay}
+                    </video>
+                  ) : (
                   <a href={url} target="_blank" rel="noreferrer">
                     {kind === "image" ? (
                       <img
@@ -122,13 +139,14 @@ export function PhotoSection({
                       />
                     ) : (
                       <span className="flex aspect-square w-full flex-col items-center justify-center gap-1 p-2 text-center text-xs text-muted">
-                        <FileTypeIcon kind={kind} />
+                        <FileTypeIcon kind={kind === "video" ? "other" : kind} />
                         <span className="line-clamp-2 break-all">
                           {photo.file_name ?? p.fileFallback}
                         </span>
                       </span>
                     )}
                   </a>
+                  )}
                   {isCover && (
                     <span className="absolute left-1 top-1 flex items-center gap-1 rounded-full bg-primary/90 px-2 py-0.5 text-xs font-medium text-primary-foreground">
                       <Star aria-hidden="true" className="h-3 w-3" />
@@ -150,6 +168,9 @@ export function PhotoSection({
                 </div>
 
                 <figcaption className="flex flex-col gap-1 p-2">
+                  {!photo.approved_at && (
+                    <span className="text-xs font-medium text-muted">{photo.private_only_at ? p.keptPrivate : p.waiting}</span>
+                  )}
                   {editing === photo.id ? (
                     <form
                       className="flex flex-col gap-1"

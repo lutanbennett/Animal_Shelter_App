@@ -213,7 +213,7 @@ export function BillsInbox({
             {rejected.map((card) => (
               <li key={card.id} className="flex flex-col gap-1 rounded border border-border bg-surface p-3 text-sm">
                 <span className="text-xs text-muted">{[card.addedBy, card.amount, card.note].filter(Boolean).join(" · ")}</span>
-                <span className="text-danger">{b.rejectedBecause(card.rejectReason)}</span>
+                <span className="text-muted">{b.rejectedBecause(card.rejectReason)}</span>
                 <span className="flex flex-wrap gap-3">
                   {card.photos.map((p, i) => (
                     <a key={p.id} href={p.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
@@ -316,7 +316,7 @@ function Suggestion({ hint, slipBills, waitingCards, pending, onAttach }: { hint
       <p className="font-medium text-foreground">{b.slipLikely}</p>
       <p>{label(m.billId) + held(m.billId)}</p>
       <p className="text-muted">{b.slipWhy[m.rung]}</p>
-      {m.rung === 3 && m.difference !== null && <p className="font-medium text-danger">{b.slipDifference(m.difference)}</p>}
+      {m.rung === 3 && m.difference !== null && <p className="font-medium text-amber-700 dark:text-amber-400">{b.slipDifference(m.difference)}</p>}
       <div>
         <ActionButton compact variant="primary" icon={ACTION_ICONS.save} disabled={pending} onClick={() => onAttach(m.billId)}>{b.slipAttachToThis}</ActionButton>
       </div>
@@ -479,7 +479,7 @@ function CardView({ card, reviews, detail, detailError, waitingCards, onClose }:
             <div className="flex flex-col gap-2 rounded border border-border p-3">
               {making === "no" ? (
                 <>
-                  {hint?.kind && <p role="status" className="text-sm font-medium text-danger">{b.slipKindWarning[hint.kind]}</p>}
+                  {hint?.kind && <p role="status" className="text-sm font-medium text-amber-700 dark:text-amber-400">{b.slipKindWarning[hint.kind]}</p>}
                   <p className="text-sm text-muted">{b.slipNewBillHint}</p>
                   <div>
                     <ActionButton compact icon={ACTION_ICONS.add} disabled={pending} onClick={() => setMaking(duplicates.length ? "asked" : "form")}>

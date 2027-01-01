@@ -34,7 +34,7 @@ export async function AdoptionUpdatePage({
     updateId
       ? supabase
           .from("adoption_updates")
-          .select("id, received_on, sender_contact_id, channel, note, share_publicly, public_story, public_first_name")
+          .select("id, received_on, sender_contact_id, note, share_publicly, public_story, public_first_name")
           .eq("id", updateId)
           .eq("resident_id", residentId)
           .limit(1)
@@ -43,7 +43,6 @@ export async function AdoptionUpdatePage({
               id: string;
               received_on: string;
               sender_contact_id: string | null;
-              channel: string;
               note: string | null;
               share_publicly: boolean;
               public_story: string | null;
@@ -101,10 +100,12 @@ export async function AdoptionUpdatePage({
       <div>
         <h1 className="text-2xl md:flex md:items-center md:gap-3 font-semibold text-foreground">
           <Icon aria-hidden="true" className="mr-3 inline-block h-6 w-6 shrink-0 align-[-0.15em] text-muted md:mr-0 md:align-baseline" />
-          {update ? a.editTitle(displayName) : a.newTitle(displayName)}{" "}
-          <span className="text-lg font-normal text-muted">({resident.resident_code})</span>
+          {/* One piece, so the code follows the name instead of becoming its own column. */}
+          <span>
+            {update ? a.editTitle(displayName) : a.newTitle(displayName)}{" "}
+            <span className="text-lg font-normal text-muted">({resident.resident_code})</span>
+          </span>
         </h1>
-        <p className="text-sm text-muted">{a.formSubtitle}</p>
       </div>
 
       {!blocked && update && (

@@ -190,9 +190,9 @@ function adoptionUpdatePhotoRelativePath(
 /** The archive is written in English (resident-index-html.ts). */
 function provenanceText(update: PhotoProvenance): string {
   const channel =
-    { line: "LINE", facebook: "Facebook", email: "email", visit: "a visit" }[update.channel] ??
-    update.channel;
-  return `Sent by ${update.sender?.name ?? "the adopter"} on ${update.received_on} via ${channel}`;
+    update.channel &&
+    ({ line: "LINE", facebook: "Facebook", email: "email", visit: "a visit" }[update.channel] ?? update.channel);
+  return `Sent by ${update.sender?.name ?? "the adopter"} on ${update.received_on}${channel ? ` via ${channel}` : ""}`;
 }
 
 /**

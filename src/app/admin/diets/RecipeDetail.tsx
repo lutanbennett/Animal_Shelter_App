@@ -241,6 +241,14 @@ function ServingsEditor({ recipe }: { recipe: BookRecipe }) {
           </label>
         ))}
       </div>
+      {/* Halved as typed, so a per-meal number or a slipped digit shows before Save. */}
+      <ul className="flex flex-col gap-1 text-sm text-muted">
+        {SIZES.map((size) => {
+          const day = Number(fields[size]);
+          if (!fields[size].trim() || !Number.isFinite(day) || day < 0) return null;
+          return <li key={size}>{b.perMeal(labels[size], formatAmount(day), formatAmount(day / 2))}</li>;
+        })}
+      </ul>
       {message && <p className={message.ok ? "text-sm text-muted" : "text-sm text-danger"}>{message.text}</p>}
       <div>
         <ActionButton icon={ACTION_ICONS.save} disabled={pending} onClick={save}>

@@ -92,6 +92,8 @@ const eslintConfig = defineConfig([
       "src/app/api/residents/*/videos/finish/route.ts",
       "src/app/api/origins/*/videos/start/route.ts",
       "src/app/api/origins/*/videos/finish/route.ts",
+      "src/app/api/projects/*/videos/start/route.ts",
+      "src/app/api/projects/*/videos/finish/route.ts",
       "src/app/api/reels/start/route.ts",
       "src/app/api/reels/finish/route.ts",
       "src/app/platform/enquire/actions.ts",

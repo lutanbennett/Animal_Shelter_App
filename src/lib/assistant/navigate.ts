@@ -44,6 +44,10 @@ const PAGE_CUES = ["page", "record", "profile", "file", "open", "show", "see", "
 const MIN_SCORE = 12;
 const CLEAR_GAP = 8;
 const MAX_OPTIONS = 3;
+/** A settings page shares its name with the working page (Enclosures, Diets); it ranks below unless settings are asked for. */
+const SETTINGS_CUES = ["setting", "settings", "setup", "import", "admin", "ตั้งค่า", "นำเข้า"];
+/** Words that say what is wanted done, which outweigh the thing also named ("report a repair to the kennel door"). */
+const ACTION_PHRASES = ["แจ้งซ่อม"];
 
 function norm(s: string): string {
   return s
@@ -94,7 +98,9 @@ export function navigateRequest(
   if (!text) return { kind: "none" };
   const compact = text.replace(/ /g, "");
   const sTokens = new Set(tokens(sentence));
-  const wantForm = wantsForm(new Set(norm(sentence).split(" ").map(stem)), compact);
+  const wantForm = wantsForm(new Set(text.split(" ").map(stem)), compact) || ` ${text} `.includes(" put in ");
+
+  const wantSettings = SETTINGS_CUES.some((c) => (unspaced(c) ? compact.includes(c) : text.split(" ").includes(c)));
 
   const scored: { option: NavOption; score: number }[] = [];
 
@@ -115,7 +121,10 @@ export function navigateRequest(
     if (best === 0) continue;
     if (p.isForm) best += wantForm ? 15 : -1000;
     else if (wantForm) best -= 5;
-    if (best >= MIN_SCORE) scored.push({ option: { href: p.href ?? p.path, label: p.labels[locale] || p.labels[defaultLocale] || p.path }, score: best });
+    if (best < MIN_SCORE) continue;
+    if (ACTION_PHRASES.some((a) => p.words.includes(a) && compact.includes(a))) best += CLEAR_GAP;
+    if (!wantSettings && p.path.startsWith("/admin/")) best -= CLEAR_GAP;
+    scored.push({ option: { href: p.href ?? p.path, label: p.labels[locale] || p.labels[defaultLocale] || p.path }, score: best });
   }
 
   scored.sort((a, b) => b.score - a.score || a.option.href.localeCompare(b.option.href));

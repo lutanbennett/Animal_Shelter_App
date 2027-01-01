@@ -67,6 +67,14 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "A project folder now takes videos as well as photos and plays them there. A new video waits for approval like a new photo, and videos never appear on the public website.",
+  { text: "When logging a blood test you can type the name, species and sex printed on the report, and you are warned if they do not match the animal you chose.", cards: ["medical_records", "record_vet_care"] },
+  "The assistant's box now asks \"What are we working on?\", and typing where you want to go opens the right page more often, for example for a vet bill or the next vet visits.",
+  "The Adopt page on the public website is lighter: on a slow phone its buttons and form start working a second or two sooner.",
+  "Adoption updates are simpler: each shows one label (On website, Waiting for approval or Private), the form is shorter, and anyone who can view residents can now read them.",
+  "Easier to use on a phone and iPad: bigger buttons, more room on the resident page, Archive files grouped under headings, and less red on the Bills pages.",
+  { text: "Food amounts on the Feeding list and Feed Special Diets are now rounded up to amounts you can measure: whole numbers for a zone's total, one decimal place for a single animal or an enclosure, and grams always whole.", cards: ["view_medical", "medical_records", "record_vet_care"] },
+  { text: "Servings by size on a diet now asks for the total servings for the whole day, and shows what each size gets per meal as you type.", cards: ["diet_settings"] },
   { text: "System emails, such as alerts and release notes, no longer need your address to be approved first, and they now come from cooperjaidee.org. If you don't see one, check your junk folder.", admin: true },
   "Add a file now lists clinic visits with readable dates, and says clearly when a bill or photo was not saved.",
   { text: "Admin's Home page opens with less to load. The assistant box fetches what it needs when you first tap into it, so the first reply may take a moment longer.", admin: true },
@@ -74,6 +82,7 @@ export const unreleased: ReleaseNote[] = [
   { text: "Logging a Blood Chemistry Panel now has a box for each value, such as kidney and liver results, with its unit and normal range. They are marked, listed and charted on the resident's Blood Tests page the same way as CBC values.", cards: ["medical_records", "record_vet_care", "medical_triage"] },
   { text: "The Health schedule now shows vaccinations due to anyone who holds its card. Before, it showed only blood tests unless the person could also see the vaccination types list.", cards: ["view_health_schedule"] },
   { text: "The Share explorer views card now opens the Report explorer on its own. Its holder can rename or delete the views shared with the shelter, and still sees no figures without a card that reads them.", cards: ["share_explorer_views"] },
+  "If a lab report cannot be attached to a new blood test, the test is kept and you can retry the file, instead of being able to save the test twice. A bill that fails to file no longer leaves an empty card in the Bills inbox.",
 ];
 
 /** Newest first. */

@@ -9,11 +9,11 @@ import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { findOrCreateFolder, findOrCreateFolderPath, getDriveClient, uploadImageToFolder } from "@/lib/google/drive";
-import { photoCategoriesFor } from "@/lib/google/drive-client";
+import { photoCategoriesFor, type PhotoCategory } from "@/lib/google/drive-client";
 import { withDriveErrors } from "@/lib/google/drive-errors";
 import { refuseCrossSite } from "@/lib/auth/same-origin";
 import { isUuid } from "@/lib/tags/links";
-import { enclosureNameFor } from "@/lib/photos/pending";
+import { enclosureNameFor, zoneNameFor } from "@/lib/photos/pending";
 import { holdableUpload, holdRecordUpload, markUploadConnected } from "@/lib/holding/app-holding";
 import { NO_PLACE_FOLDER, UNSORTED_PHOTOS_PATH } from "@/lib/google/drive-folders";
 
@@ -74,6 +74,17 @@ async function handlePost(request: Request) {
   if (enclosureId !== null && (typeof enclosureId !== "string" || !isUuid(enclosureId))) {
     return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 400 });
   }
+  // Or only the zone (0679), read only when no enclosure is given. And the type it will be filed as when the animal is picked: Shelter unless said,
+  // never Medical, and only a folder this login's cards offer (photoCategoriesFor), as the resident upload route checks.
+  const rawZone = enclosureId === null ? formData.get("zoneId") : null;
+  const zoneId = rawZone === null || rawZone === "" ? null : rawZone;
+  if (zoneId !== null && (typeof zoneId !== "string" || !isUuid(zoneId))) {
+    return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 400 });
+  }
+  const photoType = (formData.get("photoType") || "Shelter") as PhotoCategory;
+  if (photoType === "Medical" || !photoCategoriesFor(perms).includes(photoType)) {
+    return NextResponse.json({ error: t.photos.errors.notAuthorized }, { status: 403 });
+  }
   const supabase = await createClient();
   let folderName = NO_PLACE_FOLDER;
   if (enclosureId !== null) {
@@ -82,6 +93,10 @@ async function handlePost(request: Request) {
       return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 404 });
     }
     folderName = enclosureName;
+  } else if (zoneId !== null) {
+    const zoneName = await zoneNameFor(supabase, zoneId);
+    if (!zoneName) return NextResponse.json({ error: t.addPhotos.errors.noEnclosure }, { status: 404 });
+    folderName = zoneName;
   }
 
   const dateTaken = todayIso();
@@ -95,7 +110,7 @@ async function handlePost(request: Request) {
     const holdingId = await findOrCreateFolderPath(drive, rootId, UNSORTED_PHOTOS_PATH);
     // Slashes cannot appear in a Drive path segment, the same rule as a resident's folder name.
     const enclosureFolderId = await findOrCreateFolder(drive, holdingId, folderName.trim().replace(/\//g, "-"));
-    fileName = uploadFileName({ type: "Shelter photo", originalName: file.name, date: dateTaken });
+    fileName = uploadFileName({ type: `${photoType} photo`, originalName: file.name, date: dateTaken });
     driveFileId = await uploadImageToFolder(drive, enclosureFolderId, {
       name: fileName,
       mimeType,
@@ -105,7 +120,7 @@ async function handlePost(request: Request) {
   } catch (err) {
     // The shelter's Drive is DISCONNECTED (not never connected): hold the photo with no resident; the drain files it in the folder above and makes the one pending_photos row, as this route does (#hldrs t3, 0587).
     if (!holdableUpload(err)) throw err;
-    const held = await holdRecordUpload(file, mimeType, { type: "pending_photo", id: enclosureId, date: dateTaken, note: null });
+    const held = await holdRecordUpload(file, mimeType, { type: "pending_photo", id: enclosureId, zoneId, folder: photoType, date: dateTaken, note: null });
     if (held === "held" || held === "already") return NextResponse.json({ held: true }, { status: 202 });
     return NextResponse.json({ error: t.refusals[held === "full" ? "held_files.full" : "held_files.expired"]() }, { status: 503 });
   }
@@ -113,6 +128,8 @@ async function handlePost(request: Request) {
   const { data: user } = await supabase.auth.getUser();
   const { error: insertError } = await supabase.from("pending_photos").insert({
     enclosure_id: enclosureId,
+    zone_id: zoneId,
+    photo_type: photoType,
     drive_file_id: driveFileId,
     file_name: fileName,
     uploaded_by: user.user?.id,

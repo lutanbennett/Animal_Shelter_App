@@ -7,6 +7,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import Link from "@/components/Link";
 import { createBloodTest } from "./actions";
 import { CbcValueFields } from "./CbcValueFields";
+import { ReportCheckFields } from "./ReportCheckFields";
+import type { ChosenAnimal } from "@/lib/blood-values/report-match";
 import type { Panel } from "@/lib/medical/cbc";
 import { WRITE_REQUEST_FIELD } from "@/lib/write-requests";
 import { useWriteCall } from "@/lib/use-write-form";
@@ -54,6 +56,7 @@ function defaultTypeId(types: BloodTestTypeOption[]): string {
 export function BloodTestForm({
   residentId,
   residentDisplayName,
+  animal,
   bloodTestTypes,
   clinicVisits,
   preselectedClinicVisitId,
@@ -61,6 +64,8 @@ export function BloodTestForm({
 }: {
   residentId: string;
   residentDisplayName: string;
+  /** What the report's name, species and sex are compared with. */
+  animal: ChosenAnimal;
   bloodTestTypes: BloodTestTypeOption[];
   clinicVisits: ClinicVisitOption[];
   preselectedClinicVisitId: string | null;
@@ -75,6 +80,7 @@ export function BloodTestForm({
   const [valuesFailed, setValuesFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = useWriteCall();
+  const [stagedFailed, setStagedFailed] = useState(false);
   const [saved, setSaved] = useState<{ bloodTestId: string; date: string } | null>(null);
   const [dateTouched, setDateTouched] = useState(false);
   const [date, setDate] = useState(() => {
@@ -93,12 +99,42 @@ export function BloodTestForm({
     if (match) setDate(visitDate(match));
   }
 
-  async function uploadPending(bloodTestId: string, items?: PendingFile[], stay = valuesFailed) {
+  async function uploadPending(bloodTestId: string, items?: PendingFile[], stay = valuesFailed || stagedFailed) {
     const { failed, held } = await uploads.upload(
       `/api/blood-tests/${bloodTestId}/attachments`,
       items,
     );
     if (!failed && held + uploads.heldCount === 0 && !stay) move.push(tabHref);
+  }
+
+  /** Files the staged report on the saved test. False, with the reason on screen, when it could not. */
+  async function fileStaged(bloodTestId: string) {
+    setError(null);
+    let reason = "";
+    try {
+      const res = await fetch(`/api/uploads/${stagedUpload!.id}/attach`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ownerId: bloodTestId }),
+      });
+      if (res.ok) {
+        setStagedFailed(false);
+        return true;
+      }
+      reason = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "";
+    } catch {
+      // No answer at all: the same message, with no reason to add.
+    }
+    setStagedFailed(true);
+    setError(`${t.uploadCentre.stagedNotFiledBlood} ${reason}`.trim());
+    return false;
+  }
+
+  function retryStaged(bloodTestId: string) {
+    startTransition(async () => {
+      const clear = uploads.failures.length === 0 && uploads.heldCount === 0;
+      if ((await fileStaged(bloodTestId)) && !valuesFailed && clear) move.push(tabHref);
+    });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -116,47 +152,44 @@ export function BloodTestForm({
       }
       setSaved({ bloodTestId: result.bloodTestId, date: result.date });
       if (result.valuesFailed) setValuesFailed(true);
-      if (stagedUpload) {
-        const res = await fetch(`/api/uploads/${stagedUpload.id}/attach`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ownerId: result.bloodTestId }),
-        });
-        if (!res.ok) {
-          const json = (await res.json().catch(() => ({}))) as { error?: string };
-          setError(`${t.uploadCentre.stagedNotFiledBlood} ${json.error ?? ""}`.trim());
-          return;
-        }
-      }
+      // The test exists from here on: a failed report is retried on it (#updct t8), and the picked files still upload.
+      const filed = stagedUpload ? await fileStaged(result.bloodTestId) : true;
       if (uploads.queued.length === 0) {
-        if (result.valuesFailed) return;
+        if (result.valuesFailed || !filed) return;
         move.push(tabHref);
         return;
       }
-      await uploadPending(result.bloodTestId, undefined, result.valuesFailed ?? false);
+      await uploadPending(result.bloodTestId, undefined, !filed || (result.valuesFailed ?? false));
     });
   }
 
-  // Never a second Save: the test exists, so the form is not offered again.
-  if (saved && valuesFailed) {
+  // Never a second Save: once the test exists the form is not offered again.
+  if (saved) {
+    const progress = uploads.files.length > 0;
     return (
       <div className="flex max-w-2xl flex-col gap-3">
-        <p role="alert" className="text-sm font-medium text-danger">{t.bloodTests.cbc.valuesNotSaved}</p>
-        {error && <p className="text-sm text-danger">{error}</p>}
-        <Link href={tabHref} className="text-sm font-medium text-primary hover:underline">{t.bloodTests.done}</Link>
+        {valuesFailed && <p role="alert" className="text-sm font-medium text-danger">{t.bloodTests.cbc.valuesNotSaved}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {stagedFailed && (
+          <div>
+            <ActionButton type="button" variant="primary" icon={ACTION_ICONS.refresh} disabled={pending} onClick={() => retryStaged(saved.bloodTestId)}>
+              {t.common.retry}
+            </ActionButton>
+          </div>
+        )}
+        {progress && (
+          <UploadProgressPanel
+            saved={t.bloodTests.savedHeading(residentDisplayName, formatDate(saved.date, locale))}
+            uploads={uploads}
+            onRetry={(item) => void uploadPending(saved.bloodTestId, [item])}
+            continueHref={tabHref}
+            continueLabel={t.bloodTests.done}
+          />
+        )}
+        {(valuesFailed || stagedFailed || !progress) && (
+          <Link href={tabHref} className="text-sm font-medium text-primary hover:underline">{t.bloodTests.done}</Link>
+        )}
       </div>
-    );
-  }
-
-  if (saved && uploads.files.length > 0) {
-    return (
-      <UploadProgressPanel
-        saved={t.bloodTests.savedHeading(residentDisplayName, formatDate(saved.date, locale))}
-        uploads={uploads}
-        onRetry={(item) => void uploadPending(saved.bloodTestId, [item])}
-        continueHref={tabHref}
-        continueLabel={t.bloodTests.done}
-      />
     );
   }
 
@@ -226,6 +259,8 @@ export function BloodTestForm({
           </select>
         </div>
       </div>
+
+      <ReportCheckFields animal={animal} />
 
       {panel && <CbcValueFields key={panel} panel={panel} />}
 

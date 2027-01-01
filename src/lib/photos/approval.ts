@@ -141,6 +141,7 @@ export async function loadWaitingEventPhotos(supabase: SupabaseClient): Promise<
 export type WaitingProjectPhoto = {
   id: string;
   driveFileId: string;
+  isVideo: boolean;
   fileName: string | null;
   uploadedAt: string;
   addedBy: string;
@@ -151,12 +152,12 @@ export type WaitingProjectPhoto = {
 export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promise<WaitingProjectPhoto[]> {
   const { data, error: readError } = await supabase
     .from("attachments")
-    .select("id, drive_file_id, file_name, uploaded_at, owner_id, uploaded_by")
+    .select("id, drive_file_id, file_name, uploaded_at, owner_id, uploaded_by, media_kind")
     .eq("owner_type", "project")
     .is("approved_at", null)
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
-    .returns<{ id: string; drive_file_id: string; file_name: string | null; uploaded_at: string; owner_id: string; uploaded_by: string | null }[]>();
+    .returns<{ id: string; drive_file_id: string; file_name: string | null; uploaded_at: string; owner_id: string; uploaded_by: string | null; media_kind: string }[]>();
   // A failed read is not an empty approval queue (CR-30).
   if (readError) throw new Error(readError.message);
   const rows = data ?? [];
@@ -175,6 +176,7 @@ export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promis
   return rows.map((r) => ({
     id: r.id,
     driveFileId: r.drive_file_id,
+    isVideo: r.media_kind === "video",
     fileName: r.file_name,
     uploadedAt: r.uploaded_at,
     addedBy: r.uploaded_by ? appUserLabel(users.get(r.uploaded_by)) : "—",

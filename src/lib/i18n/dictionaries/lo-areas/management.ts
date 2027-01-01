@@ -363,7 +363,7 @@ const management: Record<string, string> = {
   "management.feedingList.noLines": "ສູດອາຫານນີ້ຍັງບໍ່ມີສ່ວນປະກອບ.",
   "management.feedingList.apartHeading": "ມື້ນີ້ບໍ່ຢູ່ໃນໂຊນ",
   "management.feedingList.apartNote": "ຢູ່ໂຮງໝໍ, ລ້ຽງຊົ່ວຄາວ, ຢູ່ໃນຊຸມຊົນ, ຫຼື ບໍ່ມີຄອກໃນບັນທຶກ. ນັບໄວ້ທີ່ນີ້ເພື່ອບໍ່ໃຫ້ພາດ.",
-  "management.feedingList.carryNote": "ປະລິມານເປັນຍອດລວມທີ່ແນ່ນອນ, ສະແດງເຖິງສາມຕຳແໜ່ງທົດສະນິຍົມ. ຖ້າໃນຄອກບໍ່ມີສັນຍານ, ເປີດລາຍການນີ້ຢູ່ຫ້ອງການກ່ອນ ແລ້ວຖືໄປ.",
+  "management.feedingList.carryNote": "ປະລິມານປັດຂຶ້ນ: ຍອດລວມຂອງເຂດເປັນຈຳນວນເຕັມ, ຂອງໝາໜຶ່ງໂຕ ຫຼື ຄອກໜຶ່ງ ເປັນທົດສະນິຍົມໜຶ່ງຕຳແໜ່ງ, ຫົວໜ່ວຍກຣາມເປັນຈຳນວນເຕັມສະເໝີ. ຖ້າໃນຄອກບໍ່ມີສັນຍານ, ເປີດລາຍການນີ້ຢູ່ຫ້ອງການກ່ອນ ແລ້ວຖືໄປ.",
   "management.prescriptionExceptions.title": "ຂໍ້ຍົກເວັ້ນໃບສັ່ງຢາ",
   "management.prescriptionExceptions.subtitle": "ໃບສັ່ງຢາ ແລະ ການຊື້ຢາທີ່ບໍ່ກົງກັນ. ແຖວຢູ່ນີ້ແມ່ນສິ່ງທີ່ຄວນກວດ, ບໍ່ແມ່ນຫຼັກຖານຂອງຄວາມຜິດພາດ.",
   "management.prescriptionExceptions.unknownMedicine": "ບໍ່ໄດ້ລະບຸຊື່ຢາ",

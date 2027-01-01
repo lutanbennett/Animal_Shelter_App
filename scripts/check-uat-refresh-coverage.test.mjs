@@ -121,7 +121,7 @@ test("every column holding a Drive file or folder id on a copied table is blanke
   // Left alone on purpose, each with its reason: shelters.drive_root_folder_id (the shelter swap would blank UAT's own root folder),
   // drive_file_sizes.drive_file_id (a key: blanking it collides rows), lab_report_reads.attached_drive_file_id is listed.
   const exempt = new Set(["shelters.drive_root_folder_id", "drive_file_sizes.drive_file_id", "desexing_drive_signups.drive_id", "desexing_drives.drive_date",
-    "donation_receipts.drive_saved_at", "project_photos.project_folder_id", "project_folders.parent_folder_id", "fundraising_events.project_folder_id"]);
+    "donation_receipts.drive_saved_at", "project_photos.project_folder_id", "project_folders.parent_folder_id", "fundraising_events.project_folder_id", "video_uploads.project_folder_id"]);
   const problems = [];
   for (const e of COPY_TABLES) {
     const cols = raw.get(`public.${e.table}`)?.columns;
