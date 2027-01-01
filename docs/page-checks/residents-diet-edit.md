@@ -59,3 +59,4 @@ Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. As
 | Edit page: Adoption, and Bio & background, fold into sections that start closed, on every screen size | Claude | "Start closed" | pending |
 | Edit page: Thai and Lao versions of fields behind an "Other languages" button (button shows when one is filled) | Claude | "Tuck them behind the button" | pending |
 | Every form with second-language fields: draw only the languages the shelter has set for the app or the public website. Today the shared `LabelInputs` draws every language the code knows (`labelLocales`), although the settings exist (`shelters.app_languages`, `website_languages`) | Lutan | "the language fields should only be the languages that are set for the site (public and app)" | pending |
+| Edit page: Save button pinned to the bottom of the screen | Claude | "Yes, pin it" | pending |
