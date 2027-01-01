@@ -1,4 +1,54 @@
 {
+ "pgfx3": [
+  {
+   "id": "t1",
+   "text": "Immunizations (/residents/[id]/immunizations): put the immunizations already given in an accordion, closed to start on every screen size, with the number in its heading; Missing mandatory and Next due dates stay on show. Screenshot real-admin-immun-en-375.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t2",
+   "text": "Housing on a phone (/residents/[id]/housing): show words on the action buttons (send to hospital or return, foster or adopt, return to shelter, move enclosure), stacked if they do not fit side by side, at least 44 px. Screenshot real-admin-housing-en-375.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t3",
+   "text": "Housing history (/residents/[id]/housing): a fostered or adopted line reads \"From <enclosure> · Carer (or Adopter): name\" instead of \"<enclosure> → Fostered\"; ordinary enclosure moves unchanged. Screenshot real-admin-housing-en-1440.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t4",
+   "text": "Immunizations speed: find why nothing shows for about 5 seconds on the test site and make it no slower than Housing (docs/page-checks/residents-housing.md has the timings)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t5",
+   "text": "Photo viewer (/residents/[id]/photos): make the close (X) button 44 px on iPads instead of 32; PC unchanged. Screenshot 1024-residents-viewer.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t6",
+   "text": "Move page (/residents/[id]/move), phone and iPads: make Cancel 44 px high, to match the Move resident button. Also on /residents/[id]/hospital and /hospital/return (screenshots 375-en-send.png, 375-en-return.png in .local/page-checks/residents-hospital/made-up/) and any other form with the same small Cancel. Screenshot 375-admin-en move (.local/page-checks/residents-move-photos/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t7",
+   "text": "Date box, calendar button and drop-down lists, phone and iPads, every page that has them (seen on /residents/[id]/move, /photos, /hospital and /hospital/return): make them 44 px; PC unchanged. Screenshot 768-residents-move.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t8",
+   "text": "Send to hospital and Return from hospital (/residents/[id]/hospital and /hospital/return): the date starts filled in with today and can still be changed; sending from a clinic visit keeps the visit's date, as now. Screenshots 375-en-send.png, 375-en-return.png (.local/page-checks/residents-hospital/made-up/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
+ ],
  "vcard": [
   {
    "id": "t1",
@@ -4152,6 +4202,14 @@
    "since": "2027-01-01",
    "blockedBy": "spfav.t1",
    "detail": "Lutan 2027-01-01: \"It would usually be entered in error and just want it out of the system\". It is really gone, not hidden. Ask before deleting. The button needs the Suppliers card, as archiving does."
+  }
+ ],
+ "tslow": [
+  {
+   "id": "t1",
+   "text": "Time the residents list and a resident's page on the test site again; if still slow, find whether the time goes in the test database, the site or the connection, and record the cause",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ]
 }
