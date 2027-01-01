@@ -3990,5 +3990,30 @@
    "blockedBy": "rtmln.t3",
    "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page."
   }
+ ],
+ "prlnk": [
+  {
+   "id": "t1",
+   "text": "Let a project name the origin it belongs to, and keep that link when either one is renamed",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "An optional origin on the project folder, in the same shelter. Removing or archiving an origin must not remove the project."
+  },
+  {
+   "id": "t2",
+   "text": "Show the link on both pages: choose the origin on the project, open the origin from the project, and open the project from the origin's story",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "prlnk.t1",
+   "detail": "The two pages open on different cards (projects.folders and reference.origins), so draw each link only for a login that may open the page it goes to. Nothing becomes public through the link."
+  },
+  {
+   "id": "t3",
+   "text": "Link the existing ones: Happy Hills pack and Doi Suthep Puppies, and ask Lutan whether Sanpakwan needs an origin",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "prlnk.t2",
+   "detail": "Then take the sentence about Projects out of the Happy Hills story. Consider showing the project's pictures on the origin, so that a rescue's pictures need storing only once."
+  }
  ]
 }
