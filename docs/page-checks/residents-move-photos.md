@@ -51,5 +51,18 @@ on 2026-12-31), so these are not the pages' normal speed.
 - Page jumps: no.
 - A press responds: not timed. From the code, Move resident changes to "Moving…"; the gallery's chips and viewer work without the server.
 
-## What Lutan said about the UI
-Waiting for Lutan.
+## Sizing and speed suggestions
+1. Photo viewer close button 44 px on iPads.
+2. Move page Cancel 44 px on phone and iPads.
+3. Date box, calendar button and drop-down lists 44 px on phone and iPads (shared, every page).
+
+## What Lutan said about the UI (2027-01-01)
+Shown to him: phone, iPad and PC pictures of both pages. Asked first what he would change: "They look ok".
+
+| Point | Raised by | His answer | Added to #pgfx3 as |
+|---|---|---|---|
+| Photo viewer close button 44 on iPads | Claude | "yes, add it" | t5 |
+| Move page Cancel 44 on phone and iPads | Claude | "yes, add that too" | t6 |
+| Date box, calendar button, lists 44 on phone and iPads | Claude | "yes, add it" | t7 |
+
+Full list shown once and filed on his "yes, file them". No speed changes.
