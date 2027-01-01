@@ -3975,6 +3975,14 @@
    "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. Clicking a point or a bar opens what it stands for: the appointment, blood test or procedure, or the X-ray, scan or report on the screen. Where several things share a day, the point expands to list them and each one opens on its own. Closing it returns to the same place on the timeline. Words and dates must also be readable without colour. Archived records stay out."
   },
   {
+   "id": "t5",
+   "text": "Show a short summary when the pointer rests on a point, or on a single tap on a phone: for a blood test, its results summary with anything high or low",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "rtmln.t3",
+   "detail": "On a computer: hover shows the summary and a click opens the record. On a phone there is no hover, so one tap shows the summary with a button to open the full record. It must also work from the keyboard. Start with blood tests, whose summary is already saved with each test; other kinds can follow with a line each."
+  },
+  {
    "id": "t4",
    "text": "Build the Placement timeline: origin, intake, each move, foster, return, adoption and adoption updates, each one opening its own record or photos when clicked, with the drop-down to switch between the two",
    "state": "buildable",
