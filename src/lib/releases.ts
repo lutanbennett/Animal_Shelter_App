@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "A recently adopted animal's Happy endings page on the website now shows where it came from, with the approved story, photos and videos.",
+  { text: "Photos to approve: Assign and approve now really approves the photo. Approving or moving a photo of an animal that has died also updates its Google Drive archive.", cards: ["approve_photos"] },
   { text: "System status now shows how many emails have gone out today, and warns before the limit of 100 a day.", admin: true },
   { text: "Drive links: a file deleted or put in the bin in Google Drive, or inside a folder that was, is now listed the next night.", cards: ["drive_links"] },
   { text: "When you do not know who is in a photo you can now choose just the zone, pick the Foster or Adoption folder, and add videos. Who's in the photo shows the type and any note, and you can search a long list of names.", cards: ["add_photos", "approve_photos", "approve_website"] },

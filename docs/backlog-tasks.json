@@ -3863,8 +3863,7 @@
   {
    "id": "t5",
    "text": "Approving or moving a deceased animal's photo or video from Photos to approve should refresh its Drive archive, as Refresh archive on the animal's page does. Found by #3031; filed with Lutan's yes 2027-01-01",
-   "state": "buildable",
-   "since": "2027-01-01"
+   "done": "2027-01-01"
   }
  ],
  "redus": [
@@ -4081,14 +4080,6 @@
   {
    "id": "t1",
    "text": "Find why the query is slow (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
-   "state": "buildable",
-   "since": "2027-01-01"
-  }
- ],
- "asapr": [
-  {
-   "id": "t1",
-   "text": "Find where the approval is lost (src/app/photos/approve/pending-actions.ts and the function it calls), fix it, and prove on dev that one press approves the photo and takes it out of both queues",
    "state": "buildable",
    "since": "2027-01-01"
   }

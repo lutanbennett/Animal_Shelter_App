@@ -43,3 +43,24 @@ export async function refreshDeceasedArchiveIfNeeded(
   if ("error" in result) return { refreshed: false, error: result.error };
   return { refreshed: true, photoMissing: result.photoMissing };
 }
+
+/**
+ * The same refresh for the residents a batch touched (#dclck t5, Photos to approve). One read picks out the dead, so a
+ * long batch of living animals costs one query. True when any archive could not be refreshed.
+ */
+export async function refreshDeceasedArchives(supabase: SupabaseClient, t: Dictionary, residentIds: string[]): Promise<boolean> {
+  if (residentIds.length === 0) return false;
+  const { data, error } = await supabase
+    .from("resident_current_state")
+    .select("resident_id")
+    .in("resident_id", [...new Set(residentIds)])
+    .eq("is_deceased", true)
+    .returns<{ resident_id: string }[]>();
+  if (error) return true;
+  let failed = false;
+  for (const { resident_id } of data ?? []) {
+    const result = await refreshDeceasedArchiveIfNeeded(supabase, t, resident_id);
+    if (result.error) failed = true;
+  }
+  return failed;
+}

@@ -8599,6 +8599,7 @@ const en = {
         residentGone: "One of the residents could not be found. Nothing was changed.",
         driveFailed: "Google Drive did not answer. Nothing was changed. Try again.",
         assignFailed: "The photo could not be assigned. Nothing was changed. Try again.",
+        notApproved: "The photo is assigned but could not be approved. It is waiting in Resident photos: press Approve there.",
         leftInUnsorted: "The photo is assigned, but its file is still in the Unsorted folder in Google Drive. The photo shows as normal. Anyone who can open the shelter's Google Drive folder can move it.",
         discardFailed: "The photo could not be discarded. Nothing was changed.",
         reassignFailed: "The photo could not be moved. Nothing was changed.",
