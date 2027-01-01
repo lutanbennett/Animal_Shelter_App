@@ -4018,5 +4018,13 @@
    "since": "2027-01-01",
    "detail": "The list is the view records_awaiting_document; its visit branch goes. Check what reads it: records_awaiting_document_counts, the page itself, the review hub, the Bills list and the import. Remove the Clinic visit choice from the filter and its words from the page and the manual. The page opens for a login that can read visits only (canOpenAwaiting), so decide what such a login should see once nothing there is theirs: it should no longer be offered the page. A notes file can still be added to a visit from the visit."
   }
+ ],
+ "awdoc": [
+  {
+   "id": "t1",
+   "text": "Find why the query is slow (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
+   "state": "buildable",
+   "since": "2027-01-01"
+  }
  ]
 }
