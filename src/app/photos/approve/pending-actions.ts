@@ -110,7 +110,7 @@ export async function assignPendingPhoto(
         return { ok: false, error: e.driveFailed };
       }
 
-      const { error } = await supabase.rpc("assign_pending_photo", {
+      const { data: made, error } = await supabase.rpc("assign_pending_photo", {
         p_pending_id: pendingId,
         p_assignments: assignments,
         p_approve: approve,
@@ -118,6 +118,20 @@ export async function assignPendingPhoto(
       if (error) {
         await trashAll(copies);
         return { ok: false, error: e.assignFailed };
+      }
+
+      // The function cannot approve by inserting: since 0346 the stamp trigger makes every new resident photo wait, so
+      // the approval is an update, the same one the Approve button makes (#asapr). The assignment has already committed,
+      // so a failure here leaves the photo waiting in the resident queue, and the person is told that.
+      let approveFailed = false;
+      if (approve) {
+        const { data: stamped, error: stampError } = await supabase
+          .from("attachments")
+          .update({ approved_at: new Date().toISOString() })
+          .in("id", ((made ?? []) as { id: string }[]).map((a) => a.id))
+          .select("id")
+          .returns<{ id: string }[]>();
+        approveFailed = Boolean(stampError) || (stamped?.length ?? 0) < chosen.length;
       }
 
       // "Keep private" is the Private only answer (0318): the approver looked and refused, so the new rows are marked and
@@ -154,6 +168,7 @@ export async function assignPendingPhoto(
 
       revalidateQueue();
       for (const id of chosen) revalidatePath(`/residents/${id}`);
+      if (approveFailed) driveWarning = [e.notApproved, driveWarning].filter(Boolean).join(" ");
       return { ok: true, assigned: chosen.length, driveWarning };
     },
   );
