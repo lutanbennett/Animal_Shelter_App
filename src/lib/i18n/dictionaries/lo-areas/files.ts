@@ -177,6 +177,7 @@ const files: Record<string, string> = {
   "photoApproval.pending.errors.residentGone": "ບໍ່ພົບສັດໂຕໜຶ່ງ. ບໍ່ມີຫຍັງປ່ຽນ.",
   "photoApproval.pending.errors.driveFailed": "Google Drive ບໍ່ຕອບ. ບໍ່ມີຫຍັງປ່ຽນ. ລອງໃໝ່.",
   "photoApproval.pending.errors.assignFailed": "ມອບຮູບບໍ່ໄດ້. ບໍ່ມີຫຍັງປ່ຽນ. ລອງໃໝ່.",
+  "photoApproval.pending.errors.notApproved": "ມອບຮູບແລ້ວ, ແຕ່ຍັງອະນຸມັດບໍ່ໄດ້. ຮູບລໍຖ້າຢູ່ໃນຮູບຂອງສັດ: ກົດອະນຸມັດທີ່ນັ້ນ.",
   "photoApproval.pending.errors.leftInUnsorted": "ມອບຮູບແລ້ວ, ແຕ່ໄຟລ໌ຍັງຢູ່ໃນໂຟນເດີ Unsorted ໃນ Google Drive. ຮູບສະແດງຕາມປົກກະຕິ. ໃຜທີ່ເປີດໂຟນເດີ Google Drive ຂອງສູນໄດ້ ຍ້າຍມັນໄດ້.",
   "photoApproval.pending.errors.discardFailed": "ຖິ້ມຮູບບໍ່ໄດ້. ບໍ່ມີຫຍັງປ່ຽນ.",
   "photoApproval.pending.errors.reassignFailed": "ຍ້າຍຮູບບໍ່ໄດ້. ບໍ່ມີຫຍັງປ່ຽນ.",
