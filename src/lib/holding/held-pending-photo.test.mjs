@@ -25,12 +25,14 @@ test("an enclosure removed meanwhile: filed under no place, never lost", () => {
 });
 
 const route = read("../../app/api/photos/pending/route.ts");
+const target = read("../photos/pending-target.ts");
 test("route: every present check comes before the Drive step, and holding is only in its catch", () => {
   const at = (s) => { const i = route.indexOf(s); assert.ok(i >= 0, `missing: ${s}`); return i; };
-  assert.ok(at('can(perms, "photos.shelter_add")') < at("request.formData()"));
+  assert.ok(at("if (!mayFilePending(perms))") < at("request.formData()"));
+  assert.match(target, /can\(perms, "photos\.shelter_add"\) \|\| can\(perms, "photos\.resident_publish"\)/);
   assert.ok(at("request.formData()") < at("await checkFileSignature("));
-  assert.ok(at("await checkFileSignature(") < at("await enclosureNameFor("));
-  assert.ok(at("await enclosureNameFor(") < at("await driveRootFolderId()"));
+  assert.ok(at("await checkFileSignature(") < at("await readPendingTarget("));
+  assert.ok(at("await readPendingTarget(") < at("await driveRootFolderId()"));
   assert.ok(at("await driveRootFolderId()") < at("holdRecordUpload("));
   assert.match(route, /if \(!holdableUpload\(err\)\) throw err;/);
   assert.match(route, /type: "pending_photo", id: enclosureId, zoneId, folder: photoType, date: dateTaken, note: null/);
@@ -38,7 +40,7 @@ test("route: every present check comes before the Drive step, and holding is onl
   assert.match(route, /await markUploadConnected\(\);/);
 });
 test("route: place and no place both hold (id is the enclosure or null)", () => {
-  assert.match(route, /let folderName = NO_PLACE_FOLDER;/);
+  assert.match(target, /let folderName: string = NO_PLACE_FOLDER;/);
 });
 
 const drain = read("./drain-held.ts");
