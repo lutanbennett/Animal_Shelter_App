@@ -4113,5 +4113,22 @@
    "blockedBy": "strdg.t3",
    "detail": "Production writes, done from the Backlog chat, one answer at a time. The sheets are .local/vet-photos-batch-2 and -3 in the main checkout; the file lists are in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md. They stay out of the repository."
   }
+ ],
+ "ovweb": [
+  {
+   "id": "t1",
+   "text": "Show Lutan a sample of the overview as it would look on the website, for him to say what goes public",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "Start from the picture in .local/system-overview-infographic/ in the main checkout (the README says how it was made). Recommended for the public: animals in care, zones, vet appointments and blood tests, feeding plans, projects and rescues. Recommended to leave out: the list of gaps, clinic names, and anything about bills or money."
+  },
+  {
+   "id": "t2",
+   "text": "Build it with live numbers, each with an on and off switch like the home page's figures, in every language the site offers",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "ovweb.t1",
+   "detail": "Extend what is there rather than start again: public_shelter_stats and impact_baselines feed the band today (src/lib/site/impact.ts). Counts only, never a name or a record. Each shelter sees its own numbers. Any animal photos must be approved and public."
+  }
  ]
 }
