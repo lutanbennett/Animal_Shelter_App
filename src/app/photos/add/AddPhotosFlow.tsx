@@ -14,18 +14,20 @@ import { matchesQuery, type PickableResident } from "@/lib/medical/residents";
 import type { EnclosureChoices } from "@/lib/photos/pending";
 import { EnclosureChooser, type PickedEnclosure } from "./EnclosureChooser";
 import { uploadPendingPhoto } from "./uploadPending";
+import { uploadPendingVideo, uploadResidentVideo } from "@/lib/uploads/resumable-video";
+import { MAX_VIDEO_BYTES, VIDEO_MIME_TYPES } from "@/lib/uploads/limits";
 import type { PhotoCategory } from "@/lib/google/drive-client";
 import { PhotoStorageNotice, usePhotoStorage } from "@/components/PhotoStorage";
 
 type Status = "saving" | "saved" | "failed";
 
 /** One photo saved (or being saved) to one resident. A photo with two dogs has two of these. */
-type Tag = { residentId: string; name: string; status: Status; error?: string; enclosureId?: string; unsorted?: boolean; held?: boolean };
+type Tag = { residentId: string; name: string; status: Status; error?: string; enclosureId?: string; zoneId?: string; unsorted?: boolean; held?: boolean; folder?: PhotoCategory };
 
 type Photo = { key: string; file: File; preview: string; tags: Tag[] };
 
 /** One upload waiting its turn. Sequential: the first upload for a resident may create their Drive folder. */
-type Job = { photoKey: string; residentId: string; folder: PhotoCategory; enclosureId?: string; unsorted?: boolean };
+type Job = { photoKey: string; residentId: string; folder: PhotoCategory; enclosureId?: string; zoneId?: string; unsorted?: boolean };
 
 const UNSORTED_KEY = "unsorted";
 
@@ -151,8 +153,29 @@ export function AddPhotosFlow({
         if (!job) break;
         const photo = photosRef.current.find((p) => p.key === job.photoKey);
         if (!photo) continue;
-        const result = job.enclosureId || job.unsorted
-          ? await uploadPendingPhoto(t, job.enclosureId ?? null, photo.file)
+        const unnamed = !!(job.enclosureId || job.zoneId || job.unsorted);
+        const video = photo.file.type.startsWith("video/");
+        const place = { enclosureId: job.enclosureId, zoneId: job.zoneId };
+        // A video goes to Drive in chunks, so it cannot be held while Drive is disconnected, and naming one asks the hub route's card.
+        const refusal = !video
+          ? null
+          : !storage0.usable
+            ? t.common.videoNeedsDrive
+            : !unnamed && (routes?.[job.folder] ?? route) !== "staff"
+              ? a.videoNeedsNoName
+              : !VIDEO_MIME_TYPES.has(photo.file.type)
+                ? t.photos.videos.errors.wrongType(photo.file.name)
+                : photo.file.size > MAX_VIDEO_BYTES
+                  ? t.photos.videos.errors.tooBig(photo.file.name)
+                  : null;
+        const result = refusal
+          ? { error: refusal }
+          : unnamed
+          ? video
+            ? await uploadPendingVideo(t, place, job.folder, photo.file)
+            : await uploadPendingPhoto(t, place, job.folder, photo.file)
+          : video
+          ? await uploadResidentVideo(t, job.residentId, photo.file, { category: job.folder, dateTaken: todayIso() }, () => {}, () => {})
           : await uploadResidentPhoto(
               t,
               job.residentId,
@@ -170,12 +193,12 @@ export function AddPhotosFlow({
     } finally {
       running.current = false;
     }
-  }, [patchTag, route, routes, t]);
+  }, [patchTag, route, routes, t, a.videoNeedsNoName, storage0.usable]);
 
   const add = (list: FileList | null) => {
     if (!list) return;
     const fresh: Photo[] = Array.from(list)
-      .filter((f) => f.type.startsWith("image/"))
+      .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"))
       .map((file) => ({
         key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
         file,
@@ -224,31 +247,38 @@ export function AddPhotosFlow({
     if (!after) setAllToOne(false);
   };
 
-  // The enclosure path: the same photos, tagged to a place instead of an animal. The tag's key is the place,
+  // The unnamed types: any folder this login has except Medical, which has rules of its own.
+  const unnamedType: PhotoCategory = folder === "Medical" ? "Shelter" : folder;
+  const withType = (name: string) => (unnamedType === "Shelter" ? name : `${name} · ${photoFolderLabel(t, unnamedType)}`);
+
+  // The place path: the same photos, tagged to an enclosure or only a zone instead of an animal. The tag's key is the place,
   // prefixed so it can never equal a resident's id; a photo can carry both kinds (one dog known, one not).
-  const pickEnclosure = (e: PickedEnclosure) => {
+  const pickPlace = (e: PickedEnclosure) => {
     const targets = allToOne
       ? photosRef.current.filter((p) => p.tags.length === 0).map((p) => p.key)
       : pickedKey
         ? [pickedKey]
         : [];
     if (targets.length === 0) return;
-    const key = `enc:${e.id}`;
+    const key = `${e.zone ? "zone" : "enc"}:${e.id}`;
     for (const photoKey of targets) {
       const photo = photosRef.current.find((p) => p.key === photoKey);
       if (!photo || photo.tags.some((tag) => tag.residentId === key && tag.status !== "failed")) continue;
-      const tag: Tag = { residentId: key, name: e.label, status: "saving", enclosureId: e.id };
+      const ids = e.zone ? { zoneId: e.id } : { enclosureId: e.id };
+      const tag: Tag = { residentId: key, name: withType(e.label), status: "saving", folder: unnamedType, ...ids };
       commit(
         photosRef.current.map((p) =>
           p.key === photoKey ? { ...p, tags: [...p.tags.filter((x) => x.residentId !== key), tag] } : p,
         ),
       );
-      jobs.current.push({ photoKey, residentId: key, folder: "Shelter", enclosureId: e.id });
+      jobs.current.push({ photoKey, residentId: key, folder: unnamedType, ...ids });
     }
     void drain();
-    const next = [e.id, ...readRecentEnclosures().filter((id) => id !== e.id)];
-    writeRecentEnclosures(next);
-    setRecentEnclosureIds(next.slice(0, RECENT_MAX));
+    if (!e.zone) {
+      const next = [e.id, ...readRecentEnclosures().filter((id) => id !== e.id)];
+      writeRecentEnclosures(next);
+      setRecentEnclosureIds(next.slice(0, RECENT_MAX));
+    }
     const after = photosRef.current.find((p) => p.tags.length === 0 && !targets.includes(p.key));
     setPickedKey(after ? after.key : allToOne ? null : pickedKey);
     if (!after) setAllToOne(false);
@@ -259,9 +289,9 @@ export function AddPhotosFlow({
     let any = false;
     for (const p of photosRef.current.filter((x) => x.tags.length === 0)) {
       any = true;
-      const tag: Tag = { residentId: UNSORTED_KEY, name: a.laterName, status: "saving", unsorted: true };
+      const tag: Tag = { residentId: UNSORTED_KEY, name: withType(a.laterName), status: "saving", unsorted: true, folder: unnamedType };
       commit(photosRef.current.map((x) => (x.key === p.key ? { ...x, tags: [tag] } : x)));
-      jobs.current.push({ photoKey: p.key, residentId: UNSORTED_KEY, folder: "Shelter", unsorted: true });
+      jobs.current.push({ photoKey: p.key, residentId: UNSORTED_KEY, folder: unnamedType, unsorted: true });
     }
     if (!any) return;
     setAllToOne(false);
@@ -282,17 +312,9 @@ export function AddPhotosFlow({
 
   const retry = (photoKey: string, residentId: string) => {
     const failedTag = photosRef.current.find((p) => p.key === photoKey)?.tags.find((x) => x.residentId === residentId);
-    if (failedTag?.unsorted) {
-      jobs.current.push({ photoKey, residentId, folder: "Shelter", unsorted: true });
-      patchTag(photoKey, residentId, { status: "saving", error: undefined });
-      void drain();
-      return;
-    }
-    if (failedTag?.enclosureId) {
-      // pickEnclosure tags the picked photo; point it at this one first.
-      setAllToOne(false);
-      setPickedKey(photoKey);
-      jobs.current.push({ photoKey, residentId, folder: "Shelter", enclosureId: failedTag.enclosureId });
+    if (failedTag && (failedTag.unsorted || failedTag.enclosureId || failedTag.zoneId)) {
+      const { unsorted, enclosureId, zoneId } = failedTag;
+      jobs.current.push({ photoKey, residentId, folder: failedTag.folder ?? "Shelter", unsorted, enclosureId, zoneId });
       patchTag(photoKey, residentId, { status: "saving", error: undefined });
       void drain();
       return;
@@ -372,8 +394,8 @@ export function AddPhotosFlow({
   const nearbyRows = shortcuts(nearby);
   const anyHeld = photos.some((p) => p.tags.some((x) => x.held));
   const canTag = photos.length > 0 && (allToOne || pickedKey !== null);
-  // The enclosure path files into Shelter only, so it is offered only while the folder is Shelter.
-  const offerEnclosure = placesOk && enclosures !== null && folder === "Shelter";
+  // Medical is never filed without a name, so the place path is offered for every other folder.
+  const offerEnclosure = placesOk && enclosures !== null && folder !== "Medical";
   const enclosureMode = mode === "enclosure" && offerEnclosure;
 
   return (
@@ -402,7 +424,7 @@ export function AddPhotosFlow({
         <input disabled={!storage.usable}
           ref={galleryRef}
           type="file"
-          accept="image/*"
+          accept="image/*,video/mp4,video/quicktime"
           multiple
           hidden
           onChange={(e) => {
@@ -462,7 +484,11 @@ export function AddPhotosFlow({
                       isPicked ? "border-primary ring-2 ring-primary/50" : "border-border"
                     }`}
                   >
-                    <img src={p.preview} alt={p.file.name} className="h-full w-full object-cover" />
+                    {p.file.type.startsWith("video/") ? (
+                      <video src={p.preview} muted playsInline preload="metadata" aria-label={p.file.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <img src={p.preview} alt={p.file.name} className="h-full w-full object-cover" />
+                    )}
                     {p.tags.length === 0 && (
                       <span className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-0.5 text-xs font-medium text-white">
                         {a.untagged}
@@ -518,7 +544,7 @@ export function AddPhotosFlow({
           </h2>
           <p className="text-sm text-muted">{a.another}</p>
 
-          {placesOk && mayStoreForLater && untagged > 0 && (
+          {placesOk && mayStoreForLater && folder !== "Medical" && untagged > 0 && (
             <div className="flex flex-col gap-1 rounded-lg border-2 border-foreground bg-surface p-3">
               <ActionButton icon={Save} variant="primary" onClick={saveForLater}>
                 {a.saveLater}
@@ -549,7 +575,7 @@ export function AddPhotosFlow({
           )}
 
           {canTag && enclosureMode && enclosures && (
-            <EnclosureChooser choices={enclosures} recentIds={recentEnclosureIds} onPick={pickEnclosure} />
+            <EnclosureChooser choices={enclosures} recentIds={recentEnclosureIds} onPick={pickPlace} />
           )}
 
           {canTag && !enclosureMode && (

@@ -191,6 +191,7 @@ export type DriveFile = {
   createdTime?: string;
   parents?: string[];
   thumbnailLink?: string;
+  appProperties?: Record<string, string>;
   /** Bytes, as a decimal string (Drive's int64). */
   size?: string;
 };
@@ -368,6 +369,15 @@ export class DriveClient {
     return copy;
   }
 
+  /** Metadata `files.update` changing only appProperties; a null value removes the key. */
+  async setAppProperties(fileId: string, appProperties: Record<string, string | null>): Promise<void> {
+    await this.request(`${DRIVE_API}/files/${encodeURIComponent(fileId)}?fields=id`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ appProperties }),
+    });
+  }
+
   /** Metadata `files.update` changing only the name. */
   async renameFile(fileId: string, name: string): Promise<DriveFile> {
     const res = await this.request(
@@ -393,6 +403,8 @@ export class DriveClient {
     parentId: string;
     size: number;
     origin: string;
+    /** Private to this app's Drive client; the browser sending the bytes cannot change it. */
+    appProperties?: Record<string, string>;
   }): Promise<string> {
     const res = await this.request(`${DRIVE_UPLOAD_API}/files?uploadType=resumable&fields=id`, {
       method: "POST",
@@ -402,7 +414,7 @@ export class DriveClient {
         "X-Upload-Content-Length": String(params.size),
         Origin: params.origin,
       },
-      body: JSON.stringify({ name: params.name, parents: [params.parentId] }),
+      body: JSON.stringify({ name: params.name, parents: [params.parentId], appProperties: params.appProperties }),
     });
     const location = res.headers.get("location");
     if (!location) throw new DriveApiError("Drive returned no upload address.", 502);

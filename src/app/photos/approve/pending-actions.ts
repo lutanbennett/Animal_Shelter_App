@@ -69,9 +69,9 @@ export async function assignPendingPhoto(
       const [{ data: pendingRows }, { data: residentRows }] = await Promise.all([
         supabase
           .from("pending_photos")
-          .select("id, drive_file_id, file_name, taken_at, photo_type")
+          .select("id, drive_file_id, file_name, taken_at, photo_type, media_kind")
           .eq("id", pendingId)
-          .returns<{ id: string; drive_file_id: string; file_name: string | null; taken_at: string; photo_type: PhotoCategory }[]>(),
+          .returns<{ id: string; drive_file_id: string; file_name: string | null; taken_at: string; photo_type: PhotoCategory; media_kind: string }[]>(),
         supabase
           .from("residents")
           .select("id, name, resident_code, drive_folder_id")
@@ -85,7 +85,7 @@ export async function assignPendingPhoto(
 
       const drive = getDriveClient();
       const takenOn = bangkokDate(pending.taken_at);
-      const fileName = uploadFileName({ type: `${pending.photo_type} photo`, originalName: pending.file_name, date: takenOn });
+      const fileName = uploadFileName({ type: `${pending.photo_type} ${pending.media_kind === "video" ? "video" : "photo"}`, originalName: pending.file_name, date: takenOn });
       const folders: { residentId: string; uploadFolderId: string; residentFolderId: string; isNew: boolean }[] = [];
       const copies: string[] = [];
       const assignments: { resident_id: string; drive_file_id: string }[] = [];

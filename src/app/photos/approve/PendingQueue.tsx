@@ -9,12 +9,16 @@ import { ResidentPicker } from "@/app/medical/ResidentPicker";
 import { labelIn } from "@/lib/i18n/labels";
 import { placeName } from "@/lib/enclosures/names";
 import { formatDate } from "@/lib/format";
-import { driveImageUrl } from "@/lib/google/drive-client";
+import { driveImageUrl, videoUrl } from "@/lib/google/drive-client";
+import { photoFolderLabel } from "@/lib/i18n/enum-labels";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useWriteCall } from "@/lib/use-write-form";
 import type { PickableResident } from "@/lib/medical/residents";
 import type { PendingPhoto } from "@/lib/photos/pending";
 import { assignPendingPhoto, discardPendingPhoto } from "./pending-actions";
+
+/** Above this many suggestions (a zone can hold 30 or more) the list gets a name filter and scrolls inside the card. */
+const LONG_LIST = 12;
 
 /** A resident the approver has chosen for one photo; the name is kept so the confirmation can say it. */
 type Chosen = { id: string; label: string };
@@ -40,6 +44,7 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
   const [priv, setPriv] = useState<Record<string, boolean>>({});
   const [searching, setSearching] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState<Record<string, string>>({});
+  const [filter, setFilter] = useState<Record<string, string>>({});
 
   if (photos.length === 0) return null;
 
@@ -98,8 +103,17 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
       )}
       <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {photos.map((photo) => {
-          const noPlace = photo.enclosureId === null;
-          const place = photo.enclosureName ? placeName(locale, photo.enclosureName, labelIn(photo.enclosureLabels, "name", locale)) : noPlace ? p.noPlace : p.someEnclosure;
+          const noPlace = photo.enclosureId === null && photo.zoneId === null;
+          const zoneOnly = photo.enclosureId === null && photo.zoneId !== null;
+          const named = photo.enclosureName
+            ? placeName(locale, photo.enclosureName, labelIn(photo.enclosureLabels, "name", locale))
+            : photo.zoneName
+              ? placeName(locale, photo.zoneName, labelIn(photo.zoneLabels, "name", locale))
+              : null;
+          const place = named ?? (noPlace ? p.noPlace : zoneOnly ? p.someZone : p.someEnclosure);
+          const long = photo.candidates.length > LONG_LIST;
+          const wanted = (filter[photo.id] ?? "").trim().toLowerCase();
+          const shown = wanted ? photo.candidates.filter((c) => `${c.name} ${c.code ?? ""}`.toLowerCase().includes(wanted)) : photo.candidates;
           const who = chosen[photo.id] ?? [];
           const isChosen = (id: string) => who.some((c) => c.id === id);
           const candidateIds = new Set(photo.candidates.map((c) => c.residentId));
@@ -107,26 +121,37 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
           const approve = !priv[photo.id];
           return (
             <li key={photo.id} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3">
-              <img
-                src={driveImageUrl(photo.driveFileId, 400)}
-                alt={p.photoAlt(place)}
-                className="max-h-[70vh] w-full rounded bg-background object-contain"
-                loading="lazy"
-              />
+              {photo.isVideo ? (
+                <video src={videoUrl(photo.driveFileId)} poster={driveImageUrl(photo.driveFileId, 400)} controls playsInline preload="none" aria-label={p.photoAlt(place)} className="max-h-[70vh] w-full rounded bg-black" />
+              ) : (
+                <img src={driveImageUrl(photo.driveFileId, 400)} alt={p.photoAlt(place)} className="max-h-[70vh] w-full rounded bg-background object-contain" loading="lazy" />
+              )}
               <div className="flex flex-col gap-1">
                 <p className="break-words text-lg font-semibold text-foreground">{noPlace ? p.takenNoPlace : p.taken(place)}</p>
                 <p className="text-sm text-muted">{t.photoApproval.addedBy(photo.addedBy, formatDate(photo.takenAt, locale))}</p>
+                <p data-photo-type className="text-sm font-medium text-foreground">{p.type(photoFolderLabel(t, photo.photoType))}</p>
+                {photo.note && <p className="whitespace-pre-line break-words text-sm text-foreground">{p.note(photo.note)}</p>}
               </div>
 
               <div className="flex flex-col gap-2">
                 {!noPlace && <h3 className="text-base font-semibold text-foreground">{p.wereThere(place, formatDate(photo.takenAt, locale))}</h3>}
                 {photo.candidates.length === 0 ? (
-                  <p className="text-sm text-muted">{noPlace ? p.noOneToSuggest : p.noneThere}</p>
+                  <p className="text-sm text-muted">{noPlace ? p.noOneToSuggest : zoneOnly ? p.noneInZone : p.noneThere}</p>
                 ) : (
                   <>
-                    <p className="text-sm text-muted">{p.compareFaces}</p>
-                    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {photo.candidates.map((c) => {
+                    <p className="text-sm text-muted">{zoneOnly ? p.compareFacesZone(photo.candidates.length) : p.compareFaces}</p>
+                    {long && (
+                      <input
+                        type="search"
+                        value={filter[photo.id] ?? ""}
+                        onChange={(e) => setFilter((prev) => ({ ...prev, [photo.id]: e.target.value }))}
+                        placeholder={p.filterNames}
+                        aria-label={p.filterNames}
+                        className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground"
+                      />
+                    )}
+                    <ul className={long ? "grid max-h-[55vh] grid-cols-3 gap-2 overflow-y-auto" : "grid grid-cols-2 gap-2 sm:grid-cols-3"}>
+                      {shown.map((c) => {
                         const on = isChosen(c.residentId);
                         const label = c.code ? `${c.name} · ${c.code}` : c.name;
                         return (
