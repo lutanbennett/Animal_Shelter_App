@@ -3638,6 +3638,12 @@
    "id": "t8",
    "text": "Admin Home: stop loading the assistant's lists and about 24 setup-fact queries plus a Drive check on every visit (AdminHome.tsx, lib/assistant/data.ts, lib/onboarding/facts.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
    "done": "2026-12-31"
+  },
+  {
+   "id": "t9",
+   "text": "Translations: read only the rows each section shows (40), not every translation (about 1 MB today), with a way to see the rest. Found by #3032 (docs/decisions/2027-01-01-slow-pages-cause.md); filed with Lutan's yes 2027-01-01",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "omail": [
