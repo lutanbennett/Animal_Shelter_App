@@ -3860,7 +3860,7 @@
    "text": "Send Family Pet the message asking for copies of all invoices from October 2023 to February 2026, and whether December 2025 was paid",
    "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 14 appointments and 17 payments with no bill. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 14 appointments and 15 payments with no bill. Two months are now settled from the LINE folder (Captain in October 2025, and February 2026); the message still holds, since it asks for everything. Ask too which Daeng was seen on 9 January 2026 (number P6900019). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
   },
   {
    "id": "t6",
@@ -3871,24 +3871,24 @@
   },
   {
    "id": "t7",
-   "text": "Write the message to Siri in Thai and English, for Lutan to send: copies for 4 appointments and the 20 payments with no bill",
+   "text": "Write the message to Siri in Thai and English, for Lutan to send: copies for 3 appointments and the 20 payments with no bill",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "The four: Tua Luang 26 August 2025; Ja, Tamruat and Maeng Mum 6 October 2026. List each payment by date, amount and the animal named on the slip, so Siri can find it. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "The three: Ja, Tamruat and Maeng Mum, 6 October 2026. The payments now include one of 28 July 2026, and no longer include Tia's deposit. List each payment by date, amount and the animal named on the slip, so Siri can find it. The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
   },
   {
    "id": "t8",
    "text": "Ask the vet at Mae Wang which dogs were tested on 25 May and 5 June 2026, and for any receipt for the four visits still with no bill",
    "state": "lutan",
    "since": "2027-01-01",
-   "detail": "33 charges on the May and June bill have no animal; the two days should name most of them. The four visits: Ong Thong 12 November 2025, Markey 15 December 2025, Tukata 5 May 2026, Por-Aor 28 July 2026."
+   "detail": "33 charges on the May and June bill have no animal; the two days should name most of them. The four visits: Ong Thong 12 November 2025, Markey 15 December 2025, Tukata 5 May 2026, Por-Aor 28 July 2026. Also a payment of 17 August 2026 with no bill, found in the LINE folder."
   },
   {
    "id": "t9",
    "text": "Ask the Director how Mae Wang's January to March 2026 bill was paid, and who \"A\", Baw and Pancake are on the payment slips",
    "state": "director",
    "since": "2027-01-01",
-   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Tia was in Siri in November 2025, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog."
+   "detail": "No bank slip or receipt was found for that bill, and its note says so. Also worth asking: which Daeng went to Family Pet on 9 January 2026, who the female with Family Pet number P6400619 is, and whether the Dao tested at Mae Wang in February and March 2026 is the Dao in the system. She is sending notes on each dog."
   },
   {
    "id": "t4",
@@ -3945,6 +3945,46 @@
    "since": "2027-01-01",
    "blockedBy": "ntmch.t3",
    "detail": "Lutan's rule of 2026-12-27 for the assistant (#z04wr t21), which he also agreed for #rcsim. Measure it from the accepted and rejected suggestions in t3."
+  }
+ ],
+ "rtmln": [
+  {
+   "id": "t1",
+   "text": "Draw both timelines from Lutan's sketch, for a phone and a computer, using real animals, and show him before building",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "Use one animal with few events and one with many (19 appointments). Settle with him: where it sits on the animal's page, how it fits a phone screen, how to zoom from years to weeks, and what a point shows when it opens. Things on the same day share one point. Red for hospital stays is his choice here; #redus keeps red for errors and removing everywhere else, so list this as an agreed exception there."
+  },
+  {
+   "id": "t2",
+   "text": "Give hospital stays a start and an end: agree how a stay is recorded, then find the past ones and show Lutan the list",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "The app already has Send to hospital and Return from hospital moves, used once. Past stays can be found from appointments whose wording gives in and out dates, and from bills with boarding, cage or inpatient charges. Correcting production needs his yes."
+  },
+  {
+   "id": "t3",
+   "text": "Build the Medical timeline: appointments, blood tests, procedures, scans, vaccinations and treatments as points, and hospital stays and special diets as bars. Clicking any of them opens that record, or the picture or report itself",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "rtmln.t1",
+   "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. Clicking a point or a bar opens what it stands for: the appointment, blood test or procedure, or the X-ray, scan or report on the screen. Where several things share a day, the point expands to list them and each one opens on its own. Closing it returns to the same place on the timeline. Words and dates must also be readable without colour. Archived records stay out."
+  },
+  {
+   "id": "t5",
+   "text": "Show a short summary when the pointer rests on a point, or on a single tap on a phone: for a blood test, its results summary with anything high or low",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "rtmln.t3",
+   "detail": "On a computer: hover shows the summary and a click opens the record. On a phone there is no hover, so one tap shows the summary with a button to open the full record. It must also work from the keyboard. Start with blood tests, whose summary is already saved with each test; other kinds can follow with a line each."
+  },
+  {
+   "id": "t4",
+   "text": "Build the Placement timeline: origin, intake, each move, foster, return, adoption and adoption updates, each one opening its own record or photos when clicked, with the drop-down to switch between the two",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "rtmln.t3",
+   "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page."
   }
  ]
 }
