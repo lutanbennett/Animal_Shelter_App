@@ -955,7 +955,7 @@ const manual: Manual = {
             "Enter the date and time. Use a past date to record a visit that already happened, including emergencies.",
             "Give the reason, set the status and add notes. The status follows the date you enter — a past date sets Completed, a future one Scheduled — but it is yours to change: choose Scheduled for a past visit you can't yet confirm took place.",
             "Tap Book clinic visit. With one resident you go straight to their Clinic Visits page, where the new visit is listed; with several, back to the Residents list.",
-            "On the resident's Clinic Visits page each visit has quick links to log a blood test, prescription, weight or procedure against that visit, and to send the resident to hospital. A visit still to come has no prescription or weight link — those are recorded once the visit has happened.",
+            "On the resident's Clinic Visits page each visit has three buttons. Records shows everything recorded at that visit: blood tests, prescriptions, procedures, weight, the doctor's report and bills. Attach document takes a photo or PDF: you say whether it is the doctor's report, a prescription, a procedure or a blood test. Actions lists what else you can do (edit the visit, add or correct the weight, send the resident to hospital, add a blood test, prescription or procedure), and each opens as a pop-up. You only see what your cards allow. A visit still to come offers no prescription or weight — those are recorded once the visit has happened.",
             "After the visit, tap Edit on its row to mark it Completed (or Cancelled), fix the date or clinic, add the doctor who saw them. The visit's cost is not typed here: it comes from the bill, when someone enters it on the Bills page with a vet treatment line naming the animal and this visit. If you can enter bills, open the visit and tap Add a bill: the form arrives with the animal, the visit and its date filled in, and takes the invoice photo or PDF. The clinic's hub totals those costs for the period shown.",
           ],
           screenshot: {
@@ -1096,7 +1096,7 @@ const manual: Manual = {
             "Enter the date of the test and, if it was done at a clinic visit, link the visit.",
             "For a CBC or a Blood Chemistry Panel (kidney, liver, protein, sugar and salts), type each value from the report with its unit and normal range. A value outside its range is marked Below range or Above range as you type. Leave anything you cannot read empty; Add another value takes anything else the report prints.",
             "Type the results or the doctor's summary in the notes (optional — you can just attach the scan).",
-            "Drop in the lab scan or PDF (several files can go on one test), then tap Save blood test — the files upload as part of the save. A report that arrives later goes in from the row's Attach files link on the Blood Tests page.",
+            "Drop in the lab scan or PDF (several files can go on one test), then tap Save blood test — the files upload as part of the save. A report that arrives later goes in on the Blood Tests page: tap the test to open it, then Attach files.",
             "To follow a value over time, open the resident's Blood Tests page: Results over time has a column for each test date, newest first, with More for the values beyond the standard CBC and chemistry ones. Tap a value's name for its chart, with the normal range shaded.",
           ],
           screenshot: {

@@ -67,6 +67,10 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Clinic visits are tidier: each visit has a Records button showing everything recorded at it, an Attach document button (doctor's report, prescription, procedure or blood test), and an Actions list that opens each form as a pop-up.",
+  "Blood tests start closed and open one at a time, so a long history loads much faster, especially on a phone.",
+  "The resident edit page is shorter on a phone: Save stays at the bottom, Adoption and Bio start closed, other languages are behind a button, and Ready for adoption is at the top.",
+  "Recording or withdrawing a death now just asks you to confirm, and confirm windows are easier to tap on a phone.",
   "A project folder now takes videos as well as photos and plays them there. A new video waits for approval like a new photo, and videos never appear on the public website.",
   { text: "When logging a blood test you can type the name, species and sex printed on the report, and you are warned if they do not match the animal you chose.", cards: ["medical_records", "record_vet_care"] },
   "The assistant's box now asks \"What are we working on?\", and typing where you want to go opens the right page more often, for example for a vet bill or the next vet visits.",
