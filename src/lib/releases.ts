@@ -68,6 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   { text: "When you do not know who is in a photo you can now choose just the zone, pick the Foster or Adoption folder, and add videos. Who's in the photo shows the type and any note, and you can search a long list of names.", cards: ["add_photos", "approve_photos", "approve_website"] },
+  { text: "The Translations page opens a little faster.", cards: ["translations", "view_translations"] },
   "Clinic visits are tidier: each visit has a Records button showing everything recorded at it, an Attach document button (doctor's report, prescription, procedure or blood test), and an Actions list that opens each form as a pop-up.",
   "Blood tests start closed and open one at a time, so a long history loads much faster, especially on a phone.",
   "The resident edit page is shorter on a phone: Save stays at the bottom, Adoption and Bio start closed, other languages are behind a button, and Ready for adoption is at the top.",

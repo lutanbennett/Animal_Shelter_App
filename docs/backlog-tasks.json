@@ -3668,14 +3668,6 @@
    "since": "2026-12-31"
   }
  ],
- "slwpg": [
-  {
-   "id": "t1",
-   "text": "Measure All bills, Awaiting a document and Translations with the machine quiet, find where the time goes, and fix it. Done when each opens in about a second or the cause is written down",
-   "state": "buildable",
-   "since": "2026-12-30"
-  }
- ],
  "btchk": [
   {
    "id": "t1",
@@ -3808,12 +3800,12 @@
    "state": "buildable",
    "since": "2026-12-31",
    "blockedBy": "dclck.t2",
-   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death."
+   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death. Photos are already done in code (t4, migration 0682): Chico's 17 Foster photos can be approved in the app once 0681 and 0682 reach production."
   },
   {
    "id": "t4",
    "text": "Photos and videos of a deceased animal cannot be added, approved, moved or removed since 0577 (19 December), though the screens still offer it; it looks accidental, not a ruling. Confirm on production (read only), then restore the photo exemption in the lock unless Lutan rules otherwise in t2, and prove it on dev. Found by #3016 (docs/deceased-restrictions.md); filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
+   "done": "2027-01-01",
    "since": "2026-12-31"
   }
  ],
@@ -3985,6 +3977,31 @@
    "since": "2027-01-01",
    "blockedBy": "rtmln.t3",
    "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page."
+  }
+ ],
+ "prlnk": [
+  {
+   "id": "t1",
+   "text": "Let a project name the origin it belongs to, and keep that link when either one is renamed",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "detail": "An optional origin on the project folder, in the same shelter. Removing or archiving an origin must not remove the project."
+  },
+  {
+   "id": "t2",
+   "text": "Show the link on both pages: choose the origin on the project, open the origin from the project, and open the project from the origin's story",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "prlnk.t1",
+   "detail": "The two pages open on different cards (projects.folders and reference.origins), so draw each link only for a login that may open the page it goes to. Nothing becomes public through the link."
+  },
+  {
+   "id": "t3",
+   "text": "Link the existing ones: Happy Hills pack and Doi Suthep Puppies, and ask Lutan whether Sanpakwan needs an origin",
+   "state": "buildable",
+   "since": "2027-01-01",
+   "blockedBy": "prlnk.t2",
+   "detail": "Then take the sentence about Projects out of the Happy Hills story. Consider showing the project's pictures on the origin, so that a rescue's pictures need storing only once."
   }
  ]
 }

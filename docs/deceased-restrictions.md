@@ -4,16 +4,12 @@ Written 2026-12-31 for Lutan to go through (t2). **Nothing was changed.** "Decea
 
 ## t2's first question: can photos be added or approved for a deceased animal?
 
-**No, not today, although the screens say yes.** (Videos too: they are stored the same way.)
+**Yes, since `0682` (#dclck t4, applied to dev 2027-01-01). Production has it only once `0682` goes out in a release.** (Videos too: they are stored the same way.)
 
-- Adding, approving, moving to another folder and removing a photo are all refused by the database. Confirmed on dev on 2026-12-31 with a test that was rolled back.
-- The one thing that still works: choosing an **already approved** photo as the profile picture.
-- This was opened on 21 September (`0052`: photos stay open after death). The change of 19 December (`0577`, made so late lab reports could be attached) rewrote the file lock and **left that opening out**. Its own note says the lock had never been changed since the start, which was wrong. So this looks like an accident, not a ruling.
-- `0577` is on production (release `0.59.0`), so the shelter has this today. The story item records that approving was refused when tried on production, and that Chico's 17 Foster photos could only be added by lifting the lock for one save. They are still in the approval queue.
-- The Photos page still shows the upload box and the Remove and Move buttons, and the closed-record wording still says photos can be updated. From reading the code (not tried on screen): an upload sends the file to Drive first and is then refused, which would leave a stray file in Drive.
-- A photo that was waiting for approval when the animal died can never be approved, moved to another animal or removed. Approving several at once fails for **all** of them if one is such a photo.
-
-**Recommendation: loosen (put it back).** It is item 1 below.
+- Adding, approving, moving to another folder or animal, and removing a photo or video are allowed again. Who may do each is still decided by the cards.
+- Why it had been refused: `0052` (21 September) opened photos after death; `0577` (19 December, made so late lab reports could be attached) rewrote the file lock and left that opening out. It was an accident, not a ruling.
+- Production still refuses them until then, so Chico's 17 Foster photos stay in the approval queue.
+- Not changed: every other file (procedure, visit, removing a lab file) stays as listed below.
 
 ## The refusals
 
@@ -21,7 +17,7 @@ Answer by number: keep or loosen.
 
 | # | What is refused | What it protects | Recommendation |
 |---|---|---|---|
-| 1 | **Photos**: add, approve, move folder, remove (see above). Also the Medical-photo screen. | Nothing intended. | **Loosen.** Photos of an animal arrive after it dies, and a wrong one must be removable. |
+| 1 | **Photos** (add, approve, move, remove). | Nothing intended. | **Done:** restored by `0682` (see above). |
 | 2 | **The website approval of the story text.** Editing the story of a deceased animal is allowed, but it clears "approved for website", and approving it again is refused. (Tested on dev.) The public profile pages leave deceased animals out, so nothing visible is lost today. | Nothing intended. | **Loosen.** A stuck item nobody can clear is only noise. |
 | 3 | **A file on anything except a blood test or a bill**: a procedure's file, or a doctor's report on a visit from before the death. The database refuses procedure files; the screens also refuse visit reports, which the database would accept. | The record as it stood at death. | **Loosen for adding only.** You allowed the visit and procedure themselves to be recorded late, and their paper should follow them. Keep removing refused. |
 | 4 | **A visit or procedure from on or before the day of death, typed by hand.** The database allows it (your rulings of 22 and 24 December), but the Add visit and Add procedure screens do not: the buttons are hidden, the animal is not in the list, or the page says the record is closed. | Nothing: the date rule already protects. | **Loosen the screens** to match the database. |
@@ -44,7 +40,7 @@ Answer by number: keep or loosen.
 
 ## Evidence
 
-- Function bodies read live on dev on 2026-12-31: `enforce_deceased_lock()` (last defined in `0619`), `enforce_deceased_lock_attachment()` (`0577`), `blood_test_values_guard()`, `set_resident_microchip()`, `text_approval_stamp()`.
-- Tables with the lock: residents, placement_history, weight, prescriptions, resident_diets, immunization_records, procedures, blood_tests, clinic_visits, attachments (resident, blood test and procedure files only). `blood_test_values` refuses deletion only.
+- Function bodies read live on dev on 2026-12-31: `enforce_deceased_lock()` (last defined in `0619`), `enforce_deceased_lock_attachment()` (`0682`), `blood_test_values_guard()`, `set_resident_microchip()`, `text_approval_stamp()`.
+- Tables with the lock: residents, placement_history, weight, prescriptions, resident_diets, immunization_records, procedures, blood_tests, clinic_visits, attachments (blood test and procedure files only; resident photos open since `0682`). `blood_test_values` refuses deletion only.
 - Earlier rulings: `docs/decisions/2026-11-06-deceased-record-widen-app.md`, `2026-12-22-visit-before-death.md`, `2026-12-24-procedure-on-or-before-death.md`.
 - Screens were read in code, not clicked through. Not checked: whether bulk tidy-ups (merging suppliers and the like) trip the lock, and whether the bill screen can create a before-death visit.

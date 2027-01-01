@@ -35,11 +35,12 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
   const asked = typeof searchParams.show === "string" ? searchParams.show : null;
   const show: Show = SHOWS.includes(asked as Show) ? (asked as Show) : searchParams.all === "1" ? "all" : "missing";
 
-  const [queue, labelResult] = await Promise.all([
+  // Three independent reads, started together: one after another the page waited for the sum of them (#slwpg).
+  const [queue, [labelResult, contexts], productRows] = await Promise.all([
     loadTranslationQueue(supabase, { includeApproved: true }),
-    loadLabelTranslations(supabase),
+    loadLabelTranslations(supabase).then(async (result) => [result, await labelContexts(supabase, result.rows, locale)] as const),
+    loadProductSiteRows(supabase),
   ]);
-  const contexts = await labelContexts(supabase, labelResult.rows, locale);
   const labels: LabelItem[] = labelResult.rows.map((row) => ({
     ...row,
     path: labelPath(perms, row.table_name, row.row_id),
@@ -66,7 +67,6 @@ export default async function TranslationsPage(props: PageProps<"/management/tra
   const prose = allProse
     .filter((r) => proseShown(r.status, show) && within(proseGroup(r.table_name)))
     .map((r) => ({ ...r, record_link: recordLink(perms, r.table_name, r.record_path) }));
-  const productRows = await loadProductSiteRows(supabase);
   const reviewerNames = await loadLoginNames(supabase, [...prose.map((r) => r.reviewed_by), ...productRows.map((r) => r.reviewed_by)]);
   const error = queue.error ?? labelResult.error;
 
@@ -112,7 +112,8 @@ async function labelContexts(supabase: SupabaseClient, rows: LabelRow[], locale:
   const ids = (table: string) => rows.filter((r) => r.table_name === table).map((r) => r.row_id);
 
   const unitIds = ids("item_unit_conversions");
-  if (unitIds.length > 0) {
+  const readUnits = async () => {
+    if (unitIds.length === 0) return;
     const { data } = await supabase
       .from("item_unit_conversions")
       .select("id, medication(name, labels), diet_types(name, labels)")
@@ -128,10 +129,11 @@ async function labelContexts(supabase: SupabaseClient, rows: LabelRow[], locale:
       const item = u.medication ?? u.diet_types;
       if (item) out.set(`item_unit_conversions:${u.id}`, labelOr(item.labels, "name", locale, item.name));
     }
-  }
+  };
 
   const enclosureIds = ids("enclosures");
-  if (enclosureIds.length > 0) {
+  const readEnclosures = async () => {
+    if (enclosureIds.length === 0) return;
     const { data } = await supabase
       .from("enclosures")
       .select("id, zones(name, labels)")
@@ -140,7 +142,8 @@ async function labelContexts(supabase: SupabaseClient, rows: LabelRow[], locale:
     for (const e of data ?? []) {
       if (e.zones) out.set(`enclosures:${e.id}`, placeName(locale, e.zones.name, labelIn(e.zones.labels, "name", locale)));
     }
-  }
+  };
+  await Promise.all([readUnits(), readEnclosures()]);
   return out;
 }
 
