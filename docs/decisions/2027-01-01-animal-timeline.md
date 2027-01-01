@@ -31,5 +31,4 @@ errors and removing everywhere else. Every bar also says "Hospital" and its date
 - **B:** a separate list of stays. History untouched, but needs a new table and can disagree with the moves.
 - **C:** admitted and discharged dates on the vet visit. No home for a stay with no visit.
 
-The candidate stays found in bills are in `.local/timeline-drawings/past-stays-PERSONAL-DATA.md`. Appointment wording on
-production is still to be read.
+Past stays found (bills held locally, and live appointment notes read read-only with Lutan's *"Yes, read them"*, 2027-01-01): 6 with both dates, 7 with a date missing or inferred, 3 bill names with no animal in the app, 1 already recorded. The list, with evidence, is `.local/timeline-drawings/past-stays-PERSONAL-DATA.md`.
