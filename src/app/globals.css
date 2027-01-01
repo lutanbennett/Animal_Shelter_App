@@ -9,6 +9,19 @@
   }
 }
 
+/* Touched screens, phones and iPads: the date box, its calendar button and drop-down lists are 44 px. A mouse
+   keeps them as they were. Unlayered, for the same reason as above. (#pgfx3 t7) */
+@media (pointer: coarse) {
+  select,
+  [data-date-box] {
+    min-height: 2.75rem;
+  }
+  [data-date-button] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 :root {
   color-scheme: dark;
 

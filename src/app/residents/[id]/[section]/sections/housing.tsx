@@ -56,7 +56,7 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
   return (
     <div className="flex flex-col gap-4">
       {actions.length > 0 && (
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           {actions.map((key, index) => (
             <ActionLink
               key={key}
@@ -64,6 +64,7 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
               label={t.residents.hub.placementActions[key]}
               icon={PLACEMENT_ICONS[key]}
               variant={index === actions.length - 1 ? "primary" : "secondary"}
+              iconOnlyOnMobile={false}
             />
           ))}
         </div>
@@ -90,7 +91,11 @@ export async function renderHousingSection(ctx: SectionContext): Promise<React.R
             {row.enclosure?.name && (
               <span className="flex flex-wrap items-center gap-x-1 text-xs text-muted">
                 {[
-                  row.previous_enclosure?.name
+                  // Foster and Adopt move into a status ("Fostered"), which the row's heading already says (#pgfx3 t3).
+                  row.placement_type === "Foster" || row.placement_type === "Adopt"
+                    ? row.previous_enclosure?.name &&
+                      t.residents.sections.movedFrom(placeName(locale, row.previous_enclosure.name, labelIn(row.previous_enclosure.labels, "name", locale)))
+                    : row.previous_enclosure?.name
                     ? `${placeName(locale, row.previous_enclosure.name, labelIn(row.previous_enclosure.labels, "name", locale))} → ${placeName(locale, row.enclosure.name, labelIn(row.enclosure.labels, "name", locale))}`
                     : placeName(locale, row.enclosure.name, labelIn(row.enclosure.labels, "name", locale)),
                   row.carer?.name && (row.placement_type === "Adopt" ? t.residents.hub.adopter(row.carer.name) : t.residents.hub.carer(row.carer.name)),

@@ -358,6 +358,8 @@ export const residents2Fns: Record<string, (...a: never[]) => string> = {
   "residents.edit.errors.idealHomeTooLong": (max: number) => `ບ້ານທີ່ເໝາະສົມບໍ່ເກີນ ${max} ຕົວອັກສອນ — ຫຍໍ້ໜ້າສັ້ນ.`,
   "residents.sections.backTo": (name: string) => `← ກັບໄປ ${name}`,
   "residents.sections.missingMandatory": (list: string) => `ຂາດທີ່ບັງຄັບ: ${list}`,
+  "residents.sections.immunizationsGiven": (n: number) => `ວັກຊີນທີ່ສັກແລ້ວ (${n})`,
+  "residents.sections.movedFrom": (name: string) => `ຈາກ ${name}`,
   "residents.sections.cancelledVisits": (n: number) => `ຍົກເລີກ (${n})`,
   "residents.sections.cancelledReason": (reason: string) => `ເຫດຜົນ: ${reason}`,
   "residents.sections.startsOn": (date: string) => `ເລີ່ມ ${date}`,

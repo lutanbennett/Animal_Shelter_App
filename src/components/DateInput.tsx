@@ -75,6 +75,7 @@ export function DateInput({ value, defaultValue, onChange, className, name, min,
         autoComplete="off"
         placeholder="DD/MM/YYYY"
         maxLength={10}
+        data-date-box
         required={required}
         disabled={disabled}
         value={text}
@@ -93,7 +94,8 @@ export function DateInput({ value, defaultValue, onChange, className, name, min,
       <span className="relative shrink-0">
         <span
           aria-hidden
-          className={`block rounded border border-border bg-surface p-2 text-muted ${disabled ? "opacity-50" : "hover:text-foreground"}`}
+          data-date-button
+          className={`flex items-center justify-center rounded border border-border bg-surface p-2 text-muted ${disabled ? "opacity-50" : "hover:text-foreground"}`}
         >
           <CalendarDays size={18} aria-hidden />
         </span>
@@ -178,6 +180,7 @@ export function DateTimeInput({ value, defaultValue, onChange, className, name, 
         placeholder="HH:MM"
         aria-label={t.common.timeField}
         maxLength={5}
+        data-date-box
         required={required}
         disabled={disabled}
         value={time}

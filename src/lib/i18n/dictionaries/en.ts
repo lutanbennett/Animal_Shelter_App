@@ -9923,6 +9923,8 @@ const en = {
       bookVetVisit: "Book clinic visit",
       missingMandatory: (list: string) => `Missing mandatory: ${list}`,
       nextDueDates: "Next due dates",
+      immunizationsGiven: (n: number) => `Immunizations given (${n})`,
+      movedFrom: (name: string) => `From ${name}`,
       overdue: "(overdue)",
       unknownVaccine: "Unknown vaccine",
       vetVisitFallback: "Clinic visit",
