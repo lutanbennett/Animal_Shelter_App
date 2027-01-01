@@ -251,6 +251,9 @@ const en = {
     // #3nuwy group 9: merge_doctors (0365). Its two "not allowed" raises share one key.
     "merge.doctors_not_allowed": () => "Your access does not include merging doctors.",
     "suppliers.column_not_allowed": () => "Your access does not include changing that detail of a supplier.",
+    "suppliers.favourite_not_allowed": () => "Your access does not include setting favourite suppliers.",
+    "suppliers.delete_not_allowed": () => "Your access does not include deleting suppliers.",
+    "suppliers.delete_blocked": () => "This supplier is used by other records, so it cannot be deleted. You can archive it instead.",
     "clinics.remove_not_allowed": () => "Your access does not include removing clinics.",
     "clinics.not_found": () => "That clinic is not there any more. Reload the page.",
     "merge.doctors_not_found": () => "That doctor was not found. Reload the page and try again.",

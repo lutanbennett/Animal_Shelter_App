@@ -235,6 +235,9 @@ const th: Dictionary = {
     // UNREVIEWED Thai (not yet read by a human, #y1dqu): the fourteen group 9 refusals (0365).
     "merge.doctors_not_allowed": () => "สิทธิ์ของคุณไม่รวมการรวมข้อมูลสัตวแพทย์",
     "suppliers.column_not_allowed": () => "สิทธิ์ของคุณไม่รวมการแก้ไขข้อมูลส่วนนั้นของผู้จำหน่าย",
+    "suppliers.favourite_not_allowed": () => "สิทธิ์ของคุณไม่รวมการตั้งผู้จำหน่ายรายการโปรด",
+    "suppliers.delete_not_allowed": () => "สิทธิ์ของคุณไม่รวมการลบผู้จำหน่าย",
+    "suppliers.delete_blocked": () => "ผู้จำหน่ายรายนี้มีข้อมูลอื่นใช้อยู่ จึงลบไม่ได้ คุณสามารถเก็บถาวรแทนได้",
     "clinics.remove_not_allowed": () => "สิทธิ์ของคุณไม่รวมการนำคลินิกออก",
     "clinics.not_found": () => "ไม่พบคลินิกนี้แล้ว กรุณาโหลดหน้าใหม่",
     "merge.doctors_not_found": () => "ไม่พบสัตวแพทย์รายนี้ โปรดโหลดหน้าใหม่แล้วลองอีกครั้ง",
