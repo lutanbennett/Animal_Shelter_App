@@ -23,6 +23,24 @@
    "text": "Immunizations speed: find why nothing shows for about 5 seconds on the test site and make it no slower than Housing (docs/page-checks/residents-housing.md has the timings)",
    "state": "buildable",
    "since": "2027-01-01"
+  },
+  {
+   "id": "t5",
+   "text": "Photo viewer (/residents/[id]/photos): make the close (X) button 44 px on iPads instead of 32; PC unchanged. Screenshot 1024-residents-viewer.png",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t6",
+   "text": "Move page (/residents/[id]/move), phone and iPads: make Cancel 44 px high, to match the Move resident button. Screenshot 375-admin-en move (.local/page-checks/residents-move-photos/)",
+   "state": "buildable",
+   "since": "2027-01-01"
+  },
+  {
+   "id": "t7",
+   "text": "Date box, calendar button and drop-down lists, phone and iPads, every page that has them (seen on /residents/[id]/move and /photos): make them 44 px; PC unchanged. Screenshot 768-residents-move.png",
+   "state": "buildable",
+   "since": "2027-01-01"
   }
  ],
  "vcard": [
