@@ -50,16 +50,20 @@ Times in milliseconds; first byte, server done and first paint are medians too. 
 - A press responds: opening a visit changed the picture within 150 ms (3 of 3); the visit arrived after 1.8 to 2.9 s.
 
 ## Sizing and speed suggestions
-To be put to Lutan with the UI points.
+1. Phone: "Results over time" shows about one date column; narrow the first column.
+2. A long blood-test history takes about 9 seconds to settle; load each test's values and files when it is opened.
 
 ## What Lutan said about the UI
-Conversation in progress (2027-01-01). Not yet filed on the backlog.
+Shown to him: phone / upright iPad / PC pictures of both pages (2027-01-01). Lutan led the clinic visits points; on blood tests he
+said "It is very confusing with too many results showing". The full list of seven was shown to him once: "yes, file all seven".
+Filed on `#pgfx2` as t10 to t16 (t10 Records, t11 Actions, t12 Attach document, t13 its database change, t14 blood tests closed,
+t15 phone columns, t16 speed). The numbered icons row below was replaced by the single Records button.
 
 | Point | Raised by | His answer | Added to #pgfx2 as |
 |---|---|---|---|
-| Clinic visits: one **Attach document** button on each visit row, which knows the animal and visit; you say what the file is now, and it reads the file once the AI machine runs | Lutan | agreed | not yet filed |
-| Clinic visits: a drop-down **Actions** list on each row in place of the icon buttons; picking one opens its form as a pop-up | Lutan | agreed | not yet filed |
-| The list also offers adding a blood test, procedure and so on with no attachment, as a placeholder | Lutan | "we can have" them | not yet filed |
-| Blood tests: everything closed to start. "Results over time" behind an accordion; each test one line (date, name, how many values are out of range in red, paperclip if there is a file), opening to its values, files and Attach files | Lutan asked; the line contents proposed by Claude | "Yes, everything closed to start" | not yet filed |
-| Clinic visits: each row shows what is already recorded as icons with a number on them; pressing one shows those blood tests, procedures and so on | Claude asked about showing it; icons with numbers are Lutan's | "Yes, we need icons with numbers on the that are clickable to see the particular tests / procedure record" | not yet filed |
-| Clinic visits: one **Records** button (with a count) in place of an icon per kind, opening a pop-up of everything recorded at that visit, plus a line of words on the row saying what is there | Lutan suggested one button | "Yes go with the single button, maybe just some text like you suggested showing what's there as well" (replaces the numbered icons above) | not yet filed |
+| Clinic visits: one **Attach document** button on each visit row, which knows the animal and visit; you say what the file is now, and it reads the file once the AI machine runs | Lutan | agreed | t12 |
+| Clinic visits: a drop-down **Actions** list on each row in place of the icon buttons; picking one opens its form as a pop-up | Lutan | agreed | t11 |
+| The list also offers adding a blood test, procedure and so on with no attachment, as a placeholder | Lutan | "we can have" them | t11 |
+| Blood tests: everything closed to start. "Results over time" behind an accordion; each test one line (date, name, how many values are out of range in red, paperclip if there is a file), opening to its values, files and Attach files | Lutan asked; the line contents proposed by Claude | "Yes, everything closed to start" | t14 |
+| Clinic visits: each row shows what is already recorded as icons with a number on them; pressing one shows those blood tests, procedures and so on | Claude asked about showing it; icons with numbers are Lutan's | "Yes, we need icons with numbers on the that are clickable to see the particular tests / procedure record" | (replaced) |
+| Clinic visits: one **Records** button (with a count) in place of an icon per kind, opening a pop-up of everything recorded at that visit, plus a line of words on the row saying what is there | Lutan suggested one button | "Yes go with the single button, maybe just some text like you suggested showing what's there as well" (replaces the numbered icons above) | t10 |
