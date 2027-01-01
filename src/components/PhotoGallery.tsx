@@ -675,7 +675,7 @@ export function PhotoGallery({
                   type="button"
                   onClick={close}
                   aria-label={t.common.close}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted hover:text-foreground md:h-8 md:w-8"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted hover:text-foreground md:h-8 md:w-8 md:pointer-coarse:h-11 md:pointer-coarse:w-11"
                 >
                   <X aria-hidden="true" className="h-5 w-5" />
                 </button>

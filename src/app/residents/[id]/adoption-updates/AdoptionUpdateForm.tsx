@@ -409,7 +409,7 @@ export function AdoptionUpdateForm({
         </ActionButton>
         <Link
           href={sectionHref}
-          className="rounded border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover"
+          className="inline-flex min-h-11 items-center rounded border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover md:min-h-0 md:pointer-coarse:min-h-11"
         >
           {savedId && !update ? a.form.done : t.common.cancel}
         </Link>

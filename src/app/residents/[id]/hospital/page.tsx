@@ -101,7 +101,8 @@ export default async function SendToHospitalPage(
   const visit = visitResult.data?.[0] ?? null;
   const today = todayIso();
   const visitDay = visit ? visitDate(visit) : null;
-  const defaultDate = visitDay && visitDay <= today ? visitDay : "";
+  // Today unless a clinic visit brought them here, then the visit's date (#pgfx3 t8).
+  const defaultDate = visitDay && visitDay <= today ? visitDay : today;
   const defaultNotes = visit
     ? t.residents.hospital.visitNote(
         formatDate(visit.appointment_date, locale),
