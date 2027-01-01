@@ -45,8 +45,10 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
   if (isStartAgain(typed)) redirect("/bills/list");
   const prev = (query.prev ?? "").trim().slice(0, 60);
   const follow = query.next === "1" && !!typed && typed !== prev;
-  const kindsResult = await supabase.from("bill_kinds").select("id, parent_id, label, labels").order("sort").returns<SearchKind[]>();
-  const kinds = kindsResult.data ?? [];
+  // Waited for up front only when a sentence, a search or the category filter needs the categories before the bills
+  // can be asked for; the plain list reads both at once (#slwpg).
+  const kindsRead = Promise.resolve(supabase.from("bill_kinds").select("id, parent_id, label, labels").order("sort").returns<SearchKind[]>());
+  let kinds: SearchKind[] = typed || said || fCategory || fWords ? ((await kindsRead).data ?? []) : [];
 
   // #onebx t3: a sentence only sets the filters below; a plain name or number is searched as it is.
   let search = typed.slice(0, 60);
@@ -109,11 +111,13 @@ export default async function BillListPage({ searchParams }: { searchParams: Pro
       billsError = await dbErrorText("bills.list", e);
     }
   } else {
-    const result = await filteredBills(LIST_COLUMNS, "exact").range(rangeFrom, rangeFrom + SHOWN - 1).returns<ListBill[]>();
+    const [result, read] = await Promise.all([filteredBills(LIST_COLUMNS, "exact").range(rangeFrom, rangeFrom + SHOWN - 1).returns<ListBill[]>(), kindsRead]);
+    kinds = read.data ?? [];
     bills = result.data ?? [];
     total = result.count ?? bills.length;
     billsError = await dbErrorTextOrNull("bills.list", result.error);
   }
+  const kindsResult = await kindsRead;
   const pageHref = (p: number, without: string[] = []) => {
     const u = new URLSearchParams();
     for (const [k, v] of Object.entries({ q: search, said, why: why ?? "", queue: queueOnly ? "1" : "", supplier: fSupplier, from: fFrom, to: fTo, undated: fUndated && (fFrom || fTo) ? "1" : "", min: fMin, max: fMax, animal: fAnimal, words: fWords, category: fCategory })) if (v && !without.includes(k)) u.set(k, v);
