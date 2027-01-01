@@ -3812,12 +3812,12 @@
    "state": "buildable",
    "since": "2026-12-31",
    "blockedBy": "dclck.t2",
-   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death."
+   "detail": "Probably one migration. Keep the lock for everything not agreed. Placements and the death itself stay behind record death and undo death. Photos are already done in code (t4, migration 0682): Chico's 17 Foster photos can be approved in the app once 0681 and 0682 reach production."
   },
   {
    "id": "t4",
    "text": "Photos and videos of a deceased animal cannot be added, approved, moved or removed since 0577 (19 December), though the screens still offer it; it looks accidental, not a ruling. Confirm on production (read only), then restore the photo exemption in the lock unless Lutan rules otherwise in t2, and prove it on dev. Found by #3016 (docs/deceased-restrictions.md); filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
+   "done": "2027-01-01",
    "since": "2026-12-31"
   }
  ],
