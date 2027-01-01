@@ -53,6 +53,8 @@ const eslintConfig = defineConfig([
       "src/lib/home/roles.ts",
       "src/lib/merch/checkout.ts",
       "src/lib/merch/supplier-email.ts",
+      // #omail t2: a number and a time; no address, no content.
+      "src/lib/mail-quota.ts",
       "src/lib/menu/show-menu.ts",
       "src/lib/auth/held-roles.ts",
       "src/lib/facility-map/plan-store.ts",
