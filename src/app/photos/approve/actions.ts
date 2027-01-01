@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getDriveClient } from "@/lib/google/drive";
 import { getT } from "@/lib/i18n/get-t";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import { refreshDeceasedArchives } from "@/lib/archive/refresh-deceased-archive";
 import { loadPermissions } from "@/lib/permissions/load";
 import { can } from "@/lib/permissions/can";
 
@@ -29,10 +30,10 @@ function revalidateQueue() {
  * (attachments_approval_stamp, 0217), and refuses a login that may not publish. The check here is for a sentence,
  * not the rule.
  */
-export async function approvePhotos(ids: string[], requestId: string): Promise<ActionResult<{ approved: number }>> {
+export async function approvePhotos(ids: string[], requestId: string): Promise<ActionResult<{ approved: number; driveWarning?: string }>> {
   const { t } = await getT();
   const supabase = await createClient();
-  return runWriteAction<{ approved: number }>("photos.approve", write(t), { id: requestId, action: "photos.approve", db: supabase }, async () => {
+  return runWriteAction<{ approved: number; driveWarning?: string }>("photos.approve", write(t), { id: requestId, action: "photos.approve", db: supabase }, async () => {
     const perms = await loadPermissions();
     if (!can(perms, "photos.approve")) return { ok: false, error: t.photoApproval.errors.notAllowed };
     const chosen = [...new Set(ids)];
@@ -45,12 +46,15 @@ export async function approvePhotos(ids: string[], requestId: string): Promise<A
       .in("id", chosen)
       .eq("owner_type", "resident")
       .is("approved_at", null)
-      .select("id")
-      .returns<{ id: string }[]>();
+      .select("id, owner_id")
+      .returns<{ id: string; owner_id: string }[]>();
     if (error) return { ok: false, error: t.photoApproval.errors.approveFailed };
 
+    // An animal that has died has a Drive archive listing its photos (#dclck t5).
+    const stale = await refreshDeceasedArchives(supabase, t, (data ?? []).map((r) => r.owner_id));
+
     revalidateQueue();
-    return { ok: true, approved: data?.length ?? 0 };
+    return { ok: true, approved: data?.length ?? 0, driveWarning: stale ? t.residents.deceased.banner.archiveNotRefreshed : undefined };
   });
 }
 

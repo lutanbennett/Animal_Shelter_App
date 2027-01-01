@@ -88,7 +88,7 @@ export function ApproveQueue({
       const result = await saveApprove((requestId) => approvePhotos(ids, requestId));
       if (result.ok) {
         setSelected(new Set());
-        setMessage({ ok: true, text: q.approved(result.approved) });
+        setMessage({ ok: true, text: [q.approved(result.approved), result.driveWarning].filter(Boolean).join(" ") });
         router.refresh();
       } else {
         setMessage({ ok: false, text: result.error });
