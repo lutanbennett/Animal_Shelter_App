@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { Permissions } from "@/lib/permissions/can";
 import { canOpen, routeFor } from "@/lib/permissions/routes";
 import { dbErrorTextOrNull } from "@/lib/db-error-text";
+import { chunked } from "./queries";
 
 /**
  * Short labels that carry their Thai in a paired `_th` column (0166):
@@ -73,6 +74,25 @@ export async function loadLabelTranslations(
 ): Promise<{ rows: LabelRow[]; error: string | null }> {
   const { data, error } = await supabase.rpc("label_translations");
   return { rows: ((data ?? null) as LabelRow[] | null) ?? [], error: await dbErrorTextOrNull("translations.labels", error) };
+}
+
+/** A label cut down to what the counts, the filter and the per-section pick need. */
+export type LabelKey = Pick<LabelRow, "table_name" | "row_id" | "column_name" | "label_group" | "status" | "draft_text_th">;
+
+/** Every label's state, without its English or Thai. */
+export async function loadLabelKeys(supabase: SupabaseClient): Promise<{ rows: LabelKey[]; error: string | null }> {
+  const { data, error } = await supabase.rpc("label_translations").select("table_name, row_id, column_name, label_group, status, draft_text_th");
+  return { rows: ((data ?? null) as LabelKey[] | null) ?? [], error: await dbErrorTextOrNull("translations.labels", error) };
+}
+
+/** The full rows for some of those keys, in the order asked. */
+export async function loadLabelRows(supabase: SupabaseClient, keys: LabelKey[]): Promise<{ rows: LabelRow[]; error: string | null }> {
+  const results = await Promise.all(
+    chunked([...new Set(keys.map((k) => k.row_id))]).map((ids) => supabase.rpc("label_translations").in("row_id", ids)),
+  );
+  const byKey = new Map(results.flatMap((r) => (r.data ?? []) as LabelRow[]).map((r) => [labelKey(r), r]));
+  const error = results.find((r) => r.error)?.error ?? null;
+  return { rows: keys.flatMap((k) => byKey.get(labelKey(k)) ?? []), error: await dbErrorTextOrNull("translations.labels", error) };
 }
 
 /**
