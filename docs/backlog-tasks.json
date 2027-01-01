@@ -3956,9 +3956,7 @@
   {
    "id": "t1",
    "text": "Draw both timelines from Lutan's sketch, for a phone and a computer, using real animals, and show him before building",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "Use one animal with few events and one with many (19 appointments). Settle with him: where it sits on the animal's page, how it fits a phone screen, how to zoom from years to weeks, and what a point shows when it opens. Things on the same day share one point. Red for hospital stays is his choice here; #redus keeps red for errors and removing everywhere else, so list this as an agreed exception there."
+   "done": "2027-01-01"
   },
   {
    "id": "t2",
@@ -3972,8 +3970,7 @@
    "text": "Build the Medical timeline: appointments, blood tests, procedures, scans, vaccinations and treatments as points, and hospital stays and special diets as bars. Clicking any of them opens that record, or the picture or report itself",
    "state": "buildable",
    "since": "2027-01-01",
-   "blockedBy": "rtmln.t1",
-   "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. Clicking a point or a bar opens what it stands for: the appointment, blood test or procedure, or the X-ray, scan or report on the screen. Where several things share a day, the point expands to list them and each one opens on its own. Closing it returns to the same place on the timeline. Words and dates must also be readable without colour. Archived records stay out."
+   "detail": "Hospital stays are drawn in red, and only where a start is known; a stay with no end is shown as still open. Each kind of point shows only for a login whose cards let it read that kind, asked the same way as the lists. Clicking a point or a bar opens what it stands for: the appointment, blood test or procedure, or the X-ray, scan or report on the screen. Where several things share a day, the point expands to list them and each one opens on its own. Closing it returns to the same place on the timeline. Words and dates must also be readable without colour. Archived records stay out. Settled 2027-01-01 (docs/decisions/2027-01-01-animal-timeline.md): its own page, opened from a tile on the resident hub; on a phone a list down the screen, newest first, with stays as red blocks, and on a computer a left-to-right line; three zoom buttons, Years, Months and Weeks (on a phone Years is a row per month); a tap opens a card of that day's things, each with Open."
   },
   {
    "id": "t5",
@@ -3981,7 +3978,7 @@
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "rtmln.t3",
-   "detail": "On a computer: hover shows the summary and a click opens the record. On a phone there is no hover, so one tap shows the summary with a button to open the full record. It must also work from the keyboard. Start with blood tests, whose summary is already saved with each test; other kinds can follow with a line each."
+   "detail": "On a computer: hover shows the summary and a click opens the record. On a phone there is no hover, so one tap shows the summary with a button to open the full record. It must also work from the keyboard. Start with blood tests, whose summary is already saved with each test; other kinds can follow with a line each. Settled 2027-01-01: a tap shows a card listing that day's things, each with a short line and Open, rather than going straight to the record."
   },
   {
    "id": "t4",
@@ -3989,7 +3986,7 @@
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "rtmln.t3",
-   "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page."
+   "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page. Same page, layout, zoom and card as the Medical timeline (settled 2027-01-01)."
   }
  ],
  "prlnk": [

@@ -1,6 +1,6 @@
 # Animal timeline and hospital stays (#rtmln t1, t2)
 
-Status 2027-01-01: drawings made, question 1 settled with Lutan, the rest not yet. Nothing built, no migration, no data changed.
+Status 2027-01-01: drawings made, all four drawing questions (t1) settled with Lutan; how a stay is recorded (t2) not yet. Nothing built, no migration, no data changed.
 
 ## Drawings
 
@@ -11,12 +11,12 @@ Data: dev holds only test fixtures, and no allow-listed script reads production 
 (one with many events, one with few) are read from clinic bills held locally. Blood values, vaccines and the diet bar are
 labelled examples. The Placement drawing is an invented animal: placement history is only on production.
 
-## The four questions in t1
+## The four questions in t1 (all settled)
 
 1. **Where it sits: SETTLED.** Its own page, opened from a tile on the animal's page. Lutan, 2027-01-01: *"Yes its own page"*. And: *"It should be available from the resident hub"* (the tile is a hub tile).
 2. **Phone: SETTLED.** a list down the screen, newest first, hospital stays as red blocks; a computer gets a left-to-right line. Lutan, 2027-01-01: *"Yes, the list"*.
 3. **Zoom: SETTLED.** three buttons, Years / Months / Weeks. On a phone, Years is one row per month. Lutan, 2027-01-01: *"Yes, three buttons"*.
-4. **What a point shows (proposed):** a card with every thing on that day, a short line each and an Open button.
+4. **What a point shows: SETTLED.** a card with every thing on that day, a short line each and an Open button. Lutan, 2027-01-01: *"Yes, the card"*.
 
 ## Colour
 
