@@ -3866,9 +3866,9 @@
   {
    "id": "t5",
    "text": "Send Family Pet the message asking for copies of all invoices from October 2023 to February 2026, and whether December 2025 was paid",
-   "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 13 appointments and 15 payments with no bill. Two months are now settled from the LINE folder (Captain in October 2025, and February 2026); the message still holds, since it asks for everything. Ask too which Daeng was seen on 9 January 2026 (number P6900019). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01. Have a Thai speaker read it first. It covers 13 appointments and 15 payments with no bill. Two months are now settled from the LINE folder (Captain in October 2025, and February 2026); the message still holds, since it asks for everything. Ask too which Daeng was seen on 9 January 2026 (number P6900019). The message, the lists and the figures are in .local/line-invoices-FINANCIAL-DATA/ in the main checkout (messages-to-clinics.md and findings-2026-12-31.md); they stay out of the repository. SENT by Lutan, told 2027-01-01. The reply is t4.",
+   "done": "2027-01-01"
   },
   {
    "id": "t6",
@@ -3886,9 +3886,9 @@
   {
    "id": "t10",
    "text": "Send Siri the message asking for copies for 3 appointments and 20 payments with no bill",
-   "state": "lutan",
    "since": "2027-01-01",
-   "detail": "Written in Thai and English on 2027-01-01, with each payment by date, amount and animal. Have a Thai speaker read it first. If you know which animal \"A\" is, put the full name in. The message is in .local/line-invoices-FINANCIAL-DATA/messages-to-clinics.md in the main checkout; it stays out of the repository."
+   "detail": "Written in Thai and English on 2027-01-01, with each payment by date, amount and animal. Have a Thai speaker read it first. If you know which animal \"A\" is, put the full name in. The message is in .local/line-invoices-FINANCIAL-DATA/messages-to-clinics.md in the main checkout; it stays out of the repository. SENT by Lutan, told 2027-01-01. The reply is t4.",
+   "done": "2027-01-01"
   },
   {
    "id": "t8",
