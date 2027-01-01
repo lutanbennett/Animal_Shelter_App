@@ -41,9 +41,11 @@ Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. As
 
 | Point | Raised by | His answer | Added to #pgfx4 as |
 |---|---|---|---|
-| Procedures page: take off the "Record chip" line (the chip is still recorded from the resident page, the log-procedure form and the clinic visit) | Lutan | "Get rid of record chip" | to file |
-| Both pages: less empty space, on phone and laptop | Lutan | "there seems to be a lot of empty space both on mobile and laptop" | to file |
-| Procedures: compact rows (name and date on one line, where it was done and any note under it, file and attach button beside) | Claude, answering his empty-space point | "yes, that's about right" (to a sketch) | to file |
-| Prescriptions: compact rows (dose and dates under the medicine, the three buttons on one line beside them) | Claude, answering his empty-space point | "Yes that's right" (to a sketch) | to file |
-| Procedures: the remove button on a file shows on iPads too (today only a mouse hover reveals it there) | Claude | "yes, fix it" | to file |
-| Procedures: a logged procedure can be edited and archived, like a prescription (may need a migration) | Claude | "Both" | to file |
+| Procedures page: take off the "Record chip" line (the chip is still recorded from the resident page, the log-procedure form and the clinic visit) | Lutan | "Get rid of record chip" | approved, to file after the release |
+| Both pages: less empty space, on phone and laptop | Lutan | "there seems to be a lot of empty space both on mobile and laptop" | approved, to file after the release |
+| Procedures: compact rows (name and date on one line, where it was done and any note under it, file and attach button beside) | Claude, answering his empty-space point | "yes, that's about right" (to a sketch) | approved, to file after the release |
+| Prescriptions: compact rows (dose and dates under the medicine, the three buttons on one line beside them) | Claude, answering his empty-space point | "Yes that's right" (to a sketch) | approved, to file after the release |
+| Procedures: the remove button on a file shows on iPads too (today only a mouse hover reveals it there) | Claude | "yes, fix it" | approved, to file after the release |
+| Procedures: a logged procedure can be edited and archived, like a prescription (may need a migration) | Claude | "Both" | approved, to file after the release |
+
+He said "Yes, file them" to the full list of five on 2027-01-01. Filing waits for the release to finish: tasks on #pgfx4, grouped as (1) the Record chip line, (2) compact procedure rows, (3) compact prescription rows, (4) remove a file on iPad, (5) edit and archive procedures (its own task; likely needs a migration).
