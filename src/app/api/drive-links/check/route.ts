@@ -1,3 +1,4 @@
+import { jobFailureReason } from "@/lib/jobs/failure-reason";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runDriveLinkCheck } from "@/lib/drive-links/run";
 import { subrequestsLeft } from "@/lib/subrequest-budget";
@@ -26,6 +27,6 @@ export async function POST(request: Request) {
     return Response.json(await runDriveLinkCheck(), { headers });
   } catch (err) {
     console.error(`drive-links: ${(err as Error)?.message ?? err} (${subrequestsLeft()} left)`);
-    return Response.json({ error: "Run failed." }, { status: 500, headers });
+    return Response.json({ error: jobFailureReason(err) }, { status: 500, headers });
   }
 }

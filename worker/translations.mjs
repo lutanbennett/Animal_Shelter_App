@@ -62,7 +62,9 @@ export function translationsMaxSubrequests(env) {
  */
 export function labelDraftsMaxSubrequests(env) {
   if (missingLabelLogin(env).length || !env.SUPABASE_URL) return 1;
-  return 3 + 1 + 2 * intVar(env.LABEL_DRAFT_BATCH, DEFAULT_LABEL_BATCH) + 1;
+  // 3 to sign in and find the shelters, one list per language (#stkjb: Lao made it two), 2 per label, and its record.
+  // A login serving several shelters spends more than this; runLabelDrafts checks what is left before each call.
+  return 3 + LABEL_LANGUAGES.length + 2 * intVar(env.LABEL_DRAFT_BATCH, DEFAULT_LABEL_BATCH) + 1;
 }
 
 /** A short fingerprint of the source, so a failure count does not outlive an edit to it. */
@@ -282,7 +284,7 @@ export function missingLabelLogin(env) {
 //
 // The returned summary carries `outcome`: 'ok', 'skipped' (deliberately not configured) or 'failed' (a thing that
 // should have worked did not). worker/writer-runs.mjs records it, which is what makes a failure visible.
-export async function runLabelDrafts(env, { fetchImpl = fetch, log = console.log } = {}) {
+export async function runLabelDrafts(env, { fetchImpl = fetch, log = console.log, left = () => Infinity } = {}) {
   const summary = { proposed: 0, failed: 0, note: null, outcome: "ok" };
   const finish = (outcome, note) => {
     summary.outcome = outcome;
@@ -348,11 +350,22 @@ export async function runLabelDrafts(env, { fetchImpl = fetch, log = console.log
       // 'missing' is a label with no live Thai and no proposal waiting; anything else is left alone.
       for (const lang of LABEL_LANGUAGES) {
       if (budget <= 0) break;
+      // One list here and this run's own record after it.
+      if (left() < 2) {
+        summary.note = "stopped for the subrequest budget; the rest wait for the next run";
+        budget = 0;
+        break;
+      }
       const rows = await call(shelter, "label_translations_for", { p_lang: lang });
       const todo = rows.filter((r) => r.status === "missing" && r.source_text?.trim()).slice(0, budget);
       budget -= todo.length;
 
       for (const row of todo) {
+        if (left() < 3) {
+          summary.note = "stopped for the subrequest budget; the rest wait for the next run";
+          budget = 0;
+          break;
+        }
         let text;
         try {
           text = await translate(env, picked, { text: row.source_text, from: "en", to: lang, tier: "machine" }, fetchImpl);

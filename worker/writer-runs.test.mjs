@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reportWriterRun , stagedSweepLine } from "./writer-runs.mjs";
+import { reportWriterRun , stagedSweepLine, answeredLine } from "./writer-runs.mjs";
 
 const env = { SUPABASE_URL: "https://x.supabase.co/", SUPABASE_SERVICE_ROLE_KEY: "svc" };
 
@@ -78,4 +78,11 @@ test("#omail: a refused supplier send is a failed run that says why, not a 207 t
   const line = stagedSweepLine(502, JSON.stringify({ fault: "Acme: Resend refused (429 daily_quota_exceeded)" }), "merch-supplier-emails");
   assert.equal(line, "merch-supplier-emails: failed, Acme: Resend refused (429 daily_quota_exceeded)");
   assert.equal(summariseStage(line).outcome, "failed");
+});
+
+test("a refusal carries its reason into the line (#stkjb)", () => {
+  assert.equal(answeredLine("j", 200, "{}"), "j: 200");
+  assert.equal(answeredLine("j", 500, '{"error":"Run failed."}'), "j: 500 Run failed.");
+  assert.equal(answeredLine("j", 500, "<!DOCTYPE html>"), "j: 500");
+  assert.equal(answeredLine("j", 502, "bad gateway"), "j: 502 bad gateway");
 });

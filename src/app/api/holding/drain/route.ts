@@ -1,3 +1,4 @@
+import { jobFailureReason } from "@/lib/jobs/failure-reason";
 import { sweepAuthorised } from "@/lib/holding/sweep-auth";
 import { drainThisShelter } from "@/lib/holding/drain-sweep";
 
@@ -10,6 +11,6 @@ export async function POST(request: Request) {
     return Response.json(await drainThisShelter(), { headers: { "cache-control": "no-store" } });
   } catch (err) {
     console.error(`holding-drain: ${(err as Error)?.message ?? err}`);
-    return Response.json({ error: "Run failed." }, { status: 500, headers: { "cache-control": "no-store" } });
+    return Response.json({ error: jobFailureReason(err) }, { status: 500, headers: { "cache-control": "no-store" } });
   }
 }

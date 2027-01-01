@@ -76,7 +76,7 @@ import { handleCspReport } from "./csp-report.mjs";
 import { handlePiStatus } from "./pi-status.mjs";
 import { withSecurityHeaders } from "./security-headers.mjs";
 import { labelDraftsMaxSubrequests, runLabelDrafts, runTranslations, translationsMaxSubrequests } from "./translations.mjs";
-import { reportWriterRun, reportStage, drainLine, stagedSweepLine } from "./writer-runs.mjs";
+import { reportWriterRun, reportStage, drainLine, stagedSweepLine, answeredLine } from "./writer-runs.mjs";
 import { recordHeartbeat, finishHeartbeat } from "./heartbeat.mjs";
 import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
@@ -261,6 +261,7 @@ const worker = {
     // heartbeat's own write without a subrequest to make (#trcrn, worker/subrequests.mjs).
     const meter = meterSubrequests();
     try {
+      await meter.run(async () => {
       const beat = await recordHeartbeat(env, controller.cron);
       meter.stage("heartbeat");
       const stages = [];
@@ -300,6 +301,8 @@ const worker = {
       // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
       await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
       meter.stage("trial-expiry");
+      // A note part way through (#stkjb t8): if the run dies past here, the row says how far it got.
+      await finishHeartbeat(env, beat, controller.cron, [...stages, `reached the contended stages at ${meter.used} of ${SUBREQUEST_LIMIT}; not finished`]);
       // What is left is contended by two groups: the calendar sweep, whose cost grows with the data, and translations
       // with label drafts. A fixed order starved the second group on every tick (#7dicq), so they ALTERNATE: whichever
       // goes second this tick goes first on the next. A group that stands aside on its second-place tick says so and
@@ -338,7 +341,7 @@ const worker = {
         if (meter.left < lNeed && !first) {
           stages.push(`label-drafts: stood aside, ${short(lNeed)}; goes first next tick`);
         } else {
-          const labels = meter.left < lNeed ? { outcome: "failed", note: `skipped: ${short(lNeed)} even going first` } : await runLabelDrafts(env);
+          const labels = meter.left < lNeed ? { outcome: "failed", note: `skipped: ${short(lNeed)} even going first` } : await runLabelDrafts(env, { left: () => meter.left });
           stages.push(`label-drafts: ${labels.outcome}${labels.note ? `, ${labels.note}` : ""}`);
           await reportWriterRun(env, "label-drafts", labels);
         }
@@ -357,7 +360,8 @@ const worker = {
       meter.stage("drive-links");
       stages.push(meter.summary());
       if (meter.used >= SUBREQUEST_LIMIT - SUBREQUEST_RESERVE) console.error(`scheduled: ${meter.summary()}`);
-      await finishHeartbeat(env, beat, controller.cron, stages);
+      await meter.exempt(() => finishHeartbeat(env, beat, controller.cron, stages));
+      });
     } finally {
       meter.stop();
     }
@@ -386,6 +390,7 @@ async function runCalendarSweep(env, ctx, first) {
     } catch {
       /* not JSON: judged by its status alone */
     }
+    if (!response.ok) return answeredLine("calendar-sweep", response.status, text);
     if (response.ok && body?.standAside) {
       const why = `too little subrequest budget left to start (${body.left})`;
       return `calendar-sweep: ${first ? `failed, ${why} even going first` : `stood aside, ${why}; goes first next tick`}`;
@@ -424,7 +429,7 @@ async function runStorageRecount(env, ctx, controller, left) {
     const text = await response.text();
     const log = response.ok ? console.log : console.error;
     log(`storage-recount: ${response.status} ${text}`);
-    if (!response.ok) return `storage-recount: ${response.status}`;
+    if (!response.ok) return answeredLine("storage-recount", response.status, text);
     const body = JSON.parse(text);
     if (body.standAside) return `storage-recount: stood aside, needs ${body.need} subrequests, ${body.left} left`;
     if (!body.checked) return "storage-recount: not due";
@@ -449,7 +454,7 @@ async function runDriveLinks(env, ctx) {
     const text = await response.text();
     const log = response.ok ? console.log : console.error;
     log(`drive-links: ${response.status} ${text}`);
-    if (!response.ok) return `drive-links: ${response.status}`;
+    if (!response.ok) return answeredLine("drive-links", response.status, text);
     const body = JSON.parse(text);
     if (body.standAside) return `drive-links: stood aside, needs ${body.need} subrequests, ${body.left} left`;
     if (body.partial) return `drive-links: ${response.status}, part done, asked ${body.asked} so far, ${body.remaining} to go`;
@@ -510,8 +515,9 @@ async function runHoldingDailyNotice(env, ctx, controller) {
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;
-    log(`holding-daily-notice: ${response.status} ${await response.text()}`);
-    return `holding-daily-notice: ${response.status}`;
+    const text = await response.text();
+    log(`holding-daily-notice: ${response.status} ${text}`);
+    return answeredLine("holding-daily-notice", response.status, text);
   } catch (err) {
     console.error(`holding-daily-notice: ${err?.message ?? err}`);
     return `holding-daily-notice: failed, ${err?.message ?? err}`;
@@ -529,8 +535,9 @@ async function runHealthSnapshot(env, ctx, controller) {
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;
-    log(`health-snapshot: ${response.status} ${await response.text()}`);
-    return response.ok ? `health-snapshot: ${response.status}` : `health-snapshot: failed, ${response.status}`;
+    const text = await response.text();
+    log(`health-snapshot: ${response.status} ${text}`);
+    return response.ok ? `health-snapshot: ${response.status}` : `health-snapshot: failed, ${answeredLine("", response.status, text).slice(2)}`;
   } catch (err) {
     console.error(`health-snapshot: ${err?.message ?? err}`);
     return `health-snapshot: failed, ${err?.message ?? err}`;
@@ -571,8 +578,9 @@ async function runReportPhotoRetention(env, ctx, controller) {
     });
     const response = await openNext.fetch(request, env, ctx);
     const log = response.ok ? console.log : console.error;
-    log(`report-photo-retention: ${response.status} ${await response.text()}`);
-    return `report-photo-retention: ${response.status}`;
+    const text = await response.text();
+    log(`report-photo-retention: ${response.status} ${text}`);
+    return answeredLine("report-photo-retention", response.status, text);
   } catch (err) {
     console.error(`report-photo-retention: ${err?.message ?? err}`);
     return `report-photo-retention: failed, ${err?.message ?? err}`;
@@ -615,7 +623,7 @@ async function runStatusAlerts(controller, env, ctx) {
   // The Worker's logs are where a run that could not remember shows first.
   const log = response.ok ? console.log : console.error;
   log(`status-alerts: ${controller.cron} → ${response.status} ${body}`);
-  return `status-alerts: ${response.status}`;
+  return answeredLine("status-alerts", response.status, body);
 }
 
 export default worker;

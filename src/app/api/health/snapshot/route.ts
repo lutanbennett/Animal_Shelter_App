@@ -1,3 +1,4 @@
+import { jobFailureReason } from "@/lib/jobs/failure-reason";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -31,6 +32,6 @@ export async function POST(request: Request) {
     return Response.json({ results }, { status: bad ? 207 : 200, headers: { "cache-control": "no-store" } });
   } catch (err) {
     console.error(`health-snapshot: ${(err as Error)?.message ?? err}`);
-    return Response.json({ error: "Run failed." }, { status: 500, headers: { "cache-control": "no-store" } });
+    return Response.json({ error: jobFailureReason(err) }, { status: 500, headers: { "cache-control": "no-store" } });
   }
 }
