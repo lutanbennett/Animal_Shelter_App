@@ -53,3 +53,4 @@ Shown to him (2027-01-01): phone, upright iPad and PC pictures of both pages. As
 |---|---|---|---|
 | Edit page is very long: shrink it with accordions or buttons; e.g. location as text with a button that opens the zone and enclosure choices | Lutan | his request | pending |
 | Edit page, Size: the helper text says "Optional" but the field is marked required (the New resident form shares the text, and does not require size) | Lutan | "Keep it required and remove the optional text" (Edit only; New resident keeps it optional) | pending |
+| Edit page: move the "Ready for adoption" tick to the top of the page (our reading: in the "Put this on the website" box, replacing its "tick below" line; still saved with the form) | Lutan | "Move ready for adoption to the top of the page" | pending |
