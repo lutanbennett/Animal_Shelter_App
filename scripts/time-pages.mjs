@@ -213,7 +213,9 @@ const UNSAFE = /save|delete|remove|submit|send|archive|sign ?out|log ?out|approv
 async function tap(page) {
   const handle = await page.evaluateHandle(([safe, unsafe]) => {
     const re = new RegExp(unsafe, "i");
-    return [...document.querySelectorAll(safe)].find((e) => {
+    // A control in the page body first; the header's menu (the same on every page) only when the body has none.
+    const all = [...document.querySelectorAll(safe)];
+    return [...all.filter((e) => e.closest("main")), ...all.filter((e) => !e.closest("main"))].find((e) => {
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height || e.closest("[disabled]") || (e.tagName === "BUTTON" && e.form && (e.getAttribute("type") ?? "submit") === "submit")) return false;
       return !re.test((e.textContent ?? "") + " " + (e.getAttribute("aria-label") ?? ""));
@@ -221,7 +223,8 @@ async function tap(page) {
   }, [SAFE, UNSAFE.source]);
   const el = handle.asElement();
   if (!el) return { inp: NaN, pressed: null };
-  const pressed = await el.evaluate((e) => (e.getAttribute("role") || e.tagName.toLowerCase()) + " '" + (e.textContent ?? "").trim().replace(/d+/g, "#").slice(0, 24) + "'");
+  // Labelled by what it is, never by a record's or a person's name (the repository is public).
+  const pressed = await el.evaluate((e) => (e.getAttribute("role") || e.tagName.toLowerCase()) + (e.closest("main") ? " in the page" : " in the header"));
   try {
     await el.click({ timeout: 3000 });
     await page.waitForTimeout(600); // event timing reports after the next paint
