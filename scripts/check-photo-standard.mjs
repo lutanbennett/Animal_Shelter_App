@@ -27,23 +27,6 @@ export const NOT_YET = {
   "src/app/adopt/journey/[id]/page.tsx": "public page",
   "src/app/adopt/page.tsx": "public page",
   "src/app/page.tsx": "public page",
-  // Not yet, #phstd later work: website editors, whose photos are mostly public (noteShownFiles would filter them, one ask each).
-  "src/app/admin/origins/[id]/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/admin/shop/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/admin/website/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/management/campaigns/[id]/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/management/campaigns/[id]/preview/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/management/merch-shop/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/management/shelter-friends/page.tsx": "not yet: website editor, photos mostly public",
-  "src/app/platform/content/page.tsx": "not yet: website editor, photos mostly public",
-  // Not yet, #phstd later work: paper pages (bills, receipts, IDs), opened one at a time from a link rather than drawn as a grid.
-  "src/app/bills/owed/page.tsx": "not yet: paper pages opened by link",
-  "src/app/bills/page.tsx": "not yet: paper pages opened by link",
-  "src/app/deliveries/new/page.tsx": "not yet: paper pages opened by link",
-  "src/app/deliveries/page.tsx": "not yet: paper pages opened by link",
-  "src/app/management/donations/page.tsx": "not yet: paper pages opened by link",
-  "src/app/management/foundation-papers/board-ids/page.tsx": "not yet: paper pages opened by link",
-  "src/app/management/foundation-papers/page.tsx": "not yet: paper pages opened by link",
 };
 
 const SOURCE = /\.(ts|tsx)$/;

@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import Link from "@/components/Link";
 import { TextApprovalBar } from "@/components/TextApprovalBar";
 import { notFound } from "next/navigation";
@@ -91,6 +92,7 @@ export default async function AppealPage(props: PageProps<"/management/campaigns
       name: x.file_name ?? "",
       medical: (x.sub_folder ?? "").trim().toLowerCase() === "medical",
     }));
+  await noteShownFiles(supabase, candidates.map((x) => x.fileId));
   const chosen: PhotoChosen[] = (chosenRows.data ?? [])
     .filter((c) => candidates.some((x) => x.attachmentId === c.attachment_id))
     .map((c) => ({ attachmentId: c.attachment_id, isCover: c.is_cover, isGraphic: c.is_graphic, medicalOk: c.medical_ok }));

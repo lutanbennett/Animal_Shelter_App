@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -32,6 +33,7 @@ export default async function ShopManagePage() {
     >(),
   ]);
 
+  await noteShownFiles(supabase, [...(links ?? []).map((l) => l.photo_drive_file_id), ...(friends ?? []).map((f) => f.logo_drive_file_id)]);
   const byId = new Map((friends ?? []).map((f) => [f.id, f]));
   const rows: ShopLinkRow[] = (links ?? []).map((l) => ({
     ...l,

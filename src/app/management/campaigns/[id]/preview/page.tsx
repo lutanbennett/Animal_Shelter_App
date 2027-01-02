@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
@@ -75,6 +76,7 @@ export default async function AppealPreviewPage(props: PageProps<"/management/ca
   const profile = residentRes.data?.profile_photo_drive_file_id ?? null;
   if (gallery.length === 0 && profile) gallery.push({ id: "profile", fileId: profile, isGraphic: false });
 
+  await noteShownFiles(supabase, gallery.map((g) => g.fileId));
   const raised = raisedMap?.get(appeal.id);
   const asPublic: PublicAppeal = {
     id: appeal.id,

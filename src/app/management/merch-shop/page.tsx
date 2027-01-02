@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { intlTag } from "@/lib/format";
 import Link from "@/components/Link";
 import { AdvancedFilters } from "@/components/FoldedBar";
@@ -310,6 +311,7 @@ async function Catalogue({
       .returns<{ id: string; name: string }[]>(),
   ]);
   const list = products.data ?? [];
+  await noteShownFiles(supabase, list.map((p) => p.photo_drive_file_id));
   const supplierOptions = suppliers.data ?? [];
   // Gated here as well as at its two call sites, so the control and its guard sit together (saveProduct asks merch.manage:edit).
   const productForm = (p?: Product) =>

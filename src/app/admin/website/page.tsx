@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
 import { readSiteContent, loadClinicVisitEstimate, type SiteContentRead } from "@/lib/site/content";
@@ -206,6 +207,13 @@ export default async function WebsitePage({
   }
 
   const content = contentRead.state === "ok" ? contentRead.content : null;
+  await noteShownFiles(supabase, [
+    content?.hero_drive_file_id,
+    content?.logo_drive_file_id,
+    ...(photosResult.data ?? []).map((p) => p.drive_file_id),
+    ...(publicResidentsResult.data ?? []).map((r) => r.profile_photo_drive_file_id),
+    ...(publishedResult.data ?? []).map((r) => r.thumbnail_drive_file_id),
+  ]);
 
   // In the app's order, not the table's; a page missing from the table
   // (it shouldn't be — 0059 seeds all five) is simply skipped.
