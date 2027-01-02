@@ -5,23 +5,23 @@ import { note, noted, rememberPageFiles, sessionKey, wasShownOnPage } from "./pa
 const as = (token) => ({ auth: { getSession: async () => ({ data: { session: token ? { access_token: token } : null } }) } });
 
 test("a picture the page showed is allowed for that session, and only the files it showed", async () => {
-  await rememberPageFiles(as("me"), "lanna", ["a", "b"]);
-  assert.equal(await wasShownOnPage(as("me"), "lanna", "a"), true);
-  assert.equal(await wasShownOnPage(as("me"), "lanna", "c"), false);
+  await rememberPageFiles(as("me"), "shelter-1", ["a", "b"]);
+  assert.equal(await wasShownOnPage(as("me"), "shelter-1", "a"), true);
+  assert.equal(await wasShownOnPage(as("me"), "shelter-1", "c"), false);
 });
 
 test("the same link is not allowed for another login, another shelter or nobody", async () => {
-  await rememberPageFiles(as("me"), "lanna", ["a"]);
-  assert.equal(await wasShownOnPage(as("them"), "lanna", "a"), false);
-  assert.equal(await wasShownOnPage(as("me"), "other", "a"), false);
-  assert.equal(await wasShownOnPage(as(null), "lanna", "a"), false);
+  await rememberPageFiles(as("me"), "shelter-1", ["a"]);
+  assert.equal(await wasShownOnPage(as("them"), "shelter-1", "a"), false);
+  assert.equal(await wasShownOnPage(as("me"), "shelter-2", "a"), false);
+  assert.equal(await wasShownOnPage(as(null), "shelter-1", "a"), false);
 });
 
 test("a signed-out page notes nothing", async () => {
-  await rememberPageFiles(as(null), "lanna", ["z"]);
-  assert.equal(sessionKey(null, "lanna"), null);
-  assert.equal(sessionKey("", "lanna"), null);
-  assert.equal(await wasShownOnPage(as(null), "lanna", "z"), false);
+  await rememberPageFiles(as(null), "shelter-1", ["z"]);
+  assert.equal(sessionKey(null, "shelter-1"), null);
+  assert.equal(sessionKey("", "shelter-1"), null);
+  assert.equal(await wasShownOnPage(as(null), "shelter-1", "z"), false);
 });
 
 test("it lasts five minutes", () => {
