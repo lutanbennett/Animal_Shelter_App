@@ -1,5 +1,6 @@
 "use client";
 
+import { SupplierPicker } from "@/components/SupplierPicker";
 import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
 import { ACTION_ICONS } from "@/components/hub-icons";
@@ -78,23 +79,18 @@ export function ClinicVisitForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor="clinicId" className="text-sm font-medium text-muted">
-            {t.vetVisits.vetClinic}
-          </label>
-          <select
-            id="clinicId"
+          {/* Not a <label>: the picker cannot sit inside one (#clfav). Favourites first, then Show more. */}
+          <span className="text-sm font-medium text-muted">{t.vetVisits.vetClinic}</span>
+          <SupplierPicker
+            flat
+            suppliers={clinics}
+            label={t.vetVisits.vetClinic}
+            emptyLabel={t.vetVisits.noClinic}
             name="clinicId"
             value={clinicId}
-            onChange={(e) => setClinicId(e.target.value)}
+            onChange={setClinicId}
             className="rounded border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/40"
-          >
-            <option value="">{t.vetVisits.noClinic}</option>
-            {clinics.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
 <div className="flex flex-col gap-1">

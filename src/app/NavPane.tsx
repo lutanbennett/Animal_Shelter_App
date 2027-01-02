@@ -50,7 +50,7 @@ export async function NavPane() {
       canSettings={opensAnyIn(perms, "settings")}
       // The list is the whole record: a login with no read of it would open an empty list (requireFullResident asks the same).
       hasTasks={can(perms, "recurring.do_own")}
-      canAppointments={opens("/appointments")}
+      canAppointments={opens("/upcoming-visits")}
       urgentCount={urgentCount}
       hubs={HUBS.filter((key) => opensAnyInHub(perms, key, layout))}
       openPaths={ROUTES.filter((r) => canOpen(perms, r)).map((r) => r.path)}

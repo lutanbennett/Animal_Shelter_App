@@ -13,6 +13,9 @@ import { groupByType, matchesName, type PickerSupplier } from "@/lib/suppliers/p
  * Use it for any supplier field added later. Give `name` for a form that posts, and `value` + `onChange` or `defaultValue`.
  *
  * Not inside a <label>: a click in the list would be passed to the button and close it. Pass `label` instead.
+ *
+ * `flat` drops the grouping by type, for a field whose suppliers all share one (every clinic is a vet, #clfav). `alwaysShow` keeps
+ * suggestions in the short list beside the favourites. `required` refuses an empty choice the way a required <select> does.
  */
 export function SupplierPicker({
   suppliers,
@@ -25,6 +28,9 @@ export function SupplierPicker({
   fieldName,
   disabled = false,
   canStar = false,
+  flat = false,
+  alwaysShow = [],
+  required = false,
   className = "",
 }: {
   /** The suppliers this field offers; which ones (archived or not) stays the caller's choice. */
@@ -41,6 +47,12 @@ export function SupplierPicker({
   disabled?: boolean;
   /** suppliers.directory at edit (or Admin). Defaults to false, so a caller that forgets offers no star. */
   canStar?: boolean;
+  /** One list, no type headings. */
+  flat?: boolean;
+  /** Ids shown in the short list as well as the favourites (a suggestion the form made). */
+  alwaysShow?: string[];
+  /** The form will not post with nothing chosen. */
+  required?: boolean;
   className?: string;
 }) {
   const { t } = useI18n();
@@ -112,12 +124,13 @@ export function SupplierPicker({
   }
 
   const favourites = new Set(loaded?.favourites ?? []);
-  const favouriteList = suppliers.filter((x) => favourites.has(x.id));
+  const short = new Set([...favourites, ...alwaysShow]);
+  const favouriteList = suppliers.filter((x) => short.has(x.id));
   const showAll = all || favouriteList.length === 0;
   const listed = showAll ? suppliers.filter((x) => matchesName(x.name, query)) : favouriteList;
-  const groups = loaded ? groupByType(listed, loaded.types, loaded.typeIds, s.other) : [];
+  const groups = !loaded ? [] : flat ? [{ id: "all", label: "", suppliers: listed }] : groupByType(listed, loaded.types, loaded.typeIds, s.other);
   // The supplier on the record, when the list on show would not otherwise hold it.
-  const pinned = chosen && (showAll ? !suppliers.some((x) => x.id === chosen.id) : !favourites.has(chosen.id)) ? chosen : null;
+  const pinned = chosen && (showAll ? !suppliers.some((x) => x.id === chosen.id) : !short.has(chosen.id)) ? chosen : null;
 
   const row = (x: PickerSupplier) => (
     <li key={x.id} className="flex items-center gap-1">
@@ -147,7 +160,11 @@ export function SupplierPicker({
 
   return (
     <div ref={root} onKeyDown={keys} className="flex min-w-0 max-w-full flex-col gap-1 font-normal">
-      {name && <input type="hidden" name={name} value={selected} />}
+      {name && !required && <input type="hidden" name={name} value={selected} />}
+      {name && required && (
+        // A hidden or read-only input is never validated: this one is kept out of sight and out of the tab order; the browser points at it when the form is refused.
+        <input name={name} value={selected} required tabIndex={-1} aria-hidden="true" onChange={() => undefined} className="sr-only" />
+      )}
       <button
         ref={trigger}
         type="button"
@@ -183,7 +200,7 @@ export function SupplierPicker({
           {loaded &&
             groups.map((g) => (
               <div key={g.id}>
-                <p className="px-2 text-xs font-semibold uppercase text-muted">{g.label}</p>
+                {g.label && <p className="px-2 text-xs font-semibold uppercase text-muted">{g.label}</p>}
                 <ul>{g.suppliers.map(row)}</ul>
               </div>
             ))}

@@ -338,19 +338,19 @@ const manual: Manual = {
     // ------------------------------------------------------------------
     {
       id: "appointments",
-      title: "Appointments",
+      title: "Vet visits",
       icon: CalendarClock,
       intro:
-        "The visits booked with your clinics. Appointments is in the menu wherever your cards include \"Vet visits and how they went\" at Read; on a login that works by its own clinic it opens that clinic's visits, and on any other it opens the shelter-wide list instead. My tasks is its own card: tasks are the shelter's own routine work, and a login that works only its own clinic is not usually given them.",
+        "The visits booked with your clinics. Vet visits is in the menu (Residents → Medical) wherever your cards include \"Vet visits and how they went\" at Read; on a login that works by its own clinic it opens that clinic's visits, and on any other it opens the shelter-wide list instead. My tasks is its own card: tasks are the shelter's own routine work, and a login that works only its own clinic is not usually given them.",
       topics: [
         {
           id: "appointments-vet",
           title: "Your clinic's appointments",
           activity: "medical.visits",
           activityLevel: "read",
-          path: "Appointments (first in the menu)",
+          path: "Residents → Medical → Vet visits",
           intro:
-            "Tap Appointments in the menu. It lists every visit booked with your clinic — not just your own patients' — in three groups: To write up (the visit date has passed and it is not marked done — oldest first, its count and dates in red), Upcoming (today or later) and Recently done (marked done in the last 30 days). Each row names the resident, which opens their page, and offers Log procedure, Log blood test, Add prescription, Log weight and Edit, all already linked to that visit; prescription and weight appear once the visit has started. Marking a visit done does not lock it: you can still add records to it, and anything you were typing when someone marked it done is saved as normal. A cancelled visit is not listed. The visits of all your clinics are listed together. If the page says your account is not linked to a clinic, ask an admin to link it to your doctor entry (Accounts and roles).",
+            "Tap Vet visits under Medical. Old links to Appointments still open it. It lists every visit booked with your clinic — not just your own patients' — in three groups: To write up (the visit date has passed and it is not marked done — oldest first, its count and dates in red), Upcoming (today or later) and Recently done (marked done in the last 30 days). Each row names the resident, which opens their page, and offers Log procedure, Log blood test, Add prescription, Log weight and Edit, all already linked to that visit; prescription and weight appear once the visit has started. Marking a visit done does not lock it: you can still add records to it, and anything you were typing when someone marked it done is saved as normal. A cancelled visit is not listed. The visits of all your clinics are listed together. If the page says your account is not linked to a clinic, ask an admin to link it to your doctor entry (Accounts and roles).",
         },
       ],
     },

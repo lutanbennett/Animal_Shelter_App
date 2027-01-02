@@ -1,5 +1,6 @@
 "use client";
 
+import { SupplierPicker } from "@/components/SupplierPicker";
 import { useMoveAfterSave } from "@/components/MoveAfterSave";
 import { useEffect, useState, useTransition } from "react";
 import { DateInput } from "@/components/DateInput";
@@ -20,6 +21,7 @@ export function TriageForm({ id, s, residents, bloodTypes, procedureTypes, clini
   const [error, setError] = useState<string | null>(null);
   const [asideNote, setAsideNote] = useState("");
   const [found, setFound] = useState<{ key: string; rows: VisitOption[] }>({ key: "", rows: [] });
+  const clinicList = clinics.map((r) => ({ id: r.id, name: r.label }));
   const [v, setV] = useState<TriageInput>({ docType: "" as TriageInput["docType"], residentId: "", notAboutOneAnimal: false, date: "", typeId: "", notes: "", visit: "", clinicId: "", time: "" });
   const set = (patch: Partial<TriageInput>) => setV((old) => ({ ...old, ...patch }));
   const type = v.docType;
@@ -116,15 +118,11 @@ export function TriageForm({ id, s, residents, bloodTypes, procedureTypes, clini
         )}
         {type === "vet_report" && v.visit === "new" && (
           <>
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              {s.clinic}
-              <select name="clinic" required className={field} value={v.clinicId} onChange={(e) => set({ clinicId: e.target.value })}>
-                <option value="">{s.choose}</option>
-                {clinics.map((r) => (
-                  <option key={r.id} value={r.id}>{r.label}</option>
-                ))}
-              </select>
-            </label>
+            {/* Not a <label>: the picker cannot sit inside one (#clfav). */}
+            <div className="flex flex-col gap-1 text-sm font-medium">
+              <span>{s.clinic}</span>
+              <SupplierPicker flat required suppliers={clinicList} label={s.clinic} emptyLabel={s.choose} name="clinic" value={v.clinicId} onChange={(clinicId) => set({ clinicId })} className={field} />
+            </div>
             <label className="flex flex-col gap-1 text-sm font-medium">
               {s.time}
               <input name="time" type="time" required className={field} value={v.time} onChange={(e) => set({ time: e.target.value })} />

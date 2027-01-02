@@ -107,7 +107,7 @@ export function NavLinks({
           ? [
               {
                 href: "/upcoming-visits",
-                label: t.nav.appointments,
+                label: t.nav.vetVisits,
                 icon: NAV_ICONS.appointments,
               },
             ]

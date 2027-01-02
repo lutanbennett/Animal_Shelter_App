@@ -138,10 +138,10 @@ const shelterMade = (gone = []) => {
   eq("C a shelter-made role that is not Management is not given Intake as a tile (it is the curated screen's)", hrefs.includes("/residents/new"), false);
 }
 // Staff's home (stocktake, maintenance, deliveries) went with the role (0173).
-eq("C Appointments is offered to whoever holds medical.visits, by cell and not by role", [
-  homeTilesFor(roles.doctor, t).some((x) => x.href === "/appointments"),
-  homeTilesFor(roles.volunteer, t).some((x) => x.href === "/appointments"),
-  homeTilesFor(roles.management, t).some((x) => x.href === "/appointments"),
+eq("C Vet visits (which replaced the Appointments card, #vvdup) is offered to whoever holds medical.visits, by cell and not by role", [
+  homeTilesFor(roles.doctor, t).some((x) => x.href === "/upcoming-visits"),
+  homeTilesFor(roles.volunteer, t).some((x) => x.href === "/upcoming-visits"),
+  homeTilesFor(roles.management, t).some((x) => x.href === "/upcoming-visits"),
 ], [true, false, true]);
 eq("C a doctor has no tasks tile", homeTilesFor(roles.doctor, t).some((x) => x.href === "/my"), false);
 // No seeded role reads Contacts without editing it since 0134 took the address book from the volunteer, so the

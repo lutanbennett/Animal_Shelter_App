@@ -14,7 +14,7 @@ export default async function ClinicsAdminPage() {
 
   const supabase = await createClient();
   const [clinicsResult, visitsResult, doctorsResult] = await Promise.all([
-    supabase.from("suppliers").select(CLINIC_COLUMNS).eq("is_vet", true).order("name").returns<ClinicOrgRow[]>(),
+    supabase.from("suppliers").select(`${CLINIC_COLUMNS}, is_favourite`).eq("is_vet", true).order("name").returns<(ClinicOrgRow & { is_favourite: boolean })[]>(),
     // One row per visit is cheap at shelter scale and avoids a view just
     // for the count that gates the delete button.
     allRowsResult<{ clinic_id: string }>((from, to) =>
@@ -37,10 +37,11 @@ export default async function ClinicsAdminPage() {
   for (const row of doctorsResult.data ?? []) {
     doctorCounts.set(row.clinic_id, (doctorCounts.get(row.clinic_id) ?? 0) + 1);
   }
-  const clinics: ClinicRow[] = (clinicsResult.data ?? []).map(toClinic).map((clinic) => ({
-    ...clinic,
-    visit_count: counts.get(clinic.id) ?? 0,
-    doctor_count: doctorCounts.get(clinic.id) ?? 0,
+  const clinics: ClinicRow[] = (clinicsResult.data ?? []).map((row) => ({
+    ...toClinic(row),
+    is_favourite: row.is_favourite,
+    visit_count: counts.get(row.id) ?? 0,
+    doctor_count: doctorCounts.get(row.id) ?? 0,
   }));
 
   return (
@@ -73,7 +74,7 @@ export default async function ClinicsAdminPage() {
         )}
 
         <Link href="/management/clinics/new" className="inline-flex min-h-11 w-fit items-center rounded border border-primary px-4 text-sm font-medium text-primary hover:bg-surface-hover">{t.nav.clinicsNew}</Link>
-        <ClinicsTable clinics={clinics} canManageDoctors={can(perms, "clinics.doctors")} />
+        <ClinicsTable clinics={clinics} canManageDoctors={can(perms, "clinics.doctors")} canStar={can(perms, "suppliers.directory", "edit")} />
       </>
     </main>
   );

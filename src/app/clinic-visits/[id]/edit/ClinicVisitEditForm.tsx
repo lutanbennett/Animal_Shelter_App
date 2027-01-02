@@ -1,5 +1,6 @@
 "use client";
 
+import { SupplierPicker } from "@/components/SupplierPicker";
 import { ReturnToField } from "@/components/MoveAfterSave";
 import { TagNoteField } from "@/components/TagNoteField";
 import type { NoteTag } from "@/lib/note-tags/text";
@@ -75,23 +76,9 @@ export function ClinicVisitEditForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor="clinicId" className="text-sm font-medium text-muted">
-            {v.vetClinic}
-          </label>
-          <select
-            id="clinicId"
-            name="clinicId"
-            value={clinicId}
-            onChange={(e) => setClinicId(e.target.value)}
-            className={inputClass}
-          >
-            <option value="">{v.noClinic}</option>
-            {clinics.map((clinic) => (
-              <option key={clinic.id} value={clinic.id}>
-                {clinic.name}
-              </option>
-            ))}
-          </select>
+          {/* Not a <label>: the picker cannot sit inside one (#clfav). The visit's own clinic always shows, archived or not. */}
+          <span className="text-sm font-medium text-muted">{v.vetClinic}</span>
+          <SupplierPicker flat suppliers={clinics} label={v.vetClinic} emptyLabel={v.noClinic} name="clinicId" value={clinicId} onChange={setClinicId} className={inputClass} />
         </div>
 
 <div className="flex flex-col gap-1">
