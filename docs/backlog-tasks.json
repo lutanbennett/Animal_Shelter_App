@@ -3457,14 +3457,14 @@
    "text": "Look at stopping the sign-in confirmation that goes to Supabase for every single picture, and bring Lutan what is safe before changing it",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "src/lib/supabase/proxy.ts calls auth.getUser(), a network call, on every request, pictures included. Checking the session's signature on our own server is the usual answer. It touches security: an archived or signed-out login must be refused as promptly as now."
+   "detail": "src/lib/supabase/proxy.ts calls auth.getUser(), a network call, on every request, pictures included. Checking the session's signature on our own server is the usual answer. It touches security: an archived or signed-out login must be refused as promptly as now. ANSWERED by Lutan 2027-01-02 on the same report: \"Check key, then A\". First confirm production's signing key type and the token lifetime; if the newer (asymmetric) kind, build the local getClaims() check for pictures only, pages keep getUser(); if the older kind, bring Lutan the dashboard step before building."
   },
   {
    "id": "t8",
    "text": "Find out why the photo access check is still slow for signed-in logins, and bring Lutan what would make it faster",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "After 0693 (#3087) the check keeps its plans, and signed-out checks take 10-15 ms on dev. Signed in it is still 24 ms for 1 file and 78-85 ms for 100 as Admin on dev, and that time is spent running the check, not planning it: the access rules on the 16 staff tables in can_see_drive_files() and the public lists in public_drive_files(). Measure which tables and lists cost the most (supabase/harness/0693_drive_access_timing.sql is the starting point), on production after 0693 is released as well as on dev. Nobody may see a photo they cannot see today, and 'public' must still win. Investigation only: no change without Lutan's yes."
+   "detail": "After 0693 (#3087) the check keeps its plans, and signed-out checks take 10-15 ms on dev. Signed in it is still 24 ms for 1 file and 78-85 ms for 100 as Admin on dev, and that time is spent running the check, not planning it: the access rules on the 16 staff tables in can_see_drive_files() and the public lists in public_drive_files(). Measure which tables and lists cost the most (supabase/harness/0693_drive_access_timing.sql is the starting point), on production after 0693 is released as well as on dev. Nobody may see a photo they cannot see today, and 'public' must still win. Investigation only: no change without Lutan's yes. ANSWERED by Lutan 2027-01-02 on the report (docs/design/2027-01-02-photo-check-and-signin-call.md, #3096): \"A then B\". Build option A (check the Bills: all card once before the per-file may_see_bill_card call), then option B (public_resident_cards reads its base column directly), each behind an old-vs-new identical-answers harness. One migration. Production timing still owed after 0693 is released."
   },
   {
    "id": "t10",
