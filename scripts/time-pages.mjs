@@ -3,6 +3,7 @@
 //   node scripts/time-pages.mjs [--base http://localhost:<port>] [--cards a,b] [--pages /a,/b] [--rounds 2] [--filters 6] [--cards-per-page N] [--out file.json]
 //   node scripts/time-pages.mjs --base https://test.lannacare.org           the test site (it shares dev's database and logins)
 //   node scripts/time-pages.mjs --base <url> --cookies <file.json>          any site, with ONE existing session instead of card logins
+//   node scripts/time-pages.mjs --size phone ...                          phone size (390x844, touch, mobile); default pc (1024x768) (#pgspd t2)
 //   node scripts/time-pages.mjs --from <file.json>                          print the tables again from a saved run
 //
 // --pages /a,/b times only those addresses ([id] patterns as the coverage check prints them; include the list page that
@@ -95,7 +96,7 @@ function report({ meta, samples, problems, blockedKinds = {} }) {
     .sort((a, b) => b.poor - a.poor || b.over - a.over || b["usable ms"] - a["usable ms"]);
   const show = (r) => { const { kind, poor, over, ...o } = r; for (const k of Object.keys(TARGETS)) o[k] = mark(k, o[k]); return o; };
   const top = Number(opt("--top", "0")) || rows.length;
-  console.log(`\n=== ${meta.base}  (${meta.started})  ${local ? "next dev or a local server; first visit of each page dropped" : "deployed site"}`);
+  console.log(`\n=== ${meta.base}  size ${meta.size ?? "pc"}  (${meta.started})  ${local ? "next dev or a local server; first visit of each page dropped" : "deployed site"}`);
   console.log(`machine load: cpu ${meta.cpuMin}-${meta.cpuMax}% over ${meta.loadSamples} samples; build seen on this PC during run: ${meta.anyBuild ? (meta.keepBusy ? (local ? "YES, and --allow-busy kept those samples: NOT a clean reading" : "YES; the server is another machine, so first byte and server done stand, but usable includes this PC's browser and is inflated") : "YES (those samples are left out)") : "no"}`);
   console.log(`\n--- Pages, worst first (median of its samples) ---`);
   console.log("(* over the good target, ** over the poor one; 'not measured' is not a pass)");
@@ -118,6 +119,9 @@ if (opt("--from")) { report(JSON.parse(readFileSync(opt("--from"), "utf8"))); aw
 const port = (() => { try { return readFileSync(join(root, ".port"), "utf8").trim(); } catch { return "3000"; } })();
 const base = (opt("--base") ?? `http://localhost:${port}`).replace(/\/$/, "");
 const rounds = Number(opt("--rounds", "2"));
+const size = opt("--size", "pc");
+const SIZES = { pc: { viewport: { width: 1024, height: 768 } }, phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } };
+if (!SIZES[size]) { console.error(`--size must be phone or pc, not ${size}`); await exitWith(2); }
 const maxFilters = Number(opt("--filters", "6"));
 const timeout = Number(opt("--timeout", "60000"));
 const label = opt("--label", `tp${port}`);
@@ -284,7 +288,7 @@ for (const { card, pages: allPages } of plan) {
   } catch (e) { problems.push(`${card}: sign-in failed: ${String(e.stderr || e.message).trim().split("\n").at(-1).slice(0, 160)}`); continue; }
   loads.push(load());
   console.log(`\n=== ${card}: ${pages.length} pages  (cpu=${loads.at(-1).cpu}% builds=${loads.at(-1).builds})`);
-  const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+  const context = await browser.newContext(SIZES[size]);
   await context.addCookies([...cookies, { name: "locale", value: "en", url: base }]);
   const net = { wire: 0, blocked: 0 };
   // READ ONLY: nothing but GET/HEAD reaches the site under test.
@@ -332,7 +336,7 @@ if (!cookieFile && !has("--keep-logins")) {
 }
 loads.push(load());
 const cpus = loads.map((l) => l.cpu).filter(Number.isFinite);
-const result = { meta: { base, started: new Date().toISOString(), rounds, cpuMin: Math.min(...cpus), cpuMax: Math.max(...cpus), loadSamples: loads.length, keepBusy, anyBuild: loads.some((l) => l.builds > 0) }, samples, problems, blockedKinds: Object.fromEntries(blockedKinds) };
+const result = { meta: { base, size, started: new Date().toISOString(), rounds, cpuMin: Math.min(...cpus), cpuMax: Math.max(...cpus), loadSamples: loads.length, keepBusy, anyBuild: loads.some((l) => l.builds > 0) }, samples, problems, blockedKinds: Object.fromEntries(blockedKinds) };
 writeFileSync(out, JSON.stringify(result, null, 1));
 report(result);
 console.log(`\nsaved: ${out}   (print again with --from)`);
