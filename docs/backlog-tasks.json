@@ -4101,6 +4101,30 @@
    "text": "Resident Procedures page: let a logged procedure be edited and archived, like a prescription. Likely needs a migration. Screenshot 1440-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
    "state": "buildable",
    "since": "2027-01-02"
+  },
+  {
+   "id": "t6",
+   "text": "Resident Weight page: hide the \"via the assistant\" line on each reading; notes a person typed still show. Screenshot phone-weight.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t7",
+   "text": "Resident Weight page: change \"Since first reading\" to \"Since first\" so it fits on one line on a phone. Screenshot phone-weight.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t8",
+   "text": "Resident Weight page, all sizes: put the edit and archive buttons on the same line as each weight and date. Screenshot phone-weight.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t9",
+   "text": "New resident page: make the numbered step buttons full tap size (44) on iPad; PC unchanged. Screenshot ipad-new-step1.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
   }
  ]
 }
