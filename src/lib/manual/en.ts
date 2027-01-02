@@ -1204,6 +1204,7 @@ const manual: Manual = {
             "A photo filed by someone who may not publish waits here until you have looked at it. Nothing waiting is shown on the website.",
           steps: [
             "Tap Photos to approve on your home screen. The number on it is how many photos are waiting. You can also reach it from a resident's Photos section, which says when that resident has photos waiting. If you can open What is waiting, open it and tap a photo line; Public face then has no separate Photos to approve tile.",
+            "The page shows 20 photos at a time, the ones that have waited longest first. Use Next and Previous, above and below the photos, to see the rest.",
             "Each photo is shown large, with the resident's name and code, who added it and when. Look at the picture: is it the right animal, and is there anything in it the shelter would not want to show?",
             "Tap Approve to approve that one photo. It can then be shown on the website, and can be chosen as the resident's profile photo.",
             "To approve several at once, tick the box under each photo you have looked at, then tap the Approve button at the bottom. It asks you to confirm and names the residents. There is no tick-everything button on purpose.",

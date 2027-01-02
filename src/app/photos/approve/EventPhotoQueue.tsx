@@ -17,7 +17,7 @@ import { approveEventPhotos, removeWaitingEventPhoto, markPhotosPrivateOnly } fr
  * goes to the public events page, so each is looked at. The whole component is drawn only on a page that already asked
  * photos.approve, the activity both actions here ask.
  */
-export function EventPhotoQueue({ photos }: { photos: WaitingEventPhoto[] }) {
+export function EventPhotoQueue({ photos, total }: { photos: WaitingEventPhoto[]; /** All waiting, not only this page. */ total: number }) {
   const { t, locale } = useI18n();
   const q = t.photoApproval;
   const router = useRouter();
@@ -67,7 +67,7 @@ export function EventPhotoQueue({ photos }: { photos: WaitingEventPhoto[] }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-foreground">{q.events.heading(photos.length)}</h2>
+      <h2 className="text-xl font-semibold text-foreground">{q.events.heading(total)}</h2>
       {message && (
         <p role="status" className={`rounded border px-3 py-2 text-sm ${message.ok ? "border-success/40 text-success" : "border-danger/40 text-danger"}`}>
           {message.text}
@@ -81,7 +81,7 @@ export function EventPhotoQueue({ photos }: { photos: WaitingEventPhoto[] }) {
               <img
                 src={driveImageUrl(photo.driveFileId, 400)}
                 alt={q.events.photoAlt(title)}
-                className="max-h-[70vh] w-full rounded bg-background object-contain"
+                className="max-h-[70vh] min-h-64 w-full rounded bg-background object-contain"
                 loading="lazy"
               />
               <div className="flex flex-col gap-1">

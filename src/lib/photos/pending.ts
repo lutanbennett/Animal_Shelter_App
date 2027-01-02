@@ -1,6 +1,7 @@
 import "server-only";
 import { labelIn, type Labels, labelsAs } from "@/lib/i18n/labels";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { queueRows } from "@/lib/photos/queue-paging";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { loadEnclosureOptions } from "@/lib/enclosures/options";
 import { loadPlaceOrder } from "@/lib/enclosures/order";
@@ -66,11 +67,13 @@ type PendingRow = {
 type CandidateRow = { resident_id: string; resident_code: string | null; name: string; species: string | null };
 
 /** The pending photos, oldest first, each with who was in its enclosure that day. Approvers only (RLS). */
-export async function loadPendingPhotos(supabase: SupabaseClient): Promise<PendingPhoto[]> {
+export async function loadPendingPhotos(supabase: SupabaseClient, page: number): Promise<PendingPhoto[]> {
   const { data, error: readError } = await supabase
     .from("pending_photos")
     .select("id, drive_file_id, file_name, taken_at, uploaded_at, uploaded_by, enclosure_id, enclosures(name, labels), zone_id, zones(name, labels), photo_type, media_kind, note")
     .order("uploaded_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(...queueRows(page))
     .returns<PendingRow[]>();
   // An empty queue and an unreadable one are different things (CR-30).
   if (readError) throw new Error(readError.message);
