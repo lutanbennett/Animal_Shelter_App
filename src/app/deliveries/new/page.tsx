@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import Link from "@/components/Link";
 import { labelOr } from "@/lib/i18n/labels";
 import { billCostParam } from "@/lib/bills/cost-param";
@@ -39,6 +40,7 @@ export default async function NewDeliveryPage(props: PageProps<"/deliveries/new"
     supabase.from("item_unit_conversions").select(CONVERSION_COLUMNS).returns<ConversionRow[]>(),
   ]);
 
+  await noteShownFiles(supabase, (medicationResult.data ?? []).map((m) => m.label_drive_file_id));
   const conversions = groupConversions(conversionsResult.data ?? []);
   const toItem =
     (unitLabel: (unit: string) => string) =>

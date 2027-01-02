@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import Link from "@/components/Link";
 import { BackLink } from "@/components/BackLink";
 import { createClient } from "@/lib/supabase/server";
@@ -54,6 +55,7 @@ export default async function DonationsPage(props: PageProps<"/management/donati
     .order("created_at", { ascending: false })
     .returns<ListRow[]>();
 
+  await noteShownFiles(supabase, (data ?? []).flatMap((r) => r.donation_receipts.map((x) => x.drive_file_id)), { neverPublic: true });
   const rows = (data ?? []).map((r) => {
     const receipts = [...r.donation_receipts].sort((a, b) => b.issued_at.localeCompare(a.issued_at));
     const live = receipts.find((x) => !x.voided_at) ?? null;

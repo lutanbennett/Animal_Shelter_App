@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { getT } from "@/lib/i18n/get-t";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
@@ -13,6 +14,7 @@ export default async function BoardIdCopiesPage() {
     .select("id, category, title, period, note, drive_file_id, file_name, created_at")
     .eq("category", ID_COPY_CATEGORY)
     .order("created_at", { ascending: false });
+  await noteShownFiles(supabase, (data ?? []).map((r) => r.drive_file_id), { neverPublic: true });
   const rows: PaperRow[] = (data ?? []).map((r) => ({
     id: r.id,
     category: r.category as PaperCategory,

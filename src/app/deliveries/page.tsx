@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { StockBuyingLink } from "@/app/stock-buying/HubLink";
 import Link from "@/components/Link";
 import { redirect } from "next/navigation";
@@ -105,6 +106,7 @@ export default async function DeliveriesPage(props: PageProps<"/deliveries">) {
     supabase.from("item_unit_conversions").select(CONVERSION_COLUMNS).returns<ConversionRow[]>(),
   ]);
 
+  await noteShownFiles(supabase, (medicationResult.data ?? []).map((m) => m.label_drive_file_id));
   const conversions = groupConversions(conversionsResult.data ?? []);
   const medications = medicationResult.data ?? [];
   const diets = dietResult.data ?? [];

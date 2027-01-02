@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { refuseFor } from "@/lib/auth/require-role";
@@ -88,6 +89,7 @@ export default async function BillsPage() {
     loadAppUsersById(supabase, all.flatMap((c) => (c.taken_by ? [c.taken_by] : []))),
   ]);
 
+  await noteShownFiles(supabase, (photosResult.data ?? []).map((p) => p.drive_file_id), { neverPublic: true });
   const photosByCard = new Map<string, BillCard["photos"]>();
   for (const p of photosResult.data ?? []) {
     const list = photosByCard.get(p.owner_id) ?? [];
