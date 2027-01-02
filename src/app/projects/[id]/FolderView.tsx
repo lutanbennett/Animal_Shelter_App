@@ -73,6 +73,8 @@ export function FolderView({
   canPublish,
   canManageTranslations,
   translations,
+  originId,
+  origins,
 }: {
   folder: ProjectFolder;
   path: ProjectFolderPath;
@@ -88,6 +90,9 @@ export function FolderView({
   canManageTranslations: boolean;
   /** The folder's story row and the photos' caption rows (0056). */
   translations: TranslationRow[];
+  /** The origin this project belongs to (0691), and the origins the login may read, for the picker. */
+  originId: string | null;
+  origins: ProjectOriginOption[];
 }) {
   const { t, locale } = useI18n();
   const f = t.projects.folders;
@@ -282,6 +287,23 @@ export function FolderView({
                     {info.location}
                     <input name="location" defaultValue={folder.location ?? ""} maxLength={200} className={inputClass} />
                   </label>
+                  {(!originId || origins.some((o) => o.id === originId)) && (
+                    <label className="flex flex-col gap-1 text-xs font-medium text-muted">
+                      <input type="hidden" name="originField" value="1" />
+                      {info.origin}
+                      <select name="originId" defaultValue={originId ?? ""} className={inputClass}>
+                        <option value="">{info.noOrigin}</option>
+                        {origins
+                          .filter((o) => !o.archived_at || o.id === originId)
+                          .map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.name}
+                            </option>
+                          ))}
+                      </select>
+                      <span className="font-normal">{info.originHint}</span>
+                    </label>
+                  )}
                   {canPublish && <label className="flex items-start gap-2 text-sm text-foreground">
                     <input type="checkbox" name="isPublic" defaultChecked={folder.is_public} className="mt-1 h-4 w-4 accent-primary" />
                     <span className="flex flex-col">
@@ -373,3 +395,6 @@ export function FolderView({
     </div>
   );
 }
+
+/** One origin the login may read, for the project's origin picker (#prlnk t1, 0691). */
+export type ProjectOriginOption = { id: string; name: string; archived_at: string | null };

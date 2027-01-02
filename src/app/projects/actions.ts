@@ -56,6 +56,8 @@ async function friendlyDbError(error: { code?: string; message?: string } | stri
   if (/own subfolder/.test(message)) return e.moveIntoSelf;
   if (/Categories cannot/.test(message)) return e.categoryLocked;
   if (/cannot contain/.test(message)) return e.slashInName;
+  if (/project_origin_other_shelter/.test(message)) return e.originOtherShelter;
+  if (/project_origin_other_shelter/.test(message)) return e.originOtherShelter;
   return dbErrorText("projects", error);
 }
 
@@ -190,6 +192,9 @@ export async function updateProjectFolderInfo(
         project_date: projectDate.date,
         project_date_precision: projectDate.precision,
         location: str(formData, "location"),
+        // The origin picker is drawn only when the login can read the current origin (or there is none), and says so with
+        // originField; without it the save leaves origin_id as it is (#prlnk, 0691). The trigger refuses another shelter's.
+        ...(formData.get("originField") === "1" ? { origin_id: str(formData, "originId") } : {}),
         ...(canPublish ? { is_public: formData.get("isPublic") === "on" } : {}),
       })
       .eq("id", folderId)
