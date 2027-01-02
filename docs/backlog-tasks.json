@@ -2453,7 +2453,7 @@
    "text": "Prove it on test: Lanna's copy, about 9,300 items, is counted without failing, a deleted file shows as a dead link the next morning, and there are two nights with no alert email",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "stkjb.t7",
+   "blockedBy": "stkjb.t13",
    "detail": "READ ON TEST 2026-12-31: the count of test's Lanna copy failed 14 times from 01:30 to 04:45, after test-shelter-2 was counted fine at 01:15, which is why Lutan got 'working again' at 01:30 and 'not working' at 02:15. Its Google account lists 9,347 items in 10 requests."
   },
   {
@@ -2488,6 +2488,20 @@
    "text": "The nightly storage recount on the test site has failed 14 times in a row (seen 2027-01-01). Read the reason it records after the next night's run, and fix it or fold it into t7 if it is the 50-request limit. Found by #3036; filed with Lutan's yes 2027-01-01",
    "done": "2027-01-02",
    "detail": "READ ON TEST 2027-01-02: \"subrequest budget spent before the listing finished\", 14 failures, last at 21:45 UTC on 1 January. It is Cloudflare's 50-request limit, so t7 is the fix and t9 proves it on test."
+  },
+  {
+   "id": "t13",
+   "text": "Add the Google Drive key setting (DRIVE_CREDENTIALS_KEY) to the test Pi's .env.production.local, so test's monthly run can count every shelter",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Found by stkjb-monthly (#3086) on 2027-01-02: the test run at 12:14 UTC failed for shelter d69f66f9 because the key is not set. runtime-config.mjs says it belongs on both the Worker and the Pi; the production and UAT Pi copies have it (checked by name only). Until it is set, test's monthly run fails every night and t9 cannot pass. Production is not affected. Filed with Lutan's yes 2027-01-02."
+  },
+  {
+   "id": "t14",
+   "text": "Stop the nightly link check picking a shelter that refuses it on every run",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Found by stkjb-monthly (#3086) on 2027-01-02: a refused shelter is picked again every tick, costing one wasted call per tick. It does not loop. Filed with Lutan's yes 2027-01-02."
   }
  ],
  "pgchk": [
@@ -3683,27 +3697,6 @@
    "detail": "ANSWERED 2027-01-01: two different dogs. Lutan: \"we should create a community outreach dog and add the records to that (non resident)\". DONE the same day on production: a Nong Hoi location under Offsite, an outreach dog Mhee (Nong Hoi) with the blood test, its appointment and both receipts, and one entry for the clinic."
   }
  ],
- "phtyp": [
-  {
-   "id": "t1",
-   "text": "Let a photo with no animal's name record its type (Shelter, Foster or Adoption), allow videos too, and keep the type when the animal is picked",
-   "done": "2026-12-31",
-   "detail": "Database step, in the same migration as phzon.t1. pending_photos (0218) has no type column and assign_pending_photo() writes sub_folder 'Shelter' for every row. Existing rows are Shelter. Medical is left out: it has rules of its own. A photo held while Drive is disconnected (0587) keeps its type too. Not an access input."
-  },
-  {
-   "id": "t2",
-   "text": "On Add photos, offer \"I don't know who it is\" for Foster and Adoption as well as Shelter, and take videos there. On \"Who's in the photo\", show the type, and file the photo in that type's folder when the animal is picked",
-   "done": "2027-01-01",
-   "detail": "src/app/photos/add/AddPhotosFlow.tsx (offerEnclosure is Shelter only), src/app/api/photos/pending/route.ts (pictures only), src/lib/photos/pending.ts, src/app/photos/approve/PendingQueue.tsx, src/app/photos/approve/pending-actions.ts (names and files everything as Shelter). A person is offered only the types photoCategoriesFor() allows their cards. English, Thai, Lao and the manual."
-  },
-  {
-   "id": "t3",
-   "text": "Load the 54 pictures and 6 videos from Teresa's folder \"Adopters, Family from Phrae\" as Adoption photos with no name, dated 30 October 2026",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "Once t1 and t2 are live. Pictures reduced by the app's own rule (longest side 2560) and noted as Teresa's photos. Keep them private to the shelter unless Lutan says otherwise: children's faces are clear in many. Done by a chat on production, not by a stream."
-  }
- ],
  "pjvid": [
   {
    "id": "t1",
@@ -3973,9 +3966,7 @@
   {
    "id": "t3",
    "text": "Make the check itself short: look up the photo's own record first, and search the public website lists only when that does not answer. Time it before and after",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "One migration, on drive_file_access() and drive_file_access_many(). Today public_drive_files() reads 22 public views first, then can_see_drive_files() reads 16 tables. Repeated five times on production: about 150 ms for 1, 20 or 100 files; the attachments row alone about 20 ms. Careful: 'public' also decides that a picture may be cached for everyone, so a public photo must still be answered as public. Needs a harness comparing old and new answers for every file, signed in and signed out."
+   "done": "2027-01-02"
   },
   {
    "id": "t4",
@@ -4247,6 +4238,142 @@
    "state": "buildable",
    "since": "2027-01-02",
    "detail": "Migration: public_recent_adoptions (latest body 0343; read the live definition first, 0342 and later changed it) has start_date >= now() - 90 days. Remove that condition, with nothing in its place. The off switch is the Ready for adoption tick: residents/[id]/edit/actions.ts saves it to both ready_for_adoption and is_public_visible, and the view already asks is_public_visible. So adopting an animal must never clear the tick by itself (on production 2027-01-02 Panda is Adopted with it on). Under the tick, for an adopted animal, say that unticking takes it out of Happy endings; the manual too. Keep every other condition exactly as it is (open Adopt placement, public, text approved, not deceased, photo approval). 0684's origin views use the same publication gate, so check they follow or say why not. Order the section by the later of the adoption and the newest published news without exposing a date the view does not already give (docs/decisions/2026-10-16-public-adoption-updates-columns.md). src/app/adopt/page.tsx takes 8: add a See all link when there are more. The subtitle says 'found their forever homes recently' (adopt.happyEndings.subtitle); drop 'recently' in every language. Also used by PublicNotFound.tsx and /adopt/journey/[id]. Prove it signed out with an adoption older than 90 days, with and without a story, then untick Ready for adoption and see it leave the section and its journey page close."
+  }
+ ],
+ "phbat": [
+  {
+   "id": "t1",
+   "text": "Record which photos and videos were added together, who added them and when, with a name for the group that can be changed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Database step, its own PR. A photo_batches row (shelter, name, added by, added at) and a nullable batch_id on attachments and pending_photos, kept when a pending photo is given its animal (assign_pending_photo) and when a photo held while Drive is disconnected is filed later. Default name: the person, the date and the number, such as 'Sam, 5 August, 14 photos'. Not an access input: no policy reads it, and nobody sees a photo through it that they cannot see today. Scoped by shelter."
+  },
+  {
+   "id": "t2",
+   "text": "Every way of adding several photos at once makes a group: Add photos, an animal's, event's, project's and origin's page, and the loading scripts",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phbat.t1",
+   "detail": "One group per press of Upload, never per file. A single photo needs no group. Older photos: make groups for the three sets waiting in Who's in the photo from their notes ('From Sam's photos, ...', 'From Teresa's photos, folder Family from Phrae'), as a data step on production shown to Lutan first."
+  },
+  {
+   "id": "t3",
+   "text": "Put a filter by group in the bar at the top of every Photos to approve tab and Who's in the photo, beside the search, with the number still waiting in each group, and show the group's name on each photo",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phbat.t2",
+   "detail": "src/app/photos/approve, in the shared bar #phsel t1 makes, beside its search (#phsel t4). The filter and the search work together, and the search finds a group by its name too. The filter is applied in the database query, not to the 20 on screen, and stays in the web address through Previous and Next. Only groups with something waiting are offered. Fits #phstd (one standard for photo pages)."
+  }
+ ],
+ "phsel": [
+  {
+   "id": "t1",
+   "text": "Show Event, Project and Origin photos as a grid of pictures, each with a tick box, and the actions in a bar that stays at the top of the page while scrolling: approve, keep private or remove the ticked ones, with how many are ticked. No select all button",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "LAYOUT: two across on a phone, more on an iPad and PC, each picture with its animal, event, project or origin name under it. Tapping the picture opens it large, to judge it before ticking; the tick box is a target of its own of at least 44px. The bar sticks under the app's own header and never covers a picture's tick box; its buttons are greyed until something is ticked, and Clear unticks all. A video shows a play mark. Ticks are for the page in view, as today. One shared selection component taken from ApproveQueue.tsx, not three copies. approveEventPhotos, approveProjectPhotos and approveOriginMedia already take a list of ids, and markPhotosPrivateOnly does too; the three remove actions take one, so they need a list version that reports any that failed. Keep the confirmation that names what is being approved, and the limit of 50. Each button is drawn only when the login's cards allow that action, as today. Reword the comments and docs/decisions/2026-10-17-photo-approval-queue.md's choice in a new decision file."
+  },
+  {
+   "id": "t2",
+   "text": "Give Who's in the photo the same grid and bar: tick the pictures of one animal, choose the animal in the bar, and name them all at once, keep them off the website, or remove them",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "assignPendingPhoto takes one photo and may name several animals; a list version should save all or say which failed. Keep 'keep it off the website' as one choice for the ticked ones. The suggestions shown are the animals that fit every ticked photo's place and day. The place, day and note stay under each picture. Opening one picture large still shows the suggested animals with their own photos beside it, since faces are compared there."
+  },
+  {
+   "id": "t3",
+   "text": "Give Resident photos the same grid and top bar in place of its one-per-row list and bottom bar, adding Keep private and Remove for the ticked ones",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "ApproveQueue.tsx: the bar sits at the bottom today and has Approve and Clear only. Remove is drawn only when canRemove is true. Changing a wrongly tagged animal moves to the opened picture. Same shared component as t1."
+  },
+  {
+   "id": "t4",
+   "text": "Put a search in the bar at the top of every tab: find waiting photos by the animal, event, project or origin, by who added them, or by words in the note",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phsel.t1",
+   "detail": "Needs no migration. Searches everything waiting on that tab, in the database query and not only the 20 on screen; kept in the web address through Previous and Next. Changing the search or filter clears the ticks, so nothing out of sight is ever acted on. On a phone the bar stays one row high: the search and filter fold behind a button once something is ticked. Names match in English and Thai. Leaves the place for the group filter (#phbat t3)."
+  }
+ ],
+ "phmet": [
+  {
+   "id": "t1",
+   "text": "Date a photo or video by when it was taken, with the time, whenever the file says so; when it does not, use today or the date the person picks",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Migration: a nullable taken_at timestamp on attachments (date_taken is a day only; pending_photos already has taken_at but the routes never set it). Read with readExifDate() in src/lib/uploads/shrink-photo.ts before the photo is shrunk, and check it again on the server. Today is used in AddPhotosFlow.tsx, api/photos/shelter/[id], api/photos/pending, api/medical/residents/[id]/photos and api/projects/[id]/photos; PhotoUploader.tsx has one date box for the whole batch, which becomes the fallback. Refuse a date in the future or before 2000. The camera's time has no zone: read it in the shelter's. Show where the date came from, the photo or a person, and never overwrite one a person set. Videos carry theirs differently; do them if it is simple, or say so."
+  },
+  {
+   "id": "t2",
+   "text": "Fill in the real date and time on photos already in the system, where the saved file still has it, after showing Lutan the list",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phmet.t1",
+   "detail": "A data step on production, done by a chat. Drive gives it without a download (imageMediaMetadata.time). Leave bills, blood tests and clinic paperwork alone: their date is the document's. Never change a date a person typed."
+  },
+  {
+   "id": "t3",
+   "text": "Put a date-taken range in the bar at the top of the photo approval pages and in the file library, beside the search and the group filter",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phmet.t1",
+   "detail": "The shared bar of #phsel; the file library is src/app/management/files/page.tsx. Order by when taken as well as when added."
+  },
+  {
+   "id": "t4",
+   "text": "Suggest a group from photos taken close together, such as 30 October, 1:50 to 3:10 pm, for a person to accept",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phbat.t2",
+   "detail": "Uses #phbat's groups. Split where there is a gap, starting at about two hours, and try it on real sets first."
+  },
+  {
+   "id": "t5",
+   "text": "Find out whether a phone still sends the location when a photo is picked in the app, on the Director's phone, an iPhone and an iPad",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Phones can remove the location when a web page picks a photo, and some ask each time. If most remove it, tell Lutan before building t6, because there would be little to search. Needs one real photo with location switched on from each device."
+  },
+  {
+   "id": "t6",
+   "text": "Save the location privately and turn it into a place people can search: at the shelter, at a named clinic, or elsewhere",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phmet.t5",
+   "detail": "Compare with the shelter's and the clinics' own positions. GPS is often several metres out, so do not claim an enclosure; a zone only if t5's photos show it is good enough. Read the location before shrinking, store it beside the record, and keep removing it from the picture. Never in a public view, the website, an export or a log; seen only by a login whose cards let it see that photo, and the exact point of a place that is elsewhere (an adopter's home) is shown only under a card of its own. Deleted with the photo. Add it to the privacy page."
+  },
+  {
+   "id": "t7",
+   "text": "Later, let the AI describe each picture so photos can be searched by what is in them, such as brown dog with a red collar",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "z04wr.t11",
+   "detail": "On our own machine. Works on LINE photos that have lost their dates too. The words help a search; they never name the animal by themselves (#z04wr rule 2)."
+  }
+ ],
+ "awspl": [
+  {
+   "id": "t1",
+   "text": "Count each type of waiting document separately: bills, bills from deliveries, bills from maintenance, blood tests and animals with no profile photo",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Database step, its own small PR. private.waiting_counts_for() (latest body: read the live one; 0676) already holds the rows with their record_type in `aw`, so this is five more keys from the same read and no slower. Keep documents.awaiting until the screens that read it have been released."
+  },
+  {
+   "id": "t2",
+   "text": "Show a line for each type that has something waiting on the Awaiting a document card, and leave out a type with nothing; tapping a line opens the page already filtered to that type",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "awspl.t1",
+   "detail": "src/lib/review/queues.ts: five parts with href /awaiting-documents?type=<record_type>, the same values as AWAITING_TYPES in src/lib/awaiting/access.ts, kept together by a test. A type with nothing waiting is not drawn. A type whose count failed is still drawn and says so, never left out as if it were empty. When every type is empty the card goes to the Nothing waiting list at the foot of the page, as now. Each line's padlock asks the cards that read that type, not only whether the page opens, or a login with blood tests alone would open an empty bills list. Call the photo line No profile photo, here and in the page's filter: Resident photo reads like the approval queue above it. The home page's waiting section reads the same list, so check it still adds up. English, Thai, the other dictionaries and the manual."
+  },
+  {
+   "id": "t3",
+   "text": "On every card of What is waiting, leave out a line with nothing waiting, such as Origin photos and videos, or Missing and Proposed translations today",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "src/lib/review/queues.ts and the /review page. Needs no migration, so it can be built before t1. A line whose count failed is still drawn and says so. A line with a padlock and something waiting is still drawn. A card with no lines left goes to the Nothing waiting list at the foot of the page, as now. Check the home page's waiting section follows the same rule."
   }
  ]
 }

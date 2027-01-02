@@ -431,5 +431,9 @@
   "btcrd": "Blood tests card chips",
   "vvdup": "Two vet visit cards",
   "aisug": "AI suggestions for the shelter",
-  "hpend": "Happy endings that stay"
+  "hpend": "Happy endings that stay",
+  "phbat": "Group photos added together",
+  "phsel": "Multi-select on photo approvals",
+  "phmet": "Search photos by date and place",
+  "awspl": "Split Awaiting a document by type"
 }
