@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Each animal now has a Medical timeline, opened from a Timeline tile on its page: appointments, blood tests, procedures, X-rays, vaccinations and treatments on one line, with hospital stays and special diets as bars. Tap a day to see what happened and open it. Years, Months and Weeks change the zoom.", cards: ["view_medical", "view_health_schedule"] },
   { text: "Photos to approve now shows 20 photos at a time, with Previous and Next. Opening it with hundreds waiting had made the whole site stop answering.", cards: ["approve_photos"] },
 ];
 
