@@ -23,10 +23,21 @@ The return page's current-location card says who the resident is with twice.
 The Residents card draws both forms. Nothing offered that would be refused (the invite goes with the same save).
 
 ## Timings
-Waiting: a release is deploying, so no timings are taken yet.
+Site: **test** (`test.lannacare.org`), 2027-01-02, after the release. Card: `residents`, 1024 wide, browser cache off. No build was
+seen on this PC; processor load 46-63% (other sessions open), so read these as a ceiling. The timing tool does not open these two
+pages from a card, so they were loaded by address in headless Chrome (3 rounds).
+
+| Load | first byte | server done | first paint | usable (median / worst) | jump | HTML KB / all KB |
+|---|---|---|---|---|---|---|
+| foster or adopt | 1178 | 1239 | 1952 | 2119 / 4496 | 0 | 44 / 911 |
+| return to shelter | 1599 | 1601 | 1908 | 2299 / 3269 | 0 | 61 / 913 |
+
+Milliseconds; byte, done and paint are the median of three. The worst is the first, cold load.
 
 ## Feel
-Waiting, with the timings.
+- Something useful straight away: yes, heading and form arrive together at about 2 s once warm.
+- Page jumps: no (layout shift 0).
+- A press responds: choosing Adopt changes at once (80 ms).
 
 ## Sizing and speed suggestions
 1. Make the Foster / Adopt choice 44 px on touch screens.
