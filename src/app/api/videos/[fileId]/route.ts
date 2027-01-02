@@ -3,6 +3,8 @@ import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { streamDriveVideo, videoNotFound } from "@/lib/google/stream-video";
 import { driveFileAccess } from "@/lib/photos/drive-access";
+import { wasShownOnPage } from "@/lib/photos/page-files";
+import { SHELTER_HEADER, requestShelterHeaders } from "@/lib/supabase/shelter-header";
 
 /**
  * Playback for a resident's video, streamed from Drive with the browser's Range header passed through, so an
@@ -25,6 +27,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const supabase = await createClient();
+  // A video is fetched in many pieces, each its own request: a page that has just shown this session the file has the answer already.
+  const shelter = requestShelterHeaders(request.headers.get(SHELTER_HEADER))[SHELTER_HEADER] ?? "";
+  if (await wasShownOnPage(supabase, shelter, fileId)) return streamDriveVideo(request, fileId, false);
+
   const found = await driveFileAccess(supabase, fileId);
   if (found.error || found.access === "none") return await videoNotFound();
 

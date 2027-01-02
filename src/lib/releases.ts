@@ -68,7 +68,7 @@ export type ReleaseNote =
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
   "Awaiting a document and What is waiting no longer list clinic visits. A visit's appointment notes are optional, so nothing is outstanding without them; you can still add them on the visit.",
-  { text: "Photos to approve now shows 20 photos at a time, with Previous and Next. Opening it with hundreds waiting had made the whole site stop answering.", cards: ["approve_photos"] },
+  { text: "Photos to approve now shows 20 photos at a time, with Previous and Next. Opening it with hundreds waiting had made the whole site stop answering. It now checks your access once for the page, not once for each picture.", cards: ["approve_photos"] },
 ];
 
 /** Newest first. */
