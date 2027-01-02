@@ -3360,10 +3360,10 @@
   },
   {
    "id": "t6",
-   "text": "Add the confirmed past hospital stays to the app as hospital moves, and settle the ones with a missing date",
+   "text": "Add the rest of the past hospital stays to the app: three of the six confirmed are in. Lilly's and Fu Fu's two need an enclosure for them to return to, and seven more have a date missing",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
+   "detail": "ADDED 2027-01-02 with Lutan's yes: Som, Dtuey and Dao. LEFT OF THE SIX: Lilly (1) and Fu Fu (2): a return cannot go to Unassigned, which is the only place the app holds for both, so ask where they lived. OF THE SEVEN: the June stay listed as Sua (which one?) is Sua (1), from the Director's answer under #strdg; she was also in Unassigned then. || Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
   }
  ],
  "prlnk": [
