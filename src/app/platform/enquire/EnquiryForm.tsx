@@ -15,7 +15,7 @@ export function EnquiryForm({ t }: { t: Dictionary["admin"]["productAdmin"]["enq
       : null;
   return (
     <form action={action} className="flex max-w-prose flex-col gap-4">
-      {fix && <p role="alert" className="text-sm text-red-600">{fix}</p>}
+      {fix && <p role="alert" className="text-sm text-danger">{fix}</p>}
       <label className="flex flex-col gap-1 text-sm">{t.shelterName}<input name="shelterName" required maxLength={200} className={input} /></label>
       <label className="flex flex-col gap-1 text-sm">{t.contactName}<input name="contactName" required maxLength={200} className={input} /></label>
       <label className="flex flex-col gap-1 text-sm">{t.email}<input name="email" type="email" required maxLength={320} className={input} /></label>

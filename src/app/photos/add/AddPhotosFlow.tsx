@@ -500,13 +500,13 @@ export function AddPhotosFlow({
                       <span className="flex items-center gap-1 break-words text-sm font-medium text-foreground">
                         {tag.status === "saved" && <CheckCircle2 aria-label={tag.held ? t.common.fileHeldNow : tag.unsorted ? a.savedForLater : waits ? a.savedWaiting : a.saved} role="img" className="h-4 w-4 shrink-0 text-green-700" />}
                         {tag.status === "saving" && <Loader2 aria-label={a.saving} role="img" className="h-4 w-4 shrink-0 animate-spin" />}
-                        {tag.status === "failed" && <XCircle aria-label={a.failed} role="img" className="h-4 w-4 shrink-0 text-red-700" />}
+                        {tag.status === "failed" && <XCircle aria-label={a.failed} role="img" className="h-4 w-4 shrink-0 text-danger" />}
                         {tag.name}
                       </span>
                       {tag.status === "saved" && tag.held && <span className="break-words text-xs text-muted">{t.common.fileHeldNow}</span>}
                       {tag.status === "failed" && (
                         <>
-                          <span className="break-words text-xs text-red-800">{tag.error}</span>
+                          <span className="break-words text-xs text-danger">{tag.error}</span>
                           <ActionButton icon={RotateCcw} compact onClick={() => retry(p.key, tag.residentId)}>
                             {a.retry}
                           </ActionButton>

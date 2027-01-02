@@ -64,7 +64,7 @@ export function SignInButtonsForm({
         {s.save}
       </button>
       {state && !state.ok && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}

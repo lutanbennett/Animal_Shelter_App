@@ -154,7 +154,7 @@ function CostForm({ initial, canWrite, onDone }: { initial: Cost; canWrite: bool
           <button type="button" className={btn} disabled={pending} onClick={initial.id ? remove : onDone}>
             {initial.id ? e.delete : t.common.cancel}
           </button>
-          {msg && <p role="status" className={`text-sm ${msg.ok ? "text-foreground" : "text-red-600"}`}>{msg.text}</p>}
+          {msg && <p role="status" className={`text-sm ${msg.ok ? "text-foreground" : "text-danger"}`}>{msg.text}</p>}
         </div>
       )}
     </fieldset>

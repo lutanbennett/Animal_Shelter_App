@@ -16,7 +16,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
     <main data-public-site data-product-site className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
       <h1 className="text-2xl font-semibold text-foreground">{d.title}</h1>
       <p className="max-w-prose text-sm text-muted">{d.intro}</p>
-      {failed && <p role="alert" className="max-w-prose text-sm text-red-700">{d.failed}</p>}
+      {failed && <p role="alert" className="max-w-prose text-sm text-danger">{d.failed}</p>}
       <form action={enterDemo}>
         <button type="submit" className="min-h-11 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
           {d.enter}

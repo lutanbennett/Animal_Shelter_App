@@ -157,9 +157,9 @@ export function WebsiteUpdateForm({
       }}
       className="flex flex-col gap-4"
     >
-      {fix && <p role="alert" className="text-sm text-red-600">{fix}</p>}
-      {tooMany && <p role="alert" className="text-sm text-red-600">{w.errors.tooMany}</p>}
-      {failed && <p role="alert" className="text-sm text-red-600">{w.errors.couldNotSend}</p>}
+      {fix && <p role="alert" className="text-sm text-danger">{fix}</p>}
+      {tooMany && <p role="alert" className="text-sm text-danger">{w.errors.tooMany}</p>}
+      {failed && <p role="alert" className="text-sm text-danger">{w.errors.couldNotSend}</p>}
 
       <label className="flex flex-col gap-1 text-sm text-foreground">
         {w.aboutLabel}
@@ -184,7 +184,7 @@ export function WebsiteUpdateForm({
           />
         </label>
         <p className="text-xs text-muted">{w.media.hint(WEBSITE_UPDATE_MAX_FILES, Math.round(WEBSITE_UPDATE_MAX_PHOTO_BYTES / 1048576), Math.round(WEBSITE_UPDATE_MAX_VIDEO_BYTES / 1048576))}</p>
-        {fileProblem && <p role="alert" className="text-sm text-red-600">{fileProblem}</p>}
+        {fileProblem && <p role="alert" className="text-sm text-danger">{fileProblem}</p>}
         {files.length > 0 && (
           <ul className="flex flex-col gap-1 text-sm text-foreground">
             {files.map((f, i) => (

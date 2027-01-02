@@ -98,7 +98,7 @@ export function MerchPhotoField({
         </label>
       )}
       {busy && <span role="status">{words.uploading}</span>}
-      {error && <span role="alert" className="text-red-600">{error}</span>}
+      {error && <span role="alert" className="text-danger">{error}</span>}
       <label className="flex flex-col">
         {words.idLabel}
         <input name="photo" value={id} required={mustHave} onChange={(e) => setId(e.target.value)} className={inputClass} />

@@ -194,7 +194,7 @@ export function AdopterUpdateForm({ residentId }: { residentId: string }) {
                 </div>
               )}
               {item.retrying && <span className="text-xs text-muted">{a.media.retrying}</span>}
-              {item.status === "error" && item.error && <span role="alert" className="text-xs text-red-700">{item.error}</span>}
+              {item.status === "error" && item.error && <span role="alert" className="text-xs text-danger">{item.error}</span>}
             </li>
           ))}
         </ul>
@@ -211,7 +211,7 @@ export function AdopterUpdateForm({ residentId }: { residentId: string }) {
           {busy ? a.sending : a.send}
         </button>
         {sent && <span role="status" className="text-sm text-foreground">{sent === "files" ? a.media.sentWithFiles : a.sentWaiting}</span>}
-        {error && <span role="alert" className="text-sm text-red-700">{error}</span>}
+        {error && <span role="alert" className="text-sm text-danger">{error}</span>}
       </div>
     </form>
   );
