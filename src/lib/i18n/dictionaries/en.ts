@@ -10664,6 +10664,9 @@ const en = {
         "When on, this folder's title, story and photos can appear on the public site.",
       isPublic: "Shown on the website",
       isPrivate: "Not on the website",
+      origin: "Origin",
+      noOrigin: "No origin",
+      originHint: "The group of animals this project belongs to, if any.",
       created: (date: string) => `Created ${date}`,
       updated: (date: string) => `Updated ${date}`,
       driveWarning: (message: string) =>
@@ -10692,6 +10695,7 @@ const en = {
       moveIntoSelf: "A folder can't be moved into its own subfolder.",
       categoryLocked: "Categories can't be renamed, moved or deleted.",
       slashInName: 'A folder name can\'t contain "/".',
+      originOtherShelter: "That origin belongs to another shelter.",
       invalidDate: "Enter a valid date.",
       notAuthorized: "You don't have permission to change project folders.",
       notFound: "That folder doesn't exist.",
