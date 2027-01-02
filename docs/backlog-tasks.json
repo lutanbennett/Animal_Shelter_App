@@ -3683,27 +3683,6 @@
    "detail": "ANSWERED 2027-01-01: two different dogs. Lutan: \"we should create a community outreach dog and add the records to that (non resident)\". DONE the same day on production: a Nong Hoi location under Offsite, an outreach dog Mhee (Nong Hoi) with the blood test, its appointment and both receipts, and one entry for the clinic."
   }
  ],
- "phtyp": [
-  {
-   "id": "t1",
-   "text": "Let a photo with no animal's name record its type (Shelter, Foster or Adoption), allow videos too, and keep the type when the animal is picked",
-   "done": "2026-12-31",
-   "detail": "Database step, in the same migration as phzon.t1. pending_photos (0218) has no type column and assign_pending_photo() writes sub_folder 'Shelter' for every row. Existing rows are Shelter. Medical is left out: it has rules of its own. A photo held while Drive is disconnected (0587) keeps its type too. Not an access input."
-  },
-  {
-   "id": "t2",
-   "text": "On Add photos, offer \"I don't know who it is\" for Foster and Adoption as well as Shelter, and take videos there. On \"Who's in the photo\", show the type, and file the photo in that type's folder when the animal is picked",
-   "done": "2027-01-01",
-   "detail": "src/app/photos/add/AddPhotosFlow.tsx (offerEnclosure is Shelter only), src/app/api/photos/pending/route.ts (pictures only), src/lib/photos/pending.ts, src/app/photos/approve/PendingQueue.tsx, src/app/photos/approve/pending-actions.ts (names and files everything as Shelter). A person is offered only the types photoCategoriesFor() allows their cards. English, Thai, Lao and the manual."
-  },
-  {
-   "id": "t3",
-   "text": "Load the 54 pictures and 6 videos from Teresa's folder \"Adopters, Family from Phrae\" as Adoption photos with no name, dated 30 October 2026",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "Once t1 and t2 are live. Pictures reduced by the app's own rule (longest side 2560) and noted as Teresa's photos. Keep them private to the shelter unless Lutan says otherwise: children's faces are clear in many. Done by a chat on production, not by a stream."
-  }
- ],
  "pjvid": [
   {
    "id": "t1",
@@ -4272,6 +4251,54 @@
    "state": "buildable",
    "since": "2027-01-02",
    "detail": "Migration: public_recent_adoptions (latest body 0343; read the live definition first, 0342 and later changed it) has start_date >= now() - 90 days. Remove that condition, with nothing in its place. The off switch is the Ready for adoption tick: residents/[id]/edit/actions.ts saves it to both ready_for_adoption and is_public_visible, and the view already asks is_public_visible. So adopting an animal must never clear the tick by itself (on production 2027-01-02 Panda is Adopted with it on). Under the tick, for an adopted animal, say that unticking takes it out of Happy endings; the manual too. Keep every other condition exactly as it is (open Adopt placement, public, text approved, not deceased, photo approval). 0684's origin views use the same publication gate, so check they follow or say why not. Order the section by the later of the adoption and the newest published news without exposing a date the view does not already give (docs/decisions/2026-10-16-public-adoption-updates-columns.md). src/app/adopt/page.tsx takes 8: add a See all link when there are more. The subtitle says 'found their forever homes recently' (adopt.happyEndings.subtitle); drop 'recently' in every language. Also used by PublicNotFound.tsx and /adopt/journey/[id]. Prove it signed out with an adoption older than 90 days, with and without a story, then untick Ready for adoption and see it leave the section and its journey page close."
+  }
+ ],
+ "phbat": [
+  {
+   "id": "t1",
+   "text": "Record which photos and videos were added together, who added them and when, with a name for the group that can be changed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Database step, its own PR. A photo_batches row (shelter, name, added by, added at) and a nullable batch_id on attachments and pending_photos, kept when a pending photo is given its animal (assign_pending_photo) and when a photo held while Drive is disconnected is filed later. Default name: the person, the date and the number, such as 'Sam, 5 August, 14 photos'. Not an access input: no policy reads it, and nobody sees a photo through it that they cannot see today. Scoped by shelter."
+  },
+  {
+   "id": "t2",
+   "text": "Every way of adding several photos at once makes a group: Add photos, an animal's, event's, project's and origin's page, and the loading scripts",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phbat.t1",
+   "detail": "One group per press of Upload, never per file. A single photo needs no group. Older photos: make groups for the three sets waiting in Who's in the photo from their notes ('From Sam's photos, ...', 'From Teresa's photos, folder Family from Phrae'), as a data step on production shown to Lutan first."
+  },
+  {
+   "id": "t3",
+   "text": "On every tab of Photos to approve, and on Who's in the photo, add a filter by group with the number still waiting in each, and show the group's name on each photo",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phbat.t2",
+   "detail": "src/app/photos/approve. The filter is applied in the database query, not to the 20 on screen, and stays in the web address through Previous and Next. Only groups with something waiting are offered. Fits #phstd (one standard for photo pages)."
+  }
+ ],
+ "phsel": [
+  {
+   "id": "t1",
+   "text": "Put a tick on every photo in Event, Project and Origin photos, with the same bar Resident photos has: approve the ticked ones, keep them private, or remove them",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "One shared selection component taken from ApproveQueue.tsx, not three copies. approveEventPhotos, approveProjectPhotos and approveOriginMedia already take a list of ids, and markPhotosPrivateOnly does too; the three remove actions take one, so they need a list version that reports any that failed. Keep the confirmation that names what is being approved, and the limit of 50. Each button is drawn only when the login's cards allow that action, as today. Reword the comments and docs/decisions/2026-10-17-photo-approval-queue.md's choice in a new decision file."
+  },
+  {
+   "id": "t2",
+   "text": "On Who's in the photo, tick several pictures of the same animal and give them all its name at once, or remove them together",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "assignPendingPhoto takes one photo and may name several animals; a list version should save all or say which failed. Keep 'keep it off the website' as one choice for the ticked ones. The suggestions shown are the animals that fit every ticked photo's place and day."
+  },
+  {
+   "id": "t3",
+   "text": "Add Remove ticked to Resident photos, which today can only approve or keep private the ticked ones",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Check first: ApproveQueue.tsx. Drawn only when canRemove is true."
   }
  ]
 }
