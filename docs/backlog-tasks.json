@@ -4247,5 +4247,46 @@
    "since": "2027-01-02",
    "detail": "src/lib/permissions/routes.ts: drop the `hub` from the /appointments entry (keep the route and its redirect in src/app/appointments/page.tsx, so bookmarks work) and close the gap in the medical order. Remove hubs.notes[\"/appointments\"] from every dictionary if nothing else reads it. NavLinks.tsx: the sidebar line for a login with no tasks goes to /upcoming-visits but is labelled Appointments (t.nav.appointments); call it Vet visits too. The assistant's words for /appointments (navigate-catalogue.ts) should lead to /upcoming-visits, so \"appointments\" still finds it in English and Thai. Check the manual and any test that counts the hub's cards. Only other redirect-only pages in the app: /admin/role-draft, /management/medication-list, /suppliers; check none of them is drawn as a second card either."
   }
+ ],
+ "aisug": [
+  {
+   "id": "t1",
+   "text": "Agree with Lutan what it should look for first. Proposed: blood results out of range on an animal tested only yearly, weight falling over several weighings, the same problem coming back at the vet, and a cost or medicine use that has jumped",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2027-01-02",
+   "detail": "Show him a few real examples of each from production before he chooses, so he can see which are useful and how many each would raise. On 2027-01-02, 35 animals in care had an in-date CBC and something out of range on the last test day, so a blood test rule needs a threshold (how far out, or how many results) or it will raise most of them."
+  },
+  {
+   "id": "t2",
+   "text": "Each night, run the agreed checks with plain rules and save what they find as suggestions, each with its reason and the records behind it. No AI needed, and no record is changed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t1",
+   "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months."
+  },
+  {
+   "id": "t3",
+   "text": "Show the suggestions in one short list, most important first. A person can act on one, dismiss it or ask to be reminded later; a dismissed one does not come back unless something new happens",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t2",
+   "detail": "Opened by a card of its own, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. Same list as #ntmch t3. Medical wording: ask the vet about, never you should."
+  },
+  {
+   "id": "t4",
+   "text": "Have the AI look for things the plain rules miss, only while nobody is using it; it stops as soon as the assistant or a document needs it",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "z04wr.t11",
+   "detail": "On our own machine only. Work through a few animals or one subject at a time so it can stop and carry on. The figures come from queries, never from the model's own arithmetic. Every suggestion names the records it used, and a script checks they exist and say so before it is saved."
+  },
+  {
+   "id": "t5",
+   "text": "Count how many suggestions are acted on and how many dismissed, by kind, and switch off a kind that is mostly dismissed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t3"
+  }
  ]
 }
