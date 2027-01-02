@@ -7811,6 +7811,7 @@ const en = {
         immunization: "That dose has already been recorded again for the same day. Remove that one first.",
         prescription: "This prescription can't be restored right now.",
         visit: "This visit can't be restored right now.",
+        procedure: "This procedure can't be restored right now.",
       },
     },
   },
@@ -8848,7 +8849,7 @@ const en = {
     stats: {
       latest: "Latest",
       sincePrevious: "Since previous",
-      sinceFirst: "Since first reading",
+      sinceFirst: "Since first",
       percentSince: (percent: string, date: string) => `${percent}% since ${date}`,
     },
     chart: {
@@ -8897,6 +8898,8 @@ const en = {
       "Optional — findings, what was done, follow-up needed, who performed it.",
     saving: "Saving...",
     saveButton: "Save procedure",
+    saveChanges: "Save changes",
+    editPageTitle: "Edit Procedure",
     savedHeading: (type: string, residentName: string, date: string) =>
       `${type} saved for ${residentName} (${date}).`,
     files: "Files",
@@ -9826,11 +9829,9 @@ const en = {
       pageTitle: (name: string) => `Return ${name} to the shelter`,
       pageSubtitle:
         "Record that the resident is back at the shelter from their carer. The foster or adoption is closed and a new placement starts in the chosen enclosure from the date given.",
-      fosteredSince: (carer: string, date: string) =>
-        `With foster carer ${carer} since ${date}`,
-      adoptedSince: (carer: string, date: string) =>
-        `Adopted by ${carer} on ${date}`,
       awaySince: (date: string) => `Away since ${date}`,
+      /** #pgfx4 t10: the Current location box names the carer on its first line, so the second says only the date. */
+      since: (date: string) => `Since ${date}`,
       returnTo: "Return to",
       defaultHint: (enclosure: string) =>
         `${enclosure} is where they were before leaving. Choose a different enclosure if they need to go somewhere else first.`,

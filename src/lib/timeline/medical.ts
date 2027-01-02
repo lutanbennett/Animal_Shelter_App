@@ -76,6 +76,7 @@ export async function loadMedicalTimeline(
       .from("procedures")
       .select("id, date, procedure_types(name, labels)")
       .eq("resident_id", residentId)
+      .is("archived_at", null)
       .returns<{ id: string; date: string; procedure_types: { name: string; labels: Labels } | null }[]>()),
     when(show.has("vaccination"), supabase
       .from("immunization_records")

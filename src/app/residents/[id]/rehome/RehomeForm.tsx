@@ -30,7 +30,8 @@ export type RehomeCurrent = {
 };
 
 function kindButtonClass(active: boolean) {
-  return `flex-1 rounded px-3 py-2 text-sm font-medium transition ${
+  // #pgfx4 t11: 44 px on a phone and an iPad; a mouse keeps the old size.
+  return `flex min-h-11 flex-1 items-center justify-center rounded px-3 py-2 text-sm md:pointer-fine:min-h-0 font-medium transition ${
     active
       ? "bg-primary text-primary-foreground"
       : "text-muted hover:text-foreground"

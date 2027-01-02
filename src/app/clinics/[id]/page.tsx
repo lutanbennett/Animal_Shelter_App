@@ -44,6 +44,7 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
       supabase
         .from("procedures")
         .select(linkedSelect)
+        .is("archived_at", null)
         .eq("clinic_visits.clinic_id", id)
         .is("clinic_visits.archived_at", null)
         .returns<LinkedRecord[]>(),

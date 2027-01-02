@@ -140,6 +140,7 @@ export default async function ManagementDashboardPage(
     supabase
       .from("procedures")
       .select("resident_id, date, procedure_types(name)")
+      .is("archived_at", null)
       .gte("date", window.startDate)
       .lt("date", window.endDate)
       .returns<ProcedureRow[]>(),

@@ -7603,6 +7603,7 @@ const th: Dictionary = {
         immunization: "มีการบันทึกวัคซีนเข็มนี้ในวันเดียวกันอีกรายการแล้ว ให้นำรายการนั้นออกก่อน",
         prescription: "ยังกู้คืนใบสั่งยานี้ไม่ได้ในขณะนี้",
         visit: "ยังกู้คืนการไปคลินิกครั้งนี้ไม่ได้ในขณะนี้",
+        procedure: "ยังกู้คืนหัตถการนี้ไม่ได้ในขณะนี้",
       },
     },
   },
@@ -8633,7 +8634,7 @@ const th: Dictionary = {
     stats: {
       latest: "ล่าสุด",
       sincePrevious: "เทียบกับครั้งก่อน",
-      sinceFirst: "เทียบกับครั้งแรก",
+      sinceFirst: "จากครั้งแรก",
       percentSince: (percent: string, date: string) => `${percent}% ตั้งแต่ ${date}`,
     },
     chart: {
@@ -8681,6 +8682,8 @@ const th: Dictionary = {
       "ไม่บังคับ — สิ่งที่พบ สิ่งที่ทำ การติดตามผลที่ต้องทำ ผู้ทำหัตถการ",
     saving: "กำลังบันทึก...",
     saveButton: "บันทึกหัตถการ",
+    saveChanges: "บันทึกการแก้ไข",
+    editPageTitle: "แก้ไขหัตถการ",
     savedHeading: (type: string, residentName: string, date: string) =>
       `บันทึก${type}ของ ${residentName} แล้ว (${date})`,
     files: "ไฟล์",
@@ -9566,11 +9569,8 @@ const th: Dictionary = {
       pageTitle: (name: string) => `รับ ${name} กลับศูนย์พักพิง`,
       pageSubtitle:
         "บันทึกว่าสัตว์กลับมาที่ศูนย์พักพิงจากผู้ดูแลแล้ว ระบบจะปิดการอุปถัมภ์หรือรับเลี้ยงและเริ่มการจัดที่พักใหม่ในกรงที่เลือกตั้งแต่วันที่ระบุ",
-      fosteredSince: (carer: string, date: string) =>
-        `อยู่กับผู้อุปถัมภ์ ${carer} ตั้งแต่ ${date}`,
-      adoptedSince: (carer: string, date: string) =>
-        `รับเลี้ยงโดย ${carer} เมื่อ ${date}`,
       awaySince: (date: string) => `ออกไปตั้งแต่ ${date}`,
+      since: (date: string) => `ตั้งแต่ ${date}`,
       returnTo: "กลับไปที่",
       defaultHint: (enclosure: string) =>
         `${enclosure} คือกรงที่อยู่ก่อนออกไป หากต้องไปที่อื่นก่อน ให้เลือกกรงอื่น`,

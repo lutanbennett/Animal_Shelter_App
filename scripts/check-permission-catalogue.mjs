@@ -241,6 +241,7 @@ const PINNED = {
     guards: ['requirePermission("medical.prescriptions", "edit")'],
     decides: ["medical.weight:read", "stock.medications"],
   },
+  "/procedures/[id]/edit": { guards: ['requirePermission("medical.procedures", "edit")'], decides: [] },
   "/procedures/new": { guards: ['requirePermission("medical.procedures", "edit")'], decides: ["resident.microchip", "resident.record:read"] },
   "/blood-tests/new": { guards: ['requirePermission("medical.blood_tests", "edit")'], decides: ["resident.record:read"] },
   "/immunizations/new": { guards: ['requirePermission("medical.immunizations", "edit")'], decides: [] },

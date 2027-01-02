@@ -10,7 +10,9 @@ import { deleteProcedureAttachment } from "@/app/residents/[id]/procedures/actio
 import { ActionButton } from "@/components/ActionButton";
 import { AttachmentUploader } from "@/components/AttachmentUploader";
 import { useConfirm } from "@/components/ConfirmProvider";
-import { RowActionButton } from "@/components/RowAction";
+import { RowActionButton, RowActionLink } from "@/components/RowAction";
+import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
+import { ACTION_ICONS } from "@/components/hub-icons";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { useWriteCall } from "@/lib/use-write-form";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -45,11 +47,20 @@ export function ProcedureList({
   residentId,
   procedures,
   canManage = false,
+  canEdit = false,
+  canArchive = false,
+  archived = false,
 }: {
   residentId: string;
   procedures: ProcedureRow[];
   /** The login holds the card the attach and remove actions ask. Defaults to false so a caller that forgets offers nothing. */
   canManage?: boolean;
+  /** can(perms, "medical.procedures"): the activity updateProcedure asks. Defaults to false. */
+  canEdit?: boolean;
+  /** can(perms, "medical.archive"): the activity archiveMedicalRecord asks. Defaults to false. */
+  canArchive?: boolean;
+  /** These rows are archived: only Restore is offered. */
+  archived?: boolean;
 }) {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -75,117 +86,106 @@ export function ProcedureList({
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2">
       {procedures.map((procedure) => {
         const attaching = attachingTo === procedure.id;
+        const typeName = procedure.procedure_types?.name ?? t.procedures.unknownType;
+        const subject = `${typeName} · ${formatDate(procedure.date, locale)}`;
         return (
           <li
             key={procedure.id}
             id={`procedure-${procedure.id}`}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
+            className="flex flex-col gap-2 rounded-lg border border-border bg-surface px-3 py-2"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col">
-                <span className="font-medium text-foreground">
-                  {procedure.procedure_types?.name ?? t.procedures.unknownType}
+            {/* #pgfx4 t2: two short lines (name and date; where done and note), files and buttons beside them. */}
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="flex min-w-0 flex-1 basis-48 flex-col">
+                <span className="text-sm">
+                  <span className="font-medium text-foreground">{typeName}</span>
+                  <span className="text-muted"> · {formatDate(procedure.date, locale)}</span>
                 </span>
                 <span className="text-xs text-muted">
                   {procedure.clinic_visits
                     ? t.procedures.linkedVisitLabel(
                         formatDate(procedure.clinic_visits.appointment_date, locale),
-                        procedure.clinic_visits.reason ??
-                          t.residents.sections.vetVisitFallback,
+                        procedure.clinic_visits.reason ?? t.residents.sections.vetVisitFallback,
                       )
                     : t.procedures.doneAtShelter}
+                  {procedure.notes && (
+                    <>
+                      {" · "}
+                      <span className="whitespace-pre-wrap text-foreground">
+                        <NoteText text={procedure.notes} tags={procedure.noteTags} />
+                      </span>
+                    </>
+                  )}
                 </span>
+                {(procedure.filesWaiting ?? 0) > 0 && (
+                  <span role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(procedure.filesWaiting ?? 0)}</span>
+                )}
               </div>
-              <span className="shrink-0 text-xs text-muted">
-                {formatDate(procedure.date, locale)}
-              </span>
-            </div>
-
-            {procedure.notes && (
-              <p className="whitespace-pre-wrap text-sm text-foreground">
-                <NoteText text={procedure.notes} tags={procedure.noteTags} />
-              </p>
-            )}
-
-            {procedure.attachments.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-start justify-end gap-2">
                 {procedure.attachments.map((attachment) => {
                   const url = driveImageUrl(attachment.drive_file_id);
                   const kind = fileKind(attachment.file_name);
+                  const name = attachment.file_name ?? t.procedures.fileFallback;
                   return (
-                    <div
-                      key={attachment.id}
-                      className="group relative overflow-hidden rounded border border-border bg-surface-hover"
-                    >
-                      <a href={url} target="_blank" rel="noreferrer">
+                    <div key={attachment.id} className="group relative overflow-hidden rounded border border-border bg-surface-hover">
+                      <a href={url} target="_blank" rel="noreferrer" title={name}>
                         {kind === "image" ? (
-                          <img
-                            src={driveImageUrl(attachment.drive_file_id, 400)}
-                            alt={attachment.file_name ?? t.procedures.fileFallback}
-                            className="h-24 w-24 object-cover"
-                          />
+                          <img src={driveImageUrl(attachment.drive_file_id, 160)} alt={name} className="h-14 w-14 object-cover" />
                         ) : (
-                          <span className="flex h-24 w-24 flex-col items-center justify-center gap-1 p-2 text-center text-xs text-muted">
+                          <span className="flex h-14 w-14 flex-col items-center justify-center gap-0.5 p-1 text-center text-[10px] text-muted">
                             <FileTypeIcon kind={kind} />
-                            <span className="max-w-full truncate">
-                              {attachment.file_name ?? t.procedures.fileFallback}
-                            </span>
+                            <span className="max-w-full truncate">{name}</span>
                           </span>
                         )}
                       </a>
-                      {canManage && (
-                        // Always shown on a phone (there is no hover); on hover with a mouse.
-                        <div className="absolute right-0.5 top-0.5 md:hidden md:group-hover:block">
+                      {canManage && !archived && (
+                        // #pgfx4 t4: shown wherever there is no mouse hover (phone AND iPad); on hover or focus only with a mouse.
+                        <div className="absolute right-0.5 top-0.5 [@media(hover:hover)]:hidden [@media(hover:hover)]:group-focus-within:block [@media(hover:hover)]:group-hover:block">
                           <RowActionButton
                             icon={X}
                             tone="overlay"
                             label={t.common.remove}
-                            subject={attachment.file_name ?? t.procedures.fileFallback}
+                            subject={name}
                             disabled={isPending}
-                            onClick={() =>
-                              void removeAttachment(attachment.id, attachment.file_name ?? t.procedures.fileFallback)
-                            }
+                            onClick={() => void removeAttachment(attachment.id, name)}
                           />
                         </div>
                       )}
                     </div>
                   );
                 })}
+                {canManage && !archived && !attaching && (
+                  <RowActionButton icon={Paperclip} label={t.procedures.attachFiles} subject={subject} onClick={() => setAttachingTo(procedure.id)} />
+                )}
+                {canEdit && !archived && (
+                  <RowActionLink href={`/procedures/${procedure.id}/edit`} label={t.common.edit} subject={subject} icon={ACTION_ICONS.edit} />
+                )}
+                {canArchive && (
+                  <ArchiveRecordControl kind="procedure" residentId={residentId} id={procedure.id} archived={archived} subject={subject} />
+                )}
               </div>
-            ) : (
-              <p className="text-xs text-muted">{t.procedures.noFiles}</p>
-            )}
-            {(procedure.filesWaiting ?? 0) > 0 && (
-              <p role="status" className="text-xs text-muted">{t.common.filesWaitingOnRecord(procedure.filesWaiting ?? 0)}</p>
-            )}
+            </div>
 
-            {canManage &&
-              (attaching ? (
-                <div className="flex flex-col gap-2">
-                  <AttachmentUploader
-                    uploadUrl={`/api/procedures/${procedure.id}/attachments`}
-                    dropHere={t.procedures.uploader.dropHere}
-                    hint={t.procedures.uploader.hint}
-                    onUploaded={() => router.refresh()}
-                    onHeld={() => router.refresh()}
-                    holds
-                  />
-                  <div className="self-start">
-                    <ActionButton icon={X} compact onClick={() => setAttachingTo(null)}>
-                      {t.common.close}
-                    </ActionButton>
-                  </div>
-                </div>
-              ) : (
+            {canManage && !archived && attaching && (
+              <div className="flex flex-col gap-2">
+                <AttachmentUploader
+                  uploadUrl={`/api/procedures/${procedure.id}/attachments`}
+                  dropHere={t.procedures.uploader.dropHere}
+                  hint={t.procedures.uploader.hint}
+                  onUploaded={() => router.refresh()}
+                  onHeld={() => router.refresh()}
+                  holds
+                />
                 <div className="self-start">
-                  <ActionButton icon={Paperclip} compact onClick={() => setAttachingTo(procedure.id)}>
-                    {t.procedures.attachFiles}
+                  <ActionButton icon={X} compact onClick={() => setAttachingTo(null)}>
+                    {t.common.close}
                   </ActionButton>
                 </div>
-              ))}
+              </div>
+            )}
           </li>
         );
       })}
