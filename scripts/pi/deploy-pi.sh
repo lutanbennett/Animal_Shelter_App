@@ -223,7 +223,8 @@ abandon_build() {
   echo "  (Check the served version with /api/version: a git-updated clone is not a deployed clone.)" >&2
   rm -rf .next.new
 }
-NEXT_DIST_DIR=.next.new "${NICE[@]}" npm run build 9>&- && BUILD_RC=0 || BUILD_RC=$?
+# A heap cap for the build: Node's own default is too small here. Why: build_node_options, in build-lib.sh.
+NODE_OPTIONS="$(build_node_options)" NEXT_DIST_DIR=.next.new "${NICE[@]}" npm run build 9>&- && BUILD_RC=0 || BUILD_RC=$?
 if [[ "$BUILD_RC" -ne 0 ]]; then abandon_build; report_build_failure "$BUILD_RC"; exit 1; fi
 # The build must carry this environment's Server Actions key, the one the Worker
 # builds with, or forms rendered by one are rejected by the other. Stops before
