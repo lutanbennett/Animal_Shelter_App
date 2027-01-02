@@ -71,7 +71,10 @@
     "docs/test-plans/logo-store.md": "Written at the 0.63.0 cut: one note for both, that the shelter's logo loads quickly wherever a page or an email shows it.",
     "docs/test-plans/wlcme-video.md": "Answered at the 0.63.0 cut: wlcme t4 shipped in the same release and its own note announces the video.",
     "docs/test-plans/cbcch-loader.md": "Answered at the 0.63.1 cut: the values it saves show through the form (cbcch-form) and the chart (cbcch-chart), both in the same release with their own notes.",
-    "docs/test-plans/phorg-check.md": "Answered at the 0.63.1 cut: the note PR 2927 wrote (pages with many pictures load faster) covers both halves."
+    "docs/test-plans/phorg-check.md": "Answered at the 0.63.1 cut: the note PR 2927 wrote (pages with many pictures load faster) covers both halves.",
+    "docs/test-plans/dclck-photos.md": "Answered at the 0.65.1 cut: 0682 went on production with 0.65.0, whose own note says an animal that has died keeps its usual buttons.",
+    "docs/test-plans/jyorg-schema.md": "Answered at the 0.65.1 cut: PR #3034 shipped in 0.65.0 with its own note, where an adopted animal came from.",
+    "docs/test-plans/pimem-memory.md": "Never owed (release manager, 2027-01-02, 0.65.1 cut): a build setting on the Pi, nobody sees it."
   },
   "waiting": {
     "docs/test-plans/emhld-owner-types.md": "Partly closed at the 0.59.1 cut, and its notes are already written: every path this release switches on (a photo with no resident, a bill photo on the delivery forms, the blood test, procedure and maintenance forms) carries its own note here. What stays greyed is #hldrs, still open.",
