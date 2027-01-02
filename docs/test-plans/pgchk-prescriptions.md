@@ -23,7 +23,14 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [ ] `node scripts/gates.mjs` ends with all four gates at 0 — pending: run before the PR
+- [ ] `node scripts/gates.mjs` with all four gates at 0 — n/a: only documents changed, so the script skipped all four:
+  ```
+  === gates: typecheck SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+  === gates: lint SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+  === gates: test SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+  === gates: build SKIPPED — only documents changed (CI's check job skips a docs-only diff too) (--all forces it)
+  gates: typecheck=skipped lint=skipped test=skipped build=skipped
+  ```
 
 ## 3. Schema and data
 
