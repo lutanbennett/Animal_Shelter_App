@@ -4152,15 +4152,6 @@
    "blockedBy": "pgchk"
   }
  ],
- "btcrd": [
-  {
-   "id": "t1",
-   "text": "Put one chip on the Blood tests card: Never done (amber), Overdue (amber, with the date it was due), Out of range (red) or In range (green tick); overdue wins over the last results, because they are too old to count",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "ResidentHub.tsx (a chip inside the StatCard; the card's own tone does not change) and residents/[id]/page.tsx. Work it out in this order and stop at the first that fits. (1) NEVER DONE: no blood test of any type. (2) OVERDUE: last CBC date + residents.blood_test_interval_months is before shelter_today(), or the animal has other blood tests but never a CBC. (3) OUT OF RANGE: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. (4) IN RANGE: values are typed in and none is outside. If the last test is in date but has no values typed in, show no chip: never call it in range (1 animal on 2027-01-02). No chip for a deceased or adopted animal. Find the CBC type the way the CBC form does, not by its displayed name. Every chip carries its words; the colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
-  }
- ],
  "aisug": [
   {
    "id": "t1",

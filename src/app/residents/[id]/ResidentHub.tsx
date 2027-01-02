@@ -3,7 +3,7 @@
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { Fragment, useCallback, useRef, useState, type ReactNode } from "react";
 import Link from "@/components/Link";
-import { HandHeart, History, Pencil } from "lucide-react";
+import { Check, HandHeart, History, Pencil } from "lucide-react";
 import type { AppealStatus } from "@/lib/appeals/state";
 import type { Platform } from "@/lib/memes/platforms";
 import { SharedOn } from "@/app/memes/PlatformIcon";
@@ -18,6 +18,7 @@ import {
   type StatCardAction,
   type StatCardTone,
 } from "@/components/StatCard";
+import type { BloodStatus } from "@/lib/medical/blood-status";
 import { HUB_TAB_ICONS, PLACEMENT_ICONS, SECTION_ICONS } from "@/components/hub-icons";
 import {
   PLACEMENT_ACTION_PATHS,
@@ -34,6 +35,8 @@ import { driveImageUrl } from "@/lib/google/drive-client";
 import { PhotoViewer, type ViewerPhoto } from "@/components/PhotoViewer";
 import { loadViewerPhotos } from "./viewer-photos";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+import type { Locale } from "@/lib/i18n/locales";
 import {
   statusLabel,
   speciesLabel,
@@ -155,6 +158,37 @@ const STATUS_BADGE_CLASSES: Record<StatCardTone, string> = {
   neutral: "bg-surface-hover text-muted",
 };
 
+// #btcrd: the chip inside the Blood tests card. Every chip carries its words; the colour never carries the meaning alone.
+const BLOOD_CHIP_CLASSES: Record<BloodStatus["kind"], string> = {
+  never: "bg-warning/15 text-warning",
+  overdue: "bg-warning/15 text-warning",
+  outOfRange: "bg-danger/15 text-danger",
+  inRange: "bg-success/15 text-success",
+};
+
+function BloodChip({ status, t, locale }: { status: BloodStatus; t: Dictionary; locale: Locale }) {
+  const words = t.residents.hub.bloodChip;
+  const label =
+    status.kind === "never"
+      ? words.never
+      : status.kind === "overdue"
+        ? status.dueOn
+          ? words.overdueSince(formatDate(status.dueOn, locale))
+          : words.overdueNoCbc
+        : status.kind === "outOfRange"
+          ? words.outOfRange
+          : words.inRange;
+  return (
+    <span
+      data-blood-chip={status.kind}
+      className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${BLOOD_CHIP_CLASSES[status.kind]}`}
+    >
+      {status.kind === "inRange" && <Check aria-hidden="true" className="h-3 w-3" />}
+      {label}
+    </span>
+  );
+}
+
 function tabButtonClass(active: boolean) {
   return `flex min-h-11 flex-1 items-center justify-center gap-2 rounded px-3 py-2 text-sm font-medium transition ${
     active
@@ -250,7 +284,7 @@ export function ResidentHub({
   diets: DietRow[];
   weightEntries: WeightRow[];
   procedures: { count: number; latest: ProcedureRow | null };
-  bloodTests: { count: number; latest: BloodTestRow | null };
+  bloodTests: { count: number; latest: BloodTestRow | null; status?: BloodStatus | null };
   photoCount: number;
   /** Sponsorship drives for this resident (0210); null when this login may not run them. */
   appeals: { count: number; latestId: string | null; latestStatus: AppealStatus | null } | null;
@@ -995,6 +1029,7 @@ export function ResidentHub({
                         )
                       : t.residents.hub.bloodTestsNone
                   } · ${t.residents.hub.bloodTestsEvery(resident.blood_test_interval_months)}`}
+                  chip={bloodTests.status ? <BloodChip status={bloodTests.status} t={t} locale={locale} /> : undefined}
                   tone="neutral"
                   href={`${base}/blood-tests`}
                 />

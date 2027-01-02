@@ -42,6 +42,7 @@ export function StatCard({
   icon: Icon,
   actions = [],
   titleOnMobile = false,
+  chip,
 }: {
   /** Where the whole card links to; a card with no href is a plain read-out. */
   href?: string;
@@ -65,6 +66,8 @@ export function StatCard({
   actions?: StatCardAction[];
   /** Keep the title beside the icon on phones too (the clinic hub, #pgfx5 t6); off by default. */
   titleOnMobile?: boolean;
+  /** A small status chip under the value; it does not change the card's own tone (#btcrd). */
+  chip?: ReactNode;
 }) {
   // The title link's ::after overlay makes the whole card clickable without
   // nesting <a> inside <a>; the action links are raised above that overlay.
@@ -113,6 +116,7 @@ export function StatCard({
       >
         {value}
       </span>
+      {chip}
       {detail && (
         <span className="line-clamp-2 text-xs text-muted">{detail}</span>
       )}
