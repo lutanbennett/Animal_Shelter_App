@@ -3364,6 +3364,13 @@
    "state": "buildable",
    "since": "2027-01-01",
    "detail": "ADDED 2027-01-02 with Lutan's yes: Som, Dtuey and Dao. LEFT OF THE SIX: Lilly (1) and Fu Fu (2): a return cannot go to Unassigned, which is the only place the app holds for both, so ask where they lived. OF THE SEVEN: the June stay listed as Sua (which one?) is Sua (1), from the Director's answer under #strdg; she was also in Unassigned then. || Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
+  },
+  {
+   "id": "t7",
+   "text": "Put an icon beside the word for each type of event on both timelines, on a phone and a computer, using the icons the app already has. A day with several events shows one icon for each type",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Lutan, 2027-01-02: \"for the timeline on a phone view we could add an icon for the type of event (like a syringe for a vaccination etc)\". The word stays beside the icon. src/components/timeline/Timeline.tsx draws both timelines: pass the icons in by kind, as kindLabels is. Reuse src/components/hub-icons.ts: immunizations Syringe, blood-tests Droplet, clinic-visits Stethoscope, prescriptions Pill, procedures Scissors, diet Utensils, hospital Ambulance, hospitalReturn Undo2, and the placement action icons. A scan needs a new one. Small: build it alongside other work on the resident pages, not as a stream of its own."
   }
  ],
  "prlnk": [
