@@ -13,6 +13,7 @@ import { useWriteCall } from "@/lib/use-write-form";
 import { ACTION_ICONS } from "@/components/hub-icons";
 import { RowActionButton } from "@/components/RowAction";
 import { type Labels } from "@/lib/i18n/labels";
+import { SupplierStar } from "@/components/SupplierStar";
 
 export type ClinicRow = {
   id: string;
@@ -27,13 +28,16 @@ export type ClinicRow = {
   visit_count: number;
   /** Doctors on the clinic's list (doctors), active or not. */
   doctor_count: number;
+  /** The shared favourite (#spfav): favourites come first in every clinic field (#clfav). */
+  is_favourite: boolean;
 };
 
 const inputClass =
   "w-full rounded border border-border bg-background px-2 py-1 text-sm text-foreground outline-none focus:border-primary";
 
-function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow; canManageDoctors?: boolean }) {
+function ClinicRowItem({ clinic, canManageDoctors = false, canStar = false }: { clinic: ClinicRow; canManageDoctors?: boolean; canStar?: boolean }) {
   const { t } = useI18n();
+  const [favourite, setFavourite] = useState(clinic.is_favourite);
   const doctorLabel =
     clinic.doctor_count > 0
       ? t.management.vets.table.doctorCount(clinic.doctor_count)
@@ -100,12 +104,16 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
             </div>
           ) : (
             <div className="flex flex-col">
-              <Link
-                href={`/clinics/${clinic.id}`}
-                className="font-medium text-foreground hover:underline"
-              >
-                {clinic.name}
-              </Link>
+              <div className="flex items-center gap-1">
+                {/* What setSupplierFavourite asks (suppliers.directory at edit), not clinics.list: editing clinics is not enough. */}
+                {canStar && <SupplierStar supplier={clinic} favourite={favourite} onChanged={setFavourite} />}
+                <Link
+                  href={`/clinics/${clinic.id}`}
+                  className="font-medium text-foreground hover:underline"
+                >
+                  {clinic.name}
+                </Link>
+              </div>
               {clinic.archived_at && <span className="text-xs text-muted">{t.management.vets.archived}</span>}
               {labelDisplay(clinic.labels, "name") && (
                 <span lang="th" className="text-sm text-foreground">
@@ -219,7 +227,7 @@ function ClinicRowItem({ clinic, canManageDoctors = false }: { clinic: ClinicRow
   );
 }
 
-export function ClinicsTable({ clinics, canManageDoctors = false }: { clinics: ClinicRow[]; canManageDoctors?: boolean }) {
+export function ClinicsTable({ clinics, canManageDoctors = false, canStar = false }: { clinics: ClinicRow[]; canManageDoctors?: boolean; canStar?: boolean }) {
   const { t } = useI18n();
 
   return (
@@ -237,7 +245,7 @@ export function ClinicsTable({ clinics, canManageDoctors = false }: { clinics: C
         </thead>
         <tbody className="divide-y divide-border">
           {clinics.map((clinic) => (
-            <ClinicRowItem key={clinic.id} clinic={clinic} canManageDoctors={canManageDoctors} />
+            <ClinicRowItem key={clinic.id} clinic={clinic} canManageDoctors={canManageDoctors} canStar={canStar} />
           ))}
           {clinics.length === 0 && (
             <tr>
