@@ -4230,10 +4230,69 @@
  "btcrd": [
   {
    "id": "t1",
-   "text": "Colour the Blood tests card and say why in words: red with how many results are out of range, amber for never tested or CBC overdue with the date it was due",
+   "text": "Put one chip on the Blood tests card: Never done (amber), Overdue (amber, with the date it was due), Out of range (red) or In range (green tick); overdue wins over the last results, because they are too old to count",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "ResidentHub.tsx (StatCard tone danger / warning) and residents/[id]/page.tsx. RED: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. If the last test has no values typed in, do not call it normal: judge it on the dates only. AMBER: no blood test ever, no CBC ever, or last CBC date + residents.blood_test_interval_months before shelter_today(). Find the CBC type the way the CBC form does, not by its displayed name. BOTH: red, and the words give both reasons. No colour for a deceased or adopted animal. The colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
+   "detail": "ResidentHub.tsx (a chip inside the StatCard; the card's own tone does not change) and residents/[id]/page.tsx. Work it out in this order and stop at the first that fits. (1) NEVER DONE: no blood test of any type. (2) OVERDUE: last CBC date + residents.blood_test_interval_months is before shelter_today(), or the animal has other blood tests but never a CBC. (3) OUT OF RANGE: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. (4) IN RANGE: values are typed in and none is outside. If the last test is in date but has no values typed in, show no chip: never call it in range (1 animal on 2027-01-02). No chip for a deceased or adopted animal. Find the CBC type the way the CBC form does, not by its displayed name. Every chip carries its words; the colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
+  }
+ ],
+ "vvdup": [
+  {
+   "id": "t1",
+   "text": "Take the Appointments card off the Medical menu and keep Vet visits; old links to Appointments still open the same page",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "src/lib/permissions/routes.ts: drop the `hub` from the /appointments entry (keep the route and its redirect in src/app/appointments/page.tsx, so bookmarks work) and close the gap in the medical order. Remove hubs.notes[\"/appointments\"] from every dictionary if nothing else reads it. NavLinks.tsx: the sidebar line for a login with no tasks goes to /upcoming-visits but is labelled Appointments (t.nav.appointments); call it Vet visits too. The assistant's words for /appointments (navigate-catalogue.ts) should lead to /upcoming-visits, so \"appointments\" still finds it in English and Thai. Check the manual and any test that counts the hub's cards. Only other redirect-only pages in the app: /admin/role-draft, /management/medication-list, /suppliers; check none of them is drawn as a second card either."
+  }
+ ],
+ "aisug": [
+  {
+   "id": "t1",
+   "text": "Agree with Lutan what it should look for first. Proposed: blood results out of range on an animal tested only yearly, weight falling over several weighings, the same problem coming back at the vet, and a cost or medicine use that has jumped",
+   "state": "decision",
+   "by": "lutan",
+   "since": "2027-01-02",
+   "detail": "Show him a few real examples of each from production before he chooses, so he can see which are useful and how many each would raise. On 2027-01-02, 35 animals in care had an in-date CBC and something out of range on the last test day, so a blood test rule needs a threshold (how far out, or how many results) or it will raise most of them."
+  },
+  {
+   "id": "t2",
+   "text": "Each night, run the agreed checks with plain rules and save what they find as suggestions, each with its reason and the records behind it. No AI needed, and no record is changed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t1",
+   "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months."
+  },
+  {
+   "id": "t3",
+   "text": "Show the suggestions on the Admin's home page, under the quick links, most important first. A person can act on one, dismiss it or ask to be reminded later; a dismissed one does not come back unless something new happens",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t2",
+   "detail": "src/app/home/AdminHome.tsx, directly after <PinnedAndRecent> (Pinned and Recent are the quick links) and before the hub cards drawn on narrower screens. Show the first few with a link to the full list, load it in its own Suspense so the home page is no slower, and draw nothing when there are none. The Admin sees it through the normal perms.isAdmin answer. The full list has a card of its own, so the Admin can give it to somebody else, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. Same full list as #ntmch t3. Medical wording: ask the vet about, never you should."
+  },
+  {
+   "id": "t4",
+   "text": "Have the AI look for things the plain rules miss, only while nobody is using it; it stops as soon as the assistant or a document needs it",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "z04wr.t11",
+   "detail": "On our own machine only. Work through a few animals or one subject at a time so it can stop and carry on. The figures come from queries, never from the model's own arithmetic. Every suggestion names the records it used, and a script checks they exist and say so before it is saved."
+  },
+  {
+   "id": "t5",
+   "text": "Count how many suggestions are acted on and how many dismissed, by kind, and switch off a kind that is mostly dismissed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t3"
+  }
+ ],
+ "hpend": [
+  {
+   "id": "t1",
+   "text": "Keep an adopted animal in Happy endings for as long as it has a published story, newest news first; an adoption with no story still leaves after 90 days. Panda (Ed) shows again and her journey page opens",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Migration: public_recent_adoptions (latest body 0343; read the live definition first, 0342 and later changed it) has start_date >= now() - 90 days. Make it: within 90 days OR the animal has a row in public_adoption_updates. Keep every other condition exactly as it is (open Adopt placement, public, text approved, not deceased, photo approval). 0684's origin views use the same publication gate, so check they follow or say why not. Order the section by the later of the adoption and the newest published news without exposing a date the view does not already give (docs/decisions/2026-10-16-public-adoption-updates-columns.md). src/app/adopt/page.tsx takes 8: add a See all link when there are more. The subtitle says 'found their forever homes recently' (adopt.happyEndings.subtitle); drop 'recently' in every language. Also used by PublicNotFound.tsx and /adopt/journey/[id]. Prove it with an adoption older than 90 days both with and without a story, signed out."
   }
  ]
 }
