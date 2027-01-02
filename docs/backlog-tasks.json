@@ -4243,19 +4243,27 @@
   },
   {
    "id": "t3",
-   "text": "Show the 3 to 5 most important suggestions on the Admin's home page, under the quick links, each marked Animal welfare or Tidy records. A person can act on one, dismiss it or ask to be reminded later, and the next one moves up",
+   "text": "Show the 3 to 5 most important suggestions on the Admin's home page, under the quick links, each marked Animal welfare or Tidy records, with a link to everything else. A person can act on one, dismiss it or ask to be reminded later, and the next one moves up",
    "state": "buildable",
    "since": "2027-01-02",
    "blockedBy": "aisug.t2",
-   "detail": "src/app/home/AdminHome.tsx, directly after <PinnedAndRecent> (Pinned and Recent are the quick links) and before the hub cards drawn on narrower screens. Never more than 5, and no link to a longer list: the point is what to do first. Rank welfare above tidy records, then by how urgent; group animals with the same problem into one line so one kind cannot fill all five places. A dismissed one does not come back unless something new happens. Load it in its own Suspense so the home page is no slower, and draw nothing when there are none. The Admin sees it through the normal perms.isAdmin answer. The section has a card of its own, so the Admin can give it to somebody else, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. #ntmch t3's list of document matches stays a page of its own; here it is at most one line, such as 12 matches to check. Medical wording: ask the vet about, never you should."
+   "detail": "src/app/home/AdminHome.tsx, directly after <PinnedAndRecent> (Pinned and Recent are the quick links) and before the hub cards drawn on narrower screens. Never more than 5 here; the link opens the full page (t9). Rank welfare above tidy records, then by how urgent; group animals with the same problem into one line so one kind cannot fill all five places. A dismissed one does not come back unless something new happens. Load it in its own Suspense so the home page is no slower, and draw nothing when there are none. The Admin sees it through the normal perms.isAdmin answer. The section and the full page share a card of their own, so the Admin can give it to somebody else, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. #ntmch t3's list of document matches stays a page of its own; here it is at most one line, such as 12 matches to check. Medical wording: ask the vet about, never you should."
+  },
+  {
+   "id": "t9",
+   "text": "Build the full page behind the link: everything found, under Animal welfare and Tidy records, most important first, with dismissed and reminded ones kept to look back at",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t2",
+   "detail": "Animals with the same problem are one line that opens to the names. What is waiting (/review) is close to this already: see whether the two should be one page before building a second. A line shows only to a login whose cards let it see the records behind it. Loads a page at a time."
   },
   {
    "id": "t8",
-   "text": "Add checks for untidy records, such as an animal with no place recorded, a blood test with no results typed in, and a booked visit whose date has passed without being closed",
+   "text": "Add checks for untidy records, such as documents that still need sorting, animals with no place, a blood test with no results typed in, and a booked visit whose date has passed without being closed",
    "state": "buildable",
    "since": "2027-01-02",
    "blockedBy": "aisug.t2",
-   "detail": "On production 2027-01-02: 4 animals in care are Unassigned, and 3 have a last blood test with no values. Count each kind on production first and show Lutan, and leave out a kind that already has its own line in What is waiting, so nothing is asked for twice."
+   "detail": "On production 2027-01-02: 4 animals in care are Unassigned, and 3 have a last blood test with no values. Count each kind on production first and show Lutan. A queue that What is waiting already counts (src/lib/review/queues.ts, documents and medical emails among them) is read from there and shown as one line with its number, never counted a second way."
   },
   {
    "id": "t4",
