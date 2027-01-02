@@ -3952,9 +3952,7 @@
   {
    "id": "t3",
    "text": "Make the check itself short: look up the photo's own record first, and search the public website lists only when that does not answer. Time it before and after",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "One migration, on drive_file_access() and drive_file_access_many(). Today public_drive_files() reads 22 public views first, then can_see_drive_files() reads 16 tables. Repeated five times on production: about 150 ms for 1, 20 or 100 files; the attachments row alone about 20 ms. Careful: 'public' also decides that a picture may be cached for everyone, so a public photo must still be answered as public. Needs a harness comparing old and new answers for every file, signed in and signed out."
+   "done": "2027-01-02"
   },
   {
    "id": "t4",
