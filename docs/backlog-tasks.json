@@ -3449,9 +3449,7 @@
   {
    "id": "t9",
    "text": "Use check-once on every other page with private photos (animals, projects, clinic visits, procedures, blood tests, and any more on the list from t1), and add an automatic check that fails when a page draws private photos without following the standard",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "rememberPageFiles() in src/lib/photos/page-files.ts. Only for rows read by the signed-in client, never the service role, and not for public photos (a noted file is served uncached). Count the permission questions in pg_stat_statements before and after, as on Photos to approve: the target is 0. ALSO FIND OUT why photos were asked about one at a time on 2 January although the Pi groups them (access-batch.ts): a failed group is asked again singly, and a video is always asked singly. Not established."
+   "done": "2027-01-02"
   },
   {
    "id": "t3",
