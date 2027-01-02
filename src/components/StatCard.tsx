@@ -37,6 +37,7 @@ export function StatCard({
   tone = "neutral",
   icon: Icon,
   actions = [],
+  titleOnMobile = false,
 }: {
   /** Where the whole card links to; a card with no href is a plain read-out. */
   href?: string;
@@ -58,6 +59,8 @@ export function StatCard({
   icon?: LucideIcon;
   /** Optional secondary links shown in a row at the foot of the card. */
   actions?: StatCardAction[];
+  /** Keep the title beside the icon on phones too (the clinic hub, #pgfx5 t6); off by default. */
+  titleOnMobile?: boolean;
 }) {
   // The title link's ::after overlay makes the whole card clickable without
   // nesting <a> inside <a>; the action links are raised above that overlay.
@@ -69,7 +72,7 @@ export function StatCard({
       {Icon && (
         <Icon aria-hidden="true" className="h-5 w-5 shrink-0 md:h-4 md:w-4" />
       )}
-      <span className={Icon ? "hidden truncate md:inline" : "truncate"}>
+      <span className={Icon && !titleOnMobile ? "hidden truncate md:inline" : "truncate"}>
         {title}
       </span>
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "@/components/Link";
 import { StatCard, type StatCardTone } from "@/components/StatCard";
 import { ActionLink } from "@/components/ActionLink";
@@ -75,11 +75,20 @@ const RECENT_VISITS_LIMIT = 30;
 
 /** The resident's profile photo on a Schedule row, or a placeholder. */
 function ResidentThumb({ photoId, alt }: { photoId: string | null; alt: string }) {
-  return photoId ? (
+  // A photo that fails to load shows the placeholder, not its alt text (#pgfx5 t8).
+  const [failed, setFailed] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  // A load that failed before hydration fires no onError, so look once on mount.
+  useEffect(() => {
+    if (img.current?.complete && img.current.naturalWidth === 0) setFailed(true);
+  }, []);
+  return photoId && !failed ? (
     // The 160 px thumbnail: a schedule is read on a phone, often on mobile data.
     <img
+      ref={img}
       src={driveImageUrl(photoId, 160)}
       alt={alt}
+      onError={() => setFailed(true)}
       className="h-12 w-12 shrink-0 rounded-lg border border-border object-cover"
     />
   ) : (
@@ -278,7 +287,7 @@ export function ClinicHub({
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
-      <Link href="/clinics" className="inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground md:min-h-0">
+      <Link href="/clinics" className="inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground md:min-h-0 md:pointer-coarse:min-h-11">
         {t.vets.hub.backToVets}
       </Link>
 
@@ -315,7 +324,7 @@ export function ClinicHub({
           <div
             role="radiogroup"
             aria-label={t.vets.hub.showing}
-            className="flex gap-1 rounded-lg border border-border bg-background p-1"
+            className="grid grid-cols-5 gap-1 rounded-lg border border-border bg-background p-1 md:flex"
           >
             {VISIT_PERIODS.map((p) => (
               <button
@@ -324,7 +333,7 @@ export function ClinicHub({
                 role="radio"
                 aria-checked={p === period}
                 onClick={() => setPeriod(p)}
-                className={`rounded px-2 py-1.5 text-sm font-medium transition sm:px-3 ${
+                className={`min-h-11 rounded px-1 py-1.5 text-sm font-medium leading-tight transition sm:px-3 md:min-h-0 md:pointer-coarse:min-h-11 ${
                   p === period
                     ? "bg-primary text-primary-foreground"
                     : "text-muted hover:text-foreground"
@@ -339,6 +348,7 @@ export function ClinicHub({
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <StatCard
+          titleOnMobile
           title={t.vets.hub.visits}
           icon={CLINIC_ICONS.visits}
           {...tileLink(inPeriod.length, "visits", "all")}
@@ -351,6 +361,7 @@ export function ClinicHub({
           tone="neutral"
         />
         <StatCard
+          titleOnMobile
           title={t.vets.hub.residentsSeen}
           icon={CLINIC_ICONS.residents}
           {...tileLink(byResident.length, "residents")}
@@ -363,6 +374,7 @@ export function ClinicHub({
           tone="neutral"
         />
         <StatCard
+          titleOnMobile
           title={t.vets.hub.schedule}
           icon={CLINIC_ICONS.upcoming}
           {...tileLink(schedule.overdue.length + schedule.upcoming.length, "schedule")}
@@ -371,6 +383,7 @@ export function ClinicHub({
           tone={scheduleTone}
         />
         <StatCard
+          titleOnMobile
           title={t.vets.hub.spend}
           icon={CLINIC_ICONS.visits}
           {...tileLink(filterCounts.spend, "visits", "spend")}
@@ -383,6 +396,7 @@ export function ClinicHub({
           tone="neutral"
         />
         <StatCard
+          titleOnMobile
           title={t.vets.hub.procedures}
           icon={CLINIC_ICONS.procedures}
           {...tileLink(filterCounts.procedures, "visits", "procedures")}
@@ -391,6 +405,7 @@ export function ClinicHub({
           tone="neutral"
         />
         <StatCard
+          titleOnMobile
           title={t.vets.hub.bloodTests}
           icon={CLINIC_ICONS.bloodTests}
           {...tileLink(filterCounts.bloodTests, "visits", "bloodTests")}
@@ -399,6 +414,7 @@ export function ClinicHub({
           tone="neutral"
         />
         <StatCard
+          titleOnMobile
           title={t.vets.hub.prescriptions}
           icon={CLINIC_ICONS.prescriptions}
           {...tileLink(filterCounts.prescriptions, "visits", "prescriptions")}
@@ -638,7 +654,7 @@ export function ClinicHub({
                   role="radio"
                   aria-checked={f === activeFilter}
                   onClick={() => setVisitFilter(f)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition md:min-h-0 md:py-1 ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition md:min-h-0 md:py-1 md:pointer-coarse:min-h-11 ${
                     f === activeFilter
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border text-muted hover:text-foreground"
