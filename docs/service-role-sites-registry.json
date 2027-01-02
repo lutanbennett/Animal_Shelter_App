@@ -27,7 +27,12 @@
       "reason": "Daily cron route (bearer = service-role key) that calls record_waiting_totals(), which stores each shelter's total open reviews; counts only, one failing shelter never stops the others."
     },
     {
-      "id": "src/lib/storage/recount.ts#runStorageRecount",
+      "id": "src/lib/storage/monthly.ts#runMonthlyFullCheck",
+      "classification": "cross-shelter",
+      "reason": "Monthly cron job on the Pi (#stkjb t7): marks every shelter's dead-link pass to run again (drive_change_tokens), puts back the ones whose account was refused, and records the run in scheduled_writer_runs, a platform table. Run only by the bearer-keyed route /api/storage/monthly."
+    },
+    {
+      "id": "src/lib/storage/recount.ts#connectedShelters",
       "classification": "cross-shelter",
       "reason": "Cron job: reads every open shelter's id and when its storage was last counted, to pick whose turn it is. Run only by the bearer-keyed route."
     },
@@ -862,6 +867,11 @@
       "id": "worker/uat-refresh.mjs#runUatRefreshTick",
       "classification": "cross-shelter",
       "reason": "The UAT refresh copy step (#uatrf t7, docs/decisions/2026-12-14-uat-refresh-app.md), production only, on its own trigger. Reads EVERY shelter's rows of the copied tables (select only) to copy them, scrubbed, into UAT, and writes production only through record_uat_refresh_run / record_uat_refresh_table (0538, service_role only; uat_refresh_runs/_tables are platform tables with no shelter_id). Cross-shelter by design: a refresh copies the whole installation, not a shelter."
+    },
+    {
+      "id": "worker/monthly-check.mjs#runMonthlyTrigger",
+      "classification": "cross-shelter",
+      "reason": "Reads scheduled_writer_runs (a platform table with no shelter data) for when the monthly full check last finished, and sends the key to its own Pi as the bearer of /api/storage/monthly. The job is the installation's, not a shelter's."
     },
     {
       "id": "worker/writer-runs.mjs#reportWriterRun",
