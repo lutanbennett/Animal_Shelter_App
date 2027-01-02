@@ -4161,22 +4161,6 @@
    "blockedBy": "pgchk"
   }
  ],
- "clfav": [
-  {
-   "id": "t1",
-   "text": "Show favourite clinics first, with Show more for the rest, when booking a vet visit, editing one, sorting a medical email and confirming a visit from the calendar",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "ClinicVisitForm.tsx, ClinicVisitEditForm.tsx, TriageForm.tsx, ConfirmList.tsx: plain <select>s today. Reuse SupplierPicker without the grouping by type (every clinic is a vet, so types add nothing): favourites, then Show more. Keep 'No clinic' where the field offers it, a clinic already chosen or suggested always shown, and the Doctor list following the clinic. SupplierPicker cannot sit inside a <label>. Choose by keyboard and on a phone. Check a login holding only Book vet visits sees the favourites: the picker reads suppliers as that login. Look for any other clinic field (is_vet queries) and convert it, or say why not."
-  },
-  {
-   "id": "t2",
-   "text": "Show the star on the Clinics page too, so a clinic can be made a favourite there as well as on Suppliers",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "src/app/management/clinics/ClinicsTable.tsx, with SupplierStar. Drawn only for a login that may change suppliers (suppliers.directory at edit, what the action asks), not for everyone who can edit clinics."
-  }
- ],
  "btcrd": [
   {
    "id": "t1",
@@ -4184,15 +4168,6 @@
    "state": "buildable",
    "since": "2027-01-02",
    "detail": "ResidentHub.tsx (a chip inside the StatCard; the card's own tone does not change) and residents/[id]/page.tsx. Work it out in this order and stop at the first that fits. (1) NEVER DONE: no blood test of any type. (2) OVERDUE: last CBC date + residents.blood_test_interval_months is before shelter_today(), or the animal has other blood tests but never a CBC. (3) OUT OF RANGE: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. (4) IN RANGE: values are typed in and none is outside. If the last test is in date but has no values typed in, show no chip: never call it in range (1 animal on 2027-01-02). No chip for a deceased or adopted animal. Find the CBC type the way the CBC form does, not by its displayed name. Every chip carries its words; the colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
-  }
- ],
- "vvdup": [
-  {
-   "id": "t1",
-   "text": "Take the Appointments card off the Medical menu and keep Vet visits; old links to Appointments still open the same page",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "src/lib/permissions/routes.ts: drop the `hub` from the /appointments entry (keep the route and its redirect in src/app/appointments/page.tsx, so bookmarks work) and close the gap in the medical order. Remove hubs.notes[\"/appointments\"] from every dictionary if nothing else reads it. NavLinks.tsx: the sidebar line for a login with no tasks goes to /upcoming-visits but is labelled Appointments (t.nav.appointments); call it Vet visits too. The assistant's words for /appointments (navigate-catalogue.ts) should lead to /upcoming-visits, so \"appointments\" still finds it in English and Thai. Check the manual and any test that counts the hub's cards. Only other redirect-only pages in the app: /admin/role-draft, /management/medication-list, /suppliers; check none of them is drawn as a second card either."
   }
  ],
  "aisug": [
