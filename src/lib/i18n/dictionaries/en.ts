@@ -9515,6 +9515,13 @@ const en = {
       bloodTestsLast: (date: string) => `Last: ${date}`,
       bloodTestsEvery: (months: number) =>
         months === 1 ? "due monthly" : `due every ${months} months`,
+      bloodChip: {
+        never: "Never done",
+        overdueSince: (date: string) => `Overdue since ${date}`,
+        overdueNoCbc: "Overdue: no CBC yet",
+        outOfRange: "Out of range",
+        inRange: "In range",
+      },
       historyEntries: (n: number) => `${n} history entries`,
       carer: (name: string) => `Carer: ${name}`,
       adopter: (name: string) => `Adopter: ${name}`,

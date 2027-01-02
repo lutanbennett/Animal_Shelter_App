@@ -17,6 +17,7 @@ import { getT } from "@/lib/i18n/get-t";
 import { loadMentions, loadNoteTags, loadSourceLabels, noteKey } from "@/lib/note-tags/load";
 import { MentionedIn } from "./MentionedIn";
 import { todayIso } from "@/lib/format";
+import { bloodStatus, type BloodStatusTest } from "@/lib/medical/blood-status";
 import { canBrowseMemes, loadResidentMemes } from "@/lib/memes/queries";
 import { canBrowseReels, loadResidentReels } from "@/lib/reels/queries";
 import type { AppealStatus } from "@/lib/appeals/state";
@@ -185,11 +186,14 @@ export default async function ResidentPage(
       .returns<ProcedureRow[]>()),
     when(show["blood-tests"], supabase
       .from("blood_tests")
-      .select("id, date", { count: "exact" })
+      // Every test with its type and values, for the card's one chip (#btcrd): the same query, no second round trip.
+      .select("id, date, blood_test_types(name), blood_test_values(value, qualifier, range_low, range_high)", { count: "exact" })
       .eq("resident_id", id)
       .order("date", { ascending: false })
-      .limit(1)
-      .returns<BloodTestRow[]>()),
+      .returns<(BloodTestRow & {
+        blood_test_types: { name: string } | null;
+        blood_test_values: BloodStatusTest["values"] | null;
+      })[]>()),
     supabase
       .from("attachments")
       .select("id", { count: "exact", head: true })
@@ -385,7 +389,22 @@ export default async function ResidentPage(
         count: proceduresResult.count ?? 0,
         latest: (proceduresResult.data ?? []).map((p) => ({ ...p, procedure_types: local(p.procedure_types) }))[0] ?? null,
       }}
-      bloodTests={{ count: bloodTestsResult.count ?? 0, latest: bloodTestsResult.data?.[0] ?? null }}
+      bloodTests={{
+        count: bloodTestsResult.count ?? 0,
+        latest: bloodTestsResult.data?.[0] ? { id: bloodTestsResult.data[0].id, date: bloodTestsResult.data[0].date } : null,
+        status: show["blood-tests"]
+          ? bloodStatus(
+              (bloodTestsResult.data ?? []).map((b) => ({
+                date: b.date,
+                typeName: b.blood_test_types?.name ?? null,
+                values: b.blood_test_values ?? [],
+              })),
+              residentResult.data?.[0]?.blood_test_interval_months ?? 12,
+              todayIso(now),
+              { deceased: currentState?.is_deceased ?? false, adopted: listViewResult.data?.[0]?.current_status === "Adopted" },
+            )
+          : null,
+      }}
       photoCount={attachmentsCountResult.count ?? 0}
       appeals={appealsSummary}
       memes={

@@ -9258,6 +9258,13 @@ const th: Dictionary = {
       bloodTestsLast: (date: string) => `ล่าสุด: ${date}`,
       bloodTestsEvery: (months: number) =>
         months === 1 ? "กำหนดทุกเดือน" : `กำหนดทุก ${months} เดือน`,
+      bloodChip: {
+        never: "ยังไม่เคยตรวจ",
+        overdueSince: (date: string) => `เลยกำหนดตั้งแต่ ${date}`,
+        overdueNoCbc: "เลยกำหนด: ยังไม่เคยตรวจ CBC",
+        outOfRange: "นอกช่วงค่าปกติ",
+        inRange: "อยู่ในช่วงปกติ",
+      },
       historyEntries: (n: number) => `ประวัติ ${n} รายการ`,
       carer: (name: string) => `ผู้ดูแล: ${name}`,
       adopter: (name: string) => `ผู้รับเลี้ยง: ${name}`,
