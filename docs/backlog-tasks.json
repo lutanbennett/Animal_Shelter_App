@@ -4394,6 +4394,13 @@
    "since": "2027-01-02",
    "blockedBy": "awspl.t1",
    "detail": "src/lib/review/queues.ts: five parts with href /awaiting-documents?type=<record_type>, the same values as AWAITING_TYPES in src/lib/awaiting/access.ts, kept together by a test. A type with nothing waiting is not drawn. A type whose count failed is still drawn and says so, never left out as if it were empty. When every type is empty the card goes to the Nothing waiting list at the foot of the page, as now. Each line's padlock asks the cards that read that type, not only whether the page opens, or a login with blood tests alone would open an empty bills list. Call the photo line No profile photo, here and in the page's filter: Resident photo reads like the approval queue above it. The home page's waiting section reads the same list, so check it still adds up. English, Thai, the other dictionaries and the manual."
+  },
+  {
+   "id": "t3",
+   "text": "On every card of What is waiting, leave out a line with nothing waiting, such as Origin photos and videos, or Missing and Proposed translations today",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "src/lib/review/queues.ts and the /review page. Needs no migration, so it can be built before t1. A line whose count failed is still drawn and says so. A line with a padlock and something waiting is still drawn. A card with no lines left goes to the Nothing waiting list at the foot of the page, as now. Check the home page's waiting section follows the same rule."
   }
  ]
 }
