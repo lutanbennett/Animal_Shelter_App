@@ -314,6 +314,7 @@ export const residents2Fns: Record<string, (...a: never[]) => string> = {
   "residents.hub.proceduresLast": (type: string, date: string) => `ຫຼ້າສຸດ: ${type} (${date})`,
   "residents.hub.bloodTestsLast": (date: string) => `ຫຼ້າສຸດ: ${date}`,
   "residents.hub.bloodTestsEvery": (months: number) => months === 1 ? "ກຳນົດທຸກເດືອນ" : `ກຳນົດທຸກ ${months} ເດືອນ`,
+  "residents.hub.bloodChip.overdueSince": (date: string) => `ກາຍກຳນົດຕັ້ງແຕ່ ${date}`,
   "residents.hub.historyEntries": (n: number) => `ປະຫວັດ ${n} ລາຍການ`,
   "residents.hub.carer": (name: string) => `ຜູ້ລ້ຽງ: ${name}`,
   "residents.hub.adopter": (name: string) => `ຜູ້ຮັບລ້ຽງ: ${name}`,
