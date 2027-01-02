@@ -4271,11 +4271,11 @@
   },
   {
    "id": "t3",
-   "text": "On every tab of Photos to approve, and on Who's in the photo, add a filter by group with the number still waiting in each, and show the group's name on each photo",
+   "text": "Put a filter by group in the bar at the top of every Photos to approve tab and Who's in the photo, beside the search, with the number still waiting in each group, and show the group's name on each photo",
    "state": "buildable",
    "since": "2027-01-02",
    "blockedBy": "phbat.t2",
-   "detail": "src/app/photos/approve. The filter is applied in the database query, not to the 20 on screen, and stays in the web address through Previous and Next. Only groups with something waiting are offered. Fits #phstd (one standard for photo pages)."
+   "detail": "src/app/photos/approve, in the shared bar #phsel t1 makes, beside its search (#phsel t4). The filter and the search work together, and the search finds a group by its name too. The filter is applied in the database query, not to the 20 on screen, and stays in the web address through Previous and Next. Only groups with something waiting are offered. Fits #phstd (one standard for photo pages)."
   }
  ],
  "phsel": [
@@ -4299,6 +4299,14 @@
    "state": "buildable",
    "since": "2027-01-02",
    "detail": "ApproveQueue.tsx: the bar sits at the bottom today and has Approve and Clear only. Remove is drawn only when canRemove is true. Changing a wrongly tagged animal moves to the opened picture. Same shared component as t1."
+  },
+  {
+   "id": "t4",
+   "text": "Put a search in the bar at the top of every tab: find waiting photos by the animal, event, project or origin, by who added them, or by words in the note",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phsel.t1",
+   "detail": "Needs no migration. Searches everything waiting on that tab, in the database query and not only the 20 on screen; kept in the web address through Previous and Next. Changing the search or filter clears the ticks, so nothing out of sight is ever acted on. On a phone the bar stays one row high: the search and filter fold behind a button once something is ticked. Names match in English and Thai. Leaves the place for the group filter (#phbat t3)."
   }
  ]
 }
