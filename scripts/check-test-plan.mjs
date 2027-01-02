@@ -27,6 +27,8 @@ const base =
       : "origin/main";
 
 const git = (a) => execFileSync("git", a, { encoding: "utf8" }).trim();
+// For probes that may miss (a folder absent at a revision): no stderr on the reader's screen.
+const gitQuiet = (a) => execFileSync("git", a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 
 // Three buckets, because they mean different things to whoever reads the red.
 // `problems` is work that is wrong or missing. `awaiting` is a correct plan
@@ -240,7 +242,7 @@ try {
   console.error(`check-test-plan: ${e.message}`);
   process.exit(1);
 }
-const before = new Set([...unreleasedLines(baseReleases), ...pendingNotesAt(git, mergeBase).flatMap((f) => f.notes.map(noteText))]);
+const before = new Set([...unreleasedLines(baseReleases), ...pendingNotesAt(gitQuiet, mergeBase).flatMap((f) => f.notes.map(noteText))]);
 const added = [...unreleasedLines(headReleases), ...headPending.map(noteText)].filter((l) => !before.has(l));
 // Advisory only: a new note that names an admin-only place but carries no tag (`cards`, or the
 // older `roles`) shows to every live role. A wrong tag hides a note from the people it is for,
@@ -291,7 +293,7 @@ const releaseOrigin = (file) => {
   }
   if (!merge) return { error: "cannot find the merge that introduced this plan" };
   const at = (rev) => {
-    const files = pendingNotesAt(git, rev).flatMap((f) => f.notes.map(noteText));
+    const files = pendingNotesAt(gitQuiet, rev).flatMap((f) => f.notes.map(noteText));
     try {
       return [...unreleasedLines(git(["show", `${rev}:${RELEASES}`])), ...files];
     } catch {
