@@ -4308,5 +4308,61 @@
    "blockedBy": "phsel.t1",
    "detail": "Needs no migration. Searches everything waiting on that tab, in the database query and not only the 20 on screen; kept in the web address through Previous and Next. Changing the search or filter clears the ticks, so nothing out of sight is ever acted on. On a phone the bar stays one row high: the search and filter fold behind a button once something is ticked. Names match in English and Thai. Leaves the place for the group filter (#phbat t3)."
   }
+ ],
+ "phmet": [
+  {
+   "id": "t1",
+   "text": "Date a photo or video by when it was taken, with the time, whenever the file says so; when it does not, use today or the date the person picks",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Migration: a nullable taken_at timestamp on attachments (date_taken is a day only; pending_photos already has taken_at but the routes never set it). Read with readExifDate() in src/lib/uploads/shrink-photo.ts before the photo is shrunk, and check it again on the server. Today is used in AddPhotosFlow.tsx, api/photos/shelter/[id], api/photos/pending, api/medical/residents/[id]/photos and api/projects/[id]/photos; PhotoUploader.tsx has one date box for the whole batch, which becomes the fallback. Refuse a date in the future or before 2000. The camera's time has no zone: read it in the shelter's. Show where the date came from, the photo or a person, and never overwrite one a person set. Videos carry theirs differently; do them if it is simple, or say so."
+  },
+  {
+   "id": "t2",
+   "text": "Fill in the real date and time on photos already in the system, where the saved file still has it, after showing Lutan the list",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phmet.t1",
+   "detail": "A data step on production, done by a chat. Drive gives it without a download (imageMediaMetadata.time). Leave bills, blood tests and clinic paperwork alone: their date is the document's. Never change a date a person typed."
+  },
+  {
+   "id": "t3",
+   "text": "Put a date-taken range in the bar at the top of the photo approval pages and in the file library, beside the search and the group filter",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phmet.t1",
+   "detail": "The shared bar of #phsel; the file library is src/app/management/files/page.tsx. Order by when taken as well as when added."
+  },
+  {
+   "id": "t4",
+   "text": "Suggest a group from photos taken close together, such as 30 October, 1:50 to 3:10 pm, for a person to accept",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phbat.t2",
+   "detail": "Uses #phbat's groups. Split where there is a gap, starting at about two hours, and try it on real sets first."
+  },
+  {
+   "id": "t5",
+   "text": "Find out whether a phone still sends the location when a photo is picked in the app, on the Director's phone, an iPhone and an iPad",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Phones can remove the location when a web page picks a photo, and some ask each time. If most remove it, tell Lutan before building t6, because there would be little to search. Needs one real photo with location switched on from each device."
+  },
+  {
+   "id": "t6",
+   "text": "Save the location privately and turn it into a place people can search: at the shelter, at a named clinic, or elsewhere",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "phmet.t5",
+   "detail": "Compare with the shelter's and the clinics' own positions. GPS is often several metres out, so do not claim an enclosure; a zone only if t5's photos show it is good enough. Read the location before shrinking, store it beside the record, and keep removing it from the picture. Never in a public view, the website, an export or a log; seen only by a login whose cards let it see that photo, and the exact point of a place that is elsewhere (an adopter's home) is shown only under a card of its own. Deleted with the photo. Add it to the privacy page."
+  },
+  {
+   "id": "t7",
+   "text": "Later, let the AI describe each picture so photos can be searched by what is in them, such as brown dog with a red collar",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "z04wr.t11",
+   "detail": "On our own machine. Works on LINE photos that have lost their dates too. The words help a search; they never name the animal by themselves (#z04wr rule 2)."
+  }
  ]
 }
