@@ -4248,5 +4248,14 @@
    "since": "2027-01-02",
    "detail": "src/app/management/clinics/ClinicsTable.tsx, with SupplierStar. Drawn only for a login that may change suppliers (suppliers.directory at edit, what the action asks), not for everyone who can edit clinics."
   }
+ ],
+ "btcrd": [
+  {
+   "id": "t1",
+   "text": "Colour the Blood tests card and say why in words: red with how many results are out of range, amber for never tested or CBC overdue with the date it was due",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "ResidentHub.tsx (StatCard tone danger / warning) and residents/[id]/page.tsx. RED: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. If the last test has no values typed in, do not call it normal: judge it on the dates only. AMBER: no blood test ever, no CBC ever, or last CBC date + residents.blood_test_interval_months before shelter_today(). Find the CBC type the way the CBC form does, not by its displayed name. BOTH: red, and the words give both reasons. No colour for a deceased or adopted animal. The colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
+  }
  ]
 }
