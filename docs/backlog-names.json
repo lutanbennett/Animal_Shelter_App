@@ -424,5 +424,6 @@
   "tslow": "Test site sometimes very slow",
   "phstd": "One standard for photo pages",
   "lbspd": "Translated names query cost",
-  "pgspd": "Load time report, every page"
+  "pgspd": "Load time report, every page",
+  "aistu": "AI guided start-up, new shelter"
 }
