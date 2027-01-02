@@ -473,6 +473,14 @@ Its own small PR, from its own worktree — never in the main checkout:
 node scripts/worktree.mjs new cut-release-0-15-0
 ```
 
+**SINCE 2027-01-02 (stream-flow) THE NOTES ARE IN TWO PLACES, AND THE SCRIPT COLLECTS BOTH.** A stream now adds
+its notes as its own file, `src/lib/release-notes/<slug>.json` (format in that folder's README), instead of a line in
+`unreleased`; older PRs used the array, and it still works. `cut-release.mjs` puts the `unreleased` lines first, then
+every file's notes in file-name order, into the new entry, and **deletes the files** (commit the deletions with the
+cut). `--verify` compares against `origin/main`'s array **plus its files**; with a hand-built `--base` file, the files
+still come from `origin/main`. Read the notes you are about to publish in both places, not just the array: while
+files wait, `unreleased` may be empty with notes pending, and production deploy refuses either.
+
 In that worktree: move everything in `unreleased` into a new entry at the top of
 `releases` (version, today's date, a title, `major`), empty `unreleased`, and set
 `package.json`'s `version` to match. A major bump moves the middle number and
@@ -506,8 +514,8 @@ trip and settled it.
 
 **Do the cut and the check with `scripts/cut-release.mjs`, not a throwaway script.**
 `node scripts/cut-release.mjs <version> <date> <major|minor> --title "…"` does the cut
-(either line ending; refuses before writing if `unreleased` is empty or an anchor is
-missing), then the same line with `--verify` runs the assertions below against
+(either line ending; refuses before writing if `unreleased` is empty **and** there are no files in
+`src/lib/release-notes/`, if a file there is malformed, or if an anchor is missing), then the same line with `--verify` runs the assertions below against
 `origin/main` and exits non-zero on any failure. Note: `major` there means *worth an
 email*. It is the mechanical form of the paragraph that follows; read that paragraph
 to know what is being asserted.

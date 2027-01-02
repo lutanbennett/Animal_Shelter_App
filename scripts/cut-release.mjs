@@ -175,6 +175,8 @@ let basePending = [];
 try {
   baseFile = resolve(baseArg);
   readFileSync(baseFile);
+  // A hand-built base file carries only releases.ts; the per-stream files it is compared with come from origin/main.
+  basePending = pendingNotesAt((a) => execFileSync("git", ["-C", repoDir, ...a], { encoding: "utf8" }), "origin/main");
 } catch {
   tmpBase = mkdtempSync(join(tmpdir(), "cut-base-"));
   baseFile = join(tmpBase, "releases.ts");

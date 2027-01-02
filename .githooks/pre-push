@@ -39,7 +39,14 @@ fi
 run backlog-tasks node scripts/check-backlog-tasks.mjs
 run migration-numbers node scripts/check-migration-numbers.mjs --base origin/main
 
-files=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.ts' '*.tsx' '*.mjs' '*.js' 2>/dev/null)
+# eslint only what THIS push adds (git gives the remote's old sha on stdin), so the push after every
+# commit does not re-lint the whole branch. A new branch is linted against origin/main.
+range=origin/main...HEAD
+while read -r _lref lsha _rref rsha; do
+  case "$lsha" in *[!0]*) ;; *) continue ;; esac   # a branch delete
+  case "$rsha" in ''|*[!0]*) [ -n "$rsha" ] && git cat-file -e "$rsha" 2>/dev/null && range="$rsha..$lsha" ;; esac
+done
+files=$(git diff --name-only --diff-filter=ACMR $range -- '*.ts' '*.tsx' '*.mjs' '*.js' 2>/dev/null)
 if [ -n "$files" ]; then
   run eslint npx --no-install eslint $files
 fi
