@@ -4067,16 +4067,13 @@
   {
    "id": "t1",
    "text": "Add the two missing measurements to the page-timing tool (main content on screen, and response to a tap), and mark every figure that is over its target",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "scripts/time-pages.mjs. Good / poor: TTFB 800 / 1800 ms, FCP 1.8 / 3 s, LCP 2.5 / 4 s, INP 200 / 500 ms, layout jump 0.1 / 0.25. LCP from a PerformanceObserver (buffered). INP needs a real press: press only things that save nothing (menu, a tab, opening a filter), keep the tool's block on anything but GET, and write 'not measured' where a page has nothing safe to press, never a pass. Output one row per page, worst first, over-target figures highlighted, plus a list of pages that could not be opened and why."
+   "done": "2027-01-02"
   },
   {
    "id": "t2",
    "text": "Run it on every page on the test site, at phone and PC size, and give Lutan the report",
    "state": "buildable",
    "since": "2027-01-02",
-   "blockedBy": "pgspd.t1",
    "detail": "Do #tslow first: the test site was sometimes many times slower than usual, which would mark good pages as slow. Nothing else building on the PC; write its load beside the figures. At least three timings a page, report the middle one. Use page addresses with [id], never a record's name: the repository is public."
   },
   {
