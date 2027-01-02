@@ -11,22 +11,31 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2027-01-02 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 96c0b0374 |
 
 ## 1. Scope and risk
 
 - [x] Change is described in one sentence, and it matches what the backlog item asked for: once a month the Worker's nightly tick sends one request to the Pi, which counts every shelter's storage and repeats the link check until every full pass is done; a Pi that is down is asked again the next night, and the first night after deploy runs it
-- [x] Files/areas touched listed: `src/app/api/storage/monthly/route.ts` (new), `src/lib/storage/monthly.ts` (new), `src/lib/storage/recount.ts` (`recountEveryShelter`), `worker/monthly-check.mjs` (new) and a stage in `worker/index.mjs`, `src/proxy.ts` (bearer path), `src/lib/status/scheduled-jobs.ts` (watched, 35 days' grace)
+- [x] Files/areas touched listed: `src/app/api/storage/monthly/route.ts` (new), `src/lib/storage/monthly.ts` (new), `src/lib/storage/recount.ts` (exports `connectedShelters` and `countShelter`), `eslint.config.mjs` (monthly.ts on the two cron allow-lists), `worker/monthly-check.mjs` (new) and a stage in `worker/index.mjs`, `src/proxy.ts` (bearer path), `src/lib/status/scheduled-jobs.ts` (watched, 35 days' grace)
 - [x] Cards affected identified: none. The route is bearer-guarded with the service-role key like the nightly routes; no login and no card reaches it. Admin and the signed-out public are unaffected
 - [x] Anything explicitly **out of scope** written down: the production proof (t7's done line) and t9 (two quiet nights on test); the nightly check's own refused-shelter pattern, noted in the decision file for the planner
 
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — every `<N>` is `0`:
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — typecheck, test and build `0`; lint was `1` on the first run (two lint rules on the new cron file), fixed and re-run alone to exit 0 below:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 214s
+=== gates: lint exited 1 after 186s
+=== gates: test exited 0 after 191s
+=== gates: build exited 0 after 238s
+gates: FAILED — lint
+gates: typecheck=0 lint=1 test=0 build=0
+
+# lint re-run alone after the fix (brief: re-run only the gate that failed), closing line of npm run lint:
+all checks passed
+lint exit 0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
