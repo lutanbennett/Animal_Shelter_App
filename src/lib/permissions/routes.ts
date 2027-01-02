@@ -519,6 +519,17 @@ export const ROUTES: readonly RouteEntry[] = [
     tiles: [{ section: "operations", at: 2, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.feedingList }],
   },
   {
+    // 0694 (#ntmch t1): documents nobody could place. Card unplaced_documents.
+    path: "/review/unplaced",
+    activity: "documents.unplaced",
+    level: "read",
+    icon: Inbox,
+    label: (t) => t.appHome.cards.unplacedDocuments,
+    device: "any",
+    menu: false,
+    newSince: "2027-01-02",
+  },
+  {
     // The medical@ queue (0547, #mdocs). Card medical_triage.
     path: "/medical/triage",
     activity: "medical.triage",
