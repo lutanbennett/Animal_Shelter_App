@@ -197,7 +197,6 @@ export function BloodTestForm({
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6">
       <input type="hidden" name="residentId" value={residentId} />
 
-      <p className="text-sm text-muted">{t.bloodTests.forResident(residentDisplayName)}</p>
 
       <div className="flex flex-col gap-1">
         <label htmlFor="bloodTestTypeId" className="text-sm font-medium text-muted">

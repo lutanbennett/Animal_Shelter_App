@@ -223,6 +223,27 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         <div className="sm:col-span-2">{field(v.notes, visit.notes ? <span className="whitespace-pre-wrap"><NoteText text={visit.notes} tags={await loadTagsForNote(supabase, "clinic_visits", "notes", visit.id)} /></span> : null)}</div>
       </dl>
 
+      {writable && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold text-foreground">{v.actions}</h2>
+          <div className="flex flex-wrap gap-2">
+            <ActionLink href={`/clinic-visits/${id}/edit`} label={t.common.edit} icon={ACTION_ICONS.edit} iconOnlyOnMobile={false} />
+            {canBlood && (
+              <ActionLink href={`/blood-tests/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.logBloodTest} icon={SECTION_ICONS["blood-tests"]} iconOnlyOnMobile={false} />
+            )}
+            {started && canRx && (
+              <ActionLink href={`/prescriptions/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.addPrescription} icon={SECTION_ICONS.prescriptions} iconOnlyOnMobile={false} />
+            )}
+            {started && canWeight && weights.length === 0 && (
+              <ActionLink href={`/weight/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.logWeight} icon={SECTION_ICONS.weight} iconOnlyOnMobile={false} />
+            )}
+            {canProc && (
+              <ActionLink href={`/procedures/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.logProcedure} icon={SECTION_ICONS.procedures} iconOnlyOnMobile={false} />
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="flex max-w-2xl flex-col gap-2">
         <h2 className="text-lg font-semibold text-foreground">{v.bills}</h2>
         {billPhotos.length === 0 && <p className="text-sm text-muted">{v.noBills}</p>}
@@ -277,27 +298,6 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
           `/residents/${rid}/weight`,
         )}
       </section>
-
-      {writable && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold text-foreground">{v.actions}</h2>
-          <div className="flex flex-wrap gap-2">
-            <ActionLink href={`/clinic-visits/${id}/edit`} label={t.common.edit} icon={ACTION_ICONS.edit} iconOnlyOnMobile={false} />
-            {canBlood && (
-              <ActionLink href={`/blood-tests/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.logBloodTest} icon={SECTION_ICONS["blood-tests"]} iconOnlyOnMobile={false} />
-            )}
-            {started && canRx && (
-              <ActionLink href={`/prescriptions/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.addPrescription} icon={SECTION_ICONS.prescriptions} iconOnlyOnMobile={false} />
-            )}
-            {started && canWeight && weights.length === 0 && (
-              <ActionLink href={`/weight/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.logWeight} icon={SECTION_ICONS.weight} iconOnlyOnMobile={false} />
-            )}
-            {canProc && (
-              <ActionLink href={`/procedures/new?residentId=${rid}&clinicVisitId=${id}`} label={t.residents.sections.logProcedure} icon={SECTION_ICONS.procedures} iconOnlyOnMobile={false} />
-            )}
-          </div>
-        </section>
-      )}
     </main>
   );
 }

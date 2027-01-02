@@ -121,6 +121,7 @@ export function ClinicVisitForm({
           </label>
           <DateTimeInput
             id="appointmentDate"
+            oneLine
             name="appointmentDate"
             required
             onChange={(e) => handleDateChange(e.target.value)}

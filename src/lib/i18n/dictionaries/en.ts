@@ -7522,7 +7522,7 @@ const en = {
     selectResidents: "Select residents",
     vetClinic: "Clinic",
     selectVet: "Select a clinic",
-    noClinic: "No clinic (volunteer work done at the shelter)",
+    noClinic: "No clinic (shelter volunteers)",
     onSite: "Done at the shelter",
     onSiteHint: "Tick if the care was given here. Choose the clinic as well if a vet from a clinic came to us. Leave the clinic blank only when no clinic was involved.",
     doctorName: "Doctor (optional)",
@@ -7536,7 +7536,7 @@ const en = {
     reason: "Reason",
     reasonPlaceholder: "e.g. Annual checkup, injury, emergency",
     status: "Status",
-    statusScheduled: "Scheduled — not yet confirmed as done",
+    statusScheduled: "Scheduled (not yet done)",
     statusCompleted: "Completed — the visit took place",
     statusCancelled: "Cancelled — the visit did not happen",
     statusHint:

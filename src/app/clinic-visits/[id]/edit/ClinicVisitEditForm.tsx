@@ -47,7 +47,6 @@ export function ClinicVisitEditForm({
   clinics,
   doctorNamesByClinic,
   canAddDoctor = false,
-  residentDisplayName,
   cancelHref,
   canTagNotes = false,
   noteTags = [],
@@ -60,7 +59,6 @@ export function ClinicVisitEditForm({
   doctorNamesByClinic: DoctorNamesByClinic;
   /** `clinics.doctors`: the free-text doctor name is offered only with it (a new name adds a doctor). */
   canAddDoctor?: boolean;
-  residentDisplayName: string;
   cancelHref: string;
 }) {
   const [state, onSubmit, pending] = useWriteForm(updateClinicVisit, undefined);
@@ -74,7 +72,6 @@ export function ClinicVisitEditForm({
       <input type="hidden" name="visitId" value={visit.id} />
       <input type="hidden" name="residentId" value={visit.resident_id} />
 
-      <p className="text-sm text-muted">{v.forResident(residentDisplayName)}</p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
@@ -120,6 +117,7 @@ export function ClinicVisitEditForm({
           </label>
           <DateTimeInput
             id="appointmentDate"
+            oneLine
             name="appointmentDate"
             required
             defaultValue={toLocalInput(visit.appointment_date)}
