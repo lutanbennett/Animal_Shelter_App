@@ -4,6 +4,7 @@ import { labelOr, type Labels } from "@/lib/i18n/labels";
 import type { Locale } from "@/lib/i18n/locales";
 import { SECTION_READS } from "@/lib/residents/section-reads";
 import { driveImageUrl } from "@/lib/google/drive-client";
+import { rangeFlag } from "@/lib/medical/cbc";
 import type { TimelineItem } from "./types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -69,9 +70,9 @@ export async function loadMedicalTimeline(
       .returns<{ id: string; appointment_date: string; reason: string | null; status: string }[]>()),
     when(show.has("bloodTest"), supabase
       .from("blood_tests")
-      .select("id, date, blood_test_types(name, labels)")
+      .select("id, date, results, blood_test_types(name, labels)")
       .eq("resident_id", residentId)
-      .returns<{ id: string; date: string; blood_test_types: { name: string; labels: Labels } | null }[]>()),
+      .returns<{ id: string; date: string; results: string | null; blood_test_types: { name: string; labels: Labels } | null }[]>()),
     when(show.has("procedure"), supabase
       .from("procedures")
       .select("id, date, procedure_types(name, labels)")
@@ -106,8 +107,37 @@ export async function loadMedicalTimeline(
   const items: TimelineItem<MedicalKind>[] = [];
   for (const v of visits.data ?? [])
     items.push({ id: `visit-${v.id}`, kind: "visit", date: v.appointment_date.slice(0, 10), label: v.reason ?? "", href: `/clinic-visits/${v.id}` });
+  // A blood test's summary (#rtmln t5): the results text saved with it, and its values outside their printed range,
+  // read under the same activity as the test itself, exactly as the Blood tests list reads them.
+  const testIds = (tests.data ?? []).map((b) => b.id);
+  const flags = new Map<string, NonNullable<TimelineItem["flags"]>>();
+  const withValues = new Set<string>();
+  for (let from = 0; testIds.length > 0; from += 1000) {
+    const { data: page } = await supabase
+      .from("blood_test_values")
+      .select("blood_test_id, analyte, printed_name, value, qualifier, range_low, range_high")
+      .in("blood_test_id", testIds)
+      .order("id")
+      .range(from, from + 999)
+      .returns<{ blood_test_id: string; analyte: string; printed_name: string | null; value: number | null; qualifier: "<" | ">" | null; range_low: number | null; range_high: number | null }[]>();
+    for (const v of page ?? []) {
+      withValues.add(v.blood_test_id);
+      const flag = rangeFlag(v, v.range_low, v.range_high);
+      if (flag) flags.set(v.blood_test_id, [...(flags.get(v.blood_test_id) ?? []), { analyte: v.analyte, printed: v.printed_name, flag }]);
+    }
+    if ((page ?? []).length < 1000) break;
+  }
   for (const b of tests.data ?? [])
-    items.push({ id: `bt-${b.id}`, kind: "bloodTest", date: b.date, label: local(b.blood_test_types), href: `${base}/blood-tests#blood-test-${b.id}` });
+    items.push({
+      id: `bt-${b.id}`,
+      kind: "bloodTest",
+      date: b.date,
+      label: local(b.blood_test_types),
+      href: `${base}/blood-tests#blood-test-${b.id}`,
+      summary: b.results?.trim() || null,
+      flags: flags.get(b.id) ?? [],
+      hasValues: withValues.has(b.id),
+    });
   for (const p of procedures.data ?? [])
     items.push({ id: `pr-${p.id}`, kind: "procedure", date: p.date, label: local(p.procedure_types), href: `${base}/procedures#procedure-${p.id}` });
   for (const s of shots.data ?? [])

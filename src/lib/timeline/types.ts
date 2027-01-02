@@ -13,4 +13,10 @@ export type TimelineItem<K extends string = string> = {
   href: string;
   /** Opens a file (a picture or report) rather than a page of the app. */
   external?: boolean;
+  /** #rtmln t5: a short summary shown on hover, focus or in the day card. Blood tests: the results text saved with the test. */
+  summary?: string | null;
+  /** #rtmln t5, blood tests only: the values outside their printed range (analyte key, its printed name, high or low). */
+  flags?: { analyte: string; printed: string | null; flag: "low" | "high" }[];
+  /** Blood tests only: whether any value was saved, so "all in range" is said only when there were values to judge. */
+  hasValues?: boolean;
 };
