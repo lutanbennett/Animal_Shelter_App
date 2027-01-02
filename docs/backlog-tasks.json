@@ -4227,6 +4227,13 @@
    "text": "Book vet visit and Edit vet visit: test the Doctor field further. Lutan chose no change for now. Check in particular that a misspelt new name adds an extra doctor to that clinic's list (#pgchk t24).",
    "state": "buildable",
    "since": "2027-01-02"
+  },
+  {
+   "id": "t999",
+   "text": "Finish the page reviews: tick only when every #pgchk page has been reviewed and every change agreed here is built",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "pgchk"
   }
  ]
 }
