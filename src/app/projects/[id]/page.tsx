@@ -99,6 +99,7 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
         canManageTranslations={can(perms, "translations.manage")}
         originId={textRow?.origin_id ?? null}
         origins={originRows ?? []}
+        canOpenOrigin={can(perms, "reference.origins", "read")}
         translations={[...folderTranslations.values(), ...photoTranslations.values()]}
       />
     </main>

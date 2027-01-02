@@ -287,7 +287,7 @@ const PINNED = {
   // Kennel tag artwork (#qr3dp): the same links /enclosures already offers to copy, so reading enclosures is the whole gate.
   "/enclosures/tags": { guards: ['requirePermission("facility.enclosures", "read")'], decides: ["facility.signage_print:read"] },
   "/enclosures/[id]": { guards: ['requirePermission("facility.enclosures", "read")'], decides: ["facility.enclosures", "maintenance.jobs", "maintenance.jobs:read", "resident.record:read", "resident.who_and_where:read"] },
-  "/projects/[id]": { guards: ['requirePermission("projects.folders", "read")'], decides: ["photos.approve", "projects.folders", "projects.photos", "projects.publish", "text.approve", "translations.manage"] },
+  "/projects/[id]": { guards: ['requirePermission("projects.folders", "read")'], decides: ["photos.approve", "projects.folders", "projects.photos", "projects.publish", "reference.origins:read", "text.approve", "translations.manage"] },
   // A donation's own page is the receipt: issuing it is the yes/no activity, and nothing else.
   "/management/donations/[id]": { guards: ['requirePermission("donation.receipt")'], decides: [] },
   "/management/donations/donors": { guards: ['requirePermission("donation.receipt")'], decides: [] },
@@ -388,7 +388,7 @@ const PINNED = {
   // Settings → Diets, the recipe book (diets-recipe-book): the one guard /admin/diets asks, diets.settings since 0340 (#d3cw7).
   "/admin/diets/[id]": { guards: ['requirePermission("diets.settings")'], decides: [] },
   // Settings → Origins (0609, #ostry): the list and one origin open at read; Add, Remove and Save are drawn and accepted only at edit.
-  "/admin/origins/[id]": { guards: ['requirePermission("reference.origins", "read")'], decides: ["reference.origins"] },
+  "/admin/origins/[id]": { guards: ['requirePermission("reference.origins", "read")'], decides: ["projects.folders:read", "reference.origins"] },
   "/admin/diets/ingredients": { guards: ['requirePermission("diets.settings")'], decides: [] },
   "/admin/diets/ingredients/[id]": { guards: ['requirePermission("diets.settings")'], decides: ["stock.diets:read"] },
   // Settings → Website → Pages → Edit: one public page's wording and the photo beside its heading,

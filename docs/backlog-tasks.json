@@ -3377,16 +3377,13 @@
   {
    "id": "t2",
    "text": "Show the link on both pages: choose the origin on the project, open the origin from the project, and open the project from the origin's story",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "The two pages open on different cards (projects.folders and reference.origins), so draw each link only for a login that may open the page it goes to. Nothing becomes public through the link."
+   "done": "2027-01-02"
   },
   {
    "id": "t3",
    "text": "Link the existing ones: Happy Hills pack, Doi Suthep Puppies and Sanpakwan dogs (to the project Sanpakwan caged dogs)",
    "state": "buildable",
    "since": "2027-01-01",
-   "blockedBy": "prlnk.t2",
    "detail": "Then take the sentence about Projects out of the Happy Hills story. Consider showing the project's pictures on the origin, so that a rescue's pictures need storing only once."
   }
  ],
