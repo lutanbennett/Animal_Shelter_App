@@ -36,7 +36,6 @@ async function loadMine(
   userId: string,
   today: string,
   to: string,
-  countOnly = false,
 ): Promise<{ open: OpenOccurrence[]; error: string | null }> {
   const [{ jobs, error }, covered] = await Promise.all([
     loadRecurringJobs(supabase),
@@ -55,7 +54,7 @@ async function loadMine(
     ...jobs.filter((job) => job.assignee_ids.includes(userId)).map((job) => job.id),
     ...(covered.data ?? []).map((row) => row.job_id),
   ]);
-  const result = await loadOpenOccurrences(supabase, describe, jobs, ids, today, to, countOnly);
+  const result = await loadOpenOccurrences(supabase, describe, jobs, ids, today, to);
   return { ...result, open: result.open.filter((o) => o.team.includes(userId)) };
 }
 
@@ -146,12 +145,19 @@ export async function loadMyRecurringTasks(
   return { ...section, tasks };
 }
 
-/** For the nav badge: the reader's recurring jobs due today or overdue. */
+/**
+ * For the nav badge: the reader's recurring jobs due today or overdue. Counted in the database
+ * (my_urgent_recurring_count, 0692) with the rules openOccurrences() applies, so the two-year date list and the
+ * outcome history are not read into the app on every page with the menu. The reader is auth.uid(), so userId only
+ * has to be the signed-in login, which every caller passes.
+ */
 export async function countMyUrgentRecurring(
   supabase: SupabaseClient,
   userId: string,
   today: string,
 ): Promise<number> {
-  const { open } = await loadMine(supabase, () => "", userId, today, today, true);
-  return open.length;
+  const { data, error } = await supabase.rpc("my_urgent_recurring_count", { p_today: today });
+  // A refused read showed 0 before too (the old count discarded its error).
+  if (error) return 0;
+  return typeof data === "number" ? data : 0;
 }

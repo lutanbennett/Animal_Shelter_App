@@ -3634,9 +3634,7 @@
   {
    "id": "t7",
    "text": "Menu recurring-jobs number: count it without reading up to two years of cover and occurrence rows on every menu page, /home and /my (app/NavPane.tsx, lib/my-tasks/recurring.ts, urgent.ts). Found by #2996; filed with Lutan's yes 2026-12-31",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "Partly done 2026-12-31 (docs/decisions/2026-12-31-pgown-menu-and-admin-home.md): outcome rows only and once per request. The dates over two years and the outcome history are still read; counting without them needs a database function, so a migration."
+   "done": "2027-01-02"
   },
   {
    "id": "t8",

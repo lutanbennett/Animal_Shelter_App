@@ -119,8 +119,6 @@ export async function loadOccurrenceRows(
   from: string,
   to: string,
   jobIds: string[],
-  /** A count needs only which dates have an outcome: read those rows alone, and only the columns that say so. */
-  outcomesOnly = false,
 ): Promise<{
   rows: Map<string, OccurrenceRow>;
   covers: Map<string, string[]>;
@@ -131,12 +129,10 @@ export async function loadOccurrenceRows(
   if (jobIds.length === 0 || to < from) return { rows, covers, error: null };
 
   for (let offset = 0; ; offset += PAGE) {
-    let read = supabase
+    const { data, error } = await supabase
       .from("recurring_job_occurrences")
-      .select(outcomesOnly ? "job_id, occurs_on, outcome" : OCCURRENCE_COLUMNS)
-      .in("job_id", jobIds);
-    if (outcomesOnly) read = read.not("outcome", "is", null);
-    const { data, error } = await read
+      .select(OCCURRENCE_COLUMNS)
+      .in("job_id", jobIds)
       .gte("occurs_on", from)
       .lte("occurs_on", to)
       .order("occurs_on")
@@ -257,15 +253,13 @@ export async function loadOpenOccurrences(
   jobIds: Set<string>,
   today: string,
   to: string,
-  /** Only how many are open: no "waiting for", so the jobs waited on are not read. */
-  countOnly = false,
 ): Promise<{ open: OpenOccurrence[]; error: string | null }> {
   const byId = new Map(allJobs.map((job) => [job.id, job]));
   const wanted = allJobs.filter((job) => jobIds.has(job.id) && job.active);
   if (wanted.length === 0) return { open: [], error: null };
 
   const withDependencies = new Set(wanted.map((job) => job.id));
-  for (const job of countOnly ? [] : wanted) {
+  for (const job of wanted) {
     if (job.depends_on_job_id && byId.has(job.depends_on_job_id)) withDependencies.add(job.depends_on_job_id);
   }
   const ids = [...withDependencies];
@@ -273,7 +267,7 @@ export async function loadOpenOccurrences(
 
   const [dateResult, rowResult] = await Promise.all([
     loadJobDates(supabase, describe, from, to, ids),
-    loadOccurrenceRows(supabase, from, to, ids, countOnly),
+    loadOccurrenceRows(supabase, from, to, ids),
   ]);
   const error = dateResult.error ?? rowResult.error;
   if (error) return { open: [], error };
