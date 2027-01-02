@@ -9,13 +9,15 @@ import type { SectionContext } from "./types";
 import { dbErrorText } from "@/lib/db-error-text";
 
 export async function renderProceduresSection(ctx: SectionContext): Promise<React.ReactNode> {
-  const { id, perms, t, locale, supabase } = ctx;
+  const { id, perms, t, locale, supabase, showArchived, canArchive, archivedCount, archivedToggle } = ctx;
   const { data: procedureRows, error } = await supabase
     .from("procedures")
     .select(
       "id, date, notes, procedure_types(name, labels), clinic_visits(appointment_date, reason)",
     )
     .eq("resident_id", id)
+    // An archived procedure (0688, #pgfx4 t5) leaves the list the way an archived prescription does; Show archived lists it.
+    .is("archived_at", null)
     .order("date", { ascending: false })
     .order("created_at", { ascending: false })
     .returns<
@@ -30,7 +32,17 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
 
   // X-rays and scans hang off the procedure, not the resident — same
   // second attachments query as blood tests.
-  const procedureIds = (procedureRows ?? []).map((row) => row.id);
+  const archivedTotal = await archivedCount("procedures");
+  const { data: archivedRows } = showArchived
+    ? await supabase
+        .from("procedures")
+        .select("id, date, notes, procedure_types(name, labels), clinic_visits(appointment_date, reason)")
+        .eq("resident_id", id)
+        .not("archived_at", "is", null)
+        .order("date", { ascending: false })
+        .returns<NonNullable<typeof procedureRows>>()
+    : { data: [] };
+  const procedureIds = [...(procedureRows ?? []), ...(archivedRows ?? [])].map((row) => row.id);
   const { data: procedureFiles } =
     procedureIds.length > 0
       ? await supabase
@@ -49,7 +61,7 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
   const { usable: storageOk, unknown: storageUnknown } = await photoStorage();
   const waitingCounts = await heldPagesByBill(procedureIds, storageOk && !storageUnknown, async (rid) => (await supabase.rpc("record_files_waiting", { p_owner_type: "procedure", p_owner_id: rid })).data as number | null);
 
-  const procedures: ProcedureRow[] = (procedureRows ?? []).map((row) => ({
+  const toRow = (row: NonNullable<typeof procedureRows>[number]): ProcedureRow => ({
     id: row.id,
     date: row.date,
     notes: row.notes,
@@ -60,7 +72,9 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
     attachments: (procedureFiles ?? [])
       .filter((a) => a.owner_id === row.id)
       .map((a) => ({ id: a.id, drive_file_id: a.drive_file_id, file_name: a.file_name })),
-  }));
+  });
+  const procedures = (procedureRows ?? []).map(toRow);
+  const archived = (archivedRows ?? []).map(toRow);
 
   return (
     <div className="flex flex-col gap-4">
@@ -80,7 +94,16 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
         residentId={id}
         procedures={procedures}
         canManage={can(perms, "medical.procedures")}
+        canEdit={can(perms, "medical.procedures")}
+        canArchive={canArchive("procedure")}
       />
+      {archivedToggle(archivedTotal)}
+      {showArchived && archived.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-muted">{t.recordArchive.archivedHeading(archived.length)}</h2>
+          <ProcedureList residentId={id} procedures={archived} canArchive={canArchive("procedure")} archived />
+        </section>
+      )}
     </div>
   );
 }

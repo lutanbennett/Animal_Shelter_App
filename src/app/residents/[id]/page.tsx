@@ -179,6 +179,7 @@ export default async function ResidentPage(
       .from("procedures")
       .select("id, date, procedure_types(name, labels)", { count: "exact" })
       .eq("resident_id", id)
+      .is("archived_at", null)
       .order("date", { ascending: false })
       .limit(1)
       .returns<ProcedureRow[]>()),

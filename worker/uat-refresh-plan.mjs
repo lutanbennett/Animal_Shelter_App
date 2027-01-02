@@ -152,7 +152,7 @@ export const COPY_TABLES = [
   { table: "memes", key: ["id"], logins: { created_by: "null" }, driveIds: ["drive_file_id"], driveNotNull: ["drive_file_id"] },
   { table: "merch_order_items", key: ["id"] },
   { table: "prescriptions", key: ["id"], logins: { created_by: "null", archived_by: "null" } },
-  { table: "procedures", key: ["id"], logins: { created_by: "null" } },
+  { table: "procedures", key: ["id"], logins: { created_by: "null", archived_by: "null" } },
   { table: "recurring_job_occurrence_assignees", key: ["job_id", "occurs_on", "user_id"], logins: { user_id: "drop-row" } },
   { table: "resident_diet_rounds", key: ["resident_diet_id", "round_id"] },
   { table: "role_cards", key: ["id"] },

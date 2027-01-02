@@ -2,6 +2,7 @@ import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { NoteText } from "@/components/NoteText";
 import { formatDate, formatWeightDelta, formatWeightKg } from "@/lib/format";
 import { can } from "@/lib/permissions/can";
+import { withoutAssistantStamp } from "@/lib/notes/assistant-stamp";
 import { ArchiveRecordControl } from "@/components/ArchiveRecordControl";
 import { WeightChart } from "@/components/WeightChart";
 import { ActionLink } from "@/components/ActionLink";
@@ -119,72 +120,62 @@ export async function renderWeightSection(ctx: SectionContext): Promise<React.Re
       <RecordList
         rows={rows}
         empty={t.residents.sections.empty.weight}
-        render={(row) => (
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-medium">
-                {formatWeightKg(row.weight_kg, locale)}
-              </span>
-              <span className="text-right text-xs text-muted">
-                {formatDate(row.date, locale)}
-                {row.clinic_visits &&
-                  ` · ${t.residents.sections.linkedVisit(
-                    formatDate(row.clinic_visits.appointment_date, locale),
-                  )}`}
-              </span>
-            </div>
-            {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("weight", "notes", row.id)} /></span>}
-            {(can(perms, "medical.weight") || canArchive("weight")) && (
-              <div className="flex items-start justify-end gap-3">
-                {can(perms, "medical.weight") && (
-                  <RowActionLink
-                    href={`/weight/${row.id}/edit`}
-                    label={t.common.edit}
-                    subject={`${formatWeightKg(row.weight_kg, locale)} · ${formatDate(row.date, locale)}`}
-                    icon={ACTION_ICONS.edit}
-                  />
-                )}
-                {canArchive("weight") && (
-                  <ArchiveRecordControl
-                    kind="weight"
-                    residentId={id}
-                    id={row.id}
-                    archived={false}
-                    subject={`${formatWeightKg(row.weight_kg, locale)} · ${formatDate(row.date, locale)}`}
-                  />
+        render={(row) => {
+          const subject = `${formatWeightKg(row.weight_kg, locale)} · ${formatDate(row.date, locale)}`;
+          const typed = withoutAssistantStamp(row.notes);
+          // #pgfx4 t8: the weight, its date and its buttons on one line. t6: the assistant's stamp is not shown.
+          return (
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="font-medium">{formatWeightKg(row.weight_kg, locale)}</span>
+                  <span className="text-xs text-muted">
+                    {" · "}
+                    {formatDate(row.date, locale)}
+                    {row.clinic_visits &&
+                      ` · ${t.residents.sections.linkedVisit(formatDate(row.clinic_visits.appointment_date, locale))}`}
+                  </span>
+                </span>
+                {(can(perms, "medical.weight") || canArchive("weight")) && (
+                  <div className="flex shrink-0 items-start gap-2">
+                    {can(perms, "medical.weight") && (
+                      <RowActionLink href={`/weight/${row.id}/edit`} label={t.common.edit} subject={subject} icon={ACTION_ICONS.edit} />
+                    )}
+                    {canArchive("weight") && (
+                      <ArchiveRecordControl kind="weight" residentId={id} id={row.id} archived={false} subject={subject} />
+                    )}
+                  </div>
                 )}
               </div>
-            )}
-          </div>
-        )}
+              {typed && <span className="text-xs text-muted"><NoteText text={typed} tags={noteTags("weight", "notes", row.id)} /></span>}
+            </div>
+          );
+        }}
       />
       {archivedToggle(weightCount)}
-      {archivedList(archivedWeights ?? [], (row) => (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-medium">{formatWeightKg(row.weight_kg, locale)}</span>
-            <span className="text-right text-xs text-muted">
-              {formatDate(row.date, locale)}
-              {row.clinic_visits &&
-                ` · ${t.residents.sections.linkedVisit(
-                  formatDate(row.clinic_visits.appointment_date, locale),
-                )}`}
-            </span>
-          </div>
-          {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("weight", "notes", row.id)} /></span>}
-          {canArchive("weight") && (
-            <div className="flex justify-end">
-              <ArchiveRecordControl
-                kind="weight"
-                residentId={id}
-                id={row.id}
-                archived
-                subject={`${formatWeightKg(row.weight_kg, locale)} · ${formatDate(row.date, locale)}`}
-              />
+      {archivedList(archivedWeights ?? [], (row) => {
+        const subject = `${formatWeightKg(row.weight_kg, locale)} · ${formatDate(row.date, locale)}`;
+        const typed = withoutAssistantStamp(row.notes);
+        return (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0">
+                <span className="font-medium">{formatWeightKg(row.weight_kg, locale)}</span>
+                <span className="text-xs text-muted">
+                  {" · "}
+                  {formatDate(row.date, locale)}
+                  {row.clinic_visits &&
+                    ` · ${t.residents.sections.linkedVisit(formatDate(row.clinic_visits.appointment_date, locale))}`}
+                </span>
+              </span>
+              {canArchive("weight") && (
+                <ArchiveRecordControl kind="weight" residentId={id} id={row.id} archived subject={subject} />
+              )}
             </div>
-          )}
-        </div>
-      ))}
+            {typed && <span className="text-xs text-muted"><NoteText text={typed} tags={noteTags("weight", "notes", row.id)} /></span>}
+          </div>
+        );
+      })}
     </div>
   );
 }

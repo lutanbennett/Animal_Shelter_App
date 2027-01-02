@@ -84,6 +84,7 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
       .from("procedures")
       .select("id, date, procedure_types(name, labels)")
       .eq("clinic_visit_id", id)
+      .is("archived_at", null)
       .returns<{ id: string; date: string; procedure_types: { name: string; labels: Labels } | null }[]>(),
     supabase
       .from("prescriptions")

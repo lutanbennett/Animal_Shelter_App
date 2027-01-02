@@ -141,10 +141,11 @@ export default async function RehomePage(props: PageProps<"/residents/[id]/rehom
         {t.residents.sections.backTo(displayName)}
       </Link>
       <div>
-        <h1 className="text-2xl md:flex md:items-center md:gap-3 font-semibold text-foreground">
-          <Icon aria-hidden="true" className="mr-3 inline-block h-6 w-6 shrink-0 align-[-0.15em] text-muted md:mr-0 md:align-baseline" />
+        {/* #pgfx4 t12: one line of inline text, so the ID code follows the name and never breaks (Thai on an iPad). */}
+        <h1 className="text-2xl font-semibold text-foreground">
+          <Icon aria-hidden="true" className="mr-3 inline-block h-6 w-6 shrink-0 align-[-0.15em] text-muted" />
           {t.residents.rehome.pageTitle(displayName)}{" "}
-          <span className="text-lg font-normal text-muted">
+          <span className="whitespace-nowrap text-lg font-normal text-muted">
             ({resident.resident_code})
           </span>
         </h1>

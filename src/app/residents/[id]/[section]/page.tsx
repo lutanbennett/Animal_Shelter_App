@@ -104,7 +104,7 @@ export default async function ResidentSectionPage(
   const contactEmbed = (withArchive = false) => contactNameEmbed(perms, withArchive);
   const canArchive = (kind: MedicalArchiveKind) => can(perms, "medical.archive");
   const archivedCount = async (
-    table: "weight" | "prescriptions" | "clinic_visits" | "immunization_records",
+    table: "weight" | "prescriptions" | "clinic_visits" | "immunization_records" | "procedures",
   ) =>
     (
       await supabase
@@ -187,13 +187,14 @@ export default async function ResidentSectionPage(
       </h1>
       {/* The clinic-visit and procedure views are where a doctor reads a chip
           against a scanner, or finds it missing and records it (0116). */}
+      {/* #pgfx4 t1: Procedures no longer shows the chip line (Lutan: a chip is still recorded elsewhere, on the hub). */}
       {/* Clinic visits shows a recorded number only, with no button to record one (#pgfx2, asked by Lutan). */}
-      {(section === "procedures" || (section === "clinic-visits" && resident.microchip_number)) && (
+      {section === "clinic-visits" && resident.microchip_number && (
         <MicrochipLine
           residentId={id}
           number={resident.microchip_number}
           implantedOn={resident.microchip_implanted_on}
-          canEdit={section === "procedures" && can(perms, "resident.microchip")}
+          canEdit={false}
         />
       )}
       {body}

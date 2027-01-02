@@ -241,6 +241,7 @@ const PINNED = {
     guards: ['requirePermission("medical.prescriptions", "edit")'],
     decides: ["medical.weight:read", "stock.medications"],
   },
+  "/procedures/[id]/edit": { guards: ['requirePermission("medical.procedures", "edit")'], decides: [] },
   "/procedures/new": { guards: ['requirePermission("medical.procedures", "edit")'], decides: ["resident.microchip", "resident.record:read"] },
   "/blood-tests/new": { guards: ['requirePermission("medical.blood_tests", "edit")'], decides: ["resident.record:read"] },
   "/immunizations/new": { guards: ['requirePermission("medical.immunizations", "edit")'], decides: [] },
@@ -341,7 +342,7 @@ const PINNED = {
   "/residents/[id]/[section]": {
     guards: ['requireFullResident(sectionRead(section), "read")'],
     inDir: "src/app/residents/[id]/[section]/sections",
-    decides: ["medical.archive", "medical.visits", "medical.prescriptions", "medical.diet", "medical.weight", "medical.procedures", "medical.immunizations", "medical.blood_tests", "photos.approve", "photos.medical_add", "photos.resident_add", "photos.resident_manage", "photos.resident_medical:read", "resident.adoption_news", "resident.microchip", "social.library", "visit.book", "medical.blood_tests:read", "medical.prescriptions:read", "medical.procedures:read", "medical.weight:read"],
+    decides: ["medical.archive", "medical.visits", "medical.prescriptions", "medical.diet", "medical.weight", "medical.procedures", "medical.immunizations", "medical.blood_tests", "photos.approve", "photos.medical_add", "photos.resident_add", "photos.resident_manage", "photos.resident_medical:read", "resident.adoption_news", "social.library", "visit.book", "medical.blood_tests:read", "medical.prescriptions:read", "medical.procedures:read", "medical.weight:read"],
     table: {
       name: "SECTION_READS",
       in: "src/lib/residents/section-reads.ts",

@@ -33,7 +33,7 @@ export type SectionContext = {
   contactEmbed: (withArchive?: boolean) => string;
   canArchive: (kind: MedicalArchiveKind) => boolean;
   archivedCount: (
-    table: "weight" | "prescriptions" | "clinic_visits" | "immunization_records",
+    table: "weight" | "prescriptions" | "clinic_visits" | "immunization_records" | "procedures",
   ) => Promise<number>;
   archivedToggle: (count: number) => React.ReactNode;
   archivedList: <T extends { id: string; archive_reason: string | null }>(

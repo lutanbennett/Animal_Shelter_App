@@ -94,6 +94,7 @@ const ACKNOWLEDGED = {
   "contacts.contacts_archive_fields_consistent": SAFE_ARCHIVE,
   "immunization_records.immunization_records_archive_fields_consistent": SAFE_ARCHIVE,
   "clinic_visits.vet_appointments_archive_fields_consistent": SAFE_ARCHIVE,
+  "procedures.procedures_archive_fields_consistent": SAFE_ARCHIVE,
   "prescriptions.prescriptions_archive_fields_consistent": SAFE_ARCHIVE,
   "weight.weight_archive_fields_consistent": SAFE_ARCHIVE,
   "bills.bills_void_has_reason": "the void branch needs voided_at and void_reason and does not require voided_by; the unvoided branch needs it null, which emptying keeps",

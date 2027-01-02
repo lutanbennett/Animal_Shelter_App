@@ -89,65 +89,44 @@ export async function renderPrescriptionsSection(ctx: SectionContext): Promise<R
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((r) => labelOr(r.labels, "name", locale, r.name))
       .join(", ");
+    const name = row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication;
+    const subject = `${name} · ${formatDate(row.start_date, locale)}`;
+    const showEdit = !archived && can(perms, "medical.prescriptions");
+    const showArchive = canArchive("prescription");
+    // #pgfx4 t3: compact. The medicine with its buttons (edit, end today, archive) on one line; dose and dates under it.
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-0.5">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col">
-            <span className="font-medium">
-              {(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)}
-            </span>
-            <span className="text-xs text-muted">
-              {[dose, often, row.schedule_unit ? times : null].filter(Boolean).join(" · ")}
-            </span>
-          </div>
-          <div className="flex flex-col items-end gap-0.5 text-right">
-            <span className="text-xs text-muted">
-              {formatDate(row.start_date, locale)} –{" "}
-              {row.end_date
-                ? formatDate(row.end_date, locale)
-                : t.residents.sections.ongoing}
-            </span>
-            {row.start_date > today && (
-              <span className="text-xs text-primary">
-                {t.residents.sections.startsOn(formatDate(row.start_date, locale))}
-              </span>
-            )}
-            {row.clinic_visits && (
-              <span className="text-xs text-muted">
-                {t.residents.sections.linkedVisit(
-                  formatDate(row.clinic_visits.appointment_date, locale),
-                )}
-              </span>
-            )}
-          </div>
+          <span className="min-w-0 pt-1 font-medium">{name}</span>
+          {(showEdit || showArchive) && (
+            <div className="flex shrink-0 items-start gap-2">
+              {showEdit && (
+                <RecordRowActions
+                  editHref={`/prescriptions/${row.id}/edit`}
+                  subject={subject}
+                  endToday={isCurrent && row.start_date <= today ? endPrescriptionToday.bind(null, id, row.id) : null}
+                  labels={{ endToday: t.prescriptions.endToday, ending: t.prescriptions.ending }}
+                />
+              )}
+              {showArchive && (
+                <ArchiveRecordControl kind="prescription" residentId={id} id={row.id} archived={archived} subject={subject} />
+              )}
+            </div>
+          )}
         </div>
+        {(dose || often) && (
+          <span className="text-xs text-muted">
+            {[dose, often, row.schedule_unit ? times : null].filter(Boolean).join(" · ")}
+          </span>
+        )}
+        <span className="text-xs text-muted">
+          {formatDate(row.start_date, locale)} – {row.end_date ? formatDate(row.end_date, locale) : t.residents.sections.ongoing}
+          {row.start_date > today && (
+            <span className="text-primary"> · {t.residents.sections.startsOn(formatDate(row.start_date, locale))}</span>
+          )}
+          {row.clinic_visits && ` · ${t.residents.sections.linkedVisit(formatDate(row.clinic_visits.appointment_date, locale))}`}
+        </span>
         {row.notes && <span className="text-xs text-muted"><NoteText text={row.notes} tags={noteTags("prescriptions", "notes", row.id)} /></span>}
-        {!archived && can(perms, "medical.prescriptions") && (
-          <RecordRowActions
-            editHref={`/prescriptions/${row.id}/edit`}
-            subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
-            endToday={
-              isCurrent && row.start_date <= today
-                ? endPrescriptionToday.bind(null, id, row.id)
-                : null
-            }
-            labels={{
-              endToday: t.prescriptions.endToday,
-              ending: t.prescriptions.ending,
-            }}
-          />
-        )}
-        {canArchive("prescription") && (
-          <div className="flex justify-end">
-            <ArchiveRecordControl
-              kind="prescription"
-              residentId={id}
-              id={row.id}
-              archived={archived}
-              subject={`${(row.medication ? labelOr(row.medication.labels, "name", locale, row.medication.name) : t.residents.sections.unknownMedication)} · ${formatDate(row.start_date, locale)}`}
-            />
-          </div>
-        )}
       </div>
     );
   };

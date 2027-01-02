@@ -14,7 +14,8 @@ test("blood test and procedure file controls need the card their actions ask", (
   ]) {
     const src = read(list);
     assert.match(src, /canManage = false,/, `${list}: canManage must default to false`);
-    assert.equal(src.match(/\{canManage &&/g)?.length, 2, `${list}: remove and attach must both sit behind canManage`);
+    // The procedure list splits attach into its button and its open uploader (#pgfx4 t2), so it has three.
+    assert.equal(src.match(/\{canManage &&/g)?.length, list === "./ProcedureList.tsx" ? 3 : 2, `${list}: remove and attach must both sit behind canManage`);
       assert.ok(read(section).includes(`canManage={can(perms, "${activity}")}`), `${section} must pass ${activity}`);
     assert.ok(read(api).includes(`can(perms, "${activity}")`), `${api} must ask ${activity}`);
   }
@@ -31,4 +32,16 @@ test("the edit form links to the return pages only for logins that may use them"
   assert.match(page, /canReturnFromCarer=\{can\(perms, "placement\.rehome"\)\}/);
   assert.match(read("../app/residents/[id]/hospital/return/page.tsx"), /can\(perms, "placement\.hospital"\)/);
   assert.match(read("../app/residents/[id]/rehome/return/page.tsx"), /can\(perms, "placement\.rehome"\)/);
+});
+
+test("a procedure's Edit and Remove follow the cards their actions ask (#pgfx4 t5)", () => {
+  const list = read("./ProcedureList.tsx");
+  assert.match(list, /canEdit = false,/);
+  assert.match(list, /canArchive = false,/);
+  assert.match(list, /\{canEdit && !archived && \(/);
+  assert.match(list, /\{canArchive && \(/);
+  const section = read("../app/residents/[id]/[section]/sections/procedures.tsx");
+  assert.ok(section.includes('canEdit={can(perms, "medical.procedures")}'));
+  assert.ok(section.includes('canArchive={canArchive("procedure")}'));
+  assert.ok(read("../app/procedures/[id]/edit/actions.ts").includes('can(await loadPermissions(), "medical.procedures")'));
 });

@@ -6,7 +6,7 @@
  *
  * Plain data with no imports so client components can use it.
  */
-export const MEDICAL_ARCHIVE_KINDS = ["weight", "prescription", "visit", "immunization"] as const;
+export const MEDICAL_ARCHIVE_KINDS = ["weight", "prescription", "visit", "immunization", "procedure"] as const;
 export type MedicalArchiveKind = (typeof MEDICAL_ARCHIVE_KINDS)[number];
 
 export function isMedicalArchiveKind(value: unknown): value is MedicalArchiveKind {
@@ -18,6 +18,7 @@ export const MEDICAL_ARCHIVE_TABLES = {
   prescription: "prescriptions",
   visit: "clinic_visits",
   immunization: "immunization_records",
+  procedure: "procedures",
 } as const satisfies Record<MedicalArchiveKind, string>;
 
 /** The pages that list each kind, for revalidation. */
@@ -26,6 +27,7 @@ export const MEDICAL_ARCHIVE_SECTIONS = {
   prescription: ["prescriptions"],
   visit: ["clinic-visits", "weight", "prescriptions"],
   immunization: ["immunizations"],
+  procedure: ["procedures"],
 } as const satisfies Record<MedicalArchiveKind, readonly string[]>;
 
 /**

@@ -242,6 +242,7 @@ export const WRAPPED_WRITE_PATHS = [
   "/prescriptions/[id]/edit",
   "/prescriptions/new",
   "/privacy",
+  "/procedures/[id]/edit",
   "/procedures/new",
   "/projects",
   "/projects/[id]",

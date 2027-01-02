@@ -83,13 +83,8 @@ export function ReturnToShelterForm({
       : carerName
         ? t.residents.hub.fosteredWith(carerName)
         : t.residents.hub.fosteredNoCarer;
-  const sinceLine = leftDate
-    ? carerName
-      ? status === "Adopted"
-        ? r.adoptedSince(carerName, leftDate)
-        : r.fosteredSince(carerName, leftDate)
-      : r.awaySince(leftDate)
-    : null;
+  // #pgfx4 t10: the line above already names the carer, so this one says only when.
+  const sinceLine = leftDate ? r.since(leftDate) : null;
 
   return (
     <>

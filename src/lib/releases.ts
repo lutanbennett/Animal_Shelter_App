@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A logged procedure can now be corrected and removed, like a prescription: Edit and Remove are on its row on the Procedures page, and a removed one can be brought back with Show removed. The Procedures, Prescriptions and Weight lists are more compact, a file can be removed on an iPad, and the Foster or adopt and New resident buttons are easier to tap on a tablet.", cards: ["medical_records"] },
   { text: "Each animal now has a Medical timeline, opened from a Timeline tile on its page: appointments, blood tests, procedures, X-rays, vaccinations and treatments on one line, with hospital stays and special diets as bars. Tap a day to see what happened and open it. Years, Months and Weeks change the zoom.", cards: ["view_medical", "view_health_schedule"] },
   "The Timeline page can now switch to a Placement timeline with the drop-down at the top: where the animal came from, intake, each move, hospital stays, fostering, returns, adoption and each approved adoption update. Tap a day and open any of them.",
   "Awaiting a document and What is waiting no longer list clinic visits. A visit's appointment notes are optional, so nothing is outstanding without them; you can still add them on the visit.",

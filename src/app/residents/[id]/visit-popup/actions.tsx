@@ -77,7 +77,7 @@ export async function loadVisitRecords(residentId: string, visitId: string): Pro
       ? supabase.from("prescriptions").select("id, start_date, end_date, dose_quantity, notes, medication:picker_medications(name, dose_unit, labels)").eq("clinic_visit_id", visitId).is("archived_at", null).returns<{ id: string; start_date: string; end_date: string | null; dose_quantity: number | null; notes: string | null; medication: { name: string; dose_unit: string | null; labels: Labels } | null }[]>()
       : empty,
     readProc
-      ? supabase.from("procedures").select("id, date, notes, procedure_types(name, labels)").eq("clinic_visit_id", visitId).returns<{ id: string; date: string; notes: string | null; procedure_types: Named }[]>()
+      ? supabase.from("procedures").select("id, date, notes, procedure_types(name, labels)").eq("clinic_visit_id", visitId).is("archived_at", null).returns<{ id: string; date: string; notes: string | null; procedure_types: Named }[]>()
       : empty,
     readWeight
       ? supabase.from("weight").select("id, date, weight_kg, notes").eq("clinic_visit_id", visitId).is("archived_at", null).returns<{ id: string; date: string; weight_kg: number; notes: string | null }[]>()

@@ -16,6 +16,7 @@ const files: Record<string, string> = {
   "recordArchive.errors.slotTaken.immunization": "ເຂັມນັ້ນຖືກບັນທຶກອີກຄັ້ງສຳລັບມື້ດຽວກັນແລ້ວ. ເອົາອັນນັ້ນອອກກ່ອນ.",
   "recordArchive.errors.slotTaken.prescription": "ຕອນນີ້ກູ້ໃບສັ່ງຢານີ້ຄືນບໍ່ໄດ້.",
   "recordArchive.errors.slotTaken.visit": "ຕອນນີ້ກູ້ການພົບນີ້ຄືນບໍ່ໄດ້.",
+  "recordArchive.errors.slotTaken.procedure": "ຕອນນີ້ກູ້ຫັດຖະການນີ້ຄືນບໍ່ໄດ້.",
   "driveLinks.title": "ລິ້ງ Drive",
   "driveLinks.intro": "ໄຟລ໌ທີ່ແອັບຊີ້ໄປຫາ ແຕ່ການກວດປະຈຳຄືນຫາບໍ່ພົບໃນ Google Drive.",
   "driveLinks.notChecked": "ຍັງບໍ່ໄດ້ກວດ.",
