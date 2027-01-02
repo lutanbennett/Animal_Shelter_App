@@ -114,7 +114,6 @@ export default async function EditClinicVisitPage(props: PageProps<"/clinic-visi
         clinics={clinics}
         doctorNamesByClinic={doctorNamesByClinic}
         canAddDoctor={can(perms, "clinics.doctors")}
-        residentDisplayName={displayName}
         cancelHref={tabHref}
       />
 
