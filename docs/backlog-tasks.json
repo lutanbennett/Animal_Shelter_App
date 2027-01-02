@@ -3476,8 +3476,7 @@
   {
    "id": "t10",
    "text": "Check access once on the 15 pages still on the photo-standard check's not-yet list (website and shop editors, bills, deliveries, donations, foundation papers)",
-   "state": "buildable",
-   "since": "2027-01-02"
+   "done": "2027-01-02"
   }
  ],
  "lbspd": [

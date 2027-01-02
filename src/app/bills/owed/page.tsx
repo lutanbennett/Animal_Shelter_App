@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { requirePermission } from "@/lib/permissions/require";
 import { getT } from "@/lib/i18n/get-t";
 import { payerKey, toPayees } from "@/lib/bills/payer";
@@ -29,6 +30,7 @@ export default async function OwedPage() {
       .order("uploaded_at", { ascending: true })
       .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>();
     slipError = await dbErrorTextOrNull("bills.owed", error);
+    await noteShownFiles(supabase, (data ?? []).map((a) => a.drive_file_id), { neverPublic: true });
     for (const a of data ?? []) {
       (slips[a.owner_id] ??= []).push({ id: a.id, url: driveImageUrl(a.drive_file_id), name: a.file_name ?? "", isPdf: /\.pdf$/i.test(a.file_name ?? "") });
     }

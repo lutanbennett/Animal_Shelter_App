@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -36,6 +37,7 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
     .order("uploaded_at")
     .returns<OriginMediaItem[]>();
 
+  await noteShownFiles(supabase, (media ?? []).map((m) => m.drive_file_id));
   const canEdit = can(perms, "reference.origins");
   // The projects that name this origin (0691, #prlnk t2), listed only for a login that may open a project (projects.folders read).
   const canOpenProjects = can(perms, "projects.folders", "read");

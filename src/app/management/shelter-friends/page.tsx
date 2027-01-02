@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import Link from "@/components/Link";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/get-t";
@@ -26,6 +27,7 @@ export default async function ShelterFriendsPage() {
     .order("sort_order")
     .returns<FriendOrderRow[]>();
 
+  await noteShownFiles(supabase, (data ?? []).map((f) => f.logo_drive_file_id));
   // The order /friends uses: sort_order, then name.
   const friends = [...(data ?? [])].sort(
     (a, b) =>

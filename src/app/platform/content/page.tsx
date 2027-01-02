@@ -1,3 +1,4 @@
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { stepUpHref, hasTwoStep } from "@/lib/auth/two-step";
@@ -39,6 +40,7 @@ export default async function ProductContentPage() {
     supabase.rpc("product_admin_platform_translation_status"),
     hasTwoStep(),
   ]);
+  await noteShownFiles(supabase, (raw ?? []).map((r) => r.drive_file_id));
   const statusOf = new Map(((statuses ?? []) as { row_id: string; status: string }[]).map((s) => [s.row_id, s.status]));
   // th is the APPROVED Thai (the view carries approved rows only), not a column the console writes.
   const data = (raw ?? []).map((r) => ({ page: r.page, key: r.key, en: r.en, th: approvedThai(r.translations), tr: approvedAll(r.translations), thStatus: statusOf.get(r.id) ?? null, drive_file_id: r.drive_file_id }));
