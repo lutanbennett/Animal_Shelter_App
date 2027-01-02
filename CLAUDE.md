@@ -252,6 +252,17 @@ consider in scope while you are already in the file.
   and nothing is logged - the vision just becomes expensive to reach. Ask of any form you build
   whether something other than a person could fill it.
 
+## Times are quoted in Thai time, never UTC
+
+**Lutan, 2027-01-03:** *"I am working from Thailand so times quoted need to be Thai time not UTC."*
+
+- **Any time you say to him or write for him is Thai time (ICT, UTC+7)**, marked as such (`00:28 Thai time`).
+  That covers chat, status updates, PR bodies, reports, backlog notes and decision files.
+- **Tools report UTC** (`date -u`, `gh`, CI, Cloudflare, Supabase, `time-pages.mjs`): add 7 hours before you quote
+  one, and mind the date, which rolls over at 17:00 UTC.
+- **Machine-read fields keep the format they already have** (the `stream-usage:` comment's `started=` and `merged=`, JSON
+  timestamps, migration names), so scripts reading them are not broken. This rule is about what a person reads.
+
 ## Where am I?
 
 First thing in any session: `git rev-parse --show-toplevel` and
