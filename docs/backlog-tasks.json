@@ -2671,8 +2671,7 @@
   {
    "id": "t25",
    "text": "Check /clinics and /clinics/[id]",
-   "state": "buildable",
-   "since": "2026-12-28",
+   "done": "2027-01-02",
    "detail": "Area: Medical and feeding. Done when both pages have screenshots at all four sizes (phone, iPad upright, iPad on its side, PC), timings and a list of suggested changes, and Lutan has been shown both in the stream and asked about the UI, with what he agreed added to #pgfix. Never tick this without his view of the UI. What to check is in the item."
   },
   {

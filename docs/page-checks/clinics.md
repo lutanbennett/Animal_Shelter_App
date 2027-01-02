@@ -61,7 +61,12 @@ Dev holds few visits, so this is a floor.
 5. Broken resident photo in the scheduled row: keep the alt text inside the box / show the placeholder.
 
 ## What Lutan said about the UI (2027-01-02)
-Shown to him on: pending. Asked first what he would change: pending.
+Shown to him on: phone / iPad / PC (list and detail, English). Asked first what he would change: "Nothing, show yours".
 | Point | Raised by | His answer | Added to #pgfix as |
 |---|---|---|---|
-| pending: waiting for Lutan | | | |
+| Count visits in the database on /clinics | Claude (speed) | yes | #pgfx5 t4 (needs a migration) |
+| "All time" clipped in the period picker on phones | Claude | yes | #pgfx5 t5 |
+| Keep tile titles on phones | Claude | yes | #pgfx5 t6 |
+| Touch sizes under 44 px on iPads and phones | Claude | yes | #pgfx5 t7 |
+| Broken photo spills its alt text | Claude | yes | #pgfx5 t8 |
+| Anything else | Lutan | no change | - |
