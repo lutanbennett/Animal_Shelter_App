@@ -71,6 +71,7 @@ import { ALLOW_FLAG, fallthroughRefusal, localOnly, planLines, sourcesFor } from
 import { CLOUDFLARE_ACCOUNT_VAR, DELIBERATE_DEV_FALLTHROUGH, WORKER_BUILD_VARS, WORKER_NOT_PUSHED, WORKER_OPTIONAL_SECRETS, WORKER_REQUIRED_SECRETS } from "./lib/runtime-config.mjs";
 import { appliedMigrations } from "./lib/deploy-schema.mjs";
 import { releaseProblems, schemaVerdict } from "./lib/release-guards.mjs";
+import { readPendingNotes } from "./lib/release-notes-dir.mjs";
 import { strayEnvFiles } from "./lib/env-leak.mjs";
 import { readWranglerConfig, routeHosts } from "./lib/wrangler.mjs";
 import { domainsToReassert, readFlaggedHosts } from "./lib/attached-hosts.mjs";
@@ -416,7 +417,9 @@ if (GUARDED) {
 // The release this deploy ships.
 {
   const pkgVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
-  const problems = releaseProblems({ pkgVersion, latestRelease, unreleased });
+  // The per-stream files in src/lib/release-notes/ are unreleased notes too (stream-flow, 2027-01-02).
+  const pendingNotes = readPendingNotes().flatMap((p) => p.notes);
+  const problems = releaseProblems({ pkgVersion, latestRelease, unreleased: [...unreleased, ...pendingNotes] });
   if (problems.length && GUARDED) {
     console.error(`deploy: ${envName} ships only a written-down release:\n  - ` + problems.join("\n  - "));
     bail(2);
