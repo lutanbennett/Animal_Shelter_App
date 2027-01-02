@@ -148,7 +148,6 @@ const medical2: Record<string, string> = {
   "hubs.setup.title": "ຕັ້ງຄ່າ",
   "hubs.setup.subtitle": "ນຳເຂົ້າຄອກ, ສັດ, ລາຍຊື່ຕິດຕໍ່ ແລະ ການຮັບລ້ຽງຈາກຕາຕະລາງ.",
   "hubs.notes./management/explorer": "ສ້າງແຜນພາບຄ່າໃຊ້ຈ່າຍ, ສັດ ແລະ ການໄປຄລີນິກຂອງສູນຕາມແບບທີ່ທ່ານຕ້ອງການ.",
-  "hubs.notes./appointments": "ການນັດໝາຍສັດຕະວະແພດທີ່ຈະມາເຖິງຂອງສັດ.",
   "hubs.notes./medical/triage": "ລາຍງານສັດທີ່ເບິ່ງຄືບໍ່ສະບາຍ ເພື່ອໃຫ້ມີຄົນເບິ່ງໄວ.",
   "hubs.notes./medical/weight": "ບັນທຶກນ້ຳໜັກຂອງສັດ.",
   "hubs.notes./medical/photos": "ເພີ່ມຮູບໃສ່ບັນທຶກການແພດຂອງສັດ.",

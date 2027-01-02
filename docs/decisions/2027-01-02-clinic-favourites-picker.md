@@ -21,10 +21,14 @@
 4. **The star on Clinics asks what the action asks**: `suppliers.directory` at edit (`setSupplierFavourite`), not
    `clinics.list`, which opens the page. Proven: a login holding exactly `contacts` (clinics.list edit) sees no
    star; `contacts` + `suppliers` sees all nine.
-5. **/appointments keeps its route and redirect, and loses its card.** Vet visits moves to the front of the medical
-   order (`at: 0`). The sidebar line for a login with no tasks now says Vet visits; the assistant's words for
+5. **/appointments keeps its route and redirect, and leaves the route registry.** Dropping only its `hub` failed
+   `subject-menu.test.mjs` ("every registered page is placed"), and the other redirect-only pages
+   (`/admin/role-draft`, `/management/medication-list`) are not registered either, so it follows them: the page
+   still guards itself with `requirePermission("medical.visits", "read")` and redirects (proven for Admin and for a
+   login holding only `view_medical`). The sidebar flag `canAppointments` now asks `opens("/upcoming-visits")`.
+   Vet visits moves to the front of the medical order (`at: 0`). The sidebar line for a login with no tasks now says Vet visits; the assistant's words for
    "appointments" (English and Thai) moved to `/upcoming-visits`; `hubs.notes["/appointments"]` was read only by
-   the hub and is gone from both dictionaries. The manual chapter is renamed Vet visits.
+   the hub and is gone from the English, Thai and Lao dictionaries. The manual chapter is renamed Vet visits.
 
 ## Other clinic fields looked at (`is_vet` queries), not converted
 

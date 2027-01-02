@@ -141,17 +141,8 @@ export const ROUTES: readonly RouteEntry[] = [
     jobForAnyone: true,
   },
   {
-    path: "/appointments",
-    activity: "medical.visits",
-    level: "read",
-    icon: NAV_ICONS.appointments,
-    label: (t) => t.nav.appointments,
-    device: "any",
-    menu: false,
-    // No card of its own (#vvdup): it opens the same visits as Vet visits below, which carries the Medical card. The route
-    // stays so bookmarks and old links still open (src/app/appointments/page.tsx redirects).
-  },
-  {
+    // /appointments is not registered (#vvdup): it was a second card for this page. Its route stays, guarded by its own
+    // requirePermission, and redirects here, so bookmarks and old links still open (src/app/appointments/page.tsx).
     // The shelter-wide view of every booked visit, for whoever books them (the Director). Who
     // sees which visits is the database's answer, not this entry's.
     path: "/upcoming-visits",
