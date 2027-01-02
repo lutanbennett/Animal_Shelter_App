@@ -13,7 +13,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2027-01-02 |
 | Carries a migration? | no |
-| Tested at SHA | 3b0bc7a6b |
+| Tested at SHA | e4ee92c35 |
 
 ## 1. Scope and risk
 
@@ -38,6 +38,11 @@ gates: typecheck=0 lint=0 test=1 build=0
 # test gate re-run alone after the fix (npm test, exit 0):
 ℹ pass 2554
 ℹ fail 0
+
+# after the merge of origin/main (hand-resolved conflicts in backlog files and releases.ts), full run:
+gates: FAILED — lint
+gates: typecheck=0 lint=1 test=0 build=0
+# lint fixed (pin /appointments, home-screen check) and re-run alone: npm run lint exited 0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
