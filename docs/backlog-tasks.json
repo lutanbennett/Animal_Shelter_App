@@ -4233,10 +4233,19 @@
  "btcrd": [
   {
    "id": "t1",
-   "text": "Colour the Blood tests card and say why in words: red with how many results are out of range, amber for never tested or CBC overdue with the date it was due",
+   "text": "On the Blood tests card, add a small red mark saying \"Blood test out of range\" when the last test has results out of range, and turn the card amber when the animal was never tested or its CBC is overdue, with the date it was due",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "ResidentHub.tsx (StatCard tone danger / warning) and residents/[id]/page.tsx. RED: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. If the last test has no values typed in, do not call it normal: judge it on the dates only. AMBER: no blood test ever, no CBC ever, or last CBC date + residents.blood_test_interval_months before shelter_today(). Find the CBC type the way the CBC form does, not by its displayed name. BOTH: red, and the words give both reasons. No colour for a deceased or adopted animal. The colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
+   "detail": "ResidentHub.tsx (StatCard tone warning for the amber; a small red label inside the card for the mark, NEVER tone danger on the whole card) and residents/[id]/page.tsx. RED MARK: any value outside its printed range on the latest test date, all tests of that day together (a CBC and a chemistry are often the same day); use rangeFlag() in src/lib/medical/cbc.ts, as the Blood tests list does. If the last test has no values typed in, do not call it normal: judge it on the dates only. AMBER: no blood test ever, no CBC ever, or last CBC date + residents.blood_test_interval_months before shelter_today(). Find the CBC type the way the CBC form does, not by its displayed name. The two are independent: an animal with both gets an amber card with the red mark on it. Neither for a deceased or adopted animal. The colour never carries the meaning alone. Read only for a login that sees the card, in the page's existing group of queries, and no slower. NOTE: blood_test_next_due (0593), behind the Health schedule page and the residents list filter, counts a blood test of ANY type, so one or two animals would read differently there; say so in the decision file. English, Thai and the other dictionaries, and the manual."
+  }
+ ],
+ "vvdup": [
+  {
+   "id": "t1",
+   "text": "Take the Appointments card off the Medical menu and keep Vet visits; old links to Appointments still open the same page",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "src/lib/permissions/routes.ts: drop the `hub` from the /appointments entry (keep the route and its redirect in src/app/appointments/page.tsx, so bookmarks work) and close the gap in the medical order. Remove hubs.notes[\"/appointments\"] from every dictionary if nothing else reads it. NavLinks.tsx: the sidebar line for a login with no tasks goes to /upcoming-visits but is labelled Appointments (t.nav.appointments); call it Vet visits too. The assistant's words for /appointments (navigate-catalogue.ts) should lead to /upcoming-visits, so \"appointments\" still finds it in English and Thai. Check the manual and any test that counts the hub's cards. Only other redirect-only pages in the app: /admin/role-draft, /management/medication-list, /suppliers; check none of them is drawn as a second card either."
   }
  ]
 }
