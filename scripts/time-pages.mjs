@@ -23,12 +23,19 @@
 //   usable       loaded and the network went quiet (browser cache off, so a first visit, the slow case)
 //   settled NO = the network never went quiet within 15 s of loading (usually pictures still arriving); "usable" is then a floor.
 // and: pictures on the page and how many had not finished, the three slowest things each page fetched (in the saved file),
-// first paint  something is on screen     jump  layout shift after that (0 is none; over 0.1 is noticeable)
+// first paint  something is on screen (FCP)     main content  the largest thing drawn (LCP, PerformanceObserver, buffered)
+// tap          response to a press (INP: the slowest interaction, from the event-timing observer)
+// jump         layout shift (CLS; 0 is none)
+// Targets (good / poor): first byte 800 / 1800 ms, first paint 1800 / 3000, main content 2500 / 4000, tap 200 / 500, jump 0.1 / 0.25.
+// A figure over good is marked *, over poor **; pages are ranked by how many figures are poor, then over good, then usable.
 // HTML KB (the page itself, unpacked), all KB (everything sent over the wire), DOM nodes and table rows drawn.
 // Database rows read by the server are NOT measured: nothing reports them to a browser, and adding that would change the app.
 //
 // READ ONLY: it only asks for addresses (GET). Any other request the page itself tries to send to the site is BLOCKED and
-// counted, so a page that saves on load cannot save. It presses nothing and fills in nothing on the page.
+// counted, so a page that saves on load cannot save. It fills in nothing. To measure a tap it presses ONE control per page
+// that saves nothing (a menu, a tab, a disclosure, a filter opener: SAFE below); anything that still tried to send would be
+// refused by the same block. A page with nothing safe to press reads 'not measured', never a pass.
+// Each login first proves the block: a POST to the site from the page must fail, or the run stops.
 // With --cookies it creates nothing anywhere. Without it, dev-signin makes throwaway roles and logins on the DEV project
 // (removed again at the end unless --keep-logins); dev-signin itself refuses any other project.
 //
@@ -48,6 +55,9 @@ const opt = (f, d = null) => { const i = argv.indexOf(f); return i >= 0 && argv[
 const root = process.cwd();
 const node = (script, args) => execFileSync(process.execPath, ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", join(root, script), ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
+const TARGETS = { "first byte ms": [800, 1800], "first paint ms": [1800, 3000], "main content ms": [2500, 4000], "tap ms": [200, 500], jump: [0.1, 0.25] };
+const grade = (k, v) => { const t = TARGETS[k]; return !t || !Number.isFinite(v) ? 0 : v > t[1] ? 2 : v > t[0] ? 1 : 0; };
+const mark = (k, v) => (typeof v === "number" ? (Number.isFinite(v) ? v + ["", " *", " **"][grade(k, v)] : "not measured") : v);
 const kb = (n) => (Number.isFinite(n) ? Math.round(n / 1024) : NaN);
 
 function load() {
@@ -76,23 +86,26 @@ function report({ meta, samples, problems, blockedKinds = {} }) {
     const worst = list.reduce((a, b) => (b.usable > a.usable ? b : a));
     return {
       page: key, "usable ms": median(list.map((s) => s.usable)), "server done ms": median(list.map((s) => s.serverDone)),
-      "first byte ms": median(list.map((s) => s.ttfb)), "worst ms": worst.usable, "first paint ms": median(list.map((s) => s.paint ?? NaN)), jump: median(list.map((s) => s.shift ?? NaN)), "HTML KB": kb(median(list.map((s) => s.htmlBytes))),
+      "first byte ms": median(list.map((s) => s.ttfb)), "worst ms": worst.usable, "first paint ms": median(list.map((s) => s.paint ?? NaN)), "main content ms": median(list.map((s) => s.lcp ?? NaN)), "tap ms": median(list.map((s) => s.inp ?? NaN).filter(Number.isFinite)), "tap pressed": list.find((s) => s.pressed)?.pressed ?? (list[0].filter ? "-" : "nothing safe"), jump: median(list.map((s) => s.shift ?? NaN)), "HTML KB": kb(median(list.map((s) => s.htmlBytes))),
       "all KB": kb(median(list.map((s) => s.wireBytes))), "DOM nodes": median(list.map((s) => s.domNodes)), rows: median(list.map((s) => s.tableRows)),
       "pictures (unfinished)": `${median(list.map((s) => s.images ?? 0))} (${median(list.map((s) => s.imagesUnfinished ?? 0))})`, settled: list.every((s) => s.settled) ? "yes" : "NO",
       samples: list.length, cards: new Set(list.map((s) => s.card)).size, "worst card": worst.card, kind: list[0].filter ? "filter" : "page",
     };
-  }).sort((a, b) => b["usable ms"] - a["usable ms"]);
+  }).map((r) => { const g = Object.keys(TARGETS).map((k) => grade(k, r[k])); return { ...r, poor: g.filter((x) => x === 2).length, over: g.filter((x) => x === 1).length }; })
+    .sort((a, b) => b.poor - a.poor || b.over - a.over || b["usable ms"] - a["usable ms"]);
+  const show = (r) => { const { kind, poor, over, ...o } = r; for (const k of Object.keys(TARGETS)) o[k] = mark(k, o[k]); return o; };
   const top = Number(opt("--top", "0")) || rows.length;
   console.log(`\n=== ${meta.base}  (${meta.started})  ${local ? "next dev or a local server; first visit of each page dropped" : "deployed site"}`);
   console.log(`machine load: cpu ${meta.cpuMin}-${meta.cpuMax}% over ${meta.loadSamples} samples; build seen on this PC during run: ${meta.anyBuild ? (meta.keepBusy ? (local ? "YES, and --allow-busy kept those samples: NOT a clean reading" : "YES; the server is another machine, so first byte and server done stand, but usable includes this PC's browser and is inflated") : "YES (those samples are left out)") : "no"}`);
   console.log(`\n--- Pages, worst first (median of its samples) ---`);
-  console.table(rows.filter((r) => r.kind === "page").slice(0, top).map(({ kind, ...r }) => r));
+  console.log("(* over the good target, ** over the poor one; 'not measured' is not a pass)");
+  console.table(rows.filter((r) => r.kind === "page").slice(0, top).map(show));
   console.log(`--- Filters and searches, worst first (page ?filter) ---`);
-  console.table(rows.filter((r) => r.kind === "filter").slice(0, top).map(({ kind, ...r }) => r));
+  console.table(rows.filter((r) => r.kind === "filter").slice(0, top).map(show));
   const bad = samples.filter((s) => s.outcome !== "ok");
   const tally = new Map();
   for (const s of bad) { const k = `${s.outcome}  ${s.key}`; (tally.get(k) ?? tally.set(k, new Set()).get(k)).add(s.card); }
-  console.log(`--- Not timed as a page: ${tally.size} (timeouts and the offline page are FINDINGS; a redirect is the app sending the login elsewhere) ---`);
+  console.log(`--- Could not be opened, and why: ${tally.size} (timeouts and the offline page are FINDINGS; a redirect is the app sending the login elsewhere) ---`);
   for (const [k, cards] of [...tally].sort()) console.log(`  ${k}   [${cards.size} card(s): ${[...cards].slice(0, 4).join(", ")}${cards.size > 4 ? ", ..." : ""}]`);
   if (problems.length) { console.log(`--- Could not be run: ${problems.length} ---`); for (const p of problems) console.log("  " + p); }
   const blocked = samples.reduce((n, s) => n + (s.blocked ?? 0), 0);
@@ -172,6 +185,7 @@ async function visit(page, cdp, net, card, key, url, filter) {
         domNodes: document.getElementsByTagName("*").length, tableRows: document.querySelectorAll("tr").length,
         images: document.images.length, imagesUnfinished: [...document.images].filter((i) => !i.complete).length,
         slowest: performance.getEntriesByType("resource").sort((a, b) => b.duration - a.duration).slice(0, 3).map((e) => Math.round(e.duration) + " ms " + new URL(e.name).pathname.replace(/[0-9A-Za-z_-]{20,}/g, "<id>")),
+        lcp: Math.round(window.__lcp ?? NaN),
         offline: /offline for a moment/i.test(document.body?.innerText ?? ""), path: location.pathname,
         links: [...document.querySelectorAll("a[href]")].map((a) => { try { const u = new URL(a.href); return u.origin === location.origin ? u.pathname : null; } catch { return null; } }).filter(Boolean),
       };
@@ -180,6 +194,7 @@ async function visit(page, cdp, net, card, key, url, filter) {
     delete m.links;
     Object.assign(s, m, { status: res?.status() ?? 0 });
     const want = new URL(url).pathname;
+    if (!filter && !m.offline && s.status < 400 && m.path === new URL(url).pathname) Object.assign(s, await tap(page));
     s.outcome = m.offline ? "OFFLINE PAGE (the Worker gave up waiting)" : s.status >= 400 ? `HTTP ${s.status}` : m.path !== want ? `redirected to ${m.path}` : "ok";
   } catch (e) {
     s.usable = Date.now() - t0;
@@ -189,6 +204,34 @@ async function visit(page, cdp, net, card, key, url, filter) {
   samples.push(s);
   console.log(`  ${String(s.usable).padStart(6)} ms  ${s.outcome === "ok" ? `byte ${s.ttfb} done ${s.serverDone} html ${kb(s.htmlBytes)}KB all ${kb(s.wireBytes)}KB` : s.outcome}  ${s.url}`);
   return s;
+}
+
+// Controls that open or switch something and save nothing. A submit button, or anything worded like an action, is never pressed.
+const SAFE = 'summary, [role="tab"], button[aria-expanded], button[aria-haspopup], [role="button"][aria-expanded]';
+const UNSAFE = /save|delete|remove|submit|send|archive|sign ?out|log ?out|approve|reject|confirm|upload|add|create|print|download|export/i;
+/** Press one safe control and read the slowest interaction the page recorded (INP). */
+async function tap(page) {
+  const handle = await page.evaluateHandle(([safe, unsafe]) => {
+    const re = new RegExp(unsafe, "i");
+    // A control in the page body first; the header's menu (the same on every page) only when the body has none.
+    const all = [...document.querySelectorAll(safe)];
+    return [...all.filter((e) => e.closest("main")), ...all.filter((e) => !e.closest("main"))].find((e) => {
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height || e.closest("[disabled]") || (e.tagName === "BUTTON" && e.form && (e.getAttribute("type") ?? "submit") === "submit")) return false;
+      return !re.test((e.textContent ?? "") + " " + (e.getAttribute("aria-label") ?? ""));
+    }) ?? null;
+  }, [SAFE, UNSAFE.source]);
+  const el = handle.asElement();
+  if (!el) return { inp: NaN, pressed: null };
+  // Labelled by what it is, never by a record's or a person's name (the repository is public).
+  const pressed = await el.evaluate((e) => (e.getAttribute("role") || e.tagName.toLowerCase()) + (e.closest("main") ? " in the page" : " in the header"));
+  try {
+    await el.click({ timeout: 3000 });
+    await page.waitForTimeout(600); // event timing reports after the next paint
+    const inp = await page.evaluate(() => window.__inp ?? NaN);
+    await page.keyboard.press("Escape").catch(() => {});
+    return { inp: Math.round(inp), pressed };
+  } catch { return { inp: NaN, pressed: pressed + " (press failed)" }; }
 }
 
 /** Address-bar filters on the page now showing: GET forms' search boxes and drop-downs, and links to this page with a query. */
@@ -251,12 +294,19 @@ for (const { card, pages: allPages } of plan) {
   });
   await context.addInitScript(() => {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift = (window.__shift ?? 0) + e.value; }).observe({ type: "layout-shift", buffered: true });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId) window.__inp = Math.max(window.__inp ?? 0, e.duration); }).observe({ type: "event", durationThreshold: 16, buffered: true });
   });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   cdp.on("Network.loadingFinished", (e) => { net.wire += e.encodedDataLength; });
+  // Prove the block before timing anything: a POST from the page to the site must be refused.
+  await page.goto(base + "/robots.txt", { timeout }).catch(() => {});
+  const post = await page.evaluate(async (u) => { try { await fetch(u, { method: "POST", body: "x" }); return "SENT"; } catch { return "refused"; } }, base + "/");
+  console.log("  block check: a POST to " + base + "/ from the page was " + post);
+  if (post !== "refused") { console.error("The block on anything but GET did not hold; stopping."); await browser.close(); await exitWith(3); }
   for (let round = 0; round < rounds; round++) {
     // Plain pages first, so their links are in the pool before an [id] page asks for one.
     for (const pattern of [...pages].sort((a, b) => a.includes("[") - b.includes("[") || a.localeCompare(b))) {
