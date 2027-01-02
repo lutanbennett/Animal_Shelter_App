@@ -316,8 +316,8 @@ const PINNED = {
   // a guard, so it is not listed), and every control on it that writes asks can().
   "/residents/[id]": { guards: [FULL], decides: ["placement.death", "placement.death_withdraw", "translations.manage", "resident.microchip", "resident.adoption_news", "appeal.run", "medical.diet", "medical.immunizations", "medical.visits", "medical.prescriptions", "medical.weight", "medical.procedures", "resident.record", "resident.record:read"] },
   "/residents/[id]/edit": { guards: [FULL], decides: ["photos.approve", "placement.hospital", "placement.move", "placement.rehome", "resident.record", "text.approve"] },
-  // The Medical timeline (#rtmln t3): each kind is read under its own list's activity in src/lib/timeline/medical.ts (MEDICAL_KIND_READS), not in the page.
-  "/residents/[id]/timeline": { guards: [FULL, "if (!canOpenMedicalTimeline(perms)) refuseFor(perms)"], decides: [] },
+  // The Medical timeline (#rtmln t3): each kind is read under its own list's activity in src/lib/timeline/medical.ts (MEDICAL_KIND_READS), not in the page. The Placement timeline (t4) likewise, PLACEMENT_KIND_READS in src/lib/timeline/placement.ts.
+  "/residents/[id]/timeline": { guards: [FULL, "if (!canMedical && !canPlacement) refuseFor(perms)"], decides: [] },
   "/residents/[id]/move": { guards: [FULL], decides: ["placement.move"] },
   "/residents/[id]/hospital": { guards: [FULL], decides: ["placement.hospital"] },
   "/residents/[id]/hospital/return": { guards: [FULL], decides: ["placement.hospital"] },

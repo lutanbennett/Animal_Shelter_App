@@ -6,6 +6,8 @@ import { requireFullResident } from "@/lib/residents/who-and-where";
 import { refuseFor } from "@/lib/auth/require-role";
 import { canOpenMedicalTimeline, loadMedicalTimeline } from "@/lib/timeline/medical";
 import { Timeline } from "@/components/timeline/Timeline";
+import { TimelineSwitch } from "@/components/timeline/TimelineSwitch";
+import { canOpenPlacementTimeline, loadPlacementTimeline } from "@/lib/timeline/placement";
 import { todayIso } from "@/lib/format";
 
 /**
@@ -16,9 +18,14 @@ import { todayIso } from "@/lib/format";
  */
 export default async function ResidentTimelinePage(props: PageProps<"/residents/[id]/timeline">) {
   const { id } = await props.params;
-  const { zoom } = await props.searchParams;
+  const { zoom, view: asked } = await props.searchParams;
   const { perms } = await requireFullResident();
-  if (!canOpenMedicalTimeline(perms)) refuseFor(perms);
+  const canMedical = canOpenMedicalTimeline(perms);
+  const canPlacement = canOpenPlacementTimeline(perms);
+  if (!canMedical && !canPlacement) refuseFor(perms);
+  // The timeline the address asked for, if this login may open it; otherwise the first it may.
+  const view: "medical" | "placement" =
+    asked === "placement" && canPlacement ? "placement" : asked === "medical" && canMedical ? "medical" : canMedical ? "medical" : "placement";
   const { t, locale } = await getT();
   const supabase = await createClient();
 
@@ -33,21 +40,43 @@ export default async function ResidentTimelinePage(props: PageProps<"/residents/
   const displayName = resident.name;
 
   const words = t.residents.timeline;
-  const { items } = await loadMedicalTimeline(supabase, id, perms, locale, { unknown: "—" });
+  const options = [
+    ...(canMedical ? [{ value: "medical", label: words.title }] : []),
+    ...(canPlacement ? [{ value: "placement", label: words.placementTitle }] : []),
+  ];
+  const zoomStart = zoom === "years" || zoom === "weeks" ? zoom : "months";
+  const today = todayIso(new Date());
+  const timeline =
+    view === "medical" ? (
+      <Timeline
+        key="medical"
+        items={(await loadMedicalTimeline(supabase, id, perms, locale, { unknown: "—" })).items}
+        kindLabels={words.kinds}
+        redKind="hospital"
+        initialZoom={zoomStart}
+        today={today}
+      />
+    ) : (
+      <Timeline
+        key="placement"
+        items={(await loadPlacementTimeline(supabase, id, perms)).items}
+        kindLabels={words.placementKinds}
+        redKind="hospital"
+        initialZoom={zoomStart}
+        today={today}
+      />
+    );
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <Link href={`/residents/${id}`} className="text-sm text-muted hover:text-foreground">
         {t.residents.sections.backTo(displayName)}
       </Link>
-      <h1 className="text-2xl font-semibold text-foreground">{words.title}</h1>
-      <Timeline
-        items={items}
-        kindLabels={words.kinds}
-        redKind="hospital"
-        initialZoom={zoom === "years" || zoom === "weeks" ? zoom : "months"}
-        today={todayIso(new Date())}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-foreground">{view === "medical" ? words.title : words.placementTitle}</h1>
+        <TimelineSwitch value={view} options={options} label={words.show} />
+      </div>
+      {timeline}
     </main>
   );
 }
