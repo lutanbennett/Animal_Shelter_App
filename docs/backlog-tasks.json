@@ -1945,6 +1945,13 @@
    "done": "2026-12-23"
   },
   {
+   "id": "t5",
+   "text": "Give the Pi's build more memory inside scripts/pi/deploy-pi.sh, so nobody has to remember it at each release",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Approved by Lutan 2027-01-02. On 0.65.0 UAT's first Pi build died with 'JavaScript heap out of memory' during 'Running TypeScript', just after its 1,152 MB build cache was cleared. This is Node's own default limit (about 2 GB on the Pi), not the swap of t1 and t2, which was fine. Run with NODE_OPTIONS=--max-old-space-size=3072 in front of deploy-pi.sh, all three sites built. Set it on the script's `npm run build` line, keeping any NODE_OPTIONS already given. Done when a build with an empty .next/cache passes on the Pi with no prefix typed; then take section 1a out of docs/release-handover.md. Record: docs/releases/2027-01-01-0-65-0.md."
+  },
+  {
    "id": "t4",
    "text": "Once the Mac mini is bought, build production's deploy on it instead of on the Pi. The Pi carries on serving the live system",
    "state": "purchasing",
