@@ -6,6 +6,7 @@ import Link from "@/components/Link";
 import { can } from "@/lib/permissions/can";
 import { photoApprovalState } from "@/lib/photos/approval-state";
 import { loadPhotoShares } from "@/lib/social-shares";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import type { SectionContext } from "./types";
 
 export async function renderPhotosSection(ctx: SectionContext): Promise<React.ReactNode> {
@@ -26,6 +27,8 @@ export async function renderPhotosSection(ctx: SectionContext): Promise<React.Re
   // Photos filed by a login that may not publish wait for one that does (0217); the approver can go straight to the queue.
   const waiting = (photos ?? []).filter((p) => photoApprovalState(p) === "waiting").length;
   // Where each photo has been posted on social media (0223). One query for the grid, owner_type pinned inside.
+  // Check once for the whole grid (#phstd t9): the rows were read by this login, so its pictures need no question each.
+  await noteShownFiles(supabase, (photos ?? []).map((p) => p.drive_file_id));
   const shares = await loadPhotoShares(supabase, (photos ?? []).map((p) => p.id));
   // The same test the table's policies make: photos.resident_manage, and a role that sees all residents.
   const canMarkPosted = can(perms, "photos.resident_manage");

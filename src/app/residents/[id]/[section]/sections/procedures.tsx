@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions/can";
 import { ProcedureList, type ProcedureRow } from "@/components/ProcedureList";
 import { ActionLink } from "@/components/ActionLink";
 import { SECTION_ICONS } from "@/components/hub-icons";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import type { SectionContext } from "./types";
 import { dbErrorText } from "@/lib/db-error-text";
 
@@ -55,6 +56,9 @@ export async function renderProceduresSection(ctx: SectionContext): Promise<Reac
             { id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]
           >()
       : { data: [] };
+
+  // Check once (#phstd t9): procedure pages are never public, so noting them asks nothing.
+  await noteShownFiles(supabase, (procedureFiles ?? []).map((a) => a.drive_file_id), { neverPublic: true });
 
   // Files held while Drive is disconnected (#emhld): a count from a function that asks each record's own card, never the held rows.
   // Held files only exist while storage is not working, so nothing is asked otherwise.
