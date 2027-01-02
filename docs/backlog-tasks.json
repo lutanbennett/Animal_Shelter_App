@@ -4108,5 +4108,46 @@
    "blockedBy": "pgspd.t3",
    "detail": "Leave out causes already on the backlog and name the item instead: #awdoc, #pgown, #phstd, #lbspd."
   }
+ ],
+ "aistu": [
+  {
+   "id": "t1",
+   "text": "Draft the questions a new shelter is asked, and what each answer changes, and agree them with Lutan",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "GOING THROUGH THESE WITH LUTAN, started 2027-01-02. The ten: (1) how many people will use the system; (2) who looks after the animals day to day; (3) who gives medicine and keeps medical records; (4) vets come to you or clinics; (5) rehome, foster or keep for life; (6) who handles bills, donations and receipts; (7) who checks photos and wording before the public sees them; (8) website, shop, social media; (9) track food and medicine stock; (10) repairs and building projects. Languages are set in the CooperJaidee console. Each answer maps to cards, never to a role name. AGREED: Q1, answers 'one or two' = the Admin plus one Helper role covering all daily work (and question 2 is skipped); 'three to ten' = three or four roles combining jobs, close to today's three; 'more than ten' = one role per main job."
+  },
+  {
+   "id": "t2",
+   "text": "Build the rules that turn the answers into suggested roles and cards, with a plain reason for each, and test them against several made-up shelters",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aistu.t1",
+   "detail": "No AI in this step: same answers, same suggestion. Extends src/lib/onboarding/default-roles.ts. Tests: every suggested card exists in the catalogue; a card that needs a photo approver comes after Approve photos; cards nobody was given are listed, so a job is not silently left without an owner; a very small shelter (one or two people) is not told to make roles it cannot fill; today's three roles are the answer when every question is skipped."
+  },
+  {
+   "id": "t3",
+   "text": "Put the questions and the suggestions into Set up your shelter, where the Admin can change anything before pressing, and nothing is given until they do",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aistu.t2",
+   "detail": "English, Thai and the other languages the app offers. Show what each card lets someone do. Also use the answers to say which set-up steps matter to this shelter. Decide whether the answers are kept so they can be changed later: keeping them needs one small migration, which lands first as its own PR. The page must work again later, for a shelter that grows, without undoing roles it has already changed."
+  },
+  {
+   "id": "t4",
+   "text": "Let the AI hold it as a conversation: the Admin describes the shelter in their own words, and it fills in the same questions, asks about gaps and answers questions about the cards",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "z04wr.t21",
+   "detail": "The AI fills in the same answers as the form and has no way of its own to give access; the rules from t2 still make the suggestion. Check it in Thai as well as English. Falls back to the plain questions when the AI is off, slow or over its daily limit. Tell the Admin what they type goes to the AI service."
+  },
+  {
+   "id": "t5",
+   "text": "Try it from start to finish on the test site as a brand new shelter, with Lutan, and check each suggested role can do its jobs and nothing more",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aistu.t4",
+   "detail": "Sign in with exactly the suggested cards (dev-signin.mjs --cards) for each role. Use a throwaway shelter on dev, not one another stream is using."
+  }
  ]
 }

@@ -1,8 +1,8 @@
-# Release handover — after 0.65.0
+# Release handover — after 0.65.1
 
 > **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs
 
-This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2027-01-01-0-65-0.md` is what happened. **This replaces the `0.64.0` edition.** Figures are dated readings from 1 and 2 January 2027: re-run before quoting.
+This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2027-01-02-0-65-1.md` is what happened. **This replaces the `0.65.0` edition.** Figures are dated readings from 2 January 2027: re-run before quoting.
 
 ## 1. BUILD UAT ON THE PI BEFORE PRODUCTION
 
@@ -11,6 +11,10 @@ This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/release
 **Rolling UAT back takes three things**, not the one line the script prints: `git reset --hard <old sha>`, the old `.next` back in place, and an **empty `.next/cache` folder**, because the service refuses to start without it and the deploy may have pruned it.
 
 **Never rehearse in the Pi's `/tmp`.** It is memory. Use a folder in the home directory.
+
+## 1a. THE PI'S BUILD MEMORY IS SET BY THE SCRIPT NOW
+
+Type nothing in front of `./scripts/pi/deploy-pi.sh`. Since #3068 it sets the limit itself, and all three `0.65.1` builds passed from a just-cleared cache, the case that failed before.
 
 ## 1b. NEVER `--secrets` ON PRODUCTION WITHOUT COMPARING NAMES
 
@@ -22,7 +26,7 @@ The runbook asked for it for `0.63.0`, and it would have sent six settings nobod
 
 `git diff <last> HEAD -- worker/ next.config.ts`. The fault above was in a script `next.config.ts` runs, which no gate starts in a locked folder.
 
-**Read the build's own warnings too.** Since `0.64.0` one says the whole project is being traced into the output (that record, "New in this release"); still there on `0.65.0`. Look for it in the test or Pi log: Lutan's `tee` log does not show it. Nothing private was uploaded; the proof is the file list of `.open-next/worker-shrunk` (ten files) and `.open-next/assets`. While that warning is there, take that list after the test build, before UAT and production. It is for the planner to fix, not a release.
+**Read the build's own warnings too.** Since `0.64.0` one says the whole project is being traced into the output (that record, "New in this release"); still there on `0.65.1`. Look for it in the test or Pi log: Lutan's `tee` log does not show it. Nothing private was uploaded; the proof is the file list of `.open-next/worker-shrunk` (ten files) and `.open-next/assets`. While that warning is there, take that list after the test build, before UAT and production. It is for the planner to fix, not a release.
 
 ## 3. OPEN EVERY PAGE BEFORE YOU SHIP
 
@@ -34,12 +38,13 @@ The runbook asked for it for `0.63.0`, and it would have sent six settings nobod
 
 ## 4. THE WORKER'S SIZE IS NO LONGER THE WORRY
 
-25.0 of 64 MiB. `deploy.mjs` prints it, warns at 48 and stops at 56.
+25.1 of 64 MiB. `deploy.mjs` prints it, warns at 48 and stops at 56.
 
 ## 5. STILL OPEN
 
 - **With the Pi bypassed, about 1 in 4 signed-in requests on the Worker fail** (error 1102). Older than this release, found by #2854, **already on the backlog, by Lutan's word on 28 December: do not ask again**. The nearest open task a search found is `#bslow` t11 (six production pages that gave no answer).
-- **Read `drive-links` first next time**, with `check-production.mjs scheduled-writers` (`#stkjb` t2). It works in parts: 1,500 asked and 1,666 to go on the morning of 2 January. After one full pass it asks Drive only for what changed (`0683`).
+- **Photos to approve has never been tried at production's size since its fix.** It stopped the live site on the morning of 2 January with 324 pictures; dev only ever held 47. Ask Lutan how it went before anything else. If it is slow again, the cause is not the picture count alone.
+- `drive-links` (`#stkjb` t2): 2,600 asked and 569 to go in the early afternoon of 2 January, so the first full pass should be over by the next release. Read it with `check-production.mjs scheduled-writers`. After that it asks Drive only for what changed (`0683`).
 - **Origin photos filed before 31 December wait for approval** in Photos to approve, Origin media. None shows on the website until someone approves it.
 - The platform wording queue holds 2,805 app lines on production and no screen shows it until `#y1dqu` t6.
 - The calendar queue is still 2, both past visits, and the task wants zero (`#stkjb` t1).
@@ -54,10 +59,12 @@ The runbook asked for it for `0.63.0`, and it would have sent six settings nobod
 
 ## 6. GAPS IN TEST — ASKED FOR AGAIN
 
-Thirteen plans in `0.65.0` are pending on a person, listed in the record. The one to look at first is `pgfx2-build`: the clinic visit pop-up forms were opened and never saved. Those of `0.64.0` and earlier were not re-read. `cbcch-fill` waits on Lutan's check of a sample of 10 before past CBC results are saved to production. **No Lao speaker has read any Lao**, and it now covers every phrase.
+Five plans in `0.65.1` are pending on a person, and thirteen in `0.65.0`, each listed in its record. First to look at: Photos to approve (`approve-paging`), then `pgfx2-build`, whose clinic visit pop-up forms were opened and never saved. Earlier ones were not re-read. `cbcch-fill` waits on Lutan's check of a sample of 10 before past CBC results are saved to production. **No Lao speaker has read any Lao**, and it now covers every phrase.
 
 ## 7. SETTLED — DO NOT RE-DERIVE
 
+- The four gates can be run as their four npm commands, types, lint and tests side by side and then the build: 7 minutes instead of 10. Read each one's own exit code.
+- Checks on both databases, and the after-deploy checks, run side by side without trouble. Page sweeps do not: two pages at a time.
 - **Read who each note is for before a release that mails.** A note about the CooperJaidee console is `platform: true`; marked `admin: true` it is mailed to every shelter's admins, who cannot open the page. Three were wrong on `0.64.0`, one on `0.65.0`.
 - A new high advisory in the audit step stops the release until it is fixed or assessed. Four in `ws` were fixed inside the `0.64.0` cut.
 - `test-plan` is advisory, permanently; `audit` *skipped* is not a pass; merge on green on your own head commit.

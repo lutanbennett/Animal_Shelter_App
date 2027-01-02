@@ -15,8 +15,8 @@
 
 ## 1. Scope and risk
 
-- [x] Change is described in one sentence, and it matches what the backlog item asked for: the 0.65.1 release built all three Pi sites from an emptied cache with no NODE_OPTIONS typed, so t5 is ticked and handover section 1a removed
-- [x] Files/areas touched listed: `docs/backlog-tasks.json`, `docs/release-handover.md` (section 1a removed), this plan
+- [x] Change is described in one sentence, and it matches what the backlog item asked for: the 0.65.1 release built all three Pi sites from an emptied cache with no NODE_OPTIONS typed, so t5 is ticked (the 0.65.1 record had ticked it too)
+- [x] Files/areas touched listed: `docs/backlog-tasks.json`, `docs/release-handover.md` (no change in the end: the 0.65.1 record rewrote section 1a itself), this plan
 - [ ] Cards affected identified — n/a: no code, no access change
 - [x] Anything explicitly **out of scope** written down: building on the Mac mini is #pimem t4
 
