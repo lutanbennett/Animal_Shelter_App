@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUserLabel, loadAppUsersById } from "@/lib/auth/app-users";
 import { can, type Permissions } from "@/lib/permissions/can";
+import { queueRows } from "@/lib/photos/queue-paging";
 
 /**
  * One resident photo waiting for Management (attachments.approved_at is null, 0217). The queue page draws a list of
@@ -40,7 +41,7 @@ type Row = {
 export const canApprovePhotos = (perms: Permissions | null | undefined): boolean => can(perms, "photos.approve");
 
 /** Oldest first, so the photo that has waited longest is the one on top. */
-export async function loadWaitingPhotos(supabase: SupabaseClient): Promise<WaitingPhoto[]> {
+export async function loadWaitingPhotos(supabase: SupabaseClient, page: number): Promise<WaitingPhoto[]> {
   const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, file_name, uploaded_at, date_taken, owner_id, uploaded_by, media_kind")
@@ -48,6 +49,8 @@ export async function loadWaitingPhotos(supabase: SupabaseClient): Promise<Waiti
     .is("approved_at", null)
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(...queueRows(page))
     .returns<Row[]>();
   // A failed read is not an empty approval queue (CR-30).
   if (readError) throw new Error(readError.message);
@@ -102,7 +105,7 @@ export type WaitingEventPhoto = {
   eventDate: string | null;
 };
 
-export async function loadWaitingEventPhotos(supabase: SupabaseClient): Promise<WaitingEventPhoto[]> {
+export async function loadWaitingEventPhotos(supabase: SupabaseClient, page: number): Promise<WaitingEventPhoto[]> {
   const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, file_name, uploaded_at, owner_id, uploaded_by")
@@ -110,6 +113,8 @@ export async function loadWaitingEventPhotos(supabase: SupabaseClient): Promise<
     .is("approved_at", null)
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(...queueRows(page))
     .returns<{ id: string; drive_file_id: string; file_name: string | null; uploaded_at: string; owner_id: string; uploaded_by: string | null }[]>();
   // A failed read is not an empty approval queue (CR-30).
   if (readError) throw new Error(readError.message);
@@ -149,7 +154,7 @@ export type WaitingProjectPhoto = {
   projectName: string | null;
 };
 
-export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promise<WaitingProjectPhoto[]> {
+export async function loadWaitingProjectPhotos(supabase: SupabaseClient, page: number): Promise<WaitingProjectPhoto[]> {
   const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, file_name, uploaded_at, owner_id, uploaded_by, media_kind")
@@ -157,6 +162,8 @@ export async function loadWaitingProjectPhotos(supabase: SupabaseClient): Promis
     .is("approved_at", null)
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(...queueRows(page))
     .returns<{ id: string; drive_file_id: string; file_name: string | null; uploaded_at: string; owner_id: string; uploaded_by: string | null; media_kind: string }[]>();
   // A failed read is not an empty approval queue (CR-30).
   if (readError) throw new Error(readError.message);
@@ -195,7 +202,7 @@ export type WaitingOriginMedia = {
   originName: string | null;
 };
 
-export async function loadWaitingOriginMedia(supabase: SupabaseClient): Promise<WaitingOriginMedia[]> {
+export async function loadWaitingOriginMedia(supabase: SupabaseClient, page: number): Promise<WaitingOriginMedia[]> {
   const { data, error: readError } = await supabase
     .from("attachments")
     .select("id, drive_file_id, uploaded_at, owner_id, uploaded_by, media_kind")
@@ -203,6 +210,8 @@ export async function loadWaitingOriginMedia(supabase: SupabaseClient): Promise<
     .is("approved_at", null)
     .is("private_only_at", null)
     .order("uploaded_at", { ascending: true })
+    .order("id", { ascending: true })
+    .range(...queueRows(page))
     .returns<{ id: string; drive_file_id: string; uploaded_at: string; owner_id: string; uploaded_by: string | null; media_kind: string | null }[]>();
   // A failed read is not an empty approval queue (CR-30).
   if (readError) throw new Error(readError.message);

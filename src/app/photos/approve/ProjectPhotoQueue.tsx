@@ -17,7 +17,7 @@ import { approveProjectPhotos, removeWaitingProjectPhoto, markPhotosPrivateOnly 
  * goes to the public Our work page, so each is looked at. Both actions ask photos.approve; the buttons are drawn only
  * when `canApprove` (that same activity) is true, and it defaults to false so a caller that forgets offers nothing.
  */
-export function ProjectPhotoQueue({ photos, canApprove = false }: { photos: WaitingProjectPhoto[]; canApprove?: boolean }) {
+export function ProjectPhotoQueue({ photos, total, canApprove = false }: { photos: WaitingProjectPhoto[]; /** All waiting, not only this page. */ total: number; canApprove?: boolean }) {
   const { t, locale } = useI18n();
   const q = t.photoApproval;
   const router = useRouter();
@@ -67,7 +67,7 @@ export function ProjectPhotoQueue({ photos, canApprove = false }: { photos: Wait
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-foreground">{q.projects.heading(photos.length)}</h2>
+      <h2 className="text-xl font-semibold text-foreground">{q.projects.heading(total)}</h2>
       {message && (
         <p role="status" className={`rounded border px-3 py-2 text-sm ${message.ok ? "border-success/40 text-success" : "border-danger/40 text-danger"}`}>
           {message.text}
@@ -84,7 +84,7 @@ export function ProjectPhotoQueue({ photos, canApprove = false }: { photos: Wait
                 <img
                   src={driveImageUrl(photo.driveFileId, 400)}
                   alt={q.projects.photoAlt(title)}
-                  className="max-h-[70vh] w-full rounded bg-background object-contain"
+                  className="max-h-[70vh] min-h-64 w-full rounded bg-background object-contain"
                   loading="lazy"
                 />
               )}

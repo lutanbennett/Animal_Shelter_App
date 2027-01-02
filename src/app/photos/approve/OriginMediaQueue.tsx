@@ -17,7 +17,7 @@ import { approveOriginMedia, removeWaitingOriginMedia, markPhotosPrivateOnly } f
  * listed animal from that origin. Both actions ask photos.approve; the buttons are drawn only when `canApprove` (that same activity)
  * is true, and it defaults to false so a caller that forgets offers nothing.
  */
-export function OriginMediaQueue({ media, canApprove = false }: { media: WaitingOriginMedia[]; canApprove?: boolean }) {
+export function OriginMediaQueue({ media, total, canApprove = false }: { media: WaitingOriginMedia[]; /** All waiting, not only this page. */ total: number; canApprove?: boolean }) {
   const { t, locale } = useI18n();
   const q = t.photoApproval;
   const router = useRouter();
@@ -67,7 +67,7 @@ export function OriginMediaQueue({ media, canApprove = false }: { media: Waiting
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold text-foreground">{q.origins.heading(media.length)}</h2>
+      <h2 className="text-xl font-semibold text-foreground">{q.origins.heading(total)}</h2>
       <p className="text-sm text-muted">{q.origins.intro}</p>
       {message && (
         <p role="status" className={`rounded border px-3 py-2 text-sm ${message.ok ? "border-success/40 text-success" : "border-danger/40 text-danger"}`}>
@@ -82,7 +82,7 @@ export function OriginMediaQueue({ media, canApprove = false }: { media: Waiting
               {photo.isVideo ? (
                 <video src={videoUrl(photo.driveFileId)} poster={driveImageUrl(photo.driveFileId, 400)} controls playsInline preload="none" className="max-h-[70vh] w-full rounded bg-black" />
               ) : (
-                <img src={driveImageUrl(photo.driveFileId, 400)} alt={q.origins.photoAlt(title)} className="max-h-[70vh] w-full rounded bg-background object-contain" loading="lazy" />
+                <img src={driveImageUrl(photo.driveFileId, 400)} alt={q.origins.photoAlt(title)} className="max-h-[70vh] min-h-64 w-full rounded bg-background object-contain" loading="lazy" />
               )}
               <div className="flex flex-col gap-1">
                 <p className="text-lg font-semibold text-foreground" lang="und">{title}</p>
