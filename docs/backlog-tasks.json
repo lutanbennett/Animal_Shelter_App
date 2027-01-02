@@ -3946,15 +3946,6 @@
    "detail": "Then take the sentence about Projects out of the Happy Hills story. Consider showing the project's pictures on the origin, so that a rescue's pictures need storing only once."
   }
  ],
- "awdoc": [
-  {
-   "id": "t1",
-   "text": "Time the list again now that clinic visits are off it. If it is still slow, find why (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "0687 (#vwait, 2027-01-02) took the visits out of the view, so the earlier timing no longer describes it."
-  }
- ],
  "strdg": [
   {
    "id": "t1",
