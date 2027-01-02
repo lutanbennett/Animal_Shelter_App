@@ -15,3 +15,12 @@ test("the Thai stamp disappears", () => {
 test("a typed note that merely starts alike is left alone", () => {
   assert.equal(withoutAssistantStamp("via the back door"), "via the back door");
 });
+test("the written-out prefixes are what each language's t.assistant.stamp writes", async () => {
+  const { STAMP_PREFIXES } = await import("./assistant-stamp.ts");
+  const en = (await import("../i18n/dictionaries/en.ts")).default;
+  const th = (await import("../i18n/dictionaries/th.ts")).default;
+  const lo = (await import("../i18n/dictionaries/lo-areas/social.ts")).default ?? null;
+  assert.equal(en.assistant.stamp("x"), `${STAMP_PREFIXES[0]}"x"`);
+  assert.equal(th.assistant.stamp("x"), `${STAMP_PREFIXES[1]}"x"`);
+  if (lo?.["assistant.stamp"]) assert.equal(lo["assistant.stamp"]("x"), `${STAMP_PREFIXES[2]}"x"`);
+});

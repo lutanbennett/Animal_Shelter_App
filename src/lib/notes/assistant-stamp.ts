@@ -1,13 +1,12 @@
-import en from "@/lib/i18n/dictionaries/en";
-import th from "@/lib/i18n/dictionaries/th";
-import lo from "@/lib/i18n/dictionaries/lo";
-
 /**
  * The assistant writes `via the assistant — "<request>"` into the notes of what it records (t.assistant.stamp), in
  * the language of whoever confirmed it, with any #tags after it (noteWithTags). #pgfx4 t6 hides that line on the
  * Weight page; a note a person typed still shows, and so do the tags. The stored note is unchanged.
  */
-const PREFIXES = [en, th, lo].map((d) => d.assistant.stamp("").replace(/""$/, ""));
+// Written out, not read from the dictionaries: no app file may import a language's words (dictionary-data.test.mjs).
+// assistant-stamp.test.mjs proves these are still what t.assistant.stamp writes in each language.
+export const STAMP_PREFIXES = ["via the assistant — ", "ผ่านผู้ช่วย — ", "ຜ່ານຜູ້ຊ່ວຍ — "];
+const PREFIXES = STAMP_PREFIXES;
 
 export function withoutAssistantStamp(notes: string | null): string | null {
   if (!notes) return notes;
