@@ -43,19 +43,6 @@ export default async function ResidentTimelinePage(props: PageProps<"/residents/
         items={items}
         kindLabels={words.kinds}
         redKind="hospital"
-        locale={locale}
-        words={{
-          zoom: words.zoom,
-          years: words.years,
-          months: words.months,
-          weeks: words.weeks,
-          empty: words.empty,
-          open: words.open,
-          close: words.close,
-          things: words.things,
-          stillOpen: words.stillOpen,
-          from: words.from,
-        }}
       />
     </main>
   );

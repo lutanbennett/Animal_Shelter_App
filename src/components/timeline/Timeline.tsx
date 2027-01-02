@@ -3,31 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Locale } from "@/lib/i18n/locales";
 import type { TimelineItem } from "@/lib/timeline/types";
 
 export type Zoom = "years" | "months" | "weeks";
 
-export type TimelineWords = {
-  zoom: string;
-  years: string;
-  months: string;
-  weeks: string;
-  empty: string;
-  open: string;
-  close: string;
-  things: (n: number) => string;
-  stillOpen: string;
-  from: (start: string, end: string) => string;
-};
 
 type Props<K extends string> = {
   items: TimelineItem<K>[];
   kindLabels: Record<K, string>;
   /** The one kind drawn in red (hospital stays, an agreed exception to #redus); it always carries its word and dates. */
   redKind?: K;
-  words: TimelineWords;
-  locale: Locale;
 };
 
 const DAY = 86_400_000;
@@ -74,7 +61,10 @@ function bucketLabel(key: string, unit: "year" | "month" | "week" | "day", local
  * day's things, each with Open; closing the card leaves the page where it was. Every point and bar carries its words
  * and dates, so nothing depends on colour.
  */
-export function Timeline<K extends string>({ items, kindLabels, redKind, words, locale }: Props<K>) {
+export function Timeline<K extends string>({ items, kindLabels, redKind }: Props<K>) {
+  // Words come from the reader's dictionary here, not as props: a server page cannot hand a client component functions.
+  const { t, locale } = useI18n();
+  const words = t.residents.timeline;
   const [zoom, setZoom] = useState<Zoom>("months");
   const [card, setCard] = useState<{ title: string; items: TimelineItem<K>[] } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
