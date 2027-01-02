@@ -4,6 +4,7 @@ import { allRowsResult } from "@/lib/bills/export";
 import { labelOr, type Labels } from "@/lib/i18n/labels";
 import { Truck } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { can } from "@/lib/permissions/can";
 import { getT } from "@/lib/i18n/get-t";
 import { dietUnitLabel, doseUnitLabel } from "@/lib/i18n/enum-labels";
@@ -99,6 +100,8 @@ export default async function StocktakePage(props: PageProps<"/stocktake">) {
     });
 
   const s = t.stocktake;
+  // Check once (#phstd t9): medication label photos are never public, so this asks nothing.
+  await noteShownFiles(supabase, (medicationResult.data ?? []).map((r) => r.label_drive_file_id), { neverPublic: true });
   const loadError = medicationResult.error ?? dietResult.error ?? conversionsResult.error;
 
   return (

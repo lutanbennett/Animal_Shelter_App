@@ -11,6 +11,7 @@ import { dbErrorText, dbErrorTextOrNull } from "@/lib/db-error-text";
 import { heldPagesByBill } from "@/lib/bills/held-pages";
 import { photoStorage } from "@/lib/google/photo-storage";
 import type { BloodTestValueRow } from "@/components/BloodTestValues";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import type { TrendValue } from "@/lib/medical/blood-trends";
 
 export type BloodTestActionState = ActionResult;
@@ -88,6 +89,8 @@ export async function loadBloodTestDetail(testId: string): Promise<
   ]);
   const failed = values.error ?? files.error;
   if (failed) return { ok: false, error: await dbErrorText("residents.id.blood-tests", failed) };
+  // Check once (#phstd t9): a blood-test page is never public, so noting it asks nothing.
+  await noteShownFiles(supabase, (files.data ?? []).map((f) => f.drive_file_id), { neverPublic: true });
   // Files held while Drive is disconnected (#emhld) only exist while storage is not working.
   const { usable, unknown } = await photoStorage();
   const held = await heldPagesByBill([testId], usable && !unknown, async (rid) => (await supabase.rpc("record_files_waiting", { p_owner_type: "blood_test", p_owner_id: rid })).data as number | null);

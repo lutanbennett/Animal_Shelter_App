@@ -3,6 +3,7 @@ import { ActionLink } from "@/components/ActionLink";
 import { CLINIC_ICONS } from "@/components/hub-icons";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDate, todayIso } from "@/lib/format";
 import { driveImageUrl } from "@/lib/google/drive-client";
@@ -36,6 +37,8 @@ export default async function VetVisitsPage() {
   const toConfirm = can(perms, "visit.book") && (await shelterCalendarOn(await actingShelterId())) ? await listToConfirm() : null;
   const confirmIds = [...new Set((toConfirm?.items ?? []).flatMap((i) => i.decision.matches.flatMap((m) => m.candidates.map((r) => r.id))))];
   const photoRows = confirmIds.length ? ((await supabase.from("residents").select("id, profile_photo_drive_file_id").in("id", confirmIds)).data ?? []) : [];
+  // Check once (#phstd t9): the candidates' photos were read by this login; public ones are taken out with one ask.
+  await noteShownFiles(supabase, photoRows.map((r: { profile_photo_drive_file_id: string | null }) => r.profile_photo_drive_file_id));
   const photos: Record<string, string | null> = Object.fromEntries(photoRows.map((r: { id: string; profile_photo_drive_file_id: string | null }) => [r.id, r.profile_photo_drive_file_id]));
 
   const rows: VisitRow[] = visits.map((visit) => {

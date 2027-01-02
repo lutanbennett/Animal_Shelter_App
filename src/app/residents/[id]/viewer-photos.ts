@@ -4,6 +4,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/permissions/require";
 import { isMedicalFolder } from "@/lib/google/drive-client";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import type { ViewerPhoto } from "@/components/PhotoViewer";
 
 /**
@@ -22,5 +23,7 @@ export async function loadViewerPhotos(residentId: string): Promise<ViewerPhoto[
     .order("uploaded_at", { ascending: true })
     .returns<{ drive_file_id: string; file_name: string | null; sub_folder: string | null }[]>();
   if (error) return null;
-  return data.filter((p) => !isMedicalFolder(p.sub_folder)).map((p) => ({ drive_file_id: p.drive_file_id, file_name: p.file_name }));
+  const shown = data.filter((p) => !isMedicalFolder(p.sub_folder));
+  await noteShownFiles(supabase, shown.map((p) => p.drive_file_id)); // check once (#phstd t9)
+  return shown.map((p) => ({ drive_file_id: p.drive_file_id, file_name: p.file_name }));
 }

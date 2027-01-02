@@ -3,6 +3,7 @@ import { labelIn, type Labels } from "@/lib/i18n/labels";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { canTagNote } from "@/lib/note-tags/can";
 import { loadNoteTags, noteKey } from "@/lib/note-tags/load";
 import { can } from "@/lib/permissions/can";
@@ -81,6 +82,8 @@ export default async function EditResidentPage(
   if (residentResult.error) throw new Error(residentResult.error.message);
   const resident = residentResult.data?.[0];
   if (!resident) notFound();
+  // Check once (#phstd t9): the profile photo and the photo picker's rows; public ones are taken out with one ask.
+  await noteShownFiles(supabase, [resident.profile_photo_drive_file_id, ...(photosResult.data ?? []).map((p) => p.drive_file_id)]);
 
   const displayName = resident.thai_name
     ? `${resident.name} (${resident.thai_name})`
