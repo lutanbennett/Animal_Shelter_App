@@ -9109,6 +9109,9 @@ const en = {
       empty: "Nothing recorded yet.",
       open: "Open",
       close: "Close",
+      /** #rtmln t5: the summary shown on hover, focus or in the day card. */
+      allInRange: "All values in range",
+      noSummary: "No summary saved",
       things: (n: number) => (n === 1 ? "1 thing" : `${n} things`),
       stillOpen: "still there",
       from: (start: string, end: string) => `${start} to ${end}`,

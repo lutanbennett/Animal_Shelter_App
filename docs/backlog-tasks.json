@@ -3897,9 +3897,7 @@
   {
    "id": "t5",
    "text": "Show a short summary when the pointer rests on a point, or on a single tap on a phone: for a blood test, its results summary with anything high or low",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "On a computer: hover shows the summary and a click opens the record. On a phone there is no hover, so one tap shows the summary with a button to open the full record. It must also work from the keyboard. Start with blood tests, whose summary is already saved with each test; other kinds can follow with a line each. Settled 2027-01-01: a tap shows a card listing that day's things, each with a short line and Open, rather than going straight to the record."
+   "done": "2027-01-02"
   },
   {
    "id": "t4",
@@ -4013,16 +4011,13 @@
   {
    "id": "t1",
    "text": "Write the photo standard in the project's design rules, and list every page that shows photos with what it still lacks. Every task below works from that list",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "The rules: (1) check access once for the page, not for each picture; (2) at most one page of photos at a time; (3) every picture has a size before it loads, so waiting-to-scroll works; (4) small copies in grids, a large one only when opened; (5) the database is asked only about rows already filtered to the shelter. 113 files draw photos (grep for driveImageUrl and api/photos, 2027-01-02)."
+   "done": "2027-01-02"
   },
   {
    "id": "t2",
    "text": "Use check-once on every other page with private photos: animals, projects, clinic visits, procedures, blood tests, and any more on the list from t1",
    "state": "buildable",
    "since": "2027-01-02",
-   "blockedBy": "phstd.t1",
    "detail": "rememberPageFiles() in src/lib/photos/page-files.ts. Only for rows read by the signed-in client, never the service role, and not for public photos (a noted file is served uncached). Count the permission questions in pg_stat_statements before and after, as on Photos to approve: the target is 0. ALSO FIND OUT why photos were asked about one at a time on 2 January although the Pi groups them (access-batch.ts): a failed group is asked again singly, and a video is always asked singly. Not established."
   },
   {
@@ -4035,16 +4030,13 @@
   {
    "id": "t4",
    "text": "Let the browser keep a private photo for about 5 minutes, so going back to a page does not download it again",
-   "state": "buildable",
-   "since": "2027-01-02",
-   "detail": "Today every private photo is sent 'private, no-store' (src/lib/photos/serve-photo.ts). Use a private cache time only, never a shared one. The price, told to Lutan before his yes: on a shared computer a photo may stay in the browser for that long after someone signs out."
+   "done": "2027-01-02"
   },
   {
    "id": "t5",
    "text": "Show an animal's photos and a project's photos a page at a time, with Previous and Next",
    "state": "buildable",
    "since": "2027-01-02",
-   "blockedBy": "phstd.t1",
    "detail": "Largest on production 2027-01-02: 144 photos and videos on one animal, 182 on one project. src/lib/photos/queue-paging.ts and QueuePager.tsx are the pattern. Keep the filters and the full-size viewer's next and previous working across pages."
   },
   {
