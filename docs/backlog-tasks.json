@@ -4226,5 +4226,21 @@
    "since": "2027-01-02",
    "blockedBy": "pgchk"
   }
+ ],
+ "clfav": [
+  {
+   "id": "t1",
+   "text": "Show favourite clinics first, with Show more for the rest, when booking a vet visit, editing one, sorting a medical email and confirming a visit from the calendar",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "ClinicVisitForm.tsx, ClinicVisitEditForm.tsx, TriageForm.tsx, ConfirmList.tsx: plain <select>s today. Reuse SupplierPicker without the grouping by type (every clinic is a vet, so types add nothing): favourites, then Show more. Keep 'No clinic' where the field offers it, a clinic already chosen or suggested always shown, and the Doctor list following the clinic. SupplierPicker cannot sit inside a <label>. Choose by keyboard and on a phone. Check a login holding only Book vet visits sees the favourites: the picker reads suppliers as that login. Look for any other clinic field (is_vet queries) and convert it, or say why not."
+  },
+  {
+   "id": "t2",
+   "text": "Show the star on the Clinics page too, so a clinic can be made a favourite there as well as on Suppliers",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "src/app/management/clinics/ClinicsTable.tsx, with SupplierStar. Drawn only for a login that may change suppliers (suppliers.directory at edit, what the action asks), not for everyone who can edit clinics."
+  }
  ]
 }
