@@ -316,7 +316,7 @@ function JobCard({ summary, onEdit }: { summary: JobSummary; onEdit: () => void 
             )}
           </span>
           {summary.overdueCount > 0 && (
-            <span className="font-medium text-danger">{rj.overdue(summary.overdueCount)}</span>
+            <span className="font-medium text-warning">{rj.overdue(summary.overdueCount)}</span>
           )}
         </div>
       )}

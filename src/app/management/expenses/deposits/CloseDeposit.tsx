@@ -54,7 +54,7 @@ export function CloseDeposit({ billId, balance, kinds }: { billId: string; balan
       </label>
       {message && <p className="text-sm text-danger">{message}</p>}
       <div className="flex flex-wrap gap-2">
-        <ActionButton icon={Archive} variant="danger" disabled={pending || !kindId || !reason.trim()} onClick={confirm}>
+        <ActionButton icon={Archive} disabled={pending || !kindId || !reason.trim()} onClick={confirm}>
           {pending ? c.saving : c.confirm(formatBahtExact(balance, locale, region.currencyCode))}
         </ActionButton>
         <ActionButton icon={X} disabled={pending} onClick={() => { setOpen(false); setMessage(null); }}>{c.cancel}</ActionButton>

@@ -38,21 +38,21 @@ const TONE_SHAPE: Record<OccupancyLevel, string> = {
   ok: "fill-success/20 stroke-success",
   near: "fill-primary/25 stroke-primary",
   full: "fill-primary/25 stroke-primary",
-  over: "fill-danger/25 stroke-danger",
+  over: "fill-warning/25 stroke-warning",
   unknown: "fill-neutral-400/20 stroke-neutral-500",
 };
 const TONE_SHAPE_ON: Record<OccupancyLevel, string> = {
   ok: "fill-success/45 stroke-success",
   near: "fill-primary/50 stroke-primary",
   full: "fill-primary/50 stroke-primary",
-  over: "fill-danger/50 stroke-danger",
+  over: "fill-warning/50 stroke-warning",
   unknown: "fill-neutral-400/45 stroke-neutral-600",
 };
 const TONE_SWATCH: Record<OccupancyLevel, string> = {
   ok: "bg-success",
   near: "bg-primary",
   full: "bg-primary",
-  over: "bg-danger",
+  over: "bg-warning",
   unknown: "bg-neutral-400",
 };
 

@@ -137,7 +137,7 @@ export default async function FacilitySetupPage() {
                       <Link href={`/enclosures/${e.id}`} className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm hover:bg-surface-hover">
                         <span className="font-medium text-foreground">{e.name}</span>
                         <span className="flex flex-wrap items-center gap-3 text-muted">
-                          <span className={e.capacity != null && e.residents > e.capacity ? "font-medium text-danger" : undefined}>
+                          <span className={e.capacity != null && e.residents > e.capacity ? "font-medium text-warning" : undefined}>
                             {e.capacity == null ? t.enclosures.residentsCount(e.residents) : t.enclosures.occupancy(e.residents, e.capacity)}
                           </span>
                           {edit && e.mapped != null && <span>{e.mapped ? f.mapped : f.unmapped}</span>}

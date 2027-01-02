@@ -85,8 +85,8 @@ export function dueState(
 
 export const DUE_TONE: Record<DueState, { card: string; badge: string }> = {
   overdue: {
-    card: "border-l-danger",
-    badge: "bg-danger/15 text-danger",
+    card: "border-l-warning",
+    badge: "bg-warning/15 text-warning",
   },
   dueSoon: {
     card: "border-l-primary",

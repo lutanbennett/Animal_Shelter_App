@@ -121,7 +121,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
         </div>
       )}
       {missing && missing.length > 0 && (
-        <div className="rounded-lg border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
+        <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
           {t.residents.sections.missingMandatory(
             missing
               .map((m) =>
@@ -148,7 +148,7 @@ export async function renderImmunizationsSection(ctx: SectionContext): Promise<R
                 <span
                   className={
                     n.next_due_date < today
-                      ? "text-danger"
+                      ? "text-warning"
                       : "text-muted"
                   }
                 >

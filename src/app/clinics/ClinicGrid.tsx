@@ -22,7 +22,7 @@ function ClinicCard({ clinic }: { clinic: ClinicSummary }) {
   const { t, locale } = useI18n();
   const scheduleTone =
     clinic.overdueCount > 0
-      ? "bg-danger/15 text-danger"
+      ? "bg-warning/15 text-warning"
       : clinic.upcomingCount > 0
         ? "bg-primary/15 text-primary"
         : "bg-surface-hover text-muted";

@@ -168,7 +168,7 @@ export function VetVisitsView({
                   : dayLabel(g.day!);
           return (
             <section key={g.key} className="flex flex-col gap-2">
-              <h2 className={`text-base font-semibold ${g.kind === "overdue" ? "text-danger" : "text-foreground"}`}>
+              <h2 className={`text-base font-semibold ${g.kind === "overdue" ? "text-warning" : "text-foreground"}`}>
                 {title} <span className="text-sm font-normal text-muted">({g.visits.length})</span>
               </h2>
               {g.kind === "overdue" && <p className="text-xs text-muted">{labels.overdueHint}</p>}
@@ -235,7 +235,7 @@ export function VetVisitsView({
                     key={r.id}
                     href={`/clinic-visits/${r.id}`}
                     title={`${r.time} ${r.residentName} · ${r.clinicName}`}
-                    className={`truncate rounded px-1 py-0.5 text-[11px] leading-tight hover:underline ${isOverdue(asVisit(r), today, zone) ? "bg-danger/10 text-danger" : "bg-primary/10 text-primary"}`}
+                    className={`truncate rounded px-1 py-0.5 text-[11px] leading-tight hover:underline ${isOverdue(asVisit(r), today, zone) ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}
                   >
                     {r.time} {r.residentName.split(" (")[0]} · {r.clinicName}
                   </Link>

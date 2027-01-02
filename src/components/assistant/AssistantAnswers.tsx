@@ -171,7 +171,7 @@ function DueBody({
 
       {answer.overdueVisits.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-danger">
+          <p className="text-xs font-medium uppercase tracking-wide text-warning">
             {a.dueOverdue}
           </p>
           <ul className="flex flex-col gap-1">

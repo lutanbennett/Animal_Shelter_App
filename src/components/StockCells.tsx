@@ -80,7 +80,7 @@ export function StockOnHandCell({
       ) : (
         <>
           {figures.stock_on_hand === 0 ? (
-            <span className="font-medium text-danger">{s.outOfStock}</span>
+            <span className="font-medium text-warning">{s.outOfStock}</span>
           ) : (
             <span className="font-medium text-foreground">
               {s.quantity(formatQuantity(figures.stock_on_hand), unit)}
@@ -223,10 +223,10 @@ export function DaysOfStockCell({
       main = <span className="text-muted">—</span>;
       break;
     case "out":
-      main = <span className="font-medium text-danger">{s.outOfStock}</span>;
+      main = <span className="font-medium text-warning">{s.outOfStock}</span>;
       break;
     case "runDown":
-      main = <span className="font-medium text-danger">{s.runDown}</span>;
+      main = <span className="font-medium text-warning">{s.runDown}</span>;
       break;
     case "notUsed":
       main = <span className="text-muted">{s.notUsed}</span>;

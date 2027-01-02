@@ -311,7 +311,7 @@ export function MaintenanceBoard({
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span className="flex items-center gap-1">
-          <span className="h-3 w-1 rounded-full bg-danger" /> {m.legend.overdue}
+          <span className="h-3 w-1 rounded-full bg-warning" /> {m.legend.overdue}
         </span>
         <span className="flex items-center gap-1">
           <span className="h-3 w-1 rounded-full bg-primary" /> {m.legend.dueSoon(DUE_SOON_DAYS)}

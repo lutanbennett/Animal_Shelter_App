@@ -124,15 +124,15 @@ export function ReceiptCard({
   }
 
   return (
-    <article className={`flex flex-col gap-3 rounded border p-4 ${live ? "border-border bg-surface" : "border-danger/40 bg-danger/5"}`}>
+    <article className={`flex flex-col gap-3 rounded border p-4 ${live ? "border-border bg-surface" : "border-border bg-surface-hover"}`}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-mono text-base font-semibold text-foreground">{receipt.number}</span>
         <span className="text-sm text-muted">{t.donations.countries[receipt.country]}</span>
         <span className="text-sm text-muted">{d.issuedOn(receipt.issuedOn)}</span>
-        {receipt.voided && <span className="rounded bg-danger/10 px-1.5 text-xs font-medium text-danger">{t.donations.status.void}</span>}
+        {receipt.voided && <span className="rounded bg-surface-hover px-1.5 text-xs font-medium text-muted">{t.donations.status.void}</span>}
         {receipt.sentOn && <span className="rounded bg-success/10 px-1.5 text-xs text-success">{d.sentOn(receipt.sentOn)}</span>}
       </div>
-      {receipt.voided && <p className="text-sm text-danger">{d.voidedOn(receipt.voided.on, receipt.voided.reason)}</p>}
+      {receipt.voided && <p className="text-sm text-muted">{d.voidedOn(receipt.voided.on, receipt.voided.reason)}</p>}
 
       <div className="flex flex-wrap gap-2">
         <a href={pdfUrl} target="_blank" rel="noopener" className={button}>{d.view}</a>

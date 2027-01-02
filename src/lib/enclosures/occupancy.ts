@@ -28,7 +28,7 @@ export const OCCUPANCY_TONE: Record<OccupancyLevel, StatCardTone> = {
   ok: "success",
   near: "warning",
   full: "warning",
-  over: "danger",
+  over: "attention",
   unknown: "neutral",
 };
 

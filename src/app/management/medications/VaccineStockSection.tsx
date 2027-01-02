@@ -163,7 +163,7 @@ export async function VaccineStockSection({
                   <td key={headings[i]} className="px-4 py-2">
                     <span className="text-foreground">{v.doses(w.needed)}</span>
                     {w.short != null && w.short > 0 && (
-                      <span className="mt-1 flex items-center gap-1 text-xs font-medium text-danger">
+                      <span className="mt-1 flex items-center gap-1 text-xs font-medium text-warning">
                         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                         {v.short(w.short)}
                       </span>

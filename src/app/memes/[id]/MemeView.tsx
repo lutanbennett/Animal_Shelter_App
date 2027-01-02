@@ -141,7 +141,7 @@ export function MemeView({ meme, canEdit, canManage = false, today }: { meme: Vi
               {m.page.unarchive}
             </ActionButton>
           ) : (
-            <ActionButton icon={ACTION_ICONS.archive} variant="danger" onClick={() => archive(true)} disabled={pending}>
+            <ActionButton icon={ACTION_ICONS.archive} onClick={() => archive(true)} disabled={pending}>
               {m.page.archive}
             </ActionButton>
           ))}

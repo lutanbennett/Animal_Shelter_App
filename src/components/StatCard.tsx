@@ -2,7 +2,8 @@ import Link from "@/components/Link";
 import type { MouseEvent, ReactNode } from "react";
 import { Plus, type LucideIcon } from "lucide-react";
 
-export type StatCardTone = "success" | "warning" | "danger" | "neutral";
+// "attention" is the amber `warning` colour: needs doing, nothing broke (#redus). "warning" stays the main colour.
+export type StatCardTone = "success" | "warning" | "attention" | "danger" | "neutral";
 
 /** Secondary link (e.g. "Book clinic visit") shown at the foot of a card. */
 export type StatCardAction = { href: string; label: string; icon?: LucideIcon };
@@ -10,6 +11,7 @@ export type StatCardAction = { href: string; label: string; icon?: LucideIcon };
 const TONE_CLASSES: Record<StatCardTone, string> = {
   success: "border-success/40 bg-success/10",
   warning: "border-primary/40 bg-primary/10",
+  attention: "border-warning/40 bg-warning/10",
   danger: "border-danger/40 bg-danger/10",
   neutral: "border-border bg-surface",
 };
@@ -17,6 +19,7 @@ const TONE_CLASSES: Record<StatCardTone, string> = {
 const TONE_VALUE_CLASSES: Record<StatCardTone, string> = {
   success: "text-success",
   warning: "text-primary",
+  attention: "text-warning",
   danger: "text-danger",
   neutral: "text-foreground",
 };
@@ -24,6 +27,7 @@ const TONE_VALUE_CLASSES: Record<StatCardTone, string> = {
 const TONE_DOT_CLASSES: Record<StatCardTone, string> = {
   success: "bg-success",
   warning: "bg-primary",
+  attention: "bg-warning",
   danger: "bg-danger",
   neutral: "bg-muted",
 };

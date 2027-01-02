@@ -140,7 +140,7 @@ export function AppealControls({
             lang="und"
           />
           {status !== "closed" && (
-            <button type="button" disabled={pending} onClick={close} className={`${dangerClass} self-start`}>
+            <button type="button" disabled={pending} onClick={close} className="min-h-11 self-start rounded border border-border px-4 text-sm font-medium text-muted hover:bg-surface-hover disabled:opacity-60">
               {pending ? c.working : c.button}
             </button>
           )}

@@ -152,7 +152,7 @@ export function ReelView({ reel, canEdit, canManage = false, today }: { reel: Vi
               {p.unarchive}
             </ActionButton>
           ) : (
-            <ActionButton icon={ACTION_ICONS.archive} variant="danger" onClick={() => archive(true)} disabled={pending}>
+            <ActionButton icon={ACTION_ICONS.archive} onClick={() => archive(true)} disabled={pending}>
               {p.archive}
             </ActionButton>
           ))}

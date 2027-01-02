@@ -16,6 +16,7 @@ import type { StatCardTone } from "@/components/StatCard";
 const TEXT_CLASSES: Record<StatCardTone, string> = {
   success: "text-success",
   warning: "text-primary",
+  attention: "text-warning",
   danger: "text-danger",
   neutral: "text-muted",
 };

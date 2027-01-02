@@ -103,7 +103,7 @@ export default async function HealthSchedulePage(props: PageProps<"/management/h
   const g = groupRows(rows, today, windowDays);
 
   const groups = [
-    { key: "overdue", title: p.groups.overdue, rows: g.overdue, tone: "text-danger" },
+    { key: "overdue", title: p.groups.overdue, rows: g.overdue, tone: "text-warning" },
     { key: "newArrivals", title: p.groups.newArrivals, rows: g.newArrivals, tone: "text-warning" },
     { key: "upcoming", title: p.groups.upcoming, rows: g.upcoming, tone: "text-foreground" },
     { key: "noInterval", title: p.groups.noInterval, rows: g.noInterval, tone: "text-muted" },
