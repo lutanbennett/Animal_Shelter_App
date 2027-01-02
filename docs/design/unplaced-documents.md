@@ -83,4 +83,6 @@ A deceased animal's record is read-only, so a line that would change one says so
 
 ## One choice left for Lutan, when it is built
 
+**ANSWERED 2027-01-02, Lutan (relayed by the planner): *"No, keep it separate"*.** The card does not make bills; placing on a bill needs the Bills card as well. Nothing left to decide.
+
 Should the new card also let its holder make bills? **Recommended: no.** Placing on a bill then needs the Bills card as well, and the money screens do not open by a side door. The other choice is for the card to grant `bills.all` itself, which shows that holder every bill.

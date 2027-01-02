@@ -38,4 +38,4 @@ card `unplaced_documents` ("Unplaced documents", activity `documents.unplaced`).
   line on the ordinary forms. Not built.
 - **Filling a line's missing fields from the page.** `fill_unplaced_line()` exists and is the door; the page has no form for it yet.
 - **Loading the private files** onto production needs Lutan's yes (not done, as the brief says).
-- **Lutan's open question**, in one line: should the Unplaced documents card also let its holder make bills (recommended no, built as no)?
+- **Lutan answered the card question on 2027-01-02** (relayed by the planner): *"No, keep it separate"*. The card does not make bills, as built.
