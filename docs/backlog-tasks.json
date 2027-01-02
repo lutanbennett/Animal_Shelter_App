@@ -4181,6 +4181,36 @@
    "text": "Log blood test (/blood-tests/new): remove the \"For <animal>\" line under the heading; the back link already names the animal. Screenshot: .local/page-checks/blood-tests-new-clinic-visit/375-admin-en-_blood_tests_new_residentId_058e1e9d_804f_40b9_b50a_93eb7b65ed6c.png (#pgchk t23).",
    "state": "buildable",
    "since": "2027-01-02"
+  },
+  {
+   "id": "t4",
+   "text": "NEEDS A MIGRATION (its own task): Clinics list (/clinics): count visits per clinic in the database (a view or RPC) instead of loading every clinic visit ever recorded; cards unchanged. Timed 3.5-16 s on the test site. Screenshot: .local/page-checks/clinics/1440-admin-en-_clinics.png (#pgchk t25).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t5",
+   "text": "One clinic's page (/clinics/[id]), phones: the period picker shows all five buttons; \"All time\" is clipped today. Screenshot: .local/page-checks/clinics/375-admin-en-_clinics_id.png (#pgchk t25).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t6",
+   "text": "/clinics/[id], phones: keep the number tiles' titles (Visits, Procedures, Blood tests, Prescriptions...). Screenshot: .local/page-checks/clinics/375-admin-en-_clinics_id.png (#pgchk t25).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t7",
+   "text": "/clinics/[id], iPads and phones: period buttons, Visits/Spend pills, Book, Edit details, Manage doctors and Back to clinics at least 44 px tall; PC unchanged. Screenshot: .local/page-checks/clinics/768-admin-en-_clinics_id.png (#pgchk t25).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t8",
+   "text": "/clinics/[id], scheduled-visit row: a resident photo that fails to load shows the placeholder picture, not its alt text spilling out. Screenshot: .local/page-checks/clinics/1440-admin-th-_clinics_id.png (#pgchk t25).",
+   "state": "buildable",
+   "since": "2027-01-02"
   }
  ]
 }
