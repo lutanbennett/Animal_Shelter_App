@@ -12,10 +12,6 @@ This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/release
 
 **Never rehearse in the Pi's `/tmp`.** It is memory. Use a folder in the home directory.
 
-## 1a. GIVE THE PI MORE MEMORY FOR EVERY BUILD
-
-Put `NODE_OPTIONS=--max-old-space-size=3072` in front of `./scripts/pi/deploy-pi.sh`, every environment. Without it a build whose cache was just cleared dies with *heap out of memory* in *Running TypeScript* (UAT, `0.65.0`). The old version keeps serving, so it costs ten minutes and nothing else. Check first whether `deploy-pi.sh` now sets it itself: that is the lasting fix, and the planner's.
-
 ## 1b. NEVER `--secrets` ON PRODUCTION WITHOUT COMPARING NAMES
 
 The runbook asked for it for `0.63.0`, and it would have sent six settings nobody meant to send, one of them pointing at an abandoned Drive folder. Push only the new names. The runbook now says how.
