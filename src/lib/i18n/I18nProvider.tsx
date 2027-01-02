@@ -52,7 +52,7 @@ export function loadDictionary(locale: Locale): Promise<Dictionary> {
 }
 
 /** Only the parts of one language that /adopt reads (page-words.ts). Written by the build as data. */
-function importAdoptWords(locale: Locale): Promise<unknown> {
+function importPublicWords(locale: Locale): Promise<unknown> {
   // Inside the block the server build drops, like the whole-language imports above.
   if (typeof window !== "undefined") return import(`../../../.page-words/public.${locale}.json`).then((m) => m.default);
   return Promise.resolve(null);
