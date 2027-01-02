@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  "Once a month the shelter's server counts every file in its Google Drive and checks every link to a Drive file, in full, overnight. System status shows the run as monthly-full-check; if the server is off that night, it tries again the next night.",
   "Red now means only that something went wrong or that you are about to remove something. Overdue jobs and visits, missing vaccinations, low stock and over-full enclosures are shown in amber; deaths on the dashboard chart, Archive and Close buttons and voided donation receipts in grey. Every word and icon is unchanged.",
   { text: "A project can now name the origin its animals came from: choose it under Edit details on the project. Renaming either one keeps the link, and removing an origin leaves the project in place.", cards: ["project_folders"] },
   "The Clinics list opens faster: it counts each clinic's visits without loading every visit ever recorded.",
