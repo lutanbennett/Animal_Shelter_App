@@ -3478,6 +3478,12 @@
    "state": "buildable",
    "since": "2027-01-02",
    "detail": "After 0693 (#3087) the check keeps its plans, and signed-out checks take 10-15 ms on dev. Signed in it is still 24 ms for 1 file and 78-85 ms for 100 as Admin on dev, and that time is spent running the check, not planning it: the access rules on the 16 staff tables in can_see_drive_files() and the public lists in public_drive_files(). Measure which tables and lists cost the most (supabase/harness/0693_drive_access_timing.sql is the starting point), on production after 0693 is released as well as on dev. Nobody may see a photo they cannot see today, and 'public' must still win. Investigation only: no change without Lutan's yes."
+  },
+  {
+   "id": "t10",
+   "text": "Check access once on the 15 pages still on the photo-standard check's not-yet list (website and shop editors, bills, deliveries, donations, foundation papers)",
+   "state": "buildable",
+   "since": "2027-01-02"
   }
  ],
  "lbspd": [
