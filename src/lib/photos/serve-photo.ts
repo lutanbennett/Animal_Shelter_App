@@ -8,6 +8,7 @@ import { readMirroredFile, resizeMirrored } from "@/lib/mirror-read";
 import { driveFileAccess } from "@/lib/photos/drive-access";
 import { batchedFileAccess } from "@/lib/photos/access-batch";
 import { wasShownOnPage } from "@/lib/photos/page-files";
+import { PRIVATE_PHOTO_CACHE } from "@/lib/photos/cache-headers";
 import { SHELTER_HEADER, requestShelterHeaders } from "@/lib/supabase/shelter-header";
 
 /**
@@ -29,7 +30,8 @@ import { SHELTER_HEADER, requestShelterHeaders } from "@/lib/supabase/shelter-he
  *    that holds it (`driveFileAccess`), so RLS decides: signed out, an
  *    archived login and a role with no app access all see nothing, and a
  *    doctor is refused a maintenance photo as the maintenance pages refuse
- *    them. It is never cached anywhere: `private, no-store`.
+ *    them. Only the browser may keep it, for 5 minutes (`PRIVATE_PHOTO_CACHE`), never a shared cache
+ *    (docs/decisions/2027-01-02-private-photos-cached-five-minutes.md).
  *  - Everything else is (await getT()).t.uploads.errors.photoNotFound, so a signed-out visitor can't
  *    tell an internal file from a made-up id.
  *
@@ -176,7 +178,7 @@ export async function servePhoto(
   }
 
   // A staff file on the Pi's Drive mirror (src/lib/mirror-read.ts). Reached only after the checks above, so
-  // the database has already said this caller may see it; the headers are the same `private, no-store` the
+  // the database has already said this caller may see it; the headers are the same private headers the
   // Drive path sends. Any miss falls through to Drive below.
   if (!isPublicFile) {
     let mirrored = await readMirroredFile(fileId);
@@ -188,7 +190,7 @@ export async function servePhoto(
           "Content-Type": mirrored.contentType,
           "X-Content-Type-Options": "nosniff",
           "Content-Disposition": safeToRenderInline(mirrored.contentType) ? "inline" : "attachment",
-          "Cache-Control": "private, no-store",
+          "Cache-Control": PRIVATE_PHOTO_CACHE,
           ...(width ? { Vary: "Accept" } : {}),
         },
       });
@@ -233,7 +235,7 @@ export async function servePhoto(
       // never render a proxied file as a page on our origin.
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition": safeToRenderInline(contentType) ? "inline" : "attachment",
-      "Cache-Control": isPublicFile ? publicHeaders(cacheSeconds) : "private, no-store",
+      "Cache-Control": isPublicFile ? publicHeaders(cacheSeconds) : PRIVATE_PHOTO_CACHE,
       ...(width ? { Vary: "Accept" } : {}),
     },
   });
