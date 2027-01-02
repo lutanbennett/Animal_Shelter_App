@@ -8893,6 +8893,8 @@ const th: Dictionary = {
       empty: "ยังไม่มีบันทึก",
       open: "เปิด",
       close: "ปิด",
+      allInRange: "ค่าทั้งหมดอยู่ในเกณฑ์",
+      noSummary: "ไม่มีสรุปผลที่บันทึกไว้",
       things: (n: number) => `${n} รายการ`,
       stillOpen: "ยังอยู่",
       from: (start: string, end: string) => `${start} ถึง ${end}`,

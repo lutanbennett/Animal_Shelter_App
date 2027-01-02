@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "On an animal's Medical timeline, resting the pointer on a blood test (or moving to it with the keyboard) now shows its results summary and any value above or below range; click to open it. On a phone, tapping a day shows the same summary with Open.", cards: ["view_medical", "view_health_schedule"] },
 ];
 
 /** Newest first. */

@@ -3897,9 +3897,7 @@
   {
    "id": "t5",
    "text": "Show a short summary when the pointer rests on a point, or on a single tap on a phone: for a blood test, its results summary with anything high or low",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "On a computer: hover shows the summary and a click opens the record. On a phone there is no hover, so one tap shows the summary with a button to open the full record. It must also work from the keyboard. Start with blood tests, whose summary is already saved with each test; other kinds can follow with a line each. Settled 2027-01-01: a tap shows a card listing that day's things, each with a short line and Open, rather than going straight to the record."
+   "done": "2027-01-02"
   },
   {
    "id": "t4",
