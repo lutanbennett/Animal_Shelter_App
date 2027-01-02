@@ -91,7 +91,7 @@ function workerEnv(): AlertEnv | null {
  * path: checkAlerts() ignores runs that say it, and the buttons are off there.
  * Runs recorded before the buttons were off still carry it.
  */
-export const PI_NO_MAIL_REASON = "alert mail is off here: not running on the Worker, which holds the mail binding";
+export const PI_NO_MAIL_REASON = "alert mail is off here: not running on the Worker, which sends the mail";
 
 /** Plain English names for the mail, from the page's own tile titles. */
 /**

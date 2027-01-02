@@ -3655,34 +3655,6 @@
    "done": "2027-01-01"
   }
  ],
- "omail": [
-  {
-   "id": "t1",
-   "text": "Send everything through Resend from one shared piece of code, with the shelter's name as the sender: release notes, trial notices, system alerts and merch supplier emails join the sign-in and invitation emails already there. Done when a real one of each kind arrives from the test system",
-   "done": "2026-12-31",
-   "detail": "The free plan holds one domain, cooperjaidee.org, which the sign-in emails already send from. Incoming mail counts towards Resend's limits only if it is received there, and it is not."
-  },
-  {
-   "id": "t2",
-   "text": "Show on System status how many emails went out today, with a warning before the limit of 100",
-   "since": "2026-12-30",
-   "detail": "The daily count resets at midnight UTC, 7 in the morning in Thailand. The limit is shared by every shelter and every environment on the account. BUILT 2027-01-01 (claude/run-limit): the count is Resend's own figure from this site's last send, shown on System status with a warning from 80.",
-   "done": "2027-01-01"
-  },
-  {
-   "id": "t3",
-   "text": "Remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone. Ready: release 0.65.0 sent all five of its emails through Resend",
-   "state": "buildable",
-   "since": "2026-12-30"
-  },
-  {
-   "id": "t4",
-   "text": "Send emails in batches, so Resend calls do not push the 15-minute Worker run past Cloudflare's limit of 50 outside calls (it already uses 42 to 45; one test run stopped partway). Found by #3012; filed with Lutan's yes 2026-12-31",
-   "since": "2026-12-31",
-   "done": "2027-01-01",
-   "detail": "BUILT 2027-01-01 (claude/run-limit): alerts, trial notices and release notes send through Resend's batch endpoint, one call for any number of addresses. Mail with inline images still goes one at a time."
-  }
- ],
  "btchk": [
   {
    "id": "t1",

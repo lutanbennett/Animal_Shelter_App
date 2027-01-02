@@ -100,7 +100,7 @@ Do each organisation: the one holding dev and production, and the second account
 5. **Path 2 only (a brand-new Cloudflare account) is a planned outage.** Order if he ever wants it: new account and tokens
    first; redeploy test, then UAT, then production under the new account id; recreate the tunnel there and swap the credentials
    file on the Pi (Claude hands him a script at that moment: the Pi's passwordless sudo covers only four commands); rebuild the
-   WAF rule on the Pi hostname, Email Routing and its destination addresses, and the `send_email` senders; move the three zones
+   WAF rule on the Pi hostname, Email Routing and its destination addresses; move the three zones
    last. Not on the same day as anything else, and not during a release.
 
 ## Step 6. Google (one read, no move)

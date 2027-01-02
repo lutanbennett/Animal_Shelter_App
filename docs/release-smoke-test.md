@@ -107,9 +107,8 @@ Three things about this worth knowing rather than discovering:
   so each environment needs its own build with its own values and `--skip-build`
   cannot be reused across them — reusing it would ship dev-pointing code to
   production. Budget twice the time.
-- **A test deploy cannot mail anybody.** `RELEASE_MAIL_ENV` is `""` on test and
-  there is no `RELEASE_MAIL` binding, so `worker/release-mail.mjs` refuses by
-  construction. It prints who it *would* have mailed and why it did not, so
+- **A test deploy mails nobody unless you add `--mail`.** `deploy.mjs` announces a
+  major release by itself on production only; test and UAT need the flag, so
   deploying both environments cannot double-mail admins. Note the admin list
   comes from each environment's own database, so test's list is the dev
   project's and will not match production's.
