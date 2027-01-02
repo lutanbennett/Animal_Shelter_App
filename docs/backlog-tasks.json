@@ -3685,27 +3685,6 @@
    "detail": "ANSWERED 2027-01-01: two different dogs. Lutan: \"we should create a community outreach dog and add the records to that (non resident)\". DONE the same day on production: a Nong Hoi location under Offsite, an outreach dog Mhee (Nong Hoi) with the blood test, its appointment and both receipts, and one entry for the clinic."
   }
  ],
- "phzon": [
-  {
-   "id": "t1",
-   "text": "Let a photo with no animal's name record a zone on its own, and suggest the animals living anywhere in that zone on the day it was taken",
-   "done": "2026-12-31",
-   "detail": "Database step, its own small PR. pending_photos (0218, 0332) has enclosure_id and no zone. Add a nullable zone_id, and have pending_photo_candidates() use the zone when there is no enclosure (placement_history has zone_id). A photo held while Drive is disconnected (0587) keeps its place too. Not an access input: no policy reads it."
-  },
-  {
-   "id": "t2",
-   "text": "On Add photos, after tapping a zone, offer \"Somewhere in this zone\" beside its enclosures. On \"Who's in the photo\", show the zone and the photo's note, and offer that zone's animals to pick from",
-   "done": "2027-01-01",
-   "detail": "src/app/photos/add/EnclosureChooser.tsx and AddPhotosFlow.tsx, src/app/api/photos/pending/route.ts, src/lib/photos/pending.ts (does not read note today), src/app/photos/approve/PendingQueue.tsx. A zone can hold 30 or more animals, so check the list is still easy to use on a phone. English, Thai, Lao and the manual."
-  },
-  {
-   "id": "t3",
-   "text": "Tag Sam's 14 pictures from 5 August with Front Zone, for any still waiting for a name. Ask Lutan whether the 34 from 12 August should be tagged Front Zone too",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "Once t1 and t2 are live. Find them by their note, which starts \"From Sam's photos, Front Zone\". The 34 are also the pictures in his folder \"Front Zone Dogs\". Done by a chat on production, not by a stream."
-  }
- ],
  "phtyp": [
   {
    "id": "t1",
