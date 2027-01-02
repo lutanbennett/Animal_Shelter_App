@@ -195,7 +195,7 @@ export function ApproveQueue({
               <img
                 src={driveImageUrl(photo.driveFileId, 400)}
                 alt={q.photoAlt(photo.residentName)}
-                className="max-h-[70vh] w-full rounded bg-background object-contain"
+                className="max-h-[70vh] min-h-64 w-full rounded bg-background object-contain"
                 loading="lazy"
               />
             )}

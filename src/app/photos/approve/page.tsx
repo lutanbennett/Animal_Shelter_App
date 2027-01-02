@@ -14,6 +14,8 @@ import { PendingQueue } from "./PendingQueue";
 import { EventPhotoQueue } from "./EventPhotoQueue";
 import { ProjectPhotoQueue } from "./ProjectPhotoQueue";
 import { OriginMediaQueue } from "./OriginMediaQueue";
+import { QueuePager } from "./QueuePager";
+import { queuePage, queuePageParam } from "@/lib/photos/queue-paging";
 
 /**
  * Photos to approve: the resident photos filed by a login that may not publish (0217), waiting for someone who may,
@@ -22,8 +24,9 @@ import { OriginMediaQueue } from "./OriginMediaQueue";
  * (docs/decisions/2026-10-17-photo-approval-queue.md): a pending photo has no resident yet.
  * Gated on photos.approve, the activity the database itself checks.
  */
-export default async function ApprovePhotosPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab } = await searchParams;
+export default async function ApprovePhotosPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = await searchParams;
+  const tab = query.tab;
   // The page opens on photos.approve, which the approve_website card bundles. Each tab asks the activity its own approve
   // action asks (photos.approve for the photo tabs, website.approve for page changes); a tab nobody may use is not drawn.
   const { perms } = await requirePermission("photos.approve");
@@ -55,22 +58,36 @@ export default async function ApprovePhotosPage({ searchParams }: { searchParams
   // Changing the resident of a waiting photo is managing it (the database asks photos.resident_manage).
   const canManage = can(perms, "photos.resident_manage");
 
+  // At most 20 photos of the open tab are read and drawn (queue-paging.ts says why).
+  const total = open?.count ?? 0;
+  const page = open ? queuePage(query[queuePageParam(open.key)], total) : 1;
+
   let panel: ReactNode = null;
   if (open?.key === "residents") {
-    const [photos, { residents, error }] = await Promise.all([loadWaitingPhotos(supabase), loadPickableResidents(supabase)]);
+    const [photos, { residents, error }] = await Promise.all([loadWaitingPhotos(supabase, page), loadPickableResidents(supabase)]);
     const who = tabs.find((x) => x.key === "who")?.count ?? 0;
     panel = <ApproveQueue photos={photos} canRemove={canManage} canReassign={canManage} residents={residents} loadError={error} othersWaiting={who > 0} />;
   } else if (open?.key === "who") {
-    const [pending, { residents, error }] = await Promise.all([loadPendingPhotos(supabase), loadPickableResidents(supabase)]);
-    panel = <PendingQueue photos={pending} residents={residents} loadError={error} />;
+    const [pending, { residents, error }] = await Promise.all([loadPendingPhotos(supabase, page), loadPickableResidents(supabase)]);
+    panel = <PendingQueue photos={pending} total={total} residents={residents} loadError={error} />;
   } else if (open?.key === "events") {
-    panel = <EventPhotoQueue photos={await loadWaitingEventPhotos(supabase)} />;
+    panel = <EventPhotoQueue photos={await loadWaitingEventPhotos(supabase, page)} total={total} />;
   } else if (open?.key === "projects") {
-    panel = <ProjectPhotoQueue photos={await loadWaitingProjectPhotos(supabase)} canApprove={showPhotos} />;
+    panel = <ProjectPhotoQueue photos={await loadWaitingProjectPhotos(supabase, page)} total={total} canApprove={showPhotos} />;
   } else if (open?.key === "origins") {
-    panel = <OriginMediaQueue media={await loadWaitingOriginMedia(supabase)} canApprove={showPhotos} />;
+    panel = <OriginMediaQueue media={await loadWaitingOriginMedia(supabase, page)} total={total} canApprove={showPhotos} />;
   } else if (open?.key === "website") {
     panel = <WebsiteDraftQueue drafts={await loadWebsiteDrafts(supabase)} canDecide={showWebsite} />;
+  }
+
+  if (open && open.key !== "website") {
+    panel = (
+      <div className="flex flex-col gap-4">
+        <QueuePager tab={open.key} page={page} total={total} />
+        {panel}
+        <QueuePager tab={open.key} page={page} total={total} />
+      </div>
+    );
   }
 
   return (

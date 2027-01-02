@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "Photos to approve now shows 20 photos at a time, with Previous and Next. Opening it with hundreds waiting had made the whole site stop answering.", cards: ["approve_photos"] },
 ];
 
 /** Newest first. */

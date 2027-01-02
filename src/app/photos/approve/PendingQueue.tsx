@@ -30,7 +30,7 @@ type Chosen = { id: string; label: string };
  * search for anyone else. One photo can go to several residents. Assigning approves it, unless the approver asks to
  * keep it off the website. Nothing here can make a photo public except pressing the one button that says so.
  */
-export function PendingQueue({ photos, residents, loadError }: { photos: PendingPhoto[]; residents: PickableResident[]; loadError: string | null }) {
+export function PendingQueue({ photos, total, residents, loadError }: { photos: PendingPhoto[]; /** All waiting, not only this page. */ total: number; residents: PickableResident[]; loadError: string | null }) {
   const { t, locale } = useI18n();
   const p = t.photoApproval.pending;
   const confirm = useConfirm();
@@ -92,7 +92,7 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
     <section aria-labelledby="pending-heading" className="flex flex-col gap-4">
       <div>
         <h2 id="pending-heading" className="text-xl font-semibold text-foreground">
-          {p.heading(photos.length)}
+          {p.heading(total)}
         </h2>
         <p className="text-base text-muted">{p.intro}</p>
       </div>
@@ -124,7 +124,7 @@ export function PendingQueue({ photos, residents, loadError }: { photos: Pending
               {photo.isVideo ? (
                 <video src={videoUrl(photo.driveFileId)} poster={driveImageUrl(photo.driveFileId, 400)} controls playsInline preload="none" aria-label={p.photoAlt(place)} className="max-h-[70vh] w-full rounded bg-black" />
               ) : (
-                <img src={driveImageUrl(photo.driveFileId, 400)} alt={p.photoAlt(place)} className="max-h-[70vh] w-full rounded bg-background object-contain" loading="lazy" />
+                <img src={driveImageUrl(photo.driveFileId, 400)} alt={p.photoAlt(place)} className="max-h-[70vh] min-h-64 w-full rounded bg-background object-contain" loading="lazy" />
               )}
               <div className="flex flex-col gap-1">
                 <p className="break-words text-lg font-semibold text-foreground">{noPlace ? p.takenNoPlace : p.taken(place)}</p>
