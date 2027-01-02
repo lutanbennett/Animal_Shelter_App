@@ -19,6 +19,8 @@
   "0532_maintenance_bill_lines_harness.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
   "0533_vet_bill_lines_harness.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); column. Not diagnosed individually",
   "0538_uat_refresh_runs.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
+  "0577_records_awaiting_document_harness.sql": "stale: its deceased-lock half tests the lock 0686 replaced, and its clinic visit half tests rows 0687 removed. 0687_awaiting_document_no_visits_harness.sql carries its card and shelter checks",
+  "0586_held_bill_photos_harness.sql": "REAL FAULT (#hrsix): records_awaiting_document no longer leaves out a bill with a held photo (0586 added and 0593 kept `and not record_file_is_held('bill', b.id, null)`; 0605 rebuilt the view from an older body and dropped it, so a held bill photo still shows as awaiting its document)",
   "blood_test_next_due.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
   "donation-tax-id-retention.sql": "stale: written before shelter_id became NOT NULL (per-shelter tables); the insert omits shelter_id. Not diagnosed individually",
   "expense_less_precise.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
@@ -31,6 +33,5 @@
   "month_only_payment_slip.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
   "new_shelter_rows.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
   "receipt_follows_bill.sql": "stale: names a table/column since renamed or dropped by later migrations (bills unification); relation. Not diagnosed individually",
-  "translations_read_by_language_before.sql": "report-only: ends by raising its readings and asserts nothing the runner can read",
-  "0586_held_bill_photos_harness.sql": "REAL FAULT (#hrsix): records_awaiting_document no longer leaves out a bill with a held photo (0586 added and 0593 kept `and not record_file_is_held('bill', b.id, null)`; 0605 rebuilt the view from an older body and dropped it, so a held bill photo still shows as awaiting its document)"
+  "translations_read_by_language_before.sql": "report-only: ends by raising its readings and asserts nothing the runner can read"
 }
