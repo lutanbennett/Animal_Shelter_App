@@ -4086,5 +4086,38 @@
    "since": "2027-01-02",
    "detail": "label_translations() (1,477 and 871 calls) and label_translations_for() (765 calls since 24 December; no call to it is in src on main today, so its caller may be gone). Compare the call counts with these, which are from 2027-01-02, rather than reading the totals."
   }
+ ],
+ "pgspd": [
+  {
+   "id": "t1",
+   "text": "Add the two missing measurements to the page-timing tool (main content on screen, and response to a tap), and mark every figure that is over its target",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "scripts/time-pages.mjs. Good / poor: TTFB 800 / 1800 ms, FCP 1.8 / 3 s, LCP 2.5 / 4 s, INP 200 / 500 ms, layout jump 0.1 / 0.25. LCP from a PerformanceObserver (buffered). INP needs a real press: press only things that save nothing (menu, a tab, opening a filter), keep the tool's block on anything but GET, and write 'not measured' where a page has nothing safe to press, never a pass. Output one row per page, worst first, over-target figures highlighted, plus a list of pages that could not be opened and why."
+  },
+  {
+   "id": "t2",
+   "text": "Run it on every page on the test site, at phone and PC size, and give Lutan the report",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "pgspd.t1",
+   "detail": "Do #tslow first: the test site was sometimes many times slower than usual, which would mark good pages as slow. Nothing else building on the PC; write its load beside the figures. At least three timings a page, report the middle one. Use page addresses with [id], never a record's name: the repository is public."
+  },
+  {
+   "id": "t3",
+   "text": "Time the pages over target, and the most used pages, again on the live site, because the test site holds less data and runs on different hardware",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "pgspd.t2",
+   "detail": "Read only. Agree with Lutan first how the live site is signed in to: Google is the only way in, so it needs his own signed-in Chrome or a session he provides (--cookies). Run at a quiet time, one page at a time. The report says which site each figure came from."
+  },
+  {
+   "id": "t4",
+   "text": "Show Lutan the pages still over target with the likely cause of each, and add the fixes he agrees to",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "pgspd.t3",
+   "detail": "Leave out causes already on the backlog and name the item instead: #awdoc, #pgown, #phstd, #lbspd."
+  }
  ]
 }

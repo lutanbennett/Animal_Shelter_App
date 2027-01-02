@@ -423,5 +423,6 @@
   "ovweb": "What's in the system overview page",
   "tslow": "Test site sometimes very slow",
   "phstd": "One standard for photo pages",
-  "lbspd": "Translated names query cost"
+  "lbspd": "Translated names query cost",
+  "pgspd": "Load time report, every page"
 }
