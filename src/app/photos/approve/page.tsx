@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
+import { rememberPageFiles } from "@/lib/photos/page-files";
+import { SHELTER_HEADER, requestShelterHeaders } from "@/lib/supabase/shelter-header";
 import { getT } from "@/lib/i18n/get-t";
 import { createClient } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions/can";
@@ -62,20 +65,27 @@ export default async function ApprovePhotosPage({ searchParams }: { searchParams
   const total = open?.count ?? 0;
   const page = open ? queuePage(query[queuePageParam(open.key)], total) : 1;
 
+  // The rows were just read under this login's own cards, so their pictures need no second check (page-files.ts).
+  const shelter = requestShelterHeaders((await headers()).get(SHELTER_HEADER))[SHELTER_HEADER] ?? "";
+  const checked = async <T extends { driveFileId: string }>(rows: T[]): Promise<T[]> => {
+    await rememberPageFiles(supabase, shelter, rows.map((r) => r.driveFileId));
+    return rows;
+  };
+
   let panel: ReactNode = null;
   if (open?.key === "residents") {
-    const [photos, { residents, error }] = await Promise.all([loadWaitingPhotos(supabase, page), loadPickableResidents(supabase)]);
+    const [photos, { residents, error }] = await Promise.all([loadWaitingPhotos(supabase, page).then(checked), loadPickableResidents(supabase)]);
     const who = tabs.find((x) => x.key === "who")?.count ?? 0;
     panel = <ApproveQueue photos={photos} canRemove={canManage} canReassign={canManage} residents={residents} loadError={error} othersWaiting={who > 0} />;
   } else if (open?.key === "who") {
-    const [pending, { residents, error }] = await Promise.all([loadPendingPhotos(supabase, page), loadPickableResidents(supabase)]);
+    const [pending, { residents, error }] = await Promise.all([loadPendingPhotos(supabase, page).then(checked), loadPickableResidents(supabase)]);
     panel = <PendingQueue photos={pending} total={total} residents={residents} loadError={error} />;
   } else if (open?.key === "events") {
-    panel = <EventPhotoQueue photos={await loadWaitingEventPhotos(supabase, page)} total={total} />;
+    panel = <EventPhotoQueue photos={await checked(await loadWaitingEventPhotos(supabase, page))} total={total} />;
   } else if (open?.key === "projects") {
-    panel = <ProjectPhotoQueue photos={await loadWaitingProjectPhotos(supabase, page)} total={total} canApprove={showPhotos} />;
+    panel = <ProjectPhotoQueue photos={await checked(await loadWaitingProjectPhotos(supabase, page))} total={total} canApprove={showPhotos} />;
   } else if (open?.key === "origins") {
-    panel = <OriginMediaQueue media={await loadWaitingOriginMedia(supabase, page)} total={total} canApprove={showPhotos} />;
+    panel = <OriginMediaQueue media={await checked(await loadWaitingOriginMedia(supabase, page))} total={total} canApprove={showPhotos} />;
   } else if (open?.key === "website") {
     panel = <WebsiteDraftQueue drafts={await loadWebsiteDrafts(supabase)} canDecide={showWebsite} />;
   }
