@@ -39,6 +39,28 @@ export function dueShelters<S extends Pick<ShelterRow, "id" | "storage_counted_a
 
 export async function runStorageRecount(ids?: string[], turn = Math.floor(Date.now() / (15 * 60 * 1000))): Promise<StorageRecount> {
   if (subrequestsLeft() < NEED) return { standAside: true, left: subrequestsLeft(), need: NEED };
+  const due = dueShelters(await connectedShelters(), Date.now(), ids);
+  if (!due.length) return { checked: null };
+  return countShelter(due[turn % due.length]);
+}
+
+/**
+ * Every connected shelter, counted now whether due or not (#stkjb t7: the monthly full check on the Pi, where there is no
+ * subrequest limit). One shelter's failure is its own line and does not stop the others.
+ */
+export async function recountEveryShelter(): Promise<{ shelter: string; result?: StorageRecount; error?: string }[]> {
+  const out: { shelter: string; result?: StorageRecount; error?: string }[] = [];
+  for (const shelter of await connectedShelters()) {
+    try {
+      out.push({ shelter: shelter.id, result: await countShelter(shelter) });
+    } catch (err) {
+      out.push({ shelter: shelter.id, error: (err as Error)?.message ?? String(err) });
+    }
+  }
+  return out;
+}
+
+async function connectedShelters(): Promise<ShelterRow[]> {
   const admin = createAdminClient();
   // A closed (archived) shelter is switched off: its Drive is not asked about (0428).
   const { data: shelters, error } = await admin
@@ -49,13 +71,10 @@ export async function runStorageRecount(ids?: string[], turn = Math.floor(Date.n
     .returns<(ShelterRow & { shelter_drive_credentials: { staged: boolean | null }[] | { staged: boolean | null } | null })[]>();
   if (error) throw new Error(`cannot read the shelters: ${error.message}`);
   // Never connected (no live row of its own, and not the environment's shelter): there is no folder to read.
-  const connected = (shelters ?? []).filter((s) => {
+  return (shelters ?? []).filter((s) => {
     const rows = [s.shelter_drive_credentials ?? []].flat();
     return s.uses_environment_google === true || rows.some((r) => !r.staged);
   });
-  const due = dueShelters(connected, Date.now(), ids);
-  if (!due.length) return { checked: null };
-  return countShelter(due[turn % due.length]);
 }
 
 async function countShelter(shelter: ShelterRow): Promise<StorageRecount> {

@@ -82,6 +82,7 @@ import { runTrialNotice } from "./trial-notice.mjs";
 import { meterSubrequests, sweepGoesFirst, SUBREQUEST_LIMIT, SUBREQUEST_RESERVE } from "./subrequests.mjs";
 import { dueAtThisTick, isNightIn, isThailandMorning, nightAtThisTick, FALLBACK_ZONE } from "./morning.mjs";
 import { runUatRefreshTick, UAT_REFRESH_CRON } from "./uat-refresh.mjs";
+import { runMonthlyTrigger } from "./monthly-check.mjs";
 import { isEdgeCachedPage, localePathRest, pathLocale } from "../src/lib/public-paths.ts";
 import { localeFromAcceptLanguage } from "../src/lib/i18n/locales.ts";
 import { logoCacheKey } from "./logo-key.mjs";
@@ -297,6 +298,11 @@ const worker = {
       // writer-outside-db: no-archived-skip — reads Drive and corrects that shelter's size ledger; the route skips closed shelters
       await reportStage(env, "storage-recount", await runStorageRecount(env, ctx, controller, meter.left), stages);
       meter.stage("storage-recount");
+      // The monthly full storage count and link check (#stkjb t7): one request to the Pi, at 02:00 Bangkok, on every night
+      // until a run this month has finished there (worker/monthly-check.mjs). Two subrequests; the Pi's run is not metered.
+      // writer-outside-db: no-archived-skip — only asks the Pi to start; the Pi's recount and link check skip closed shelters
+      stages.push(meter.left < 3 ? "monthly-full-check: stood aside, too little subrequest budget left" : await runMonthlyTrigger(env, controller.scheduledTime ?? Date.now()));
+      meter.stage("monthly-full-check");
       // The trial soft expiry (#sndpt): mails the product administrators once when a trial's end date passes. Deletes nothing,
       // and reports "failed" rather than "skipped" when a trial is due and cannot be mailed (worker/trial-notice.mjs).
       await reportStage(env, "trial-expiry", await runTrialNotice(env), stages);
