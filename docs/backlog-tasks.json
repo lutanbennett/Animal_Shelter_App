@@ -4234,6 +4234,14 @@
    "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months. BLOOD, starting point: a value at least 1.5 times past its printed limit on the latest test day, blood_test_interval_months of 12, leaving out monocytes and other small white cell percentages on their own; offer a shorter interval. COSTS, starting point: a bill kind's whole month well above its usual month; only complete months, never the current one, and skip a month whose bills are still being loaded, or the next month looks like a jump. Try the limits on production figures and show Lutan how many each raises."
   },
   {
+   "id": "t7",
+   "text": "Add a check for animals that need more photos: first any animal shown on the website with fewer than three, by name, then one suggestion per zone for animals with no photo at all",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t2",
+   "detail": "On production 2027-01-02, 298 animals in care: 257 have no ordinary photo (medical ones left out), 36 have one, 4 have two, 1 has more than five. All 5 on the website (Ready for adoption ticked) have exactly one. So it must not raise one suggestion per animal: group the ones with none by zone, such as 'Front Zone: 40 animals have no photo', opening the list. Plain count, no AI. A suggestion goes away by itself once the photos are added. Three each also feeds #z04wr t6 (photo matching needs about 40 animals with 3 or more)."
+  },
+  {
    "id": "t3",
    "text": "Show the suggestions on the Admin's home page, under the quick links, most important first. A person can act on one, dismiss it or ask to be reminded later; a dismissed one does not come back unless something new happens",
    "state": "buildable",
