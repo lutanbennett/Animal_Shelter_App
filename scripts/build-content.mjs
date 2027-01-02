@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { writeContent } from "./lib/write-content.mjs";
+import { readPendingNotes } from "./lib/release-notes-dir.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const { default: manual } = await import("../src/lib/manual/en.ts");
@@ -52,7 +53,8 @@ const manualData = {
 const files = {
   ...dictionaries,
   "manual-en.json": JSON.stringify(manualData),
-  "releases.json": JSON.stringify({ releases, unreleased }),
+  // Pending per-stream notes (src/lib/release-notes/*.json) show as unreleased beside the old array.
+  "releases.json": JSON.stringify({ releases, unreleased: [...unreleased, ...readPendingNotes(root).flatMap((p) => p.notes)] }),
 };
 const id = createHash("sha256").update(Object.values(files).join("\n")).digest("hex").slice(0, 12);
 // Writes only what is missing: this also runs when the server starts, where the folder may be read-only.

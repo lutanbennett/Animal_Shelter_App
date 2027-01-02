@@ -4,6 +4,9 @@
  *
  * How it is kept (docs/decisions.md, "Release notes register"):
  *
+ *  - SINCE 2027-01-02: a PR a user would notice adds its own file in src/lib/release-notes/
+ *    (see the README there), not a line here; cut-release.mjs collects the files. The old way below
+ *    still works and is collected first.
  *  - A PR that changes something a user would notice adds a line to
  *    `unreleased`, in the same PR — written for a shelter user, not as a
  *    commit message. Fixes nobody sees don't need one, but the test plan

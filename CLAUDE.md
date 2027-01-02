@@ -621,7 +621,7 @@ before pushing.
   `check-test-plan.mjs` rejects it if you try.
 - **The release-notes line is answered for real.** §7 asks whether a
   shelter user would notice the change. Tick it only if
-  `src/lib/releases.ts`'s `unreleased` gained a line in this PR, written for
+  this PR added its own `src/lib/release-notes/<slug>.json` (since 2027-01-02, stream-flow; a line in `src/lib/releases.ts`'s `unreleased` still counts), written for
   a user. Otherwise write `n/a: <why nobody would notice>`. The checker fails a tick
   with no new line, and a PR touching `src/app/`, `src/components/`,
   `src/lib/manual/`, `src/lib/i18n/` or `worker/` with no new line and no

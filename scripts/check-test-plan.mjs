@@ -15,6 +15,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { roleTaggedNoteTexts, untaggedAdminNotes } from "./lib/release-note-tags.mjs";
+import { readPendingNotes, pendingNotesAt, noteText, notesAsTsBlock, NOTES_DIR } from "./lib/release-notes-dir.mjs";
 
 const args = process.argv.slice(2);
 const baseArg = args.indexOf("--base");
@@ -26,6 +27,8 @@ const base =
       : "origin/main";
 
 const git = (a) => execFileSync("git", a, { encoding: "utf8" }).trim();
+// For probes that may miss (a folder absent at a revision): no stderr on the reader's screen.
+const gitQuiet = (a) => execFileSync("git", a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 
 // Three buckets, because they mean different things to whoever reads the red.
 // `problems` is work that is wrong or missing. `awaiting` is a correct plan
@@ -230,13 +233,23 @@ try {
 } catch {
   // Deleted on this branch; every line is gone, none added.
 }
-const before = new Set(unreleasedLines(baseReleases));
-const added = unreleasedLines(headReleases).filter((l) => !before.has(l));
+// Since 2027-01-02 a note is normally its own file in src/lib/release-notes/ (stream-flow); the old
+// `unreleased` array still counts. Both are read, base and head, and a note in either is "added".
+let headPending = [];
+try {
+  headPending = readPendingNotes().flatMap((f) => f.notes);
+} catch (e) {
+  console.error(`check-test-plan: ${e.message}`);
+  process.exit(1);
+}
+const before = new Set([...unreleasedLines(baseReleases), ...pendingNotesAt(gitQuiet, mergeBase).flatMap((f) => f.notes.map(noteText))]);
+const added = [...unreleasedLines(headReleases), ...headPending.map(noteText)].filter((l) => !before.has(l));
 // Advisory only: a new note that names an admin-only place but carries no tag (`cards`, or the
 // older `roles`) shows to every live role. A wrong tag hides a note from the people it is for,
 // which is the worse error, so this warns and never fails
 // (docs/decisions/2026-10-22-release-note-audience-question.md).
-const unreleasedBlock = headReleases.match(/export const unreleased\b[^=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
+const unreleasedBlock =
+  (headReleases.match(/export const unreleased\b[^=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "") + "\n" + notesAsTsBlock(headPending);
 // An `admin: true` note is tagged too: Admin holds no card, so no card tag can say it
 // (scripts/lib/release-note-tags.mjs).
 const rolesTaggedTexts = roleTaggedNoteTexts(unreleasedBlock);
@@ -280,10 +293,11 @@ const releaseOrigin = (file) => {
   }
   if (!merge) return { error: "cannot find the merge that introduced this plan" };
   const at = (rev) => {
+    const files = pendingNotesAt(gitQuiet, rev).flatMap((f) => f.notes.map(noteText));
     try {
-      return unreleasedLines(git(["show", `${rev}:${RELEASES}`]));
+      return [...unreleasedLines(git(["show", `${rev}:${RELEASES}`])), ...files];
     } catch {
-      return [];
+      return files;
     }
   };
   const prior = new Set(at(`${merge}^1`));
@@ -441,7 +455,7 @@ for (const file of changed) {
           file,
           i + 1,
           `release-notes line is ticked, but neither this sign-off PR nor ${origin.merge}, which introduced ` +
-            `this plan, added a line to \`unreleased\` in ${RELEASES}`,
+            `this plan, added a line to \`unreleased\` in ${RELEASES} or a file in ${NOTES_DIR}/`,
         );
         return;
       }
@@ -451,7 +465,7 @@ for (const file of changed) {
         note(
           file,
           i + 1,
-          `release-notes line is ticked, but \`unreleased\` in ${RELEASES} gained no line in this PR — ` +
+          `release-notes line is ticked, but \`unreleased\` in ${RELEASES} or a file in ${NOTES_DIR}/ gained no line in this PR — ` +
             "add one written for a shelter user, or untick it and say `n/a: <why nobody would notice>`",
         );
         return;
@@ -604,7 +618,7 @@ if (visible.length && added.length === 0 && !releaseAnswered) {
   note(
     null,
     0,
-    `this PR touches ${shown} and adds nothing to \`unreleased\` in ${RELEASES}, and no test plan ` +
+    `this PR touches ${shown} and adds nothing to \`unreleased\` in ${RELEASES} or a file in ${NOTES_DIR}/, and no test plan ` +
       "has the §7 release-notes line — copy it from docs/test-plan-template.md and tick it with a " +
       "line added, or say `n/a: <why nobody would notice>`",
   );
