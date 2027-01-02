@@ -16,6 +16,8 @@ import { driveImageUrl, videoUrl } from "@/lib/google/drive-client";
 import { uploadProjectVideo } from "@/lib/uploads/resumable-video";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { PagePager } from "@/components/PagePager";
+import { pageSlice, queuePageCount } from "@/lib/photos/queue-paging";
 import { useWriteCall } from "@/lib/use-write-form";
 import { fileKind } from "@/lib/uploads/file-kind";
 import type { ProjectFolder, ProjectPhoto } from "@/lib/projects/queries";
@@ -52,6 +54,9 @@ export function PhotoSection({
   const p = t.projects.photos;
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // 20 tiles a page (#phstd t5): 182 photos on one project drew 182 pictures at once.
+  const [page, setPage] = useState(1);
+  const shownPage = Math.min(page, queuePageCount(photos.length));
   const [editing, setEditing] = useState<string | null>(null);
   const [removing, setRemoving] = useState<ProjectPhoto | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +108,7 @@ export function PhotoSection({
 
       {photos.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {photos.map((photo) => {
+          {pageSlice(photos, shownPage).map((photo) => {
             const url = driveImageUrl(photo.drive_file_id);
             const isVideo = photo.media_kind === "video";
             const kind = isVideo ? "video" : fileKind(photo.file_name);
@@ -250,6 +255,7 @@ export function PhotoSection({
           {p.empty}
         </p>
       )}
+      <PagePager page={shownPage} total={photos.length} onPage={setPage} label={p.heading} />
 
       <ConfirmDialog
         open={removing !== null}

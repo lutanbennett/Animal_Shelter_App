@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 import Link from "@/components/Link";
 import {
   Check,
-  ChevronDown,
-  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FolderInput,
   Laugh,
@@ -38,6 +38,8 @@ import {
   undoPhotoPosted,
 } from "@/app/residents/[id]/photos/actions";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { PagePager } from "@/components/PagePager";
+import { pageOfIndex, pageSlice, queuePageCount } from "@/lib/photos/queue-paging";
 import { useWriteCall } from "@/lib/use-write-form";
 import { SOCIAL_PLATFORMS, platformsOf, type SharesByPhoto, type SocialPlatform } from "@/lib/social-shares";
 
@@ -47,7 +49,6 @@ import { SOCIAL_PLATFORMS, platformsOf, type SharesByPhoto, type SocialPlatform 
  * the bottom of the screen; the hidden tiles aren't rendered at all, so
  * they don't go through the photo proxy until asked for.
  */
-const INITIAL_TILE_COUNT = 8;
 
 function approvalText(t: Dictionary, s: PhotoApprovalState) {
   const p = t.photos;
@@ -274,7 +275,8 @@ export function PhotoGallery({
   const { t, locale } = useI18n();
   const p = t.photos.posted;
   const [openPhoto, setOpenPhoto] = useState<PhotoRow | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  // A page of 20 tiles (#phstd t5): only the tiles drawn fetch a picture. The filters and the viewer work on the whole list.
+  const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<PhotoFilter>("all");
   const [postedFilter, setPostedFilter] = useState<PostedFilter>("all");
   const [mediaFilter, setMediaFilter] = useState<"all" | "photo" | "video">("all");
@@ -399,7 +401,16 @@ export function PhotoGallery({
       : byMedia.filter((p) => (filter === "adopters") === Boolean(p.adoption_update));
   const filtered =
     postedFilter === "all" ? byKind : byKind.filter((p) => (postedFilter === "posted") === isPosted(p));
-  const visiblePhotos = showAll ? filtered : filtered.slice(0, INITIAL_TILE_COUNT);
+  const shownPage = Math.min(page, queuePageCount(filtered.length));
+  const visiblePhotos = pageSlice(filtered, shownPage);
+  // Previous and next in the viewer step through the whole filtered list, and carry the grid to the photo's page.
+  const openIndex = openPhoto ? filtered.findIndex((ph) => ph.id === openPhoto.id) : -1;
+  function step(by: -1 | 1) {
+    const target = openIndex < 0 ? undefined : filtered[openIndex + by];
+    if (!target) return;
+    open(target);
+    setPage(pageOfIndex(openIndex + by));
+  }
   const openProvenance = provenanceLine(t, locale, openPhoto?.adoption_update);
   const openShares = openPhoto ? (shares?.[openPhoto.id] ?? []) : [];
   // A photo an adopter sent, or one whose folder isn't a Photos category at
@@ -432,7 +443,7 @@ export function PhotoGallery({
               key={key}
               type="button"
               aria-pressed={mediaFilter === key}
-              onClick={() => setMediaFilter(key)}
+              onClick={() => { setMediaFilter(key); setPage(1); }}
               className={chip(mediaFilter === key)}
             >
               {label}
@@ -453,7 +464,7 @@ export function PhotoGallery({
               key={key}
               type="button"
               aria-pressed={filter === key}
-              onClick={() => setFilter(key)}
+              onClick={() => { setFilter(key); setPage(1); }}
               className={chip(filter === key)}
             >
               {label}
@@ -475,7 +486,7 @@ export function PhotoGallery({
                 key={key}
                 type="button"
                 aria-pressed={postedFilter === key}
-                onClick={() => setPostedFilter(key)}
+                onClick={() => { setPostedFilter(key); setPage(1); }}
                 className={chip(postedFilter === key)}
               >
                 {label}
@@ -626,17 +637,7 @@ export function PhotoGallery({
         </p>
       )}
 
-      {filtered.length > INITIAL_TILE_COUNT && (
-        <div className="mt-3 flex flex-col">
-          <ActionButton
-            icon={showAll ? ChevronUp : ChevronDown}
-            onClick={() => setShowAll((v) => !v)}
-            aria-expanded={showAll}
-          >
-            {showAll ? t.photos.showFewer : t.photos.showAll(filtered.length)}
-          </ActionButton>
-        </div>
-      )}
+      <PagePager page={shownPage} total={filtered.length} onPage={setPage} label={t.photos.photoFallback} />
 
       {openPhoto &&
         typeof document !== "undefined" &&
@@ -680,6 +681,18 @@ export function PhotoGallery({
                   <X aria-hidden="true" className="h-5 w-5" />
                 </button>
               </div>
+
+              {filtered.length > 1 && openIndex >= 0 && (
+                <div className="flex items-center justify-between gap-3">
+                  <ActionButton icon={ChevronLeft} compact disabled={openIndex === 0} onClick={() => step(-1)}>
+                    {t.awaitingDocs.previous}
+                  </ActionButton>
+                  <span className="text-sm text-muted">{openIndex + 1} / {filtered.length}</span>
+                  <ActionButton icon={ChevronRight} compact disabled={openIndex === filtered.length - 1} onClick={() => step(1)}>
+                    {t.awaitingDocs.next}
+                  </ActionButton>
+                </div>
+              )}
 
               <div className="shrink-0 overflow-hidden rounded bg-background">
                 {openPhoto.media_kind === "video" ? (

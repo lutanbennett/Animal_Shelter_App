@@ -25,3 +25,13 @@ test("every photo queue is read a page at a time", () => {
     assert.equal(src.split(".range(...queueRows(page))").length - 1, loaders, file);
   }
 });
+
+test("a gallery in memory pages the same way, and the viewer's position finds its page (#phstd t5)", async () => {
+  const { pageSlice, pageOfIndex } = await import("./queue-paging.ts");
+  const items = Array.from({ length: 144 }, (_, i) => i);
+  assert.deepEqual(pageSlice(items, 1), items.slice(0, 20));
+  assert.deepEqual(pageSlice(items, 8), items.slice(140));
+  assert.deepEqual(pageSlice(items, 99), items.slice(140)); // past the end (a filter shrank the list) is the last page
+  assert.deepEqual(pageSlice([], 3), []);
+  assert.deepEqual([0, 19, 20, 143].map(pageOfIndex), [1, 1, 2, 8]);
+});
