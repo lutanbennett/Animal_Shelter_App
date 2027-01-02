@@ -1455,6 +1455,11 @@
         "reason": "SELECT on public_origin_stories and public_origin_media, restated with the same grants as 0659 and 0674. Nothing new is granted; the rows now also cover animals already in public_recent_adoptions, with every approval condition unchanged. The base tables are not granted to anon. docs/decisions/2027-01-01-origin-views-recent-adoptions.md."
       },
       {
+        "migration": "0693_drive_access_plan_cache.sql",
+        "item": "grant to anon",
+        "reason": "EXECUTE on public_drive_files(text[]), restated with the same grants as 0662 and 0674 and the same 22 branches; only the language changes (sql to plpgsql, so its plan is kept). Security invoker, asks only the public_* views; can_see_drive_files stays ungranted to anon. A harness compared old and new answers for every file on dev, anon included: 0 differences. docs/decisions/2027-01-02-photo-access-check-keeps-its-plans.md."
+      },
+      {
         "migration": "0674_origin_media_public.sql",
         "item": "grant to anon",
         "reason": "SELECT on the new public view public_origin_media (approved photos and videos of an origin, for residents the website already lists; a file id, its kind and upload time only) and EXECUTE on public_drive_files(text[]), restated with the same grants as 0662 and one branch added for that view. An origin's media is born unapproved and only photos.approve can approve it, so anon reads what the shelter chose to publish. The base tables are not granted to anon. docs/decisions/2026-12-31-origin-media-website.md."
