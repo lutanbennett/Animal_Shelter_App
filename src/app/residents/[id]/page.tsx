@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { labelIn, type Labels, labelOr } from "@/lib/i18n/labels";
 import { createClient } from "@/lib/supabase/server";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { contactRelation } from "@/lib/contacts/visibility";
@@ -323,6 +324,8 @@ export default async function ResidentPage(
   }
 
   const memes = canBrowseMemes(perms) ? await loadResidentMemes(supabase, id, 6) : null;
+  // Check once (#phstd t9): the header photo and the memes strip were read by this login; public ones are taken out with one ask.
+  await noteShownFiles(supabase, [resident.profile_photo_drive_file_id, ...(memes?.items ?? []).map((m) => m.drive_file_id)]);
   // The reels featuring this resident (0322): the activity the reel_residents policy asks, social.library at Read.
   const reels = canBrowseReels(perms) ? await loadResidentReels(supabase, id, 6) : null;
 

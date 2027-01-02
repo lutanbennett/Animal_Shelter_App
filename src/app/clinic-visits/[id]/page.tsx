@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/permissions/require";
 import { can } from "@/lib/permissions/can";
 import { loadPermissions } from "@/lib/permissions/load";
 import { createClient } from "@/lib/supabase/server";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { getT } from "@/lib/i18n/get-t";
 import { appointmentStatusLabel } from "@/lib/i18n/enum-labels";
 import { localLabel } from "@/lib/translations/labels";
@@ -145,6 +146,11 @@ export default async function ClinicVisitPage(props: PageProps<"/clinic-visits/[
         .returns<{ id: string; owner_id: string; drive_file_id: string; file_name: string | null }[]>()
     : { data: [], error: null };
   if (fileError) throw new Error(fileError.message);
+  // Check once (#phstd t9): reports, documents and record files are never public, so they cost no question; the profile photo may be.
+  await Promise.all([
+    noteShownFiles(supabase, [...reports.map((p) => p.driveFileId), ...documents.map((d) => d.drive_file_id), ...(fileRows ?? []).map((a) => a.drive_file_id)], { neverPublic: true }),
+    noteShownFiles(supabase, [r.profile_photo_drive_file_id]),
+  ]);
   const filesOf = (ownerId: string) => (fileRows ?? []).filter((a) => a.owner_id === ownerId);
   const anyRecorded = blood.length + procs.length + rxs.length + weights.length + documents.length > 0;
   const writable = canEdit;

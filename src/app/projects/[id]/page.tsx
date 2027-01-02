@@ -10,6 +10,7 @@ import {
   loadProjectFolderPath,
   loadProjectPhotos,
 } from "@/lib/projects/queries";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { loadTranslations } from "@/lib/translations/queries";
 import { FolderView, type ProjectOriginOption } from "./FolderView";
 import { ProjectWebsitePanel } from "./ProjectWebsitePanel";
@@ -34,6 +35,9 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
     loadProjectPhotos(supabase, id),
     loadAllProjectFolders(supabase),
   ]);
+
+  // Check once (#phstd t9): the photos were read by this login; public ones are taken out with one ask.
+  await noteShownFiles(supabase, photos.photos.map((p) => p.drive_file_id));
 
   // The other-language story and captions (0056): the folder's own row
   // and one per photo, loaded together and split by table in the view.

@@ -1,6 +1,7 @@
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { getT } from "@/lib/i18n/get-t";
 import { contactNameEmbed } from "@/lib/contacts/visibility";
 import { can } from "@/lib/permissions/can";
@@ -83,6 +84,8 @@ export default async function ResidentSectionPage(
 
   const resident = residentResult.data?.[0];
   if (!resident) notFound();
+  // Check once (#phstd t9): the header photo; a public one is left to the photo route's own (cached) answer.
+  await noteShownFiles(supabase, [resident.profile_photo_drive_file_id]);
 
   // A deceased resident's record takes the same controls as a living one (#dclck t3); the database refuses only a date
   // after the death. Moves stay refused (placementActionsFor), and booking lists leave them out.
