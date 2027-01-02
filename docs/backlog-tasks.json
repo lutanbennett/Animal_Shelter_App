@@ -4126,7 +4126,7 @@
    "text": "Draft the questions a new shelter is asked, and what each answer changes, and agree them with Lutan",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "Starting list: how many people work there and how many volunteer; who gives medicine; whether a vet or nurse is on site or only outside clinics are used; who books vet visits; who handles bills and donations; who approves photos and text before they go public; whether it rehomes, fosters or is a sanctuary; whether it has a website or shop; whether stock and deliveries are tracked; phone or computer; languages. Keep it to about ten, one at a time, each skippable. Each answer maps to cards, never to a role name."
+   "detail": "GOING THROUGH THESE WITH LUTAN, started 2027-01-02. The ten: (1) how many people will use the system; (2) who looks after the animals day to day; (3) who gives medicine and keeps medical records; (4) vets come to you or clinics; (5) rehome, foster or keep for life; (6) who handles bills, donations and receipts; (7) who checks photos and wording before the public sees them; (8) website, shop, social media; (9) track food and medicine stock; (10) repairs and building projects. Languages are set in the CooperJaidee console. Each answer maps to cards, never to a role name. AGREED: Q1, answers 'one or two' = the Admin plus one Helper role covering all daily work (and question 2 is skipped); 'three to ten' = three or four roles combining jobs, close to today's three; 'more than ten' = one role per main job."
   },
   {
    "id": "t2",
