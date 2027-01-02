@@ -118,14 +118,21 @@ begin
     execute format('drop policy if exists shelter_scope_insert on public.%I', t);
     execute format(
       'create policy shelter_scope_insert on public.%I as restrictive for insert to anon, authenticated with check (public.is_trusted_caller() or shelter_id = public.current_shelter_id())', t);
-    if exists (select 1 from pg_roles where rolname = 'rls_definer') then
-      execute format('drop policy if exists definer_all on public.%I', t);
-      execute format('create policy definer_all on public.%I for all to rls_definer using (true) with check (true)', t);
-    end if;
     execute format('drop trigger if exists %I on public.%I', 'audit_' || t, t);
     execute format('create trigger %I after insert or update or delete on public.%I for each row execute function record_audit()', 'audit_' || t, t);
   end loop;
-end $$;
+end $;
+
+-- The policy for the rls_definer owner role every RLS table carries (0375), written out so check-tenancy-migrations can read it.
+do $
+begin
+  if exists (select 1 from pg_roles where rolname = 'rls_definer') then
+    drop policy if exists definer_all on public.unplaced_documents;
+    create policy definer_all on public.unplaced_documents for all to rls_definer using (true) with check (true);
+    drop policy if exists definer_all on public.unplaced_document_lines;
+    create policy definer_all on public.unplaced_document_lines for all to rls_definer using (true) with check (true);
+  end if;
+end $;
 
 -- Known and missing, per line. Invoker, so it shows only what the caller's card reads.
 create or replace view public.unplaced_document_lines_status with (security_invoker = true) as
