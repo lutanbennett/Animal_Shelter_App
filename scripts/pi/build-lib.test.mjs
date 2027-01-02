@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -67,4 +67,26 @@ test("origin_key_from reads ORIGIN_KEY from an env file, and prints nothing with
   writeFileSync(`${root}/env`, 'A=1\nORIGIN_KEY="abc123"\n');
   assert.equal(sh(`origin_key_from "${root}/env"`).stdout.trim(), "abc123");
   assert.equal(sh(`origin_key_from "${root}/missing"`).stdout.trim(), "");
+});
+
+test("the build gets a 3072 MB heap, keeping NODE_OPTIONS already given", () => {
+  assert.equal(sh("unset NODE_OPTIONS; build_node_options").stdout, "--max-old-space-size=3072");
+  assert.equal(sh("export NODE_OPTIONS=--trace-warnings; build_node_options").stdout, "--trace-warnings --max-old-space-size=3072");
+});
+
+test("a heap size already given is left alone", () => {
+  for (const given of ["--max-old-space-size=4096", "--max_old_space_size=4096 --trace-warnings"]) {
+    assert.equal(sh(`export NODE_OPTIONS="${given}"; build_node_options`).stdout, given);
+  }
+});
+
+// The line deploy-pi.sh really runs, with npm replaced by a function, with and without the `nice` prefix.
+test("deploy-pi.sh's build line hands that heap to npm", () => {
+  const script = readFileSync(join(dirname(lib), "deploy-pi.sh"), "utf8");
+  const line = script.split("\n").find((l) => l.startsWith('NODE_OPTIONS="$(build_node_options)"'));
+  assert.ok(line, "build line not found");
+  for (const nice of ["", "env"]) {
+    const r = sh(`export NODE_OPTIONS=--trace-warnings; npm() { echo "$NODE_OPTIONS"; }; export -f npm; NICE=(${nice}); ${nice ? line.replace("npm run build", "bash -c 'npm run build'") : line}`);
+    assert.equal(r.stdout.trim(), "--trace-warnings --max-old-space-size=3072", r.stderr);
+  }
 });

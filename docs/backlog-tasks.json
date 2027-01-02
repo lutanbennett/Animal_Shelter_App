@@ -1947,9 +1947,9 @@
   {
    "id": "t5",
    "text": "Give the Pi's build more memory inside scripts/pi/deploy-pi.sh, so nobody has to remember it at each release",
-   "state": "buildable",
+   "state": "event",
    "since": "2027-01-02",
-   "detail": "Approved by Lutan 2027-01-02. On 0.65.0 UAT's first Pi build died with 'JavaScript heap out of memory' during 'Running TypeScript', just after its 1,152 MB build cache was cleared. This is Node's own default limit (about 2 GB on the Pi), not the swap of t1 and t2, which was fine. Run with NODE_OPTIONS=--max-old-space-size=3072 in front of deploy-pi.sh, all three sites built. Set it on the script's `npm run build` line, keeping any NODE_OPTIONS already given. Done when a build with an empty .next/cache passes on the Pi with no prefix typed; then take section 1a out of docs/release-handover.md. Record: docs/releases/2027-01-01-0-65-0.md. || #pibmm was the same job filed twice and was folded in here 2027-01-02. Its one extra point: the closed item #3byfr argued against a fixed cap in October 2026, and 0.65.0 is the first evidence for one, so say why in the script."
+   "detail": "Approved by Lutan 2027-01-02. On 0.65.0 UAT's first Pi build died with 'JavaScript heap out of memory' during 'Running TypeScript', just after its 1,152 MB build cache was cleared. This is Node's own default limit (about 2 GB on the Pi), not the swap of t1 and t2, which was fine. Run with NODE_OPTIONS=--max-old-space-size=3072 in front of deploy-pi.sh, all three sites built. Set it on the script's `npm run build` line, keeping any NODE_OPTIONS already given. Done when a build with an empty .next/cache passes on the Pi with no prefix typed; then take section 1a out of docs/release-handover.md. Record: docs/releases/2027-01-01-0-65-0.md. || #pibmm was the same job filed twice and was folded in here 2027-01-02. Its one extra point: the closed item #3byfr argued against a fixed cap in October 2026, and 0.65.0 is the first evidence for one, so say why in the script. || BUILT 2027-01-02 (claude/pimem-memory): deploy-pi.sh sets it through build_node_options in scripts/pi/build-lib.sh. pending: a Pi build with an empty .next/cache and no prefix typed, which only the planner can run or see; until then this task stays open and section 1a of docs/release-handover.md stays."
   },
   {
    "id": "t4",

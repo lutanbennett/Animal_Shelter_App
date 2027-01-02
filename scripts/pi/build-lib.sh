@@ -17,6 +17,20 @@ prune_build_cache() {
   fi
 }
 
+# The NODE_OPTIONS for `npm run build`. Node's default heap on the Pi (about 2 GB) is too small for a
+# type check from cold: 0.65.0's first UAT build, just after the build cache was cleared, died with
+# "JavaScript heap out of memory" in "Running TypeScript" (docs/releases/2027-01-01-0-65-0.md); with
+# 3072 all three sites built. #3byfr weighed a fixed cap in Oct 2026 and chose swap: then the KERNEL
+# was killing the build for want of memory. This is a different limit, V8's own, and the first
+# evidence for setting one. Any NODE_OPTIONS already given is kept, and a heap size given there wins.
+build_node_options() {
+  local opts="${NODE_OPTIONS:-}"
+  if [[ ! "$opts" =~ --max[-_]old[-_]space[-_]size ]]; then
+    opts="${opts:+$opts }--max-old-space-size=3072"
+  fi
+  printf '%s' "$opts"
+}
+
 # Say loudly that a build failed, with the exit code and what it usually means. Stderr, boxed.
 report_build_failure() {
   local rc="$1" why="the build exited with an error (read the output above)"
