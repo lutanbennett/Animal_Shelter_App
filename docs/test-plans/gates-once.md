@@ -40,7 +40,7 @@ because nothing looked wrong is worse than one left unticked, because it is
 indistinguishable from one that passed.
 
 - [ ] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly — n/a: planner document only, no app code
-- [ ] gates.mjs — pending: a release build holds this PC; run after the release is done, before merging
+- [x] gates.mjs — `gates: typecheck=skipped lint=0 test=0 build=skipped` (2027-01-02, after release 0.65.0; typecheck and build skipped by gates.mjs because only a document changed)
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
 
 ## 3. Schema and data — *skip if no migration*
