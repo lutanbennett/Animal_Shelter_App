@@ -31,7 +31,14 @@ export async function runMonthlyFullCheck(): Promise<ReturnType<typeof monthlySu
     // Ask about every id again: the link check runs its full pass for a shelter whose baseline is not done (t6).
     // An empty token is a refused account; it stays as it is and is asked again once a day as before.
     const admin = createAdminClient();
-    const { error: resetError } = await admin.from("drive_change_tokens").update({ baseline_done: false }).neq("page_token", "");
+    const { data: reset, error: resetError } = await admin
+      .from("drive_change_tokens")
+      .update({ baseline_done: false })
+      .neq("page_token", "")
+      .eq("baseline_done", true)
+      .select("shelter_id");
+    const wasDone = new Set((reset ?? []).map((r: { shelter_id: string }) => r.shelter_id));
+    const refusedOnce = new Set<string>();
     const links: DriveLinkRun[] = [];
     let linkError: string | null = resetError ? `cannot ask for a full link check: ${resetError.message}` : null;
     if (!linkError) {
@@ -39,11 +46,25 @@ export async function runMonthlyFullCheck(): Promise<ReturnType<typeof monthlySu
         for (let i = 0; i < MAX_LINK_CALLS; i++) {
           const r = await runDriveLinkCheck();
           links.push(r);
+          if ("refused" in r) {
+            // A refused account keeps its token with the pass not done, so it would be picked again at once and hold up
+            // every shelter behind it. Set it aside for this run by marking its pass done; put back afterwards what it was.
+            if (refusedOnce.has(r.refused)) throw new Error(`${r.refused} was picked again after it was set aside`);
+            refusedOnce.add(r.refused);
+            const { error: asideError } = await admin.from("drive_change_tokens").update({ baseline_done: true }).eq("shelter_id", r.refused);
+            if (asideError) throw new Error(`cannot set ${r.refused} aside: ${asideError.message}`);
+          }
           // Full passes come first (run.ts dueShelter), so a change-list read or nothing due means every pass is done.
           if (!("partial" in r || ("checked" in r && r.checked) || "refused" in r || "restarted" in r)) break;
         }
       } catch (err) {
         linkError = (err as Error)?.message ?? String(err);
+      }
+      // Set-aside shelters whose pass was not done before this run go back to waiting for it, as the nightly check left them.
+      const back = [...refusedOnce].filter((id) => !wasDone.has(id));
+      if (back.length) {
+        const { error: backError } = await admin.from("drive_change_tokens").update({ baseline_done: false }).in("shelter_id", back);
+        if (backError) linkError = `${linkError ? `${linkError}; ` : ""}cannot put back ${back.join(", ")}: ${backError.message}`;
       }
     }
     const summary = monthlySummary(recounts, links, linkError, MAX_LINK_CALLS);
