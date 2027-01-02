@@ -48,7 +48,7 @@ export function WeightKeypad({
         </span>
       </div>
       {state?.error && (
-        <p role="alert" className="rounded border-2 border-red-400 bg-red-50 p-3 text-base text-red-800">
+        <p role="alert" className="rounded border-2 border-danger/40 bg-danger/10 p-3 text-base text-danger">
           {state.error}
         </p>
       )}

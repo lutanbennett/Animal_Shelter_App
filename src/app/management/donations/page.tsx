@@ -130,7 +130,7 @@ export default async function DonationsPage(props: PageProps<"/management/donati
                   <span className="w-28 text-right text-sm text-foreground">{r.inKind ? d.inKind : formatBahtExact(r.amount, locale, region.currencyCode)}</span>
                   <span className="flex w-full flex-wrap gap-2 text-xs sm:w-auto">
                     <span className="font-mono text-foreground">{(r.live ?? r.latest)?.number ?? d.noReceipt}</span>
-                    {!r.live && r.latest && <span className="rounded bg-danger/10 px-1.5 text-danger">{d.status.void}</span>}
+                    {!r.live && r.latest && <span className="rounded bg-surface-hover px-1.5 text-muted">{d.status.void}</span>}
                     {r.live && !r.live.drive_file_id && <span className="rounded bg-warning/10 px-1.5 text-warning">{d.status.notOnDrive}</span>}
                     {r.live && (r.live.sent_at ? (
                       <span className="rounded bg-success/10 px-1.5 text-success">{d.status.sent}</span>

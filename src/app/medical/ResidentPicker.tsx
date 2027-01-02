@@ -131,7 +131,7 @@ export function ResidentPicker({
       {before}
 
       {error && (
-        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="rounded border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
           {p.couldntLoad}: {error}
         </p>
       )}

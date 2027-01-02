@@ -71,7 +71,7 @@ export function CapacityWarningDialog({
           <span
             className={`mt-0.5 rounded-full p-2 ${
               level === "over"
-                ? "bg-danger/15 text-danger"
+                ? "bg-warning/15 text-warning"
                 : "bg-primary/15 text-primary"
             }`}
           >

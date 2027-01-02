@@ -21,3 +21,12 @@ The redesign is built in four parts (backlog, "Public site redesign"):
 (1) visual system, header/footer and navigation — `public-site-shell`;
 (2) homepage; (3) resident page; (4) sponsor and stats. Deviations from
 these mockups are recorded in `docs/decisions.md`.
+
+## What red is for (every page, the app and the public site)
+
+Red (the `danger` colour, never a fixed Tailwind red or hex) means only **"something went wrong"** or **"you are about
+to remove something"** (Lutan, 2026-12-31; #redus). Needs doing but nothing broke (overdue, missing, low stock, over
+capacity) is amber, the `warning` colour (`attention` on a StatCard); set aside but kept (Archive, Close, Voided) is grey,
+`muted`. Void, Reject and Deny stay red. **Agreed exceptions that stay red:** blood results out of range, the
+required-field star, and the hospital stay on the animal timeline. A colour never carries the meaning alone: keep the word
+or icon. The page-by-page list is `docs/red-usage-review.md`; the decision is `docs/decisions/2027-01-02-red-usage-changes.md`.

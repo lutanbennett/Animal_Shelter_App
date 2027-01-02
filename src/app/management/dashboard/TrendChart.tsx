@@ -18,7 +18,7 @@ export type SeriesKey = "intakes" | "adoptions" | "deaths";
 export const SERIES: { key: SeriesKey; fill: string }[] = [
   { key: "intakes", fill: "var(--primary)" },
   { key: "adoptions", fill: "var(--success)" },
-  { key: "deaths", fill: "var(--danger)" },
+  { key: "deaths", fill: "var(--muted)" },
 ];
 
 function barPath(x: number, y: number, w: number, h: number, r: number) {

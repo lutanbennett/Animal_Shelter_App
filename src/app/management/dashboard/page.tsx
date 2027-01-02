@@ -425,7 +425,7 @@ export default async function ManagementDashboardPage(
                 ? d.now.vetVisitsOverdue(current.clinicVisitsOverdue)
                 : undefined
             }
-            tone={current.clinicVisitsOverdue > 0 ? "danger" : "neutral"}
+            tone={current.clinicVisitsOverdue > 0 ? "attention" : "neutral"}
           />
           <StatCard
             href={linkIfOpens("/maintenance")}

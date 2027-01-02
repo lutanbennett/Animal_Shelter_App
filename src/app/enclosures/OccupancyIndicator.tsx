@@ -11,6 +11,7 @@ import type { StatCardTone } from "@/components/StatCard";
 const BAR_CLASSES: Record<StatCardTone, string> = {
   success: "bg-success",
   warning: "bg-primary",
+  attention: "bg-warning",
   danger: "bg-danger",
   neutral: "bg-muted",
 };
@@ -18,6 +19,7 @@ const BAR_CLASSES: Record<StatCardTone, string> = {
 const TEXT_CLASSES: Record<StatCardTone, string> = {
   success: "text-success",
   warning: "text-primary",
+  attention: "text-warning",
   danger: "text-danger",
   neutral: "text-muted",
 };
@@ -25,6 +27,7 @@ const TEXT_CLASSES: Record<StatCardTone, string> = {
 const BADGE_CLASSES: Record<StatCardTone, string> = {
   success: "bg-success/15 text-success",
   warning: "bg-primary/15 text-primary",
+  attention: "bg-warning/15 text-warning",
   danger: "bg-danger/15 text-danger",
   neutral: "bg-surface-hover text-muted",
 };

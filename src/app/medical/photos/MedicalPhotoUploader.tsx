@@ -176,7 +176,7 @@ export function MedicalPhotoUploader({ residentId }: { residentId: string }) {
                   <img src={item.preview} alt={item.file.name} className="h-full w-full object-cover" />
                   <span
                     className={`absolute inset-0 flex items-center justify-center ${
-                      item.status === "done" ? "bg-green-600/30" : item.status === "error" ? "bg-red-600/40" : "bg-black/30"
+                      item.status === "done" ? "bg-green-600/30" : item.status === "error" ? "bg-danger/40" : "bg-black/30"
                     }`}
                   >
                     {item.status === "done" && (
@@ -192,7 +192,7 @@ export function MedicalPhotoUploader({ residentId }: { residentId: string }) {
                 </span>
                 {item.status === "error" && (
                   <>
-                    <span className="break-words text-xs text-red-800">{item.error}</span>
+                    <span className="break-words text-xs text-danger">{item.error}</span>
                     <ActionButton icon={RotateCcw} compact onClick={() => retry(item.key)}>
                       {p.retry}
                     </ActionButton>

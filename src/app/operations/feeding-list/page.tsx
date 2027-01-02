@@ -176,7 +176,7 @@ export default async function FeedingListPage(props: PageProps<"/operations/feed
       </nav>
 
       {list.error && (
-        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <p role="alert" className="rounded border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
           {f.couldntLoad}: {list.error}
         </p>
       )}

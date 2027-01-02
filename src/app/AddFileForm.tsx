@@ -322,7 +322,7 @@ export function AddFileForm({
                   <div className="flex flex-col gap-3 text-sm">
                     <p>{summary}</p>
                     {failed.length > 0 && (
-                      <ul role="alert" className="list-disc pl-5 text-red-700">
+                      <ul role="alert" className="list-disc pl-5 text-danger">
                         {failed.map((o, i) => <li key={i}>{o.file.name}: {o.error ?? u.errors.generic}</li>)}
                       </ul>
                     )}
@@ -333,7 +333,7 @@ export function AddFileForm({
                         {o.uploadId && <button type="button" onClick={() => void wrongType(o)} className="self-start text-muted-foreground underline">{u.wrongType}</button>}
                       </div>
                     ))}
-                    {error && <p role="alert" className="text-red-700">{error}</p>}
+                    {error && <p role="alert" className="text-danger">{error}</p>}
                     {href && <Link href={href} onClick={onLeave} className="font-medium text-primary underline">{u.openInbox}</Link>}
                     {failed.length > 0 && <button type="button" onClick={retryFailed} className="self-start rounded bg-primary px-3 py-2 font-medium text-primary-foreground">{u.retryFailed}</button>}
                     <button type="button" onClick={onDone ?? reset} className="self-start rounded border border-border px-3 py-2">{onDone ? u.close : u.another}</button>
@@ -464,7 +464,7 @@ export function AddFileForm({
                     {fromWords(typedDate === null && !!got?.date)}
                   </label>
                 )}
-                {error && <p role="alert" className="text-red-700">{error}</p>}
+                {error && <p role="alert" className="text-danger">{error}</p>}
                 <button type="submit" disabled={files.length === 0 || !type || !canAdd || busy || staging || reading} className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50">
                   {busy ? u.sending : assistant ? t.common.save : u.send}
                 </button>

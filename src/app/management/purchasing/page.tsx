@@ -111,7 +111,7 @@ export default async function PurchasingPage(props: PageProps<"/management/purch
           </span>
         </span>
         <span className="text-xs">{needLine}</span>
-        {r.stale && <span className="text-xs font-medium text-danger">{p.working.stale(r.countedDaysAgo ?? 0)}</span>}
+        {r.stale && <span className="text-xs font-medium text-warning">{p.working.stale(r.countedDaysAgo ?? 0)}</span>}
       </div>
     );
   }

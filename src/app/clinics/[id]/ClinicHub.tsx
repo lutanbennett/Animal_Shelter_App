@@ -226,7 +226,7 @@ export function ClinicHub({
 
   const scheduleTone: StatCardTone =
     schedule.overdue.length > 0
-      ? "danger"
+      ? "attention"
       : schedule.upcoming.length > 0
         ? "warning"
         : "neutral";
@@ -449,7 +449,7 @@ export function ClinicHub({
               <div key={kind} className="flex flex-col gap-2">
                 <h3
                   className={`text-sm font-medium ${
-                    kind === "overdue" ? "text-danger" : "text-foreground"
+                    kind === "overdue" ? "text-warning" : "text-foreground"
                   }`}
                 >
                   {heading}
@@ -457,7 +457,7 @@ export function ClinicHub({
                 <ul
                   className={`divide-y rounded border ${
                     kind === "overdue"
-                      ? "divide-danger/30 border-danger/40 bg-danger/10"
+                      ? "divide-warning/30 border-warning/40 bg-warning/10"
                       : "divide-border border-border bg-surface"
                   }`}
                 >
@@ -476,7 +476,7 @@ export function ClinicHub({
                         </Link>
                         <span
                           className={`text-xs ${
-                            kind === "overdue" ? "font-medium text-danger" : "text-muted"
+                            kind === "overdue" ? "font-medium text-warning" : "text-muted"
                           }`}
                         >
                           {formatDateTime(visit.appointment_date, locale)}
@@ -690,7 +690,7 @@ export function ClinicHub({
                       </span>
                       <span
                         className={`text-xs capitalize ${
-                          visit.status === "scheduled" ? "text-danger" : "text-muted"
+                          visit.status === "scheduled" ? "text-warning" : "text-muted"
                         }`}
                       >
                         {appointmentStatusLabel(t, visit.status)}

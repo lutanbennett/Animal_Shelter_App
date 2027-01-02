@@ -79,7 +79,7 @@ export default async function DonorPage(props: PageProps<"/management/donations/
                     <span className="w-24 text-sm text-muted">{formatDate(r.received_on, locale)}</span>
                     <span className="flex-1 text-sm text-muted">{t.donations.methods[r.method]}</span>
                     <span className="text-sm text-foreground">{r.inKind ? t.donations.inKind : formatBahtExact(r.amount, locale, region.currencyCode)}</span>
-                    {!r.live && <span className="rounded bg-danger/10 px-1.5 text-xs text-danger">{t.donations.status.void}</span>}
+                    {!r.live && <span className="rounded bg-surface-hover px-1.5 text-xs text-muted">{t.donations.status.void}</span>}
                   </Link>
                 </li>
               ))}

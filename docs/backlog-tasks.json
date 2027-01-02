@@ -3743,30 +3743,6 @@
    "detail": "Once t1 is live. Under Shelter Projects, dated 12 November 2026, private to the shelter; he agreed the name and 2026. Pictures reduced by the app's own rule (longest side 2560). One video, lv_0_20261112234350.mp4, looks like an edited clip. Done by a chat on production, not by a stream."
   }
  ],
- "redus": [
-  {
-   "id": "t1",
-   "text": "Go through every page and list each label, button, box or icon that is red but is not an error and does not remove anything, with a suggested colour for each",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "done": "2027-01-02",
-   "detail": "Look and list, change nothing. Search src/ for the danger colour (text-, bg-, border-, fill-, stroke-danger), variant=\"danger\" and tone=\"danger\", and for fixed reds (text-red-, bg-red-, border-red-, rose-), then look at the screen for anything unclear. The shared pieces are ActionButton, RowAction, StatCard, EnclosurePicker and ConfirmDialog. Watch for red used as a zone's or shelter's own colour: that is data, not a warning. Group the list by page and by kind, so one answer can settle many."
-  },
-  {
-   "id": "t2",
-   "text": "Show Lutan the list and settle the unclear ones, such as overdue, out of stock, deceased and required fields",
-   "since": "2026-12-31",
-   "done": "2027-01-02",
-   "detail": "Answered by Lutan 2027-01-02, question by question from docs/red-usage-review.md: Q1 overdue, Q2 missing mandatory immunisations, Q3 out of stock, Q4 over capacity: amber. Q5 blood results out of range and Q6 required-field stars: leave red. Q7 deceased: grey. Q8: keep red for Void, Reject and Deny; grey for Archive and Close. Q9 Voided labels on donation receipts: grey."
-  },
-  {
-   "id": "t3",
-   "text": "Change the ones agreed, replace the fixed reds with the app's own colours, and add a line to the design rules saying what red is for",
-   "state": "buildable",
-   "since": "2026-12-31",
-   "detail": "Check light and dark themes on phone and PC. A colour never carries the meaning alone: keep the word or icon. Agreed exception (Lutan, #rtmln): hospital stays are drawn in red on the animal timeline, with the word Hospital and the dates (docs/decisions/2027-01-01-animal-timeline.md). Answers (t2, Lutan 2027-01-02): amber for Q1-Q4; Q5 and Q6 stay red; Q7 grey; Q8 red for Void/Reject/Deny, grey for Archive/Close; Q9 grey. The \"suggested without a question\" list in docs/red-usage-review.md was not put to him: show it before changing those."
-  }
- ],
  "nobil": [
   {
    "id": "t1",

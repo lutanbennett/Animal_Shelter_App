@@ -30,7 +30,7 @@ import { setMaintenanceStatus } from "../maintenance/actions";
 import { recordRecurringJob } from "../management/recurring-jobs/actions";
 
 const BUCKET_TONE: Record<DueBucket, { heading: string; edge: string }> = {
-  overdue: { heading: "text-danger", edge: "border-l-danger" },
+  overdue: { heading: "text-warning", edge: "border-l-warning" },
   today: { heading: "text-primary", edge: "border-l-primary" },
   later: { heading: "text-foreground", edge: "border-l-transparent" },
   none: { heading: "text-muted", edge: "border-l-transparent" },
@@ -453,7 +453,7 @@ function TaskRow({
             <span className="flex items-center gap-1">
               <CalendarClock aria-hidden="true" className="h-3 w-3" />
               {formatDate(task.due, locale)}
-              {late > 0 && <span className="font-medium text-danger">· {t.my.daysLate(late)}</span>}
+              {late > 0 && <span className="font-medium text-warning">· {t.my.daysLate(late)}</span>}
             </span>
           )}
           {task.others.length > 0 && (

@@ -150,6 +150,7 @@ const STATUS_TONE: Record<string, StatCardTone> = {
 const STATUS_BADGE_CLASSES: Record<StatCardTone, string> = {
   success: "bg-success/15 text-success",
   warning: "bg-primary/15 text-primary",
+  attention: "bg-warning/15 text-warning",
   danger: "bg-danger/15 text-danger",
   neutral: "bg-surface-hover text-muted",
 };
@@ -371,7 +372,7 @@ export function ResidentHub({
   // today; due-date/interval tracking isn't in the data model yet (see
   // docs/decisions.md), so there's no "upcoming" bucket until that lands.
   const missingCount = missingMandatoryImmunizations.length;
-  const immunizationTone: StatCardTone = missingCount > 0 ? "danger" : "success";
+  const immunizationTone: StatCardTone = missingCount > 0 ? "attention" : "success";
   const immunizationValue =
     missingCount > 0
       ? t.residents.hub.immunizationsMissing(missingCount)
@@ -397,7 +398,7 @@ export function ResidentHub({
     (a) => new Date(a.appointment_date).getTime() < nowMs,
   );
   const visitTone: StatCardTone =
-    overdue.length > 0 ? "danger" : upcoming.length > 0 ? "warning" : "neutral";
+    overdue.length > 0 ? "attention" : upcoming.length > 0 ? "warning" : "neutral";
   const visitValue =
     overdue.length > 0
       ? t.residents.hub.vetOverdue(overdue.length)
@@ -550,7 +551,7 @@ export function ResidentHub({
                   href={`${base}/deceased`}
                   title={t.residents.deceased.recordButton}
                   aria-label={t.residents.deceased.recordButton}
-                  className="inline-flex items-center gap-1 rounded p-1 text-sm text-muted hover:bg-danger/10 hover:text-danger"
+                  className="inline-flex items-center gap-1 rounded p-1 text-sm text-muted hover:bg-surface-hover hover:text-foreground"
                 >
                   <PLACEMENT_ICONS.deceased aria-hidden="true" className="h-4 w-4" />
                   <span className="md:sr-only">{t.residents.deceased.recordButton}</span>
