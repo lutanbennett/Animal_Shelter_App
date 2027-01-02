@@ -4221,19 +4221,17 @@
  "aisug": [
   {
    "id": "t1",
-   "text": "Agree with Lutan what it should look for first. Proposed: blood results out of range on an animal tested only yearly, weight falling over several weighings, the same problem coming back at the vet, and a cost or medicine use that has jumped",
-   "state": "decision",
-   "by": "lutan",
+   "text": "Agreed with Lutan what it looks for first: blood results well out of range on an animal tested only yearly, and a cost that has jumped. Falling weight and repeat vet problems wait for better records",
+   "done": "2027-01-02",
    "since": "2027-01-02",
-   "detail": "Show him a few real examples of each from production before he chooses, so he can see which are useful and how many each would raise. On 2027-01-02, 35 animals in care had an in-date CBC and something out of range on the last test day, so a blood test rule needs a threshold (how far out, or how many results) or it will raise most of them."
+   "detail": "Shown real production examples first. Blood: 20 animals in care had a value at least 1.5 times past its limit on the last test day within a year; leaving out those whose only one was a monocyte count (1 against 2-10) and those already on 3-monthly tests leaves 9. Costs: food 24,909 to 65,397 and imaging 5,200 to 14,650 baht, August to September 2026. Weight: 70 weighings of 44 animals, too few. Repeat problems: many visits carry only 'From the clinic receipt' as the reason."
   },
   {
    "id": "t2",
-   "text": "Each night, run the agreed checks with plain rules and save what they find as suggestions, each with its reason and the records behind it. No AI needed, and no record is changed",
+   "text": "Each night, run two checks with plain rules and save what they find as suggestions, each with its reason and the records behind it: blood results well out of range on an animal tested only yearly, and a cost that has jumped. A vet agrees the blood limits before it goes live. No AI needed, and no record is changed",
    "state": "buildable",
    "since": "2027-01-02",
-   "blockedBy": "aisug.t1",
-   "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months."
+   "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months. BLOOD, starting point: a value at least 1.5 times past its printed limit on the latest test day, blood_test_interval_months of 12, leaving out monocytes and other small white cell percentages on their own; offer a shorter interval. COSTS, starting point: a bill kind's whole month well above its usual month; only complete months, never the current one, and skip a month whose bills are still being loaded, or the next month looks like a jump. Try the limits on production figures and show Lutan how many each raises."
   },
   {
    "id": "t3",
@@ -4257,6 +4255,13 @@
    "state": "buildable",
    "since": "2027-01-02",
    "blockedBy": "aisug.t3"
+  },
+  {
+   "id": "t6",
+   "text": "Later, add two more checks: weight falling over several weighings, and the same problem coming back at the vet",
+   "state": "parked",
+   "since": "2027-01-02",
+   "detail": "Waits for the records, not for a decision. Weight: pick up when many animals have 3 or more weighings (on 2027-01-02, 44 animals had any). Repeat problems: pick up when visits carry a real reason instead of 'From the clinic receipt'."
   }
  ],
  "hpend": [
