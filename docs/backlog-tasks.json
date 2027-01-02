@@ -3626,10 +3626,10 @@
   },
   {
    "id": "t6",
-   "text": "Wording: send each page only the words it needs. The trial is done and Lutan's answer is needed: PUBLIC, one small shared file for all the public website pages (recommended); STOP, leave it at the Adopt page; or ALL, staff pages too (not recommended)",
+   "text": "Wording: give all 29 public website pages one small shared file with only the words they use, as the Adopt page trial did. Staff pages stay as they are",
    "state": "buildable",
    "since": "2026-12-30",
-   "detail": "TRIAL DONE 2026-12-31 on /adopt (docs/decisions/2026-12-31-pgown-wording-trial.md): wording file 193 KB to 5 KB in English and 233 KB to 5 KB in Thai, buttons working 1.0 s (English) and 2.3 s (Thai) sooner on a simulated slow phone. YOUR CALL, one word: PUBLIC (recommended: one shared small file for all public website pages, about 9 to 10 KB), STOP (leave only /adopt), or ALL (staff pages too, not recommended)."
+   "detail": "TRIAL DONE 2026-12-31 on /adopt (docs/decisions/2026-12-31-pgown-wording-trial.md): wording file 193 KB to 5 KB in English and 233 KB to 5 KB in Thai, buttons working 1.0 s (English) and 2.3 s (Thai) sooner on a simulated slow phone. ANSWERED by Lutan 2027-01-02: PUBLIC. One shared file for all public pages, about 9 KB in English and 10 KB in Thai, so moving between public pages fetches nothing extra. Extend page-words.test.mjs to every public page, and teach it to catch a part read as const { x } = t, which it misses today. Check it on the deployed Worker and the Pi, which the trial did not. Release note: yes."
   },
   {
    "id": "t7",
