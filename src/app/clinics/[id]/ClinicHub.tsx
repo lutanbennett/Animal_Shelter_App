@@ -287,7 +287,7 @@ export function ClinicHub({
 
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
-      <Link href="/clinics" className="inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground md:min-h-0 md:pointer-coarse:min-h-11">
+      <Link href="/clinics" className="inline-flex min-h-11 items-center text-sm text-muted hover:text-foreground lg:min-h-0 lg:pointer-coarse:min-h-11">
         {t.vets.hub.backToVets}
       </Link>
 
@@ -333,7 +333,7 @@ export function ClinicHub({
                 role="radio"
                 aria-checked={p === period}
                 onClick={() => setPeriod(p)}
-                className={`min-h-11 rounded px-1 py-1.5 text-sm font-medium leading-tight transition sm:px-3 md:min-h-0 md:pointer-coarse:min-h-11 ${
+                className={`min-h-11 rounded px-1 py-1.5 text-xs font-medium leading-tight transition sm:px-3 sm:text-sm lg:min-h-0 lg:pointer-coarse:min-h-11 ${
                   p === period
                     ? "bg-primary text-primary-foreground"
                     : "text-muted hover:text-foreground"
@@ -654,7 +654,7 @@ export function ClinicHub({
                   role="radio"
                   aria-checked={f === activeFilter}
                   onClick={() => setVisitFilter(f)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition md:min-h-0 md:py-1 md:pointer-coarse:min-h-11 ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition lg:min-h-0 lg:py-1 lg:pointer-coarse:min-h-11 ${
                     f === activeFilter
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border text-muted hover:text-foreground"

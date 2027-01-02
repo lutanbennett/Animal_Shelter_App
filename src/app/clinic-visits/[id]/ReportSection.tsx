@@ -126,7 +126,7 @@ export function ReportSection({
                 <button
                   type="button"
                   onClick={() => void remove(p)}
-                  className="inline-flex min-h-11 min-w-11 items-center self-start text-left text-xs font-medium text-danger hover:underline lg:min-h-0 lg:min-w-0"
+                  className="inline-flex min-h-11 min-w-11 items-center self-start text-left text-xs font-medium text-danger hover:underline lg:min-h-0 lg:min-w-0 lg:pointer-coarse:min-h-11"
                 >
                   {r.remove}
                 </button>
