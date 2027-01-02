@@ -4281,24 +4281,24 @@
  "phsel": [
   {
    "id": "t1",
-   "text": "Put a tick on every photo in Event, Project and Origin photos, with a bar to approve the ticked ones, keep them private, or remove them",
+   "text": "Show Event, Project and Origin photos as a grid of pictures, each with a tick box, and the actions in a bar that stays at the top of the page while scrolling: approve, keep private or remove the ticked ones, with how many are ticked. No select all button",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "One shared selection component taken from ApproveQueue.tsx, not three copies. approveEventPhotos, approveProjectPhotos and approveOriginMedia already take a list of ids, and markPhotosPrivateOnly does too; the three remove actions take one, so they need a list version that reports any that failed. Keep the confirmation that names what is being approved, and the limit of 50. Each button is drawn only when the login's cards allow that action, as today. Reword the comments and docs/decisions/2026-10-17-photo-approval-queue.md's choice in a new decision file."
+   "detail": "LAYOUT: two across on a phone, more on an iPad and PC, each picture with its animal, event, project or origin name under it. Tapping the picture opens it large, to judge it before ticking; the tick box is a target of its own of at least 44px. The bar sticks under the app's own header and never covers a picture's tick box; its buttons are greyed until something is ticked, and Clear unticks all. A video shows a play mark. Ticks are for the page in view, as today. One shared selection component taken from ApproveQueue.tsx, not three copies. approveEventPhotos, approveProjectPhotos and approveOriginMedia already take a list of ids, and markPhotosPrivateOnly does too; the three remove actions take one, so they need a list version that reports any that failed. Keep the confirmation that names what is being approved, and the limit of 50. Each button is drawn only when the login's cards allow that action, as today. Reword the comments and docs/decisions/2026-10-17-photo-approval-queue.md's choice in a new decision file."
   },
   {
    "id": "t2",
-   "text": "On Who's in the photo, tick several pictures of the same animal and give them all its name at once, or remove them together",
+   "text": "Give Who's in the photo the same grid and bar: tick the pictures of one animal, choose the animal in the bar, and name them all at once, keep them off the website, or remove them",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "assignPendingPhoto takes one photo and may name several animals; a list version should save all or say which failed. Keep 'keep it off the website' as one choice for the ticked ones. The suggestions shown are the animals that fit every ticked photo's place and day."
+   "detail": "assignPendingPhoto takes one photo and may name several animals; a list version should save all or say which failed. Keep 'keep it off the website' as one choice for the ticked ones. The suggestions shown are the animals that fit every ticked photo's place and day. The place, day and note stay under each picture. Opening one picture large still shows the suggested animals with their own photos beside it, since faces are compared there."
   },
   {
    "id": "t3",
-   "text": "On Resident photos, where the ticked ones can only be approved today, add Keep private and Remove for the ticked ones",
+   "text": "Give Resident photos the same grid and top bar in place of its one-per-row list and bottom bar, adding Keep private and Remove for the ticked ones",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "ApproveQueue.tsx: the bar has Approve and Clear only. Remove is drawn only when canRemove is true. The same bar as t1."
+   "detail": "ApproveQueue.tsx: the bar sits at the bottom today and has Approve and Clear only. Remove is drawn only when canRemove is true. Changing a wrongly tagged animal moves to the opened picture. Same shared component as t1."
   }
  ]
 }
