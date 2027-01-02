@@ -17,10 +17,10 @@ with"*. So **batches 1–3 carry no #pgchk task and never wait on him**; batch 4
 #pgchk tasks in task order and is his booked review time. The UI part of a page check is a conversation
 with him in the stream (`docs/page-checks/README.md`, "The UI part needs Lutan"): its brief makes that a
 numbered deliverable, names it under WHAT GOES TO LUTAN, and stops without ticking if he is not there.
-**A review builds nothing** (Lutan, 2026-12-31): the changes he agrees to go on the shared item `#pgfix`,
+**A review builds nothing** (Lutan, 2026-12-31): the changes he agrees to go on the shared item `#pgfx5`,
 grouped by what they touch, with his yes to the full list, so the brief says no app code and the band has no
-building in it (the older 260–330k band priced the building). **After each batch 4, the open `#pgfix` tasks
-go into the next plan as ONE stream**, one of its nine; a `#pgfix` task needing a migration is that batch's
+building in it (the older 260–330k band priced the building). **After each batch 4, the open `#pgfx5` tasks (never `t999`, the standing task)
+go into the next plan as ONE stream**, one of its nine; a `#pgfx5` task needing a migration is that batch's
 one migration. This replaces the 2026-12-28 rule of one #pgchk task in every batch. Standing until he says
 stop.
 
