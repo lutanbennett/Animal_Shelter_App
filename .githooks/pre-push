@@ -1,0 +1,53 @@
+#!/bin/sh
+# Run CI's fast checks before a push, so a stream learns of a red in seconds rather than
+# one CI round later (stkjb-monthly paid three red rounds on 2027-01-02). Stream-flow,
+# docs/decisions/2027-01-02-stream-flow.md.
+#
+# The checks, each the same command CI runs:
+#   hard-coded-security, check-test-plan --base origin/main, backlog tasks,
+#   migration numbers --base origin/main, and eslint on the files this branch changed.
+# Full `npm run lint` is NOT run: it replays the migrations (about three minutes) and
+# post-commit pushes after every commit. CI still runs all of it.
+#
+# Only on a claude/* branch (the backlog branch and main have their own rules), only
+# when pushing a branch (not a delete). Fails open when node or origin/main is missing.
+# A real red refuses the push; the commit stays local and `worktree.mjs list` shows it
+# unpushed. Fix the red and push again. Time is printed on every run.
+branch=$(git symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
+case "$branch" in claude/*) ;; *) exit 0 ;; esac
+command -v node >/dev/null 2>&1 || exit 0
+git rev-parse -q --verify origin/main >/dev/null 2>&1 || exit 0
+
+start=$(date +%s)
+failed=""
+run() {
+  name=$1; shift
+  [ "$1" = node ] && [ ! -f "$2" ] && return 0   # an older branch without the script
+  out=$("$@" 2>&1)
+  if [ $? -ne 0 ]; then
+    failed="$failed $name"
+    echo "pre-push: $name is RED:" >&2
+    echo "$out" | tail -25 | sed 's/^/  /' >&2
+  fi
+}
+
+run hard-coded-security node scripts/check-hard-coded-security.mjs
+# Before the branch has a plan there is nothing to judge yet, and the first commit must still push.
+if git diff --name-only origin/main...HEAD -- docs/test-plans/ | grep -q .; then
+  run test-plan node scripts/check-test-plan.mjs --base origin/main
+fi
+run backlog-tasks node scripts/check-backlog-tasks.mjs
+run migration-numbers node scripts/check-migration-numbers.mjs --base origin/main
+
+files=$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.ts' '*.tsx' '*.mjs' '*.js' 2>/dev/null)
+if [ -n "$files" ]; then
+  run eslint npx --no-install eslint $files
+fi
+
+secs=$(( $(date +%s) - start ))
+if [ -n "$failed" ]; then
+  echo "pre-push: refused after ${secs}s, red:$failed. CI would fail the same way. Fix and push again." >&2
+  exit 1
+fi
+echo "pre-push: fast CI checks green (${secs}s)." >&2
+exit 0
