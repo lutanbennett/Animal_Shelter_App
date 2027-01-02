@@ -84,7 +84,7 @@
   {
    "id": "t2",
    "state": "purchasing",
-   "text": "Walk through Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation — an evening, not a coffee break",
+   "text": "Buy the touchscreen for the Home Assistant dashboard, then set up Uptime Kuma, Glances on the Pi, the dashboard and the endpoint-token automation together in one evening. On hold until the screen is bought",
    "detail": "ON HOLD FROM 2026-12-17, BY LUTAN: *\"please put this one on hold as well as I'm going to have to buy a touchscreen for that.\"* So the walk-through is not waiting on an evening of his time, it is waiting on a purchase, and nobody should offer it or chase him for it until the screen is here. Nothing above is wrong and nothing is deleted. When the screen arrives this becomes an evening's work again, exactly as written.",
    "since": "2026-12-17"
   }
@@ -1949,7 +1949,7 @@
    "text": "Give the Pi's build more memory inside scripts/pi/deploy-pi.sh, so nobody has to remember it at each release",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "Approved by Lutan 2027-01-02. On 0.65.0 UAT's first Pi build died with 'JavaScript heap out of memory' during 'Running TypeScript', just after its 1,152 MB build cache was cleared. This is Node's own default limit (about 2 GB on the Pi), not the swap of t1 and t2, which was fine. Run with NODE_OPTIONS=--max-old-space-size=3072 in front of deploy-pi.sh, all three sites built. Set it on the script's `npm run build` line, keeping any NODE_OPTIONS already given. Done when a build with an empty .next/cache passes on the Pi with no prefix typed; then take section 1a out of docs/release-handover.md. Record: docs/releases/2027-01-01-0-65-0.md."
+   "detail": "Approved by Lutan 2027-01-02. On 0.65.0 UAT's first Pi build died with 'JavaScript heap out of memory' during 'Running TypeScript', just after its 1,152 MB build cache was cleared. This is Node's own default limit (about 2 GB on the Pi), not the swap of t1 and t2, which was fine. Run with NODE_OPTIONS=--max-old-space-size=3072 in front of deploy-pi.sh, all three sites built. Set it on the script's `npm run build` line, keeping any NODE_OPTIONS already given. Done when a build with an empty .next/cache passes on the Pi with no prefix typed; then take section 1a out of docs/release-handover.md. Record: docs/releases/2027-01-01-0-65-0.md. || #pibmm was the same job filed twice and was folded in here 2027-01-02. Its one extra point: the closed item #3byfr argued against a fixed cap in October 2026, and 0.65.0 is the first evidence for one, so say why in the script."
   },
   {
    "id": "t4",
@@ -2488,8 +2488,8 @@
   {
    "id": "t12",
    "text": "The nightly storage recount on the test site has failed 14 times in a row (seen 2027-01-01). Read the reason it records after the next night's run, and fix it or fold it into t7 if it is the 50-request limit. Found by #3036; filed with Lutan's yes 2027-01-01",
-   "state": "buildable",
-   "since": "2027-01-01"
+   "done": "2027-01-02",
+   "detail": "READ ON TEST 2027-01-02: \"subrequest budget spent before the listing finished\", 14 failures, last at 21:45 UTC on 1 January. It is Cloudflare's 50-request limit, so t7 is the fix and t9 proves it on test."
   }
  ],
  "pgchk": [
@@ -3632,7 +3632,7 @@
   },
   {
    "id": "t6",
-   "text": "Wording: send each page only the words it needs. The biggest job, so try it on one page first and bring Lutan the figures before doing more",
+   "text": "Wording: send each page only the words it needs. The trial is done and Lutan's answer is needed: PUBLIC, one small shared file for all the public website pages (recommended); STOP, leave it at the Adopt page; or ALL, staff pages too (not recommended)",
    "state": "buildable",
    "since": "2026-12-30",
    "detail": "TRIAL DONE 2026-12-31 on /adopt (docs/decisions/2026-12-31-pgown-wording-trial.md): wording file 193 KB to 5 KB in English and 233 KB to 5 KB in Thai, buttons working 1.0 s (English) and 2.3 s (Thai) sooner on a simulated slow phone. YOUR CALL, one word: PUBLIC (recommended: one shared small file for all public website pages, about 9 to 10 KB), STOP (leave only /adopt), or ALL (staff pages too, not recommended)."
@@ -3671,7 +3671,7 @@
   },
   {
    "id": "t3",
-   "text": "After a release proves it, remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone",
+   "text": "Remove the Cloudflare sending set-up and update docs/email-sending.md. Incoming mail is left alone. Ready: release 0.65.0 sent all five of its emails through Resend",
    "state": "buildable",
    "since": "2026-12-30"
   },
@@ -4000,9 +4000,10 @@
  "awdoc": [
   {
    "id": "t1",
-   "text": "Find why the query is slow (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
+   "text": "Time the list again now that clinic visits are off it. If it is still slow, find why (an index, or a view rewrite), fix it with one migration, and time it before and after with the machine load recorded",
    "state": "buildable",
-   "since": "2027-01-01"
+   "since": "2027-01-01",
+   "detail": "0687 (#vwait, 2027-01-02) took the visits out of the view, so the earlier timing no longer describes it."
   }
  ],
  "strdg": [
@@ -4078,83 +4079,87 @@
  "pgfx4": [
   {
    "id": "t1",
-   "text": "Resident Procedures page: remove the \"Record chip\" line (a chip is still recorded elsewhere). Screenshot 375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "text": "Resident Procedures page: remove the \"Record chip\" line (a chip is still recorded elsewhere).",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot 375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png"
   },
   {
    "id": "t2",
-   "text": "Resident Procedures page, all sizes: compact list, two short lines per procedure (name and date; where done and note) with its files and attach button beside them. Screenshot 375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "text": "Resident Procedures page, all sizes: compact list, two short lines per procedure (name and date; where done and note) with its files and attach button beside them.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot 375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png"
   },
   {
    "id": "t3",
-   "text": "Resident Prescriptions page, all sizes: compact rows, dose and dates under the medicine and the buttons (edit, end today, archive) on one line. Screenshot 375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_prescriptions.png.",
+   "text": "Resident Prescriptions page, all sizes: compact rows, dose and dates under the medicine and the buttons (edit, end today, archive) on one line.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot 375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_prescriptions.png"
   },
   {
    "id": "t4",
-   "text": "Resident Procedures page: let a file be removed on an iPad (the remove X shows only on mouse hover from 768 px up). Screenshot 768-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "text": "Resident Procedures page: let a file be removed on an iPad (the remove X shows only on mouse hover from 768 px up).",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot 768-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png"
   },
   {
    "id": "t5",
-   "text": "Resident Procedures page: let a logged procedure be edited and archived, like a prescription. Likely needs a migration. Screenshot 1440-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "text": "Resident Procedures page: let a logged procedure be edited and archived, like a prescription. Likely needs a migration.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot 1440-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png"
   },
   {
    "id": "t6",
-   "text": "Resident Weight page: hide the \"via the assistant\" line on each reading; notes a person typed still show. Screenshot phone-weight.png.",
+   "text": "Resident Weight page: hide the \"via the assistant\" line on each reading; notes a person typed still show.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot phone-weight.png"
   },
   {
    "id": "t7",
-   "text": "Resident Weight page: change \"Since first reading\" to \"Since first\" so it fits on one line on a phone. Screenshot phone-weight.png.",
+   "text": "Resident Weight page: change \"Since first reading\" to \"Since first\" so it fits on one line on a phone.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot phone-weight.png"
   },
   {
    "id": "t8",
-   "text": "Resident Weight page, all sizes: put the edit and archive buttons on the same line as each weight and date. Screenshot phone-weight.png.",
+   "text": "Resident Weight page, all sizes: put the edit and archive buttons on the same line as each weight and date.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot phone-weight.png"
   },
   {
    "id": "t9",
-   "text": "New resident page: make the numbered step buttons full tap size (44) on iPad; PC unchanged. Screenshot ipad-new-step1.png.",
+   "text": "New resident page: make the numbered step buttons full tap size (44) on iPad; PC unchanged.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot ipad-new-step1.png"
   },
   {
    "id": "t10",
-   "text": "Return to shelter page (/residents/[id]/rehome/return), all sizes: the smaller line in the Current location box says only \"Since <date>\", without repeating the carer. Screenshot return-375-en.png.",
+   "text": "Return to shelter page (/residents/[id]/rehome/return), all sizes: the smaller line in the Current location box says only \"Since <date>\", without repeating the carer.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot return-375-en.png"
   },
   {
    "id": "t11",
-   "text": "Foster or adopt page (/residents/[id]/rehome), phone and iPad: make the Foster and Adopt choice full tap size (44); PC unchanged. Screenshot rehome-375-en.png.",
+   "text": "Foster or adopt page (/residents/[id]/rehome), phone and iPad: make the Foster and Adopt choice full tap size (44); PC unchanged.",
    "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot rehome-375-en.png"
   },
   {
    "id": "t12",
-   "text": "Foster or adopt page (/residents/[id]/rehome), iPad upright in Thai: the ID code in the heading follows the name and stays in one piece. Screenshot rehome-768-th.png.",
+   "text": "Foster or adopt page (/residents/[id]/rehome), iPad upright in Thai: the ID code in the heading follows the name and stays in one piece.",
    "state": "buildable",
-   "since": "2027-01-02"
-  }
- ],
- "pibmm": [
-  {
-   "id": "t1",
-   "text": "Add the memory setting to deploy-pi.sh and say why in the script. Prove it with one cold-cache build on the test clone.",
-   "state": "buildable",
-   "since": "2027-01-02"
+   "since": "2027-01-02",
+   "detail": "Screenshot rehome-768-th.png"
   }
  ]
 }
