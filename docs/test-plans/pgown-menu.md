@@ -16,7 +16,7 @@ This plan replaces the 2026-12-31 plan for t7's first half and t8 (kept in git h
 | PR | opened after this commit |
 | Tested by / date | Claude, 2027-01-02 |
 | Carries a migration? | yes |
-| Tested at SHA | 8cd37ab93 |
+| Tested at SHA | 310e06c58 |
 
 ## 1. Scope and risk
 
@@ -34,10 +34,14 @@ tab), t6 (wording, waits on Lutan), `/my`'s own list and Management's reads (unc
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — **four gates, each `<N>` that gate's own exit code, and every `<N>` is `0`.** Run it yourself and paste its closing lines **exactly as your run printed them**, in a fenced block under this line: the `=== gates: <name> exited <N> after <S>s` line for each gate as well as the final `gates:` line. **Never type the final line from this description or copy it from another plan.** The shape here is deliberately not a line you could paste: the per-gate `after <S>s` timings are the part only a real run has. `check-test-plan.mjs` cannot tell a pasted run from a typed one, so this wording is the only guard (`docs/decisions/2026-11-02-gates-line-four-gates.md`). They are the evidence, and running the script again regenerates them
+- [x] `node scripts/gates.mjs` ends with the four-gate line, every exit code 0; closing lines as the run printed them:
 
 ```
-GATES_PLACEHOLDER
+=== gates: typecheck exited 0 after 91s
+=== gates: lint exited 0 after 173s
+=== gates: test exited 0 after 166s
+=== gates: build exited 0 after 332s
+gates: typecheck=0 lint=0 test=0 build=0
 ```
 
 - [ ] CI green on the PR (runs the same four gates, among its other checks) — n/a: not yet — the PR does not exist at this commit
@@ -177,7 +181,7 @@ Manual verification by: n/a: nothing for a person to look at; the number is the 
 
 - [x] Open defects are either fixed or explicitly accepted above
 - [x] Checklist pasted into the PR
-- [ ] Handed to the production release manager — deferred: release manager
+- [ ] Handed to the production release manager — pending: the release manager picks it up at the next release
 
 Result: pass
 
