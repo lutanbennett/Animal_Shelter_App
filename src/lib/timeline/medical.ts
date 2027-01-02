@@ -27,13 +27,13 @@ export const MEDICAL_KIND_READS = {
 export type MedicalKind = keyof typeof MEDICAL_KIND_READS;
 
 /** The kinds this login may read. The hospital bars alone do not open the timeline: it needs a medical kind. */
-export function readableMedicalKinds(perms: Permissions): Set<MedicalKind> {
+export function readableMedicalKinds(perms: Permissions | null): Set<MedicalKind> {
   return new Set(
     (Object.keys(MEDICAL_KIND_READS) as MedicalKind[]).filter((k) => can(perms, MEDICAL_KIND_READS[k], "read")),
   );
 }
 
-export function canOpenMedicalTimeline(perms: Permissions): boolean {
+export function canOpenMedicalTimeline(perms: Permissions | null): boolean {
   const kinds = readableMedicalKinds(perms);
   return [...kinds].some((k) => k !== "hospital");
 }
