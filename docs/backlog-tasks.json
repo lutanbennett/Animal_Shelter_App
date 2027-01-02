@@ -4221,17 +4221,17 @@
  "aisug": [
   {
    "id": "t1",
-   "text": "Agreed with Lutan what it looks for first: blood results well out of range on an animal tested only yearly, and a cost that has jumped. Falling weight and repeat vet problems wait for better records",
+   "text": "Agreed with Lutan what it covers: animal welfare and tidy records only, and never more than the 3 to 5 things the Admin should work on first. Blood results well out of range on an animal tested only yearly come first",
    "done": "2027-01-02",
    "since": "2027-01-02",
    "detail": "Shown real production examples first. Blood: 20 animals in care had a value at least 1.5 times past its limit on the last test day within a year; leaving out those whose only one was a monocyte count (1 against 2-10) and those already on 3-monthly tests leaves 9. Costs: food 24,909 to 65,397 and imaging 5,200 to 14,650 baht, August to September 2026. Weight: 70 weighings of 44 animals, too few. Repeat problems: many visits carry only 'From the clinic receipt' as the reason."
   },
   {
    "id": "t2",
-   "text": "Each night, run two checks with plain rules and save what they find as suggestions, each with its reason and the records behind it: blood results well out of range on an animal tested only yearly, and a cost that has jumped. A vet agrees the blood limits before it goes live. No AI needed, and no record is changed",
+   "text": "Each night, check for blood results well out of range on an animal tested only yearly, and save what it finds as suggestions, each with its reason and the records behind it. A vet agrees the limits before it goes live. No AI needed, and no record is changed",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months. BLOOD, starting point: a value at least 1.5 times past its printed limit on the latest test day, blood_test_interval_months of 12, leaving out monocytes and other small white cell percentages on their own; offer a shorter interval. COSTS, starting point: a bill kind's whole month well above its usual month; only complete months, never the current one, and skip a month whose bills are still being loaded, or the next month looks like a jump. Try the limits on production figures and show Lutan how many each raises."
+   "detail": "Needs a migration; use one suggestions table shared with #ntmch t2, whichever is built first. Scoped to the shelter like every other table. The same suggestion is not raised twice, and one is withdrawn when the records no longer support it. Residents hold blood_test_interval_months. BLOOD, starting point: a value at least 1.5 times past its printed limit on the latest test day, blood_test_interval_months of 12, leaving out monocytes and other small white cell percentages on their own; offer a shorter interval. Try the limits on production figures and show Lutan how many each raises. Each kind of check is marked welfare or tidy records, and carries how urgent it is, for the ranking in t3."
   },
   {
    "id": "t7",
@@ -4243,11 +4243,19 @@
   },
   {
    "id": "t3",
-   "text": "Show the suggestions on the Admin's home page, under the quick links, most important first. A person can act on one, dismiss it or ask to be reminded later; a dismissed one does not come back unless something new happens",
+   "text": "Show the 3 to 5 most important suggestions on the Admin's home page, under the quick links, each marked Animal welfare or Tidy records. A person can act on one, dismiss it or ask to be reminded later, and the next one moves up",
    "state": "buildable",
    "since": "2027-01-02",
    "blockedBy": "aisug.t2",
-   "detail": "src/app/home/AdminHome.tsx, directly after <PinnedAndRecent> (Pinned and Recent are the quick links) and before the hub cards drawn on narrower screens. Show the first few with a link to the full list, load it in its own Suspense so the home page is no slower, and draw nothing when there are none. The Admin sees it through the normal perms.isAdmin answer. The full list has a card of its own, so the Admin can give it to somebody else, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. Same full list as #ntmch t3. Medical wording: ask the vet about, never you should."
+   "detail": "src/app/home/AdminHome.tsx, directly after <PinnedAndRecent> (Pinned and Recent are the quick links) and before the hub cards drawn on narrower screens. Never more than 5, and no link to a longer list: the point is what to do first. Rank welfare above tidy records, then by how urgent; group animals with the same problem into one line so one kind cannot fill all five places. A dismissed one does not come back unless something new happens. Load it in its own Suspense so the home page is no slower, and draw nothing when there are none. The Admin sees it through the normal perms.isAdmin answer. The section has a card of its own, so the Admin can give it to somebody else, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. #ntmch t3's list of document matches stays a page of its own; here it is at most one line, such as 12 matches to check. Medical wording: ask the vet about, never you should."
+  },
+  {
+   "id": "t8",
+   "text": "Add checks for untidy records, such as an animal with no place recorded, a blood test with no results typed in, and a booked visit whose date has passed without being closed",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "aisug.t2",
+   "detail": "On production 2027-01-02: 4 animals in care are Unassigned, and 3 have a last blood test with no values. Count each kind on production first and show Lutan, and leave out a kind that already has its own line in What is waiting, so nothing is asked for twice."
   },
   {
    "id": "t4",
@@ -4266,10 +4274,10 @@
   },
   {
    "id": "t6",
-   "text": "Later, add two more checks: weight falling over several weighings, and the same problem coming back at the vet",
+   "text": "Later, think again about three more checks: weight falling over several weighings, the same problem coming back at the vet, and a cost that has jumped",
    "state": "parked",
    "since": "2027-01-02",
-   "detail": "Waits for the records, not for a decision. Weight: pick up when many animals have 3 or more weighings (on 2027-01-02, 44 animals had any). Repeat problems: pick up when visits carry a real reason instead of 'From the clinic receipt'."
+   "detail": "Waits for the records, not for a decision. Weight: pick up when many animals have 3 or more weighings (on 2027-01-02, 44 animals had any). Repeat problems: pick up when visits carry a real reason instead of 'From the clinic receipt'. Costs: Lutan agreed to this one, then the same day limited the list to animal welfare and tidy records, so it is kept here and not built. Use complete months only, and skip a month whose bills are still being loaded."
   }
  ],
  "hpend": [
