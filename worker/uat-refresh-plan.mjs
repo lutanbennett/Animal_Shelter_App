@@ -177,6 +177,8 @@ export const NOT_COPIED = {
   bills_email_refusals: { why: "production's own record of emails that could not be filed: sender addresses and subjects of outsiders, which UAT has no use for", repoint: ["shelter_id"] },
   drive_holding: { why: "UAT's own holding-area state (disconnection time, cap, folder in UAT's platform Drive); kept and re-pointed", repoint: ["shelter_id"] },
   held_files: { why: "files waiting in production's platform Drive, with outsiders' addresses and subjects; UAT must not file them", repoint: ["shelter_id"] },
+  unplaced_documents: { why: "production's own charge lists and statements from clinics, with amounts about real animals, which UAT has no use for", repoint: ["shelter_id"] },
+  unplaced_document_lines: { why: "the lines of production's unplaced documents, not copied because their documents are not", repoint: ["shelter_id"] },
   medical_inbox: { why: "production's own queue of emailed medical documents: sender addresses and files of outsiders about real animals, which UAT has no use for", repoint: ["shelter_id"] },
   medical_email_refusals: { why: "production's own record of medical emails that could not be kept: sender addresses and subjects of outsiders", repoint: ["shelter_id"] },
   calendar_sync_state: { why: "UAT's own calendar sync tokens; kept and re-pointed", repoint: ["shelter_id"] },

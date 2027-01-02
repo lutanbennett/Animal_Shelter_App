@@ -1494,6 +1494,29 @@ export const ENTRIES = {
 
   ],
 
+  "unplaced-documents": [
+    {
+      activity: "See what is known and missing on an unplaced document",
+      needs: "documents.unplaced:read",
+      device: "both",
+      do: "Open Unplaced documents and read a waiting charge list.",
+      expect: "Each line shows the name as written, the date, the amount, and what is still missing; no button to make a bill.",
+    },
+    {
+      activity: "Join a line to a visit already recorded",
+      needs: "documents.unplaced:edit",
+      device: "both",
+      do: "Holding a card that records visits too, choose a visit on a line and press Join to this visit, then reload.",
+      expect: "The line says Joined to a visit and offers no second join.",
+    },
+    {
+      activity: "Set a paper aside",
+      needs: "documents.unplaced:edit",
+      device: "both",
+      do: "Type why a paper is not ours to place and press Set aside.",
+      expect: "The paper leaves the list.",
+    },
+  ],
   "vet-patients": [
     {
       activity: "A visiting vet sees their own clinic's animals and nothing else",

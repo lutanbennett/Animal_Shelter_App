@@ -527,6 +527,7 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.appHome.cards.unplacedDocuments,
     device: "any",
     menu: false,
+    hub: { hub: "residents", at: 20, sub: "medical" },
     newSince: "2027-01-02",
   },
   {
