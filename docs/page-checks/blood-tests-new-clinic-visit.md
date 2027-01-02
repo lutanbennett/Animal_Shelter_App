@@ -55,4 +55,14 @@ An earlier single round gave 3180 / 3632 / 4631 (blood) and 2568 / 2848 / 5118 (
    (report pages, held pages, documents, then files); a slow server is the likely cause. Worth measuring on production before any fix.
 
 ## What Lutan said about the UI
-Pending: not yet shown to him.
+Shown to him (2027-01-02): phone, iPad and PC pictures of both pages. Asked first what he would change.
+
+| Point | Raised by | His answer | Filed as |
+|---|---|---|---|
+| Both pages, anything he would change | Lutan | "No change" | none |
+| Visit: report "Remove" link full tap size on phones and iPads, PC unchanged | Claude | "Yes" | #pgfx5 t1 |
+| Visit: "What you can do" buttons moved up under the visit details | Claude | "Yes" | #pgfx5 t2 |
+| Blood test: drop the "For <animal>" line, the back link already names it | Claude | "Yes" | #pgfx5 t3 |
+
+He said "yes" to the full list of three (2027-01-02). Filed on a new item, `#pgfx5` (Build plan 41 page changes), t1 to t3, the same day.
+Speed suggestion 2 (slow first byte) was not put to him as a change: it needs measuring on production first, so nothing was filed for it.
