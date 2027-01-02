@@ -424,7 +424,6 @@ const en = {
     notes: {
       "/management/explorer": "Chart the shelter's expenses, residents and clinic visits any way you like.",
       "/vet": "The animals that have visited your clinic.",
-      "/appointments": "Upcoming vet appointments for the residents.",
       "/medical/triage": "Report a resident who looks unwell so it is seen quickly.",
       "/medical/weight": "Record a resident's weight.",
       "/medical/photos": "Add photos for a resident's medical record.",

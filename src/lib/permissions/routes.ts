@@ -148,7 +148,8 @@ export const ROUTES: readonly RouteEntry[] = [
     label: (t) => t.nav.appointments,
     device: "any",
     menu: false,
-    hub: { hub: "residents", at: 0, sub: "medical" },
+    // No card of its own (#vvdup): it opens the same visits as Vet visits below, which carries the Medical card. The route
+    // stays so bookmarks and old links still open (src/app/appointments/page.tsx redirects).
   },
   {
     // The shelter-wide view of every booked visit, for whoever books them (the Director). Who
@@ -161,7 +162,7 @@ export const ROUTES: readonly RouteEntry[] = [
     device: "any",
     menu: false,
     section: "operations",
-    hub: { hub: "residents", at: 1, sub: "medical" },
+    hub: { hub: "residents", at: 0, sub: "medical" },
     tiles: [{ section: "operations", at: 8, group: (t) => t.operations.landing.groups.today, description: (t) => t.operations.landing.tiles.vetVisits }],
   },
   {
