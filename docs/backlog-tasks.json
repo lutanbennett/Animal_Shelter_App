@@ -3360,10 +3360,10 @@
   },
   {
    "id": "t6",
-   "text": "Add the last seven past hospital stays to the app, once each missing date is known. The six with both dates are in",
+   "text": "Add the last six past hospital stays to the app, once each missing date is known. Seven are in",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "ADDED 2027-01-02 with Lutan's yes: all six with both dates (Som, Dtuey, Dao, Lilly, Fu Fu twice). Lilly and Fu Fu return to no enclosure, his answer, as the app does not allow a return to Unassigned. OF THE SEVEN: the June stay listed as Sua (which one?) is Sua (1), from the Director's answer under #strdg; she was also in Unassigned then. || Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
+   "detail": "ADDED 2027-01-02 with Lutan's yes: all six with both dates (Som, Dtuey, Dao, Lilly, Fu Fu twice). Lilly and Fu Fu return to no enclosure, his answer, as the app does not allow a return to Unassigned. Blackie added too, 25 October to about 1 November 2026: Lutan said the pictures of 9 and 10 November were a follow-up check. OF THE REST: the June stay listed as Sua (which one?) is Sua (1), from the Director's answer under #strdg; she was also in Unassigned then. || Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
   },
   {
    "id": "t7",
