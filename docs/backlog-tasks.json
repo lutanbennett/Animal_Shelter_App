@@ -4281,7 +4281,7 @@
  "phsel": [
   {
    "id": "t1",
-   "text": "Put a tick on every photo in Event, Project and Origin photos, with the same bar Resident photos has: approve the ticked ones, keep them private, or remove them",
+   "text": "Put a tick on every photo in Event, Project and Origin photos, with a bar to approve the ticked ones, keep them private, or remove them",
    "state": "buildable",
    "since": "2027-01-02",
    "detail": "One shared selection component taken from ApproveQueue.tsx, not three copies. approveEventPhotos, approveProjectPhotos and approveOriginMedia already take a list of ids, and markPhotosPrivateOnly does too; the three remove actions take one, so they need a list version that reports any that failed. Keep the confirmation that names what is being approved, and the limit of 50. Each button is drawn only when the login's cards allow that action, as today. Reword the comments and docs/decisions/2026-10-17-photo-approval-queue.md's choice in a new decision file."
@@ -4295,10 +4295,10 @@
   },
   {
    "id": "t3",
-   "text": "Add Remove ticked to Resident photos, which today can only approve or keep private the ticked ones",
+   "text": "On Resident photos, where the ticked ones can only be approved today, add Keep private and Remove for the ticked ones",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "Check first: ApproveQueue.tsx. Drawn only when canRemove is true."
+   "detail": "ApproveQueue.tsx: the bar has Approve and Clear only. Remove is drawn only when canRemove is true. The same bar as t1."
   }
  ]
 }
