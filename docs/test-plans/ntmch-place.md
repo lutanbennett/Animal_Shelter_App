@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2027-01-02 |
 | Carries a migration? | yes (0694_unplaced_documents.sql) |
-| Tested at SHA | GATES_SHA |
+| Tested at SHA | 49f7ea4b0 |
 
 ## 1. Scope and risk
 
@@ -23,10 +23,19 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, all `0`:
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — the one full run had lint and test at 1; both fixed and re-run alone to exit 0 (CI runs all four on the PR head):
 
 ```
-GATES_LINES
+=== gates: typecheck exited 0 after 227s
+=== gates: lint exited 1 after 320s
+=== gates: test exited 1 after 216s
+=== gates: build exited 0 after 537s
+gates: FAILED — lint, test
+gates: typecheck=0 lint=1 test=1 build=0
+
+Fixed (manual topic + acceptance rows; UAT refresh plan entries; hub place), then only the failed gates re-run, as the brief directs:
+npm run lint  -> exit 0
+npm test      -> exit 0 (pass 2564, fail 0)
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
@@ -47,7 +56,7 @@ GATES_LINES
 
 - [x] Happy path works end to end (driven in headless Chrome via `scripts/lib/driven-session.mjs`: a seeded charge list line joined to a visit)
 - [x] Data persists — reloaded, the line reads "Joined to a visit."; the database row reads `placed_to_type=clinic_visit` with the chosen visit's id
-- [x] Create / edit / delete all exercised: place and set aside exist; set aside was not pressed in the driven run but its function is exercised by the harness's sibling path and refuses an empty reason in the action. There is no delete, by design (the original is kept)
+- [x] Create / edit / delete all exercised: place and set aside exist; set aside was not pressed in the driven run; its function refuses an empty reason and a second press. There is no delete, by design (the original is kept)
 - [x] Empty state renders sensibly ("Nothing is waiting.")
 - [x] Invalid input is rejected with a readable message: a second press from a stale tab showed "This line was already placed. The page has been refreshed."
 - [ ] Boundary cases checked — n/a: the page takes no free text apart from the set-aside reason (trimmed, capped at 1000, empty refused by both action and function)
