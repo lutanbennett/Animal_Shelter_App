@@ -4178,7 +4178,7 @@
   },
   {
    "id": "t3",
-   "text": "Log blood test (/blood-tests/new): remove the \"For <animal>\" line under the heading; the back link already names the animal. Screenshot: .local/page-checks/blood-tests-new-clinic-visit/375-admin-en-_blood_tests_new_residentId_058e1e9d_804f_40b9_b50a_93eb7b65ed6c.png (#pgchk t23).",
+   "text": "Log blood test (/blood-tests/new): remove the \"For <animal>\" line under the heading; the back link already names the animal. Screenshot: .local/page-checks/blood-tests-new-clinic-visit/375-admin-en-_blood_tests_new_residentId_058e1e9d_804f_40b9_b50a_93eb7b65ed6c.png (#pgchk t23). Same change on Edit vet visit (/clinic-visits/[id]/edit): remove \"For <animal>\" under the heading. Screenshot: .local/page-checks/clinic-visits-edit-new/375-admin-en-_clinic_visits_1e43d762_8835_49c2_ae3a_23c87accf322_edit.png (#pgchk t24).",
    "state": "buildable",
    "since": "2027-01-02"
   },
@@ -4209,6 +4209,24 @@
   {
    "id": "t8",
    "text": "/clinics/[id], scheduled-visit row: a resident photo that fails to load shows the placeholder picture, not its alt text spilling out. Screenshot: .local/page-checks/clinics/1440-admin-th-_clinics_id.png (#pgchk t25).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t9",
+   "text": "Book vet visit (/clinic-visits/new) and Edit vet visit (/clinic-visits/[id]/edit), English and Thai: shorten two drop-down labels that are cut off on a phone. Clinic \"No clinic (volunteer work done at the shelter)\" becomes \"No clinic (shelter volunteers)\"; Status \"Scheduled — not yet confirmed as done\" becomes \"Scheduled (not yet done)\". Screenshots: .local/page-checks/clinic-visits-edit-new/375-admin-en-_clinic_visits_new.png, .local/page-checks/clinic-visits-edit-new/375-admin-en-_clinic_visits_1e43d762_8835_49c2_ae3a_23c87accf322_edit.png (#pgchk t24).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t10",
+   "text": "Book vet visit and Edit vet visit, phones: keep the date box, calendar button and time box on one line (the time box drops to its own line today). Screenshot: .local/page-checks/clinic-visits-edit-new/375-admin-en-_clinic_visits_new.png (#pgchk t24).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t11",
+   "text": "Book vet visit and Edit vet visit: test the Doctor field further. Lutan chose no change for now. Check in particular that a misspelt new name adds an extra doctor to that clinic's list (#pgchk t24).",
    "state": "buildable",
    "since": "2027-01-02"
   }
