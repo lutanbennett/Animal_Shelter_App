@@ -44,23 +44,8 @@ export async function runStorageRecount(ids?: string[], turn = Math.floor(Date.n
   return countShelter(due[turn % due.length]);
 }
 
-/**
- * Every connected shelter, counted now whether due or not (#stkjb t7: the monthly full check on the Pi, where there is no
- * subrequest limit). One shelter's failure is its own line and does not stop the others.
- */
-export async function recountEveryShelter(): Promise<{ shelter: string; result?: StorageRecount; error?: string }[]> {
-  const out: { shelter: string; result?: StorageRecount; error?: string }[] = [];
-  for (const shelter of await connectedShelters()) {
-    try {
-      out.push({ shelter: shelter.id, result: await countShelter(shelter) });
-    } catch (err) {
-      out.push({ shelter: shelter.id, error: (err as Error)?.message ?? String(err) });
-    }
-  }
-  return out;
-}
-
-async function connectedShelters(): Promise<ShelterRow[]> {
+/** The shelters with a Drive connection to count; the monthly full check (src/lib/storage/monthly.ts) counts them all. */
+export async function connectedShelters(): Promise<ShelterRow[]> {
   const admin = createAdminClient();
   // A closed (archived) shelter is switched off: its Drive is not asked about (0428).
   const { data: shelters, error } = await admin
@@ -77,7 +62,7 @@ async function connectedShelters(): Promise<ShelterRow[]> {
   });
 }
 
-async function countShelter(shelter: ShelterRow): Promise<StorageRecount> {
+export async function countShelter(shelter: ShelterRow): Promise<StorageRecount> {
   const db = createAdminClient({ shelterId: shelter.id });
   const root = driveRootFolderIdOf(shelter);
   if (!root) throw new Error(`shelter ${shelter.id} has no Drive folder recorded`);

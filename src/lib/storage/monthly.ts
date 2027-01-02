@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runDriveLinkCheck, type DriveLinkRun } from "@/lib/drive-links/run";
-import { recountEveryShelter } from "./recount";
+import { connectedShelters, countShelter, type StorageRecount } from "./recount";
 import { MONTHLY_JOB, monthlySummary } from "../../../worker/monthly-check.mjs";
 
 /**
@@ -21,6 +21,19 @@ export function claimMonthlyRun(): boolean {
   if (running) return false;
   running = true;
   return true;
+}
+
+/** Every connected shelter, counted now whether due or not. One shelter's failure is its own line and stops no other. */
+async function recountEveryShelter(): Promise<{ shelter: string; result?: StorageRecount; error?: string }[]> {
+  const out: { shelter: string; result?: StorageRecount; error?: string }[] = [];
+  for (const shelter of await connectedShelters()) {
+    try {
+      out.push({ shelter: shelter.id, result: await countShelter(shelter) });
+    } catch (err) {
+      out.push({ shelter: shelter.id, error: (err as Error)?.message ?? String(err) });
+    }
+  }
+  return out;
 }
 
 export async function runMonthlyFullCheck(): Promise<ReturnType<typeof monthlySummary>> {
