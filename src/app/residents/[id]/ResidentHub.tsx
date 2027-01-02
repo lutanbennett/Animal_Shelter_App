@@ -218,7 +218,7 @@ export function ResidentHub({
   archive: DeceasedArchive;
   /** Which parts of the record this login may read (section-reads.ts, the map the section pages use). A tile is drawn only when true; the group heading and phone tab go when none of its tiles is. */
   showTile: Record<HubSectionKey, boolean>;
-  /** The Medical timeline tile (#rtmln t3): drawn only when the login may read at least one medical kind on it. */
+  /** The timeline tile (#rtmln t3, t4): drawn when the login may open the Medical or the Placement timeline. */
   showTimeline: boolean;
   /** Which medical sections this login may add to (can(...,"edit")); the buttons follow it, as the pages do. */
   medicalEdit: Record<"diet" | "immunizations" | "visits" | "prescriptions" | "weight" | "procedures", boolean>;

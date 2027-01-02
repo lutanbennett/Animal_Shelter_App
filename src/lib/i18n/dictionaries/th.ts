@@ -8903,6 +8903,19 @@ const th: Dictionary = {
         hospital: "โรงพยาบาล",
         diet: "อาหารพิเศษ",
       },
+      placementTitle: "ไทม์ไลน์การย้ายที่อยู่",
+      show: "แสดง",
+      placementKinds: {
+        origin: "ที่มา",
+        intake: "รับเข้า",
+        move: "ย้ายคอก",
+        hospital: "โรงพยาบาล",
+        foster: "อุปการะชั่วคราว",
+        returned: "กลับมา",
+        adoption: "รับเลี้ยงแล้ว",
+        deceased: "เสียชีวิต",
+        update: "ข่าวหลังรับเลี้ยง",
+      },
     },
     /** #tags in a resident's notes (2026-11-02). Thai written by Claude, not yet read by a Thai speaker. */
     tags: {

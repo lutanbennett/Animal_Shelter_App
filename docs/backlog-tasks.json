@@ -3919,9 +3919,7 @@
   {
    "id": "t4",
    "text": "Build the Placement timeline: origin, intake, each move, foster, return, adoption and adoption updates, each one opening its own record or photos when clicked, with the drop-down to switch between the two",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "Placements come from placement_history, and updates from adoption_updates. Show only approved adoption updates to logins that could see them on their own page. Same page, layout, zoom and card as the Medical timeline (settled 2027-01-01)."
+   "done": "2027-01-02"
   },
   {
    "id": "t6",

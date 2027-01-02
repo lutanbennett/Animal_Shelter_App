@@ -9119,6 +9119,19 @@ const en = {
         hospital: "Hospital",
         diet: "Special diet",
       },
+      placementTitle: "Placement timeline",
+      show: "Show",
+      placementKinds: {
+        origin: "Origin",
+        intake: "Intake",
+        move: "Moved enclosure",
+        hospital: "Hospital",
+        foster: "Fostered",
+        returned: "Returned",
+        adoption: "Adopted",
+        deceased: "Deceased",
+        update: "Adoption update",
+      },
     },
     /** #tags in a resident's notes (2026-11-02): a hash and a name links another resident, both ways. */
     tags: {

@@ -12,6 +12,7 @@ import { loadTranslations } from "@/lib/translations/queries";
 import { placeName } from "@/lib/enclosures/names";
 import { SECTION_READS } from "@/lib/residents/section-reads";
 import { canOpenMedicalTimeline } from "@/lib/timeline/medical";
+import { canOpenPlacementTimeline } from "@/lib/timeline/placement";
 import { getT } from "@/lib/i18n/get-t";
 import { loadMentions, loadNoteTags, loadSourceLabels, noteKey } from "@/lib/note-tags/load";
 import { MentionedIn } from "./MentionedIn";
@@ -342,7 +343,7 @@ export default async function ResidentPage(
         photoMissing: archiveFlag === "nophoto",
       }}
       showTile={show}
-      showTimeline={canOpenMedicalTimeline(perms)}
+      showTimeline={canOpenMedicalTimeline(perms) || canOpenPlacementTimeline(perms)}
       medicalEdit={{
         diet: can(perms, "medical.diet", "edit"),
         immunizations: can(perms, "medical.immunizations", "edit"),
