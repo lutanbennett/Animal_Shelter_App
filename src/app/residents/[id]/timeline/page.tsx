@@ -24,13 +24,13 @@ export default async function ResidentTimelinePage(props: PageProps<"/residents/
 
   const { data: rows } = await supabase
     .from("residents")
-    .select("id, name, thai_name")
+    .select("id, name")
     .eq("id", id)
     .limit(1)
-    .returns<{ id: string; name: string; thai_name: string | null }[]>();
+    .returns<{ id: string; name: string }[]>();
   const resident = rows?.[0];
   if (!resident) notFound();
-  const displayName = resident.thai_name ? `${resident.name} (${resident.thai_name})` : resident.name;
+  const displayName = resident.name;
 
   const words = t.residents.timeline;
   const { items } = await loadMedicalTimeline(supabase, id, perms, locale, { unknown: "—" });

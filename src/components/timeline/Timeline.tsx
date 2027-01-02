@@ -55,7 +55,7 @@ function bucketEnd(key: string, unit: "year" | "month" | "week"): string {
 function bucketLabel(key: string, unit: "year" | "month" | "week" | "day", locale: Locale): string {
   if (unit === "year") return key;
   if (unit === "month")
-    return new Date(toMs(`${key}-01`)).toLocaleDateString(locale === "th" ? "th-TH" : "en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+    return new Date(toMs(`${key}-01`)).toLocaleDateString(locale, { month: "short", year: "numeric", timeZone: "UTC" });
   return formatDate(key, locale);
 }
 
