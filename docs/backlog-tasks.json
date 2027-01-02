@@ -4148,5 +4148,13 @@
    "state": "buildable",
    "since": "2027-01-02"
   }
+ ],
+ "pibmm": [
+  {
+   "id": "t1",
+   "text": "Add the memory setting to deploy-pi.sh and say why in the script. Prove it with one cold-cache build on the test clone.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  }
  ]
 }
