@@ -187,8 +187,12 @@ The four traps are the whole value; three of six wasted commits were the two-spa
    Proven 2026-11-11 on PR #1488: the bare command printed *"the plan is
    complete and correct"* and CI went red on a malformed `n/a:` the bare one had
    walked past. **A green you got without the flag is not the green CI will give
-   you.** Then **`node scripts/gates.mjs`**. Fix everything they print, then run
-   them again until clean.
+   you.** Then **`node scripts/gates.mjs`**. Run the gates ONCE. Fix what the test-plan check
+   prints and re-run that check until clean; after fixing a gate failure, re-run only
+   the gate that failed (`npm run lint`, say), not all four. Re-run the full gates only
+   after a hand-resolved conflict, a merge that touched your files, or a red CI you are
+   fixing (block I; Lutan 2026-12-27, and again 2027-01-01 when this line still said
+   "run them again until clean" and contradicted block I in every brief).
 4. *Then* commit the plan, push, and open the PR.
 
 **The four traps, each of which has already cost a commit:**
