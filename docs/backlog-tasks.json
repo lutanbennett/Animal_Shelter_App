@@ -4378,5 +4378,22 @@
    "blockedBy": "z04wr.t11",
    "detail": "On our own machine. Works on LINE photos that have lost their dates too. The words help a search; they never name the animal by themselves (#z04wr rule 2)."
   }
+ ],
+ "awspl": [
+  {
+   "id": "t1",
+   "text": "Count each type of waiting document separately: bills, bills from deliveries, bills from maintenance, blood tests and animals with no profile photo",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Database step, its own small PR. private.waiting_counts_for() (latest body: read the live one; 0676) already holds the rows with their record_type in `aw`, so this is five more keys from the same read and no slower. Keep documents.awaiting until the screens that read it have been released."
+  },
+  {
+   "id": "t2",
+   "text": "Show a line for each type on the Awaiting a document card, as Photos to approve does; tapping one opens the page already filtered to that type",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "blockedBy": "awspl.t1",
+   "detail": "src/lib/review/queues.ts: five parts with href /awaiting-documents?type=<record_type>, the same values as AWAITING_TYPES in src/lib/awaiting/access.ts, kept together by a test. Types with nothing say Nothing waiting. Each line's padlock asks the cards that read that type, not only whether the page opens, or a login with blood tests alone would open an empty bills list. Call the photo line No profile photo, here and in the page's filter: Resident photo reads like the approval queue above it. The home page's waiting section reads the same list, so check it still adds up. English, Thai, the other dictionaries and the manual."
+  }
  ]
 }
