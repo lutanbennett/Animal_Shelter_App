@@ -3755,6 +3755,7 @@
    "text": "Go through every page and list each label, button, box or icon that is red but is not an error and does not remove anything, with a suggested colour for each",
    "state": "buildable",
    "since": "2026-12-31",
+   "done": "2027-01-02",
    "detail": "Look and list, change nothing. Search src/ for the danger colour (text-, bg-, border-, fill-, stroke-danger), variant=\"danger\" and tone=\"danger\", and for fixed reds (text-red-, bg-red-, border-red-, rose-), then look at the screen for anything unclear. The shared pieces are ActionButton, RowAction, StatCard, EnclosurePicker and ConfirmDialog. Watch for red used as a zone's or shelter's own colour: that is data, not a warning. Group the list by page and by kind, so one answer can settle many."
   },
   {
@@ -3762,8 +3763,7 @@
    "text": "Show Lutan the list and settle the unclear ones, such as overdue, out of stock, deceased and required fields",
    "state": "decision",
    "by": "lutan",
-   "since": "2026-12-31",
-   "blockedBy": "redus.t1"
+   "since": "2026-12-31"
   },
   {
    "id": "t3",
