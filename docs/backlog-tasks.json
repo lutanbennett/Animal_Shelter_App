@@ -4067,5 +4067,79 @@
    "state": "buildable",
    "since": "2027-01-01"
   }
+ ],
+ "pgfx4": [
+  {
+   "id": "t1",
+   "text": "Resident Procedures page: remove the \"Record chip\" line (a chip is still recorded elsewhere). Screenshot 375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t2",
+   "text": "Resident Procedures page, all sizes: compact list, two short lines per procedure (name and date; where done and note) with its files and attach button beside them. Screenshot 375-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t3",
+   "text": "Resident Prescriptions page, all sizes: compact rows, dose and dates under the medicine and the buttons (edit, end today, archive) on one line. Screenshot 375-admin-en-_residents_873742e7_d80f_4b28_9f50_e3b53c64ec5c_prescriptions.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t4",
+   "text": "Resident Procedures page: let a file be removed on an iPad (the remove X shows only on mouse hover from 768 px up). Screenshot 768-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t5",
+   "text": "Resident Procedures page: let a logged procedure be edited and archived, like a prescription. Likely needs a migration. Screenshot 1440-admin-en-_residents_b627848c_b9d7_4012_9451_97a23b2a4ee6_procedures.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t6",
+   "text": "Resident Weight page: hide the \"via the assistant\" line on each reading; notes a person typed still show. Screenshot phone-weight.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t7",
+   "text": "Resident Weight page: change \"Since first reading\" to \"Since first\" so it fits on one line on a phone. Screenshot phone-weight.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t8",
+   "text": "Resident Weight page, all sizes: put the edit and archive buttons on the same line as each weight and date. Screenshot phone-weight.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t9",
+   "text": "New resident page: make the numbered step buttons full tap size (44) on iPad; PC unchanged. Screenshot ipad-new-step1.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t10",
+   "text": "Return to shelter page (/residents/[id]/rehome/return), all sizes: the smaller line in the Current location box says only \"Since <date>\", without repeating the carer. Screenshot return-375-en.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t11",
+   "text": "Foster or adopt page (/residents/[id]/rehome), phone and iPad: make the Foster and Adopt choice full tap size (44); PC unchanged. Screenshot rehome-375-en.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t12",
+   "text": "Foster or adopt page (/residents/[id]/rehome), iPad upright in Thai: the ID code in the heading follows the name and stays in one piece. Screenshot rehome-768-th.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  }
  ]
 }
