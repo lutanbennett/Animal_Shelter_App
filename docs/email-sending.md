@@ -22,8 +22,9 @@ yet (`#omail` t2). Test logins on reserved domains (`.invalid` and the like) are
 `wrangler.jsonc`. `node scripts/deploy.mjs` mails a major release by itself on production only; test and UAT need
 `--mail`. `--no-mail` deploys without announcing.
 
-The `send_email` bindings in `wrangler.jsonc` are now unused. They are removed once a release has proved Resend
-(`#omail` t3).
+There is no Cloudflare sending set-up: no Worker has a `send_email` binding (removed 2027-01-02, `#omail` t3, after
+release 0.65.0 sent all its mail through Resend). UAT has no `RESEND_API_KEY` on purpose, so neither its Worker nor its
+Pi sends any app mail; its password reset mail comes from Supabase's own SMTP settings (section 2).
 
 ---
 
@@ -113,25 +114,3 @@ It is rate-limited but real, and dev has no users outside the team.
    lands on **Choose a new password**.
 3. Resend → **Emails** shows it as *Delivered*. If it isn't there, Supabase
    never handed it over, so recheck 2d. If it's there but *Bounced*, recheck 2b.
-
----
-
-## At the Production cutover (`lannacareforanimals.org`)
-
-This is configuration and DNS. No code changes. The cutover item in
-`docs/backlog.md` should:
-
-1. Turn on Email Routing for `lannacareforanimals.org` (verified-address
-   sends need nothing more), and verify admin addresses (1b).
-   The production database has its own admins.
-2. In `wrangler.jsonc`, the new `production` block gets `RELEASE_MAIL_ENV =
-   "Production"`, `RELEASE_MAIL_FROM = releases@lannacareforanimals.org` and
-   the `send_email` binding. The new `uat` block takes today's values (`UAT`,
-   `releases@lannacare.org`). `scripts/deploy.mjs` `SITE_ORIGINS` gains `uat`,
-   and production moves to the new host. `src/app/releases/page.tsx`
-   `ENV_LABEL` gains the real `uat`.
-3. For Supabase Auth on the new production project: Resend's free tier holds
-   one domain. Either a second free Resend account for
-   `lannacareforanimals.org` (the shelter's own Google account is the natural
-   owner) or Resend's paid plan. Decide then, and repeat **2b–2e** with
-   `Lanna Care` as the sender name.

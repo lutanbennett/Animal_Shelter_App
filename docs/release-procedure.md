@@ -1082,7 +1082,7 @@ because UAT had none yet. A routine release does not need it, and pushing secret
 you have not changed is a way to overwrite a good value with a stale one.
 
 **`--no-mail` no longer carries the whole weight, and write it anyway.** UAT's
-Worker has `RELEASE_MAIL_ENV: "UAT"` and a mail binding, and **UAT's database holds
+Worker has `RELEASE_MAIL_ENV: "UAT"` (it mails only once it holds `RESEND_API_KEY`, which it does not, on purpose), and **UAT's database holds
 production's real people** — so before 2026-11-08 a major release deployed to UAT
 with the flag forgotten would have mailed every real admin from a test site. Since
 2026-11-08 `deploy.mjs` will not mail from UAT unless `--mail` is given in words,

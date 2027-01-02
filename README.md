@@ -574,9 +574,8 @@ the Workers runtime — the `googleapis` SDK does not (see `docs/decisions.md`).
    the email. **Test never sends, and UAT does not send unless `--mail` is given
    in words** — UAT's database holds a copy of production's real people, so a
    forgotten flag would have mailed them from a test site
-   (`docs/decisions/2026-11-08-uat-in-every-release.md`). The one-off Cloudflare setup the email needs
-   — verifying each admin's address under Email Routing, free —
-   is [`docs/email-sending.md`](docs/email-sending.md) §1.
+   (`docs/decisions/2026-11-08-uat-in-every-release.md`). How mail is sent, and what switches it on,
+   is [`docs/email-sending.md`](docs/email-sending.md).
 
 ## Backups
 
@@ -740,9 +739,8 @@ Workers, `wrangler.jsonc`) hands `POST /api/status/alerts` straight to the
 Next handler inside the Worker, bearer-authenticated with the service-role
 key; the run is `src/lib/status/alerts.ts` and remembers what it saw in
 `status_alert_checks` / `status_alert_runs` (0098). Mail goes out through
-the `STATUS_ALERT_MAIL` send_email binding from `STATUS_ALERT_FROM`, so,
-like release mail, only to addresses verified under Email Routing →
-Destination addresses. `STATUS_ALERT_SITE` switches it on per environment.
+Resend (`src/lib/resend-mail.ts`) from `STATUS_ALERT_FROM`; no
+address has to be verified first. `STATUS_ALERT_SITE` switches it on per environment.
 To prove the path on a dev server, put `STATUS_ALERT_SIMULATE_FAIL=drive`
 in `.env.development.local` (dev database only) and press *Run the alert
 check now* twice; the mail is printed to the server log.

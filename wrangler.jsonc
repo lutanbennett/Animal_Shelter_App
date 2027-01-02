@@ -49,8 +49,7 @@
         { "pattern": "tg.cooperjaidee-test.lannacare.org", "custom_domain": true }
       ],
       // Mail goes out through Resend (src/lib/resend-mail.ts) from cooperjaidee.org, which needs the
-      // RESEND_API_KEY secret. The send_email bindings below are unused and stay until a release has proved
-      // Resend (#omail t3). The dev database's test logins (.invalid) are never sent to.
+      // RESEND_API_KEY secret. There is no Cloudflare send binding (incoming mail is Email Routing). The dev database's test logins (.invalid) are never sent to.
       // PUBLIC_SITE "off": nobody sees the public website here, signed in or
       // not (src/lib/public-site.ts). Signed-out visitors get the sign-in landing
       // page, as with "locked"; a signed-in login goes into the app, or to
@@ -100,7 +99,6 @@
       },
       // Workers AI: no key, billed to the account's free daily allowance.
       "ai": { "binding": "AI" },
-      "send_email": [{ "name": "STATUS_ALERT_MAIL" }],
       // Every 15 minutes: ALERT_INTERVAL_MINUTES in src/lib/status/alerts.ts.
       "triggers": { "crons": ["*/15 * * * *"] }
     },
@@ -154,8 +152,7 @@
         // set it for the translations cron; UAT has no cron, and needs it for the host lookup,
         // the heartbeat (worker/heartbeat.mjs) and writer runs (worker/writer-runs.mjs).
         "SUPABASE_URL": "https://fsjagxmxjosauwmxwype.supabase.co"
-      },
-      "send_email": [{ "name": "RELEASE_MAIL" }]
+      }
     },
     // The live site: the production database. Drive stays on the dev Google
     // account until the shelter's own account is available (docs/decisions.md).
@@ -222,7 +219,6 @@
         "UAT_REFRESH_PROJECT_REF": "fsjagxmxjosauwmxwype"
       },
       "ai": { "binding": "AI" },
-      "send_email": [{ "name": "RELEASE_MAIL" }, { "name": "STATUS_ALERT_MAIL" }],
       // The second trigger runs only the UAT refresh copy step (UAT_REFRESH_CRON in worker/uat-refresh.mjs; a test keeps them equal).
       "triggers": { "crons": ["*/15 * * * *", "7,22,37,52 * * * *"] }
     }
