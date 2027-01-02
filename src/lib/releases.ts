@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A project now shows the origin it belongs to, as a link, and an origin lists the projects that name it. Each link shows only if you can open the page it goes to.", cards: ["project_folders", "edit_origins"] },
   "Favourite clinics now come first wherever you pick a clinic: booking or editing a vet visit, sorting a medical email and confirming a visit from the calendar. Tap Show more for the rest, with a search box.",
   { text: "A clinic can be starred as a favourite on the Clinics page as well as on Suppliers.", cards: ["suppliers"] },
   "The Medical menu has one card for vet visits, Vet visits, instead of two. Old links to Appointments still open it.",
