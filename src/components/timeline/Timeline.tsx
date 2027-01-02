@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "@/components/Link";
+import { RangeMark } from "@/components/RangeMark";
+import { chartAnalyte } from "@/lib/blood-values/analytes";
+import type { BloodAnalyte } from "@/lib/medical/cbc";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Locale } from "@/lib/i18n/locales";
@@ -72,6 +76,46 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
   const [zoom, setZoom] = useState<Zoom>(initialZoom);
   const [card, setCard] = useState<{ title: string; items: TimelineItem<K>[] } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  // The summary shown while the pointer rests on a day, or the day has keyboard focus, on a computer (#rtmln t5).
+  // Placed with fixed coordinates so the scrolling line does not clip it.
+  const [peek, setPeek] = useState<{ date: string; list: TimelineItem<K>[]; x: number; y: number } | null>(null);
+  const showPeek = (date: string, list: TimelineItem<K>[], el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setPeek({ date, list, x: Math.min(r.left, window.innerWidth - 304), y: r.bottom + 4 });
+  };
+  const analyteNames = t.bloodTests.cbc.analytes as Record<string, string>;
+  const trim = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+  /** One thing's line, and for a blood test its saved summary and anything high or low (the ▲▼ marks, #redus). */
+  const summaryOf = (it: TimelineItem<K>) => (
+    <span className="flex flex-col gap-0.5">
+      <span>
+        <span className={`font-medium ${it.kind === redKind ? "text-danger" : ""}`}>{kindLabels[it.kind]}</span>
+        {it.bar ? ` · ${words.from(formatDate(it.date, locale), it.end ? formatDate(it.end, locale) : words.stillOpen)}` : ""}
+        {it.label ? ` · ${it.label}` : ""}
+      </span>
+      {it.flags !== undefined && (
+        <>
+          {it.summary && <span className="text-xs text-muted">{trim(it.summary, 160)}</span>}
+          {it.flags.length > 0 ? (
+            <span className="flex flex-col text-xs">
+              {it.flags.map((fl, i) => (
+                <span key={i} className="flex items-center gap-2">
+                  <span className="font-semibold text-danger">{analyteNames[chartAnalyte(fl.analyte) as BloodAnalyte] ?? fl.printed ?? fl.analyte}</span>
+                  <RangeMark flag={fl.flag} />
+                </span>
+              ))}
+            </span>
+          ) : it.hasValues ? (
+            <span className="text-xs text-muted">{words.allInRange}</span>
+          ) : (
+            !it.summary && <span className="text-xs text-muted">{words.noSummary}</span>
+          )}
+        </>
+      )}
+    </span>
+  );
   const opener = useRef<HTMLElement | null>(null);
 
   // The zoom lives in the address (replaceState), so coming back from an opened record lands on the same view.
@@ -114,13 +158,35 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
     return [...m.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
   };
 
-  const dayButton = (date: string, list: TimelineItem<K>[]) => {
+  /**
+   * A day on the line. On a computer (desk) the pointer resting on it, or keyboard focus, shows its summary, and a click
+   * (or Enter) opens the record when the day holds one thing; a day of several opens the card. On a phone there is no
+   * hover, so a tap always opens the day's card (settled 2027-01-01). Escape hides the summary.
+   */
+  const dayButton = (date: string, list: TimelineItem<K>[], desk = false) => {
     const kinds = [...new Set(list.map((p) => kindLabels[p.kind]))];
+    const peekId = `peek-${date}`;
+    const openOne = () => {
+      const it = list[0];
+      if (it.external) window.open(it.href, "_blank", "noopener,noreferrer");
+      else router.push(it.href);
+    };
     return (
       <button
         key={date}
         type="button"
-        onClick={(e) => openCard(formatDate(date, locale), list, e.currentTarget)}
+        data-day={date}
+        aria-describedby={desk && peek?.date === date ? peekId : undefined}
+        onMouseEnter={desk ? (e) => showPeek(date, list, e.currentTarget) : undefined}
+        onMouseLeave={desk ? () => setPeek(null) : undefined}
+        onFocus={desk ? (e) => showPeek(date, list, e.currentTarget) : undefined}
+        onBlur={desk ? () => setPeek(null) : undefined}
+        onKeyDown={desk ? (e) => { if (e.key === "Escape" && peek) { e.preventDefault(); setPeek(null); } } : undefined}
+        onClick={(e) => {
+          setPeek(null);
+          if (desk && list.length === 1) openOne();
+          else openCard(formatDate(date, locale), list, e.currentTarget);
+        }}
         className="flex w-full flex-col items-start rounded-md border border-border bg-surface px-2 py-1 text-left text-xs hover:bg-surface-hover"
       >
         <span className="font-medium text-foreground">{formatDate(date, locale)}</span>
@@ -222,7 +288,7 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
                 const inCol = points.filter((p) => bucketOf(p.date, deskUnit) === key && p.date <= bucketEnd(key, deskUnit));
                 return (
                   <div key={`p-${key}`} style={{ gridColumn: i + 1, gridRow: bars.length + 2 }} className="flex flex-col gap-1">
-                    {byDay(inCol).map(([date, list]) => dayButton(date, list))}
+                    {byDay(inCol).map(([date, list]) => dayButton(date, list, true))}
                   </div>
                 );
               })}
@@ -231,9 +297,26 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
         </>
       )}
 
+      {peek && (
+        <div
+          id={`peek-${peek.date}`}
+          role="tooltip"
+          data-peek={peek.date}
+          style={{ left: peek.x, top: peek.y }}
+          className="pointer-events-none fixed z-20 flex w-72 flex-col gap-2 rounded-md border border-border bg-surface p-2 text-sm text-foreground shadow-lg"
+        >
+          <span className="text-xs font-semibold">{formatDate(peek.date, locale)}</span>
+          {peek.list.map((it) => (
+            <div key={it.id}>{summaryOf(it)}</div>
+          ))}
+        </div>
+      )}
+
       <dialog
         ref={dialogRef}
         onClose={() => card && closeCard()}
+        // A tap outside the card lands on the dialog itself (its backdrop), and closes it.
+        onClick={(e) => { if (e.target === e.currentTarget) closeCard(); }}
         aria-label={card?.title}
         className="m-auto w-[min(28rem,92vw)] rounded-lg border border-border bg-surface p-4 text-foreground backdrop:bg-black/40"
       >
@@ -243,11 +326,7 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
             <ul className="flex flex-col gap-2">
               {card.items.map((it) => (
                 <li key={it.id} className="flex items-center justify-between gap-3 border-b border-border pb-2 text-sm">
-                  <span>
-                    <span className={`font-medium ${it.kind === redKind ? "text-danger" : ""}`}>{kindLabels[it.kind]}</span>
-                    {it.bar ? ` · ${words.from(formatDate(it.date, locale), it.end ? formatDate(it.end, locale) : words.stillOpen)}` : ""}
-                    {it.label ? ` · ${it.label}` : ""}
-                  </span>
+                  {summaryOf(it)}
                   {it.external ? (
                     <a href={it.href} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-md border border-border px-2 py-1 text-xs">
                       {words.open}
