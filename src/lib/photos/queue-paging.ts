@@ -24,3 +24,14 @@ export function queuePage(raw: string | string[] | undefined, total: number): nu
 export function queueRows(page: number): [number, number] {
   return [(page - 1) * QUEUE_PAGE_SIZE, page * QUEUE_PAGE_SIZE - 1];
 }
+
+/** The photos on one page of a list already in memory (an animal's or a project's gallery, #phstd t5). */
+export function pageSlice<T>(items: readonly T[], page: number): T[] {
+  const [from, to] = queueRows(Math.min(Math.max(1, page), queuePageCount(items.length)));
+  return items.slice(from, to + 1);
+}
+
+/** The page a position in the list falls on, so the full-size viewer can carry the grid with it across a page. */
+export function pageOfIndex(index: number): number {
+  return Math.floor(Math.max(0, index) / QUEUE_PAGE_SIZE) + 1;
+}
