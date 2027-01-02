@@ -3360,10 +3360,17 @@
   },
   {
    "id": "t6",
-   "text": "Add the confirmed past hospital stays to the app as hospital moves, and settle the ones with a missing date",
+   "text": "Add the rest of the past hospital stays to the app: three of the six confirmed are in. Lilly's and Fu Fu's two need an enclosure for them to return to, and seven more have a date missing",
    "state": "buildable",
    "since": "2027-01-01",
-   "detail": "Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
+   "detail": "ADDED 2027-01-02 with Lutan's yes: Som, Dtuey and Dao. LEFT OF THE SIX: Lilly (1) and Fu Fu (2): a return cannot go to Unassigned, which is the only place the app holds for both, so ask where they lived. OF THE SEVEN: the June stay listed as Sua (which one?) is Sua (1), from the Director's answer under #strdg; she was also in Unassigned then. || Lutan confirmed the six with both dates on 2027-01-01 and chose the app's Send to hospital and Return moves. Running it on production needs his yes. The list with evidence is .local/timeline-drawings/past-stays-PERSONAL-DATA.md in the main checkout; see docs/decisions/2027-01-01-animal-timeline.md."
+  },
+  {
+   "id": "t7",
+   "text": "Put an icon beside the word for each type of event on both timelines, on a phone and a computer, using the icons the app already has. A day with several events shows one icon for each type",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Lutan, 2027-01-02: \"for the timeline on a phone view we could add an icon for the type of event (like a syringe for a vaccination etc)\". The word stays beside the icon. src/components/timeline/Timeline.tsx draws both timelines: pass the icons in by kind, as kindLabels is. Reuse src/components/hub-icons.ts: immunizations Syringe, blood-tests Droplet, clinic-visits Stethoscope, prescriptions Pill, procedures Scissors, diet Utensils, hospital Ambulance, hospitalReturn Undo2, and the placement action icons. A scan needs a new one. Small: build it alongside other work on the resident pages, not as a stream of its own."
   }
  ],
  "prlnk": [
@@ -3457,14 +3464,14 @@
    "text": "Look at stopping the sign-in confirmation that goes to Supabase for every single picture, and bring Lutan what is safe before changing it",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "src/lib/supabase/proxy.ts calls auth.getUser(), a network call, on every request, pictures included. Checking the session's signature on our own server is the usual answer. It touches security: an archived or signed-out login must be refused as promptly as now."
+   "detail": "src/lib/supabase/proxy.ts calls auth.getUser(), a network call, on every request, pictures included. Checking the session's signature on our own server is the usual answer. It touches security: an archived or signed-out login must be refused as promptly as now. ANSWERED by Lutan 2027-01-02 on the same report: \"Check key, then A\". First confirm production's signing key type and the token lifetime; if the newer (asymmetric) kind, build the local getClaims() check for pictures only, pages keep getUser(); if the older kind, bring Lutan the dashboard step before building."
   },
   {
    "id": "t8",
    "text": "Find out why the photo access check is still slow for signed-in logins, and bring Lutan what would make it faster",
    "state": "buildable",
    "since": "2027-01-02",
-   "detail": "After 0693 (#3087) the check keeps its plans, and signed-out checks take 10-15 ms on dev. Signed in it is still 24 ms for 1 file and 78-85 ms for 100 as Admin on dev, and that time is spent running the check, not planning it: the access rules on the 16 staff tables in can_see_drive_files() and the public lists in public_drive_files(). Measure which tables and lists cost the most (supabase/harness/0693_drive_access_timing.sql is the starting point), on production after 0693 is released as well as on dev. Nobody may see a photo they cannot see today, and 'public' must still win. Investigation only: no change without Lutan's yes."
+   "detail": "After 0693 (#3087) the check keeps its plans, and signed-out checks take 10-15 ms on dev. Signed in it is still 24 ms for 1 file and 78-85 ms for 100 as Admin on dev, and that time is spent running the check, not planning it: the access rules on the 16 staff tables in can_see_drive_files() and the public lists in public_drive_files(). Measure which tables and lists cost the most (supabase/harness/0693_drive_access_timing.sql is the starting point), on production after 0693 is released as well as on dev. Nobody may see a photo they cannot see today, and 'public' must still win. Investigation only: no change without Lutan's yes. ANSWERED by Lutan 2027-01-02 on the report (docs/design/2027-01-02-photo-check-and-signin-call.md, #3096): \"A then B\". Build option A (check the Bills: all card once before the per-file may_see_bill_card call), then option B (public_resident_cards reads its base column directly), each behind an old-vs-new identical-answers harness. One migration. Production timing still owed after 0693 is released."
   },
   {
    "id": "t10",
