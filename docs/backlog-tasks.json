@@ -2453,7 +2453,7 @@
    "text": "Prove it on test: Lanna's copy, about 9,300 items, is counted without failing, a deleted file shows as a dead link the next morning, and there are two nights with no alert email",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "stkjb.t7",
+   "blockedBy": "stkjb.t13",
    "detail": "READ ON TEST 2026-12-31: the count of test's Lanna copy failed 14 times from 01:30 to 04:45, after test-shelter-2 was counted fine at 01:15, which is why Lutan got 'working again' at 01:30 and 'not working' at 02:15. Its Google account lists 9,347 items in 10 requests."
   },
   {
@@ -2488,6 +2488,20 @@
    "text": "The nightly storage recount on the test site has failed 14 times in a row (seen 2027-01-01). Read the reason it records after the next night's run, and fix it or fold it into t7 if it is the 50-request limit. Found by #3036; filed with Lutan's yes 2027-01-01",
    "done": "2027-01-02",
    "detail": "READ ON TEST 2027-01-02: \"subrequest budget spent before the listing finished\", 14 failures, last at 21:45 UTC on 1 January. It is Cloudflare's 50-request limit, so t7 is the fix and t9 proves it on test."
+  },
+  {
+   "id": "t13",
+   "text": "Add the Google Drive key setting (DRIVE_CREDENTIALS_KEY) to the test Pi's .env.production.local, so test's monthly run can count every shelter",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Found by stkjb-monthly (#3086) on 2027-01-02: the test run at 12:14 UTC failed for shelter d69f66f9 because the key is not set. runtime-config.mjs says it belongs on both the Worker and the Pi; the production and UAT Pi copies have it (checked by name only). Until it is set, test's monthly run fails every night and t9 cannot pass. Production is not affected. Filed with Lutan's yes 2027-01-02."
+  },
+  {
+   "id": "t14",
+   "text": "Stop the nightly link check picking a shelter that refuses it on every run",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Found by stkjb-monthly (#3086) on 2027-01-02: a refused shelter is picked again every tick, costing one wasted call per tick. It does not loop. Filed with Lutan's yes 2027-01-02."
   }
  ],
  "pgchk": [
