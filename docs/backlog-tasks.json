@@ -3880,7 +3880,7 @@
   },
   {
    "id": "t3",
-   "text": "Link the existing ones: Happy Hills pack and Doi Suthep Puppies, and ask Lutan whether Sanpakwan needs an origin",
+   "text": "Link the existing ones: Happy Hills pack, Doi Suthep Puppies and Sanpakwan dogs (to the project Sanpakwan caged dogs)",
    "state": "buildable",
    "since": "2027-01-01",
    "blockedBy": "prlnk.t2",
