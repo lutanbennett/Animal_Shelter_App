@@ -11,7 +11,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2027-01-02 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 73db8c3d1 |
 
 ## 1. Scope and risk
 
@@ -25,10 +25,16 @@ A project shows its origin as a link to `/admin/origins/[id]`, and an origin lis
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, each its own exit code, every one `0`:
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, each its own exit code; lint was 1 on the first run and 0 after the fix, re-run alone as block I says:
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 197s
+=== gates: lint exited 1 after 333s
+=== gates: test exited 0 after 192s
+=== gates: build exited 0 after 389s
+gates: typecheck=0 lint=1 test=0 build=0
+# lint failed on two check-permission-catalogue pins (the two new can() reads); pins updated, lint re-run alone:
+npm run lint exited 0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
