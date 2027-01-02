@@ -7944,7 +7944,6 @@ const en = {
       bill_delivery: "Bill (delivery)",
       bill_maintenance: "Bill (maintenance)",
       blood_test: "Blood test",
-      clinic_visit: "Clinic visit",
       resident_photo: "Resident photo",
     } as Record<string, string>,
     from: "From",

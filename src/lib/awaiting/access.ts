@@ -11,7 +11,8 @@ export function canOpenAwaiting(perms: Permissions | null | undefined): boolean 
   return !!route && canOpen(perms, route);
 }
 
-export const AWAITING_TYPES = ["bill_typed", "bill_delivery", "bill_maintenance", "blood_test", "clinic_visit", "resident_photo"] as const;
+/** No clinic visits: their notes are optional, so nothing is owed (#vwait, 0687). */
+export const AWAITING_TYPES = ["bill_typed", "bill_delivery", "bill_maintenance", "blood_test", "resident_photo"] as const;
 export type AwaitingType = (typeof AWAITING_TYPES)[number];
 
 export type AwaitingRow = {
@@ -32,8 +33,6 @@ export function addLinkFor(perms: Permissions | null | undefined, row: AwaitingR
       return can(perms, "bills.correct") && can(perms, "bills.all") ? `/bills/${row.record_id}` : null;
     case "blood_test":
       return can(perms, "medical.blood_tests") && can(perms, "resident.record", "read") && row.resident_id ? `/residents/${row.resident_id}/blood-tests#blood-test-${row.record_id}` : null;
-    case "clinic_visit":
-      return can(perms, "medical.visits") ? `/clinic-visits/${row.record_id}` : null;
     case "resident_photo":
       return can(perms, "photos.resident_add") && can(perms, "resident.record", "read") ? `/residents/${row.record_id}/photos` : null;
   }
