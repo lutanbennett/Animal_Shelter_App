@@ -3459,8 +3459,7 @@
   {
    "id": "t5",
    "text": "Show an animal's photos and a project's photos a page at a time, with Previous and Next",
-   "state": "buildable",
-   "since": "2027-01-02",
+   "done": "2027-01-02",
    "detail": "Largest on production 2027-01-02: 144 photos and videos on one animal, 182 on one project. src/lib/photos/queue-paging.ts and QueuePager.tsx are the pattern. Keep the filters and the full-size viewer's next and previous working across pages."
   },
   {
