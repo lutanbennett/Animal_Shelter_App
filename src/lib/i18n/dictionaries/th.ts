@@ -8878,6 +8878,33 @@ const th: Dictionary = {
   },
 
   residents: {
+    /** The Medical timeline (#rtmln t3). */
+    timeline: {
+      tile: "ไทม์ไลน์",
+      tileDetail: "ทุกอย่างในเส้นเดียว",
+      title: "ไทม์ไลน์การแพทย์",
+      heading: (name: string) => `ไทม์ไลน์: ${name}`,
+      zoom: "ซูม",
+      years: "ปี",
+      months: "เดือน",
+      weeks: "สัปดาห์",
+      empty: "ยังไม่มีบันทึก",
+      open: "เปิด",
+      close: "ปิด",
+      things: (n: number) => `${n} รายการ`,
+      stillOpen: "ยังอยู่",
+      from: (start: string, end: string) => `${start} ถึง ${end}`,
+      kinds: {
+        visit: "นัดหมาย",
+        bloodTest: "ตรวจเลือด",
+        procedure: "หัตถการ",
+        scan: "เอกซเรย์หรือสแกน",
+        vaccination: "วัคซีน",
+        treatment: "การรักษา",
+        hospital: "โรงพยาบาล",
+        diet: "อาหารพิเศษ",
+      },
+    },
     /** #tags in a resident's notes (2026-11-02). Thai written by Claude, not yet read by a Thai speaker. */
     tags: {
       hint: "พิมพ์ # แล้วตามด้วยชื่อ เพื่อเชื่อมโยงกับสัตว์ตัวอื่น",
