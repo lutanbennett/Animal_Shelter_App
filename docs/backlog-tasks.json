@@ -4125,6 +4125,24 @@
    "text": "New resident page: make the numbered step buttons full tap size (44) on iPad; PC unchanged. Screenshot ipad-new-step1.png.",
    "state": "buildable",
    "since": "2027-01-02"
+  },
+  {
+   "id": "t10",
+   "text": "Return to shelter page (/residents/[id]/rehome/return), all sizes: the smaller line in the Current location box says only \"Since <date>\", without repeating the carer. Screenshot return-375-en.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t11",
+   "text": "Foster or adopt page (/residents/[id]/rehome), phone and iPad: make the Foster and Adopt choice full tap size (44); PC unchanged. Screenshot rehome-375-en.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t12",
+   "text": "Foster or adopt page (/residents/[id]/rehome), iPad upright in Thai: the ID code in the heading follows the name and stays in one piece. Screenshot rehome-768-th.png.",
+   "state": "buildable",
+   "since": "2027-01-02"
   }
  ]
 }
