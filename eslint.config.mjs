@@ -65,6 +65,8 @@ const eslintConfig = defineConfig([
       "src/lib/drive-links/run.ts",
       // #stpie: called only from the bearer-guarded cron route /api/storage/recount.
       "src/lib/storage/recount.ts",
+      // #stkjb t7: called only from the bearer-guarded route /api/storage/monthly, on the Pi.
+      "src/lib/storage/monthly.ts",
       "src/app/api/bills/email/route.ts",
       // #emhld t6: called only by /api/bills/new, after its card check and the login's own inbox insert.
       "src/lib/holding/app-holding.ts",
@@ -151,6 +153,7 @@ const eslintConfig = defineConfig([
       "src/lib/clinics/calendar-sync.ts",
       "src/lib/platform/worker-domains.ts",
       "src/lib/drive-links/run.ts",
+      "src/lib/storage/monthly.ts",
       "src/lib/animal-reports/photo-retention.ts",
       "src/lib/uploads/staged-sweep.ts",
     ],

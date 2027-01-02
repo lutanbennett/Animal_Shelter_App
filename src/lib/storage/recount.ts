@@ -39,6 +39,13 @@ export function dueShelters<S extends Pick<ShelterRow, "id" | "storage_counted_a
 
 export async function runStorageRecount(ids?: string[], turn = Math.floor(Date.now() / (15 * 60 * 1000))): Promise<StorageRecount> {
   if (subrequestsLeft() < NEED) return { standAside: true, left: subrequestsLeft(), need: NEED };
+  const due = dueShelters(await connectedShelters(), Date.now(), ids);
+  if (!due.length) return { checked: null };
+  return countShelter(due[turn % due.length]);
+}
+
+/** The shelters with a Drive connection to count; the monthly full check (src/lib/storage/monthly.ts) counts them all. */
+export async function connectedShelters(): Promise<ShelterRow[]> {
   const admin = createAdminClient();
   // A closed (archived) shelter is switched off: its Drive is not asked about (0428).
   const { data: shelters, error } = await admin
@@ -49,16 +56,13 @@ export async function runStorageRecount(ids?: string[], turn = Math.floor(Date.n
     .returns<(ShelterRow & { shelter_drive_credentials: { staged: boolean | null }[] | { staged: boolean | null } | null })[]>();
   if (error) throw new Error(`cannot read the shelters: ${error.message}`);
   // Never connected (no live row of its own, and not the environment's shelter): there is no folder to read.
-  const connected = (shelters ?? []).filter((s) => {
+  return (shelters ?? []).filter((s) => {
     const rows = [s.shelter_drive_credentials ?? []].flat();
     return s.uses_environment_google === true || rows.some((r) => !r.staged);
   });
-  const due = dueShelters(connected, Date.now(), ids);
-  if (!due.length) return { checked: null };
-  return countShelter(due[turn % due.length]);
 }
 
-async function countShelter(shelter: ShelterRow): Promise<StorageRecount> {
+export async function countShelter(shelter: ShelterRow): Promise<StorageRecount> {
   const db = createAdminClient({ shelterId: shelter.id });
   const root = driveRootFolderIdOf(shelter);
   if (!root) throw new Error(`shelter ${shelter.id} has no Drive folder recorded`);

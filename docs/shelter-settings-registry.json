@@ -150,6 +150,10 @@
       "reason": "Names the x-lanna-* header family, an internal protocol name and not a display name; hostnames and headers are Parts 4 and 13."
     },
     {
+      "file": "worker/monthly-check.mjs",
+      "reason": "Names the x-lanna-* header family, an internal protocol name and not a display name; hostnames and headers are Parts 4 and 13."
+    },
+    {
       "file": "worker/origin.test.mjs",
       "reason": "Names the x-lanna-* header family, an internal protocol name and not a display name; hostnames and headers are Parts 4 and 13."
     },

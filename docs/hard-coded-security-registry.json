@@ -448,6 +448,21 @@
       "guard": "Called only from the secret-guarded route above."
     },
     {
+      "file": "src/app/api/storage/monthly/route.ts",
+      "for": "Starts the monthly full storage count and link check (#stkjb t7) on the Pi; the Worker cron sends it once a night until a run this month finished.",
+      "guard": "A shared secret in the request, not a session; refused wherever subrequests are metered."
+    },
+    {
+      "file": "src/lib/storage/monthly.ts",
+      "for": "Counts every shelter's Drive folder and repeats the dead-link check until every full pass is done, then records the run; a cron has no login.",
+      "guard": "Called only from the secret-guarded route above."
+    },
+    {
+      "file": "worker/monthly-check.mjs",
+      "for": "Reads when the monthly full check last finished and sends the one request that starts it on the Pi.",
+      "guard": "Runs only inside the Worker's scheduled handler; the key is a Worker secret and goes only to its own database and its own Pi."
+    },
+    {
       "file": "src/app/api/drive-links/check/route.ts",
       "for": "The dead Drive link check (#dlnkc), run by the Worker cron.",
       "guard": "A shared secret in the request, not a session."

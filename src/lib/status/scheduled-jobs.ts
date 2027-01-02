@@ -13,7 +13,10 @@ export const EXPECTED_CRON_JOBS = ["purge-assistant-actions", "purge-donation-ta
  * Scheduled writers that run in the Worker rather than pg_cron, watched through scheduled_writer_runs (0408). pg_cron
  * cannot see them, so each reports its own outcome (worker/writer-runs.mjs). Add the next one here and it is watched.
  */
-export const EXPECTED_WORKER_WRITERS = ["label-drafts", "calendar-sweep", "merch-supplier-emails", "report-photo-retention", "staged-orphan-sweep", "trial-expiry", "drive-links", "holding-drain", "storage-recount"] as const;
+export const EXPECTED_WORKER_WRITERS = ["label-drafts", "calendar-sweep", "merch-supplier-emails", "report-photo-retention", "staged-orphan-sweep", "trial-expiry", "drive-links", "holding-drain", "storage-recount", "monthly-full-check"] as const;
+/** Run once a month on the Pi (#stkjb t7): a month and a few nights' grace before it is stale or overdue. */
+export const MONTHLY_WORKER_WRITERS: readonly string[] = ["monthly-full-check"];
+export const MONTHLY_STALE_HOURS = 35 * 24;
 
 /** A Worker writer runs every 15 minutes: no report for this long means the trigger or the report stopped. */
 export const WORKER_WRITER_STALE_HOURS = 3;
@@ -37,6 +40,7 @@ export function writerProblem(
   if (!row) return "overdue";
   if (row.last_outcome === "failed" && row.fail_runs >= WORKER_WRITER_RED_AFTER) return "failed";
   const hours = (now - Date.parse(row.last_ran_at)) / 3_600_000;
+  if (MONTHLY_WORKER_WRITERS.includes(name)) return hours > MONTHLY_STALE_HOURS ? "overdue" : null;
   if (hours > WORKER_WRITER_OVERDUE_HOURS) return "overdue";
   return hours > (DAILY_WORKER_WRITERS.includes(name) ? CRON_STALE_HOURS : WORKER_WRITER_STALE_HOURS) ? "stale" : null;
 }
