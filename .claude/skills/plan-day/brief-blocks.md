@@ -356,4 +356,10 @@ merge**, push and let CI be the check: it runs the same four gates on your new h
 green on that head, so a fault the merge brought in still cannot reach `main`. **Re-run `gates.mjs` locally only if** you
 resolved a conflict by hand, the merge changed a file you changed, or CI goes red and you are fixing it. To see what the
 merge touched, compare `git diff --name-only HEAD@{1} HEAD` with your own `git diff --name-only origin/main...HEAD`.
+
+**THE FINISH ORDER, AND THE MERGE IS LAST** (stream-flow, 2027-01-02): gates → any **test or UAT deploy** your brief
+asks for (`deploy.mjs --env test`, `--plan` first) and its proof → test plan → push (the pre-push hook runs CI's fast
+checks, ~6 s) → `gh pr create` → **watch CI: `gh run list --branch <branch> --limit 1 --json databaseId`, then
+`gh run watch <id> --exit-status` as a BACKGROUND command (`run_in_background`)**, so its end wakes you instead of the
+PR sitting green until nudged → usage comment → merge. Never deploy after merging.
 ```

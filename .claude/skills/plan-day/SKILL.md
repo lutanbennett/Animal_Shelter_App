@@ -236,7 +236,8 @@ leftovers is (e), after the list. Then per stream, in sequence:
 2. Write `C:/Development/Animal_Shelter_<slug>/.brief.md` (gitignored) — **the blocks every brief carries
    are in `brief-blocks.md`; assemble from there rather than retyping.** Add the task half: the item
    verbatim, **a first line `<!-- stream: slug=<slug> port=<port> model=<model> effort=<effort> band=<lo-hi>k@<model>/<effort> migration=<none|n> -->` (`worktree.mjs streams` reads it; the band carries the dials it was measured on, e.g. `band=120-160k@sonnet-5-5/low`, so a figure from other dials is visibly not that band's)**, the branch, the port, which half of a schema-first item this is, the numbered deliverables,
-   what the stream does NOT own and who owns it this batch, and the banding note.
+   what the stream does NOT own and who owns it this batch, and the banding note. Block I's **finish
+   order** (test deploy before the PR, CI watched by a background `gh run watch`, merge last) rides with it.
 3. Then steps 3 and 4 of the hard sequence above. **The list ends the turn. He opens the sessions
    himself by default; start them only if he asks you to** — see (d).
 
