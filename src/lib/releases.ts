@@ -67,6 +67,7 @@ export type ReleaseNote =
 
 /** Written by feature PRs; becomes the next release when one is cut. */
 export const unreleased: ReleaseNote[] = [
+  { text: "A project can now name the origin its animals came from: choose it under Edit details on the project. Renaming either one keeps the link, and removing an origin leaves the project in place.", cards: ["project_folders"] },
   "The Clinics list opens faster: it counts each clinic's visits without loading every visit ever recorded.",
   "On a clinic's page on a phone, all five period buttons fit, the number tiles keep their titles, and the buttons are easier to tap on phones and iPads. A resident photo that will not load shows the placeholder picture.",
   "On a vet visit, the Edit, Log blood test, Add prescription, Log weight and Log procedure buttons now sit just under the visit details, and Remove under a doctor's report page is easier to tap on phones and iPads.",
