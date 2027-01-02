@@ -4162,5 +4162,25 @@
    "blockedBy": "aistu.t4",
    "detail": "Sign in with exactly the suggested cards (dev-signin.mjs --cards) for each role. Use a throwaway shelter on dev, not one another stream is using."
   }
+ ],
+ "pgfx5": [
+  {
+   "id": "t1",
+   "text": "Vet visit page (/clinic-visits/[id]), phones and iPads: make the red \"Remove\" link under each doctor's report page a full 44 px tap target; PC unchanged. Screenshot: .local/page-checks/blood-tests-new-clinic-visit/768-admin-en-_clinic_visits_7b8cf596_e46e_45e5_bb5c_7070d01b7e89.png (#pgchk t23).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t2",
+   "text": "Vet visit page (/clinic-visits/[id]): move the \"What you can do\" buttons (Edit, Log blood test, Add prescription, Log weight, Log procedure) up to sit just under the visit details. Screenshot: .local/page-checks/blood-tests-new-clinic-visit/375-admin-en-_clinic_visits_7b8cf596_e46e_45e5_bb5c_7070d01b7e89.png (#pgchk t23).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  },
+  {
+   "id": "t3",
+   "text": "Log blood test (/blood-tests/new): remove the \"For <animal>\" line under the heading; the back link already names the animal. Screenshot: .local/page-checks/blood-tests-new-clinic-visit/375-admin-en-_blood_tests_new_residentId_058e1e9d_804f_40b9_b50a_93eb7b65ed6c.png (#pgchk t23).",
+   "state": "buildable",
+   "since": "2027-01-02"
+  }
  ]
 }
