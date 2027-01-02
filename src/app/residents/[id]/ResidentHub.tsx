@@ -3,7 +3,7 @@
 import { labelIn, type Labels } from "@/lib/i18n/labels";
 import { Fragment, useCallback, useRef, useState, type ReactNode } from "react";
 import Link from "@/components/Link";
-import { HandHeart, Pencil } from "lucide-react";
+import { HandHeart, History, Pencil } from "lucide-react";
 import type { AppealStatus } from "@/lib/appeals/state";
 import type { Platform } from "@/lib/memes/platforms";
 import { SharedOn } from "@/app/memes/PlatformIcon";
@@ -170,6 +170,7 @@ export function ResidentHub({
   causeOfDeath,
   archive,
   showTile,
+  showTimeline,
   medicalEdit,
   canEditResident,
   perms,
@@ -217,6 +218,8 @@ export function ResidentHub({
   archive: DeceasedArchive;
   /** Which parts of the record this login may read (section-reads.ts, the map the section pages use). A tile is drawn only when true; the group heading and phone tab go when none of its tiles is. */
   showTile: Record<HubSectionKey, boolean>;
+  /** The Medical timeline tile (#rtmln t3): drawn only when the login may read at least one medical kind on it. */
+  showTimeline: boolean;
   /** Which medical sections this login may add to (can(...,"edit")); the buttons follow it, as the pages do. */
   medicalEdit: Record<"diet" | "immunizations" | "visits" | "prescriptions" | "weight" | "procedures", boolean>;
   /** May edit the record (resident.record at edit); the pencil is drawn only then, as the edit page asks the same. */
@@ -993,6 +996,15 @@ export function ResidentHub({
                   } · ${t.residents.hub.bloodTestsEvery(resident.blood_test_interval_months)}`}
                   tone="neutral"
                   href={`${base}/blood-tests`}
+                />
+              )}
+              {showTimeline && (
+                <StatCard
+                  title={t.residents.timeline.tile}
+                  icon={History}
+                  value={t.residents.timeline.tileDetail}
+                  tone="neutral"
+                  href={`${base}/timeline`}
                 />
               )}
             </div>

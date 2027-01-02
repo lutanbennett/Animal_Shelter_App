@@ -9093,6 +9093,33 @@ const en = {
   },
 
   residents: {
+    /** The Medical timeline (#rtmln t3): its own page, opened from a hub tile. */
+    timeline: {
+      tile: "Timeline",
+      tileDetail: "Everything on one line",
+      title: "Medical timeline",
+      heading: (name: string) => `Timeline: ${name}`,
+      zoom: "Zoom",
+      years: "Years",
+      months: "Months",
+      weeks: "Weeks",
+      empty: "Nothing recorded yet.",
+      open: "Open",
+      close: "Close",
+      things: (n: number) => (n === 1 ? "1 thing" : `${n} things`),
+      stillOpen: "still there",
+      from: (start: string, end: string) => `${start} to ${end}`,
+      kinds: {
+        visit: "Appointment",
+        bloodTest: "Blood test",
+        procedure: "Procedure",
+        scan: "X-ray or scan",
+        vaccination: "Vaccination",
+        treatment: "Treatment",
+        hospital: "Hospital",
+        diet: "Special diet",
+      },
+    },
     /** #tags in a resident's notes (2026-11-02): a hash and a name links another resident, both ways. */
     tags: {
       hint: "Type # and a name to link another resident.",
