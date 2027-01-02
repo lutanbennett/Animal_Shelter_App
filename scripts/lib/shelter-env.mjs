@@ -22,6 +22,17 @@ export function scriptShelterHeaders(env, envName = "test") {
   return id ? { [SHELTER_HEADER]: id } : {};
 }
 
+/**
+ * The same header for SQL sent through the Management API, which is not a request and so carries none: put this after
+ * `begin;` and every insert that leaves shelter_id out is stamped by its column default (current_shelter_id(), 0390).
+ * Throws when no shelter is set, because the inserts would then fail on not-null.
+ */
+export function scriptShelterSql(env, envName = "test") {
+  const id = scriptShelterId(env, envName);
+  if (!id) throw new Error(`${envName === "test" ? "DEV_SHELTER_ID" : "SHELTER_ID"} is not set (.env.local or the shell)`);
+  return `select set_config('request.headers', '${JSON.stringify({ [SHELTER_HEADER]: id })}', true);`;
+}
+
 const names = (envName) => (envName === "test" ? { id: "DEV_SHELTER_ID", key: "DEV_SHELTER_KEY" } : { id: "SHELTER_ID", key: "SHELTER_KEY" });
 
 /** Every shelter in the environment's database: the Management API when there is a token, else REST with the service key (CI). */
