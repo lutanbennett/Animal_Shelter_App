@@ -37,7 +37,9 @@ pictures, which is what every page did before.
 | Page | Pictures | Questions with check-once | Without |
 |---|---|---|---|
 | a resident's Photos section (12 photos, 8 drawn) | 8 | 0 | 8 |
-| `/management/files?view=all` | run did not finish inside the harness's time under the machine load; not a reading | | |
+| `/management/files?view=all` (files browser, first page) | 34 | 1 | 36 |
+
+Machine load read as 85% CPU after the runs. On the files page the one remaining question is not explained: a public file is not noted and costs one ask, and the shared dev database counts other streams' asks too. The "without" run got some 502s from the dev server under load; the 36 questions were still asked.
 
 The page's own one `public_drive_files()` ask happens at page load and is not in the "with" figure; the pictures themselves cost 0.
 The dev database is shared by every stream, so a concurrent stream's photo requests could only have raised the counts, not lowered them.
