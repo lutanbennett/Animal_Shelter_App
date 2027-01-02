@@ -129,10 +129,16 @@ batch starts while he is in the middle of something else, which is the thing he 
   nothing has moved across two consecutive wakes, say so** rather than looking busy. And the chain
   still never starts a tenth stream: nine is a target, not a quota.
 
-**ONE SKILL, ONE SWITCH — do not split this into a second skill.** He raised that option and it was
-argued down on 2026-12-09: two copies of these rules drift, a fix lands in one of them, and the next
-chat reads the wrong one. This repository has already paid for that twice — the stale
-`.local/gen-backlog.mjs`, and merge-on-green saying one thing while every stream did another.
+**ONE SKILL, ONE SWITCH — do not split this into a second skill** (argued down 2026-12-09: two copies drift; this repo paid for that with the stale `.local/gen-backlog.mjs` and with merge-on-green).
+
+## "RUN OUTCOME X" — the chain, aimed at an outcome instead of nine stories
+
+**His decision, 2027-01-02**, asked whether he could give an outcome and only answer questions: *"Yes, add it to the skill"*. It is **"run the day" with a finish line**: same chain, same limits, same stop words (*"pause after this batch"*, *"stop the chain"*), same one-day life, recorded in `.plan-day.md` as `Mode: outcome ("<X>", <when>)`. **The phrase is "run outcome" followed by the outcome**; nothing else switches it on.
+
+1. **Write the outcome's "done when"** (provable, not a task list; plan 44's four in `.plan-day.md` are the shape) **and the stories and tasks that are its route**, each checked against `origin/main` first. **One `AskUserQuestion`: the "done when" and the batches, presented as "what will be true after".** That answer is the agreement (a0). Nothing is filed to the backlog without his yes to the exact words.
+2. **Run the batches as the chain does**: set up, start, read the PRs on each wake, set up and start the next. Briefs lead with the outcome and its proof. Epic order, one migration per batch and gates-once still hold; the outcome picks the stories, it does not lift a rule.
+3. **At each batch boundary, check the "done when" against what merged.** Met: stop and report it with the proof. Not met: the next batch is what is still missing. **A missing step he did not agree to goes back to him** (approval covers what the plan said).
+4. **Still his, and the chain pauses for it:** a genuine decision (one short question with options and a recommendation), a backlog write, his hands (the production Worker deploy, live data changes, a production read a stream cannot sign in for), and batch 4 when a page check is in the route. A refused start degrades exactly as under "run the day".
 
 ## HIS DECISIONS — SETTLED, DO NOT RE-OPEN OR PUT TO HIM AGAIN
 
