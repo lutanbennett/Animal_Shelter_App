@@ -7,6 +7,7 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { exitWith } from "./lib/exit.mjs";
+import { scriptShelterSql } from "./lib/shelter-env.mjs";
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
 const env = loadEnv("test");
@@ -105,7 +106,7 @@ do $$ begin raise exception 'RESULT%RESULT', (select json_agg(json_build_object(
 const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
   method: "POST",
   headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
-  body: JSON.stringify({ query: sql }),
+  body: JSON.stringify({ query: scriptShelterSql(env) + sql }),
 });
 const body = await res.json().catch(() => null);
 const msg = body?.message ?? JSON.stringify(body);

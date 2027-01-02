@@ -22,10 +22,12 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { giveCards } from "./lib/user-role.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { sendShelterHeader } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
 const env = loadEnv("test");
+sendShelterHeader(env);
 if (projectRef(env) !== "qxkmhwybjggxvsfxsxbd") throw new Error("refusing: not the dev project");
 
 const base = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? `http://localhost:${readFileSync(join(root, ".port"), "utf8").trim()}`;

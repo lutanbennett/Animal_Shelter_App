@@ -3691,14 +3691,6 @@
    "detail": "ANSWERED 2027-01-01: two different dogs. Lutan: \"we should create a community outreach dog and add the records to that (non resident)\". DONE the same day on production: a Nong Hoi location under Offsite, an outreach dog Mhee (Nong Hoi) with the blood test, its appointment and both receipts, and one entry for the clinic."
   }
  ],
- "phtst": [
-  {
-   "id": "t1",
-   "text": "Give the harness resident the dev shelter, re-run it to a pass, and check its sibling harnesses for the same missing shelter",
-   "state": "buildable",
-   "since": "2026-12-31"
-  }
- ],
  "phzon": [
   {
    "id": "t1",

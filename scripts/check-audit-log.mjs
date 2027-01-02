@@ -28,6 +28,7 @@
 // anon refusal on the Data API is asserted by scripts/check-public-views.mjs.
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { scriptShelterSql } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
@@ -257,7 +258,7 @@ rollback;
 const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
   method: "POST",
   headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
-  body: JSON.stringify({ query: sql }),
+  body: JSON.stringify({ query: scriptShelterSql(env) + sql }),
 });
 const text = await res.text();
 let msg = text;

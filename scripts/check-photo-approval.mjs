@@ -10,12 +10,14 @@ import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
+const { scriptShelterSql } = await import(pathToFileURL(join(root, "scripts/lib/shelter-env.mjs")).href);
 const env = loadEnv("test");
 const ref = projectRef(env);
 if (ref !== "qxkmhwybjggxvsfxsxbd") throw new Error(`refusing: ${ref} is not the dev project`);
 
 const sql = `
 begin;
+${scriptShelterSql(env)}
 
 create function pg_temp.as_anon(p text) returns boolean language plpgsql as $f$
 declare v boolean;

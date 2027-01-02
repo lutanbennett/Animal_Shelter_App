@@ -22,6 +22,7 @@ import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright-core";
 import { giveCards, giveRole } from "./lib/user-role.mjs";
 import { exitWith } from "./lib/exit.mjs";
+import { sendShelterHeader } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
@@ -30,6 +31,7 @@ const args = process.argv.slice(2);
 const KEEP = args.includes("--keep");
 
 const env = loadEnv("test");
+sendShelterHeader(env);
 if (projectRef(env) !== "qxkmhwybjggxvsfxsxbd") bail(`refusing: ${projectRef(env)} is not the dev project`);
 const base = (args.find((a) => /^https?:/.test(a)) ?? `http://localhost:${readFileSync(join(root, ".port"), "utf8").trim()}`).replace(/\/$/, "");
 const supaUrl = env.NEXT_PUBLIC_SUPABASE_URL;

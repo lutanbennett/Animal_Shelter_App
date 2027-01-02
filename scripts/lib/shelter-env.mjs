@@ -22,6 +22,32 @@ export function scriptShelterHeaders(env, envName = "test") {
   return id ? { [SHELTER_HEADER]: id } : {};
 }
 
+/**
+ * The same header for SQL sent through the Management API, which is not a request and so carries none: put this after
+ * `begin;` and every insert that leaves shelter_id out is stamped by its column default (current_shelter_id(), 0390).
+ * Throws when no shelter is set, because the inserts would then fail on not-null.
+ */
+export function scriptShelterSql(env, envName = "test") {
+  const id = scriptShelterId(env, envName);
+  if (!id) throw new Error(`${envName === "test" ? "DEV_SHELTER_ID" : "SHELTER_ID"} is not set (.env.local or the shell)`);
+  return `select set_config('request.headers', '${JSON.stringify({ [SHELTER_HEADER]: id })}', true);`;
+}
+
+/**
+ * For a script that reads and writes with supabase-js: every request to this environment's Supabase project carries the
+ * shelter header from here on, whichever client or login sends it. Requests to anywhere else (the dev server) are untouched.
+ */
+export function sendShelterHeader(env, envName = "test") {
+  const headers = scriptShelterHeaders(env, envName);
+  const send = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    if (!String(input?.url ?? input).startsWith(env.NEXT_PUBLIC_SUPABASE_URL)) return send(input, init);
+    const h = new Headers(init?.headers ?? input?.headers);
+    for (const [k, v] of Object.entries(headers)) if (!h.has(k)) h.set(k, v);
+    return send(input, { ...init, headers: h });
+  };
+}
+
 const names = (envName) => (envName === "test" ? { id: "DEV_SHELTER_ID", key: "DEV_SHELTER_KEY" } : { id: "SHELTER_ID", key: "SHELTER_KEY" });
 
 /** Every shelter in the environment's database: the Management API when there is a token, else REST with the service key (CI). */
