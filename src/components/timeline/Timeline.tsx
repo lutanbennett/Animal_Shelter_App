@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePressNav } from "@/components/usePressNav";
 import Link from "@/components/Link";
 import { RangeMark } from "@/components/RangeMark";
 import { chartAnalyte } from "@/lib/blood-values/analytes";
@@ -76,7 +76,7 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
   const [zoom, setZoom] = useState<Zoom>(initialZoom);
   const [card, setCard] = useState<{ title: string; items: TimelineItem<K>[] } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
+  const { pressed, go } = usePressNav();
   // The summary shown while the pointer rests on a day, or the day has keyboard focus, on a computer (#rtmln t5).
   // Placed with fixed coordinates so the scrolling line does not clip it.
   const [peek, setPeek] = useState<{ date: string; list: TimelineItem<K>[]; x: number; y: number } | null>(null);
@@ -169,13 +169,14 @@ export function Timeline<K extends string>({ items, kindLabels, redKind, initial
     const openOne = () => {
       const it = list[0];
       if (it.external) window.open(it.href, "_blank", "noopener,noreferrer");
-      else router.push(it.href);
+      else go(it.href, date);
     };
     return (
       <button
         key={date}
         type="button"
         data-day={date}
+        data-pressed={pressed === date ? "" : undefined}
         aria-describedby={desk && peek?.date === date ? peekId : undefined}
         onMouseEnter={desk ? (e) => showPeek(date, list, e.currentTarget) : undefined}
         onMouseLeave={desk ? () => setPeek(null) : undefined}
