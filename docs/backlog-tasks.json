@@ -3389,24 +3389,22 @@
   {
    "id": "t1",
    "text": "Hear from the Director whether the striped dog is Sua (1) or Hua Kha",
-   "state": "director",
+   "done": "2027-01-02",
    "since": "2027-01-01",
-   "detail": "Lutan sent her the photo and the question on 2027-01-01, and will pass the answer on."
+   "detail": "ANSWERED 2027-01-02, by the Director through Lutan: the striped dog is Sua (1). || Lutan sent her the photo and the question on 2027-01-01, and will pass the answer on."
   },
   {
    "id": "t2",
    "text": "Save the 14 pictures and 2 videos to that dog as Medical, and move the originals to \"uploaded\"",
-   "state": "buildable",
+   "done": "2027-01-02",
    "since": "2027-01-01",
-   "blockedBy": "strdg.t1",
-   "detail": "Production write, done from the Backlog chat once he gives the name. Two of the pictures are from November 2026, at home, so they may suit Shelter rather than Medical. Which files they are is in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md in the main checkout."
+   "detail": "DONE 2027-01-02: 12 June pictures and 2 videos saved as Medical, the 2 November pictures taken at home saved as Shelter; originals moved to uploaded. || Production write, done from the Backlog chat once he gives the name. Two of the pictures are from November 2026, at home, so they may suit Shelter rather than Medical. Which files they are is in .local/line-invoices-FINANCIAL-DATA/findings-2026-12-31.md in the main checkout."
   },
   {
    "id": "t8",
-   "text": "Once she has answered about the striped dog, go through the rest with the Director in one conversation: the brown dog of 22 May and the tan dog of 20 June 2026, which eye clinic dog is Dok Mai and which is Sofa, which Daeng went to Family Pet on 9 January 2026, and the dogs on the moving day sheet with the new 14th Left Zone enclosure",
+   "text": "Go through the rest with the Director in one conversation: the brown dog of 22 May and the tan dog of 20 June 2026, which eye clinic dog is Dok Mai and which is Sofa, which Daeng went to Family Pet on 9 January 2026, and the dogs on the moving day sheet with the new 14th Left Zone enclosure",
    "state": "director",
    "since": "2027-01-02",
-   "blockedBy": "strdg.t1",
    "detail": "Brown and tan dogs: is the brown one Hua Kha? Sheet 3, row 9: two pictures of the brown dog and three of the tan one, both at the vet. They are in the main LINE folder. || Eye clinic: Sheet 3, row 10: nine pictures of 8 July 2026, a black and white dog and a tan dog. Sofa is not in the system. The eye pictures of 27 January 2026, set aside as not known, look like the same two dogs. || Daeng: Sheet 2, row 8: four pictures, and there are X-rays of the same visit. The answer also settles the 2,910 baht Family Pet bill (number P6900019) held under #nobil. || Moving day: Ten or eleven dogs, 19 October 2026. The sheet is on Lutan's Desktop, \"Which dogs are these - moving day 19 Oct 2026\", with room for each name and enclosure. The system has Left Zone 1 to 13; job M-0001 says the work made a 14th. Any missing enclosure moves can be entered from the answers."
   },
   {
