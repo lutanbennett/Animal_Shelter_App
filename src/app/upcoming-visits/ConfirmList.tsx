@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { PawPrint } from "lucide-react";
+import { SupplierPicker } from "@/components/SupplierPicker";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import type { ConfirmItem } from "@/lib/clinics/calendar-import";
 import type { ClinicRef, ResidentRef } from "@/lib/clinics/calendar-import-match";
@@ -53,17 +54,21 @@ export function ConfirmList({
               <p className="text-sm text-danger">{c.reasons[d.reason]}</p>
               <ConfirmEntryForm>
                 <input type="hidden" name="eventId" value={it.eventId} />
-                <label className="flex flex-col gap-1 text-sm">
+                {/* Not a <label>: the picker cannot sit inside one (#clfav). The event's suggested clinics stay in the short list. */}
+                <div className="flex flex-col gap-1 text-sm">
                   <span className="text-muted">{c.clinic}</span>
-                  <select name="clinicId" required defaultValue={d.clinic?.id ?? (d.clinicCandidates.length === 1 ? d.clinicCandidates[0].id : "")} className="rounded-md border border-border bg-background px-2 py-2">
-                    <option value="">{c.chooseClinic}</option>
-                    {sorted.map((k) => (
-                      <option key={k.id} value={k.id}>
-                        {k.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  <SupplierPicker
+                    flat
+                    required
+                    suppliers={sorted}
+                    label={c.clinic}
+                    emptyLabel={c.chooseClinic}
+                    name="clinicId"
+                    defaultValue={d.clinic?.id ?? (d.clinicCandidates.length === 1 ? d.clinicCandidates[0].id : "")}
+                    alwaysShow={[...(d.clinic ? [d.clinic.id] : []), ...d.clinicCandidates.map((k) => k.id)]}
+                    className="rounded-md border border-border bg-background px-2 py-2"
+                  />
+                </div>
                 {(d.matches.length ? d.matches : [{ text: "", candidates: [] as ResidentRef[], picked: null, problem: null }]).map((m, i) => (
                   <fieldset key={`${m.text}-${i}`} className="flex flex-col gap-2">
                     {m.text && <legend className="text-sm text-muted">{c.resident(m.text)}</legend>}

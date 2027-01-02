@@ -40,8 +40,8 @@ export default async function ClinicsAdminPage() {
   const clinics: ClinicRow[] = (clinicsResult.data ?? []).map((row) => ({
     ...toClinic(row),
     is_favourite: row.is_favourite,
-    visit_count: counts.get(clinic.id) ?? 0,
-    doctor_count: doctorCounts.get(clinic.id) ?? 0,
+    visit_count: counts.get(row.id) ?? 0,
+    doctor_count: doctorCounts.get(row.id) ?? 0,
   }));
 
   return (
