@@ -20,15 +20,13 @@ for (const locale of ["en", "th", "lo"]) {
   dictionaries[`${locale}.json`] = JSON.stringify(compileDictionary(words));
 }
 
-// The parts of each language that one page is sent on its own (#pgown t6, src/lib/i18n/page-words.ts). A fixed
-// path, outside .content/, because the browser build imports these files by name.
-const { PAGE_WORDS } = await import("../src/lib/i18n/page-words.ts");
+// The public website's words (#pgown t6, src/lib/i18n/page-words.ts): one slice per language shared by every public
+// page. A fixed path, outside .content/, because the browser build imports these files by name.
+const { PUBLIC_WORDS } = await import("../src/lib/i18n/page-words.ts");
 const slices = {};
-for (const [page, sections] of Object.entries(PAGE_WORDS)) {
-  for (const locale of ["en", "th", "lo"]) {
-    const words = JSON.parse(dictionaries[`${locale}.json`]);
-    slices[`${page.slice(1)}.${locale}.json`] = JSON.stringify(Object.fromEntries(sections.map((s) => [s, words[s]])));
-  }
+for (const locale of ["en", "th", "lo"]) {
+  const words = JSON.parse(dictionaries[`${locale}.json`]);
+  slices[`public.${locale}.json`] = JSON.stringify(Object.fromEntries(PUBLIC_WORDS.map((s) => [s, words[s]])));
 }
 const sliceDir = path.join(root, ".page-words");
 for (const [name, text] of Object.entries(slices)) {

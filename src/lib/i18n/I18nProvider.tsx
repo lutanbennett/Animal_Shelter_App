@@ -54,13 +54,13 @@ export function loadDictionary(locale: Locale): Promise<Dictionary> {
 /** Only the parts of one language that /adopt reads (page-words.ts). Written by the build as data. */
 function importAdoptWords(locale: Locale): Promise<unknown> {
   // Inside the block the server build drops, like the whole-language imports above.
-  if (typeof window !== "undefined") return import(`../../../.page-words/adopt.${locale}.json`).then((m) => m.default);
+  if (typeof window !== "undefined") return import(`../../../.page-words/public.${locale}.json`).then((m) => m.default);
   return Promise.resolve(null);
 }
 const sliceCache = new Map<Locale, Promise<Dictionary>>();
 
 /**
- * The words for the page being shown: its slice if it has one, else the whole language. Only in a built browser:
+ * The words for the page being shown: the public slice on a public page, else the whole language. Only in a built browser:
  * the server has the whole language anyway, and `next dev` should show an edit at once. A visitor who already
  * has the whole language keeps using it.
  */
@@ -68,7 +68,7 @@ function loadWordsFor(locale: Locale, pathname: string): Promise<Dictionary> {
   if (typeof window === "undefined" || process.env.NODE_ENV !== "production" || cache.has(locale) || !pageSlice(pathname)) return loadDictionary(locale);
   let p = sliceCache.get(locale);
   if (!p) {
-    p = importAdoptWords(locale).then((data) => reviveDictionary(data));
+    p = importPublicWords(locale).then((data) => reviveDictionary(data));
     sliceCache.set(locale, p);
   }
   return p;
