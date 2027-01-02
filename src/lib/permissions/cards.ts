@@ -78,6 +78,7 @@ export type NewCardKey =
   | "record_bill"
   | "review_hub"
   | "medical_triage"
+  | "unplaced_documents"
   | "repay_people"
   | "browse_files"
   | "project_folders"
@@ -515,6 +516,9 @@ const NEW_CARDS: Record<NewCardKey, NewCard> = {
   // 0585 (#rvhub): What is waiting. One page, /review, counting every queue for a person. It holds only hub.waiting: the number, never the detail
   // (docs/decisions/2026-12-20-review-hub-shape.md). Opening a queue still asks that queue's own card. Given to every existing role by 0585.
   review_hub: { includes: [], bundle: [{ activity: "hub.waiting" }], opens: "/review" },
+  // 0694 (#ntmch t1): documents nobody could place (charge lists, statements). It reads, fills and sets them aside, and nothing else: joining a
+  // line to a visit or a bill line also asks that record's own card (medical.visits, bills.all), so this card opens no money screen by a side door.
+  unplaced_documents: { includes: [], bundle: [{ activity: "documents.unplaced", level: "edit" }], opens: "/review/unplaced" },
   // 0547 (#mdocs): sort the medical@ queue and file each document down its usual path. It carries what that filing writes; a bill is only
   // ever a receipt card for review (bills.record). Who holds it is the Director's decision (#mdocs t2).
   medical_triage: {
@@ -663,6 +667,7 @@ const NEW_CARD_LABEL: Record<NewCardKey, (t: Dictionary) => string> = {
   record_bill: (t) => t.appHome.cards.recordBill,
   review_hub: (t) => t.appHome.cards.reviewHub,
   medical_triage: (t) => t.appHome.cards.medicalTriage,
+  unplaced_documents: (t) => t.appHome.cards.unplacedDocuments,
   repay_people: (t) => t.appHome.cards.repayPeople,
   browse_files: (t) => t.appHome.cards.browseFiles,
 };

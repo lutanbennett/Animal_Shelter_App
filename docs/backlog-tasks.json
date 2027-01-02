@@ -3297,16 +3297,14 @@
   {
    "id": "t1",
    "text": "List what counts as waiting: bank slips with no bill, bills with no animal or appointment, appointments and blood tests with no bill, and documents nobody could place. Give the last kind a place to wait in the app, with what is known and what is missing",
-   "state": "buildable",
-   "since": "2027-01-01",
-   "detail": "Today the unplaced slips and charge lists sit in private files on the development PC, where no job in the app can see them. Awaiting a document (records_awaiting_document, 0577) covers records with no document only. Rows follow each login's cards. First half done 2027-01-02: the list is docs/design/waiting-list.md and the design docs/design/unplaced-documents.md. Left: build the place (needs a migration)."
+   "detail": "Today the unplaced slips and charge lists sit in private files on the development PC, where no job in the app can see them. Awaiting a document (records_awaiting_document, 0577) covers records with no document only. Rows follow each login's cards. First half done 2027-01-02: the list is docs/design/waiting-list.md and the design docs/design/unplaced-documents.md. Left: build the place (needs a migration).",
+   "done": "2027-01-02"
   },
   {
    "id": "t2",
    "text": "Each night, compare what is waiting with what was added or changed since the last run, using plain rules: animal, date, clinic, amount, hospital number and payment reference. Save suggestions only; change no record",
    "state": "buildable",
    "since": "2027-01-01",
-   "blockedBy": "ntmch.t1",
    "detail": "No AI needed. Rules that worked by hand on 31 December and 1 January: one payment can cover a whole day, month or several visits; count x price + visit fee = the payment; a lab report's date can be a day after the visit; the clinic's own animal number settles two animals with like names (Mom and Coffee at Novel). Run it on the existing schedule in the Worker. Test it by replaying those matches. A deceased animal's record is read-only, so a suggestion for one must say so."
   },
   {

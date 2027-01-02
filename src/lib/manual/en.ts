@@ -2331,6 +2331,22 @@ const manual: Manual = {
           ],
         },
         {
+          id: "unplaced-documents",
+          title: "Unplaced documents: papers nobody could place",
+          activity: "documents.unplaced",
+          activityLevel: "read",
+          path: "Home → Unplaced documents",
+          intro:
+            "Charge lists, statements and other papers that cover several visits or animals, or that nobody could place, wait here with the original file kept. Each line shows what is known and what is still missing: which animal, the date, the clinic, the amount. The amounts printed on the papers are shown.",
+          steps: [
+            "Each line shows the animal's name exactly as the clinic wrote it, and the shelter's name for the animal once someone has said who it is.",
+            "To join a line to a visit already recorded, choose the visit and press Join to this visit. Visits on the line's date, or a day either side, are offered. This needs a card that records visits as well.",
+            "To join a line to a bill line already recorded, choose it and press Join to this bill line. Bill lines with the same amount are offered. This needs the Bills card as well. This card alone never makes or changes a bill or a visit.",
+            "A line that is joined says so, and cannot be joined again. If someone else joined it first, you are told and the page refreshes.",
+            "If a paper is not ours to place, type why and press Set aside. It leaves the list; the file is kept.",
+          ],
+        },
+        {
           id: "vet-patients",
           title: "My patients: for a visiting vet",
           activity: "vet.patients",

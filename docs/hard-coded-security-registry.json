@@ -1530,6 +1530,16 @@
         "reason": "Same cron-only retention job as 0385 (execute revoked from public, anon and authenticated), redefined only so each retention_runs row is stamped with the shelter it ran for, taken from the shelters table, now that shelter_id is NOT NULL. It decides no one access."
       },
       {
+        "migration": "0694_unplaced_documents.sql",
+        "item": "policy public.unplaced_documents.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login. Logins reach the table only through its card policies on documents.unplaced (0694), so this grants no login anything."
+      },
+      {
+        "migration": "0694_unplaced_documents.sql",
+        "item": "policy public.unplaced_document_lines.definer_all",
+        "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login. Logins reach the table only through its card policies on documents.unplaced (0694), so this grants no login anything."
+      },
+      {
         "migration": "0666_drive_link_check_in_parts.sql",
         "item": "policy public.drive_link_progress.definer_all",
         "reason": "Policy for the rls_definer role only, the convention 0375 set for every RLS table. rls_definer is a NOLOGIN owner role for definer functions, not a login; the table is service role only, so no login reads or writes it. No card could apply."
