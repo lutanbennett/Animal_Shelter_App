@@ -31,8 +31,8 @@ export default async function EditProcedurePage(props: PageProps<"/procedures/[i
   const residentId = procedure.resident_id;
 
   const [residentResult, typesResult, visitsResult] = await Promise.all([
-    supabase.from("residents").select("id, name, thai_name").eq("id", residentId).limit(1)
-      .returns<{ id: string; name: string; thai_name: string | null }[]>(),
+    supabase.from("residents").select("id, name").eq("id", residentId).limit(1)
+      .returns<{ id: string; name: string }[]>(),
     supabase.from("procedure_types").select("id, name, labels").order("name", { ascending: true })
       .returns<{ id: string; name: string; labels: Labels }[]>(),
     supabase.from("clinic_visits").select("id, appointment_date, reason").is("archived_at", null)
@@ -41,7 +41,8 @@ export default async function EditProcedurePage(props: PageProps<"/procedures/[i
   ]);
   const resident = residentResult.data?.[0];
   if (!resident) notFound();
-  const displayName = resident.thai_name ? `${resident.name} (${resident.thai_name})` : resident.name;
+  // The resident by name only, as the timeline does: no second-language column (check-two-languages).
+  const displayName = resident.name;
   const tabHref = `/residents/${residentId}/procedures`;
 
   return (
