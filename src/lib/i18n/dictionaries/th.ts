@@ -3953,6 +3953,7 @@ const th: Dictionary = {
       hasStory: "มีเรื่องราวแล้ว",
       noStory: "ยังไม่มีเรื่องราว",
       back: "แหล่งที่มาทั้งหมด",
+      projects: "โครงการ",
       showArchived: (n: number) => `แสดงที่เก็บถาวร (${n})`,
       hideArchived: "ซ่อนที่เก็บถาวร",
       archivedOn: (d: string) => `เก็บถาวรเมื่อ ${d}`,

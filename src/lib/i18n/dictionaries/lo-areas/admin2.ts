@@ -140,6 +140,7 @@ const admin2: Record<string, string> = {
   "admin.origins.hasStory": "ມີເລື່ອງແລ້ວ",
   "admin.origins.noStory": "ຍັງບໍ່ມີເລື່ອງ",
   "admin.origins.back": "ແຫຼ່ງທີ່ມາທັງໝົດ",
+  "admin.origins.projects": "ໂຄງການ",
   "admin.origins.hideArchived": "ຊ່ອນທີ່ເກັບເຂົ້າຄັງ",
   "admin.origins.archive": "ເກັບເຂົ້າຄັງ",
   "admin.origins.restore": "ກູ້ຄືນ",

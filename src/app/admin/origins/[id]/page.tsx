@@ -37,6 +37,11 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
     .returns<OriginMediaItem[]>();
 
   const canEdit = can(perms, "reference.origins");
+  // The projects that name this origin (0691, #prlnk t2), listed only for a login that may open a project (projects.folders read).
+  const canOpenProjects = can(perms, "projects.folders", "read");
+  const { data: projects } = canOpenProjects
+    ? await supabase.from("project_folders").select("id, name").eq("origin_id", id).order("name").returns<{ id: string; name: string }[]>()
+    : { data: [] as { id: string; name: string }[] };
   return (
     <main className="flex flex-1 flex-col gap-6 p-6">
       <div>
@@ -47,6 +52,18 @@ export default async function OriginPage({ params }: { params: Promise<{ id: str
       {canEdit && <ArchiveButton id={id} archived={!!origin.archived_at} />}
       <OriginForm origin={origin} canEdit={canEdit} />
       <OriginMedia originId={id} items={media ?? []} canEdit={canEdit} />
+      {canOpenProjects && (projects ?? []).length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold text-foreground">{o.projects}</h2>
+          <ul className="flex flex-col gap-1">
+            {(projects ?? []).map((p) => (
+              <li key={p.id}>
+                <Link href={`/projects/${p.id}`} className="text-sm text-primary hover:underline">{p.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

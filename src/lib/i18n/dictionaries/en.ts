@@ -4101,6 +4101,7 @@ const en = {
       hasStory: "Story written",
       noStory: "No story yet",
       back: "All origins",
+      projects: "Projects",
       showArchived: (n: number) => `Show archived (${n})`,
       hideArchived: "Hide archived",
       archivedOn: (d: string) => `Archived on ${d}`,

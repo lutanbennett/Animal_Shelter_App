@@ -75,6 +75,7 @@ export function FolderView({
   translations,
   originId,
   origins,
+  canOpenOrigin,
 }: {
   folder: ProjectFolder;
   path: ProjectFolderPath;
@@ -93,6 +94,8 @@ export function FolderView({
   /** The origin this project belongs to (0691), and the origins the login may read, for the picker. */
   originId: string | null;
   origins: ProjectOriginOption[];
+  /** reference.origins read: may the login open /admin/origins/[id]? The link to the origin is drawn only then (#prlnk t2). */
+  canOpenOrigin: boolean;
 }) {
   const { t, locale } = useI18n();
   const f = t.projects.folders;
@@ -217,6 +220,11 @@ export function FolderView({
                   <MapPin aria-hidden="true" className="h-4 w-4" />
                   {folder.location ?? info.noLocation}
                 </span>
+                {canOpenOrigin && originId && origins.some((o) => o.id === originId) && (
+                  <Link href={`/admin/origins/${originId}`} className="text-primary hover:underline">
+                    {info.origin}: {origins.find((o) => o.id === originId)?.name}
+                  </Link>
+                )}
                 <span className={`flex items-center gap-1 ${isPublic ? "text-success" : ""}`}>
                   {isPublic ? (
                     <Globe aria-hidden="true" className="h-4 w-4" />
