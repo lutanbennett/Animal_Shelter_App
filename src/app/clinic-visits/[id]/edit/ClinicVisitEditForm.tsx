@@ -117,6 +117,7 @@ export function ClinicVisitEditForm({
           </label>
           <DateTimeInput
             id="appointmentDate"
+            oneLine
             name="appointmentDate"
             required
             defaultValue={toLocalInput(visit.appointment_date)}

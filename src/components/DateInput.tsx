@@ -125,7 +125,10 @@ export function DateInput({ value, defaultValue, onChange, className, name, min,
 }
 
 /** Drop-in for `<input type="datetime-local">`: DD/MM/YYYY plus a 24-hour HH:MM, submitted as `YYYY-MM-DDTHH:MM`. */
-export function DateTimeInput({ value, defaultValue, onChange, className, name, required, disabled, id, min, max, ...rest }: Props) {
+export function DateTimeInput({ value, defaultValue, onChange, className, name, required, disabled, id, min, max, oneLine = false, ...rest }: Props & {
+  /** Keep the date box, calendar button and time box on one line even on a phone (the vet visit forms, #pgfx5 t10). */
+  oneLine?: boolean;
+}) {
   const { t } = useI18n();
   const start = (value ?? defaultValue ?? "") as string;
   const [date, setDate] = useState(isoToDmy(start.slice(0, 10)));
@@ -156,7 +159,7 @@ export function DateTimeInput({ value, defaultValue, onChange, className, name, 
   }
 
   return (
-    <span className="flex flex-wrap items-center gap-2">
+    <span className={`flex items-center gap-2 ${oneLine ? "flex-nowrap [&>span:first-child]:flex-1" : "flex-wrap"}`}>
       <DateInput
         {...rest}
         id={id}
@@ -191,7 +194,7 @@ export function DateTimeInput({ value, defaultValue, onChange, className, name, 
           emit(date, next);
         }}
         onBlur={() => timeOk && setTime(timeOk)}
-        className={`w-24 ${className ?? ""}`}
+        className={`${oneLine ? "w-20 shrink-0" : "w-24"} ${className ?? ""}`}
       />
       {name && <input type="hidden" name={name} value={combined} disabled={disabled} />}
     </span>

@@ -24,7 +24,7 @@ const medical: Record<string, string> = {
   "vetVisits.reason": "ເຫດຜົນ",
   "vetVisits.reasonPlaceholder": "ເຊັ່ນ: ກວດສຸຂະພາບປະຈຳປີ, ບາດເຈັບ, ສຸກເສີນ",
   "vetVisits.status": "ສະຖານະ",
-  "vetVisits.statusScheduled": "ນັດໄວ້ — ຍັງບໍ່ຢືນຢັນວ່າເຮັດແລ້ວ",
+  "vetVisits.statusScheduled": "ນັດໄວ້ (ຍັງບໍ່ແລ້ວ)",
   "vetVisits.statusCompleted": "ສຳເລັດແລ້ວ — ໄດ້ໄປຕາມນັດ",
   "vetVisits.statusCancelled": "ຍົກເລີກ — ບໍ່ໄດ້ໄປ",
   "vetVisits.statusHint": "ການນັດທີ່ເລີຍວັນແລ້ວຈະສະແດງວ່າເກີນກຳນົດ ຈົນກວ່າຈະມີຄົນໝາຍວ່າສຳເລັດ ຫຼື ຍົກເລີກ.",
