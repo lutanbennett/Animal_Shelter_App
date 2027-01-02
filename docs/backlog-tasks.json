@@ -3427,14 +3427,6 @@
    "detail": "Copy the picture in .local/system-overview-infographic/ (the README and count scripts there say what each number counts). Keep every section, including what would help most now, and no money amounts. Opened by a new card of its own. Count in the database, not by loading rows; each shelter sees only its own numbers, name, logo and animals. Every language, phone and PC."
   }
  ],
- "tslow": [
-  {
-   "id": "t1",
-   "text": "Time the residents list and a resident's page on the test site again; if still slow, find whether the time goes in the test database, the site or the connection, and record the cause",
-   "state": "buildable",
-   "since": "2027-01-01"
-  }
- ],
  "phstd": [
   {
    "id": "t1",
