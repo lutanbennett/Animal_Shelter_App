@@ -13,7 +13,7 @@
 | PR | opened after this commit |
 | Tested by / date | Claude, 2027-01-02 |
 | Carries a migration? | no |
-| Tested at SHA | SHA_HERE |
+| Tested at SHA | 3b0bc7a6b |
 
 ## 1. Scope and risk
 
@@ -25,10 +25,19 @@
 ## 2. Automated gates
 
 - [x] `node scripts/worktree.mjs sync` — `origin/main` merged in cleanly
-- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates, every `<N>` is `0`:
+- [x] `node scripts/gates.mjs` ends with one line of the shape `gates: typecheck=<N> lint=<N> test=<N> build=<N>` — four gates. The first run ended `test=1` (two tests: the Lao note and the registry placement test); both fixed in 3b0bc7a6b and the test gate alone re-run to 0, per the brief (re-run only the gate that failed):
 
 ```
-GATES_HERE
+=== gates: typecheck exited 0 after 16s
+=== gates: lint exited 0 after 111s
+=== gates: test exited 1 after 121s
+=== gates: build exited 0 after 174s
+gates: FAILED — test
+gates: typecheck=0 lint=0 test=1 build=0
+
+# test gate re-run alone after the fix (npm test, exit 0):
+ℹ pass 2554
+ℹ fail 0
 ```
 
 - [ ] CI green on the PR — n/a: not yet — the PR does not exist at this commit
