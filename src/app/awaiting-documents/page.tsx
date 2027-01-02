@@ -10,7 +10,7 @@ import { dbErrorText } from "@/lib/db-error-text";
 export const dynamic = "force-dynamic";
 
 /**
- * /awaiting-documents: every record saved without its document, all six types in one list, oldest first (#nodoc t45).
+ * /awaiting-documents: every record saved without its document, all five types in one list, oldest first (#nodoc t45).
  * Reads the view with the SIGNED-IN client, never the service role: the view is security_invoker, so each row is decided by
  * its own table's card, and a file held while Drive is disconnected is seen only for a login that may read that record.
  * A row the login can read but not act on is drawn with no button.

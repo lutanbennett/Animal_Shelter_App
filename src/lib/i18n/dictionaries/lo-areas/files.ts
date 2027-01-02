@@ -96,7 +96,6 @@ const files: Record<string, string> = {
   "awaitingDocs.types.bill_delivery": "ໃບບິນ (ການຈັດສົ່ງ)",
   "awaitingDocs.types.bill_maintenance": "ໃບບິນ (ການບຳລຸງຮັກສາ)",
   "awaitingDocs.types.blood_test": "ການກວດເລືອດ",
-  "awaitingDocs.types.clinic_visit": "ການພົບຄລີນິກ",
   "awaitingDocs.types.resident_photo": "ຮູບສັດ",
   "awaitingDocs.from": "ຈາກ",
   "awaitingDocs.to": "ຫາ",

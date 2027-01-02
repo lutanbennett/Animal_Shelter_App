@@ -7736,7 +7736,6 @@ const th: Dictionary = {
       bill_delivery: "บิล (ของที่ส่งมา)",
       bill_maintenance: "บิล (ซ่อมบำรุง)",
       blood_test: "ตรวจเลือด",
-      clinic_visit: "การพบสัตวแพทย์",
       resident_photo: "รูปสัตว์",
     } as Record<string, string>,
     from: "ตั้งแต่",

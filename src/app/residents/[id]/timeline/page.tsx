@@ -6,6 +6,7 @@ import { requireFullResident } from "@/lib/residents/who-and-where";
 import { refuseFor } from "@/lib/auth/require-role";
 import { canOpenMedicalTimeline, loadMedicalTimeline } from "@/lib/timeline/medical";
 import { Timeline } from "@/components/timeline/Timeline";
+import { todayIso } from "@/lib/format";
 
 /**
  * The Medical timeline (#rtmln t3; docs/decisions/2027-01-01-animal-timeline.md). Its own page, opened from a tile on
@@ -15,6 +16,7 @@ import { Timeline } from "@/components/timeline/Timeline";
  */
 export default async function ResidentTimelinePage(props: PageProps<"/residents/[id]/timeline">) {
   const { id } = await props.params;
+  const { zoom } = await props.searchParams;
   const { perms } = await requireFullResident();
   if (!canOpenMedicalTimeline(perms)) refuseFor(perms);
   const { t, locale } = await getT();
@@ -43,6 +45,8 @@ export default async function ResidentTimelinePage(props: PageProps<"/residents/
         items={items}
         kindLabels={words.kinds}
         redKind="hospital"
+        initialZoom={zoom === "years" || zoom === "weeks" ? zoom : "months"}
+        today={todayIso(new Date())}
       />
     </main>
   );

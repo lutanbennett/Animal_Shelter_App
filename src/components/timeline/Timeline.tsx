@@ -15,6 +15,10 @@ type Props<K extends string> = {
   kindLabels: Record<K, string>;
   /** The one kind drawn in red (hospital stays, an agreed exception to #redus); it always carries its word and dates. */
   redKind?: K;
+  /** The zoom the address asked for (?zoom=), read by the page, so coming back lands on the same view. */
+  initialZoom?: Zoom;
+  /** Today as yyyy-mm-dd, from the server, so the render stays pure. */
+  today: string;
 };
 
 const DAY = 86_400_000;
@@ -61,20 +65,16 @@ function bucketLabel(key: string, unit: "year" | "month" | "week" | "day", local
  * day's things, each with Open; closing the card leaves the page where it was. Every point and bar carries its words
  * and dates, so nothing depends on colour.
  */
-export function Timeline<K extends string>({ items, kindLabels, redKind }: Props<K>) {
+export function Timeline<K extends string>({ items, kindLabels, redKind, initialZoom = "months", today }: Props<K>) {
   // Words come from the reader's dictionary here, not as props: a server page cannot hand a client component functions.
   const { t, locale } = useI18n();
   const words = t.residents.timeline;
-  const [zoom, setZoom] = useState<Zoom>("months");
+  const [zoom, setZoom] = useState<Zoom>(initialZoom);
   const [card, setCard] = useState<{ title: string; items: TimelineItem<K>[] } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
   // The zoom lives in the address (replaceState), so coming back from an opened record lands on the same view.
-  useEffect(() => {
-    const z = new URLSearchParams(window.location.search).get("zoom");
-    if (z === "years" || z === "months" || z === "weeks") setZoom(z);
-  }, []);
   const choose = (z: Zoom) => {
     setZoom(z);
     const url = new URL(window.location.href);
@@ -99,7 +99,6 @@ export function Timeline<K extends string>({ items, kindLabels, redKind }: Props
 
   const points = useMemo(() => items.filter((i) => !i.bar), [items]);
   const bars = useMemo(() => items.filter((i) => i.bar), [items]);
-  const today = toIso(Date.now());
 
   const barText = (b: TimelineItem<K>) =>
     `${kindLabels[b.kind]}${b.label ? ` · ${b.label}` : ""} · ${words.from(formatDate(b.date, locale), b.end ? formatDate(b.end, locale) : words.stillOpen)}`;

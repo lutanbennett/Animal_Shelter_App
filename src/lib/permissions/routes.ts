@@ -1109,14 +1109,13 @@ export const ROUTES: readonly RouteEntry[] = [
     hub: { hub: "residents", at: 6 },
   },
   {
-    // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the six marked
+    // The list of records saved without their file (#nodoc t45, t47). Opens for a login whose cards read any of the five marked
     // types; the page guards with requireRoute, so this list is the one list. Under Operations: it is daily follow-up work.
     path: "/awaiting-documents",
     replacedBy: "/review",
     activity: "bills.all",
     anyOf: [
       { activity: "medical.blood_tests", level: "read" },
-      { activity: "medical.visits", level: "read" },
       { activity: "resident.record", level: "read" },
     ],
     icon: FileText,
