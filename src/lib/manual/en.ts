@@ -1768,9 +1768,9 @@ const manual: Manual = {
           opensRoute: "/awaiting-documents",
           path: "Awaiting a document",
           intro:
-            "A bill, a blood test, a clinic visit that has passed, or a resident with no profile photo can be saved before its file exists. This page lists all of them in one place, oldest first, so you can chase the missing files.",
+            "A bill, a blood test or a resident with no profile photo can be saved before its file exists. This page lists all of them in one place, oldest first, so you can chase the missing files. Clinic visits are not listed: the appointment notes are optional, and can still be added on the visit.",
           steps: [
-            "Open the Awaiting a document page, from What is waiting if you can open it. It is there for anyone whose access reads bills, blood tests, clinic visits or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button under Actions on All bills opens the same list.",
+            "Open the Awaiting a document page, from What is waiting if you can open it. It is there for anyone whose access reads bills, blood tests or residents, and you only see the kinds of record your own access lets you read. If you have Bills, the Awaiting a document button under Actions on All bills opens the same list.",
             "Type a supplier, an animal's name or an amount in Search and tap Filter. The type and date range are under Advanced filters; what is narrowing the list shows as small tags you can remove. The address keeps your filter, so you can share the link.",
             "Tap Add the file on a row to open that record. The button only appears where you may add the file.",
             "Once the file is added the record leaves the list by itself. A file held while Google Drive is disconnected is not counted as missing.",
