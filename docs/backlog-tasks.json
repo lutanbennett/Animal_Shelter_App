@@ -3755,17 +3755,16 @@
   {
    "id": "t2",
    "text": "Show Lutan the list and settle the unclear ones, such as overdue, out of stock, deceased and required fields",
-   "state": "decision",
-   "by": "lutan",
-   "since": "2026-12-31"
+   "since": "2026-12-31",
+   "done": "2027-01-02",
+   "detail": "Answered by Lutan 2027-01-02, question by question from docs/red-usage-review.md: Q1 overdue, Q2 missing mandatory immunisations, Q3 out of stock, Q4 over capacity: amber. Q5 blood results out of range and Q6 required-field stars: leave red. Q7 deceased: grey. Q8: keep red for Void, Reject and Deny; grey for Archive and Close. Q9 Voided labels on donation receipts: grey."
   },
   {
    "id": "t3",
    "text": "Change the ones agreed, replace the fixed reds with the app's own colours, and add a line to the design rules saying what red is for",
    "state": "buildable",
    "since": "2026-12-31",
-   "blockedBy": "redus.t2",
-   "detail": "Check light and dark themes on phone and PC. A colour never carries the meaning alone: keep the word or icon. Agreed exception (Lutan, #rtmln): hospital stays are drawn in red on the animal timeline, with the word Hospital and the dates (docs/decisions/2027-01-01-animal-timeline.md)."
+   "detail": "Check light and dark themes on phone and PC. A colour never carries the meaning alone: keep the word or icon. Agreed exception (Lutan, #rtmln): hospital stays are drawn in red on the animal timeline, with the word Hospital and the dates (docs/decisions/2027-01-01-animal-timeline.md). Answers (t2, Lutan 2027-01-02): amber for Q1-Q4; Q5 and Q6 stay red; Q7 grey; Q8 red for Void/Reject/Deny, grey for Archive/Close; Q9 grey. The \"suggested without a question\" list in docs/red-usage-review.md was not put to him: show it before changing those."
   }
  ],
  "nobil": [
