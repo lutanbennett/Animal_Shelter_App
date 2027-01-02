@@ -4,6 +4,7 @@ import Link from "@/components/Link";
 import { BackLink } from "@/components/BackLink";
 import { getT } from "@/lib/i18n/get-t";
 import { requirePermission } from "@/lib/permissions/require";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { loginLogo } from "@/lib/login-identity";
 import { driveImageUrl, isMedicalFolder } from "@/lib/google/drive-client";
 import { resolveSource } from "@/lib/memes/source-server";
@@ -111,6 +112,12 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
     return shell(<UploadPicker logoSrc={(await loginLogo()).src} residents={known.map(toOption)} residentsEmptyNote={emptyNote(tagEmpty)} />);
   }
 
+  // Check once (#phstd t9): each grid's rows were read by this login; public ones are taken out with one ask.
+  const noted = async <T extends Thumb>(rows: T[]): Promise<T[]> => {
+    await noteShownFiles(supabase, rows.map((r) => r.drive_file_id));
+    return rows;
+  };
+
   if (kind === "outing") {
     const { data } = await supabase
       .from("community_outing_photos")
@@ -118,7 +125,7 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
       .order("uploaded_at", { ascending: false })
       .limit(LIST_LIMIT)
       .returns<Thumb[]>();
-    return shell(grid(data ?? []));
+    return shell(grid(await noted(data ?? [])));
   }
   if (kind === "maintenance" || kind === "project") {
     const { data } = await supabase
@@ -129,7 +136,7 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
       .order("uploaded_at", { ascending: false })
       .limit(LIST_LIMIT)
       .returns<(Thumb & { sub_folder: string | null })[]>();
-    return shell(grid((data ?? []).filter((p) => !isMedicalFolder(p.sub_folder))));
+    return shell(grid(await noted((data ?? []).filter((p) => !isMedicalFolder(p.sub_folder)))));
   }
   if (kind === "website") {
     const { data } = await supabase
@@ -138,7 +145,7 @@ export default async function MakeMemePage(props: PageProps<"/memes/make">) {
       .order("sort_order")
       .limit(LIST_LIMIT)
       .returns<{ drive_file_id: string }[]>();
-    return shell(grid((data ?? []).map((p) => ({ ...p, file_name: null }))));
+    return shell(grid(await noted((data ?? []).map((p) => ({ ...p, file_name: null })))));
   }
 
   if (residentId && UUID.test(residentId)) {

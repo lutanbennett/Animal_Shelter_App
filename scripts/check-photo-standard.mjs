@@ -3,8 +3,10 @@
 // checks access ONCE for them (noteShownFiles in src/lib/photos/check-once.ts, or rememberPageFiles), so its pictures are not
 // asked about one at a time. Static: reads the source, no server, no database.
 //
-// What counts as "draws private photos": a page.tsx, a resident-hub section, or a "use server" file under src/app whose own
-// code selects a drive_file_id column. Files that read through the service role are left out (the note must never come from
+// What counts as "draws private photos": a page.tsx or a resident-hub section under src/app whose own code selects a
+// drive_file_id column. Server actions are not scanned: most select a file id to change it, not to draw it, so a loader action
+// (viewer-photos.ts, the blood-test detail) opts in by calling noteShownFiles itself. A page whose rows come through a helper
+// (projects/[id] via loadProjectPhotos) is not seen either; both limits are in the decision file. Files that read through the service role are left out (the note must never come from
 // those rows). A file that qualifies and does not check once must be in NOT_YET below, with its reason; an entry that no longer
 // qualifies or now checks once fails too, so the list only shrinks. Adding a page to NOT_YET is a decision: say why in the PR.
 //
@@ -24,14 +26,24 @@ export const NOT_YET = {
   "src/app/adopt/[id]/page.tsx": "public page",
   "src/app/adopt/journey/[id]/page.tsx": "public page",
   "src/app/adopt/page.tsx": "public page",
-  "src/app/campaigns/[id]/page.tsx": "public page",
-  "src/app/friends/page.tsx": "public page",
-  "src/app/our-work/[id]/page.tsx": "public page",
   "src/app/page.tsx": "public page",
-  "src/app/r/[code]/page.tsx": "public page",
-  "src/app/shop/page.tsx": "public page",
-  "src/app/shop/merch/page.tsx": "public page",
-  "src/app/shop/merch/order/[id]/page.tsx": "public page",
+  // Not yet, #phstd later work: website editors, whose photos are mostly public (noteShownFiles would filter them, one ask each).
+  "src/app/admin/origins/[id]/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/admin/shop/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/admin/website/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/management/campaigns/[id]/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/management/campaigns/[id]/preview/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/management/merch-shop/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/management/shelter-friends/page.tsx": "not yet: website editor, photos mostly public",
+  "src/app/platform/content/page.tsx": "not yet: website editor, photos mostly public",
+  // Not yet, #phstd later work: paper pages (bills, receipts, IDs), opened one at a time from a link rather than drawn as a grid.
+  "src/app/bills/owed/page.tsx": "not yet: paper pages opened by link",
+  "src/app/bills/page.tsx": "not yet: paper pages opened by link",
+  "src/app/deliveries/new/page.tsx": "not yet: paper pages opened by link",
+  "src/app/deliveries/page.tsx": "not yet: paper pages opened by link",
+  "src/app/management/donations/page.tsx": "not yet: paper pages opened by link",
+  "src/app/management/foundation-papers/board-ids/page.tsx": "not yet: paper pages opened by link",
+  "src/app/management/foundation-papers/page.tsx": "not yet: paper pages opened by link",
 };
 
 const SOURCE = /\.(ts|tsx)$/;
@@ -50,7 +62,7 @@ function walk(dir, out = []) {
 
 export function classify(rel, text) {
   const kind =
-    /(^|\/)page\.tsx$/.test(rel) ? "page" : /\/sections\/[^/]+\.tsx$/.test(rel) ? "section" : /^\s*["']use server["']/.test(text) ? "action" : null;
+    /(^|\/)page\.tsx$/.test(rel) ? "page" : /\/sections\/[^/]+\.tsx$/.test(rel) ? "section" : null;
   if (!kind || !rel.startsWith("src/app/")) return null;
   if (!SELECTS_FILE.test(text) || SERVICE.test(text)) return null;
   return { kind, checksOnce: CHECKS_ONCE.test(text) };
@@ -70,7 +82,7 @@ export function findProblems(files) {
   return problems;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replaceAll(sep, "/")}` || process.argv[1].endsWith("check-photo-standard.mjs")) {
+if (process.argv[1]?.replaceAll(sep, "/").endsWith("scripts/check-photo-standard.mjs")) {
   const files = walk(join(ROOT, "src/app")).map((p) => [relative(ROOT, p).split(sep).join("/"), readFileSync(p, "utf8")]);
   if (process.argv.includes("--list")) {
     for (const [rel, text] of files) {

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import {
   CONTACT_COLUMNS,
   contactMapSource,
@@ -50,6 +51,8 @@ export default async function ContactPage(props: PageProps<"/contacts/[id]">) {
   const contact = contactResult.data?.[0];
   if (!contact) notFound();
   if (placementsResult.error) throw new Error(placementsResult.error.message);
+  // Check once (#phstd t9): the placed residents' photos; public ones are taken out with one ask.
+  await noteShownFiles(supabase, (placementsResult.data ?? []).map((p) => p.residents?.profile_photo_drive_file_id));
 
   // The map preview may need a network round trip (a shared short link is
   // followed to what it points at), so it waits until the contact is known.

@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { ArrowUp, ChevronRight, Folder } from "lucide-react";
 import { requirePermission } from "@/lib/permissions/require";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { getT } from "@/lib/i18n/get-t";
 import { formatDate } from "@/lib/format";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
@@ -144,6 +145,8 @@ export default async function FilesPage(props: PageProps<"/management/files">) {
   const openGroup = year ?? group;
 
   async function fileList(files: (FileRow & { group_name: string | null })[]) {
+    // Check once (#phstd t9): the rows were read by this login (file_index, RLS); public ones are taken out with one ask.
+    await noteShownFiles(supabase, files.map((f) => f.drive_file_id));
     // Names come from file_uploader_names (name-only, files.browse), with app_users as the fallback.
     const ids = [...new Set(files.map((f) => f.uploaded_by).filter((v): v is string => !!v))];
     const names = new Map<string, string>();

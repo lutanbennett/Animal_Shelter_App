@@ -3,6 +3,7 @@ import { withVisitCosts } from "@/lib/clinics/visit-cost";
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions/can";
 import { requirePermission } from "@/lib/permissions/require";
+import { noteShownFiles } from "@/lib/photos/check-once";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { labelOr } from "@/lib/i18n/labels";
 import {
@@ -84,6 +85,8 @@ export default async function ClinicPage(props: PageProps<"/clinics/[id]">) {
   const row = toClinic(found);
   const clinic: Clinic = { id: row.id, name: labelOr(row.labels, "name", await getLocale(), row.name), contact_info: contactLine(row), notes: row.notes };
   if (visitsResult.error) throw new Error(visitsResult.error.message);
+  // Check once (#phstd t9): the visits' resident photos; public ones are taken out with one ask.
+  await noteShownFiles(supabase, (visitsResult.data ?? []).map((v) => v.residents?.profile_photo_drive_file_id));
 
   return (
     <ClinicHub
