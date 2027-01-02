@@ -422,5 +422,7 @@
   "asapr": "Assign and approve does not approve",
   "strdg": "Name the dogs in the pictures",
   "ovweb": "What's in the system overview page",
-  "tslow": "Test site sometimes very slow"
+  "tslow": "Test site sometimes very slow",
+  "phstd": "One standard for photo pages",
+  "lbspd": "Translated names query cost"
 }
