@@ -22,10 +22,12 @@ import { pathToFileURL } from "node:url";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { exitWith } from "./lib/exit.mjs";
+import { sendShelterHeader } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
 const env = loadEnv("test");
+sendShelterHeader(env);
 if (projectRef(env) !== "qxkmhwybjggxvsfxsxbd") throw new Error("refusing: not the dev project");
 const { ACTIVITIES } = await import(pathToFileURL(join(root, "src/lib/permissions/catalogue.ts")).href);
 const { fixedFor } = await import(pathToFileURL(join(root, "src/lib/permissions/fixed-for-now.ts")).href);

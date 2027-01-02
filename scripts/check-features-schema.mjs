@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { exitWith } from "./lib/exit.mjs";
 import { pathToFileURL } from "node:url";
+import { scriptShelterSql } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
@@ -17,7 +18,7 @@ async function sql(query) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query: scriptShelterSql(env) + query }),
   });
   const text = await res.text();
   if (!res.ok) throw new Error((() => { try { return JSON.parse(text).message ?? text; } catch { return text; } })());

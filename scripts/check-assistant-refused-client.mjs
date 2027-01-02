@@ -16,10 +16,12 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { giveCards } from "./lib/user-role.mjs";
+import { sendShelterHeader } from "./lib/shelter-env.mjs";
 
 const root = process.cwd();
 const { loadEnv, projectRef } = await import(pathToFileURL(join(root, "scripts/lib/env.mjs")).href);
 const env = loadEnv("test");
+sendShelterHeader(env);
 if (projectRef(env) !== "qxkmhwybjggxvsfxsxbd") throw new Error("refusing: not the dev project");
 const keep = process.argv.includes("--keep");
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
