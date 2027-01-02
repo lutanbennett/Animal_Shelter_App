@@ -24,7 +24,7 @@ function authorised(request: Request): boolean {
 export async function POST(request: Request) {
   const headers = { "cache-control": "no-store" };
   if (!authorised(request)) return Response.json({ error: "Not authorised." }, { status: 401, headers });
-  if (subrequestsLeft() !== Infinity) return Response.json({ error: "Runs on the Pi only." }, { status: 503, headers });
+  if (subrequestsLeft() !== Infinity) return Response.json({ refused: "metered" }, { status: 503, headers });
   if (!claimMonthlyRun()) return Response.json({ running: true }, { status: 409, headers });
   after(() => runMonthlyFullCheck().catch((err) => console.error(`monthly-full-check: ${(err as Error)?.message ?? err}`)));
   return Response.json({ started: true }, { status: 202, headers });
