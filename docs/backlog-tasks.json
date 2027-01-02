@@ -4267,11 +4267,11 @@
   },
   {
    "id": "t3",
-   "text": "Show the suggestions in one short list, most important first. A person can act on one, dismiss it or ask to be reminded later; a dismissed one does not come back unless something new happens",
+   "text": "Show the suggestions on the Admin's home page, under the quick links, most important first. A person can act on one, dismiss it or ask to be reminded later; a dismissed one does not come back unless something new happens",
    "state": "buildable",
    "since": "2027-01-02",
    "blockedBy": "aisug.t2",
-   "detail": "Opened by a card of its own, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. Same list as #ntmch t3. Medical wording: ask the vet about, never you should."
+   "detail": "src/app/home/AdminHome.tsx, directly after <PinnedAndRecent> (Pinned and Recent are the quick links) and before the hub cards drawn on narrower screens. Show the first few with a link to the full list, load it in its own Suspense so the home page is no slower, and draw nothing when there are none. The Admin sees it through the normal perms.isAdmin answer. The full list has a card of its own, so the Admin can give it to somebody else, and a suggestion shows only to a login whose cards let it see the records behind it. The button that acts (such as changing the blood test interval) opens the normal form filled in, and is drawn only if the login's cards allow that change. Same full list as #ntmch t3. Medical wording: ask the vet about, never you should."
   },
   {
    "id": "t4",
