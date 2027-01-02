@@ -4288,5 +4288,14 @@
    "since": "2027-01-02",
    "blockedBy": "aisug.t3"
   }
+ ],
+ "hpend": [
+  {
+   "id": "t1",
+   "text": "Keep an adopted animal in Happy endings for as long as it has a published story, newest news first; an adoption with no story still leaves after 90 days. Panda (Ed) shows again and her journey page opens",
+   "state": "buildable",
+   "since": "2027-01-02",
+   "detail": "Migration: public_recent_adoptions (latest body 0343; read the live definition first, 0342 and later changed it) has start_date >= now() - 90 days. Make it: within 90 days OR the animal has a row in public_adoption_updates. Keep every other condition exactly as it is (open Adopt placement, public, text approved, not deceased, photo approval). 0684's origin views use the same publication gate, so check they follow or say why not. Order the section by the later of the adoption and the newest published news without exposing a date the view does not already give (docs/decisions/2026-10-16-public-adoption-updates-columns.md). src/app/adopt/page.tsx takes 8: add a See all link when there are more. The subtitle says 'found their forever homes recently' (adopt.happyEndings.subtitle); drop 'recently' in every language. Also used by PublicNotFound.tsx and /adopt/journey/[id]. Prove it with an adoption older than 90 days both with and without a story, signed out."
+  }
  ]
 }
