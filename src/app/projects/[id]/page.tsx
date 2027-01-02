@@ -11,7 +11,7 @@ import {
   loadProjectPhotos,
 } from "@/lib/projects/queries";
 import { loadTranslations } from "@/lib/translations/queries";
-import { FolderView } from "./FolderView";
+import { FolderView, type ProjectOriginOption } from "./FolderView";
 import { ProjectWebsitePanel } from "./ProjectWebsitePanel";
 
 /**
@@ -43,8 +43,12 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
   ]);
 
   // The panel replaces the bar and the show-on-website tick for a project folder (a category is never public).
-  const [{ data: textRow }, { data: waiting }] = await Promise.all([
-    supabase.from("project_folders").select("text_approval").eq("id", id).maybeSingle<{ text_approval: string | null }>(),
+  const [{ data: textRow }, { data: waiting }, { data: originRows }] = await Promise.all([
+    supabase
+      .from("project_folders")
+      .select("text_approval, origin_id")
+      .eq("id", id)
+      .maybeSingle<{ text_approval: string | null; origin_id: string | null }>(),
     supabase
       .from("attachments")
       .select("id")
@@ -54,6 +58,8 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
       .is("approved_at", null)
       .is("private_only_at", null)
       .returns<{ id: string }[]>(),
+    // The origin picker (#prlnk t1): only the origins this login may read (group_origins' select policy, 0609).
+    supabase.from("group_origins").select("id, name, archived_at").order("name").returns<ProjectOriginOption[]>(),
   ]);
   const waitingPhotoIds = (waiting ?? []).map((r) => r.id);
   const hasCover = !!folder.cover_attachment_id && !waitingPhotoIds.includes(folder.cover_attachment_id);
@@ -91,6 +97,8 @@ export default async function ProjectFolderPage(props: PageProps<"/projects/[id]
         canPhotos={can(perms, "projects.photos")}
         canPublish={can(perms, "projects.publish")}
         canManageTranslations={can(perms, "translations.manage")}
+        originId={textRow?.origin_id ?? null}
+        origins={originRows ?? []}
         translations={[...folderTranslations.values(), ...photoTranslations.values()]}
       />
     </main>
