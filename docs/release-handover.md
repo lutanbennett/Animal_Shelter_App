@@ -1,8 +1,8 @@
-# Release handover — after 0.64.0
+# Release handover — after 0.65.0
 
 > **Before quoting this, check its edition against origin/main:** node scripts/check-handover-fresh.mjs
 
-This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2026-12-31-0-64-0.md` is what happened. **This replaces the `0.63.1` edition.** Figures are dated readings from 31 December: re-run before quoting.
+This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/releases/2027-01-01-0-65-0.md` is what happened. **This replaces the `0.64.0` edition.** Figures are dated readings from 1 and 2 January 2027: re-run before quoting.
 
 ## 1. BUILD UAT ON THE PI BEFORE PRODUCTION
 
@@ -12,15 +12,21 @@ This outranks nothing. `docs/release-procedure.md` is the runbook; `docs/release
 
 **Never rehearse in the Pi's `/tmp`.** It is memory. Use a folder in the home directory.
 
+## 1a. GIVE THE PI MORE MEMORY FOR EVERY BUILD
+
+Put `NODE_OPTIONS=--max-old-space-size=3072` in front of `./scripts/pi/deploy-pi.sh`, every environment. Without it a build whose cache was just cleared dies with *heap out of memory* in *Running TypeScript* (UAT, `0.65.0`). The old version keeps serving, so it costs ten minutes and nothing else. Check first whether `deploy-pi.sh` now sets it itself: that is the lasting fix, and the planner's.
+
 ## 1b. NEVER `--secrets` ON PRODUCTION WITHOUT COMPARING NAMES
 
 The runbook asked for it for `0.63.0`, and it would have sent six settings nobody meant to send, one of them pointing at an abandoned Drive folder. Push only the new names. The runbook now says how.
+
+**List the names against what the release newly reads, every time.** `0.65.0` moved all email to Resend and production had no `RESEND_API_KEY`; no check said so. `/api/releases/mail-status` says whether a site can send (`hasKey`). UAT has no key **on purpose**: its database holds real people.
 
 ## 2. READ THE WORKER'S DIFF, AND ANYTHING RUN AT START-UP
 
 `git diff <last> HEAD -- worker/ next.config.ts`. The fault above was in a script `next.config.ts` runs, which no gate starts in a locked folder.
 
-**Read the build's own warnings too.** On `0.64.0` a new one said the whole project is being traced into the output (record, "New in this release"). Nothing private was uploaded; the proof is the file list of `.open-next/worker-shrunk` (ten files) and `.open-next/assets`. While that warning is there, take that list after the test build, before UAT and production. It is for the planner to fix, not a release.
+**Read the build's own warnings too.** Since `0.64.0` one says the whole project is being traced into the output (that record, "New in this release"); still there on `0.65.0`. Nothing private was uploaded; the proof is the file list of `.open-next/worker-shrunk` (ten files) and `.open-next/assets`. While that warning is there, take that list after the test build, before UAT and production. It is for the planner to fix, not a release.
 
 ## 3. OPEN EVERY PAGE BEFORE YOU SHIP
 
@@ -32,16 +38,18 @@ The runbook asked for it for `0.63.0`, and it would have sent six settings nobod
 
 ## 4. THE WORKER'S SIZE IS NO LONGER THE WORRY
 
-24.7 of 64 MiB. `deploy.mjs` prints it, warns at 48 and stops at 56.
+25.0 of 64 MiB. `deploy.mjs` prints it, warns at 48 and stops at 56.
 
 ## 5. STILL OPEN
 
 - **With the Pi bypassed, about 1 in 4 signed-in requests on the Worker fail** (error 1102). Older than this release, found by #2854, **already on the backlog, by Lutan's word on 28 December: do not ask again**. The nearest open task a search found is `#bslow` t11 (six production pages that gave no answer).
-- **Read `drive-links` first next time**, with `check-production.mjs scheduled-writers` (`#stkjb` t2). It works in parts: 400 asked and 1,640 to go on 31 December, ten hours after its last run.
+- **Read `drive-links` first next time**, with `check-production.mjs scheduled-writers` (`#stkjb` t2). It works in parts: 1,500 asked and 1,666 to go on the morning of 2 January. After one full pass it asks Drive only for what changed (`0683`).
 - **Origin photos filed before 31 December wait for approval** in Photos to approve, Origin media. None shows on the website until someone approves it.
-- The platform wording queue holds 2,674 app lines on production and no screen shows it until `#y1dqu` t6.
+- The platform wording queue holds 2,805 app lines on production and no screen shows it until `#y1dqu` t6.
 - The calendar queue is still 2, both past visits, and the task wants zero (`#stkjb` t1).
-- **The pages that had stopped opening are timed in the database only** (record, first table). Nobody has reported opening Playing cards, Files, System status or Cashflow on production since.
+- Nobody has reported opening Playing cards, Files, System status or Cashflow on production since they were fixed in `0.63.1`; they are timed in the database only.
+- **`SEND_EMAIL_HOOK_SECRET` is absent from the production Worker**, so sign-in mail still comes from Supabase (`reset-link-real-flow`).
+- Bot PR #3041 (an action version) is open. Put to Lutan once; do not ask again.
 - **A real Pi outage has not been tried** with the new "Offline, read only" notice.
 - Production's Pi service lacks the lock its committed unit file has. Since #2875 the app should start under it; not tried on production.
 - A logo Worker deploy rewrites `logo-worker/wrangler.jsonc` and leaves the main checkout dirty, which refuses every app deploy. Put the file back; the id is not needed.
@@ -50,15 +58,15 @@ The runbook asked for it for `0.63.0`, and it would have sent six settings nobod
 
 ## 6. GAPS IN TEST — ASKED FOR AGAIN
 
-Twenty-two plans in `0.64.0` are pending on a person, nearly all a look on a phone or iPad or a read of the Thai, listed in the record; those of `0.63.1` and earlier were not re-read. `cbcch-fill` waits on Lutan's check of a sample of 10 before past CBC results are saved to production. **No Lao speaker has read any Lao**, and it now covers every phrase.
+Thirteen plans in `0.65.0` are pending on a person, listed in the record. The one to look at first is `pgfx2-build`: the clinic visit pop-up forms were opened and never saved. Those of `0.64.0` and earlier were not re-read. `cbcch-fill` waits on Lutan's check of a sample of 10 before past CBC results are saved to production. **No Lao speaker has read any Lao**, and it now covers every phrase.
 
 ## 7. SETTLED — DO NOT RE-DERIVE
 
-- **Read who each note is for before a release that mails.** A note about the CooperJaidee console is `platform: true`; marked `admin: true` it is mailed to every shelter's admins, who cannot open the page. Three were wrong on `0.64.0`.
+- **Read who each note is for before a release that mails.** A note about the CooperJaidee console is `platform: true`; marked `admin: true` it is mailed to every shelter's admins, who cannot open the page. Three were wrong on `0.64.0`, one on `0.65.0`.
 - A new high advisory in the audit step stops the release until it is fixed or assessed. Four in `ws` were fixed inside the `0.64.0` cut.
 - `test-plan` is advisory, permanently; `audit` *skipped* is not a pass; merge on green on your own head commit.
 - Ask about the **email**; the version and `major` follow from the answer. "Minor, no email" is the last number.
-- Three emails, one skipped with `E_RECIPIENT_NOT_ALLOWED`: by decision, only Lutan's address is verified.
+- Five emails on a major: three to Lutan, two to the shelter's own Gmail. None is skipped since the move to Resend (100 a day, 3,000 a month, free). `E_RECIPIENT_NOT_ALLOWED` belongs to the old sender and should not appear.
 - `check-deployed-hosts.mjs` printing production sign-ups OFF and exiting 0 is correct.
 - A blocked Cloudflare `beacon.min.js` in the browser console is known (`2026-10-07-csp-enforced.md`).
 - Read `unreleased` for notes another PR has since made untrue. Correct them at the cut, and give `--verify` a `--base` holding exactly those corrections.
