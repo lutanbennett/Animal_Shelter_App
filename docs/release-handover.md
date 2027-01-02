@@ -26,7 +26,7 @@ The runbook asked for it for `0.63.0`, and it would have sent six settings nobod
 
 `git diff <last> HEAD -- worker/ next.config.ts`. The fault above was in a script `next.config.ts` runs, which no gate starts in a locked folder.
 
-**Read the build's own warnings too.** Since `0.64.0` one says the whole project is being traced into the output (that record, "New in this release"); still there on `0.65.0`. Nothing private was uploaded; the proof is the file list of `.open-next/worker-shrunk` (ten files) and `.open-next/assets`. While that warning is there, take that list after the test build, before UAT and production. It is for the planner to fix, not a release.
+**Read the build's own warnings too.** Since `0.64.0` one says the whole project is being traced into the output (that record, "New in this release"); still there on `0.65.0`. Look for it in the test or Pi log: Lutan's `tee` log does not show it. Nothing private was uploaded; the proof is the file list of `.open-next/worker-shrunk` (ten files) and `.open-next/assets`. While that warning is there, take that list after the test build, before UAT and production. It is for the planner to fix, not a release.
 
 ## 3. OPEN EVERY PAGE BEFORE YOU SHIP
 
